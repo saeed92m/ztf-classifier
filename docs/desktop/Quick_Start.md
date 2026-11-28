@@ -1,11 +1,11 @@
 # ZTF Classifier Windows Preview - Quick Start
 
-**Version:** 0.1.0-preview.1
+**Version:** 0.1.0-preview.6
 
 ## Install
 
-1. Download ZTFClassifier-0.1.0-preview.1-Setup.exe and SHA256SUMS.txt from the GitHub Pre-release.
-2. Verify the installer in PowerShell: Get-FileHash .\ZTFClassifier-0.1.0-preview.1-Setup.exe -Algorithm SHA256
+1. Download ZTFClassifier-0.1.0-preview.6-Setup.exe and SHA256SUMS.txt from the GitHub Pre-release.
+2. Verify the installer in PowerShell: Get-FileHash .\ZTFClassifier-0.1.0-preview.6-Setup.exe -Algorithm SHA256
 3. Compare the hash with SHA256SUMS.txt.
 4. Run the installer.
 5. Launch ZTF Classifier from the Desktop shortcut or Start Menu.
@@ -36,3 +36,16 @@ Descriptive statistics are not machine-learning features. Diagnostic QC is not a
 This preview does not provide validated classification, calibrated probabilities, abstention, or anomaly detection for the Park population. Do not present raw-data summaries as model predictions.
 
 See User_Manual.pdf in the release assets for full instructions and troubleshooting.
+
+## Experimental DR24 feature analysis
+
+The DR24 Explorer provides a separate feature action for each returned OID.
+
+1. Choose `strict_clean` or `likely_usable`.
+2. Select **Compute experimental features**.
+3. Review the feature values, selected epoch counts, input hash and QC diagnostics.
+
+The action uses one OID and one filter. It preserves HMJD and native magnitudes. It does not convert HMJD to MJD, apply color correction, or combine OIDs. It does not run a classifier. Null feature values are not imputed.
+
+The feature schema is experimental. It is not compatible with the frozen v0.2.0 model and is not approved for scientific classification.
+
