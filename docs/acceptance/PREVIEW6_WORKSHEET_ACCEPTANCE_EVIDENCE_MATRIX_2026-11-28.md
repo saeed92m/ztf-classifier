@@ -3,7 +3,7 @@
 - Date: 2026-11-28
 - Status: **NOT READY — evidence ledger only**
 - Controlling source: Park acceptance worksheet AP-02-140503, uploaded as `261007-091750-354.docx`
-- Audited base revision: `main@18fa1a822b159463c0e551b337415dfd139009ba`; final code head in PR #329: `9d1214e451170c59eed8400bb8eac3be3d8b03ed` (exact-head engineering checks and hosted Windows build verified)
+- Audited base revision: `main@18fa1a822b159463c0e551b337415dfd139009ba`; current PR #329 head: `fbd2403153cb92b2a9f16e21d9c46350cf309851`. The earlier code-head evidence below is retained as historical evidence; current-head runs are listed in the addendum.
 - Delivery format: Founder-selected Windows installable GitHub pre-release
 - Scope rule: This matrix maps worksheet claims only. It does not import requirements from the separate technical dossier.
 
@@ -120,3 +120,24 @@ These blockers must be resolved with evidence. Do not lower acceptance criteria 
 Preview 6 may be published only after all applicable worksheet claims in its release notes have working end-to-end evidence, exact-head CI and Windows checks pass, clean-Windows acceptance is recorded, and the limited Park evaluation/distribution terms are approved in writing.
 
 Preview 5 remains immutable. No Preview 6 tag, release, installer distribution or scientific PASS claim is created by this evidence matrix.
+
+
+## Current PR-head verification addendum — 2026-11-28
+
+Current PR #329 head: `fbd2403153cb92b2a9f16e21d9c46350cf309851`.
+
+Exact-head workflows:
+- CI: run `46183798481` — success.
+- CodeQL: run `46183798483` — success.
+- Product Scope Audit: run `46183798494` — success.
+- Scientific Validation: run `46183798512` — workflow success; the immutable historical-reference, source-provenance, independent benchmark and DR24/ALeRCE source-backed jobs were skipped. These are not scientific passes.
+- DR24 Batch Workbench UI Contract: run `46183798585` — success.
+- Windows Desktop Preview Build: run `46183798492` — Windows runtime, bounded live DR24 smoke, installer build, silent install/launch/uninstall, checksum and artifact upload succeeded. The publish job was skipped.
+
+Current Windows candidate artifact:
+- Artifact ID: `15279600251`; size 174,459,392 bytes.
+- Artifact archive SHA-256: `4dde81a17172f510faf3671aa949378b20b980ad5868405d8c9f5e8f626d1ef6`.
+- Expires 2026-12-12 20:10 UTC.
+- This is a temporary workflow artifact, not a GitHub Release.
+
+The scientific disposition remains NOT VERIFIED. The DR24 feature action reports `NOT_EVALUATED`; it does not execute a classifier. No Preview 6 release is authorized by these engineering checks.
