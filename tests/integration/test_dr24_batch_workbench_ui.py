@@ -8,6 +8,7 @@ import urllib.request
 from pathlib import Path
 from urllib.error import URLError
 
+import numpy as np
 import pytest
 import uvicorn
 
