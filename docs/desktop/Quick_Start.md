@@ -4,9 +4,9 @@
 
 ## Install
 
-1. Download ZTFClassifier-0.1.0-preview.6-Setup.exe and SHA256SUMS.txt from the GitHub Pre-release.
-2. Verify the installer in PowerShell: Get-FileHash .\ZTFClassifier-0.1.0-preview.6-Setup.exe -Algorithm SHA256
-3. Compare the hash with SHA256SUMS.txt.
+1. Download the Preview 6 installer and SHA256SUMS.txt from the verified `Windows Desktop Preview Build` workflow artifact named `ztf-classifier-windows-preview-<commit>`.
+2. Verify the installer in PowerShell: `Get-FileHash .\ZTFClassifier-0.1.0-preview.6-Setup.exe -Algorithm SHA256`.
+3. Compare the hash with SHA256SUMS.txt. No public pre-release is approved at this stage.
 4. Run the installer.
 5. Launch ZTF Classifier from the Desktop shortcut or Start Menu.
 
