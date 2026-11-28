@@ -4,11 +4,15 @@ on:
   push:
     branches:
       - research/dr24-api-live-smoke-20261105
+      - feat/dr24-native-feature-analysis-20261128
     paths:
       - .github/workflows/dr24-api-live-smoke.yml
       - src/ztf_classifier/api/app.py
       - src/ztf_classifier/application/observations.py
       - src/ztf_classifier/io/dr24_lightcurve.py
+      - src/ztf_classifier/features/dr24_native.py
+      - src/ztf_classifier/features/basic.py
+      - src/ztf_classifier/features/periodicity.py
       - tests/integration/test_dr24_api_live_smoke.py
 
 permissions:
