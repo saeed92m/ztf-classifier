@@ -512,6 +512,9 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
                 timeout=10_000,
             )
             assert page.locator("#dr24Results .dr24-feature-button").count() == 1
+            assert page.locator(".dr24-feature-button").evaluate(
+                "(button) => button.parentElement.querySelector('.dr24-feature-policy')?.id"
+            ) == "dr24FeaturePolicy-707"
             feature_requests: list[str] = []
             page.on(
                 "request",
