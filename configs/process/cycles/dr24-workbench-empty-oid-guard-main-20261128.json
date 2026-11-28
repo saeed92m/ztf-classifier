@@ -38,28 +38,31 @@
     "metrics": {
       "correctness": {
         "status": "NOT_MEASURED",
-        "reason": "The code and regression are added in this branch. Exact-head CI has not yet run."
+        "reason": "The exact-head Playwright regression passed and proves the guard's expected behavior. No quantitative before/after correctness metric was measured for the old implementation."
       },
       "reproducibility": {
         "status": "NOT_MEASURED",
-        "reason": "The change does not modify raw DR24 payloads or exports."
+        "reason": "The UI guard does not alter or reprocess scientific input data; scientific data reproducibility was not evaluated by this change."
       },
       "scientific_validity": {
         "status": "NOT_MEASURED",
-        "reason": "This is a UI request guard. It does not validate scientific data, model behavior or QC."
+        "reason": "The Scientific Validation workflow completed, but source-backed DR24/ALeRCE, historical-reference, StarEmbed and source-provenance jobs were skipped. This UI fix does not validate scientific data, model behavior or QC."
       }
     },
     "trade_off": "The guard prevents a malformed request but does not add an OID-entry workflow. Users must select or load an object through the existing UI."
   },
   "validation": {
-    "status": "PENDING",
+    "status": "VERIFIED",
     "scientific_gate_affected": false,
     "evidence": [
-      "Source review at main confirms runAnalysis() does not validate state.oid before constructing the URL.",
-      "The implementation returns before fetchJson when the object ID is empty or not a string.",
-      "A Playwright regression uses the current non-desktop Workbench and asserts that no /analysis request is sent."
+      "Merged PR #327 at main commit b4b5483c3ec782baf65df90da02855552fa5b33f; merge state and commit were verified through GitHub.",
+      "Exact PR head 8659875b08c133d2193dd43954f55a7eb46ce50e passed CI: Format Check, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and CI Gate.",
+      "Exact PR head passed DR24 Batch Workbench UI Contract; the deterministic offline browser job executed the empty-OID regression and passed.",
+      "Exact PR head passed Product Scope Audit and CodeQL Python.",
+      "Exact PR head passed Windows runtime, installer and install/uninstall smoke. The workflow's artifact-upload step was skipped in PR context.",
+      "The Scientific Validation workflow concluded success, but source-backed acquisition/scientific jobs were skipped. This is workflow completion, not scientific validation."
     ],
-    "blocker": "Run exact-head Format, Lint, Cumulative Lifecycle Gate, DR24 Workbench browser contract, full Test Suite, Runtime Smoke, package build, Dependency Audit and CodeQL. Inspect all skipped tests."
+    "blocker": "This UI-only change does not establish scientific validity or Preview 6 acceptance. Source-backed scientific jobs were skipped; no scientific PASS is claimed."
   },
   "failure_analysis": {
     "status": "ROOT_CAUSE_IDENTIFIED",
@@ -67,7 +70,8 @@
       "runAnalysis() did not validate state.oid before constructing the analysis request URL."
     ],
     "unresolved": [
-      "The new regression must pass on the exact branch head. This UI guard does not prove that the backend rejects every malformed request from other clients."
+      "Backend validation for malformed or empty object identifiers remains a separate contract and is not claimed by this client-side regression.",
+      "Scientific validity, DR24-to-model integration and Preview 6 acceptance are outside this UI fix."
     ]
   },
   "knowledge_extraction": {
@@ -78,18 +82,25 @@
     ]
   },
   "regression": {
-    "status": "NOT_VERIFIED",
-    "open_blockers": [
-      "Run the new current-UI Playwright regression on the exact branch head.",
-      "Run the existing DR24 empty/partial-response browser tests and full suite.",
-      "Confirm the test actually executes rather than being skipped."
+    "status": "PASS",
+    "open_blockers": [],
+    "evidence": [
+      "The current non-desktop Workbench Playwright regression executed in exact-head run 46166415572 and passed; it verified that no /analysis request is emitted when the object ID is empty and that an actionable status is shown.",
+      "Exact-head run 46166415569 passed Format Check, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and CI Gate.",
+      "Exact-head run 46166415724 passed Product Scope Audit.",
+      "Exact-head run 46166415591 passed CodeQL Python.",
+      "Exact-head run 46166415634 passed Windows runtime, installer and install/uninstall smoke."
     ]
   },
-  "decision": "REVISE",
+  "decision": "ACCEPT",
   "knowledge_carried_forward": [
     "The client guard prevents this Workbench from sending an empty-OID analysis request; backend validation remains a separate contract.",
     "No DR24 raw records are filtered, reordered or modified by this change.",
     "QC policy remains ztf-dr24-raw-qc-diagnostic-v1 and DIAGNOSTIC_NOT_PRODUCTION_APPROVED.",
-    "No production inference or v0.2.0 baseline changes are included."
+    "No production inference or v0.2.0 baseline changes are included.",
+    "PR #327 is accepted as a verified engineering/UI guard only; scientific validity remains NOT_MEASURED.",
+    "Exact-head workflow evidence is recorded with run IDs 46166415569, 46166415572, 46166415570, 46166415724, 46166415591 and 46166415634.",
+    "The Windows workflow skipped artifact upload and the publish job in PR context; no Preview 6 installer was published.",
+    "Exact-head evidence is recorded with workflow run IDs 46166415569, 46166415572, 46166415570, 46166415724, 46166415591 and 46166415634."
   ]
 }
