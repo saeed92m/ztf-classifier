@@ -1,0 +1,125 @@
+from __future__ import annotations
+
+from copy import deepcopy
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from ztf_classifier.features.dr24_native import (
+    DR24_FEATURE_QC_POLICY_ID,
+    DR24_FEATURE_SCHEMA_VERSION,
+    DR24NativeFeatureBackend,
+)
+from ztf_classifier.features.engine import ScientificFeatureEngine
+
+
+def _frame(count: int = 40) -> pd.DataFrame:
+    rows = []
+    for filterid, offset in ((1, 0.0), (2, 0.4)):
+        for index in range(count):
+            hmjd = 60000.0 + index * 0.1
+            mag = 19.0 + offset + 0.2 * np.sin(2.0 * np.pi * index / 10.0)
+            rows.append(
+                {
+                    "objectid": 12345,
+                    "filterid": filterid,
+                    "hmjd": hmjd,
+                    "mag": mag,
+                    "magerr": 0.05,
+                    "clrcoeff": 0.1 + index * 0.001,
+                    "catflags": 0,
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def test_dr24_backend_uses_hmjd_and_returns_a_separate_schema() -> None:
+    frame = _frame()
+    original = frame.copy(deep=True)
+    engine = ScientificFeatureEngine()
+
+    result = engine.compute(
+        frame,
+        backend="dr24_native",
+        parameters={"quality_policy": "strict_clean"},
+    )
+
+    assert result.feature_schema_version == DR24_FEATURE_SCHEMA_VERSION
+    assert result.provenance.backend == "dr24_native"
+    assert result.provenance.parameters["quality_policy"] == "strict_clean"
+    assert result.values["g_n_obs"] == 40.0
+    assert result.values["r_n_obs"] == 40.0
+    assert result.values["g_baseline_hmjd_days"] == pytest.approx(3.9)
+    assert np.isfinite(result.values["g_ls_best_period_days"])
+    assert "g_minus_r_native_mag_offset_mean" in result.values
+    assert not any("color" in name for name in result.values)
+    pd.testing.assert_frame_equal(frame, original)
+
+
+def test_dr24_qc_policies_are_explicit_and_distinct() -> None:
+    frame = _frame(count=3)
+    frame.loc[0, "catflags"] = 1
+    frame.loc[1, "catflags"] = 32768
+    backend = DR24NativeFeatureBackend()
+
+    strict = backend.diagnose(
+        frame,
+        parameters={
+            "quality_policy": "strict_clean",
+            "min_basic_observations": 2,
+            "min_periodicity_observations": 3,
+        },
+    )
+    likely = backend.diagnose(
+        frame,
+        parameters={
+            "quality_policy": "likely_usable",
+            "min_basic_observations": 2,
+            "min_periodicity_observations": 3,
+        },
+    )
+
+    assert strict["policy_id"] == DR24_FEATURE_QC_POLICY_ID
+    assert strict["quality_definition"] == "catflags == 0"
+    assert likely["quality_definition"] == "catflags < 32768"
+    assert strict["bands"]["g"]["selected_epoch_count"] == 1
+    assert likely["bands"]["g"]["selected_epoch_count"] == 2
+    assert strict["time_conversion_applied"] is False
+    assert strict["color_correction_applied"] is False
+    assert strict["policy_status"] == "EXPERIMENTAL_NOT_MODEL_APPROVED"
+
+
+def test_dr24_backend_does_not_apply_clrcoeff_or_modify_raw_epochs() -> None:
+    frame = _frame()
+    changed = frame.copy(deep=True)
+    changed["clrcoeff"] = changed["clrcoeff"] * 1000.0
+    backend = DR24NativeFeatureBackend()
+
+    first = backend.extract(frame, parameters={"quality_policy": "strict_clean"})
+    second = backend.extract(changed, parameters={"quality_policy": "strict_clean"})
+
+    assert first == second
+    assert frame["clrcoeff"].iloc[0] != changed["clrcoeff"].iloc[0]
+
+
+def test_dr24_backend_reports_ineligible_features_without_imputation() -> None:
+    frame = _frame(count=5)
+    backend = DR24NativeFeatureBackend()
+    result = backend.extract(
+        frame,
+        parameters={
+            "quality_policy": "strict_clean",
+            "min_basic_observations": 10,
+            "min_periodicity_observations": 30,
+        },
+    )
+
+    assert result["g_n_obs"] != result["g_n_obs"]
+    assert result["g_ls_best_period_days"] != result["g_ls_best_period_days"]
+
+
+def test_dr24_backend_rejects_implicit_or_unknown_quality_policy() -> None:
+    backend = DR24NativeFeatureBackend()
+    with pytest.raises(ValueError, match="quality_policy"):
+        backend.extract(_frame(), parameters={"quality_policy": "drop_bad_rows"})
