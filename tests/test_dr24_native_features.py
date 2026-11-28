@@ -93,6 +93,8 @@ def test_dr24_qc_policies_are_explicit_and_distinct() -> None:
     assert strict["time_conversion_applied"] is False
     assert strict["color_correction_applied"] is False
     assert strict["policy_status"] == "EXPERIMENTAL_NOT_MODEL_APPROVED"
+    assert strict["feature_count"] == 56
+    assert len(strict["feature_order_sha256"]) == 64
 
 
 def test_dr24_backend_does_not_apply_clrcoeff_or_modify_raw_epochs() -> None:
