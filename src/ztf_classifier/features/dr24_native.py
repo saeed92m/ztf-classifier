@@ -6,8 +6,8 @@ or classify objects. The output is a separate, experimental feature schema.
 """
 from __future__ import annotations
 
-from collections.abc import Mapping
 import hashlib
+from collections.abc import Mapping
 from typing import Any
 
 import numpy as np
