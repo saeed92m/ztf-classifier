@@ -1204,6 +1204,9 @@ async function loadDR24Explorer() {
     document.getElementById("dr24Provenance").textContent = session.provenanceText;
     document.getElementById("dr24Status").textContent = session.statusText;
     translateDesktopText(document.getElementById("dr24Results"));
+  } else {
+    document.getElementById("dr24Status").textContent =
+      session?.statusText || "No DR24 objects loaded.";
   }
   exportButton.disabled = !session?.rawExport;
   input.disabled = false;
