@@ -20,7 +20,7 @@
     }
   ],
   "baseline": {
-    "revision": "main@b4b5483c3ec782baf65df90da02855552fa5b33f",
+    "revision": "main@af68ce5c1de5ae48e77358a4c016efe3c9dc82d3",
     "scientific_baseline": "v0.2.0 immutable",
     "feature_count": 42,
     "model_version": "baseline_v0.2"
@@ -101,8 +101,6 @@
     "PR #327 is accepted as a verified engineering/UI guard only; scientific validity remains NOT_MEASURED.",
     "Exact-head workflow evidence is recorded with run IDs 46166415569, 46166415572, 46166415570, 46166415724, 46166415591 and 46166415634.",
     "The Windows workflow skipped artifact upload and the publish job in PR context; no Preview 6 installer was published.",
-    "PR #327 is accepted as a verified engineering/UI guard only; scientific validity remains NOT_MEASURED.",
-    "Exact-head evidence is recorded with workflow run IDs 46166415569, 46166415572, 46166415570, 46166415724, 46166415591 and 46166415634.",
-    "The Windows workflow skipped artifact upload and the publish job in PR context; no Preview 6 installer was published."
+    "Exact-head evidence is recorded with workflow run IDs 46166415569, 46166415572, 46166415570, 46166415724, 46166415591 and 46166415634."
   ]
 }
