@@ -1405,7 +1405,8 @@ async function loadDR24Explorer() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           operation_id: operationId,
-          operation_type: "DR24_BATCH_QUERY",
+          workspace_id: targetWorkspaceId,
+operation_type: "DR24_BATCH_QUERY", "DR24_BATCH_QUERY",
           source: "ztf_dr24_hats",
           status: "RUNNING",
           requested_oids: objectids
@@ -1433,7 +1434,8 @@ async function loadDR24Explorer() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           operation_id: operationId,
-          operation_type: "DR24_BATCH_QUERY",
+          workspace_id: targetWorkspaceId,
+operation_type: "DR24_BATCH_QUERY", "DR24_BATCH_QUERY",
           source: "ztf_dr24_hats",
           status: "SUCCEEDED",
           requested_oids: objectids,
@@ -1508,7 +1510,8 @@ async function loadDR24Explorer() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               operation_id: operationId,
-              operation_type: "DR24_BATCH_QUERY",
+              workspace_id: targetWorkspaceId,
+operation_type: "DR24_BATCH_QUERY", "DR24_BATCH_QUERY",
               source: "ztf_dr24_hats",
               status: "FAILED",
               requested_oids: objectids,
