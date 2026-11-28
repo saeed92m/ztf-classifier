@@ -311,3 +311,59 @@ def test_restarted_workspace_operation_marks_oid_accounting_unknown(
     assert logged_operation["status"] == "INTERRUPTED"
     assert logged_operation["oid_accounting_status"] == "UNKNOWN"
 
+
+
+def test_workspace_operation_completion_stays_bound_after_workspace_switch(
+    tmp_path: Path,
+) -> None:
+    client = _client(tmp_path)
+    first = client.post("/v1/workspaces", json={"name": "Delayed DR24 request"})
+    assert first.status_code == 200
+    first_id = first.json()["workspace_id"]
+    operation_id = "e" * 32
+    running = client.post(
+        "/v1/workspaces/operations",
+        json={
+            "workspace_id": first_id,
+            "operation_id": operation_id,
+            "operation_type": "DR24_BATCH_QUERY",
+            "source": "ztf_dr24_hats",
+            "status": "RUNNING",
+            "requested_oids": [707],
+        },
+    )
+    assert running.status_code == 200
+
+    second = client.post("/v1/workspaces", json={"name": "Different workspace"})
+    assert second.status_code == 200
+    second_id = second.json()["workspace_id"]
+    assert second_id != first_id
+
+    completed = client.post(
+        "/v1/workspaces/operations",
+        json={
+            "workspace_id": first_id,
+            "operation_id": operation_id,
+            "operation_type": "DR24_BATCH_QUERY",
+            "source": "ztf_dr24_hats",
+            "status": "SUCCEEDED",
+            "requested_oids": [707],
+            "returned_oids": [707],
+            "missing_oids": [],
+            "payload_sha256_by_oid": {"707": "7" * 64},
+        },
+    )
+    assert completed.status_code == 200
+    assert completed.json()["status"] == "SUCCEEDED"
+
+    active_second = client.get("/v1/workspaces/active").json()["workspace"]
+    assert active_second["workspace_id"] == second_id
+    assert active_second["last_operation"] is None
+
+    reopened_first = client.post(f"/v1/workspaces/{first_id}/open")
+    assert reopened_first.status_code == 200
+    operation = reopened_first.json()["last_operation"]
+    assert operation["operation_id"] == operation_id
+    assert operation["status"] == "SUCCEEDED"
+    assert operation["requested_oids"] == [707]
+    assert operation["returned_oids"] == [707]
