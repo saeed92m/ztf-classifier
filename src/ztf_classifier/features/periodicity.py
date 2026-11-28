@@ -20,10 +20,11 @@ def lomb_scargle_features(
     implementation used by the v0.2 scientific baseline.
 
     Required columns:
-        mjd, mag, magerr
+        the selected time_column, mag, magerr
 
     Invalid observations are removed using the historical validity
-    criteria. At least 10 valid observations are required.
+    criteria. At least 10 valid observations are required. The time column
+    is explicit so source-native time scales are not silently relabelled.
     """
     required = {time_column, "mag", "magerr"}
     missing = required - set(lc.columns)
