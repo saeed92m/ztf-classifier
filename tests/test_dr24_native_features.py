@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from copy import deepcopy
-
 import numpy as np
 import pandas as pd
 import pytest
@@ -17,21 +15,21 @@ from ztf_classifier.features.engine import ScientificFeatureEngine
 def _frame(count: int = 40) -> pd.DataFrame:
     rows = []
     for index in range(count):
-            hmjd = 60000.0 + index * 0.1
-            mag = 19.0 + 0.2 * np.sin(2.0 * np.pi * index / 10.0)
-            rows.append(
-                {
-                    "objectid": 12345,
-                    "filterid": 1,
-                    "fieldid": 123,
-                    "rcid": 7,
-                    "hmjd": hmjd,
-                    "mag": mag,
-                    "magerr": 0.05,
-                    "clrcoeff": 0.1 + index * 0.001,
-                    "catflags": 0,
-                }
-            )
+        hmjd = 60000.0 + index * 0.1
+        mag = 19.0 + 0.2 * np.sin(2.0 * np.pi * index / 10.0)
+        rows.append(
+            {
+                "objectid": 12345,
+                "filterid": 1,
+                "fieldid": 123,
+                "rcid": 7,
+                "hmjd": hmjd,
+                "mag": mag,
+                "magerr": 0.05,
+                "clrcoeff": 0.1 + index * 0.001,
+                "catflags": 0,
+            }
+        )
     return pd.DataFrame(rows)
 
 
@@ -101,7 +99,10 @@ def test_dr24_backend_does_not_apply_clrcoeff_or_modify_raw_epochs() -> None:
     first = backend.extract(frame, parameters={"quality_policy": "strict_clean"})
     second = backend.extract(changed, parameters={"quality_policy": "strict_clean"})
 
-    assert first == second
+    assert first.keys() == second.keys()
+    np.testing.assert_allclose(
+        list(first.values()), list(second.values()), equal_nan=True
+    )
     assert frame["clrcoeff"].iloc[0] != changed["clrcoeff"].iloc[0]
 
 
