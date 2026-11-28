@@ -1396,7 +1396,7 @@ async function loadDR24Explorer() {
        '<option value="strict_clean"', savedFeatureResult?.diagnostics?.quality_policy === "strict_clean" ? " selected" : "", '>Strict clean (catflags = 0)</option>',
        '<option value="likely_usable"', savedFeatureResult?.diagnostics?.quality_policy === "likely_usable" ? " selected" : "", '>Likely usable (catflags < 32768)</option>',
        '</select>',
-      '<button class="secondary-button dr24-feature-button" type="button" data-objectid="', oid, '" data-quality-policy="', savedFeatureResult?.diagnostics?.quality_policy || "strict_clean", '">Compute experimental features</button>',
+      '<button class="secondary-button dr24-feature-button" type="button" data-objectid="', oid, '">Compute experimental features</button>',
       '</div>',
       '<div id="dr24FeatureResult-', oid, '" class="dr24-feature-result">',
       savedFeatureResult ? renderFeatureResult(savedFeatureResult) : '<p class="muted">Not computed. Classification is not evaluated by this action.</p>',
@@ -1405,30 +1405,14 @@ async function loadDR24Explorer() {
   }
 
   const dr24ResultsContainer = document.getElementById("dr24Results");
-  dr24ResultsContainer.addEventListener("change", event => {
-    const policySelect = event.target instanceof HTMLSelectElement &&
-      event.target.matches(".dr24-feature-policy") ? event.target : null;
-    if (!policySelect) return;
-    const recordPanel = policySelect.closest(".panel");
-    const featureButton = recordPanel?.querySelector(".dr24-feature-button");
-    if (!featureButton) return;
-    featureButton.dataset.qualityPolicy = policySelect.value;
-    for (const option of policySelect.options) {
-      if (option.value === policySelect.value) option.setAttribute("selected", "");
-      else option.removeAttribute("selected");
-    }
-    const activeSession = desktopDr24Session;
-    if (activeSession && activeSession === session) {
-      activeSession.resultsHtml = dr24ResultsContainer.innerHTML;
-    }
-  });
   dr24ResultsContainer.addEventListener("click", async event => {
     const target = event.target instanceof Element
       ? event.target.closest(".dr24-feature-button") : null;
     if (!target) return;
     const objectid = Number(target.dataset.objectid);
+    const controlRow = target.parentElement;
+    const policySelect = controlRow?.querySelector(".dr24-feature-policy");
     const recordPanel = target.closest(".panel");
-    const policySelect = recordPanel?.querySelector(".dr24-feature-policy");
     const resultBox = recordPanel?.querySelector(".dr24-feature-result");
     const targetWorkspaceId = desktopActiveWorkspaceId;
     const targetSession = session;
@@ -1438,8 +1422,7 @@ async function loadDR24Explorer() {
       resultBox.textContent = "Open a workspace before running DR24 feature analysis.";
       return;
     }
-    const qualityPolicy = target.dataset.qualityPolicy ||
-      policySelect?.value || "strict_clean";
+    const qualityPolicy = policySelect?.value || "strict_clean";
     if (policySelect) {
       for (const option of policySelect.options) {
         if (option.value === qualityPolicy) option.setAttribute("selected", "");
