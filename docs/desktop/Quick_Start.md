@@ -31,11 +31,11 @@ Built-in sample OIDs:
 
 The preview displays source-native DR24 data. It preserves HMJD, magnitude, magnitude error, colour coefficient, and catalogue flags. HMJD is not MJD.
 
-Descriptive statistics are not machine-learning features. Diagnostic QC is not a production-approved mask.
+Descriptive statistics are not machine-learning features. The separate feature action returns experimental features only. Diagnostic QC is not a production-approved mask.
 
 This preview does not provide validated classification, calibrated probabilities, abstention, or anomaly detection for the Park population. Do not present raw-data summaries as model predictions.
 
-See User_Manual.pdf in the release assets for full instructions and troubleshooting.
+See User_Manual.pdf in the verified Windows Desktop Preview workflow artifact for full instructions and troubleshooting.
 
 ## Experimental DR24 feature analysis
 
