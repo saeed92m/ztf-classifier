@@ -59,14 +59,24 @@ Do not delete application data during an upgrade. Do not assume that a public re
 
 ## Test evidence
 
-Populate this section only after the final exact-head workflow runs complete.
+Verified on PR head `84867ce678baf77e80157bbb7bd1cfc4e3ff4873` using GitHub merge ref `c22167c737aaac89bfc40a72fc83d3aa514ead7d`:
 
-- Format, lint and full test suite: pending.
-- Product Scope Audit and CodeQL: pending.
-- DR24 Batch Workbench UI Contract: pending.
-- Live DR24 HATS feature smoke: pending.
-- Windows installer build and install/launch/uninstall: pending.
-- Scientific Validation: source-backed scientific validation is not established by a green workflow alone.
+- Product Scope Audit: passed.
+- CodeQL: passed.
+- DR24 Batch Workbench UI Contract: passed; browser feature-action and workspace-restoration tests passed.
+- Live DR24 HATS feature smoke: passed for three pinned OIDs. The report records source payload hashes, selected epochs, feature schema, input hash and feature status `NOT_EVALUATED`.
+- Windows one-folder build, frozen-app self-test and WebView2 GUI smoke: passed.
+- Quick Start and User Manual PDFs: generated.
+- NSIS Preview 6 installer: built.
+- Silent install, launch and uninstall: passed on a clean hosted Windows runner.
+- SHA-256 manifest: generated and verified.
+- Candidate artifact: `15274945702`, 174,445,429 bytes. Installer SHA-256: `9210fc8b43125b84b92576b1e1b996a05c217f7a8c2fcbf27c1df6dfda87d8a7`.
+
+Limitations of this evidence:
+
+- Full CI lint failed on this head because of export/import ordering. The ordering fixes and canonical feature-output hash were committed later. Final-head CI and Windows rerun are pending.
+- The Scientific Validation workflow completed, but source-backed scientific validation jobs were skipped. No scientific validation claim is made.
+- Hosted Windows acceptance is not Park target-machine acceptance.
 
 ## Distribution and release gate
 
