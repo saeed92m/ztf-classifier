@@ -30,7 +30,8 @@ function activateDesktopDr24Session(workspaceId) {
       provenanceText: "",
       statusText: "No DR24 objects loaded.",
       payloadObjectIds: "",
-      lastAttemptFailure: null
+      lastAttemptFailure: null,
+      featureResults: {}
     });
   }
   desktopDr24Session = desktopDr24Sessions.get(id);
@@ -1166,7 +1167,7 @@ async function loadDR24Explorer() {
   mainCanvas.innerHTML = [
     '<div class="canvas-header"><div><div class="eyebrow">SOURCE EXPLORER · EXPERIMENTAL</div>',
     '<h1 id="viewTitle">DR24 Explorer</h1>',
-    '<p id="viewSubtitle">Native DR24 data only. No feature normalization or model inference.</p></div></div>',
+    '<p id="viewSubtitle">Native DR24 data and experimental source-native features. No model inference.</p></div></div>',
     '<section class="panel"><div class="panel-header"><div><div class="panel-title">Indexed multi-OID lookup</div>',
     '<div class="panel-subtitle">Enter 1–10 positive ZTF DR24 object IDs. Separate OIDs remain separate records; no broad catalog scan is performed.</div></div></div>',
     '<div style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;padding:12px 0">',
@@ -1247,7 +1248,7 @@ async function loadDR24Explorer() {
     return ids;
   }
 
-  function renderRecord(record, qc, summaryEntry) {
+  function renderRecord(record, qc, summaryEntry, savedFeatureResult) {
     const oid = Number(record.objectid);
     const summary = summaryEntry && summaryEntry.summary ? summaryEntry.summary : {};
     const stat = (value, digits = 3) =>
@@ -1263,7 +1264,7 @@ async function loadDR24Explorer() {
       '<div><span>Magnitude P05–P95 range</span><strong>', escapeHtml(stat(summary.mag_p05, 3)), ' – ', escapeHtml(stat(summary.mag_p95, 3)), '</strong></div>',
       '<div><span>Median non-negative magerr</span><strong>', escapeHtml(stat(summary.magerr_median, 4)), '</strong></div>',
       '</div>',
-      '<p class="muted">All finite HMJD/magnitude pairs are included, regardless of catflags. No epoch filtering, time conversion, photometry conversion, OID grouping, feature generation, or inference was performed.</p>'
+      '<p class="muted">All finite HMJD/magnitude pairs are included, regardless of catflags. This descriptive summary does not filter epochs, convert time or photometry, group OIDs, or perform inference. Use the separate feature action below to calculate experimental features.</p>'
     ].join("");
     const filterName = ({1:"g",2:"r",3:"i"})[record.filterid] || "unknown";
     const epochs = Array.isArray(record.epochs) ? record.epochs : [];
@@ -1350,7 +1351,17 @@ async function loadDR24Explorer() {
       tableRows || '<tr><td colspan="5">No epochs in payload.</td></tr>',
       '</tbody></table></div>',
       '<div class="panel-title" style="margin-top:18px">Raw-preserving QC assessment</div>',
-      '<pre class="report-content">', escapeHtml(qcText), '</pre></section>'
+      '<pre class="report-content">', escapeHtml(qcText), '</pre>',
+      '<div class="panel-title" style="margin-top:18px">Experimental DR24 feature analysis</div>',
+      '<div class="panel-subtitle">Single OID and filter only · source-native HMJD and magnitude · no v0.2 model compatibility</div>',
+      '<div style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;padding:10px 0">',
+      '<label for="dr24FeaturePolicy-', oid, '">Quality policy</label>',
+      '<select id="dr24FeaturePolicy-', oid, '" class="dr24-feature-policy"><option value="strict_clean">Strict clean (catflags = 0)</option><option value="likely_usable">Likely usable (catflags < 32768)</option></select>',
+      '<button class="secondary-button dr24-feature-button" type="button" data-objectid="', oid, '">Compute experimental features</button>',
+      '</div>',
+      '<div id="dr24FeatureResult-', oid, '" class="dr24-feature-result">',
+      savedFeatureResult ? renderFeatureResult(savedFeatureResult) : '<p class="muted">Not computed. Classification is not evaluated by this action.</p>',
+      '</div></section>'
     ].join("");
   }
 
@@ -1456,7 +1467,8 @@ async function loadDR24Explorer() {
         renderRecord(
           record,
           qcByOid.get(String(record.objectid)),
-          summaryByOid.get(String(record.objectid))
+          summaryByOid.get(String(record.objectid)),
+          targetSession?.featureResults?.[String(record.objectid)] || null
         )
       );
       const resultsHtml = rendered.join("") ||
@@ -1477,6 +1489,7 @@ async function loadDR24Explorer() {
 
       // Persist the completed request to its captured workspace session first.
       if (targetSession) {
+        targetSession.featureResults = {};
         targetSession.payload = payload;
         targetSession.payloadObjectIds = objectids.join(", ");
         targetSession.rawExport = lastRawExport;
