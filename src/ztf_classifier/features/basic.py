@@ -14,9 +14,10 @@ def basic_band_features(
     """Extract basic photometric features from one ZTF band.
 
     Required columns:
-        mjd, mag, magerr
+        the selected time_column, mag, magerr
 
-    Rows with non-finite values or non-positive magerr are ignored.
+    Rows with non-finite values or non-positive magerr are ignored. The time
+    column is explicit so source-native time scales are not silently relabelled.
 
     The numerical definitions match the historical notebook implementation.
     """
