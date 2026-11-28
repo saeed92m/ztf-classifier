@@ -503,6 +503,48 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
             )
             assert page.locator("#dr24Results .panel").count() == 1
             assert backend.calls == [(101, 202), (303,), (404, 505), (606,), (707,)]
+            # The source-native feature action must run on the DR24 OID,
+            # remain separate from the ALeRCE executor, and restore with the workspace.
+            backend.mode = "features"
+            page.locator("#dr24LoadButton").click()
+            page.wait_for_function(
+                "() => document.querySelector('#dr24Status')?.textContent.includes('Raw DR24 response received')",
+                timeout=10_000,
+            )
+            assert page.locator("#dr24Results .dr24-feature-button").count() == 1
+            page.locator(".dr24-feature-button").click()
+            page.wait_for_function(
+                "() => document.querySelector('#dr24FeatureResult-707')?.textContent.includes('ztf-dr24-native-feature-v1')",
+                timeout=10_000,
+            )
+            feature_text = page.locator("#dr24FeatureResult-707").inner_text()
+            assert "NOT EVALUATED" in feature_text
+            assert "Input SHA-256" in feature_text
+            assert "g_n_obs" not in feature_text
+            assert "r_n_obs" in feature_text
+            assert "No model inference" in feature_text
+            assert "Classification was not evaluated" in page.locator(
+                "#dr24Status"
+            ).inner_text()
+            assert backend.calls == [
+                (101, 202),
+                (303,),
+                (404, 505),
+                (606,),
+                (707,),
+                (707,),
+            ]
+
+            page.locator('[data-view="desktop-home"]').click()
+            page.locator('[data-view="dr24"]').click()
+            page.wait_for_function(
+                "() => document.querySelector('#dr24FeatureResult-707')?.textContent.includes('ztf-dr24-native-feature-v1')",
+                timeout=5_000,
+            )
+            assert "NOT EVALUATED" in page.locator(
+                "#dr24FeatureResult-707"
+            ).inner_text()
+            assert backend.calls[-1] == (707,)
             browser.close()
     finally:
         server.should_exit = True
