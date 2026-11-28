@@ -341,7 +341,7 @@ class DR24NativeFeatureBackend:
 __all__ = [
     "DR24_DEFAULT_FEATURE_PARAMETERS",
     "DR24_FEATURE_QC_POLICY_ID",
-    "build_dr24_feature_parameters",
     "DR24_FEATURE_SCHEMA_VERSION",
     "DR24NativeFeatureBackend",
+    "build_dr24_feature_parameters",
 ]
