@@ -77,8 +77,8 @@
       "CodeQL run 46156815565 passed.",
       "Product Scope Audit run 46156815535 passed.",
       "Scientific Validation contract run 46156815508 passed its benchmark/lifecycle contract and local artifact-audit regression tests; all source-backed scientific acquisition and independent benchmark jobs were skipped. This is not scientific validation.",
-      "All four inline review threads are resolved. The latest automated code review reports four findings closed and no remaining issues.",
-      "The PR remains open and Draft pending project-owner review/merge decision."
+      "The four original implementation review threads are resolved. A follow-up documentation review identified one inaccurate PR-state sentence in this cycle record; that correction is tracked on the current PR head. No implementation review finding remains open.",
+      "The PR remains open and ready for review, pending the project owner's merge decision."
     ]
   },
   "failure_analysis": {
