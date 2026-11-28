@@ -1437,19 +1437,23 @@ async function loadDR24Explorer() {
           resultBox.isConnected) {
         resultBox.innerHTML = renderFeatureResult(result);
         targetSession.resultsHtml = dr24ResultsContainer.innerHTML;
+        const completedStatus =
+          "Experimental DR24 features computed for OID " + objectid +
+          ". Classification was not evaluated.";
+        targetSession.statusText = completedStatus;
         const currentStatus = document.getElementById("dr24Status");
-        if (currentStatus) {
-          currentStatus.textContent =
-            "Experimental DR24 features computed for OID " + objectid +
-            ". Classification was not evaluated.";
-        }
+        if (currentStatus) currentStatus.textContent = completedStatus;
       }
     } catch (error) {
       if (desktopActiveWorkspaceId === targetWorkspaceId &&
           desktopDr24Session === targetSession &&
           resultBox.isConnected) {
-        resultBox.innerHTML = '<p class="muted">Feature analysis failed. No alternate source was used: ' +
-          escapeHtml(error.message || "DR24 feature analysis failed.") + '</p>';
+        const failureText =
+          "DR24 feature analysis failed. No alternate source was used: " +
+          (error.message || "DR24 feature analysis failed.");
+        resultBox.innerHTML = '<p class="muted">' +
+          escapeHtml(failureText) + '</p>';
+        targetSession.statusText = failureText;
         targetSession.resultsHtml = dr24ResultsContainer.innerHTML;
       }
     } finally {
