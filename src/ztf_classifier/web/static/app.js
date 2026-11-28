@@ -1410,8 +1410,9 @@ async function loadDR24Explorer() {
       ? event.target.closest(".dr24-feature-button") : null;
     if (!target) return;
     const objectid = Number(target.dataset.objectid);
-    const policySelect = document.getElementById("dr24FeaturePolicy-" + objectid);
-    const resultBox = document.getElementById("dr24FeatureResult-" + objectid);
+    const recordPanel = target.closest(".panel");
+    const policySelect = recordPanel?.querySelector(".dr24-feature-policy");
+    const resultBox = recordPanel?.querySelector(".dr24-feature-result");
     const targetWorkspaceId = desktopActiveWorkspaceId;
     const targetSession = session;
     if (!Number.isSafeInteger(objectid) || objectid <= 0 || !resultBox) return;
