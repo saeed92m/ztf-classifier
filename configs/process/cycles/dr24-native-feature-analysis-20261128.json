@@ -1,13 +1,15 @@
 {
   "schema_version": "1.1",
   "stage_id": "dr24-native-feature-analysis-20261128",
-  "objective": "Connect indexed DR24 HATS source-native observations to a separate, versioned single-OID feature-analysis path without changing the frozen v0.2.0 model contract.",
+  "objective": "Connect indexed DR24 HATS source-native observations to a separate, versioned single-OID feature-analysis path and prepare a distinct Preview 6 Windows candidate installer without publishing a release.",
   "previous_knowledge_consumed": [
     "Main contains bounded DR24 HATS raw retrieval and descriptive diagnostics, but the normal analysis executor remains ALeRCE-backed.",
     "The frozen v0.2 feature extractor expects MJD, fid, mag and magerr and must not receive DR24 HMJD through a silent rename.",
     "DR24 HMJD is HJD minus 2400000.5; native mag assumes AB g-r=0 and clrcoeff requires a known source color.",
     "A DR24 OID is scoped by filter, field and quadrant. Different OIDs must not be grouped without confirmed source identity.",
-    "The frozen baseline_v0.2 production artifact remains unavailable in the current repository and cannot be substituted by the lab-smoke artifact."
+    "The frozen baseline_v0.2 production artifact remains unavailable in the current repository and cannot be substituted by the lab-smoke artifact.",
+    "The active Windows desktop workflow and installer still used Preview 5 version strings, filenames, release tag and notes; Preview 5 assets must remain unchanged.",
+    "The Park worksheet has 15 claims. Preview 6 publication also requires written Park evaluation and distribution terms."
   ],
   "baseline": {
     "revision": "main@b4b5483c3ec782baf65df90da02855552fa5b33f",
@@ -43,7 +45,10 @@
     "scientific_gate_affected": true,
     "evidence": [
       "A separate DR24-native feature backend, explicit quality-policy parameters, provenance hash and API response contract have been added.",
-      "Unit and API regression tests cover source-native HMJD, native photometry, strict and likely-usable QC modes, single-OID identity, no ALeRCE fallback and explicit NOT_EVALUATED classification status."
+      "Unit and API regression tests cover source-native HMJD, native photometry, strict and likely-usable QC modes, single-OID identity, no ALeRCE fallback and explicit NOT_EVALUATED classification status.",
+      "Preview 6 uses a distinct 0.1.0-preview.6 NSIS product version, numeric file version 0.1.0.6, installer filename, release tag and release-notes file. Preview 5 files remain unchanged.",
+      "The Windows publish job is gated by three explicit manual confirmations and a release-notes NO-GO marker. No release or tag is created by this PR.",
+      "The Windows candidate artifact upload condition includes this feature branch so the exact Preview 6 installer and evidence can be inspected without publishing a release."
     ],
     "blocker": "Exact-head CI, live DR24 HATS feature execution, independent data/label association, approved QC, model training and scientific evaluation remain outstanding."
   },
@@ -56,7 +61,9 @@
     "unresolved": [
       "The current feature endpoint is a single-OID, single-filter feature path. Cross-OID and cross-band analysis requires confirmed identity evidence.",
       "The current DR24 quality policies are experimental and are not approved production model-input masks.",
-      "The feature schema is not compatible with baseline_v0.2 and no DR24 model is trained or registered."
+      "The feature schema is not compatible with baseline_v0.2 and no DR24 model is trained or registered.",
+      "The Preview 6 installer and live DR24 feature smoke have not yet passed the final exact-head Windows workflow.",
+      "The target Park machine has not been tested. A hosted Windows runner is not a substitute for Park's own clean-machine acceptance."
     ]
   },
   "knowledge_extraction": {
@@ -65,7 +72,9 @@
       "Source-native time semantics can be preserved by passing an explicit time-column name to shared numerical feature functions.",
       "A separate DR24 feature schema can coexist with v0.2 without changing its feature order or model artifact contract.",
       "One-OID feature extraction must reject mixed object IDs, filters, fields and quadrants.",
-      "A feature-only endpoint can report diagnostics and provenance without claiming model inference."
+      "A feature-only endpoint can report diagnostics and provenance without claiming model inference.",
+      "Preview 5 and Preview 6 require separate immutable tags, filenames, release notes and installer versions.",
+      "The public publish path must require explicit confirmation of all 15 worksheet claims and written distribution terms; a NO-GO release note must block publication."
     ]
   },
   "regression": {
@@ -74,7 +83,10 @@
       "Run exact-head Format, Lint, lifecycle, full Test Suite, API tests, dependency audit and CodeQL.",
       "Run the bounded live DR24 HATS integration test against a pinned OID and compare returned payload and feature provenance.",
       "Verify the Workbench UI exposes this path without presenting feature output as a classification.",
-      "Complete labelled cohort, independent evaluation, calibration, abstention, anomaly, SHAP and clean-Windows acceptance gates."
+      "Complete labelled cohort, independent evaluation, calibration, abstention, anomaly, SHAP and clean-Windows acceptance gates.",
+      "Verify the exact-head Preview 6 NSIS installer, SHA-256 manifest, manuals, live DR24 report, silent install, launch and uninstall on the Windows runner.",
+      "Verify the Preview 6 artifact is uploaded to the PR workflow run and inspect its contents and checksums.",
+      "Perform the Park target machine acceptance and obtain written distribution terms before any publication."
     ]
   },
   "decision": "REVISE",
@@ -82,6 +94,9 @@
     "Do not route DR24-native features into baseline_v0.2.",
     "Do not merge different DR24 OIDs to synthesize a multi-band object without confirmed physical-source identity.",
     "Do not present null/ineligible features as zero or impute them.",
-    "The API response must keep classification_status=NOT_EVALUATED until a separately versioned DR24 model passes independent validation."
+    "The API response must keep classification_status=NOT_EVALUATED until a separately versioned DR24 model passes independent validation.",
+    "Do not publish Preview 6 while its release notes contain DRAFT — NO-GO.",
+    "Do not create desktop-v0.1.0-preview.6 until all 15 acceptance claims and written Park distribution terms are confirmed.",
+    "A Windows-hosted CI installer test does not replace acceptance on the Park target machine."
   ]
 }
