@@ -79,7 +79,8 @@
       "Verified that the source identity module defines contracts only and does not perform cross-matching.",
       "Added the proposed cohort and feature-compatibility contract at docs/acceptance/PARK_DR24_COHORT_AND_FEATURE_COMPATIBILITY_CONTRACT_2026-11-25.md.",
       "No external acquisition, data download, cross-match, feature run, or model training was performed.",
-      "Re-read the Project Owner's Issue #253 acceptance clarifications. Updated the contract to state that small source-group runs are diagnostic/demo only and that the complete frozen eligible cohort must be processed and reconciled; added BTS as a separate scoped independent-evaluation layer."
+      "Re-read the Project Owner's Issue #253 acceptance clarifications. Updated the contract to state that small source-group runs are diagnostic/demo only and that the complete frozen eligible cohort must be processed and reconciled; added BTS as a separate scoped independent-evaluation layer.",
+      "Resolved the documentation review finding on the proposed 100,000-light-curve counting sentence: the `n_eligible_labelled_lightcurves` code span now renders correctly. This formatting correction does not change the proposed count definition or approve the counting rule."
     ],
     "blocker": "Acquire and verify the labelled source manifest through the approved manual workflow, implement and validate the cross-match ledger, approve the DR24 time/photometry/QC/feature contract, and then run bounded source-backed tests."
   },
