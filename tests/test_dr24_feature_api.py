@@ -132,3 +132,29 @@ def test_dr24_feature_endpoint_rejects_unknown_quality_policy() -> None:
     assert response.status_code == 422
     assert response.json()["code"] == "request_validation_failed"
     assert service.alerce_calls == 0
+
+
+def test_generic_alerce_analysis_routes_reject_dr24_backend_without_fallback() -> None:
+    service = FakeDR24ObservationService()
+    client = TestClient(
+        create_app(
+            ApiSettings(),
+            observation_service=service,  # type: ignore[arg-type]
+        )
+    )
+
+    synchronous = client.post(
+        "/v1/objects/ZTF17test/analysis",
+        json={"feature_backend": "dr24_native"},
+    )
+    queued = client.post(
+        "/v1/objects/ZTF17test/jobs",
+        json={"feature_backend": "dr24_native"},
+    )
+
+    assert synchronous.status_code == 422
+    assert synchronous.json()["code"] == "feature_backend_source_mismatch"
+    assert queued.status_code == 422
+    assert queued.json()["code"] == "feature_backend_source_mismatch"
+    assert service.alerce_calls == 0
+    assert service.requested == []
