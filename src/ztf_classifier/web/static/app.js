@@ -1258,6 +1258,7 @@ async function loadDR24Explorer() {
         escapeHtml(display) + "</td></tr>";
     }).join("");
     const hash = result?.feature_provenance?.input_observation_sha256 || "unavailable";
+    const outputHash = result?.feature_provenance?.feature_output_sha256 || "unavailable";
     const warnings = Array.isArray(result?.warnings) ? result.warnings : [];
     return [
       '<div class="metadata-grid">',
@@ -1265,6 +1266,7 @@ async function loadDR24Explorer() {
       '<div><span>Classification</span><strong>NOT EVALUATED</strong></div>',
       '<div><span>Selected epochs</span><strong>', escapeHtml(result?.selected_epoch_count ?? "—"), '</strong></div>',
       '<div><span>Input SHA-256</span><strong class="hash-value">', escapeHtml(hash), '</strong></div>',
+      '<div><span>Feature output SHA-256</span><strong class="hash-value">', escapeHtml(outputHash), '</strong></div>',
       '</div>',
       warnings.length ? '<p class="muted">' + escapeHtml(warnings.join(" ")) + '</p>' : '',
       '<div class="catalog-table-wrap"><table class="metadata"><thead><tr><th>Feature</th><th>Value</th></tr></thead><tbody>',
