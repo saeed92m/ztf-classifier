@@ -43,7 +43,7 @@ The DR24 Explorer provides a separate feature action for each returned OID.
 
 1. Choose `strict_clean` or `likely_usable`.
 2. Select **Compute experimental features**.
-3. Review the feature values, selected epoch counts, input hash and QC diagnostics.
+3. Review the feature values, selected epoch counts, input hash, feature-output hash and QC diagnostics.
 
 The action uses one OID and one filter. It preserves HMJD and native magnitudes. It does not convert HMJD to MJD, apply color correction, or combine OIDs. It does not run a classifier. Null feature values are not imputed.
 
