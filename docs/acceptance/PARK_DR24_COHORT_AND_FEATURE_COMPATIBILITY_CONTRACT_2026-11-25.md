@@ -134,7 +134,7 @@ Report these counts separately:
 - `n_confirmed_source_groups`: distinct confirmed AOIC source identities.
 - `n_ambiguous`, `n_unmatched`, `n_empty`, `n_partial`, `n_rejected`, and `n_failed`.
 
-**Proposed acceptance interpretation:** apply the 100,000 target to `n_eligible_labelled_lightcurves), not to epochs, raw catalog rows, label-source rows or unique astrophysical sources. Report `n_confirmed_source_groups` separately.
+**Proposed acceptance interpretation:** apply the 100,000 target to `n_eligible_labelled_lightcurves`, not to epochs, raw catalog rows, label-source rows or unique astrophysical sources. Report `n_confirmed_source_groups` separately.
 
 This interpretation is a proposal. It must be confirmed against the Park acceptance authority before the cohort is declared to meet the target. Do not claim the target from the 123,496 ALeRCE source count or the 170,632 SCoPe DR16 light-curve count.
 
