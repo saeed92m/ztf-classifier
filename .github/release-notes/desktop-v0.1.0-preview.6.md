@@ -15,7 +15,7 @@ Preview 6 is an evaluation candidate for the Windows desktop application. It add
 - Connect indexed IRSA ZTF DR24 HATS light curves to a separate, versioned feature backend.
 - Add explicit `strict_clean` and `likely_usable` quality policies.
 - Preserve HMJD and native DR24 magnitude semantics.
-- Record the source, release, parameter manifest, input SHA-256 and feature-order SHA-256.
+- Record the source, release, parameter manifest, input SHA-256, feature-order SHA-256 and canonical feature-output SHA-256.
 - Add a feature-only API and a DR24 Explorer action.
 - Return null for ineligible feature slots. Do not impute missing values.
 - Reject mixed OIDs, filters, fields or quadrants. Do not infer physical-source identity.
