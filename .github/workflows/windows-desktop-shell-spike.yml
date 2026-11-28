@@ -41,7 +41,17 @@ on:
   workflow_dispatch:
     inputs:
       publish_preview:
-        description: "Create the public Windows evaluation pre-release after the exact main-branch build passes"
+        description: "Publish the Preview 6 pre-release. Requires both acceptance confirmations below."
+        required: true
+        default: false
+        type: boolean
+      park_acceptance_confirmed:
+        description: "Confirm all 15 Park worksheet claims have verified evidence."
+        required: true
+        default: false
+        type: boolean
+      distribution_terms_confirmed:
+        description: "Confirm written Park evaluation and distribution terms."
         required: true
         default: false
         type: boolean
@@ -370,7 +380,7 @@ jobs:
 
   publish-preview:
     name: Publish GitHub Windows preview pre-release
-    if: (github.event_name == 'workflow_dispatch' && inputs.publish_preview == true) || (github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[publish-desktop-preview]'))
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_preview == true && inputs.park_acceptance_confirmed == true && inputs.distribution_terms_confirmed == true
     needs: windows-build
     runs-on: ubuntu-latest
     permissions:
@@ -412,6 +422,15 @@ jobs:
           if manifest.get("signature_status") != "UNSIGNED_CHECKSUMMED":
               raise SystemExit("Unexpected installer signature status.")
           PY
+
+      - name: Verify Preview 6 release gate is open
+        shell: bash
+        run: |
+          if grep -q "DRAFT — NO-GO" .github/release-notes/desktop-v0.1.0-preview.6.md; then
+            echo "Preview 6 release notes are marked DRAFT — NO-GO."
+            exit 1
+          fi
+          echo "Release notes no longer carry the NO-GO marker."
 
       - name: Create GitHub pre-release with installer and documentation
         env:
