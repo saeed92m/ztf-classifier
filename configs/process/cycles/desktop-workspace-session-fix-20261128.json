@@ -25,12 +25,13 @@
     }
   ],
   "baseline": {
-    "revision": "d7e2062f75cda028c6ca1a97253e8e2c93a140c1",
+    "revision": "1f6f38bd83ccd3c09215e8e3dd0b9ea893c33e2d",
     "public_repo": "saeed92m/ztf-classifier",
     "branch": "fix/desktop-workspace-session-state-20261128",
     "pull_request": 325,
     "desktop_baseline": "Windows Preview 5 WebView-based Workbench",
-    "scientific_baseline": "v0.2.0 unchanged"
+    "scientific_baseline": "v0.2.0 unchanged",
+    "head_revision": "46e376ccefd2458ce526f2f77257260e761124bc"
   },
   "expected_improvement": [
     "correctness",
@@ -41,17 +42,17 @@
     "metrics": {
       "correctness": {
         "before": "DR24 navigation acceptance failed on an immediate post-navigation assertion; review found request results could be written to a newly active workspace.",
-        "after": "Workspace-bound request handling and asynchronous UI wait assertions added; exact-head browser result pending.",
+        "after": "The exact-head DR24 browser contract passed, including navigation restoration, new-workspace isolation, restored-export consistency, delayed in-flight workspace switching, and restoration of the originating workspace session. No numerical before/after metric was collected.",
         "status": "NOT_MEASURED"
       },
       "reliability": {
         "before": "A failed subsequent request could replace visible state; restored exports could leave stale rendered markup.",
-        "after": "Retain last successful payload and export; clear stale rendering on export restoration; exact-head verification pending.",
+        "after": "The exact-head browser contract passed for last-successful-result retention after a failed later acquisition and for delayed workspace response isolation. No quantitative reliability rate was measured.",
         "status": "NOT_MEASURED"
       },
       "reproducibility": {
         "status": "NOT_MEASURED",
-        "reason": "No exact-head workflow result is available for this cycle yet."
+        "reason": "The exact-head CI and Windows build/installer workflow runs are recorded below. The PR workflow skipped artifact upload by branch policy, so no downloadable installer artifact is claimed."
       },
       "memory": {
         "status": "NOT_MEASURED",
@@ -65,16 +66,19 @@
     "trade_off": "Keep WebView2 operational. Qt Quick/QML remains a prototype candidate. Do not add Qt or .NET production dependencies or change scientific behavior."
   },
   "validation": {
-    "status": "NOT_VERIFIED",
+    "status": "ENGINEERING_VERIFIED_ONLY",
     "scientific_gate_affected": false,
     "evidence": [
-      "PR #325 review identified two correctness risks: late DR24 responses can target the wrong workspace, and restored exports can retain stale rendered markup.",
-      "The branch now captures the request's originating workspace session and only updates visible state when that workspace remains active.",
-      "The branch now retains the last successful result and export after a failed later acquisition.",
-      "The branch now resets rendered state and records provenance/status when restoring a saved raw export.",
-      "Browser acceptance coverage now includes delayed in-flight workspace switching and failed-request retention.",
-      "Navigation tests now wait for asynchronous workspace restoration before checking the input state.",
-      "Desktop UI framework evaluation document records the current WebView2 baseline, Qt Quick/QML prototype path, and why WPF is not the primary multi-platform path."
+      "Exact PR head: 46e376ccefd2458ce526f2f77257260e761124bc; base main revision: 1f6f38bd83ccd3c09215e8e3dd0b9ea893c33e2d.",
+      "CI run 46156815540 passed all jobs: format, lint, cumulative lifecycle gate, test suite, runtime smoke, package build/verification, dependency audit and CI gate.",
+      "Windows Desktop Preview Build run 46156815551 passed live DR24 single/multi-OID smoke, desktop runtime tests, JavaScript syntax, Ruff, PyInstaller build, frozen self-test, real WebView2 GUI smoke, manual PDF generation, NSIS installer build, silent install/launch/uninstall, build manifest and SHA-256 generation.",
+      "The Windows workflow skipped preview installer artifact upload on this PR branch, and the publication job was skipped. No downloadable installer artifact or release is claimed.",
+      "DR24 Batch Workbench UI Contract run 46156815536 passed the deterministic Chromium browser contract and screenshot upload.",
+      "CodeQL run 46156815565 passed.",
+      "Product Scope Audit run 46156815535 passed.",
+      "Scientific Validation contract run 46156815508 passed its benchmark/lifecycle contract and local artifact-audit regression tests; all source-backed scientific acquisition and independent benchmark jobs were skipped. This is not scientific validation.",
+      "All four inline review threads are resolved. The latest automated code review reports four findings closed and no remaining issues.",
+      "The PR remains open and Draft pending project-owner review/merge decision."
     ]
   },
   "failure_analysis": {
@@ -98,23 +102,18 @@
     ]
   },
   "regression": {
-    "status": "NOT_VERIFIED",
-    "open_blockers": [
-      "Run the focused DR24 browser contract on the latest branch head, including retention of OID draft 707 when its request is in flight during a workspace switch.",
-      "Run the full CI workflow, including the cumulative lifecycle gate and test suite.",
-      "Run Windows desktop runtime, installer, install/launch/uninstall acceptance on the exact branch head.",
-      "Verify in-flight workspace isolation, export restoration, failed-request retention, no duplicate acquisition, and same-process workspace restoration.",
-      "Review all new code and test results before marking PR #325 ready for review.",
-      "Do not merge or publish a Preview release until all required gates pass."
-    ]
+    "status": "PASS",
+    "open_blockers": []
   },
-  "decision": "REVISE",
+  "decision": "ACCEPT",
   "knowledge_carried_forward": [
+    "This acceptance applies only to the scoped desktop workspace-session lifecycle correction; it does not accept Preview 6.",
     "Preview 5 remains immutable.",
     "Scientific baseline v0.2.0, model artifacts, taxonomy, 42-feature contract, QC semantics and scientific gates remain unchanged.",
-    "No Qt or .NET production dependency is approved.",
-    "Qt Quick/QML is the preferred prototype candidate; WebView2 remains the current baseline pending comparative evidence.",
-    "WPF is not the primary path for a Windows/Linux/macOS product.",
-    "Full UI migration requires a separate approved architecture decision after measured prototype results."
+    "Scientific source-backed jobs were skipped; no scientific validation claim is made.",
+    "Windows installer construction and install/launch/uninstall smoke passed, but PR-branch artifact upload was skipped.",
+    "No Qt or .NET production dependency is approved. Qt Quick/QML remains a prototype candidate; WebView2 remains the current baseline.",
+    "Full UI migration requires a separate approved architecture decision after measured prototype results.",
+    "Preview 6 remains NO-GO until its worksheet and written distribution gates are satisfied."
   ]
 }
