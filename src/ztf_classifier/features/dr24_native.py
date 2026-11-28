@@ -61,12 +61,6 @@ def _feature_names() -> tuple[str, ...]:
         names.extend(f"{band}_{name}" for name in _BASIC_RENAMES.values())
         names.append(f"{band}_median_sampling_interval_days")
         names.extend(f"{band}_{name}" for name in _PERIODICITY_FEATURES)
-    names.extend(
-        (
-            "g_minus_r_native_mag_offset_mean",
-            "g_minus_r_native_mag_offset_median",
-        )
-    )
     return tuple(names)
 
 
@@ -120,7 +114,7 @@ def _selected_epochs(
     observations: pd.DataFrame,
     parameters: Mapping[str, Any],
 ) -> tuple[dict[str, pd.DataFrame], dict[str, Any]]:
-    required = {"hmjd", "filterid", "mag", "magerr", "catflags"}
+    required = {"objectid", "filterid", "fieldid", "rcid", "hmjd", "mag", "magerr", "catflags"}
     missing = required - set(observations.columns)
     if missing:
         raise ValueError(
@@ -130,6 +124,17 @@ def _selected_epochs(
 
     effective = _parameters(parameters)
     frame = observations.copy(deep=True)
+    for identity_column in ("objectid", "filterid", "fieldid", "rcid"):
+        if frame[identity_column].nunique(dropna=False) != 1:
+            raise ValueError(
+                f"One DR24 feature run must contain exactly one {identity_column}."
+            )
+    filterid_value = pd.to_numeric(frame["filterid"], errors="coerce").iloc[0]
+    if filterid_value not in (1, 2):
+        raise ValueError(
+            "The DR24 native feature schema supports filterid 1 (g) or 2 (r); "
+            "filterid 3 (i) is not included."
+        )
     for column in ("hmjd", "filterid", "mag", "magerr", "catflags"):
         frame[column] = pd.to_numeric(frame[column], errors="coerce")
 
@@ -211,6 +216,8 @@ def _selected_epochs(
         },
         "bands": band_diagnostics,
         "classification_status": "NOT_EVALUATED",
+        "grouping_applied": False,
+        "single_oid_only": True,
         "interpretation": (
             "Source-native experimental features only. This output is not "
             "compatible with baseline_v0.2 and is not approved for model inference."
@@ -240,10 +247,9 @@ class DR24NativeFeatureBackend:
         effective = _parameters(parameters)
         selected, _ = _selected_epochs(observations, effective)
         features = {name: float("nan") for name in _feature_names()}
-        band_values: dict[str, np.ndarray] = {}
+
 
         for band, lightcurve in selected.items():
-            band_values[band] = lightcurve["mag"].to_numpy(dtype=float)
             prefix = f"{band}_"
             if len(lightcurve) >= effective["min_basic_observations"]:
                 basic = basic_band_features(lightcurve, time_column="hmjd")
@@ -271,16 +277,6 @@ class DR24NativeFeatureBackend:
                     value = periodicity.get(f"{band}_{source_name}")
                     if value is not None:
                         features[f"{prefix}{source_name}"] = float(value)
-
-        if len(band_values.get("g", ())) and len(band_values.get("r", ())):
-            g_values = band_values["g"]
-            r_values = band_values["r"]
-            features["g_minus_r_native_mag_offset_mean"] = float(
-                np.mean(g_values) - np.mean(r_values)
-            )
-            features["g_minus_r_native_mag_offset_median"] = float(
-                np.median(g_values) - np.median(r_values)
-            )
 
         return features
 
