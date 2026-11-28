@@ -7,6 +7,7 @@ from typing import Any
 
 import pandas as pd
 
+from ztf_classifier.features.dr24_native import DR24NativeFeatureBackend
 from ztf_classifier.features.contracts import (
     FeatureBackend,
     FeatureProvenance,
@@ -51,7 +52,7 @@ class ScientificFeatureEngine:
 
     def __init__(self, backends: list[FeatureBackend] | None = None) -> None:
         self._backends: dict[str, FeatureBackend] = {}
-        for backend in backends or [NativeV0_2Backend()]:
+        for backend in backends or [NativeV0_2Backend(), DR24NativeFeatureBackend()]:
             self.register_backend(backend)
 
     def register_backend(
