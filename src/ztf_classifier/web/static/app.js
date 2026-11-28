@@ -1264,6 +1264,7 @@ async function loadDR24Explorer() {
       '<div class="metadata-grid">',
       '<div><span>Feature schema</span><strong>', escapeHtml(result?.feature_schema_version || "—"), '</strong></div>',
       '<div><span>Classification</span><strong>NOT EVALUATED</strong></div>',
+      '<div><span>Quality policy</span><strong>', escapeHtml(result?.diagnostics?.quality_policy || "—"), '</strong></div>',
       '<div><span>Selected epochs</span><strong>', escapeHtml(result?.selected_epoch_count ?? "—"), '</strong></div>',
       '<div><span>Input SHA-256</span><strong class="hash-value">', escapeHtml(hash), '</strong></div>',
       '<div><span>Feature output SHA-256</span><strong class="hash-value">', escapeHtml(outputHash), '</strong></div>',
@@ -1391,7 +1392,10 @@ async function loadDR24Explorer() {
       '<div class="panel-subtitle">Single OID and filter only · source-native HMJD and magnitude · no v0.2 model compatibility</div>',
       '<div style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;padding:10px 0">',
       '<label for="dr24FeaturePolicy-', oid, '">Quality policy</label>',
-      '<select id="dr24FeaturePolicy-', oid, '" class="dr24-feature-policy"><option value="strict_clean">Strict clean (catflags = 0)</option><option value="likely_usable">Likely usable (catflags < 32768)</option></select>',
+      '<select id="dr24FeaturePolicy-', oid, '" class="dr24-feature-policy">', 
+       '<option value="strict_clean"', savedFeatureResult?.diagnostics?.quality_policy === "strict_clean" ? " selected" : "", '>Strict clean (catflags = 0)</option>',
+       '<option value="likely_usable"', savedFeatureResult?.diagnostics?.quality_policy === "likely_usable" ? " selected" : "", '>Likely usable (catflags < 32768)</option>',
+       '</select>',
       '<button class="secondary-button dr24-feature-button" type="button" data-objectid="', oid, '">Compute experimental features</button>',
       '</div>',
       '<div id="dr24FeatureResult-', oid, '" class="dr24-feature-result">',
@@ -1417,6 +1421,13 @@ async function loadDR24Explorer() {
       return;
     }
     const qualityPolicy = policySelect?.value || "strict_clean";
+    if (policySelect) {
+      for (const option of policySelect.options) {
+        if (option.value === qualityPolicy) option.setAttribute("selected", "");
+        else option.removeAttribute("selected");
+      }
+      targetSession.resultsHtml = dr24ResultsContainer.innerHTML;
+    }
     target.disabled = true;
     target.textContent = "Computing…";
     try {
