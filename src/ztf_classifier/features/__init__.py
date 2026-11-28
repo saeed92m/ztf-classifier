@@ -12,15 +12,15 @@ from .periodicity import lomb_scargle_features
 from .schema import REMOVED_V02_FEATURES, V02_FEATURES, select_v02_features
 
 __all__ = [
-    "REMOVED_V02_FEATURES",
-    "V02_FEATURES",
     "DR24_DEFAULT_FEATURE_PARAMETERS",
     "DR24NativeFeatureBackend",
-    "build_dr24_feature_parameters",
     "NativeV0_2Backend",
+    "REMOVED_V02_FEATURES",
     "ScientificFeatureEngine",
+    "V02_FEATURES",
     "basic_band_features",
     "basic_cross_band_features",
+    "build_dr24_feature_parameters",
     "extract_features_for_object",
     "lomb_scargle_features",
     "phase_fold",
