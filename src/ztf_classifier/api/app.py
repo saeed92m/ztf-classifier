@@ -1355,6 +1355,8 @@ def create_app(
             frame = pd.DataFrame.from_records(epochs)
             frame["objectid"] = int(record["objectid"])
             frame["filterid"] = int(record["filterid"])
+            frame["fieldid"] = int(record["fieldid"])
+            frame["rcid"] = int(record["rcid"])
             parameters = {"quality_policy": quality_policy}
             feature_result = selected_feature_engine.compute(
                 frame,
