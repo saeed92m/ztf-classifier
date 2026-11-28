@@ -7,6 +7,7 @@ or classify objects. The output is a separate, experimental feature schema.
 from __future__ import annotations
 
 from collections.abc import Mapping
+import hashlib
 from typing import Any
 
 import numpy as np
@@ -20,6 +21,30 @@ DR24_FEATURE_SOFTWARE_VERSION = "ztf-classifier-dr24-native-features-0.1"
 DR24_FEATURE_QC_POLICY_ID = "ztf-dr24-feature-eligibility-v1"
 DR24_FILTERS = {1: "g", 2: "r"}
 CATFLAGS_CLOUD_MOON_BIT = 1 << 15
+DR24_DEFAULT_FEATURE_PARAMETERS = {
+    "min_basic_observations": 10,
+    "min_periodicity_observations": 30,
+    "min_period_days": 0.05,
+    "samples_per_peak": 5,
+    "time_column": "hmjd",
+    "photometry_column": "mag",
+    "color_correction_applied": False,
+    "qc_policy_id": DR24_FEATURE_QC_POLICY_ID,
+    "source": "IRSA ZTF DR24 Lightcurves HATS",
+    "release": "DR24",
+}
+
+
+def build_dr24_feature_parameters(quality_policy: str) -> dict[str, Any]:
+    """Return the complete, explicit parameter manifest for one DR24 run."""
+    if quality_policy not in {"strict_clean", "likely_usable"}:
+        raise ValueError(
+            "quality_policy must be 'strict_clean' or 'likely_usable'."
+        )
+    return {
+        **DR24_DEFAULT_FEATURE_PARAMETERS,
+        "quality_policy": quality_policy,
+    }
 
 _BASIC_RENAMES = {
     "n_obs": "n_obs",
@@ -76,16 +101,17 @@ def _parameters(parameters: Mapping[str, Any]) -> dict[str, Any]:
     if (
         isinstance(min_basic, bool)
         or not isinstance(min_basic, int)
-        or min_basic < 2
+        or min_basic < 10
     ):
-        raise ValueError("min_basic_observations must be an integer >= 2.")
+        raise ValueError("min_basic_observations must be an integer >= 10.")
     if (
         isinstance(min_periodicity, bool)
         or not isinstance(min_periodicity, int)
+        or min_periodicity < 30
         or min_periodicity < min_basic
     ):
         raise ValueError(
-            "min_periodicity_observations must be an integer >= min_basic_observations."
+            "min_periodicity_observations must be an integer >= 30 and >= min_basic_observations."
         )
     if (
         isinstance(min_period, bool)
@@ -199,8 +225,15 @@ def _selected_epochs(
             ),
         }
 
+    feature_names = _feature_names()
+    feature_order_sha256 = hashlib.sha256(
+        "\\n".join(feature_names).encode("utf-8")
+    ).hexdigest()
     diagnostics = {
         "schema_version": "ztf-dr24-native-feature-diagnostics-v1",
+        "feature_count": len(feature_names),
+        "feature_names": list(feature_names),
+        "feature_order_sha256": feature_order_sha256,
         "policy_id": DR24_FEATURE_QC_POLICY_ID,
         "policy_status": "EXPERIMENTAL_NOT_MODEL_APPROVED",
         "quality_policy": effective["quality_policy"],
@@ -306,7 +339,9 @@ class DR24NativeFeatureBackend:
 
 
 __all__ = [
+    "DR24_DEFAULT_FEATURE_PARAMETERS",
     "DR24_FEATURE_QC_POLICY_ID",
+    "build_dr24_feature_parameters",
     "DR24_FEATURE_SCHEMA_VERSION",
     "DR24NativeFeatureBackend",
 ]
