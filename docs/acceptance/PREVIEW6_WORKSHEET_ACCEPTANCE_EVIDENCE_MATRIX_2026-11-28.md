@@ -62,23 +62,33 @@ Verified facts:
 5. The original production model artifact is tracked as unavailable/blocked in Issue #282. A lab-smoke artifact or interface test is not a substitute.
 6. The model card explicitly states that scientific-anomaly evidence is `not_evaluated`. OOD scores must remain a separate output.
 
+### PR #329 candidate implementation (not yet merged)
+
+- Adds `src/ztf_classifier/features/dr24_native.py` and registers a separate `dr24_native` backend.
+- Adds `POST /v1/dr24/objects/{objectid}/features` with source, release, policy, threshold, input-hash and feature-order provenance.
+- Adds a DR24 Explorer feature action. The action reports `NOT_EVALUATED` and does not call a model.
+- Adds unit and API tests for HMJD semantics, QC policies, single-OID identity, no ALeRCE fallback and missing-value handling.
+- Adds a browser integration test for feature execution and workspace restoration.
+- Extends the pinned live DR24 API smoke test to exercise the feature endpoint for three source-backed OIDs. The exact-head live result is pending.
+- Prepares a separate Preview 6 installer version, workflow artifact and NO-GO release-notes draft. No tag or release is created.
+
 ## 4. Preview 6 release blockers
 
 PR #329 adds a source-native DR24 feature-only path and a Preview 6 Windows candidate build. These changes improve the evidence for WKS-01, WKS-03, WKS-04, WKS-11, WKS-12 and WKS-15. They do not satisfy the scientific model, independent evaluation, calibration, abstention, anomaly, explainability or Park acceptance gates. Exact-head CI and live HATS results are pending.
 
 These blockers must be resolved with evidence. Do not lower acceptance criteria to make a workflow green.
 
-1. Implement and test a provenance-preserving DR24-to-feature path. Do not silently rename HMJD to MJD or treat native photometry as ALeRCE-corrected photometry.
+1. Complete verification of the source-native DR24-to-feature path. PR #329 implements a single-OID feature-only route with explicit HMJD/native-photometry semantics and provenance. Exact-head live HATS evidence, independent numerical reference checks and a production-approved QC policy remain required.
 2. Pin a public labelled dataset and implement an auditable association process. Keep ambiguous and unmatched associations visible.
 3. Produce an evaluated classifier using a traceable dataset. Recover and authenticate the original baseline artifact if claiming `baseline_v0.2`; otherwise use a clearly new model version and lineage.
 4. Implement and evaluate calibration, uncertainty and abstention on held-out data.
 5. Implement a distinct scientific anomaly workflow. Do not relabel OOD as anomaly detection.
 6. Execute SHAP explanations on the accepted model and validate the outputs.
 7. Run independent, leakage-aware evaluation and publish a reproducible report with limitations.
-8. Integrate these exact workflows into the desktop dashboard, API, batch execution, reports and exports.
-9. Complete exact-head CI, Windows build/install/uninstall tests, and a clean Windows acceptance run.
+8. Extend the new feature-only desktop/API path into the accepted end-to-end model workflow, batch execution, persisted results, reports and exports. PR #329 does not implement those remaining stages.
+9. Complete exact-head CI, the Preview 6 Windows installer build/install/launch/uninstall, and the Park target-machine clean Windows acceptance run. Hosted Windows CI is necessary evidence but does not replace Park acceptance.
 10. Resolve written Park evaluation/distribution terms before distributing a binary. Issue #293 records that proprietary ownership is approved but the limited evaluation/demo terms are not yet approved or published.
-11. Verify the Preview 6 Windows installer, checksum, manuals and install/launch/uninstall on the exact PR head. PR #329 now uses a distinct Preview 6 tag, asset names and release-notes path. The release job requires explicit confirmation of all 15 worksheet claims and written Park terms. Do not publish while the release notes are marked NO-GO.
+11. Verify the Preview 6 Windows installer, checksum, manuals and install/launch/uninstall on the exact PR head. PR #329 prepares a distinct Preview 6 tag, asset names and release-notes path. The release job requires explicit confirmation of all 15 worksheet claims and written Park terms. Do not publish while the release notes are marked NO-GO.
 
 ## 5. Scope decisions
 
