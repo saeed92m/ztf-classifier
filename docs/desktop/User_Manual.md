@@ -11,6 +11,7 @@ Supported functions:
 - Retrieve 1 to 10 positive, unique ZTF object IDs per request.
 - Display source-native HMJD and magnitude light curves.
 - Inspect raw epoch records, diagnostic QC, descriptive statistics, and provenance.
+- Compute experimental source-native DR24 features for one OID and filter.
 - Save and restore raw JSON exports with QC and provenance.
 
 This is a data-inspection prototype. It is not a scientifically accepted classifier for the Park target population.
@@ -54,7 +55,7 @@ The plot uses source-native HMJD and magnitude values. It shows reported magnitu
 
 The plot omits rows without finite numeric HMJD/magnitude pairs. Those rows remain in the raw payload and export. Descriptive statistics include all finite HMJD/magnitude pairs regardless of catalogue flags. No epoch filtering is applied.
 
-Descriptive statistics are not model features. Diagnostic QC is not a production-approved quality mask.
+Descriptive statistics are not model features. The separate DR24 feature action returns experimental features only. Diagnostic QC is not a production-approved quality mask.
 
 ## Provenance and export
 
@@ -64,15 +65,34 @@ After a successful retrieval, select Download raw JSON + QC. The application sav
 
 To restore the latest export, open Workspaces and select Restore export. Then open Reports and exports and download the restored JSON.
 
+## Experimental DR24 feature analysis
+
+For each DR24 record, select a quality policy and choose **Compute experimental features**.
+
+- `strict_clean` uses `catflags == 0`.
+- `likely_usable` uses `catflags < 32768`.
+- The endpoint requires finite HMJD, magnitude and positive magnitude error.
+- HMJD is used directly. No time conversion is applied.
+- Native magnitude is used. No color correction is applied.
+- The feature request accepts one OID, filter, field and quadrant.
+- The schema contains 56 fixed feature slots. The absent band remains null.
+- Null values are not imputed.
+- The response includes the source, release, selected epoch counts, parameter manifest, input SHA-256 and feature-order SHA-256.
+- The action does not perform classification or produce probabilities.
+
+The feature schema is experimental and is not approved for production inference. It is not compatible with the frozen v0.2.0 model.
+
 ## Limitations
 
 - Internet access is required for live DR24 retrieval.
 - Each request is limited to 1–10 OIDs.
-- No HMJD-to-MJD conversion, magnitude conversion, epoch filtering, production quality mask, frozen model feature generation, or cross-OID source grouping is performed.
+- The raw-data view does not convert HMJD to MJD or apply magnitude correction.
+- The experimental feature action filters a copy of the epochs under the selected QC policy. It does not change the raw payload.
+- The experimental feature schema is not compatible with the frozen v0.2.0 model. No model inference is performed.
+- Cross-OID grouping is not performed. The feature action rejects mixed OIDs, filters, fields, or quadrants.
 - Classification, calibrated probabilities, abstention, anomaly detection, and transferability are not accepted for the Park target population.
 - Do not present raw summaries as model predictions.
 - A ZTF OID is a catalogue identifier. It does not prove physical-source identity.
-- CPVS candidate-membership discrepancy remains an open scientific validation blocker.
 - A successful desktop build is not scientific validation.
 
 ## Troubleshooting
