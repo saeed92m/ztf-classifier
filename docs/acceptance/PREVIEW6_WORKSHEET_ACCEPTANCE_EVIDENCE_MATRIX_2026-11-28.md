@@ -3,7 +3,7 @@
 - Date: 2026-11-28
 - Status: **NOT READY — evidence ledger only**
 - Controlling source: Park acceptance worksheet AP-02-140503, uploaded as `261007-091750-354.docx`
-- Audited repository revision: `main@1f6f38bd83ccd3c09215e8e3dd0b9ea893c33e2d`
+- Audited repository revision: `main@18fa1a822b159463c0e551b337415dfd139009ba`; candidate changes in PR #329 at `09473f953160dbe3cefdad89617bae76074e02fd` (exact-head validation pending)
 - Delivery format: Founder-selected Windows installable GitHub pre-release
 - Scope rule: This matrix maps worksheet claims only. It does not import requirements from the separate technical dossier.
 
@@ -13,21 +13,21 @@ This file is an evidence ledger. A requirement is not accepted because a UI exis
 
 | ID | Worksheet claim | Source | Minimum evidence required | Current status at audited revision |
 |---|---|---|---|---|
-| WKS-01 | Public ZTF DR24 light-curve ingestion | 2-4, 2-10 | Real DR24 retrieval; source-native identifiers; release/schema/query metadata; payload hashes; explicit missing/empty/failed states | **PARTIAL** — bounded native HATS retrieval exists; current adapter explicitly does not normalize or feed the model |
+| WKS-01 | Public ZTF DR24 light-curve ingestion | 2-4, 2-10 | Real DR24 retrieval; source-native identifiers; release/schema/query metadata; payload hashes; explicit missing/empty/failed states | **PARTIAL** — bounded native HATS retrieval and a source-native single-OID feature endpoint exist in PR #329; exact-head live HATS evidence is pending; no labelled cohort is connected |
 | WKS-02 | Traceable data management and labelled public data | 2-10 | Pinned label source/version; source IDs; taxonomy and label provenance; reproducible association to DR24 records; retained unmatched/ambiguous cases | **NOT VERIFIED** — repository benchmark is 150 ALeRCE-labelled objects; a full labelled DR24 training cohort and source-to-DR24 association are not evidenced |
-| WKS-03 | Preprocessing and quality control for irregular/noisy light curves | 2-6, 2-10 | Versioned time/photometry semantics; documented QC policy; missingness and exclusion ledger; tests for irregular sampling, bad errors, flags and edge cases | **PARTIAL** — v0.2 preprocessing exists for internal MJD/fid/mag/magerr; DR24 HATS remains native HMJD/photometry and is not yet connected to that pipeline |
-| WKS-04 | Scientific feature engineering | 2-6, 2-10 | Versioned feature schema; reproducible extraction from eligible DR24 curves; numerical tests; feature provenance and output hashes | **NOT VERIFIED for DR24** — frozen 42-feature v0.2 extractor exists, but its input contract is not proven equivalent to DR24 HATS |
+| WKS-03 | Preprocessing and quality control for irregular/noisy light curves | 2-6, 2-10 | Versioned time/photometry semantics; documented QC policy; missingness and exclusion ledger; tests for irregular sampling, bad errors, flags and edge cases | **PARTIAL** — PR #329 adds explicit experimental `strict_clean` and `likely_usable` policies and source-native HMJD/magnitude eligibility; no production QC policy is approved |
+| WKS-04 | Scientific feature engineering | 2-6, 2-10 | Versioned feature schema; reproducible extraction from eligible DR24 curves; numerical tests; feature provenance and output hashes | **PARTIAL — PR #329** — experimental 56-slot `ztf-dr24-native-feature-v1` schema, deterministic feature-order hash, input hash, parameter manifest and unit/API/UI tests are added; live HATS and independent numerical validation are pending; not compatible with v0.2 |
 | WKS-05 | XGBoost/LightGBM classification and initial evaluation | 2-6, 2-10 | Train and evaluate XGBoost and LightGBM on a pinned labelled dataset; compare class metrics and confusion matrices; use source-group-aware splits; record model/data/feature hashes | **BLOCKED** — original `baseline_v0.2` artifact is unavailable in accessible repository evidence (Issue #282); no validated DR24-trained model or comparative XGBoost/LightGBM evaluation is evidenced |
 | WKS-06 | Calibrated confidence and uncertainty | 2-4, 2-6, 2-10 | Calibration fitted only on a held-out calibration split; reliability and calibration metrics; uncertainty output tied to model version | **PARTIAL / NOT VERIFIED for DR24** — calibration/conformal components exist in the v0.2 software contracts; no verified DR24 model workflow is evidenced |
 | WKS-07 | Abstention when evidence is insufficient | 2-4, 2-6, 2-10 | Explicit, versioned abstention rule; measurable coverage/risk trade-off; tests for low evidence, missing features and out-of-domain inputs | **NOT VERIFIED end-to-end** — interface/diagnostic components do not prove an operational DR24 abstention workflow |
 | WKS-08 | Anomaly detection | 2-4, 2-6, 2-10 | A distinct anomaly method and output; validation against a declared evaluation design; clear separation from classifier confidence and OOD scores | **NOT MET** — model documentation states that scientific anomaly evidence remains `not_evaluated`; OOD is not a substitute |
 | WKS-09 | Explainability, including SHAP evaluation | 2-6, 2-7, 2-10 | SHAP computation on the accepted model/data; reproducible per-object or cohort explanations; sanity and stability checks; limitations | **NOT VERIFIED** — no end-to-end SHAP evidence is present in the inspected release evidence |
 | WKS-10 | Independent, leakage-aware scientific evaluation | 2-6, 2-10 | Predeclared split by physical source identity; independent evaluation data; class-wise and aggregate metrics; calibration/abstention/anomaly results; limitations and provenance | **NOT VERIFIED** — no source-backed independent evaluation report is evidenced |
-| WKS-11 | Installable application and analytical dashboard | 2-5, 2-10 | Windows installer; clean-machine install and launch; dashboard executes the accepted scientific workflow, not only raw-data viewing; user-visible failure states | **PARTIAL** — Preview 5 installer and Windows CI smoke exist; Preview 5 DR24 UI is a raw/descriptive workflow, not the complete data-to-model workflow; actual clean-machine acceptance is outstanding |
-| WKS-12 | API and batch processing | 2-5, 2-10 | API and batch paths invoke the same validated pipeline; authentication/error contracts; deterministic outputs and provenance | **PARTIAL** — API/batch infrastructure exists; integration with the complete accepted DR24 model workflow is not evidenced |
+| WKS-11 | Installable application and analytical dashboard | 2-5, 2-10 | Windows installer; clean-machine install and launch; dashboard executes the accepted scientific workflow, not only raw-data viewing; user-visible failure states | **PARTIAL — PR #329** — DR24 Explorer now runs experimental feature extraction; distinct Preview 6 installer/version/docs and a Windows CI build are prepared; exact-head installer test and Park target-machine acceptance remain outstanding |
+| WKS-12 | API and batch processing | 2-5, 2-10 | API and batch paths invoke the same validated pipeline; authentication/error contracts; deterministic outputs and provenance | **PARTIAL** — PR #329 adds a deterministic single-OID DR24 feature API; generic ALeRCE analysis rejects this backend; a validated DR24 batch-to-model path is not evidenced |
 | WKS-13 | Reports and exports | 2-5, 2-10 | Reproducible reports and machine-readable exports from persisted analysis results, including model/data provenance and limitations | **PARTIAL** — report/export infrastructure exists; full accepted model/anomaly/explainability outputs are not evidenced |
 | WKS-14 | Four phases and six-month delivery plan | 4-1 | Phase outputs mapped to working artifacts and acceptance evidence; schedule and deviations recorded | **NOT COMPLETE** — phases are defined in the worksheet; completion evidence for all phase outputs is absent |
-| WKS-15 | Documentation and commercialization preparation | 4-1 | User/developer documentation, limitations, reproducibility records, packaging and a documented commercialization/registration preparation status | **PARTIAL** — Preview 5 guides exist; they do not document the complete worksheet workflow |
+| WKS-15 | Documentation and commercialization preparation | 4-1 | User/developer documentation, limitations, reproducibility records, packaging and a documented commercialization/registration preparation status | **PARTIAL — PR #329** — DR24 feature contract, Preview 6 Quick Start/User Manual and a NO-GO release-notes draft are added; Park distribution terms and full worksheet evidence remain outstanding |
 
 ## 2. Four-phase acceptance structure
 
@@ -55,7 +55,7 @@ The following source files were inspected at the audited main revision:
 
 Verified facts:
 
-1. DR24 HATS retrieval preserves native HMJD and native photometry. It does not convert time, apply an approved catflags policy, normalize photometry, group OIDs or feed model inference.
+1. DR24 HATS retrieval preserves native HMJD and native photometry. PR #329 adds experimental QC policies and feature extraction on a working copy. It does not convert time, normalize photometry, group OIDs or feed model inference. The QC policies are not production-approved.
 2. The v0.2 feature extractor requires `mjd`, `fid`, `mag` and `magerr`. A direct column rename from DR24 is not a validated scientific transformation.
 3. The source-identity module defines identity and association contracts. It does not perform cross-matching.
 4. The frozen v0.2 feature contract contains 42 features. The model card describes a 150-object, 15-class ALeRCE reference-label benchmark. It does not establish population-level performance.
@@ -63,6 +63,8 @@ Verified facts:
 6. The model card explicitly states that scientific-anomaly evidence is `not_evaluated`. OOD scores must remain a separate output.
 
 ## 4. Preview 6 release blockers
+
+PR #329 adds a source-native DR24 feature-only path and a Preview 6 Windows candidate build. These changes improve the evidence for WKS-01, WKS-03, WKS-04, WKS-11, WKS-12 and WKS-15. They do not satisfy the scientific model, independent evaluation, calibration, abstention, anomaly, explainability or Park acceptance gates. Exact-head CI and live HATS results are pending.
 
 These blockers must be resolved with evidence. Do not lower acceptance criteria to make a workflow green.
 
@@ -76,7 +78,7 @@ These blockers must be resolved with evidence. Do not lower acceptance criteria 
 8. Integrate these exact workflows into the desktop dashboard, API, batch execution, reports and exports.
 9. Complete exact-head CI, Windows build/install/uninstall tests, and a clean Windows acceptance run.
 10. Resolve written Park evaluation/distribution terms before distributing a binary. Issue #293 records that proprietary ownership is approved but the limited evaluation/demo terms are not yet approved or published.
-11. Update the Windows release workflow for Preview 6. The current workflow still hardcodes the Preview 5 tag, asset names and release-notes path. Do not reuse or overwrite the immutable Preview 5 tag.
+11. Verify the Preview 6 Windows installer, checksum, manuals and install/launch/uninstall on the exact PR head. PR #329 now uses a distinct Preview 6 tag, asset names and release-notes path. The release job requires explicit confirmation of all 15 worksheet claims and written Park terms. Do not publish while the release notes are marked NO-GO.
 
 ## 5. Scope decisions
 
