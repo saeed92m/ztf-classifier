@@ -1,6 +1,6 @@
 # Desktop Workspace Session Lifecycle
 
-**Status:** Implemented on a feature branch; awaiting CI and Windows acceptance verification  
+**Status:** Implemented on PR branch; exact-head engineering and Windows acceptance workflows passed (2026-11-28)  
 **Scope:** Windows desktop workbench, DR24 Explorer session state  
 **Related issue:** [#324](https://github.com/saeed92m/ztf-classifier/issues/324)  
 **Baseline:** Preview 5 remains unchanged and immutable
@@ -59,3 +59,15 @@ Restoring a saved raw export must reset the rendered-result state. The UI must n
 The issue acceptance tests in #324 are authoritative. At minimum, verify navigation round trips, no duplicate acquisition, workspace isolation, return to an earlier workspace in the same process, new-workspace emptiness, and retention of the last successful payload after a failed subsequent request.
 
 The focused test suite and Windows desktop packaging workflow must pass before merge or publication of a subsequent Preview release. The browser acceptance suite must also cover a delayed in-flight request while switching workspaces, export restoration without stale rendered state, and retention of the last successful result after a failed later request.
+
+
+## Exact-head verification — 2026-11-28
+
+- PR head: `46e376ccefd2458ce526f2f77257260e761124bc`.
+- DR24 Workbench UI Contract: run `46156815536` — passed.
+- CI: run `46156815540` — all jobs passed.
+- Windows Desktop Preview Build: run `46156815551` — live DR24 smoke, runtime tests, frozen self-test, WebView2 GUI smoke, installer build, silent install/launch/uninstall, manifest and SHA-256 generation passed.
+- CodeQL: run `46156815565` — passed.
+- All four PR review threads are resolved.
+- The PR workflow skipped installer artifact upload and publication. This does not produce a downloadable Preview installer.
+- This verification covers desktop workspace lifecycle and packaging only. It does not validate scientific classification or approve Preview 6.
