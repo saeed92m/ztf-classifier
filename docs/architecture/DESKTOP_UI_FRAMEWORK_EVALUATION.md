@@ -7,7 +7,7 @@
 
 ## 1. Current verified position
 
-The active Windows desktop preview uses a WebView-based Workbench. The Python application and local API provide the application and scientific services. The current DR24 workspace-state correction is still under review and has not passed its acceptance workflow.
+The active Windows desktop preview uses a WebView-based Workbench. The Python application and local API provide the application and scientific services. The DR24 workspace-state correction passed its exact-head browser, CI, CodeQL, and Windows installer/install/uninstall workflows on 2026-11-28 (PR #325).
 
 No Qt Quick/QML or .NET/WPF implementation is present in this change. No comparative performance measurements are available. Therefore, a framework migration cannot be justified yet.
 
@@ -115,3 +115,15 @@ If Qt is selected:
 WebView2 remains the current desktop implementation. Qt Quick/QML is the preferred candidate for evaluation, not an approved replacement. .NET/WPF is not selected for the multi-platform product path.
 
 No performance, usability, or packaging winner has been established.
+
+
+## Workspace correction verification
+
+The workspace-session correction passed its exact-head engineering acceptance on PR #325 head `46e376ccefd2458ce526f2f77257260e761124bc`:
+
+- DR24 Workbench UI Contract: `46156815536` — passed.
+- CI: `46156815540` — all jobs passed.
+- Windows Desktop Preview Build: `46156815551` — build, frozen self-test, WebView2 GUI smoke, installer build, silent install/launch/uninstall and checksum generation passed.
+- CodeQL: `46156815565` — passed.
+
+The PR-branch workflow skipped installer artifact upload and publication. These results do not establish comparative UI-framework performance, do not approve a Qt migration, and do not establish scientific validation or Preview 6 acceptance.
