@@ -37,8 +37,8 @@
   "measurement": {
     "metrics": {
       "correctness": {
-        "before": "The lifecycle record was committed while exact-head validation was still pending and did not yet reflect the completed UI regression and engineering checks.",
-        "after": "Exact PR head 8659875b08c133d2193dd43954f55a7eb46ce50e passed the empty-OID browser regression, full Test Suite, runtime smoke, package build, dependency audit, format, lint and lifecycle checks."
+        "status": "NOT_MEASURED",
+        "reason": "The exact-head Playwright regression passed and proves the guard's expected behavior. No quantitative before/after correctness metric was measured for the old implementation."
       },
       "reproducibility": {
         "status": "NOT_MEASURED",
