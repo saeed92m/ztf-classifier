@@ -195,3 +195,26 @@ def test_generic_alerce_analysis_routes_reject_dr24_backend_without_fallback() -
     assert queued.json()["code"] == "feature_backend_source_mismatch"
     assert service.alerce_calls == 0
     assert service.requested == []
+
+def test_dr24_feature_endpoint_preserves_selected_quality_policy() -> None:
+    service = FakeDR24ObservationService()
+    client = TestClient(
+        create_app(
+            ApiSettings(),
+            observation_service=service,  # type: ignore[arg-type]
+        )
+    )
+
+    response = client.post(
+        "/v1/dr24/objects/12345/features",
+        params={"quality_policy": "likely_usable"},
+    )
+
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert payload["diagnostics"]["quality_policy"] == "likely_usable"
+    assert payload["feature_provenance"]["parameters"]["quality_policy"] == (
+        "likely_usable"
+    )
+    assert service.requested == [12345]
+    assert service.alerce_calls == 0
