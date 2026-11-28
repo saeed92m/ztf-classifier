@@ -27,11 +27,11 @@
     "metrics": {
       "correctness": {
         "status": "NOT_MEASURED",
-        "reason": "Engineering correctness is supported by exact-head CI, 813 passing tests, the DR24 browser contract, and the bounded live Windows HATS smoke. The full scientific workflow remains unvalidated."
+        "reason": "Engineering correctness is supported by final code head 9d1214e451170c59eed8400bb8eac3be3d8b03ed: exact-head CI, 813 passing tests, the DR24 browser contract, and the bounded live Windows HATS smoke. The full scientific workflow remains unvalidated."
       },
       "reproducibility": {
         "status": "NOT_MEASURED",
-        "reason": "The live smoke matched all three pinned source payload SHA-256 values and recorded input and canonical feature-output hashes. This is bounded evidence, not repeated-cohort or independent numerical-reference validation."
+        "reason": "The final-head live smoke matched all three pinned source payload SHA-256 values and recorded input and canonical feature-output hashes. This is bounded evidence, not repeated-cohort or independent numerical-reference validation."
       },
       "scientific_validity": {
         "status": "NOT_MEASURED",
@@ -45,15 +45,15 @@
     "scientific_gate_affected": true,
     "evidence": [
       "A separate DR24-native feature backend, explicit quality-policy parameters, provenance hashes and API response contract are implemented.",
-      "Exact PR head ec649c04856d59ca59bafd9560efa1e4065cbd0a passed CI run 46181039867: Format, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and CI Gate.",
-      "The full Pytest suite reported 813 passed, 14 skipped, 9 warnings and 82% coverage. The JUnit artifact identifies three dataset/cache-dependent module skips, seven legacy model-inference skips because the production artifact/shared inputs are unavailable, three opt-in live DR24/browser skips in this general suite, and one opt-in Zubercal live-adapter skip. Dedicated DR24 browser and Windows live-source workflows ran separately.",
-      "Exact PR head ec649c04856d59ca59bafd9560efa1e4065cbd0a passed DR24 Batch Workbench UI Contract run 46181039912. The test verifies that likely_usable reaches the API, appears in result metadata and remains selected after workspace navigation.",
-      "Exact PR head passed Product Scope Audit run 46181039880 and CodeQL run 46181039898.",
-      "Exact PR head passed Windows Desktop Preview Build run 46181039910. Live HATS retrieval, desktop runtime tests, JavaScript syntax, Ruff, one-folder build, frozen-app self-test, real WebView2 GUI smoke, PDF generation, NSIS installer build, silent install/launch/uninstall, manifest/checksum generation and artifact upload all passed.",
-      "The live DR24 report in artifact 15277973645 records three pinned OIDs and 417 epochs. All three returned payload hashes match their independently pinned expected hashes. The two-OID batch request returned both OIDs with no missing OIDs.",
+      "Final code head 9d1214e451170c59eed8400bb8eac3be3d8b03ed passed CI run 46182862082: Format, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and CI Gate.",
+      "The full Pytest suite reported 813 passed, 14 skipped, 9 warnings and 82% coverage. The JUnit artifact identifies three dataset/cache-dependent module skips, seven legacy model-inference skips because the production artifact/shared inputs are unavailable, three opt-in DR24/browser skips in this general suite, and one opt-in Zubercal live-adapter skip. Dedicated DR24 browser and Windows live-source workflows ran separately.",
+      "Final code head passed DR24 Batch Workbench UI Contract run 46182862136. The test verifies that the selected likely_usable policy is sent to the API, appears in result metadata and remains selected after workspace navigation.",
+      "Final code head passed Product Scope Audit run 46182862074 and CodeQL run 46182862069.",
+      "Final code head passed Windows Desktop Preview Build run 46182862146. Live HATS retrieval, desktop runtime tests, JavaScript syntax, Ruff, one-folder build, frozen-app self-test, real WebView2 GUI smoke, PDF generation, NSIS installer build, silent install/launch/uninstall, manifest/checksum generation and artifact upload all passed.",
+      "The final live DR24 report records three pinned OIDs and 417 epochs. All three returned payload hashes match their independently pinned expected hashes. The two-OID batch request returned both OIDs with no missing OIDs.",
       "The three source-backed feature outputs record the experimental schema ztf-dr24-native-feature-v1, input hashes, canonical feature_output_sha256 values and classification_status NOT_EVALUATED. No model inference is claimed.",
-      "Windows artifact 15277973645 is 174395131 bytes. Installer SHA-256 13d3cc4f6141b2fcfa5200e0ee4866f985ef2235f5dfa28d7548284b96011eeb and DR24 smoke report SHA-256 526b85bffda3fd856ac8d3768fc0b1a980005ddbe8d1691ffe0e74152bd46ca2 were independently recomputed from the downloaded artifact and match its manifest and SHA256SUMS.txt.",
-      "The Windows artifact manifest identifies Preview 6 version 0.1.0-preview.6, Python package 1.0.1, NSIS 3.13 and signature_status UNSIGNED_CHECKSUMMED. Its source_commit is merge ref 9bd42e43784733627ce28ab8a245f2d9eb07a23e, whose message identifies PR head ec649c04856d59ca59bafd9560efa1e4065cbd0a merged into base 18fa1a822b159463c0e551b337415dfd139009ba.",
+      "Windows artifact 15278452616 is 174436032 bytes. Installer SHA-256 4f65c2f67c8f452208b278b819d1f3935621271dee59d2e027d22d581320d9b4 and DR24 smoke report SHA-256 612435cae91d50436c06819164bf0212cf4bc862347090f80a914f864fa2615c were independently recomputed from the downloaded artifact and match its manifest and SHA256SUMS.txt.",
+      "The Windows artifact manifest identifies Preview 6 version 0.1.0-preview.6, Python package 1.0.1, NSIS 3.13 and signature_status UNSIGNED_CHECKSUMMED. Its source_commit is merge ref e93766ee97d3594ee664b952fafa9f56997a30ea, whose message identifies code head 9d1214e451170c59eed8400bb8eac3be3d8b03ed merged into base 18fa1a822b159463c0e551b337415dfd139009ba.",
       "The Windows publish job was skipped. No Preview 6 tag, GitHub release or public distribution was created."
     ],
     "blocker": "Scientific validation remains incomplete. The live smoke covers three OIDs and a two-OID batch only. The normal SourceBackedAnalysisExecutor and generic object-analysis route remain ALeRCE-backed; DR24 feature extraction is a separate feature-only path. No labelled DR24 cohort, independent numerical reference validation, production-approved QC, accepted DR24 model, calibration, abstention, anomaly evaluation, SHAP, Park target-machine acceptance or written Park distribution terms are evidenced."
@@ -88,10 +88,10 @@
     "status": "PASS",
     "open_blockers": [],
     "evidence": [
-      "Exact-head CI run 46181039867 passed all jobs, including the complete test suite, runtime smoke, package verification and dependency audit.",
+      "Final code head CI run 46182862082 passed all jobs, including the complete test suite, runtime smoke, package verification and dependency audit.",
       "The complete test suite reported 813 passed; 14 skipped are separately classified in validation evidence and do not count as passes.",
-      "Exact-head DR24 Batch Workbench UI Contract run 46181039912 passed the selected-quality-policy request and workspace-restoration regression.",
-      "Exact-head Windows Desktop Preview Build run 46181039910 passed live DR24 smoke, desktop tests, installer build, silent install, launch, uninstall, manifest and checksum generation."
+      "Final code head DR24 Batch Workbench UI Contract run 46182862136 passed the selected-quality-policy request and workspace-restoration regression.",
+      "Final code head Windows Desktop Preview Build run 46182862146 passed live DR24 smoke, desktop tests, installer build, silent install, launch, uninstall, manifest and checksum generation."
     ]
   },
   "decision": "REVISE",
