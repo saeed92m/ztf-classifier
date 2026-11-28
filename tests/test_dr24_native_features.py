@@ -8,6 +8,7 @@ from ztf_classifier.features.dr24_native import (
     DR24_FEATURE_QC_POLICY_ID,
     DR24_FEATURE_SCHEMA_VERSION,
     DR24NativeFeatureBackend,
+    build_dr24_feature_parameters,
 )
 from ztf_classifier.features.engine import ScientificFeatureEngine
 
@@ -41,12 +42,16 @@ def test_dr24_backend_uses_hmjd_and_returns_a_separate_schema() -> None:
     result = engine.compute(
         frame,
         backend="dr24_native",
-        parameters={"quality_policy": "strict_clean"},
+        parameters=build_dr24_feature_parameters("strict_clean"),
     )
 
     assert result.feature_schema_version == DR24_FEATURE_SCHEMA_VERSION
     assert result.provenance.backend == "dr24_native"
     assert result.provenance.parameters["quality_policy"] == "strict_clean"
+    assert result.provenance.parameters["min_basic_observations"] == 10
+    assert result.provenance.parameters["min_periodicity_observations"] == 30
+    assert result.provenance.parameters["time_column"] == "hmjd"
+    assert result.provenance.parameters["color_correction_applied"] is False
     assert result.values["g_n_obs"] == 40.0
     assert np.isnan(result.values["r_n_obs"])
     assert result.values["g_baseline_hmjd_days"] == pytest.approx(3.9)
@@ -65,16 +70,16 @@ def test_dr24_qc_policies_are_explicit_and_distinct() -> None:
         frame,
         parameters={
             "quality_policy": "strict_clean",
-            "min_basic_observations": 2,
-            "min_periodicity_observations": 3,
+            "min_basic_observations": 10,
+            "min_periodicity_observations": 30,
         },
     )
     likely = backend.diagnose(
         frame,
         parameters={
             "quality_policy": "likely_usable",
-            "min_basic_observations": 2,
-            "min_periodicity_observations": 3,
+            "min_basic_observations": 10,
+            "min_periodicity_observations": 30,
         },
     )
 
@@ -145,4 +150,18 @@ def test_dr24_backend_rejects_cross_oid_or_cross_filter_grouping() -> None:
     )
     with pytest.raises(ValueError, match="exactly one filterid"):
         backend.extract(mixed_filter, parameters={"quality_policy": "strict_clean"})
+
+
+def test_dr24_backend_rejects_thresholds_below_shared_feature_minima() -> None:
+    backend = DR24NativeFeatureBackend()
+    with pytest.raises(ValueError, match="min_basic_observations"):
+        backend.extract(
+            _frame(),
+            parameters={"min_basic_observations": 2},
+        )
+    with pytest.raises(ValueError, match="min_periodicity_observations"):
+        backend.extract(
+            _frame(),
+            parameters={"min_periodicity_observations": 20},
+        )
 
