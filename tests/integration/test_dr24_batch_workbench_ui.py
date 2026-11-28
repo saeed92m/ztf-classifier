@@ -145,6 +145,28 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
                 "window.dispatchEvent(new Event('pywebviewready'));"
                 "}, 50);"
             )
+            # The non-desktop analysis view must reject an empty OID before
+            # constructing or sending an object-analysis request.
+            analysis_page = browser.new_page()
+            analysis_requests: list[str] = []
+            analysis_page.on(
+                "request",
+                lambda request: analysis_requests.append(request.url)
+                if "/analysis" in request.url
+                else None,
+            )
+            analysis_page.goto(
+                "http://127.0.0.1:8766/workbench/",
+                wait_until="domcontentloaded",
+            )
+            analysis_page.locator("#runAnalysisButton").wait_for(state="visible")
+            analysis_page.locator("#runAnalysisButton").click()
+            assert analysis_requests == []
+            assert "Enter an object ID before analysis" in analysis_page.locator(
+                ".connection-state"
+            ).inner_text()
+            analysis_page.close()
+
             page.goto(
                 "http://127.0.0.1:8766/workbench/?desktop=1",
                 wait_until="domcontentloaded",
