@@ -77,7 +77,7 @@ For each DR24 record, select a quality policy and choose **Compute experimental 
 - The feature request accepts one OID, filter, field and quadrant.
 - The schema contains 56 fixed feature slots. The absent band remains null.
 - Null values are not imputed.
-- The response includes the source, release, selected epoch counts, parameter manifest, input SHA-256 and feature-order SHA-256.
+- The response includes the source, release, selected epoch counts, parameter manifest, input SHA-256, feature-order SHA-256 and canonical feature-output SHA-256.
 - The action does not perform classification or produce probabilities.
 
 The feature schema is experimental and is not approved for production inference. It is not compatible with the frozen v0.2.0 model.
