@@ -512,6 +512,7 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
                 timeout=10_000,
             )
             assert page.locator("#dr24Results .dr24-feature-button").count() == 1
+            page.locator("#dr24FeaturePolicy-707").select_option("likely_usable")
             page.locator(".dr24-feature-button").click()
             page.wait_for_function(
                 "() => document.querySelector('#dr24FeatureResult-707')?.textContent.includes('ztf-dr24-native-feature-v1')",
@@ -520,6 +521,8 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
             feature_text = page.locator("#dr24FeatureResult-707").inner_text()
             assert "NOT EVALUATED" in feature_text
             assert "Input SHA-256" in feature_text
+            assert "Quality policy" in feature_text
+            assert "likely_usable" in feature_text
             assert "g_n_obs" in feature_text
             assert "r_n_obs" in feature_text
             assert "Not eligible" in feature_text
@@ -546,6 +549,10 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
             assert "NOT EVALUATED" in page.locator(
                 "#dr24FeatureResult-707"
             ).inner_text()
+            assert "likely_usable" in page.locator(
+                "#dr24FeatureResult-707"
+            ).inner_text()
+            assert page.locator("#dr24FeaturePolicy-707").input_value() == "likely_usable"
             assert backend.calls[-1] == (707,)
             browser.close()
     finally:
