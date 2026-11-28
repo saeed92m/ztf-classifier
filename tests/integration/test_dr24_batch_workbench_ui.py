@@ -43,16 +43,21 @@ class FakeDR24Backend:
             if self.mode == "partial"
             else objectids
         )
-        records = tuple(
-            DR24LightcurveRecord(
-                objectid=objectid,
-                filterid=1 if objectid == 101 else 2,
-                fieldid=100,
-                rcid=4,
-                objra=120.0 + objectid / 1000,
-                objdec=-20.0,
-                catalog_nepochs=3,
-                epochs=(
+        records_list = []
+        for objectid in record_objectids:
+            if self.mode == "features":
+                epochs = tuple(
+                    {
+                        "hmjd": 60000.0 + index * 0.1,
+                        "mag": 19.0 + 0.2 * np.sin(2.0 * np.pi * index / 10.0),
+                        "magerr": 0.05,
+                        "clrcoeff": 0.1,
+                        "catflags": 0,
+                    }
+                    for index in range(40)
+                )
+            else:
+                epochs = (
                     {
                         "hmjd": 60000.1,
                         "mag": 18.2,
@@ -74,11 +79,21 @@ class FakeDR24Backend:
                         "clrcoeff": 0.1,
                         "catflags": 0,
                     },
-                ),
-                payload_sha256=f"{objectid:064x}",
+                )
+            records_list.append(
+                DR24LightcurveRecord(
+                    objectid=objectid,
+                    filterid=1 if objectid == 101 else 2,
+                    fieldid=100,
+                    rcid=4,
+                    objra=120.0 + objectid / 1000,
+                    objdec=-20.0,
+                    catalog_nepochs=len(epochs),
+                    epochs=epochs,
+                    payload_sha256=f"{objectid:064x}",
+                )
             )
-            for objectid in record_objectids
-        )
+        records = tuple(records_list)
         returned_oids = [record.objectid for record in records]
         return DR24LightcurveResult(
             records=records,
