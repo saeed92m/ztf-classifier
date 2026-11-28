@@ -59,6 +59,7 @@ The raw payload remains unchanged. The feature backend filters a copy for featur
 - The API stores the full parameter manifest, including source, release, quality policy, thresholds, time column, photometry column and correction policy, in feature provenance.
 - The schema contains 56 fixed feature slots across g and r; a single-OID request populates only its source filter.
 - Feature order is deterministic. The response includes the ordered feature names and a SHA-256 hash of that order.
+- The response includes a canonical feature-output SHA-256 over the schema version, input hash, feature-order hash, parameter manifest and ordered feature values.
 - Ineligible features remain non-finite internally and are returned as JSON `null`. No imputation is performed.
 - Features are calculated separately for g and r. A single-OID request normally populates only one band.
 
@@ -73,7 +74,7 @@ The response includes:
 - DR24 object, filter, field and quadrant identity.
 - Source release and acquisition provenance.
 - Raw and selected epoch counts.
-- Versioned feature vector and input SHA-256.
+- Versioned feature vector, input SHA-256, feature-order SHA-256 and canonical feature-output SHA-256.
 - QC and feature-eligibility diagnostics.
 - `classification_status = NOT_EVALUATED`.
 
