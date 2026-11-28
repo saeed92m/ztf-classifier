@@ -1,6 +1,6 @@
 # ZTF Classifier Windows Preview - User Manual
 
-**Version:** 0.1.0-preview.1
+**Version:** 0.1.0-preview.6
 
 ## Purpose
 
@@ -18,7 +18,7 @@ This is a data-inspection prototype. It is not a scientifically accepted classif
 ## Install
 
 1. Download the installer and SHA256SUMS.txt from the GitHub Pre-release.
-2. In PowerShell, run: Get-FileHash .\ZTFClassifier-0.1.0-preview.1-Setup.exe -Algorithm SHA256
+2. In PowerShell, run: Get-FileHash .\ZTFClassifier-0.1.0-preview.6-Setup.exe -Algorithm SHA256
 3. Compare the hash with SHA256SUMS.txt.
 4. Run the installer.
 5. Start ZTF Classifier from the Desktop shortcut or Start Menu.
@@ -88,4 +88,20 @@ To restore the latest export, open Workspaces and select Restore export. Then op
 
 ## Scientific status
 
-This preview demonstrates desktop packaging, local workspace handling, bounded DR24 raw-data retrieval, diagnostic QC, descriptive summaries, and provenance-aware export. It does not complete the four-phase Park scientific acceptance plan. Model authentication, DR24-to-feature compatibility, labelled cohort verification, calibrated classification, abstention, anomaly detection, explainability, and independent/temporal validation remain separate acceptance requirements.
+This preview demonstrates desktop packaging, local workspace handling, bounded DR24 raw-data retrieval, diagnostic QC, descriptive summaries, and provenance-aware export. It adds experimental source-native DR24 feature extraction for one OID and one filter. The feature path preserves HMJD and native magnitudes. It does not apply color correction, combine OIDs, or invoke a model. The feature schema is not compatible with the frozen v0.2.0 model. The four-phase Park scientific acceptance plan remains incomplete. Labelled cohort verification, a separately versioned DR24 model, calibrated classification, abstention, anomaly detection, explainability, and independent/temporal validation remain separate acceptance requirements.
+
+## Experimental DR24 feature analysis
+
+For each DR24 record, select a quality policy and choose **Compute experimental features**.
+
+- `strict_clean` uses `catflags == 0`.
+- `likely_usable` uses `catflags < 32768`.
+- The endpoint requires finite HMJD, magnitude and positive magnitude error.
+- HMJD is used directly. No time conversion is applied.
+- Native magnitude is used. No color correction is applied.
+- The feature request accepts one OID, filter, field and quadrant.
+- Features for an absent band remain null. The application does not impute them.
+- The action does not perform classification or produce probabilities.
+
+The feature schema is experimental and is not approved for production inference. See the scientific feature contract in the repository documentation.
+
