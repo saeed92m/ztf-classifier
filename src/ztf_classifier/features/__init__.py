@@ -13,11 +13,11 @@ from .schema import REMOVED_V02_FEATURES, V02_FEATURES, select_v02_features
 
 __all__ = [
     "DR24_DEFAULT_FEATURE_PARAMETERS",
+    "REMOVED_V02_FEATURES",
+    "V02_FEATURES",
     "DR24NativeFeatureBackend",
     "NativeV0_2Backend",
-    "REMOVED_V02_FEATURES",
     "ScientificFeatureEngine",
-    "V02_FEATURES",
     "basic_band_features",
     "basic_cross_band_features",
     "build_dr24_feature_parameters",
