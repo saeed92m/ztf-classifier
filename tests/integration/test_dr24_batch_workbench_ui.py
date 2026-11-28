@@ -520,8 +520,9 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
             feature_text = page.locator("#dr24FeatureResult-707").inner_text()
             assert "NOT EVALUATED" in feature_text
             assert "Input SHA-256" in feature_text
-            assert "g_n_obs" not in feature_text
+            assert "g_n_obs" in feature_text
             assert "r_n_obs" in feature_text
+            assert "Not eligible" in feature_text
             assert "No model inference" in feature_text
             assert "Classification was not evaluated" in page.locator(
                 "#dr24Status"
@@ -531,6 +532,7 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
                 (303,),
                 (404, 505),
                 (606,),
+                (707,),
                 (707,),
                 (707,),
             ]
