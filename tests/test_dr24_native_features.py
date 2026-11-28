@@ -16,14 +16,15 @@ from ztf_classifier.features.engine import ScientificFeatureEngine
 
 def _frame(count: int = 40) -> pd.DataFrame:
     rows = []
-    for filterid, offset in ((1, 0.0), (2, 0.4)):
-        for index in range(count):
+    for index in range(count):
             hmjd = 60000.0 + index * 0.1
-            mag = 19.0 + offset + 0.2 * np.sin(2.0 * np.pi * index / 10.0)
+            mag = 19.0 + 0.2 * np.sin(2.0 * np.pi * index / 10.0)
             rows.append(
                 {
                     "objectid": 12345,
-                    "filterid": filterid,
+                    "filterid": 1,
+                    "fieldid": 123,
+                    "rcid": 7,
                     "hmjd": hmjd,
                     "mag": mag,
                     "magerr": 0.05,
@@ -49,11 +50,10 @@ def test_dr24_backend_uses_hmjd_and_returns_a_separate_schema() -> None:
     assert result.provenance.backend == "dr24_native"
     assert result.provenance.parameters["quality_policy"] == "strict_clean"
     assert result.values["g_n_obs"] == 40.0
-    assert result.values["r_n_obs"] == 40.0
+    assert np.isnan(result.values["r_n_obs"])
     assert result.values["g_baseline_hmjd_days"] == pytest.approx(3.9)
     assert np.isfinite(result.values["g_ls_best_period_days"])
-    assert "g_minus_r_native_mag_offset_mean" in result.values
-    assert not any("color" in name for name in result.values)
+    assert not any("color" in name or "minus_r" in name for name in result.values)
     pd.testing.assert_frame_equal(frame, original)
 
 
@@ -85,6 +85,8 @@ def test_dr24_qc_policies_are_explicit_and_distinct() -> None:
     assert likely["quality_definition"] == "catflags < 32768"
     assert strict["bands"]["g"]["selected_epoch_count"] == 1
     assert likely["bands"]["g"]["selected_epoch_count"] == 2
+    assert strict["grouping_applied"] is False
+    assert strict["single_oid_only"] is True
     assert strict["time_conversion_applied"] is False
     assert strict["color_correction_applied"] is False
     assert strict["policy_status"] == "EXPERIMENTAL_NOT_MODEL_APPROVED"
@@ -123,3 +125,23 @@ def test_dr24_backend_rejects_implicit_or_unknown_quality_policy() -> None:
     backend = DR24NativeFeatureBackend()
     with pytest.raises(ValueError, match="quality_policy"):
         backend.extract(_frame(), parameters={"quality_policy": "drop_bad_rows"})
+
+
+def test_dr24_backend_rejects_cross_oid_or_cross_filter_grouping() -> None:
+    frame = _frame()
+    mixed = pd.concat(
+        [frame, frame.assign(objectid=67890, filterid=2)],
+        ignore_index=True,
+    )
+    backend = DR24NativeFeatureBackend()
+
+    with pytest.raises(ValueError, match="exactly one objectid"):
+        backend.extract(mixed, parameters={"quality_policy": "strict_clean"})
+
+    mixed_filter = pd.concat(
+        [frame, frame.assign(filterid=2)],
+        ignore_index=True,
+    )
+    with pytest.raises(ValueError, match="exactly one filterid"):
+        backend.extract(mixed_filter, parameters={"quality_policy": "strict_clean"})
+
