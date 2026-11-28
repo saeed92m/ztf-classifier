@@ -891,11 +891,12 @@ def create_app(
         tags=["features"],
     )
     def list_feature_backends() -> FeatureBackendListResponse:
-        """Return registered scientific feature backend metadata."""
+        """Return backends available through generic ALeRCE analysis routes."""
         return FeatureBackendListResponse(
             backends=[
                 FeatureBackendResponse(**metadata)
                 for metadata in selected_feature_engine.all_backend_metadata()
+                if metadata["name"] != "dr24_native"
             ]
         )
 
