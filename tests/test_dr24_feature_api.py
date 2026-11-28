@@ -101,6 +101,11 @@ def test_dr24_feature_endpoint_runs_source_native_analysis_without_model() -> No
     assert payload["feature_provenance"]["parameters"]["qc_policy_id"] == (
         "ztf-dr24-feature-eligibility-v1"
     )
+    assert payload["feature_provenance"]["parameters"]["source"] == (
+        "IRSA ZTF DR24 Lightcurves HATS"
+    )
+    assert payload["diagnostics"]["feature_count"] == 56
+    assert len(payload["diagnostics"]["feature_order_sha256"]) == 64
     assert service.requested == [12345]
     assert service.alerce_calls == 0
 
