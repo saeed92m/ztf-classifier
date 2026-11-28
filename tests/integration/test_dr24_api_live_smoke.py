@@ -107,7 +107,11 @@ def test_live_dr24_api_matches_verified_hats_payloads(tmp_path: Path) -> None:
         feature_input_sha256 = feature_payload["feature_provenance"][
             "input_observation_sha256"
         ]
+        feature_output_sha256 = feature_payload["feature_provenance"][
+            "feature_output_sha256"
+        ]
         assert len(feature_input_sha256) == 64
+        assert len(feature_output_sha256) == 64
         assert feature_payload["observation_provenance"]["payload_sha256"][
             str(objectid)
         ] == expected["payload_sha256"]
@@ -119,6 +123,7 @@ def test_live_dr24_api_matches_verified_hats_payloads(tmp_path: Path) -> None:
                 "selected_epoch_count": feature_payload["selected_epoch_count"],
                 "feature_schema_version": feature_payload["feature_schema_version"],
                 "feature_input_sha256": feature_input_sha256,
+                "feature_output_sha256": feature_output_sha256,
                 "source_payload_sha256": expected["payload_sha256"],
                 "classification_status": feature_payload["classification_status"],
             }
