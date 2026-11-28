@@ -512,13 +512,22 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
                 timeout=10_000,
             )
             assert page.locator("#dr24Results .dr24-feature-button").count() == 1
+            feature_requests: list[str] = []
+            page.on(
+                "request",
+                lambda request: feature_requests.append(request.url)
+                if "/v1/dr24/objects/707/features?" in request.url
+                else None,
+            )
             page.locator("#dr24FeaturePolicy-707").select_option("likely_usable")
+            assert page.locator("#dr24FeaturePolicy-707").input_value() == "likely_usable"
             page.locator(".dr24-feature-button").click()
             page.wait_for_function(
                 "() => document.querySelector('#dr24FeatureResult-707')?.textContent.includes('ztf-dr24-native-feature-v1')",
                 timeout=10_000,
             )
             feature_text = page.locator("#dr24FeatureResult-707").inner_text()
+            assert any("quality_policy=likely_usable" in url for url in feature_requests)
             assert "NOT EVALUATED" in feature_text
             assert "Input SHA-256" in feature_text
             assert "Quality policy" in feature_text
