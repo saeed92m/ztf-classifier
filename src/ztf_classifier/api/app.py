@@ -958,6 +958,12 @@ def create_app(
         request: AnalysisJobRequest,
     ) -> AnalysisJobResponse:
         """Persist an analysis request for asynchronous execution."""
+        if request.feature_backend == "dr24_native":
+            raise ApiContractError(
+                "feature_backend_source_mismatch",
+                "Use the DR24 native feature-analysis endpoint; this job route uses the ALeRCE observation source.",
+                status_code=422,
+            )
         if request.feature_backend not in selected_feature_engine.list_backends():
             raise ApiContractError(
                 "feature_backend_not_found",
@@ -1201,6 +1207,12 @@ def create_app(
         request: ObjectAnalysisRequest,
     ) -> ObjectAnalysisResponse:
         """Run source-backed observations through the shared scientific executor."""
+        if request.feature_backend == "dr24_native":
+            raise ApiContractError(
+                "feature_backend_source_mismatch",
+                "Use /v1/dr24/objects/{objectid}/features; generic object analysis uses the ALeRCE observation source.",
+                status_code=422,
+            )
         if request.feature_backend not in selected_feature_engine.list_backends():
             raise ApiContractError(
                 "feature_backend_not_found",
