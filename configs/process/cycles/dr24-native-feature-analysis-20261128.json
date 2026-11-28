@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "dr24-native-feature-analysis-20261128",
+  "objective": "Connect indexed DR24 HATS source-native observations to a separate, versioned single-OID feature-analysis path without changing the frozen v0.2.0 model contract.",
+  "previous_knowledge_consumed": [
+    "Main contains bounded DR24 HATS raw retrieval and descriptive diagnostics, but the normal analysis executor remains ALeRCE-backed.",
+    "The frozen v0.2 feature extractor expects MJD, fid, mag and magerr and must not receive DR24 HMJD through a silent rename.",
+    "DR24 HMJD is HJD minus 2400000.5; native mag assumes AB g-r=0 and clrcoeff requires a known source color.",
+    "A DR24 OID is scoped by filter, field and quadrant. Different OIDs must not be grouped without confirmed source identity.",
+    "The frozen baseline_v0.2 production artifact remains unavailable in the current repository and cannot be substituted by the lab-smoke artifact."
+  ],
+  "baseline": {
+    "revision": "main@b4b5483c3ec782baf65df90da02855552fa5b33f",
+    "scientific_baseline": "v0.2.0 immutable",
+    "feature_count": 42,
+    "model_version": "baseline_v0.2",
+    "description": "DR24 HATS retrieval is source-native and separate from the ALeRCE observation-to-feature-to-inference path. No approved DR24 production QC, feature schema or model exists."
+  },
+  "expected_improvement": [
+    "correctness",
+    "reproducibility",
+    "maintainability"
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The new implementation has not yet passed exact-head CI or live source-backed execution."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "The input hash and deterministic feature contract are implemented, but exact-head tests and repeated live-source runs are not yet verified."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "The feature schema is experimental. No labelled DR24 cohort, independent classifier evaluation, QC acceptance or model inference is included."
+      }
+    },
+    "trade_off": "The new endpoint deliberately returns features only. It does not call baseline_v0.2, combine OIDs, convert HMJD, apply color correction or claim classification."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": true,
+    "evidence": [
+      "A separate DR24-native feature backend, explicit quality-policy parameters, provenance hash and API response contract have been added.",
+      "Unit and API regression tests cover source-native HMJD, native photometry, strict and likely-usable QC modes, single-OID identity, no ALeRCE fallback and explicit NOT_EVALUATED classification status."
+    ],
+    "blocker": "Exact-head CI, live DR24 HATS feature execution, independent data/label association, approved QC, model training and scientific evaluation remain outstanding."
+  },
+  "failure_analysis": {
+    "status": "ROOT_CAUSE_IDENTIFIED",
+    "root_causes": [
+      "The existing DR24 raw endpoint stopped at source-native retrieval and did not enter a versioned feature backend.",
+      "The existing v0.2 feature backend expects a different time and observation contract; silently renaming HMJD to MJD would hide a scientific incompatibility."
+    ],
+    "unresolved": [
+      "The current feature endpoint is a single-OID, single-filter feature path. Cross-OID and cross-band analysis requires confirmed identity evidence.",
+      "The current DR24 quality policies are experimental and are not approved production model-input masks.",
+      "The feature schema is not compatible with baseline_v0.2 and no DR24 model is trained or registered."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Source-native time semantics can be preserved by passing an explicit time-column name to shared numerical feature functions.",
+      "A separate DR24 feature schema can coexist with v0.2 without changing its feature order or model artifact contract.",
+      "One-OID feature extraction must reject mixed object IDs, filters, fields and quadrants.",
+      "A feature-only endpoint can report diagnostics and provenance without claiming model inference."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Run exact-head Format, Lint, lifecycle, full Test Suite, API tests, dependency audit and CodeQL.",
+      "Run the bounded live DR24 HATS integration test against a pinned OID and compare returned payload and feature provenance.",
+      "Verify the Workbench UI exposes this path without presenting feature output as a classification.",
+      "Complete labelled cohort, independent evaluation, calibration, abstention, anomaly, SHAP and clean-Windows acceptance gates."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Do not route DR24-native features into baseline_v0.2.",
+    "Do not merge different DR24 OIDs to synthesize a multi-band object without confirmed physical-source identity.",
+    "Do not present null/ineligible features as zero or impute them.",
+    "The API response must keep classification_status=NOT_EVALUATED until a separately versioned DR24 model passes independent validation."
+  ]
+}
