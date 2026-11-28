@@ -1432,28 +1432,48 @@ async function loadDR24Explorer() {
       );
       targetSession.featureResults = targetSession.featureResults || {};
       targetSession.featureResults[String(objectid)] = result;
+      const renderedFeature = renderFeatureResult(result);
+      const cachedResults = document.createElement("div");
+      cachedResults.innerHTML = targetSession.resultsHtml || "";
+      const cachedResultBox = cachedResults.querySelector(
+        "#dr24FeatureResult-" + objectid
+      );
+      if (cachedResultBox) {
+        cachedResultBox.innerHTML = renderedFeature;
+        targetSession.resultsHtml = cachedResults.innerHTML;
+      }
+      const completedStatus =
+        "Experimental DR24 features computed for OID " + objectid +
+        ". Classification was not evaluated.";
+      targetSession.statusText = completedStatus;
       if (desktopActiveWorkspaceId === targetWorkspaceId &&
           desktopDr24Session === targetSession &&
           resultBox.isConnected) {
-        resultBox.innerHTML = renderFeatureResult(result);
+        resultBox.innerHTML = renderedFeature;
         targetSession.resultsHtml = dr24ResultsContainer.innerHTML;
-        const completedStatus =
-          "Experimental DR24 features computed for OID " + objectid +
-          ". Classification was not evaluated.";
-        targetSession.statusText = completedStatus;
         const currentStatus = document.getElementById("dr24Status");
         if (currentStatus) currentStatus.textContent = completedStatus;
       }
     } catch (error) {
+      const failureText =
+        "DR24 feature analysis failed. No alternate source was used: " +
+        (error.message || "DR24 feature analysis failed.");
+      targetSession.statusText = failureText;
+      const cachedResults = document.createElement("div");
+      cachedResults.innerHTML = targetSession.resultsHtml || "";
+      const cachedResultBox = cachedResults.querySelector(
+        "#dr24FeatureResult-" + objectid
+      );
+      if (cachedResultBox) {
+        cachedResultBox.innerHTML = '<p class="muted">' +
+          escapeHtml(failureText) + '</p>';
+        targetSession.resultsHtml = cachedResults.innerHTML;
+      }
       if (desktopActiveWorkspaceId === targetWorkspaceId &&
           desktopDr24Session === targetSession &&
           resultBox.isConnected) {
-        const failureText =
-          "DR24 feature analysis failed. No alternate source was used: " +
-          (error.message || "DR24 feature analysis failed.");
         resultBox.innerHTML = '<p class="muted">' +
           escapeHtml(failureText) + '</p>';
-        targetSession.statusText = failureText;
         targetSession.resultsHtml = dr24ResultsContainer.innerHTML;
       }
     } finally {
