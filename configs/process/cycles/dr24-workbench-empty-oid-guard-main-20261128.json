@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "dr24-workbench-empty-oid-guard-main-20261128",
+  "objective": "Prevent the Workbench from sending an object-analysis request when no non-empty object ID is selected. Preserve DR24 raw retrieval, QC and the frozen scientific baseline.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "main@af68ce5c1de5ae48e77358a4c016efe3c9dc82d3",
+      "status": "VERIFIED",
+      "detail": "Reviewed the current main Workbench. runAnalysis() interpolates state.oid without validating that it is a non-empty string."
+    },
+    {
+      "source": "main DR24 Workbench contract",
+      "status": "VERIFIED",
+      "detail": "The desktop DR24 Explorer is raw-data-only. This guard does not change DR24 acquisition, raw payloads, QC policy or inference contracts."
+    },
+    {
+      "source": "PR #301 prior implementation and regression design",
+      "status": "PARTIALLY_VERIFIED",
+      "detail": "The earlier change provides a narrow implementation pattern. Its original test assumed the older UI. This branch adds a regression on the current non-desktop analysis view instead."
+    }
+  ],
+  "baseline": {
+    "revision": "main@af68ce5c1de5ae48e77358a4c016efe3c9dc82d3",
+    "scientific_baseline": "v0.2.0 immutable",
+    "feature_count": 42,
+    "model_version": "baseline_v0.2"
+  },
+  "change": {
+    "scope": "Trim and validate state.oid before constructing the object-analysis URL. If it is empty or not a string, show an actionable status and return without sending a request. Add a browser regression against the current non-desktop Workbench view. Do not change API contracts, DR24 acquisition, QC, model, features, taxonomy or benchmark.",
+    "rationale": "Current main still allows runAnalysis() to construct /v1/objects//analysis when no object ID is selected. The client must reject the request before URL construction."
+  },
+  "expected_improvement": [
+    "No empty-OID analysis request is emitted from the Workbench.",
+    "The user receives a clear status message when analysis is requested without an OID.",
+    "Existing DR24 raw JSON export and diagnostic QC remain unchanged."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The code and regression are added in this branch. Exact-head CI has not yet run."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "The change does not modify raw DR24 payloads or exports."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "This is a UI request guard. It does not validate scientific data, model behavior or QC."
+      }
+    },
+    "trade_off": "The guard prevents a malformed request but does not add an OID-entry workflow. Users must select or load an object through the existing UI."
+  },
+  "validation": {
+    "status": "PENDING",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Source review at main confirms runAnalysis() does not validate state.oid before constructing the URL.",
+      "The implementation returns before fetchJson when the object ID is empty or not a string.",
+      "A Playwright regression uses the current non-desktop Workbench and asserts that no /analysis request is sent."
+    ],
+    "blocker": "Run exact-head Format, Lint, Cumulative Lifecycle Gate, DR24 Workbench browser contract, full Test Suite, Runtime Smoke, package build, Dependency Audit and CodeQL. Inspect all skipped tests."
+  },
+  "failure_analysis": {
+    "status": "ROOT_CAUSE_IDENTIFIED",
+    "root_causes": [
+      "runAnalysis() did not validate state.oid before constructing the analysis request URL."
+    ],
+    "unresolved": [
+      "The new regression must pass on the exact branch head. This UI guard does not prove that the backend rejects every malformed request from other clients."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "A path parameter must be validated before constructing a request URL.",
+      "The current DR24 QC implementation already preserves raw epochs and keeps diagnostic classifications separate; do not duplicate or alter it without new evidence."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Run the new current-UI Playwright regression on the exact branch head.",
+      "Run the existing DR24 empty/partial-response browser tests and full suite.",
+      "Confirm the test actually executes rather than being skipped."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "The client guard prevents this Workbench from sending an empty-OID analysis request; backend validation remains a separate contract.",
+    "No DR24 raw records are filtered, reordered or modified by this change.",
+    "QC policy remains ztf-dr24-raw-qc-diagnostic-v1 and DIAGNOSTIC_NOT_PRODUCTION_APPROVED.",
+    "No production inference or v0.2.0 baseline changes are included."
+  ]
+}
