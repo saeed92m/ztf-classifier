@@ -321,10 +321,16 @@ class WorkspaceStore:
 
     def record_operation(self, payload: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
-            active = self.active()
-            if active is None:
-                raise WorkspaceNotFoundError("Create or open a workspace first.")
-            directory = Path(active["directory"])
+            requested_workspace_id = payload.get("workspace_id")
+            if requested_workspace_id is None:
+                active = self.active()
+                if active is None:
+                    raise WorkspaceNotFoundError("Create or open a workspace first.")
+                directory = Path(active["directory"])
+            else:
+                if not isinstance(requested_workspace_id, str):
+                    raise WorkspaceError("Workspace identifier is invalid.")
+                directory = self._resolve_workspace_id(requested_workspace_id)
             manifest = self._read_manifest(directory)
             status = payload.get("status")
             operation_type = payload.get("operation_type")
