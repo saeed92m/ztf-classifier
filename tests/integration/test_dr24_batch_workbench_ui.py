@@ -436,6 +436,13 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
             page.wait_for_timeout(300)
 
             page.locator('[data-view="dr24"]').click()
+            page.wait_for_function(
+                "() => { const input = document.querySelector('#dr24ObjectIds'); "
+                "const status = document.querySelector('#dr24Status'); "
+                "return input && !input.disabled && status && "
+                "status.textContent !== 'Restoring the active workspace session…'; }",
+                timeout=5_000,
+            )
             assert page.locator("#dr24ObjectIds").input_value() == ""
             assert "Enter up to 10 OIDs" in page.locator("#dr24Results").inner_text()
             assert page.locator("#dr24ExportButton").is_disabled()
