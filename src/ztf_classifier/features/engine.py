@@ -7,12 +7,12 @@ from typing import Any
 
 import pandas as pd
 
-from ztf_classifier.features.dr24_native import DR24NativeFeatureBackend
 from ztf_classifier.features.contracts import (
     FeatureBackend,
     FeatureProvenance,
     FeatureResult,
 )
+from ztf_classifier.features.dr24_native import DR24NativeFeatureBackend
 from ztf_classifier.features.pipeline import (
     extract_v0_2_features,
     validate_v0_2_feature_vector,
