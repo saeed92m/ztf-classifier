@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "preview6-worksheet-acceptance-matrix-20261128",
+  "objective": "Create a source-pinned, worksheet-only Preview 6 acceptance evidence matrix. Record verified implementation boundaries and blockers without changing scientific code, model artifacts, acceptance criteria or release state.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Park acceptance worksheet AP-02-140503, uploaded as 261007-091750-354.docx",
+      "status": "VERIFIED",
+      "detail": "The worksheet is the controlling source for Preview 6 claims. It specifies DR24 ingestion, traceable labelled data, preprocessing/QC/features, XGBoost and LightGBM evaluation, calibrated confidence/uncertainty, abstention, anomaly detection, SHAP, independent leakage-aware evaluation, and application/dashboard/API/batch/reports/exports."
+    },
+    {
+      "source": "main@1f6f38bd83ccd3c09215e8e3dd0b9ea893c33e2d",
+      "status": "VERIFIED",
+      "detail": "Inspected DR24 adapter, ObservationService, feature pipeline, preprocessing, source identity, inference, model card, data card and Windows workflow."
+    },
+    {
+      "source": "Founder direction recorded in Issue #158",
+      "status": "VERIFIED",
+      "detail": "The worksheet controls Preview 6 scope; CPVS +11,602 is excluded from this release critical path but remains unresolved. 100,000 light curves, StarEmbed and frozen historical ALeRCE verification are not named worksheet gates."
+    }
+  ],
+  "baseline": {
+    "revision": "1f6f38bd83ccd3c09215e8e3dd0b9ea893c33e2d",
+    "public_repo": "saeed92m/ztf-classifier",
+    "scientific_baseline": "v0.2.0 unchanged",
+    "branch": "work/preview6-worksheet-acceptance-matrix-20261128"
+  },
+  "expected_improvement": [
+    "correctness",
+    "reliability",
+    "reproducibility"
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED"
+      },
+      "reliability": {
+        "status": "NOT_MEASURED"
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED"
+      }
+    },
+    "trade_off": "This change records acceptance evidence only. It does not implement or validate missing scientific or product capabilities."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Added docs/acceptance/PREVIEW6_WORKSHEET_ACCEPTANCE_EVIDENCE_MATRIX_2026-11-28.md with 15 worksheet claim rows, four phase rows, verified implementation boundaries and explicit release blockers.",
+      "The matrix distinguishes partial UI/API infrastructure from end-to-end accepted workflow behavior.",
+      "The matrix does not import the separate technical dossier as the controlling acceptance source.",
+      "The matrix records CPVS as outside Preview 6 critical path by Founder direction and unresolved.",
+      "The matrix records the need for written Park evaluation/distribution terms before external distribution."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The previous acceptance conversation did not have a source-controlled requirement-to-evidence ledger tied only to the controlling worksheet.",
+      "The existing product status could be misread if raw DR24 retrieval, UI presence, or green contract tests were treated as proof of a complete data-to-model workflow."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "VERIFIED",
+    "findings": [
+      "A requirement matrix must distinguish implemented, partially implemented, unverified and blocked states.",
+      "A successful engineering build does not prove scientific validity or complete worksheet acceptance.",
+      "DR24 source-native HMJD and photometry must not be silently mapped to the v0.2 MJD/fid/mag/magerr feature contract.",
+      "OOD scores do not establish scientific anomaly detection.",
+      "A model benchmark with 150 ALeRCE reference-labelled objects does not establish population-level performance.",
+      "A documentation-only acceptance ledger must not be described as implementation progress."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Run exact-head CI and fix the cumulative lifecycle gate failure by including a valid machine-readable cycle record in this PR.",
+      "Review the worksheet mapping against the full source worksheet and verify all claim references.",
+      "Implement and test the missing DR24-to-feature pipeline and its time/photometry/QC semantics.",
+      "Pin a traceable labelled dataset and implement auditable source association.",
+      "Train and compare XGBoost and LightGBM with leakage-aware splits and reproducible metrics.",
+      "Implement and evaluate calibration, uncertainty and abstention.",
+      "Implement and separately evaluate scientific anomaly detection.",
+      "Produce reproducible SHAP evidence.",
+      "Complete independent leakage-aware validation.",
+      "Integrate the accepted workflow into desktop, API, batch, reports and exports.",
+      "Complete clean-Windows acceptance and written Park evaluation/distribution terms.",
+      "Update and verify the Preview 6 release workflow; do not reuse Preview 5 tag or assets."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Preview 6 remains NO-GO until all applicable worksheet claims have end-to-end evidence.",
+    "Do not weaken scientific gates to make CI pass.",
+    "Do not claim CPVS discrepancy is resolved.",
+    "Do not merge this documentation PR as evidence that any worksheet capability is complete.",
+    "Preview 5 remains immutable."
+  ]
+}
