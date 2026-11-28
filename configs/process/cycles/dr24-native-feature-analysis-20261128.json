@@ -48,7 +48,10 @@
       "Unit and API regression tests cover source-native HMJD, native photometry, strict and likely-usable QC modes, single-OID identity, no ALeRCE fallback and explicit NOT_EVALUATED classification status.",
       "Preview 6 uses a distinct 0.1.0-preview.6 NSIS product version, numeric file version 0.1.0.6, installer filename, release tag and release-notes file. Preview 5 files remain unchanged.",
       "The Windows publish job is gated by three explicit manual confirmations and a release-notes NO-GO marker. No release or tag is created by this PR.",
-      "The Windows candidate artifact upload condition includes this feature branch so the exact Preview 6 installer and evidence can be inspected without publishing a release."
+      "The Windows candidate artifact upload condition includes this feature branch so the exact Preview 6 installer and evidence can be inspected without publishing a release.",
+      "Windows workflow run 46172029506 passed the live DR24 feature smoke for three pinned source OIDs on PR head 84867ce678baf77e80157bbb7bd1cfc4e3ff4873; the build used GitHub PR merge ref c22167c737aaac89bfc40a72fc83d3aa514ead7d.",
+      "The same Windows run built the Preview 6 installer, passed frozen-app self-test and WebView2 GUI smoke, generated both PDFs, passed silent install/launch/uninstall, created SHA256SUMS.txt, and uploaded artifact 15274945702 (174445429 bytes).",
+      "The installer SHA-256 in the artifact is 9210fc8b43125b84b92576b1e1b996a05c217f7a8c2fcbf27c1df6dfda87d8a7; SHA256SUMS verification passed. The live smoke report is included in the artifact."
     ],
     "blocker": "Exact-head CI, live DR24 HATS feature execution, independent data/label association, approved QC, model training and scientific evaluation remain outstanding."
   },
@@ -62,8 +65,9 @@
       "The current feature endpoint is a single-OID, single-filter feature path. Cross-OID and cross-band analysis requires confirmed identity evidence.",
       "The current DR24 quality policies are experimental and are not approved production model-input masks.",
       "The feature schema is not compatible with baseline_v0.2 and no DR24 model is trained or registered.",
-      "The Preview 6 installer and live DR24 feature smoke have not yet passed the final exact-head Windows workflow.",
-      "The target Park machine has not been tested. A hosted Windows runner is not a substitute for Park's own clean-machine acceptance."
+      "The target Park machine has not been tested. A hosted Windows runner is not a substitute for Park's own clean-machine acceptance.",
+      "A later commit adds canonical feature-output hashing and fixes Ruff export/import ordering. The full CI suite and Preview 6 Windows build must be rerun on the final PR head.",
+      "The Park target machine has not been tested. A hosted Windows runner is not a substitute for Park's own clean-machine acceptance."
     ]
   },
   "knowledge_extraction": {
@@ -84,8 +88,8 @@
       "Run the bounded live DR24 HATS integration test against a pinned OID and compare returned payload and feature provenance.",
       "Verify the Workbench UI exposes this path without presenting feature output as a classification.",
       "Complete labelled cohort, independent evaluation, calibration, abstention, anomaly, SHAP and clean-Windows acceptance gates.",
-      "Verify the exact-head Preview 6 NSIS installer, SHA-256 manifest, manuals, live DR24 report, silent install, launch and uninstall on the Windows runner.",
-      "Verify the Preview 6 artifact is uploaded to the PR workflow run and inspect its contents and checksums.",
+      "Perform the Park target machine acceptance and obtain written distribution terms before any publication.",
+      "Rerun full CI, live DR24 feature smoke, Preview 6 installer build, silent install/launch/uninstall and artifact checksum on the final PR head after output-hash and lint changes.",
       "Perform the Park target machine acceptance and obtain written distribution terms before any publication."
     ]
   },
@@ -97,6 +101,8 @@
     "The API response must keep classification_status=NOT_EVALUATED until a separately versioned DR24 model passes independent validation.",
     "Do not publish Preview 6 while its release notes contain DRAFT — NO-GO.",
     "Do not create desktop-v0.1.0-preview.6 until all 15 acceptance claims and written Park distribution terms are confirmed.",
-    "A Windows-hosted CI installer test does not replace acceptance on the Park target machine."
+    "A Windows-hosted CI installer test does not replace acceptance on the Park target machine.",
+    "Windows run 46172029506 proves the Preview 6 candidate installer and live DR24 feature path on a clean hosted Windows runner for PR head 84867ce / merge ref c22167c; it does not prove Park machine acceptance or scientific model validity.",
+    "Artifact 15274945702 is a candidate build artifact, not a public release. Verify its checksum before use."
   ]
 }
