@@ -134,3 +134,20 @@ detection. The raw epochs and existing diagnostic QC remain available.
 
 The machine-readable response contract is defined in
 `schemas/dr24-descriptive-summary-v1.schema.json`.
+
+## Source-native feature analysis
+
+The API also exposes an experimental feature-analysis route:
+
+`POST /v1/dr24/objects/{objectid}/features?quality_policy=strict_clean`
+
+The endpoint computes a separate, versioned DR24 feature vector. It uses HMJD and native magnitude values. It does not convert HMJD, apply color correction, combine OIDs, or invoke a classifier.
+
+Select one explicit quality policy:
+- `strict_clean`: use epochs with `catflags == 0`.
+- `likely_usable`: use epochs with `catflags < 32768`.
+
+The response includes the selected epoch counts, feature schema, input hash and diagnostics. Ineligible feature values are returned as null. The response sets `classification_status = NOT_EVALUATED`.
+
+This feature schema is not compatible with the frozen v0.2.0 model. It is experimental and is not approved for production classification. See [DR24 Native Feature Analysis v1](../scientific/DR24_NATIVE_FEATURE_ANALYSIS_v1.md).
+
