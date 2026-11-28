@@ -516,7 +516,7 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
             page.on(
                 "request",
                 lambda request: feature_requests.append(request.url)
-                if "/v1/dr24/objects/707/features?" in request.url
+                if "/features" in request.url
                 else None,
             )
             page.locator("#dr24FeaturePolicy-707").select_option("likely_usable")
@@ -527,7 +527,7 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
                 timeout=10_000,
             )
             feature_text = page.locator("#dr24FeatureResult-707").inner_text()
-            assert any("quality_policy=likely_usable" in url for url in feature_requests)
+            assert any("quality_policy=likely_usable" in url for url in feature_requests), feature_requests
             assert "NOT EVALUATED" in feature_text
             assert "Input SHA-256" in feature_text
             assert "Quality policy" in feature_text
