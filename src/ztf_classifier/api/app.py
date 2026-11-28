@@ -62,7 +62,10 @@ from ztf_classifier.application.workspaces import (
     WorkspaceStore,
 )
 from ztf_classifier.catalog import ScientificCatalogService
-from ztf_classifier.features import ScientificFeatureEngine
+from ztf_classifier.features import (
+    ScientificFeatureEngine,
+    build_dr24_feature_parameters,
+)
 from ztf_classifier.jobs.executor import SourceBackedAnalysisExecutor
 from ztf_classifier.jobs.store import JobStore
 from ztf_classifier.models.classes import MODEL_CLASSES
@@ -1370,7 +1373,7 @@ def create_app(
             frame["filterid"] = int(record["filterid"])
             frame["fieldid"] = int(record["fieldid"])
             frame["rcid"] = int(record["rcid"])
-            parameters = {"quality_policy": quality_policy}
+            parameters = build_dr24_feature_parameters(quality_policy)
             feature_result = selected_feature_engine.compute(
                 frame,
                 backend="dr24_native",
