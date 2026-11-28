@@ -1460,6 +1460,10 @@ async function loadDR24Explorer() {
       if (target.isConnected) {
         target.disabled = false;
         target.textContent = "Compute experimental features";
+        if (desktopActiveWorkspaceId === targetWorkspaceId &&
+            desktopDr24Session === targetSession) {
+          targetSession.resultsHtml = dr24ResultsContainer.innerHTML;
+        }
       }
     }
   });
