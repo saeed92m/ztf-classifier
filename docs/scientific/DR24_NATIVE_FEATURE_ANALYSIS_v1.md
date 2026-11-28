@@ -56,7 +56,9 @@ The raw payload remains unchanged. The feature backend filters a copy for featur
 - Default minimum for periodicity features: 30 selected epochs.
 - Default minimum period: 0.05 days.
 - Default Lomb-Scargle samples per peak: 5.
-- Feature order is deterministic.
+- The API stores the full parameter manifest, including source, release, quality policy, thresholds, time column, photometry column and correction policy, in feature provenance.
+- The schema contains 56 fixed feature slots across g and r; a single-OID request populates only its source filter.
+- Feature order is deterministic. The response includes the ordered feature names and a SHA-256 hash of that order.
 - Ineligible features remain non-finite internally and are returned as JSON `null`. No imputation is performed.
 - Features are calculated separately for g and r. A single-OID request normally populates only one band.
 
