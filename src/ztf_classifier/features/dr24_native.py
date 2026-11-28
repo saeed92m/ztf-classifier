@@ -7,7 +7,6 @@ or classify objects. The output is a separate, experimental feature schema.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from itertools import pairwise
 from typing import Any
 
 import numpy as np
@@ -114,7 +113,16 @@ def _selected_epochs(
     observations: pd.DataFrame,
     parameters: Mapping[str, Any],
 ) -> tuple[dict[str, pd.DataFrame], dict[str, Any]]:
-    required = {"objectid", "filterid", "fieldid", "rcid", "hmjd", "mag", "magerr", "catflags"}
+    required = {
+        "objectid",
+        "filterid",
+        "fieldid",
+        "rcid",
+        "hmjd",
+        "mag",
+        "magerr",
+        "catflags",
+    }
     missing = required - set(observations.columns)
     if missing:
         raise ValueError(
@@ -164,7 +172,6 @@ def _selected_epochs(
 
     for filterid, band in DR24_FILTERS.items():
         raw_mask = frame["filterid"] == filterid
-        band_raw = frame.loc[raw_mask]
         band_selected = frame.loc[raw_mask & selected_mask].copy()
         band_selected = band_selected.sort_values("hmjd", kind="stable")
         selected[band] = band_selected
@@ -199,15 +206,23 @@ def _selected_epochs(
         "quality_policy": effective["quality_policy"],
         "quality_definition": quality_definition,
         "time_column": "hmjd",
-        "time_semantics": "HMJD = HJD - 2400000.5; heliocentric-based exposure-midpoint time.",
+        "time_semantics": (
+            "HMJD = HJD - 2400000.5; heliocentric-based exposure-midpoint time."
+        ),
         "time_conversion_applied": False,
         "photometry_column": "mag",
-        "photometry_semantics": "Native DR24 AB magnitude calibrated for source color g-r=0.",
+        "photometry_semantics": (
+            "Native DR24 AB magnitude calibrated for source color g-r=0."
+        ),
         "color_correction_applied": False,
         "clrcoeff_used": False,
         "raw_epochs_mutated": False,
         "raw_epochs_deleted": False,
-        "filter_mapping": {"1": "g", "2": "r", "3": "i (not included in this feature schema)"},
+        "filter_mapping": {
+            "1": "g",
+            "2": "r",
+            "3": "i (not included in this feature schema)",
+        },
         "thresholds": {
             "min_basic_observations": effective["min_basic_observations"],
             "min_periodicity_observations": effective["min_periodicity_observations"],
@@ -247,7 +262,6 @@ class DR24NativeFeatureBackend:
         effective = _parameters(parameters)
         selected, _ = _selected_epochs(observations, effective)
         features = {name: float("nan") for name in _feature_names()}
-
 
         for band, lightcurve in selected.items():
             prefix = f"{band}_"
