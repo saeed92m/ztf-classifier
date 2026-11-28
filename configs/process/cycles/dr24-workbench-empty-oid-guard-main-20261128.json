@@ -37,16 +37,16 @@
   "measurement": {
     "metrics": {
       "correctness": {
-        "status": "VERIFIED",
-        "reason": "The exact PR head passed the current Workbench browser contract, full Test Suite, runtime smoke, package build, dependency audit, format, lint and lifecycle checks. The empty-OID regression ran in the browser-contract job."
+        "before": "The lifecycle record was committed while exact-head validation was still pending and did not yet reflect the completed UI regression and engineering checks.",
+        "after": "Exact PR head 8659875b08c133d2193dd43954f55a7eb46ce50e passed the empty-OID browser regression, full Test Suite, runtime smoke, package build, dependency audit, format, lint and lifecycle checks."
       },
       "reproducibility": {
         "status": "NOT_MEASURED",
-        "reason": "This UI guard does not change or reprocess scientific input data. No scientific data reproducibility claim is made."
+        "reason": "The UI guard does not alter or reprocess scientific input data; scientific data reproducibility was not evaluated by this change."
       },
       "scientific_validity": {
         "status": "NOT_MEASURED",
-        "reason": "The Scientific Validation workflow completed successfully, but source-backed DR24/ALeRCE, historical-reference, StarEmbed and source-provenance jobs were skipped. This UI fix does not validate scientific data, model behavior or QC."
+        "reason": "The Scientific Validation workflow completed, but source-backed DR24/ALeRCE, historical-reference, StarEmbed and source-provenance jobs were skipped. This UI fix does not validate scientific data, model behavior or QC."
       }
     },
     "trade_off": "The guard prevents a malformed request but does not add an OID-entry workflow. Users must select or load an object through the existing UI."
@@ -62,7 +62,7 @@
       "Exact PR head passed Windows runtime, installer and install/uninstall smoke. The workflow's artifact-upload step was skipped in PR context.",
       "The Scientific Validation workflow concluded success, but source-backed acquisition/scientific jobs were skipped. This is workflow completion, not scientific validation."
     ],
-    "blocker": "Scientific validity remains NOT_MEASURED. Source-backed DR24 validation, independent scientific evaluation and Preview 6 acceptance remain separate work."
+    "blocker": "This UI-only change does not establish scientific validity or Preview 6 acceptance. Source-backed scientific jobs were skipped; no scientific PASS is claimed."
   },
   "failure_analysis": {
     "status": "ROOT_CAUSE_IDENTIFIED",
@@ -70,7 +70,7 @@
       "runAnalysis() did not validate state.oid before constructing the analysis request URL."
     ],
     "unresolved": [
-      "The client-side guard does not establish backend rejection of malformed requests from other clients.",
+      "Backend validation for malformed or empty object identifiers remains a separate contract and is not claimed by this client-side regression.",
       "Scientific validity, DR24-to-model integration and Preview 6 acceptance are outside this UI fix."
     ]
   },
@@ -82,15 +82,14 @@
     ]
   },
   "regression": {
-    "status": "VERIFIED",
-    "open_blockers": [
-      "Backend validation for malformed or empty object identifiers remains a separate contract and is not claimed by this client-side regression.",
-      "This regression does not establish DR24 scientific correctness or end-to-end Preview 6 behavior."
-    ],
+    "status": "PASS",
+    "open_blockers": [],
     "evidence": [
-      "The current non-desktop Workbench Playwright regression executed in the exact-head DR24 Batch Workbench UI Contract job and passed.",
-      "The exact-head full Test Suite and Runtime Smoke Tests passed.",
-      "The exact-head Windows runtime and installer/install/uninstall smoke job passed."
+      "The current non-desktop Workbench Playwright regression executed in exact-head run 46166415572 and passed; it verified that no /analysis request is emitted when the object ID is empty and that an actionable status is shown.",
+      "Exact-head run 46166415569 passed Format Check, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and CI Gate.",
+      "Exact-head run 46166415724 passed Product Scope Audit.",
+      "Exact-head run 46166415591 passed CodeQL Python.",
+      "Exact-head run 46166415634 passed Windows runtime, installer and install/uninstall smoke."
     ]
   },
   "decision": "ACCEPT",
@@ -101,6 +100,9 @@
     "No production inference or v0.2.0 baseline changes are included.",
     "PR #327 is accepted as a verified engineering/UI guard only; scientific validity remains NOT_MEASURED.",
     "Exact-head workflow evidence is recorded with run IDs 46166415569, 46166415572, 46166415570, 46166415724, 46166415591 and 46166415634.",
+    "The Windows workflow skipped artifact upload and the publish job in PR context; no Preview 6 installer was published.",
+    "PR #327 is accepted as a verified engineering/UI guard only; scientific validity remains NOT_MEASURED.",
+    "Exact-head evidence is recorded with workflow run IDs 46166415569, 46166415572, 46166415570, 46166415724, 46166415591 and 46166415634.",
     "The Windows workflow skipped artifact upload and the publish job in PR context; no Preview 6 installer was published."
   ]
 }
