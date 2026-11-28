@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import hashlib
+import json
+
 import numpy as np
 from fastapi.testclient import TestClient
 
@@ -106,6 +109,29 @@ def test_dr24_feature_endpoint_runs_source_native_analysis_without_model() -> No
     )
     assert payload["diagnostics"]["feature_count"] == 56
     assert len(payload["diagnostics"]["feature_order_sha256"]) == 64
+    output_manifest = {
+        "feature_schema_version": payload["feature_provenance"][
+            "feature_schema_version"
+        ],
+        "input_observation_sha256": payload["feature_provenance"][
+            "input_observation_sha256"
+        ],
+        "feature_order_sha256": payload["diagnostics"]["feature_order_sha256"],
+        "parameters": payload["feature_provenance"]["parameters"],
+        "features": payload["features"],
+    }
+    expected_output_sha256 = hashlib.sha256(
+        json.dumps(
+            output_manifest,
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+            allow_nan=False,
+        ).encode("utf-8")
+    ).hexdigest()
+    assert payload["feature_provenance"]["feature_output_sha256"] == (
+        expected_output_sha256
+    )
     assert service.requested == [12345]
     assert service.alerce_calls == 0
 
