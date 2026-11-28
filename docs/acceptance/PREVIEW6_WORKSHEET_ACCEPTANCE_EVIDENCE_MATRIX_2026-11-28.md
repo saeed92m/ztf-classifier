@@ -3,7 +3,7 @@
 - Date: 2026-11-28
 - Status: **NOT READY — evidence ledger only**
 - Controlling source: Park acceptance worksheet AP-02-140503, uploaded as `261007-091750-354.docx`
-- Audited repository revision: `main@18fa1a822b159463c0e551b337415dfd139009ba`; PR #329 head: `ec649c04856d59ca59bafd9560efa1e4065cbd0a` (exact-head engineering checks and hosted Windows build verified)
+- Audited base revision: `main@18fa1a822b159463c0e551b337415dfd139009ba`; final code head in PR #329: `9d1214e451170c59eed8400bb8eac3be3d8b03ed` (exact-head engineering checks and hosted Windows build verified)
 - Delivery format: Founder-selected Windows installable GitHub pre-release
 - Scope rule: This matrix maps worksheet claims only. It does not import requirements from the separate technical dossier.
 
@@ -77,11 +77,11 @@ Verified facts:
 - PR #329 head: `ec649c04856d59ca59bafd9560efa1e4065cbd0a`.
 - CI run `46181039867`: all jobs passed. The test suite reported **813 passed, 14 skipped, 9 warnings**, with **82% coverage**.
 - The 14 skips were inspected from the JUnit artifact. Three modules skipped because benchmark/raw-cache artifacts were absent; seven legacy inference tests skipped because the legacy production artifact/shared inputs were unavailable; three opt-in DR24/browser tests and one opt-in Zubercal live test were not enabled in the general suite. The dedicated DR24 browser and Windows live-source workflows ran separately.
-- DR24 Batch Workbench UI Contract run `46181039912`: passed. It verifies that `likely_usable` reaches the API, appears in result metadata and remains selected after workspace navigation.
-- Product Scope Audit run `46181039880`: passed. CodeQL run `46181039898`: passed. Scientific Validation workflow run `46181039933`: workflow completed, but source-backed scientific jobs were skipped. This is not scientific validation.
-- Windows Desktop Preview Build run `46181039910`: passed live HATS smoke, desktop runtime tests, JavaScript syntax, Ruff, one-folder build, frozen-app self-test, WebView2 GUI smoke, PDF generation, installer build, silent install/launch/uninstall, checksum and artifact upload.
-- Candidate artifact: `15277973645`; size 174,395,131 bytes. Installer SHA-256: `13d3cc4f6141b2fcfa5200e0ee4866f985ef2235f5dfa28d7548284b96011eeb`. The artifact manifest reports `UNSIGNED_CHECKSUMMED`.
-- The live report verifies three pinned OIDs and a two-OID batch. It does not establish a labelled cohort, model performance or classification. All feature results explicitly report `NOT_EVALUATED`.
+- DR24 Batch Workbench UI Contract run `46182862136`: passed. It verifies that `likely_usable` reaches the API, appears in result metadata and remains selected after workspace navigation. It also checks the selector is paired with the feature action.
+- Product Scope Audit run `46182862074`: passed. CodeQL run `46182862069`: passed. Scientific Validation workflow run `46182862066`: workflow completed, but source-backed scientific jobs were skipped. This is not scientific validation.
+- Windows Desktop Preview Build run `46182862146`: passed live HATS smoke, desktop runtime tests, JavaScript syntax, Ruff, one-folder build, frozen-app self-test, WebView2 GUI smoke, PDF generation, installer build, silent install/launch/uninstall, checksum and artifact upload.
+- Candidate artifact: `15278452616`; size 174,436,032 bytes. Installer SHA-256: `4f65c2f67c8f452208b278b819d1f3935621271dee59d2e027d22d581320d9b4`. The artifact manifest reports `UNSIGNED_CHECKSUMMED`. The smoke report SHA-256 is `612435cae91d50436c06819164bf0212cf4bc862347090f80a914f864fa2615c`.
+- The live report verifies three pinned OIDs and a two-OID batch (417 epochs). All three payload hashes match their pinned expected values. It does not establish a labelled cohort, model performance or classification. All feature results explicitly report `NOT_EVALUATED`.
 - The Windows publish job was skipped. PR #329 remains Draft and open. No tag or release was created.
 
 These checks verify engineering behavior and a hosted Windows candidate build. They do not replace the Park target-machine acceptance or the scientific acceptance gates.
