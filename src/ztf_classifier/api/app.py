@@ -1406,6 +1406,27 @@ def create_app(
             name: None if pd.isna(value) else float(value)
             for name, value in feature_result.values.items()
         }
+        feature_provenance = feature_result.provenance.to_dict()
+        feature_output_manifest = {
+            "feature_schema_version": feature_provenance[
+                "feature_schema_version"
+            ],
+            "input_observation_sha256": feature_provenance[
+                "input_observation_sha256"
+            ],
+            "feature_order_sha256": diagnostics["feature_order_sha256"],
+            "parameters": feature_provenance["parameters"],
+            "features": features,
+        }
+        feature_provenance["feature_output_sha256"] = hashlib.sha256(
+            json.dumps(
+                feature_output_manifest,
+                ensure_ascii=False,
+                sort_keys=True,
+                separators=(",", ":"),
+                allow_nan=False,
+            ).encode("utf-8")
+        ).hexdigest()
         selected_count = sum(
             int(item["selected_epoch_count"])
             for item in diagnostics["bands"].values()
@@ -1439,7 +1460,7 @@ def create_app(
             selected_epoch_count=selected_count,
             feature_schema_version=feature_result.feature_schema_version,
             features=features,
-            feature_provenance=feature_result.provenance.to_dict(),
+            feature_provenance=feature_provenance,
             diagnostics=diagnostics,
             observation_provenance=provenance,
             classification_status="NOT_EVALUATED",
