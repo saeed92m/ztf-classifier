@@ -1,6 +1,7 @@
 import json
 
 import pandas as pd
+import pytest
 
 from ztf_classifier.validation.gate import _evidence_blockers
 from ztf_classifier.validation.manifest import BenchmarkManifest
@@ -53,6 +54,37 @@ def test_reference_system_is_not_ground_truth():
     loaded = BenchmarkManifest.from_json("configs/benchmarks/alerce_reference.json")
     assert loaded.ground_truth_provenance["is_model_agreement"] is False
     assert loaded.reference_system_provenance["is_ground_truth"] is False
+
+
+def test_dr24_subset_is_explicitly_metadata_only():
+    loaded = BenchmarkManifest.from_json(
+        "configs/benchmarks/ztf_dr24_source_subset.json"
+    )
+    assert loaded.evaluation_role == "metadata_probe"
+    assert loaded.object_id_column == "oid"
+    assert loaded.label_column is None
+    assert loaded.label_taxonomy is None
+    assert loaded.class_mapping == {}
+    assert loaded.input_contract.get("prediction_column") is None
+    assert set(loaded.input_contract["query"]["expected_columns"]) == {
+        "oid",
+        "ra",
+        "dec",
+        "ngoodobsrel",
+    }
+    assert loaded.validate_release_contract() == ()
+
+
+def test_metadata_probe_cannot_be_run_as_a_labelled_benchmark(tmp_path):
+    loaded = BenchmarkManifest.from_json(
+        "configs/benchmarks/ztf_dr24_source_subset.json"
+    )
+    with pytest.raises(ValueError, match="metadata-only source probes"):
+        run_table_benchmark(
+            manifest=loaded,
+            input_path=tmp_path / "does-not-exist.csv",
+            output_dir=tmp_path / "report",
+        )
 
 
 def test_runner_reports_metrics_and_hash(tmp_path):
@@ -172,8 +204,10 @@ def test_product_gate_is_separate_from_external_cpvs_reproduction():
     assert "ztf_periodic_781k" in EXTERNAL_REPRODUCTION_BENCHMARKS
     assert "ztf_periodic_730k" not in PRODUCT_BENCHMARKS
     assert "ztf_periodic_781k" not in PRODUCT_BENCHMARKS
-    assert "ztf_dr24_source_subset" in PRODUCT_BENCHMARKS
-    assert "star_embed_ztf_40k" in PRODUCT_BENCHMARKS
+    assert "ztf_dr24_labelled_cohort" in PRODUCT_BENCHMARKS
+    assert "alerce_reference" in PRODUCT_BENCHMARKS
+    assert "ztf_dr24_source_subset" not in PRODUCT_BENCHMARKS
+    assert "star_embed_ztf_40k" not in PRODUCT_BENCHMARKS
 
 
 def test_release_gate_accepts_executable_external_adapter_contracts():
@@ -292,3 +326,10 @@ def test_runtime_bound_immutable_evidence_can_satisfy_artifact_binding(tmp_path)
     manifest_path.write_text(json.dumps(payload))
     blockers = _evidence_blockers("runtime_bound", tmp_path)
     assert blockers == []
+
+
+def test_manifest_rejects_invalid_container_types():
+    with pytest.raises(TypeError, match="class_mapping must be an object"):
+        manifest(class_mapping=["not", "an", "object"])
+    with pytest.raises(TypeError, match="leakage_exclusions must be a list"):
+        manifest(leakage_exclusions="not-a-list")

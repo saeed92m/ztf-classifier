@@ -52,8 +52,8 @@ class BenchmarkManifest:
     version: str
     retrieval_date: str
     object_id_column: str
-    label_column: str
-    label_taxonomy: str
+    label_column: str | None
+    label_taxonomy: str | None
     class_mapping: dict[str, str]
     split_definition: dict[str, Any]
     leakage_exclusions: list[str]
@@ -85,15 +85,39 @@ class BenchmarkManifest:
             if not isinstance(payload[key], str) or not payload[key].strip():
                 raise ValueError(f"Benchmark manifest field must be non-empty: {key}")
         evaluation_role = payload.get("evaluation_role", "ground_truth")
-        if evaluation_role not in {"ground_truth", "reference_system"}:
+        if evaluation_role not in {
+            "ground_truth",
+            "reference_system",
+            "metadata_probe",
+        }:
             raise ValueError(
-                "evaluation_role must be 'ground_truth' or 'reference_system'"
+                "evaluation_role must be 'ground_truth', 'reference_system', "
+                "or 'metadata_probe'"
             )
-        if (
-            not isinstance(payload["class_mapping"], dict)
-            or not payload["class_mapping"]
-        ):
-            raise ValueError("class_mapping must be a non-empty object")
+        class_mapping = payload["class_mapping"]
+        if not isinstance(class_mapping, dict):
+            raise TypeError("class_mapping must be an object")
+        if evaluation_role == "metadata_probe":
+            if payload["label_column"] is not None or payload["label_taxonomy"] is not None:
+                raise ValueError(
+                    "metadata_probe manifests must not declare label_column or label_taxonomy"
+                )
+            if class_mapping:
+                raise ValueError("metadata_probe manifests must not declare class_mapping")
+            if payload.get("input_contract", {}).get("prediction_column"):
+                raise ValueError(
+                    "metadata_probe manifests must not declare prediction_column"
+                )
+        else:
+            for key in ("label_column", "label_taxonomy"):
+                if not isinstance(payload[key], str) or not payload[key].strip():
+                    raise ValueError(
+                        f"{evaluation_role} manifest field must be non-empty: {key}"
+                    )
+            if not class_mapping:
+                raise ValueError(
+                    f"{evaluation_role} manifests must declare a non-empty class_mapping"
+                )
         if not isinstance(payload["leakage_exclusions"], list):
             raise TypeError("leakage_exclusions must be a list")
         required = payload.get(
@@ -156,6 +180,11 @@ class BenchmarkManifest:
             blockers.append(
                 "manifest does not declare canonical input_contract.adapter"
             )
+        if (
+            self.evaluation_role == "metadata_probe"
+            and self.input_contract.get("prediction_column")
+        ):
+            blockers.append("metadata_probe cannot declare a prediction_column")
         return tuple(blockers)
 
     @classmethod
