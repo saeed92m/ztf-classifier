@@ -42,7 +42,7 @@ See [the current handbook](docs/HANDBOOK_UPDATED_v3.1.md), [status ledger](docs/
 
 ## Product direction
 
-ZTF Classifier is evolving from a research classifier into a broader astronomical data analysis platform. The public repository documents implemented interfaces, supported workflows, scientific contracts, and user guidance. Internal roadmaps, project governance, Park planning, and operational knowledge are maintained in the private project workspace.
+ZTF Classifier is evolving from a research classifier into a broader astronomical data analysis platform. The public repository documents implemented interfaces, supported workflows, scientific contracts, and user guidance. A limited Park delivery roadmap and evidence ledger are published for traceability. Full internal governance, detailed decisions and operational knowledge are maintained in the private project workspace.
 
 See [the technical architecture](docs/architecture/ARCHITECTURE_v0.3.md) for the public architecture reference.
 

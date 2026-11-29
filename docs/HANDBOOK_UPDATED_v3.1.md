@@ -50,9 +50,9 @@ The Windows workflow's publication job was skipped. The artifact and successful 
 |---|---|---|---|
 | [#329](https://github.com/saeed92m/ztf-classifier/pull/329) | Windows Preview 6 candidate | OPEN / DRAFT | Engineering CI and installer passed; scientific source-backed jobs and publication skipped |
 | [#332](https://github.com/saeed92m/ztf-classifier/pull/332) | Heavy-workflow scope guard | OPEN / READY FOR REVIEW | CI, CodeQL, Product Scope Audit and scientific contract checks passed; source-backed jobs skipped |
-| [#333](https://github.com/saeed92m/ztf-classifier/pull/333) | DR24 metadata-probe contract | OPEN / DRAFT | Fail-closed manifest parsing fix and regression tests added; fresh exact-head checks pending |
+| [#333](https://github.com/saeed92m/ztf-classifier/pull/333) | DR24 metadata-probe contract | OPEN / DRAFT | TypeError fail-closed correction reviewed and approved; 805 tests passed, 14 skipped, 9 warnings; package build and CI gate pending |
 | [#335](https://github.com/saeed92m/ztf-classifier/pull/335) | Heterogeneous architecture Phase 0 | OPEN / READY FOR REVIEW | Documentation-only; all engineering checks passed; implementation remains deferred |
-| [#336](https://github.com/saeed92m/ztf-classifier/pull/336) | Handbook, roadmap and documentation sync | OPEN / READY FOR REVIEW | All eight CI jobs, CodeQL and Product Scope Audit passed; source-backed scientific jobs skipped |
+| [#336](https://github.com/saeed92m/ztf-classifier/pull/336) | Handbook, roadmap and documentation sync | OPEN / DRAFT | Head 649e; all eight CI jobs, CodeQL and Product Scope Audit passed; documentation clarification is being added and rechecked |
 
 Do not merge or publish solely because these checks are green. Preview 6 remains blocked by scientific evidence, original model-artifact authentication, written distribution terms and clean-machine/Park acceptance. Keep the candidate Draft until its scope dependencies and applicable acceptance gates are satisfied.
 

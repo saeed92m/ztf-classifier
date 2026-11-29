@@ -47,7 +47,7 @@ A previous execution plan proposes two bounded stages:
 
 Both stages require source provenance, physical-source identity assessment, explicit missing/ambiguous states and a reproducible manifest. Do not claim a model metric from these small cohorts unless a suitable independent evaluation design supports it.
 
-The separate 100,000-light-curve target belongs to the technical dossier, not the wording of worksheet AP-02-140503. It remains a separate blocked objective.
+The 100,000-light-curve target originates in the technical dossier, not the wording of worksheet AP-02-140503. However, Issue #158 explicitly lists it as a Park prototype acceptance output. It remains an active in-scope requirement and is BLOCKED until a provenance-recorded, labelled DR24 subset is available.
 
 ## 2. Active roadmap — Park Windows prototype
 
@@ -81,7 +81,7 @@ Current state:
 - The 150-row DR24 Objects Table probe is metadata-only and has no labels.
 - ALeRCE is a reference system, not independent ground truth.
 - StarEmbed and BTS are candidate datasets for different scientific domains. Keep them separate unless an independently reviewed mapping is justified.
-- The 100,000-light-curve target belongs to the separate technical dossier. It is not a literal requirement in worksheet AP-02-140503 and remains BLOCKED.
+- The 100,000-light-curve target originates in the technical dossier and is not stated verbatim in worksheet AP-02-140503. Issue #158 nevertheless makes it an active Park prototype acceptance output; it remains BLOCKED and is not waived.
 
 **Exit criteria:** A labelled cohort manifest, rights evidence, label provenance, source-association report, source-grouped split manifest and reproducible acquisition record are available.
 

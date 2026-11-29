@@ -19,9 +19,9 @@ No whole-project percentage is reported. The project has no approved weighted de
 | Main branch | `18fa1a822b159463c0e551b337415dfd139009ba` | GitHub commit |
 | PR #329 — Preview 6 candidate | OPEN / DRAFT | Head `63ff730da562abd87220198b933f4251b44bc232` |
 | PR #332 — heavy-workflow scope guard | OPEN / READY FOR REVIEW | Head `438c1170038e9ef28af5bfdedf9c3f6560574592`; CI, CodeQL and Product Scope Audit passed; scientific contract passed, source-backed jobs skipped |
-| PR #333 — metadata probe contract correction | OPEN / DRAFT | Head `913a1243f3a4b5770635f631b2aa5c9082606339`; fail-closed manifest error corrected with regression tests; exact-head CI running |
+| PR #333 — metadata probe contract correction | OPEN / DRAFT | Head `cd1b3a25c412aff5dc5c0d268b87ecf343316372`; 805 tests passed, 14 skipped, 9 warnings; format/lint/lifecycle/runtime smoke/CodeQL/Product Scope/scientific contract passed; package build and CI gate pending |
 | PR #335 — heterogeneous architecture Phase 0 | OPEN / READY FOR REVIEW | Head `8b5cdfff77b76cee4cbabd4445b1c81154437156`; engineering CI, CodeQL and Product Scope Audit passed; scientific source-backed jobs skipped |
-| PR #336 — documentation synchronization | OPEN / READY FOR REVIEW | Head `8113f86e9b60aedd43d72713ab14e0c1a423153b`; 14 files; all 8 CI jobs, CodeQL and Product Scope Audit passed; scientific source-backed jobs skipped |
+| PR #336 — documentation synchronization | OPEN / DRAFT | Head `649e457ac7ba3c9473cffcee8dbfd36dd0ff2783`; 14 files; all 8 CI jobs, CodeQL and Product Scope Audit passed; scientific source-backed jobs skipped; further documentation clarification is being checked |
 
 ### PR #329 exact-head evidence
 
@@ -100,7 +100,7 @@ This is candidate build evidence. It is not a GitHub Release, Park acceptance or
 - The DR24 Objects Table probe contains metadata fields only. It is not a light-curve label set.
 - ALeRCE outputs are reference-system results, not independent astrophysical ground truth.
 - StarEmbed and BTS are candidate datasets with different scientific domains and taxonomies. They must be assessed separately; do not merge them into one label space without an explicit scientific mapping and evaluation.
-- The technical dossier's 100,000-light-curve target is separate from the wording of worksheet AP-02-140503. It remains blocked and must not be presented as complete.
+- The technical dossier's 100,000-light-curve target is separate from the wording of worksheet AP-02-140503. Issue #158 nevertheless lists it as an active Park prototype acceptance output. It remains in-scope and BLOCKED; the difference in source wording does not waive the target.
 
 ## 5. Distribution and security
 
@@ -134,7 +134,7 @@ Phase 0 heterogeneous-computing documents are a planning record only. Implementa
 
 The supplied worksheet AP-02-140503 contains a six-month applicant planning estimate with four phases: infrastructure/data/features; XGBoost/LightGBM model; uncertainty/anomaly/validation; dashboard/documentation/commercialization preparation. This is not a Park-approved schedule or proof of elapsed progress.
 
-The earlier execution plan proposes 5–10 objects for an engineering end-to-end smoke cohort, then 30–50 objects for a repeatable product demonstration. These small cohorts do not establish independent model performance. The separate 100,000-light-curve target is from the technical dossier, not the worksheet.
+The earlier execution plan proposes 5–10 objects for an engineering end-to-end smoke cohort, then 30–50 objects for a repeatable product demonstration. These small cohorts do not establish independent model performance. The 100,000-light-curve target originates in the technical dossier rather than the worksheet wording, but Issue #158 makes it an active Park acceptance output; it remains BLOCKED.
 
 ## 7. Next actions
 
