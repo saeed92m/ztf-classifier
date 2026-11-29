@@ -63,7 +63,11 @@
       "Exact-head PR CI run 46245827836 passed Format Check, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and CI Gate.",
       "The exact-head Test Suite reported 800 passed, 14 skipped, 9 warnings and 82% coverage.",
       "Exact-head CodeQL run 46245827902 passed. Product Scope Audit run 46245827844 passed.",
-      "Exact-head Scientific Validation run 46245827837 passed its registry/lifecycle contract job. DR24/ALeRCE source-backed evidence, source provenance acquisition, and frozen historical reference jobs were skipped on the ordinary PR event as required."
+      "Exact-head Scientific Validation run 46245827837 passed its registry/lifecycle contract job. DR24/ALeRCE source-backed evidence, source provenance acquisition, and frozen historical reference jobs were skipped on the ordinary PR event as required.",
+      "Latest exact-head PR #332 CI run 46247000661 passed all jobs: Format Check, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and final CI Gate.",
+      "The corresponding push CI run 46246997985 passed all jobs.",
+      "Latest exact-head CodeQL run 46247000669 passed; Product Scope Audit run 46247000657 passed.",
+      "Latest exact-head Scientific Validation run 46247000655 passed the registry/lifecycle contract job. The historical ALeRCE, DR24/ALeRCE source-backed evidence and source-provenance acquisition jobs were skipped on the ordinary PR event by design."
     ]
   },
   "failure_analysis": {
@@ -97,7 +101,8 @@
       "Exact-head PR CI run 46245827836 passed all gated stages, including the complete test suite, package verification, dependency audit and final CI Gate.",
       "The source-probe allowlist regression test passed as part of the full suite.",
       "The heavy acquisition trigger regression test passed: no schedule or tag trigger, run_heavy=false by default, no pull_request heavy condition, and only explicit manual opt-in or ci/heavy/** push guards.",
-      "Scientific Validation's registry/lifecycle contract job passed; source-backed acquisition jobs were skipped as required for this PR."
+      "Scientific Validation's registry/lifecycle contract job passed; source-backed acquisition jobs were skipped as required for this PR.",
+      "Latest exact-head PR CI 46247000661 and push CI 46246997985 both passed all required engineering checks."
     ]
   },
   "decision": "REVISE",
