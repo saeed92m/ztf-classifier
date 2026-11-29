@@ -24,7 +24,8 @@ def test_routine_scientific_workflow_does_not_acquire_deferred_or_cpvs_data() ->
     for value in forbidden:
         assert value not in workflow
 
-    assert "name: scientific-validation-heavy" in workflow
+    assert "name: Scientific Validation" in workflow
+    assert "name: Execute DR24 and ALeRCE source-backed evidence" in workflow
     assert "ztf_dr24_source_subset" in workflow
     assert "alerce_reference" in workflow
 
