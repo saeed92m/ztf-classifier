@@ -54,6 +54,7 @@ def test_live_dr24_api_matches_verified_hats_payloads(tmp_path: Path) -> None:
     client = TestClient(create_app(settings, observation_service=service))
 
     objects: list[dict[str, object]] = []
+    feature_objects: list[dict[str, object]] = []
     for objectid, expected in EXPECTED.items():
         response = client.get(f"/v1/dr24/objects/{objectid}/lightcurve")
         assert response.status_code == 200, response.text
@@ -82,6 +83,51 @@ def test_live_dr24_api_matches_verified_hats_payloads(tmp_path: Path) -> None:
         assert all(row["hmjd"] is not None for row in epochs)
         assert all(row["mag"] is not None for row in epochs)
         assert all(row["magerr"] is not None and row["magerr"] > 0 for row in epochs)
+
+        feature_response = client.post(
+            f"/v1/dr24/objects/{objectid}/features",
+            params={"quality_policy": "strict_clean"},
+        )
+        assert feature_response.status_code == 200, feature_response.text
+        feature_payload = feature_response.json()
+        band = "g" if expected["filterid"] == 1 else "r"
+        other_band = "r" if band == "g" else "g"
+        clean_epoch_count = expected["catflags"]["0"]
+        assert feature_payload["feature_schema_version"] == "ztf-dr24-native-feature-v1"
+        assert feature_payload["objectid"] == objectid
+        assert feature_payload["classification_status"] == "NOT_EVALUATED"
+        assert feature_payload["selected_epoch_count"] == clean_epoch_count
+        assert feature_payload["features"][f"{band}_n_obs"] == float(clean_epoch_count)
+        assert feature_payload["features"][f"{other_band}_n_obs"] is None
+        assert feature_payload["diagnostics"]["quality_policy"] == "strict_clean"
+        assert feature_payload["diagnostics"]["time_conversion_applied"] is False
+        assert feature_payload["diagnostics"]["color_correction_applied"] is False
+        assert feature_payload["diagnostics"]["grouping_applied"] is False
+        assert feature_payload["diagnostics"]["raw_epochs_mutated"] is False
+        feature_input_sha256 = feature_payload["feature_provenance"][
+            "input_observation_sha256"
+        ]
+        feature_output_sha256 = feature_payload["feature_provenance"][
+            "feature_output_sha256"
+        ]
+        assert len(feature_input_sha256) == 64
+        assert len(feature_output_sha256) == 64
+        assert feature_payload["observation_provenance"]["payload_sha256"][
+            str(objectid)
+        ] == expected["payload_sha256"]
+        feature_objects.append(
+            {
+                "objectid": objectid,
+                "filterid": expected["filterid"],
+                "quality_policy": "strict_clean",
+                "selected_epoch_count": feature_payload["selected_epoch_count"],
+                "feature_schema_version": feature_payload["feature_schema_version"],
+                "feature_input_sha256": feature_input_sha256,
+                "feature_output_sha256": feature_output_sha256,
+                "source_payload_sha256": expected["payload_sha256"],
+                "classification_status": feature_payload["classification_status"],
+            }
+        )
 
         objects.append(
             {
@@ -127,6 +173,7 @@ def test_live_dr24_api_matches_verified_hats_payloads(tmp_path: Path) -> None:
         "index": "objectid",
         "retrieved_at_utc": datetime.now(UTC).isoformat(),
         "objects": objects,
+        "feature_analysis": feature_objects,
         "batch_request": {
             "requested_oids": batch_oids,
             "returned_oids": sorted(batch_records),
@@ -139,8 +186,8 @@ def test_live_dr24_api_matches_verified_hats_payloads(tmp_path: Path) -> None:
         "total_epochs": sum(int(item["returned_epochs"]) for item in objects),
         "limitations": [
             "This verifies the single-object API route for three OIDs and the batch API route for two OIDs only.",
-            "No photometry normalization, color correction, HMJD conversion, or catflags filtering is applied.",
-            "No OID grouping, feature generation, model inference, or scientific performance is evaluated.",
+            "The source-native feature endpoint is tested with strict_clean and preserves HMJD/native photometry without conversion.",
+            "Feature analysis does not group OIDs, apply color correction, invoke a model, or establish scientific performance.",
         ],
     }
     output = os.getenv("DR24_LIVE_SMOKE_OUTPUT")

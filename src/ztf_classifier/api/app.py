@@ -30,6 +30,7 @@ from ztf_classifier.api.schemas import (
     AnalysisJobRequest,
     AnalysisJobResponse,
     ApplicationSettingsRequest,
+    DR24FeatureAnalysisResponse,
     DR24LightcurveBatchRequest,
     ErrorResponse,
     FeatureBackendListResponse,
@@ -61,7 +62,10 @@ from ztf_classifier.application.workspaces import (
     WorkspaceStore,
 )
 from ztf_classifier.catalog import ScientificCatalogService
-from ztf_classifier.features import ScientificFeatureEngine
+from ztf_classifier.features import (
+    ScientificFeatureEngine,
+    build_dr24_feature_parameters,
+)
 from ztf_classifier.jobs.executor import SourceBackedAnalysisExecutor
 from ztf_classifier.jobs.store import JobStore
 from ztf_classifier.models.classes import MODEL_CLASSES
@@ -890,11 +894,12 @@ def create_app(
         tags=["features"],
     )
     def list_feature_backends() -> FeatureBackendListResponse:
-        """Return registered scientific feature backend metadata."""
+        """Return backends available through generic ALeRCE analysis routes."""
         return FeatureBackendListResponse(
             backends=[
                 FeatureBackendResponse(**metadata)
                 for metadata in selected_feature_engine.all_backend_metadata()
+                if metadata["name"] != "dr24_native"
             ]
         )
 
@@ -957,6 +962,12 @@ def create_app(
         request: AnalysisJobRequest,
     ) -> AnalysisJobResponse:
         """Persist an analysis request for asynchronous execution."""
+        if request.feature_backend == "dr24_native":
+            raise ApiContractError(
+                "feature_backend_source_mismatch",
+                "Use the DR24 native feature-analysis endpoint; this job route uses the ALeRCE observation source.",
+                status_code=422,
+            )
         if request.feature_backend not in selected_feature_engine.list_backends():
             raise ApiContractError(
                 "feature_backend_not_found",
@@ -1200,6 +1211,12 @@ def create_app(
         request: ObjectAnalysisRequest,
     ) -> ObjectAnalysisResponse:
         """Run source-backed observations through the shared scientific executor."""
+        if request.feature_backend == "dr24_native":
+            raise ApiContractError(
+                "feature_backend_source_mismatch",
+                "Use /v1/dr24/objects/{objectid}/features; generic object analysis uses the ALeRCE observation source.",
+                status_code=422,
+            )
         if request.feature_backend not in selected_feature_engine.list_backends():
             raise ApiContractError(
                 "feature_backend_not_found",
@@ -1306,6 +1323,149 @@ def create_app(
                 "DR24 light-curve acquisition failed. No alternate source was used.",
                 status_code=502,
             ) from exc
+
+    @app.post(
+        "/v1/dr24/objects/{objectid}/features",
+        response_model=DR24FeatureAnalysisResponse,
+        tags=["analysis"],
+    )
+    def dr24_native_feature_analysis(
+        objectid: int,
+        request: Request,
+        quality_policy: str = Query(
+            default="strict_clean",
+            pattern="^(strict_clean|likely_usable)$",
+        ),
+    ) -> DR24FeatureAnalysisResponse:
+        """Compute experimental features without converting DR24 source values."""
+        if objectid <= 0:
+            raise ApiContractError(
+                "dr24_objectid_invalid",
+                "DR24 objectid must be a positive integer.",
+                status_code=422,
+            )
+        try:
+            payload = observations.get_dr24_native_lightcurve(objectid)
+            records = payload.get("records", [])
+            record = next(
+                (
+                    item for item in records
+                    if isinstance(item, dict) and item.get("objectid") == objectid
+                ),
+                None,
+            )
+            if record is None:
+                raise ApiContractError(
+                    "dr24_object_not_found",
+                    f"No DR24 light curve was returned for objectid: {objectid}",
+                    status_code=404,
+                    details=[{"missing_oids": payload.get("provenance", {}).get("missing_oids", [])}],
+                )
+            epochs = record.get("epochs", [])
+            if not epochs:
+                raise ApiContractError(
+                    "dr24_feature_input_empty",
+                    "The DR24 object has no source epochs for feature extraction.",
+                    status_code=422,
+                )
+            frame = pd.DataFrame.from_records(epochs)
+            frame["objectid"] = int(record["objectid"])
+            frame["filterid"] = int(record["filterid"])
+            frame["fieldid"] = int(record["fieldid"])
+            frame["rcid"] = int(record["rcid"])
+            parameters = build_dr24_feature_parameters(quality_policy)
+            feature_result = selected_feature_engine.compute(
+                frame,
+                backend="dr24_native",
+                parameters=parameters,
+            )
+            backend = selected_feature_engine.get_backend("dr24_native")
+            diagnostics = backend.diagnose(frame, parameters=parameters)
+        except ApiContractError:
+            raise
+        except ValueError as exc:
+            raise ApiContractError(
+                "dr24_feature_analysis_invalid",
+                str(exc),
+                status_code=422,
+            ) from exc
+        except Exception as exc:
+            request_id = getattr(request.state, "request_id", None)
+            LOGGER.exception(
+                "DR24 native feature analysis failed; request_id=%s; objectid=%s",
+                request_id,
+                objectid,
+            )
+            raise ApiContractError(
+                "dr24_feature_analysis_failed",
+                "DR24 native feature analysis failed. No alternate source or model was used.",
+                status_code=502,
+            ) from exc
+
+        features = {
+            name: None if pd.isna(value) else float(value)
+            for name, value in feature_result.values.items()
+        }
+        feature_provenance = feature_result.provenance.to_dict()
+        feature_output_manifest = {
+            "feature_schema_version": feature_provenance[
+                "feature_schema_version"
+            ],
+            "input_observation_sha256": feature_provenance[
+                "input_observation_sha256"
+            ],
+            "feature_order_sha256": diagnostics["feature_order_sha256"],
+            "parameters": feature_provenance["parameters"],
+            "features": features,
+        }
+        feature_provenance["feature_output_sha256"] = hashlib.sha256(
+            json.dumps(
+                feature_output_manifest,
+                ensure_ascii=False,
+                sort_keys=True,
+                separators=(",", ":"),
+                allow_nan=False,
+            ).encode("utf-8")
+        ).hexdigest()
+        selected_count = sum(
+            int(item["selected_epoch_count"])
+            for item in diagnostics["bands"].values()
+        )
+        warnings: list[str] = []
+        if not any(
+            item["basic_features_eligible"]
+            for item in diagnostics["bands"].values()
+        ):
+            warnings.append(
+                "No g/r band met the minimum observation count for basic features."
+            )
+        if not any(
+            item["periodicity_features_eligible"]
+            for item in diagnostics["bands"].values()
+        ):
+            warnings.append(
+                "No g/r band met the minimum observation count for periodicity features."
+            )
+
+        provenance = payload.get("provenance", {})
+        return DR24FeatureAnalysisResponse(
+            schema_version="ztf-dr24-feature-analysis-response-v1",
+            source=str(provenance.get("source", "IRSA ZTF DR24 Lightcurves HATS")),
+            release=str(provenance.get("release", "DR24")),
+            objectid=int(record["objectid"]),
+            filterid=int(record["filterid"]),
+            fieldid=int(record["fieldid"]),
+            rcid=int(record["rcid"]),
+            raw_epoch_count=len(epochs),
+            selected_epoch_count=selected_count,
+            feature_schema_version=feature_result.feature_schema_version,
+            features=features,
+            feature_provenance=feature_provenance,
+            diagnostics=diagnostics,
+            observation_provenance=provenance,
+            classification_status="NOT_EVALUATED",
+            warnings=warnings,
+        )
 
     @app.get(
         "/v1/objects/{oid}",
