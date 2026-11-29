@@ -2,11 +2,11 @@ import json
 
 import pytest
 
+from ztf_classifier.validation.__main__ import main
 from ztf_classifier.validation.gate import (
     REQUIRED_SCIENTIFIC_CHECKS,
     evaluate_release_gate,
 )
-from ztf_classifier.validation.__main__ import main
 from ztf_classifier.validation.manifest import BenchmarkManifest
 
 
