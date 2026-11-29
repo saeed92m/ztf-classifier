@@ -7,7 +7,7 @@ SCIENTIFIC_WORKFLOW = ROOT / ".github" / "workflows" / "scientific-validation.ym
 RELEASE_WORKFLOW = ROOT / ".github" / "workflows" / "release.yml"
 
 
-def test_routine_scientific_workflow_does_not_acquire_cpvs_data() -> None:
+def test_routine_scientific_workflow_does_not_acquire_deferred_or_cpvs_data() -> None:
     workflow = SCIENTIFIC_WORKFLOW.read_text(encoding="utf-8")
 
     forbidden = (
@@ -17,14 +17,45 @@ def test_routine_scientific_workflow_does_not_acquire_cpvs_data() -> None:
         "derive-730k",
         "zenodo.org/records/3886372",
         "zenodo.org/records/5764899",
+        "independent-benchmark-acquisition:",
+        "--benchmark-id star_embed_ztf_40k",
+        "Acquire independent StarEmbed source package",
     )
     for value in forbidden:
         assert value not in workflow
 
-    assert "star_embed_ztf_40k" in workflow
-    assert "name: scientific-validation-heavy" in workflow
+    assert "name: Scientific Validation" in workflow
+    assert "name: Execute DR24 and ALeRCE source-backed evidence" in workflow
     assert "ztf_dr24_source_subset" in workflow
     assert "alerce_reference" in workflow
+
+
+def test_heavy_scientific_acquisition_requires_explicit_scope() -> None:
+    workflow = SCIENTIFIC_WORKFLOW.read_text(encoding="utf-8")
+
+    assert "schedule:" not in workflow
+    assert "tags:" not in workflow
+    assert "default: false" in workflow
+    assert "github.ref == 'refs/heads/main'" not in workflow
+    assert "startsWith(github.ref, 'refs/tags/v')" not in workflow
+    assert (
+        "github.event_name == 'pull_request' && "
+        "startsWith(github.head_ref, 'ci/heavy/')"
+        not in workflow
+    )
+    assert (
+        workflow.count(
+            "(github.event_name == 'workflow_dispatch' && inputs.run_heavy == true) ||"
+        )
+        == 3
+    )
+    heavy_push_conditions = [
+        line.strip()
+        for line in workflow.splitlines()
+        if "startsWith(github.ref, 'refs/heads/ci/heavy/')" in line
+    ]
+    assert len(heavy_push_conditions) == 3
+    assert all(not line.endswith("||") for line in heavy_push_conditions)
 
 
 def test_release_workflow_requires_product_evidence_without_cpvs() -> None:
@@ -47,7 +78,6 @@ def test_release_workflow_requires_product_evidence_without_cpvs() -> None:
     assert "frozen-reference-evidence-alerce_reference_frozen_20200609" in workflow
 
 
-
 def test_release_publication_is_manual_and_explicitly_authorized() -> None:
     workflow = RELEASE_WORKFLOW.read_text(encoding="utf-8")
 
@@ -59,7 +89,6 @@ def test_release_publication_is_manual_and_explicitly_authorized() -> None:
     assert "inputs.release_sha" in workflow
     assert '"head_branch": "main"' in workflow
     assert '"conclusion": "success"' in workflow
-
 
 
 def test_release_workflow_never_moves_existing_tags_or_overwrites_releases() -> None:
