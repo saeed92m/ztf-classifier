@@ -332,10 +332,12 @@ Preview 5 remains immutable. No scientific PASS, Park acceptance or public Previ
 ### Exact-head evidence reset
 
 - Current main: `fe1b7d910b9d09f96322fe7b334b1a61c0ea7bbe`.
-- PR #329 pre-synchronization head: `1577d7a01d62c216f80091d6eecca63c75b1b68e`.
+- PR #329 synchronized code head: `50c58f016ecc52ae7395d537898f887cf815a65b` (merge commit parents: main `fe1b7d910b9d09f96322fe7b334b1a61c0ea7bbe` and pre-sync PR head `1577d7a01d62c216f80091d6eecca63c75b1b68e`).
 - The previously reported CI run 46309046420 was executed on parent head `ca6adea340f69f607510eb70a51898f6a0886971`, not on `1577d7a01d62c216f80091d6eecca63c75b1b68e`.
-- No exact-head CI, CodeQL, Product Scope Audit, Scientific Validation, DR24 UI contract or Windows installer result is verified for `1577d7a01d62c216f80091d6eecca63c75b1b68e`.
-- Prior successful checks remain historical evidence for their exact commits only. They are not carried forward to the current head.
+- Exact-head checks on `50c58f016ecc52ae7395d537898f887cf815a65b` all completed successfully: CI 46316592621 (8/8 jobs; 824 passed, 14 skipped, 9 warnings), CodeQL 46316592592, Product Scope Audit 46316592677, DR24 UI Contract 46316592648, Scientific Validation 46316592710 and Windows Desktop Preview Build 46316592601.
+- Scientific Validation passed only benchmark/lifecycle contract checks. Source provenance, immutable historical ALeRCE and DR24/ALeRCE source-backed jobs were skipped. The 14 pytest skips include 7 legacy production-inference tests (missing v1.0 artifacts/shared inputs), 3 missing benchmark/raw-input tests, 3 gated live DR24 tests and 1 gated Zubercal test. Skipped tests are not PASS.
+- The Windows artifact records `dr24_live_smoke_status=NOT_RUN` and `signature_status=UNSIGNED_CHECKSUMMED`; the publish job was skipped. Hosted install/launch/uninstall is not clean Park target-machine acceptance.
+- These results apply to the synchronized code head `50c58f...`; any later documentation-only head must pass its own exact-head checks.
 - No scientific PASS, Preview 6 tag, GitHub Release or Park acceptance is claimed.
 
 ### Current blockers
@@ -343,3 +345,11 @@ Preview 5 remains immutable. No scientific PASS, Park acceptance or public Previ
 WKS-02 remains unverified. WKS-03/WKS-04 remain experimental pending approved QC and independent numerical feature validation. WKS-05 through WKS-10 remain blocked or unverified for training, calibration, abstention, anomaly, SHAP and independent evaluation. WKS-11 through WKS-13 remain incomplete for the full installed scientific workflow. WKS-14/WKS-15 remain incomplete for phase evidence, documentation and commercialization preparation.
 
 **Decision: NO-GO for Preview 6 publication until every applicable worksheet claim has end-to-end, inspectable evidence and the publication controls are confirmed.**
+
+
+### Verified Windows artifact for synchronized code head
+
+- Artifact ID 15332985438; 9 files; 174,457,255 bytes; expires 2026-12-13.
+- ZIP SHA-256: `f2bf0ef1dece441f46099c81cd9126b04219adea5ab41a88eeabe8916961e570`.
+- Installer SHA-256: `a6d14bd7602f60f822f30834f74c251c3870952408965a4ae4824eeec558a76c`; independently recomputed from the ZIP and matched manifest and SHA256SUMS.
+- Manifest source commit `c497911c936463c2a3939df2fad3d7970f8ed6bd` is a signature-verified GitHub PR test merge commit with parents main `fe1b7d9...` and PR code head `50c58f...`; provenance is consistent.

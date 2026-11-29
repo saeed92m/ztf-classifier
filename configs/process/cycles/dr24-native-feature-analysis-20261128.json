@@ -77,7 +77,14 @@
       "Temporary Windows artifact 15316079760: 174472771 bytes; archive SHA-256 81ae6ef9497cd8d66a5762837a5345ef3b8c789e3575f6c45dccf625a065fbad. It is not a GitHub Release.",
       "The current DR24 feature path still reports classification_status=NOT_EVALUATED and does not invoke a classifier.",
       "PRs #332, #333, #335 and #336 are merged. PR #329 remains open and Draft.",
-      "Owner scope reset 2026-11-30: only worksheet claims WKS-01–WKS-15 define Preview 6 acceptance; the 100,000-light-curve target is deferred. The current PR head 1577d7a01d62c216f80091d6eecca63c75b1b68e has not yet passed exact-head CI or other applicable checks."
+      "The pre-sync PR head 1577d7a01d62c216f80091d6eecca63c75b1b68e was synchronized with main by merge commit 50c58f016ecc52ae7395d537898f887cf815a65b. The synchronized head passed all six exact-head workflows; source-backed Scientific Validation jobs were skipped.",
+      "Exact-head CI run 46316592621 on synchronized code head 50c58f016ecc52ae7395d537898f887cf815a65b passed all eight jobs. Pytest reported 824 passed, 14 skipped and 9 warnings.",
+      "Exact-head CodeQL 46316592592, Product Scope Audit 46316592677 and DR24 Batch Workbench UI Contract 46316592648 passed.",
+      "Exact-head Scientific Validation 46316592710 passed benchmark/lifecycle contract checks; source provenance, immutable historical ALeRCE and DR24/ALeRCE source-backed jobs were skipped. No scientific model validation is established.",
+      "Exact-head Windows Desktop Preview Build 46316592601 passed build, frozen self-test, WebView2 GUI smoke, installer build, silent install/launch/uninstall and artifact upload.",
+      "Windows artifact 15332985438: 174457255 bytes; archive SHA-256 f2bf0ef1dece441f46099c81cd9126b04219adea5ab41a88eeabe8916961e570. Installer SHA-256 a6d14bd7602f60f822f30834f74c251c3870952408965a4ae4824eeec558a76c independently matches manifest and SHA256SUMS.",
+      "Windows manifest source_commit c497911c936463c2a3939df2fad3d7970f8ed6bd is the signature-verified GitHub PR test merge commit whose parents are main fe1b7d910b9d09f96322fe7b334b1a61c0ea7bbe and PR code head 50c58f016ecc52ae7395d537898f887cf815a65b.",
+      "Windows manifest records dr24_live_smoke_status=NOT_RUN and signature_status=UNSIGNED_CHECKSUMMED. Publish job skipped; artifact is temporary, not a GitHub Release."
     ],
     "blocker": "Scientific and Park acceptance remain incomplete. No pinned labelled public dataset and reproducible source-to-DR24 association are yet evidenced against worksheet claim WKS-02. The 100,000-light-curve target is deferred and is not a Preview 6 gate. The current feature action is single-OID/single-filter and classification_status=NOT_EVALUATED. Production QC, independent numerical feature validation, an accepted XGBoost/LightGBM model, held-out calibration, abstention, distinct anomaly evaluation, SHAP, independent/temporal evaluation, full desktop/API/batch/report/export integration, Park target-machine acceptance and written Park evaluation/distribution terms remain unverified. Heavy source acquisition was not run."
   },
@@ -125,7 +132,10 @@
       "DR24 Batch Workbench UI Contract run 46247186925 passed after the workspace policy persistence change. The test verifies selected policy survives view navigation and is sent to the API.",
       "Current exact-head PR #329 run 46277853378 passed all eight CI jobs; 822 passed, 14 skipped, 9 warnings.",
       "Current exact-head CodeQL 46277853331, Product Scope Audit 46277853342 and DR24 Batch Workbench UI Contract 46277853368 passed.",
-      "Current exact-head Windows run 46277853468 passed build, self-test, WebView2 GUI smoke, install, launch, uninstall and user-data preservation. Live DR24 acquisition was skipped by policy; no source-backed scientific claim is made."
+      "Current exact-head Windows run 46277853468 passed build, self-test, WebView2 GUI smoke, install, launch, uninstall and user-data preservation. Live DR24 acquisition was skipped by policy; no source-backed scientific claim is made.",
+      "Exact-head CI 46316592621 passed 8/8 jobs (824 passed, 14 skipped, 9 warnings).",
+      "Exact-head CodeQL 46316592592, Product Scope Audit 46316592677 and DR24 Batch Workbench UI Contract 46316592648 passed.",
+      "Exact-head Windows build 46316592601 passed installer and hosted install/launch/uninstall smoke; live DR24 was not run and publication was skipped."
     ]
   },
   "decision": "REVISE",
