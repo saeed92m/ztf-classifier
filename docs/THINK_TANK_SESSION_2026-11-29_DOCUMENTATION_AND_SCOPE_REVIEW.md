@@ -116,3 +116,8 @@ CIN remains a strategic, design-only extension. Runtime implementation is deferr
 ## 9. UI evidence follow-up
 
 The prior screenshot audit is retained as a regression source, not as proof that each observation still exists in the latest candidate. Before Park acceptance, re-test workspace creation/opening, distinct retrieval errors, disabled exports before successful acquisition, provenance on success/failure, quick-guide completeness, settings/diagnostics and uninstall data-retention behavior.
+
+
+## 10. Visual-reference integrity
+
+The supplied Software.jpeg shows a v1.1.0 label, DEMO queue rows and live-looking inference/health indicators. It is useful as a UI reference, but it does not prove that the current repository build has those capabilities or that the displayed metrics/objects are live. Re-test that the installed version is displayed correctly, DEMO data is visibly synthetic, inference is not RUNNING without an object/run, and health/recent-operation indicators are backed by real probes and logs.
