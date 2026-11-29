@@ -3,6 +3,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 import pytest
+from astropy.timeseries import LombScargle
 
 from ztf_classifier.features.dr24_native import (
     DR24_FEATURE_QC_POLICY_ID,
@@ -32,6 +33,86 @@ def _frame(count: int = 40) -> pd.DataFrame:
             }
         )
     return pd.DataFrame(rows)
+
+
+
+def test_dr24_features_match_independent_numeric_reference() -> None:
+    frame = _frame(count=120)
+    index = np.arange(len(frame), dtype=float)
+    elapsed = 0.1 * index + 0.012 * np.sin(index * 0.37)
+    frame["hmjd"] = 60000.0 + elapsed
+    frame["mag"] = (
+        19.1
+        + 0.18 * np.sin(2.0 * np.pi * elapsed / 0.83)
+        + 0.015 * np.cos(2.0 * np.pi * elapsed / 0.29)
+    )
+    frame["magerr"] = 0.03 + 0.002 * (index % 7)
+
+    result = DR24NativeFeatureBackend().extract(
+        frame,
+        parameters=build_dr24_feature_parameters("strict_clean"),
+    )
+
+    times = frame["hmjd"].to_numpy(dtype=float)
+    magnitudes = frame["mag"].to_numpy(dtype=float)
+    errors = frame["magerr"].to_numpy(dtype=float)
+    weights = 1.0 / np.square(errors)
+    median = float(np.median(magnitudes))
+    weighted_mean = float(np.sum(weights * magnitudes) / np.sum(weights))
+    residuals = magnitudes - weighted_mean
+    q05, q25, q75, q95 = np.percentile(magnitudes, [5, 25, 75, 95])
+
+    basic_reference = {
+        "n_obs": float(len(magnitudes)),
+        "baseline_hmjd_days": float(np.max(times) - np.min(times)),
+        "mean_native_mag": float(np.mean(magnitudes)),
+        "median_native_mag": median,
+        "weighted_mean_native_mag": weighted_mean,
+        "std_native_mag": float(np.std(magnitudes, ddof=1)),
+        "mad_native_mag": float(np.median(np.abs(magnitudes - median))),
+        "min_native_mag": float(np.min(magnitudes)),
+        "max_native_mag": float(np.max(magnitudes)),
+        "amplitude_native_mag": float(np.max(magnitudes) - np.min(magnitudes)),
+        "p05_native_mag": float(q05),
+        "p25_native_mag": float(q25),
+        "p75_native_mag": float(q75),
+        "p95_native_mag": float(q95),
+        "iqr_native_mag": float(q75 - q25),
+        "p95_p05_native_mag": float(q95 - q05),
+        "mean_magerr": float(np.mean(errors)),
+        "median_magerr": float(np.median(errors)),
+        "rms_native_mag": float(np.sqrt(np.mean(np.square(residuals)))),
+        "reduced_chi2_like": float(np.sum(np.square(residuals / errors)) / len(errors)),
+        "median_abs_norm_resid": float(np.median(np.abs(residuals / errors))),
+    }
+    for name, expected in basic_reference.items():
+        assert result[f"g_{name}"] == pytest.approx(expected, rel=1e-10, abs=1e-12)
+
+    intervals = np.diff(np.sort(np.unique(times)))
+    assert result["g_median_sampling_interval_days"] == pytest.approx(
+        float(np.median(intervals)), rel=1e-10, abs=1e-12
+    )
+
+    baseline = float(np.max(times) - np.min(times))
+    reference = LombScargle(times, magnitudes, errors)
+    frequency, power = reference.autopower(
+        minimum_frequency=1.0 / (baseline / 2.0),
+        maximum_frequency=1.0 / 0.05,
+        samples_per_peak=5,
+    )
+    best_index = int(np.argmax(power))
+    periodicity_reference = {
+        "ls_best_period_days": float(1.0 / frequency[best_index]),
+        "ls_best_frequency": float(frequency[best_index]),
+        "ls_best_power": float(power[best_index]),
+        "ls_fap": float(reference.false_alarm_probability(power[best_index])),
+        "ls_min_period_days": 0.05,
+        "ls_max_period_days": baseline / 2.0,
+    }
+    for name, expected in periodicity_reference.items():
+        assert result[f"g_{name}"] == pytest.approx(expected, rel=1e-10, abs=1e-12)
+
+    assert len(result) == 56
 
 
 def test_dr24_backend_uses_hmjd_and_returns_a_separate_schema() -> None:
