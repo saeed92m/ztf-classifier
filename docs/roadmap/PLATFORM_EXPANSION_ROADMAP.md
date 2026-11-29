@@ -177,6 +177,31 @@ The following remain strategic or backlog items and are not active until the Par
 - Runtime implementation of Cosmic Intelligence Network.
 - General platform expansion unrelated to a Park acceptance gate.
 
+## 5. Future CIN architecture principles — deferred
+
+The Cosmic Intelligence Network is a separate human-in-the-loop scientific annotation subsystem. It must not be coupled to the ZTF Classifier runtime in a way that makes the core product dependent on community contributions.
+
+When separately authorized after Park delivery, the initial design should remain a modular monolith with versioned API contracts and independent scientific data storage. Its responsibilities may include task generation/allocation, human interaction, contribution ingestion, quality control, consensus, contributor calibration, active learning, research-dataset management and expert adjudication.
+
+Task families defined by the canonical concept include:
+- LC-01 light-curve assessment.
+- IMG-01 image/artifact assessment.
+- PAIR-01 pairwise comparison.
+- PAT-01 pattern recognition.
+- NOV-01 novelty assessment.
+- SIM-01 similarity assessment.
+
+Scientific governance requirements:
+- Version every task definition, prompt, response vocabulary and presentation.
+- Preserve raw responses, validated responses, aggregated assessments, expert-reviewed annotations and research-ready datasets as separate states.
+- Use validated control examples, repeated independent assessments, blind presentation and task-specific contributor calibration.
+- Preserve disagreement and uncertainty; do not reduce every contribution to a majority-vote label.
+- Keep human annotations separate from machine predictions and the frozen v0.2 benchmark.
+- Never overwrite historical labels or retroactively change model predictions with community input.
+- Require explicit provenance, retention, privacy, licensing and publication rules.
+
+CIN remains design-only. This section does not authorize implementation, storage services, API endpoints, UI work or a new training pipeline.
+
 ## 5. Decision controls
 
 - The scientific baseline v0.2.0 and Preview 5 are immutable.
