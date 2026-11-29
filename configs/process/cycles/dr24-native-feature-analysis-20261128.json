@@ -12,7 +12,7 @@
     "The Park worksheet has 15 claims. Preview 6 publication also requires written Park evaluation and distribution terms.",
     "PRs #332, #333, #335 and #336 are merged to main; the current Preview 6 candidate remains PR #329 Draft.",
     "The worksheet contains 15 mapped claims; the binding scope-freeze policy tracks 16 gates including the separate Park handoff gate G16.",
-    "The 100,000-labelled-light-curve target is from the technical project document and active Founder-approved scope freeze, not a literal number in worksheet AP-02-140503."
+    "Worksheet AP-02-140503 requires a traceable labelled public dataset but does not set a fixed 100,000-light-curve minimum. The worksheet is the sole acceptance basis for Preview 6."
   ],
   "baseline": {
     "revision": "main@8fe9c47c78b2eb8a2c19025ea012680f10f1af2d",
@@ -77,7 +77,7 @@
       "The current DR24 feature path still reports classification_status=NOT_EVALUATED and does not invoke a classifier.",
       "PRs #332, #333, #335 and #336 are merged. PR #329 remains open and Draft."
     ],
-    "blocker": "Scientific and Park acceptance remain incomplete. No approved labelled DR24 cohort and source-to-DR24 association are available under the current scope; the technical-plan target of 100,000 labelled light curves remains active and blocked. The current feature action is single-OID/single-filter and classification_status=NOT_EVALUATED. Production QC, independent numerical feature validation, an accepted XGBoost/LightGBM model, held-out calibration, abstention, distinct anomaly evaluation, SHAP, independent/temporal evaluation, full desktop/API/batch/report/export integration, Park target-machine acceptance and written Park evaluation/distribution terms remain unverified. Heavy source acquisition was not run."
+    "blocker": "Scientific and Park acceptance remain incomplete. No pinned labelled public dataset and reproducible source-to-DR24 association are yet evidenced against worksheet claim WKS-02. The worksheet sets no fixed 100,000-light-curve minimum. The current feature action is single-OID/single-filter and classification_status=NOT_EVALUATED. Production QC, independent numerical feature validation, an accepted XGBoost/LightGBM model, held-out calibration, abstention, distinct anomaly evaluation, SHAP, independent/temporal evaluation, full desktop/API/batch/report/export integration, Park target-machine acceptance and written Park evaluation/distribution terms remain unverified. Heavy source acquisition was not run."
   },
   "failure_analysis": {
     "status": "ROOT_CAUSE_IDENTIFIED",
@@ -109,7 +109,7 @@
       "A live-source smoke test is still an external data acquisition. It must not run automatically inside an otherwise offline installer build.",
       "A selected UI control must be written into the workspace session and serialized HTML before navigation. Reading the current select value only at button-click time does not protect against an intervening rerender.",
       "The Park worksheet maps to 15 claims (WKS-01–WKS-15); the active scope freeze tracks 16 gates (G1–G16), with G16 covering Park presentation and recorded handoff.",
-      "The 100,000-labelled-light-curve minimum is from the technical project document and active Founder-approved scope freeze, not a literal numeric statement in worksheet AP-02-140503."
+      "Worksheet AP-02-140503 requires traceable labelled public data but does not specify a fixed 100,000-light-curve minimum."
     ]
   },
   "regression": {
