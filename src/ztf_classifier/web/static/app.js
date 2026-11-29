@@ -31,7 +31,8 @@ function activateDesktopDr24Session(workspaceId) {
       statusText: "No DR24 objects loaded.",
       payloadObjectIds: "",
       lastAttemptFailure: null,
-      featureResults: {}
+      featureResults: {},
+      featurePolicies: {}
     });
   }
   desktopDr24Session = desktopDr24Sessions.get(id);
@@ -1286,6 +1287,10 @@ async function loadDR24Explorer() {
 
   function renderRecord(record, qc, summaryEntry, savedFeatureResult) {
     const oid = Number(record.objectid);
+    const savedFeaturePolicy =
+      savedFeatureResult?.diagnostics?.quality_policy ||
+      desktopDr24Session?.featurePolicies?.[String(oid)] ||
+      "strict_clean";
     const summary = summaryEntry && summaryEntry.summary ? summaryEntry.summary : {};
     const stat = (value, digits = 3) =>
       typeof value === "number" && Number.isFinite(value) ? value.toFixed(digits) : "—";
@@ -1393,8 +1398,8 @@ async function loadDR24Explorer() {
       '<div style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;padding:10px 0">',
       '<label for="dr24FeaturePolicy-', oid, '">Quality policy</label>',
       '<select id="dr24FeaturePolicy-', oid, '" class="dr24-feature-policy">', 
-       '<option value="strict_clean"', savedFeatureResult?.diagnostics?.quality_policy === "strict_clean" ? " selected" : "", '>Strict clean (catflags = 0)</option>',
-       '<option value="likely_usable"', savedFeatureResult?.diagnostics?.quality_policy === "likely_usable" ? " selected" : "", '>Likely usable (catflags < 32768)</option>',
+       '<option value="strict_clean"', savedFeaturePolicy === "strict_clean" ? " selected" : "", '>Strict clean (catflags = 0)</option>',
+       '<option value="likely_usable"', savedFeaturePolicy === "likely_usable" ? " selected" : "", '>Likely usable (catflags < 32768)</option>',
        '</select>',
       '<button class="secondary-button dr24-feature-button" type="button" data-objectid="', oid, '">Compute experimental features</button>',
       '</div>',
@@ -1405,6 +1410,19 @@ async function loadDR24Explorer() {
   }
 
   const dr24ResultsContainer = document.getElementById("dr24Results");
+  dr24ResultsContainer.addEventListener("change", event => {
+    const select = event.target instanceof HTMLSelectElement
+      ? event.target.closest(".dr24-feature-policy") : null;
+    if (!select) return;
+    const recordPanel = select.closest(".panel");
+    const featureButton = recordPanel?.querySelector(".dr24-feature-button");
+    const objectid = Number(featureButton?.dataset.objectid);
+    const targetSession = desktopDr24Session;
+    if (!Number.isSafeInteger(objectid) || objectid <= 0 || !targetSession) return;
+    targetSession.featurePolicies = targetSession.featurePolicies || {};
+    targetSession.featurePolicies[String(objectid)] = select.value;
+    targetSession.resultsHtml = dr24ResultsContainer.innerHTML;
+  });
   dr24ResultsContainer.addEventListener("click", async event => {
     const target = event.target instanceof Element
       ? event.target.closest(".dr24-feature-button") : null;
@@ -1422,7 +1440,12 @@ async function loadDR24Explorer() {
       resultBox.textContent = "Open a workspace before running DR24 feature analysis.";
       return;
     }
-    const qualityPolicy = policySelect?.value || "strict_clean";
+    const qualityPolicy =
+      policySelect?.value ||
+      targetSession.featurePolicies?.[String(objectid)] ||
+      "strict_clean";
+    targetSession.featurePolicies = targetSession.featurePolicies || {};
+    targetSession.featurePolicies[String(objectid)] = qualityPolicy;
     if (policySelect) {
       for (const option of policySelect.options) {
         if (option.value === qualityPolicy) option.setAttribute("selected", "");
