@@ -1,0 +1,174 @@
+# ZTF Classifier — Roadmap
+
+**Revision date:** 2026-11-29  
+**Roadmap status:** Current active plan plus explicitly deferred strategic direction  
+**Controlling delivery tracker:** Issue #158
+
+## 1. Priority rule
+
+The only active delivery objective is a Windows-installable laboratory prototype that demonstrates the approved Park acceptance worksheet workflow end to end.
+
+The Founder-approved scope freeze remains active until the prototype is tested and presented to the Park and the result is recorded. Each task must map to one or more gates G1–G11. Work without a direct acceptance-gate link remains inactive.
+
+This roadmap does not authorize data acquisition, model training, release publication, or scope expansion by itself. Use the repository's approval and review process.
+
+## 2. Active roadmap — Park Windows prototype
+
+### Track A — Scope, workflow and safety
+
+**Goal:** Keep the candidate build aligned with the controlling worksheet and prevent misleading claims.
+
+- Maintain the requirements-to-evidence matrix for G1–G11.
+- Complete review of PR #332, which gates heavy source acquisition behind explicit opt-in.
+- Complete review of PR #333, which prevents metadata-only source records from being represented as labelled benchmark data.
+- Keep ordinary CI bounded and offline.
+- Record every skipped source-backed test as NOT RUN, not PASS.
+
+**Exit criteria:** Scope audit passes, metadata-only probes are rejected as training/evaluation inputs, and heavy acquisition requires the approved explicit trigger.
+
+### Track B — Labelled cohort and source identity
+
+**Goal:** Create a defensible labelled cohort for the worksheet's supervised model claims.
+
+Required work:
+1. Pin an immutable source revision and file hashes.
+2. Verify source and redistribution rights.
+3. Define the scientific target population and selection effects.
+4. Define the label vocabulary and mapping.
+5. Associate source labels to DR24 records using a versioned method.
+6. Preserve confirmed, ambiguous and unmatched states.
+7. Group records by physical source for leakage control.
+8. Freeze train, validation, calibration and test splits before model evaluation.
+
+Current state:
+- The 150-row DR24 Objects Table probe is metadata-only and has no labels.
+- ALeRCE is a reference system, not independent ground truth.
+- StarEmbed and BTS are candidate datasets for different scientific domains. Keep them separate unless an independently reviewed mapping is justified.
+- The 100,000-light-curve target belongs to the separate technical dossier. It is not a literal requirement in worksheet AP-02-140503 and remains BLOCKED.
+
+**Exit criteria:** A labelled cohort manifest, rights evidence, label provenance, source-association report, source-grouped split manifest and reproducible acquisition record are available.
+
+### Track C — DR24 preprocessing, QC and features
+
+**Goal:** Convert source-native observations into a model-ready representation without changing source meaning.
+
+Required work:
+- Preserve raw DR24 fields and HMJD semantics.
+- Define and version photometry and time transformations.
+- Define and version quality rules; keep raw rows and report exclusions.
+- Preserve OID, filter, field and quadrant identity.
+- Do not infer physical-source identity from a numeric OID or proximity alone.
+- Verify feature semantics and numerical behavior against independent references.
+- Keep the 56-slot experimental DR24 schema separate from the frozen 42-feature v0.2 schema.
+
+**Exit criteria:** A versioned transformation contract, deterministic fixtures, regression coverage, provenance manifests and a model-input dataset whose schema is validated.
+
+### Track D — Model and scientific evaluation
+
+**Goal:** Satisfy the worksheet's supervised model and scientific-evaluation claims.
+
+Required work:
+1. Recover and authenticate the original v0.2 production artifact if it is required for a baseline comparison.
+2. If the artifact cannot be recovered, request and record an owner decision before creating a new model identity.
+3. Compare the worksheet's required XGBoost and LightGBM approaches on the pinned cohort.
+4. Keep object groups disjoint and prevent temporal/source leakage.
+5. Fit calibration on a separate calibration partition.
+6. Measure class-wise performance, calibration, uncertainty, abstention and risk–coverage.
+7. Implement a distinct scientific-anomaly method and evaluate it separately from OOD.
+8. Produce SHAP explanations with stability and limitation analysis.
+9. Run independent leakage-aware evaluation and preserve exact manifests.
+
+**Exit criteria:** Model/data/feature/split manifests, reproducible evaluation, class-wise metrics, calibration and abstention reports, anomaly evidence, SHAP report and independent validation report.
+
+### Track E — Product integration and reproducible outputs
+
+**Goal:** Make the same accepted scientific workflow usable through the product.
+
+Required work:
+- Connect the approved data and model path through the application service boundary.
+- Keep desktop, API and batch execution on the same real application/scientific services.
+- Show actual source, release, filters, object identity, data-quality state and provenance.
+- Distinguish feature-only output from model prediction.
+- Expose uncertainty, abstention, OOD and scientific-anomaly evidence as separate fields.
+- Provide reproducible report and CSV/Parquet exports.
+- Record run IDs, configuration, source hashes and software commit.
+
+**Exit criteria:** End-to-end workflow works through the supported user interface and API/batch paths with reproducible output and no mock scientific values.
+
+### Track F — Windows acceptance and Park handover
+
+**Goal:** Deliver an installable and testable Windows pre-release.
+
+Required work:
+- Build the Windows installer with version, commit, dependency lock and checksum.
+- Install on a clean Windows environment without requiring developer tools.
+- Test launch, restart, primary workflow, export, error handling and recovery.
+- Test upgrade/uninstall only where supported.
+- Prepare installation guide, release notes, demo script and limitations.
+- Obtain written limited Park evaluation/demo terms and complete third-party rights review.
+- Publish a new Preview 6 pre-release only after all applicable gates pass.
+- Present the build to the Park and record feedback.
+
+**Exit criteria:** G1–G11 have evidence, the release is approved, and Park delivery is recorded.
+
+## 3. Long-term architecture roadmap — inactive until separately authorized
+
+The multi-platform and heterogeneous-computing direction remains a strategic target, not an active implementation track during the Park scope freeze.
+
+### Phase 0 — Architecture and design contracts
+
+Status: documentation/design prepared in Draft PR #335. Exact-head engineering checks passed on the initial head; a later lifecycle-record correction requires fresh checks. No runtime tests are claimed.
+
+Deliverables:
+- Python-primary, CPU-complete target architecture.
+- Provider-neutral Compute Abstraction Layer contract.
+- Execution provenance/manifest requirements.
+- Regression plan R0–R10.
+- Decision log and deferred implementation choices.
+
+### Future phases — only after a new scope decision
+
+1. Verify Python/CPU reference behavior and artifact reproducibility.
+2. Implement and test compute request/capability/execution contracts.
+3. Evaluate Linux and macOS support with clean-machine evidence.
+4. Prototype Qt Quick/QML only if the product need and comparative measurements justify it.
+5. Benchmark one or two representative GPU operations before selecting a backend.
+6. Evaluate NPU support only for compatible workloads and runtimes.
+7. Consider hybrid scheduling only after correctness and performance evidence.
+8. Consider C++, Rust or Fortran only for measured bottlenecks or clear safety/interop needs.
+9. Validate numerical tolerances per operation and preserve CPU reference outputs.
+
+No phase automatically requires the next phase. Do not add optional dependencies or native backends without evidence.
+
+## 4. Deferred product work
+
+The following remain strategic or backlog items and are not active until the Park delivery scope is complete or the Founder approves a scope change:
+
+- Broad multi-platform desktop packaging.
+- GPU, NPU and hybrid compute.
+- Native-language acceleration.
+- Full Qt/QML migration.
+- Runtime implementation of Cosmic Intelligence Network.
+- General platform expansion unrelated to a Park acceptance gate.
+
+## 5. Decision controls
+
+- The scientific baseline v0.2.0 and Preview 5 are immutable.
+- A green CI workflow is engineering evidence, not scientific acceptance.
+- A skipped test is not a pass.
+- A candidate dataset is not an accepted benchmark.
+- A built installer is not a released product.
+- A release is not Park acceptance.
+- A useful idea is not scope authorization.
+- No overall percentage is reported without a fixed weighted acceptance denominator.
+
+## 6. Sources of truth
+
+- [Issue #158 — Park delivery and acceptance gates](https://github.com/saeed92m/ztf-classifier/issues/158)
+- [Issue #253 — DR24 source integration](https://github.com/saeed92m/ztf-classifier/issues/253)
+- [Issue #282 — frozen model artifact](https://github.com/saeed92m/ztf-classifier/issues/282)
+- [Issue #293 — distribution rights](https://github.com/saeed92m/ztf-classifier/issues/293)
+- [PR #329 — Preview 6 candidate](https://github.com/saeed92m/ztf-classifier/pull/329)
+- [PR #332 — workflow scope guard](https://github.com/saeed92m/ztf-classifier/pull/332)
+- [PR #333 — metadata probe correction](https://github.com/saeed92m/ztf-classifier/pull/333)
+- [PR #335 — Phase 0 architecture documents](https://github.com/saeed92m/ztf-classifier/pull/335)
