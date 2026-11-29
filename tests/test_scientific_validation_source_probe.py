@@ -14,7 +14,10 @@ def test_source_probe_writes_only_active_sources_without_live_network(tmp_path):
 
     report = run(tmp_path / "probe.json", fetcher=fake_fetch)
 
-    assert requested_urls == [PROBES["ztf_dr24_source_subset"], PROBES["alerce_reference"]]
+    assert requested_urls == [
+        PROBES["ztf_dr24_source_subset"],
+        PROBES["alerce_reference"],
+    ]
     assert report["active_source_ids"] == ["ztf_dr24_source_subset", "alerce_reference"]
     assert {item["source_id"] for item in report["sources"]} == {
         "ztf_dr24_source_subset",
