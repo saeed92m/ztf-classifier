@@ -22,7 +22,7 @@ The strongest near-term strategy is a **multi-source, evidence-tiered label regi
 4. **MILLIQUAS** is a strong candidate for spectroscopically supported QSO/AGN labels. **Roma-BZCAT** is a focused candidate for blazar labels. **Ritter & Kolb** is a focused candidate for CV/Nova labels. **Spitzer c2d** provides high-reliability and candidate YSO catalogues, but only in five nearby molecular-cloud regions.
 5. **Gaia DR3 variability classifications** provide broad class coverage and a large reference population, but the published score is not a calibrated probability. The data are licensed CC BY-NC 3.0 IGO, which creates a commercial-use restriction unless permission is obtained. Gaia classifier outputs must not be treated as independent ground truth.
 
-**Recommendation:** advance LEAVES, BTS/TNS and ASAS-SN to a bounded metadata and rights review. Do not ingest any of them yet. First establish source identifiers, label provenance, licence compatibility, DR24 match yield and class mapping. Keep the v0.2.0 benchmark and model unchanged.
+**Recommendation:** advance LEAVES, BTS/TNS, ASAS-SN, MILLIQUAS, Roma-BZCAT, Ritter & Kolb, Spitzer c2d and AAVSO VSX to bounded metadata, identity and rights review. Do not ingest any of them yet. First establish source identifiers, label provenance, licence compatibility, DR24 match yield and class mapping. Keep the v0.2.0 benchmark and model unchanged.
 
 ---
 
