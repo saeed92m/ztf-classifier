@@ -46,8 +46,8 @@
         "reason": "No model or scientific classification was evaluated; this cycle audits metadata and identifiers only."
       },
       "reproducibility": {
-        "status": "PARTIAL",
-        "reason": "CSV hash, parsing, duplicate counts, identifier parsing and fixed sample were independently recomputed. DR24 cross-match has not run."
+        "status": "NOT_MEASURED",
+        "reason": "No before/after reproducibility metric was measured. The local CSV audit and fixed-sample reproduction are recorded as validation evidence; the DR24 cross-match has not run."
       },
       "reliability": {
         "status": "NOT_MEASURED",
