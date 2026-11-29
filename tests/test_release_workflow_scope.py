@@ -47,12 +47,13 @@ def test_heavy_scientific_acquisition_requires_explicit_scope() -> None:
         )
         == 3
     )
-    assert (
-        workflow.count(
-            "(github.event_name == 'push' && startsWith(github.ref, 'refs/heads/ci/heavy/'))"
-        )
-        == 3
-    )
+    heavy_push_conditions = [
+        line.strip()
+        for line in workflow.splitlines()
+        if "startsWith(github.ref, 'refs/heads/ci/heavy/')" in line
+    ]
+    assert len(heavy_push_conditions) == 3
+    assert all(not line.endswith("||") for line in heavy_push_conditions)
 
 
 def test_release_workflow_requires_product_evidence_without_cpvs() -> None:
