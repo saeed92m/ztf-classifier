@@ -1,0 +1,117 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "external-label-source-review-20261129",
+  "objective": "Record the approved research-only review of external labelled astronomical sources and the local LEAVES DR1 labels CSV audit. Preserve the v0.2.0 scientific baseline and active Park scope freeze. Do not ingest data, train models, change taxonomy or run unbounded acquisition.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Founder approval in project conversation, 2026-11-29",
+      "status": "VERIFIED",
+      "detail": "Approved local inspection of LEAVES_labels_10classes.csv and a bounded DR24 cross-match; full lightcurve archives and baseline changes remain excluded."
+    },
+    {
+      "source": "docs/research/EXTERNAL_LABEL_SOURCE_FEASIBILITY_REVIEW_2026-11-29.md",
+      "status": "VERIFIED",
+      "detail": "External source candidates, evidence tiers, frozen taxonomy mapping, licence risks and cross-match requirements."
+    },
+    {
+      "source": "User-supplied LEAVES_labels_10classes.csv",
+      "status": "VERIFIED",
+      "detail": "File bytes available in the conversation runtime; SHA-256 independently recomputed."
+    },
+    {
+      "source": "IRSA DR24 HATS tutorial and cloud-access documentation",
+      "status": "VERIFIED",
+      "detail": "Official object/lightcurve HATS locations, OID/objectid semantics and per-filter/field/quadrant identity model."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "research/external-label-source-review-20261129",
+    "base_commit": "8fe9c47c78b2eb8a2c19025ea012680f10f1af2d",
+    "head_commit_before_cycle_record": "a6af3d3f1df859284616260e7a1fa55ef6264fe2",
+    "pull_request": 338,
+    "scientific_baseline": "v0.2.0 immutable",
+    "desktop_baseline": "Windows Preview 5 remains latest published desktop pre-release; unchanged"
+  },
+  "expected_improvement": [
+    "Traceable external label-source feasibility evidence",
+    "Independent file integrity and schema audit",
+    "Explicit identification of ontology and cross-band label conflicts",
+    "Documented DR24 HATS matching semantics and unresolved execution blocker"
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "No model or scientific classification was evaluated; this cycle audits metadata and identifiers only."
+      },
+      "reproducibility": {
+        "status": "PARTIAL",
+        "reason": "CSV hash, parsing, duplicate counts, identifier parsing and fixed sample were independently recomputed. DR24 cross-match has not run."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "No runtime or scientific production component was changed or exercised."
+      }
+    },
+    "trade_off": "Use a bounded, reproducible local audit and preserve ambiguity. Do not claim DR24 matching or independent ground truth without remote catalog evidence."
+  },
+  "validation": {
+    "status": "VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "LEAVES_labels_10classes.csv size: 34,523,288 bytes; SHA-256 ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8.",
+      "Independent parse: 1,112,515 rows, 3 columns, 1,100,564 unique IDs, zero nulls, zero empty cells and zero exact duplicate rows.",
+      "11,951 IDs have exactly two rows, one g and one v; 1,088,613 IDs have one row.",
+      "13 distinct Class values were observed despite the filename containing 10classes; this discrepancy remains unresolved.",
+      "81 IDs have cross-band class conflicts; pair counts were recorded and no label was auto-resolved.",
+      "All 477,947 unique ZTFJ IDs parsed with the strict coordinate-name pattern; zero parse failures.",
+      "The fixed 100-ID sample was reproduced by sorting unique ZTFJ IDs before seeded sampling; all exported coordinates matched reparsed coordinates to better than 1e-10 degrees.",
+      "Official IRSA DR24 HATS documentation was reviewed. It states Objects Table oid and Lightcurves objectid are the same ZTF object identifier, and warns objects are defined per filter, field and quadrant.",
+      "No DR24 remote catalog rows were queried because the execution environment has no outbound network access. No DR24 match metrics are claimed.",
+      "No data was committed to GitHub; no model, feature, taxonomy, baseline, dependency, workflow, backend or packaging change was made."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The bounded DR24 cross-match is blocked by the current execution environment's lack of outbound network access. The browser execution route was unavailable due to insufficient credits; no paid credits or access-control bypass were used.",
+      "The supplied CSV contains 13 distinct class values while its filename says 10classes; the published taxonomy mapping is not yet reconciled.",
+      "81 object IDs have conflicting labels across g and v rows; source-methodology evidence is required before any resolution."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "The LEAVES file has 1,100,564 unique IDs, not 1,112,515 unique astrophysical objects; the latter is the row count.",
+      "The four ID namespaces are ZTFJ 477,947; ASASSN-V 475,303; AP 134,592; GaiaID 12,722 unique IDs.",
+      "All AP IDs are labelled Non-var in this CSV, but this does not independently establish physical non-variability.",
+      "DR24 matching can yield multiple OIDs per astrophysical source because the archive defines objects per filter, field and quadrant.",
+      "A nearest-only match is not an acceptable identity policy; all candidate OIDs, separations and ambiguity must be preserved.",
+      "LEAVES class conflicts and ontology discrepancy remain open scientific review items.",
+      "Public dataset access and a displayed CC BY 4.0 label do not resolve Gaia-derived component licensing for commercial model use."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "The 100-source DR24 cross-match has not run; match yield, unmatched sources and multiple-match rates are unknown.",
+      "The 13-value CSV class ontology has not been reconciled with the published LEAVES taxonomy.",
+      "The 81 cross-band label conflicts have not been resolved against source-level provenance.",
+      "Commercial licence scope for LEAVES records that incorporate Gaia-derived content requires written clarification."
+    ],
+    "evidence": [
+      "The local audit was repeated from the original CSV bytes and independently checked against the prior derived sample and conflict list.",
+      "No scientific acceptance criterion was relaxed."
+    ]
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "Keep v0.2.0, the frozen 15-class project taxonomy and the active Park scope freeze unchanged.",
+    "Do not ingest LEAVES or any other external source into the product or model until row-level provenance, rights and identity gates pass.",
+    "Do not treat LEAVES catalogue labels as independent ground truth.",
+    "Do not treat a DR24 positional match as one physical source to one OID without preserving multi-OID identity.",
+    "Execute the fixed 100-source DR24 match only in an authorized environment with public S3 access, then review multiplicity before scaling.",
+    "No scientific validation or Preview 6 readiness is claimed."
+  ]
+}
