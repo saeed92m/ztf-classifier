@@ -33,13 +33,13 @@
   ],
   "measurement": {
     "metrics": {
-      "transparency": {
-        "status": "NOT_MEASURED"
-      },
       "correctness": {
         "status": "NOT_MEASURED"
       },
-      "traceability": {
+      "reliability": {
+        "status": "NOT_MEASURED"
+      },
+      "reproducibility": {
         "status": "NOT_MEASURED"
       }
     },
