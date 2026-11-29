@@ -115,6 +115,12 @@ Deferred:
 
 Phase 0 heterogeneous-computing documents are a planning record only. Implementation requires a later written scope decision.
 
+## 6A. Worksheet and staged-cohort alignment
+
+The supplied worksheet AP-02-140503 contains a six-month applicant planning estimate with four phases: infrastructure/data/features; XGBoost/LightGBM model; uncertainty/anomaly/validation; dashboard/documentation/commercialization preparation. This is not a Park-approved schedule or proof of elapsed progress.
+
+The earlier execution plan proposes 5–10 objects for an engineering end-to-end smoke cohort, then 30–50 objects for a repeatable product demonstration. These small cohorts do not establish independent model performance. The separate 100,000-light-curve target is from the technical dossier, not the worksheet.
+
 ## 7. Next actions
 
 1. Review and merge PR #332 only through the repository's normal owner-controlled process; it protects the active scope freeze.
