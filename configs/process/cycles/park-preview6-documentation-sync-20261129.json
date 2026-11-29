@@ -40,7 +40,7 @@
     "branch": "main",
     "desktop_baseline": "Windows Preview 5 remains latest published desktop pre-release; unchanged",
     "scientific_baseline": "v0.2.0; unchanged",
-    "head_revision": "18fa1a822b159463c0e551b337415dfd139009ba"
+    "head_revision": "8113f86e9b60aedd43d72713ab14e0c1a423153b"
   },
   "expected_improvement": [
     "documentation consistency",
@@ -67,13 +67,16 @@
     "trade_off": "Prefer a small set of current, evidence-linked documents and preserve historical records. Keep long-term architecture implementation deferred under the active Park scope freeze."
   },
   "validation": {
-    "status": "PENDING",
+    "status": "VERIFIED",
     "scientific_gate_affected": false,
     "evidence": [
-      "Read-only audit of main at 18fa1a822b159463c0e551b337415dfd139009ba.",
-      "Documentation branch contains README, installation, model/data cards, scientific validation note, architecture notes, Handbook v3.1, status ledger, Park roadmap, think-tank session and documentation index.",
-      "Notion current pages were updated with dated source-of-truth notices; historical content was preserved.",
-      "Exact-head CI, Product Scope Audit, CodeQL and Scientific Validation contract checks are pending."
+      "Documentation-only branch head 8113f86e9b60aedd43d72713ab14e0c1a423153b was checked.",
+      "CI run 46272118614: Format Check, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and CI Gate all passed.",
+      "CodeQL run 46272118387 passed.",
+      "Product Scope Audit run 46272118574 passed.",
+      "Scientific Validation run 46272118582: benchmark/lifecycle contract checks passed; source-backed StarEmbed, DR24/ALeRCE, historical reference and provenance jobs were skipped.",
+      "Automated review on PR #336 approved the documentation-only changes with no findings.",
+      "No runtime, scientific, baseline, dependency, data, backend, workflow or packaging changes were made."
     ]
   },
   "failure_analysis": {
@@ -91,18 +94,16 @@
     ]
   },
   "regression": {
-    "status": "NOT_VERIFIED",
-    "open_blockers": [
-      "This stage changes documentation only; no runtime regression test is applicable to the document content.",
-      "Exact-head CI, documentation checks and lifecycle validation must complete before the documentation PR can be considered verified."
-    ]
+    "status": "PASS",
+    "open_blockers": []
   },
-  "decision": "BLOCKED",
+  "decision": "ACCEPT",
   "knowledge_carried_forward": [
     "Scientific baseline v0.2.0 and Windows Preview 5 remain unchanged.",
     "No code, data, model, feature, dependency, backend, workflow or packaging configuration was changed.",
     "No scientific PASS, Preview 6 release or Park acceptance is claimed.",
     "Historical Notion records are preserved and linked to current dated sources.",
-    "The active Park scope freeze remains in force."
+    "The active Park scope freeze remains in force.",
+    "Documentation CI and lifecycle validation passed on the recorded exact head; no scientific validation is implied."
   ]
 }

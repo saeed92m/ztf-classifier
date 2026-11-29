@@ -18,10 +18,10 @@ No whole-project percentage is reported. The project has no approved weighted de
 |---|---|---|
 | Main branch | `18fa1a822b159463c0e551b337415dfd139009ba` | GitHub commit |
 | PR #329 — Preview 6 candidate | OPEN / DRAFT | Head `63ff730da562abd87220198b933f4251b44bc232` |
-| PR #332 — heavy-workflow scope guard | OPEN / DRAFT | Head `438c1170038e9ef28af5bfdedf9c3f6560574592` |
-| PR #333 — metadata probe contract correction | OPEN / DRAFT | CI not yet verified in the reviewed snapshot |
-| PR #335 — heterogeneous architecture Phase 0 | OPEN / DRAFT | Head 8b5cdfff; all engineering CI jobs, CodeQL and Product Scope Audit passed; scientific source-backed jobs skipped |
-| PR #336 — documentation synchronization | OPEN / DRAFT | Head 28a7226c; 13 documentation files plus one lifecycle record; fresh exact-head checks pending |
+| PR #332 — heavy-workflow scope guard | OPEN / READY FOR REVIEW | Head `438c1170038e9ef28af5bfdedf9c3f6560574592`; CI, CodeQL and Product Scope Audit passed; scientific contract passed, source-backed jobs skipped |
+| PR #333 — metadata probe contract correction | OPEN / DRAFT | Head `913a1243f3a4b5770635f631b2aa5c9082606339`; fail-closed manifest error corrected with regression tests; exact-head CI running |
+| PR #335 — heterogeneous architecture Phase 0 | OPEN / READY FOR REVIEW | Head `8b5cdfff77b76cee4cbabd4445b1c81154437156`; engineering CI, CodeQL and Product Scope Audit passed; scientific source-backed jobs skipped |
+| PR #336 — documentation synchronization | OPEN / READY FOR REVIEW | Head `8113f86e9b60aedd43d72713ab14e0c1a423153b`; 14 files; all 8 CI jobs, CodeQL and Product Scope Audit passed; scientific source-backed jobs skipped |
 
 ### PR #329 exact-head evidence
 
@@ -47,28 +47,33 @@ This is candidate build evidence. It is not a GitHub Release, Park acceptance or
 
 ### PR #333 status
 
-The PR corrects the DR24 metadata-only probe so it cannot be represented as a labelled benchmark. It adds a distinct metadata-probe role, removes false label/taxonomy declarations, and requires a separate labelled-cohort manifest. It does not create labels or a cohort. It was open and Draft; exact-head CI was not yet verified in this snapshot.
+- Current head: `913a1243f3a4b5770635f631b2aa5c9082606339`.
+- The PR makes the DR24 Objects Table sample explicitly metadata-only; it does not create labels or a labelled cohort.
+- Automated review found that a malformed non-object `class_mapping` raised `TypeError`, which escaped the fail-closed gate and CLI handlers.
+- Corrective commit changes malformed manifest container errors to `ValueError` and adds regression tests for parser, release-gate BLOCKED reporting, and CLI exit code 2 without traceback.
+- Exact-head CI, CodeQL, Product Scope Audit and Scientific Validation contract checks are running. Do not mark the PR ready until they complete and review re-runs.
 
 ### PR #335 Phase 0 status
 
 - Branch: `docs/phase0-heterogeneous-architecture-20261129`.
 - Current head: `8b5cdfff77b76cee4cbabd4445b1c81154437156`.
-- CI run 46270854192: Format Check, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and CI Gate all passed.
-- CodeQL run 46270854107: success.
-- Product Scope Audit run 46270854061: success.
+- CI run 46270854192: all eight engineering jobs passed.
+- CodeQL run 46270854107 and Product Scope Audit run 46270854061: passed.
 - Scientific Validation run 46270854046: benchmark/lifecycle contract validation passed; all source-backed jobs were skipped.
-- An intermediate lifecycle record with decision ACCEPT was correctly rejected because R0–R10 had not been executed. The record was corrected to decision BLOCKED and regression BLOCKED; the current lifecycle gate passed.
+- Automated review approved the documentation-only design with no findings.
 - R0–R10 remain a design-level regression plan, not executed runtime tests.
-- PR remains open and Draft; no implementation is authorized.
+- PR is open and Ready for Review. No implementation is authorized.
 
 ### PR #336 documentation synchronization status
 
 - Branch: `docs/park-preview6-documentation-sync-20261129`.
-- Current head: `ec3ecd05c7f556338ba1fe1b719c098b5687a826`.
+- Current head: `8113f86e9b60aedd43d72713ab14e0c1a423153b`.
 - Changed files: 14 (13 documentation files and one lifecycle record).
-- Previous-head runs 46271672634, 46271672657, 46271672606 and 46271672615 are not final evidence for this updated head; the CI run was cancelled during a branch update. Fresh exact-head checks are required.
-- The Scientific Validation workflow skips source-backed data/reference/provenance jobs. No scientific PASS is claimed.
-- PR remains OPEN / DRAFT and unmerged.
+- CI run 46272118614: all eight jobs passed, including format, lint, lifecycle, test suite, runtime smoke, package verification, dependency audit and final CI gate.
+- CodeQL run 46272118387 and Product Scope Audit run 46272118574: passed.
+- Scientific Validation run 46272118582: contract tests passed; all source-backed benchmark/provenance jobs were skipped.
+- Automated review approved the documentation-only changes with no findings.
+- PR is open and Ready for Review. It is not merged.
 
 ## 3. Current product and scientific state
 

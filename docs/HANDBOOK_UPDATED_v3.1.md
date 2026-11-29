@@ -41,7 +41,22 @@ Snapshot reviewed: main at `18fa1a822b159463c0e551b337415dfd139009ba`.
 - Windows Desktop Preview Build: https://github.com/saeed92m/ztf-classifier/actions/runs/46252817407
 - Temporary Actions artifact: ID `15307310501`, SHA-256 `88e1a54a760686adfc73640b3c04f665bb9c516ff9a1aa6a1cd071cdf43ba357`. It expires 2026-12-13 and is not a GitHub Release.
 
-The Windows workflow's publication job was skipped. The artifact and successful installer smoke do not establish clean-machine acceptance or Park handover. The Founder reported a positive initial installation experience; this is user-reported feedback, not an independent clean-Windows acceptance record.
+The Windows workflow's publication job was skipped. The artifact and successful installer smoke do not establish clean-machine acceptance or Park handover.
+
+
+### Current PR dependency status — 2026-11-29
+
+| PR | Purpose | Current state | Evidence / limitation |
+|---|---|---|---|
+| [#329](https://github.com/saeed92m/ztf-classifier/pull/329) | Windows Preview 6 candidate | OPEN / DRAFT | Engineering CI and installer passed; scientific source-backed jobs and publication skipped |
+| [#332](https://github.com/saeed92m/ztf-classifier/pull/332) | Heavy-workflow scope guard | OPEN / READY FOR REVIEW | CI, CodeQL, Product Scope Audit and scientific contract checks passed; source-backed jobs skipped |
+| [#333](https://github.com/saeed92m/ztf-classifier/pull/333) | DR24 metadata-probe contract | OPEN / DRAFT | Fail-closed manifest parsing fix and regression tests added; fresh exact-head checks pending |
+| [#335](https://github.com/saeed92m/ztf-classifier/pull/335) | Heterogeneous architecture Phase 0 | OPEN / READY FOR REVIEW | Documentation-only; all engineering checks passed; implementation remains deferred |
+| [#336](https://github.com/saeed92m/ztf-classifier/pull/336) | Handbook, roadmap and documentation sync | OPEN / READY FOR REVIEW | All eight CI jobs, CodeQL and Product Scope Audit passed; source-backed scientific jobs skipped |
+
+Do not merge or publish solely because these checks are green. Preview 6 remains blocked by scientific evidence, original model-artifact authentication, written distribution terms and clean-machine/Park acceptance. Keep the candidate Draft until its scope dependencies and applicable acceptance gates are satisfied.
+
+ The Founder reported a positive initial installation experience; this is user-reported feedback, not an independent clean-Windows acceptance record.
 
 ## 3. Frozen scientific baseline
 

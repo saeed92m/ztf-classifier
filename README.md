@@ -17,8 +17,7 @@ The v0.2 software contracts and implementation define the following capabilities
 * conformal prediction;
 * out-of-distribution (OOD) scoring;
 * historical and temporal evaluation;
-* versioned model-artifact contracts and production-inference interfaces;
-* production-inference interfaces, conditional on an authenticated compatible model artifact;
+* versioned model-artifact contracts and conditional production-inference interfaces, available only when an authenticated compatible model artifact and calibration state exist;
 * single-object and batch inference interfaces.
 
 The current benchmark contains **150 ZTF objects across 15 ALeRCE classes**. ALeRCE classifications are used as benchmark labels and are not treated as independent ground truth.

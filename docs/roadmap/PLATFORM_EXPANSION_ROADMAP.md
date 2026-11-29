@@ -12,6 +12,17 @@ The Founder-approved scope freeze remains active until the prototype is tested a
 
 This roadmap does not authorize data acquisition, model training, release publication, or scope expansion by itself. Use the repository's approval and review process.
 
+
+## 1A. Current execution sequence — 2026-11-29
+
+1. **PR #332 — scope guard:** open and Ready for Review. Its CI, CodeQL and Product Scope Audit passed. Obtain owner/maintainer review before merge. This is the safety dependency that prevents routine heavy acquisition.
+2. **PR #333 — metadata-probe contract:** a targeted fail-closed bug was found in review and corrected in commit `913a1243f3a4b5770635f631b2aa5c9082606339`. New tests cover malformed manifests, gate BLOCKED output and CLI exit code 2. Wait for exact-head checks and automated re-review.
+3. **PR #336 — project documentation:** open and Ready for Review. All eight CI jobs, CodeQL and Product Scope Audit passed; scientific source-backed jobs were skipped.
+4. **PR #335 — architecture Phase 0:** open and Ready for Review. The documents are approved for review; R0–R10 are still a plan. Do not start implementation under the current scope freeze.
+5. **PR #329 — Preview 6:** keep Draft. Its engineering and Windows installer checks passed, but scientific evidence, model artifact authentication, distribution terms and Park acceptance remain incomplete.
+
+No PR is merged and no release is published by this sequence. A passing contract workflow is not a scientific validation result.
+
 ## 2. Park worksheet alignment
 
 The supplied 10-page application worksheet AP-02-140503 defines a six-month plan with four phases. This is the applicant's planning estimate; it is not evidence that the Park approved the plan or that any phase has been completed.
