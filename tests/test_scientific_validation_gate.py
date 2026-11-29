@@ -7,6 +7,7 @@ from ztf_classifier.validation.gate import (
     evaluate_release_gate,
 )
 from ztf_classifier.validation.manifest import BenchmarkManifest
+from ztf_classifier.validation.__main__ import main
 
 
 def test_release_gate_fails_closed_when_evidence_is_missing(tmp_path):
@@ -97,3 +98,64 @@ def test_external_reproduction_does_not_block_product_gate(tmp_path):
     assert labelled["validation_scope"] == "product"
     assert labelled["status"] == "BLOCKED"
     assert result["external_blockers"]
+
+
+def _malformed_manifest_payload():
+    return {
+        "benchmark_id": "ztf_dr24_labelled_cohort",
+        "dataset_name": "Malformed labelled cohort",
+        "source": "test",
+        "version": "1",
+        "retrieval_date": "2026-11-29",
+        "object_id_column": "oid",
+        "label_column": "label",
+        "label_taxonomy": "test",
+        "class_mapping": ["not", "an", "object"],
+        "split_definition": {},
+        "leakage_exclusions": [],
+        "preprocessing_contract": {},
+        "input_contract": {},
+        "ground_truth_provenance": {"source": "test"},
+        "reference_system_provenance": {},
+        "benchmark_code_version": "test",
+    }
+
+
+def test_release_gate_reports_malformed_class_mapping_as_blocked(tmp_path):
+    registry_dir = tmp_path / "registry"
+    registry_dir.mkdir()
+    (registry_dir / "ztf_dr24_labelled_cohort.json").write_text(
+        json.dumps(_malformed_manifest_payload()), encoding="utf-8"
+    )
+    result = evaluate_release_gate(
+        registry_dir=registry_dir, evidence_dir=tmp_path / "evidence"
+    )
+    labelled = next(
+        item for item in result["benchmarks"]
+        if item["benchmark_id"] == "ztf_dr24_labelled_cohort"
+    )
+    assert labelled["status"] == "BLOCKED"
+    assert labelled["evaluation_role"] == "NOT_DECLARED"
+    assert any(
+        "manifest unavailable: class_mapping must be an object" in item
+        for item in labelled["blockers"]
+    )
+
+
+def test_cli_returns_blocked_exit_code_for_malformed_class_mapping(tmp_path, capsys):
+    registry_dir = tmp_path / "registry"
+    registry_dir.mkdir()
+    (registry_dir / "ztf_dr24_labelled_cohort.json").write_text(
+        json.dumps(_malformed_manifest_payload()), encoding="utf-8"
+    )
+    exit_code = main([
+        "--registry-dir", str(registry_dir),
+        "validate",
+        "--benchmark-id", "ztf_dr24_labelled_cohort",
+        "--input", str(tmp_path / "unused.csv"),
+        "--output-dir", str(tmp_path / "report"),
+    ])
+    captured = capsys.readouterr()
+    assert exit_code == 2
+    assert "error: class_mapping must be an object" in captured.err
+    assert "Traceback" not in captured.err
