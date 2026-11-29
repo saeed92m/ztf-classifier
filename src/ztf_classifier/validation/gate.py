@@ -55,7 +55,7 @@ def evaluate_release_gate(
     for benchmark_id in REQUIRED_BENCHMARKS:
         try:
             manifest = registry.load(benchmark_id)
-        except (FileNotFoundError, ValueError) as exc:
+        except (FileNotFoundError, TypeError, ValueError) as exc:
             message = f"manifest unavailable: {exc}"
             blockers.append(f"{benchmark_id}: {message}")
             if benchmark_id in PRODUCT_BENCHMARKS:

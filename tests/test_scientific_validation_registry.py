@@ -329,7 +329,7 @@ def test_runtime_bound_immutable_evidence_can_satisfy_artifact_binding(tmp_path)
 
 
 def test_manifest_rejects_invalid_container_types():
-    with pytest.raises(ValueError, match="class_mapping must be an object"):
+    with pytest.raises(TypeError, match="class_mapping must be an object"):
         manifest(class_mapping=["not", "an", "object"])
-    with pytest.raises(ValueError, match="leakage_exclusions must be a list"):
+    with pytest.raises(TypeError, match="leakage_exclusions must be a list"):
         manifest(leakage_exclusions="not-a-list")

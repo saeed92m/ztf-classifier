@@ -147,7 +147,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"status={result.status}")
         print(f"report={result.output_path}")
         return 0 if result.passed else 2
-    except (FileNotFoundError, OSError, ValueError) as exc:
+    except (FileNotFoundError, OSError, TypeError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 

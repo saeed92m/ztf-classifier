@@ -6,8 +6,8 @@ from ztf_classifier.validation.gate import (
     REQUIRED_SCIENTIFIC_CHECKS,
     evaluate_release_gate,
 )
-from ztf_classifier.validation.manifest import BenchmarkManifest
 from ztf_classifier.validation.__main__ import main
+from ztf_classifier.validation.manifest import BenchmarkManifest
 
 
 def test_release_gate_fails_closed_when_evidence_is_missing(tmp_path):
