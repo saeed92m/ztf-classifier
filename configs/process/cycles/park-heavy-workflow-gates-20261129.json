@@ -32,7 +32,8 @@
     "Keep DR24 and ALeRCE acquisition restricted to workflow_dispatch with run_heavy=true or a dedicated ci/heavy/** push.",
     "Keep StarEmbed acquisition inactive during the Park prerelease scope freeze.",
     "Prevent a heavy branch commit from starting duplicate acquisition through both push and pull_request events.",
-    "Retain fail-closed CI behavior and record this workflow change in the cumulative lifecycle ledger."
+    "Retain fail-closed CI behavior and record this workflow change in the cumulative lifecycle ledger.",
+    "Limit source-provenance network probes to the two active Park sources: DR24 and ALeRCE."
   ],
   "measurement": {
     "metrics": {
@@ -55,7 +56,8 @@
       "The PR #332 diff was inspected against the current main workflow.",
       "The CI log shows the cumulative lifecycle validator passed, but the meaningful-PR cycle-record requirement failed because the PR had no cycle JSON file.",
       "The CI gate received AUDIT_RESULT=skipped after the upstream lifecycle failure. This is downstream fallout; skipped is not treated as PASS.",
-      "The initial PR workflow conditions included both push and pull_request paths for ci/heavy/**, which could start duplicate heavy runs."
+      "The initial PR workflow conditions included both push and pull_request paths for ci/heavy/**, which could start duplicate heavy runs.",
+      "Restricted source_probe.py to the DR24 and ALeRCE endpoints; the new fixture-based test asserts that no other source endpoint is requested."
     ]
   },
   "failure_analysis": {
@@ -63,7 +65,8 @@
     "root_causes": [
       "The PR changed a meaningful workflow file but omitted the required cumulative cycle record.",
       "The workflow allowed both push and pull_request events to satisfy the heavy-branch conditions, creating a duplicate-run path.",
-      "The existing release-scope test asserted that the StarEmbed identifier remained in the routine Scientific Validation workflow, which conflicts with the active Park freeze that defers StarEmbed acquisition."
+      "The existing release-scope test asserted that the StarEmbed identifier remained in the routine Scientific Validation workflow, which conflicts with the active Park freeze that defers StarEmbed acquisition.",
+      "The original source-provenance probe iterated every registered validation source and contacted StarEmbed and a deferred catalog endpoint even though those sources are outside the active Park scope."
     ]
   },
   "knowledge_extraction": {
@@ -72,7 +75,8 @@
       "A skipped downstream audit after an upstream CI failure is not a separate scientific validation failure and must not be reclassified as success.",
       "The cumulative lifecycle gate is a required repository contract for meaningful PRs.",
       "Heavy acquisition can use a single push trigger for ci/heavy/** branches while pull_request runs remain lightweight.",
-      "Regression tests must assert the intended disabled state of deferred acquisition, not merely the presence of a benchmark identifier."
+      "Regression tests must assert the intended disabled state of deferred acquisition, not merely the presence of a benchmark identifier.",
+      "A source registry may contain deferred benchmark metadata, but an active workflow must apply an explicit source allowlist before performing network probes."
     ]
   },
   "regression": {
