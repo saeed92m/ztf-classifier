@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "park-heavy-workflow-gates-20261129",
+  "objective": "Restrict source-backed scientific acquisition to explicit, bounded execution paths that comply with the active Park Windows prerelease scope freeze. Prevent scheduled, main-branch, tag-triggered, or duplicate heavy acquisition.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Founder-approved Park Windows prerelease scope freeze, 2026-11-24",
+      "status": "VERIFIED",
+      "detail": "DR24 and ALeRCE source-backed acquisition must not run automatically on main or on a schedule. Heavy acquisition requires explicit workflow_dispatch with run_heavy=true or a dedicated ci/heavy/** execution path. StarEmbed is deferred until after the Park presentation."
+    },
+    {
+      "source": "PR #332 initial CI run 46232820483",
+      "status": "VERIFIED",
+      "detail": "The workflow-only PR failed the cumulative lifecycle gate because it did not include a machine-readable cycle record. Downstream CI jobs were skipped after this failure."
+    },
+    {
+      "source": "Current main workflow .github/workflows/scientific-validation.yml at base commit 18fa1a822b159463c0e551b337415dfd139009ba",
+      "status": "VERIFIED",
+      "detail": "The previous workflow had a weekly schedule, tag and main push paths for heavy acquisition, a true default for run_heavy, and a StarEmbed acquisition job."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "base_commit": "18fa1a822b159463c0e551b337415dfd139009ba",
+    "head_commit_before_revision": "97b782523dc0f40159cb35a5c8f58c4cd8249fdb",
+    "pull_request": 332,
+    "scientific_baseline": "v0.2.0 immutable"
+  },
+  "expected_improvement": [
+    "Remove automatic scheduled, main-branch and tag-triggered external acquisition.",
+    "Set run_heavy to false by default and require explicit manual opt-in for heavy acquisition.",
+    "Keep DR24 and ALeRCE acquisition restricted to workflow_dispatch with run_heavy=true or a dedicated ci/heavy/** push.",
+    "Keep StarEmbed acquisition inactive during the Park prerelease scope freeze.",
+    "Prevent a heavy branch commit from starting duplicate acquisition through both push and pull_request events.",
+    "Retain fail-closed CI behavior and record this workflow change in the cumulative lifecycle ledger."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED"
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED"
+      },
+      "reliability": {
+        "status": "NOT_MEASURED"
+      }
+    },
+    "trade_off": "This change controls workflow triggers and evidence scope only. It does not acquire data, change scientific methods, alter the v0.2.0 baseline, or establish scientific validity."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "The PR #332 diff was inspected against the current main workflow.",
+      "The CI log shows the cumulative lifecycle validator passed, but the meaningful-PR cycle-record requirement failed because the PR had no cycle JSON file.",
+      "The CI gate received AUDIT_RESULT=skipped after the upstream lifecycle failure. This is downstream fallout; skipped is not treated as PASS.",
+      "The initial PR workflow conditions included both push and pull_request paths for ci/heavy/**, which could start duplicate heavy runs."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The PR changed a meaningful workflow file but omitted the required cumulative cycle record.",
+      "The workflow allowed both push and pull_request events to satisfy the heavy-branch conditions, creating a duplicate-run path.",
+      "The existing release-scope test asserted that the StarEmbed identifier remained in the routine Scientific Validation workflow, which conflicts with the active Park freeze that defers StarEmbed acquisition."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "VERIFIED",
+    "findings": [
+      "A skipped downstream audit after an upstream CI failure is not a separate scientific validation failure and must not be reclassified as success.",
+      "The cumulative lifecycle gate is a required repository contract for meaningful PRs.",
+      "Heavy acquisition can use a single push trigger for ci/heavy/** branches while pull_request runs remain lightweight.",
+      "Regression tests must assert the intended disabled state of deferred acquisition, not merely the presence of a benchmark identifier."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "The revised workflow, lifecycle record and regression test must pass the complete PR CI suite.",
+      "The resulting workflow trigger matrix must be reviewed after GitHub Actions completes.",
+      "No source-backed acquisition has been run; no scientific gate is claimed PASS."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Keep Preview 5 and the v0.2.0 scientific baseline unchanged.",
+    "Do not run heavy DR24 or ALeRCE acquisition without explicit authorization and resource review.",
+    "Keep StarEmbed inactive until after the Park presentation.",
+    "A skipped stage is never scientific PASS.",
+    "Keep PR #332 Draft until all required checks pass and the workflow behavior is reviewed."
+  ]
+}
