@@ -29,14 +29,14 @@ The frozen production artifact is associated with benchmark_v0.2:
 ALeRCE labels are benchmark/reference labels, not independent astrophysical ground truth.
 
 ## Outputs
-Production inference can expose:
+The intended inference contract can expose, when a compatible authenticated artifact is available:
 - class probabilities;
 - calibrated probabilities when calibration is available;
 - conformal prediction diagnostics;
 - OOD diagnostics;
 - model, artifact, feature-schema, and software provenance metadata.
 
-Calibration, conformal prediction, OOD, and scientific-anomaly evidence are separate semantic channels.
+Calibration, conformal prediction, OOD, and scientific-anomaly evidence are separate semantic channels. Their availability and performance on the Park cohort are NOT VERIFIED.
 
 ## Scientific-anomaly boundary
 The production baseline_v0.2 model does not claim to be a scientific-anomaly detector.
