@@ -61,7 +61,8 @@
       "Current-head Windows artifact 15279600251 is 174459392 bytes; archive SHA-256 4dde81a17172f510faf3671aa949378b20b980ad5868405d8c9f5e8f626d1ef6; expires 2026-12-12T20:10:08Z. It is a workflow artifact, not a GitHub Release.",
       "A scope audit found two automatic DR24 acquisition paths in the Preview 6 candidate workflows: the API smoke workflow ran on pushes to the feature branch, and the Windows installer workflow ran the live smoke during pull_request builds. Both paths have now been gated behind explicit run_heavy=true; the standalone API workflow also accepts ci/heavy/** push only.",
       "The Windows build now records dr24_live_smoke_status=NOT_RUN when no explicit live run occurs, and includes the report/hash only when the live smoke actually runs. The release job requires run_heavy=true and continues to require a PASS report.",
-      "The first current-head DR24 Batch Workbench UI Contract run 46246294655 failed: after selecting likely_usable, the API request used strict_clean. The failing test is tests/integration/test_dr24_batch_workbench_ui.py::test_workbench_loads_and_exports_multiple_dr24_oids."
+      "The first current-head DR24 Batch Workbench UI Contract run 46246294655 failed: after selecting likely_usable, the API request used strict_clean. The failing test is tests/integration/test_dr24_batch_workbench_ui.py::test_workbench_loads_and_exports_multiple_dr24_oids.",
+      "The first rerun after the UI policy persistence change failed before reaching the feature request: the expanded test attempted to reopen the already-active workspace. GitHub's log showed the Active workspace button was intentionally disabled. The test was corrected to navigate to the Workspaces view and back to DR24 without reopening the active workspace."
     ],
     "blocker": "Scientific validation remains incomplete. The live smoke covers three OIDs and a two-OID batch only. The normal SourceBackedAnalysisExecutor and generic object-analysis route remain ALeRCE-backed; DR24 feature extraction is a separate feature-only path. No labelled DR24 cohort, independent numerical reference validation, production-approved QC, accepted DR24 model, calibration, abstention, anomaly evaluation, SHAP, Park target-machine acceptance or written Park distribution terms are evidenced. The latest PR head is fbd2403153cb92b2a9f16e21d9c46350cf309851; current-head engineering checks passed, but the source-backed scientific jobs remained skipped."
   },
@@ -71,7 +72,8 @@
       "The existing DR24 raw endpoint stopped at source-native retrieval and did not enter a versioned feature backend.",
       "The existing v0.2 feature backend expects a different time and observation contract; silently renaming HMJD to MJD would hide a scientific incompatibility.",
       "The new DR24 API live-smoke workflow triggered on normal feature-branch pushes, and the Windows Preview 6 build ran the live HATS test on pull_request events. Both violated the active source-acquisition scope gate.",
-      "The DR24 feature quality-policy selection was not serialized into the workspace session on change. A workspace rerender could restore the default strict_clean selection after the user selected likely_usable."
+      "The DR24 feature quality-policy selection was not serialized into the workspace session on change. A workspace rerender could restore the default strict_clean selection after the user selected likely_usable.",
+      "The first expanded workspace-navigation regression test used an invalid test action: it attempted to click the disabled button for the already-active workspace. This was a test setup error, not evidence of a production workspace failure."
     ],
     "unresolved": [
       "The current DR24 feature endpoint is single-OID and single-filter. Cross-OID and cross-band analysis requires confirmed identity evidence.",
@@ -80,7 +82,8 @@
       "The ordinary SourceBackedAnalysisExecutor still obtains normalized observations through the ALeRCE-backed ObservationService. Generic analysis and job routes explicitly reject dr24_native rather than silently falling back.",
       "The hosted Windows runner passed install, launch and uninstall. The Park target machine has not been tested.",
       "Park evaluation and distribution terms are not confirmed in writing.",
-      "The quality-policy persistence fix and expanded workspace-navigation regression test are committed, but the UI contract has not yet passed on the corrected head."
+      "The quality-policy persistence fix and expanded workspace-navigation regression test are committed, but the UI contract has not yet passed on the corrected head.",
+      "The corrected view-navigation regression test must pass before the quality-policy persistence fix is accepted."
     ]
   },
   "knowledge_extraction": {
@@ -102,7 +105,8 @@
       "The latest PR #329 head must pass Format, Lint, Test Suite, Product Scope Audit, CodeQL, DR24 UI contract and Windows offline installer build after the live-acquisition guards are added.",
       "Verify that pull_request and ordinary feature-branch push events skip both live DR24 smoke workflows, while explicit workflow_dispatch run_heavy=true is the only manual execution path and ci/heavy/** push is the only automatic heavy-branch path.",
       "Re-run the DR24 Batch Workbench UI Contract after the quality-policy persistence fix. Confirm the likely_usable selection survives workspace navigation and is sent to the feature API.",
-      "Re-run the complete CI and Windows offline build after the workflow acquisition guards and quality-policy UI fix."
+      "Re-run the complete CI and Windows offline build after the workflow acquisition guards and quality-policy UI fix.",
+      "Re-run the DR24 Batch Workbench UI Contract after replacing the invalid active-workspace reopen action with a view-navigation round trip."
     ],
     "evidence": [
       "Final code head CI run 46182862082 passed all jobs, including the complete test suite, runtime smoke, package verification and dependency audit.",
