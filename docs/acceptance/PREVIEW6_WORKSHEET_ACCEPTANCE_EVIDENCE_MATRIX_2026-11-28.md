@@ -353,3 +353,8 @@ WKS-02 remains unverified. WKS-03/WKS-04 remain experimental pending approved QC
 - ZIP SHA-256: `f2bf0ef1dece441f46099c81cd9126b04219adea5ab41a88eeabe8916961e570`.
 - Installer SHA-256: `a6d14bd7602f60f822f30834f74c251c3870952408965a4ae4824eeec558a76c`; independently recomputed from the ZIP and matched manifest and SHA256SUMS.
 - Manifest source commit `c497911c936463c2a3939df2fad3d7970f8ed6bd` is a signature-verified GitHub PR test merge commit with parents main `fe1b7d9...` and PR code head `50c58f...`; provenance is consistent.
+
+
+### Documentation-only follow-up commit
+
+This follow-up changes only this evidence matrix and its paired lifecycle record. It does not change executable source code, models, data, dependencies, packaging or workflow policy. The exact-head CI and security checks for this documentation-only follow-up must still be inspected before any merge decision.
