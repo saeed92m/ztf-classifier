@@ -175,7 +175,7 @@ The controlling delivery scope remains the Park Windows prototype. This review d
 At the time of this review:
 - Main is 8fe9c47c78b2eb8a2c19025ea012680f10f1af2d.
 - PR #329 is the Preview 6 Draft candidate. Its latest recorded code-head engineering and hosted Windows checks passed, but source-backed scientific jobs and publication were skipped.
-- PR #337 is the documentation/status synchronization Draft. Its latest head is ea0127e661e0ad080d66e4177ce4c649f024d6d1.
+- PR #337 is the documentation/status synchronization Draft. Its branch now contains the G1–G16 Handbook correction and this independent research addendum.
 - PR #338 is the external label-source research Draft. Its latest head is 3e3d4812c462f757d082362db4a0f1cb175594bc. Automated review findings were closed. Scientific Validation passed, but two CI runs were still in progress or queued at the last status check.
 - PRs #332, #333, #335 and #336 are merged.
 - Preview 5 remains the latest published desktop pre-release. Preview 6 is not released.
@@ -209,6 +209,40 @@ Engineering and scientific consequences:
 A 1-arcsecond cone is a useful diagnostic starting point in the IRSA tutorial. It is not a universal identity rule. A production association method must test local source density, positional uncertainty, epoch propagation and nearby alternatives. Where proper motion data are used, propagate positions to the relevant observation epoch and record the astrometric source and epoch.
 
 The current 100-object LEAVES-to-DR24 cross-match has NOT run. No match yield, OID count, unmatched rate or ambiguity rate is claimed.
+
+### 13.3.1 Zubercal DR20 — bounded supplementary calibration source
+
+Primary sources:
+- Zubercal overview, Version 1.2.1 (February 2025): https://irsa.ipac.caltech.edu/data/ZTF/zubercal/overview.pdf
+- ZTF DR20 release page: https://www.ztf.caltech.edu/ztf-public-releases.html
+- Active VO resource record: https://vao.stsci.edu/directory/getRecord.aspx?id=ivo%3A%2F%2Fdata.lsdb%2Fuw%2Fzubercal_dr20
+
+Zubercal is a recalibrated ZTF PSF-photometry product, not an astrophysical label catalogue. Its DR20 data include ZTF detections that have a PS1 counterpart within 1.2 arcseconds and colour information. It is calibrated to the PS1 photometric system. The DR20 product is based on ZTF observations through the DR20 release period, which is older than DR24.
+
+The overview reports that Zubercal reduces many spatial, colour, temporal and transparency-related systematics. For bright sources, it reports about 1% residuals relative to PS1; for 14–19 mag sources, median systematic differences are reported below 0.005 mag in the cited test. These are product-study results, not a guarantee for every source or field.
+
+The product has important coverage and interpretation limits:
+- Sources without a suitable PS1 match or without PS1 colour information are absent. Many transients may therefore be missing.
+- Zubercal combines detections from multiple ZTF fields/quadrants into one calibrated light curve per PS1 source and ZTF filter. Its objectid is a PS1 ID, not a DR24 OID.
+- Its data model uses MJD in TDB. Do not compare it directly with DR24 HMJD without a documented time-scale conversion.
+- The magerr column is stored as the uncertainty multiplied by 10,000 in an unsigned 16-bit integer. Convert it back to magnitudes before analysis.
+- The product has its own bitwise flag and Infobits fields. The overview documents flag bits 1, 2, 4, 8, 16 and 32. Preserve the raw integer and decode each bit; do not collapse them into a generic Boolean.
+- The Parquet data do not include the full DR24 catflags field. Join or query the relevant IRSA pipeline data when that quality information is required.
+- The overview reports that roughly 0.1% of the Zubercal r-band Parquet files were corrupted during processing.
+- The overview warns that the service may be discontinued. A current VO registry record describes the resource as active, but the service must still be treated as an external dependency with a fallback plan.
+- Zubercal photometric uncertainties are improved in many cases, but the overview states that fallback uncertainty values may be adopted when individual fits are unreliable. They are not guaranteed to be accurate for every observation.
+
+Engineering decision:
+1. Use Zubercal only as the bounded supplementary calibration source required by the Park plan.
+2. Do not use it as a label source, independent ground truth or replacement for DR24.
+3. Preserve PS1 ID, ZTF detection coordinates, ZTF field, readout channel, filter, time scale, raw flags and all candidate cross-match associations.
+4. Record the 1.2-arcsecond PS1 association as the product's upstream matching rule; do not reuse it as a universal LEAVES-to-ZTF or Gaia-to-ZTF match radius.
+5. Query only the approved bounded sample. Do not download the approximately 10 TB bulk product.
+6. Compare DR24 and Zubercal only over their common temporal and source-coverage domain. Report missing PS1 matches as a selection limitation, not as evidence that the astrophysical source is absent.
+7. Do not mix Zubercal and DR24 photometry in one feature vector until a versioned cross-survey transformation, uncertainty contract and regression suite pass.
+
+The Zubercal query is not a solution to the 100,000 labelled-light-curve requirement. It improves photometric calibration for a restricted PS1-matched subset; it does not supply the required 15-class labels.
+
 
 ### 13.4 LEAVES DR1: labels, taxonomy and source limitations
 

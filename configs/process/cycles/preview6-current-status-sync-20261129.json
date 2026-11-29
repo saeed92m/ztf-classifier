@@ -29,7 +29,7 @@
     "branch": "main",
     "scientific_baseline": "v0.2.0 immutable",
     "desktop_baseline": "Preview 5 latest published; unchanged",
-    "head_revision": "84adee85dc85202be013ace4501bbb11d0be9fb3"
+    "head_revision": "8ed5bd7df44bb4aafa973bdbffc03c1788ebd06b"
   },
   "expected_improvement": [
     "documentation consistency",
@@ -69,7 +69,10 @@
       "No runtime, scientific, baseline, data, dependency, workflow or packaging changes were made.",
       "Commit 84adee85dc85202be013ace4501bbb11d0be9fb3 adds the complete 16-gate Handbook table and an independent 16-seat research addendum. No runtime, scientific, baseline, data, dependency, workflow or packaging files were changed.",
       "The research addendum records the DR24 HATS multi-OID identity rule, the 81 unresolved LEAVES ASASSN-V cross-band conflicts, the Gaia/ESA commercial-rights question, the archived CPVS evidence and its frozen scope status, and the separation of OOD from scientific anomaly evidence.",
-      "Fresh exact-head CI, CodeQL, Product Scope Audit and Scientific Validation contract checks for the updated documentation head have not yet completed."
+      "Fresh exact-head CI, CodeQL, Product Scope Audit and Scientific Validation contract checks for the updated documentation head have not yet completed.",
+      "Supplementary source review added for Zubercal DR20. It is a PS1-matched, PS1-calibrated ZTF DR20 photometry product, not a label catalogue or a DR24 replacement.",
+      "Zubercal coverage, PS1 matching, TDB MJD time scale, scaled magerr, bitwise flags, missing catflags, 0.1% r-band Parquet corruption report, service-continuity caveat and bounded-query requirement are recorded.",
+      "No Zubercal data were acquired. No bulk download, cross-match execution, model training or baseline change was performed."
     ]
   },
   "failure_analysis": {
@@ -89,13 +92,17 @@
       "Gaia DR3 best_class_score is a median of normalized classifier ranks, not a calibrated probability; ESA terms require prior authorisation for commercial use.",
       "The archived CPVS four-field diagnostic exactly intersects the published membership only within the reconstructed candidate set; it is not proven to be the publisher's documented selection rule.",
       "The CPVS investigation remains frozen by the Park scope policy; the review used archived evidence only and dispatched no CPVS workflow.",
-      "SNAD ZTF DR3 results show that machine-selected anomalies require artifact rejection and human expert review before scientific claims."
+      "SNAD ZTF DR3 results show that machine-selected anomalies require artifact rejection and human expert review before scientific claims.",
+      "Zubercal DR20 is a PS1-calibrated recalibration of ZTF DR20 PSF photometry for sources with PS1 matches within 1.2 arcseconds and colour information; it is not a label source.",
+      "Zubercal objectid is a PS1 ID, its timestamps are MJD(TDB), and magerr is stored multiplied by 10,000. Its flags are distinct from DR24 catflags.",
+      "Zubercal excludes unmatched transients and other sources without PS1 counterparts; it also reports about 0.1% corrupted r-band Parquet files and warns that its service may be discontinued.",
+      "The Park plan's Zubercal role is bounded supplementary calibration only. Do not bulk-download the approximately 10 TB product or combine its photometry with DR24 without a validated transformation."
     ]
   },
   "regression": {
     "status": "NOT_VERIFIED",
     "open_blockers": [
-      "Fresh exact-head CI, CodeQL, Product Scope Audit and Scientific Validation contract checks for the updated documentation head are pending."
+      "Fresh exact-head CI and runtime smoke checks for the updated documentation head are pending."
     ]
   },
   "decision": "REVISE",
@@ -110,6 +117,7 @@
     "The full independent research review is recorded in Think Tank Session 14, Section 13.",
     "The Handbook gate table now reflects the binding G1–G16 register; fresh exact-head checks are required.",
     "No DR24 cross-match was run; no match yield or OID count is claimed.",
-    "No CPVS workflow, model training, baseline change, merge or release was performed."
+    "No CPVS workflow, model training, baseline change, merge or release was performed.",
+    "Zubercal DR20 is supplementary calibration data, not labels or ground truth; use only a bounded sample under the Park plan."
   ]
 }
