@@ -15,8 +15,7 @@ from ztf_classifier.validation.registry import BenchmarkRegistry
 # produce reproducible scientific outputs. Historical benchmark reconstruction
 # is separate evidence for a narrower external-reproduction claim.
 PRODUCT_BENCHMARKS = (
-    "star_embed_ztf_40k",
-    "ztf_dr24_source_subset",
+    "ztf_dr24_labelled_cohort",
     "alerce_reference",
 )
 EXTERNAL_REPRODUCTION_BENCHMARKS = (
@@ -57,7 +56,23 @@ def evaluate_release_gate(
         try:
             manifest = registry.load(benchmark_id)
         except (FileNotFoundError, ValueError) as exc:
-            blockers.append(f"{benchmark_id}: manifest unavailable: {exc}")
+            message = f"manifest unavailable: {exc}"
+            blockers.append(f"{benchmark_id}: {message}")
+            if benchmark_id in PRODUCT_BENCHMARKS:
+                product_blockers.append(f"{benchmark_id}: {message}")
+                validation_scope = "product"
+            else:
+                external_blockers.append(f"{benchmark_id}: {message}")
+                validation_scope = "external_reproduction"
+            benchmarks.append(
+                {
+                    "benchmark_id": benchmark_id,
+                    "evaluation_role": "NOT_DECLARED",
+                    "validation_scope": validation_scope,
+                    "status": "BLOCKED",
+                    "blockers": [message],
+                }
+            )
             continue
 
         manifest_blockers = _manifest_blockers(manifest)
@@ -149,6 +164,11 @@ def evaluate_release_gate(
 def _manifest_blockers(manifest: BenchmarkManifest) -> list[str]:
     blockers: list[str] = []
     blockers.extend(manifest.validate_release_contract())
+    if manifest.evaluation_role == "metadata_probe":
+        blockers.append(
+            "metadata_probe is source-access evidence only and is not eligible "
+            "for scientific benchmark evaluation"
+        )
     try:
         build_adapter_plan(manifest)
     except (AdapterContractError, KeyError, ValueError) as exc:

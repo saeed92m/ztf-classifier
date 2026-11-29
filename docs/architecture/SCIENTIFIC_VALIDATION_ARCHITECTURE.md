@@ -19,8 +19,9 @@ Versioned manifests live under `configs/benchmarks/`. Each manifest records:
 - benchmark identity and source/version;
 - retrieval date, source URL, DOI/license;
 - object IDs and hashes when applicable;
-- schema and label taxonomy;
-- class mapping;
+- schema and label taxonomy where labels exist;
+- explicit metadata-probe role for source samples that contain no labels;
+- class mapping for labelled benchmarks;
 - split definition;
 - leakage exclusions;
 - preprocessing and input contracts;
@@ -40,13 +41,11 @@ The runner hashes its input and writes both machine-readable JSON and human-read
 
 Reference systems are adapters, not truth providers. ALeRCE API/TAP is explicitly represented as an independent reference system. Its predictions must remain separate from ground truth.
 
-Planned adapters:
+Active Park data paths:
 
-1. StarEmbed ZTF_40k
-2. ZTF periodic-variable classification release (~730k)
-3. historical ZTF periodic-variable catalog (~781k)
-4. pinned ZTF DR24 source-backed subset
-5. ALeRCE API/TAP
+1. DR24 Objects Table HATS metadata probe for bounded source access and object metadata only.
+2. ALeRCE API/TAP as a reference-system lane, never as independent ground truth.
+3. A separate labelled DR24 cohort is required for product training and evaluation. It is not available yet. Do not fabricate its manifest or infer labels from metadata.
 
 ### Leakage gate
 
@@ -102,17 +101,18 @@ The current runner writes the foundational report artifacts; the Workbench/dashb
 
 ### Evaluation role contract
 
-Every benchmark manifest declares an `evaluation_role`:
+Every manifest declares an `evaluation_role`:
 
 - `ground_truth`: the label column is an independently sourced evaluation label and requires documented ground-truth provenance.
 - `reference_system`: the label column contains an independent classifier/reference output and requires reference-system provenance, but is never treated as ground truth.
+- `metadata_probe`: the source sample contains metadata only. It has no label column or class map. It can support source-access and schema checks, but the benchmark runner rejects it for training or evaluation.
 
-Runner reports preserve this role explicitly. Agreement with a reference system can be reported as a validation signal, but cannot satisfy the independent-ground-truth requirement.
+Runner reports preserve the role explicitly. Agreement with a reference system can be reported as a validation signal, but cannot satisfy the independent-ground-truth requirement.
 
 
 ## Release-gate execution
 
-The scientific validation architecture is fail-closed at release time. The executable gate is implemented by `ztf_classifier.validation.gate` and evaluates all five permanent benchmark registrations, their immutable evidence reports, required leakage checks, provenance completeness, and source/object hashes.
+The scientific validation architecture is fail-closed at release time. The executable gate is implemented by `ztf_classifier.validation.gate` and evaluates active product benchmark registrations, their immutable evidence reports, required leakage checks, provenance completeness, and source/object hashes. Metadata probes cannot satisfy a product benchmark.
 
 The gate has two distinct operational modes:
 

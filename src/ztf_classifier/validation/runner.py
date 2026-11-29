@@ -165,6 +165,10 @@ def run_table_benchmark(
     Reference-system outputs remain separate columns and are never promoted
     to ground truth by this runner.
     """
+    if manifest.evaluation_role == "metadata_probe":
+        raise ValueError(
+            "metadata-only source probes cannot be evaluated as labelled benchmarks"
+        )
     input_path = Path(input_path)
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)

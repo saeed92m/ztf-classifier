@@ -1,14 +1,15 @@
 # Source-backed Scientific Validation Adapters
 
-The permanent scientific-validation gate uses five external evidence sources. The
-repository stores the **source contract**, not mutable external benchmark data.
+The validation registry stores source contracts, not mutable external benchmark
+data. A registered source is not automatically an active Park benchmark. The
+active product gate must use only approved, role-correct evidence sources.
 
 | ID | Source | Role | Evidence requirement |
 |---|---|---|---|
 | `star_embed_ztf_40k` | StarEmbed ZTF_40k | ground truth | immutable dataset/split/schema hashes |
 | `ztf_periodic_781k` | ZTF CPVS / DR2 | ground truth | Zenodo attachment and catalog hashes |
 | `ztf_periodic_730k` | published 730,184-object quality subset | ground truth | parent snapshot hash + deterministic selection |
-| `ztf_dr24_source_subset` | official ZTF DR24 | source-backed | release metadata + query/artifact hashes |
+| `ztf_dr24_source_subset` | DR24 Objects Table HATS metadata sample | metadata probe only | release/query/artifact hashes; no labels; not eligible for training or evaluation |
 | `alerce_reference` | ALeRCE TAP | independent reference | query + response hashes + schema |
 
 The 730k **published membership** is now pinned separately to Zenodo 5764899. It is the exact historical membership benchmark. The existing deterministic derivation from the 781,602-parent snapshot remains valuable, but is explicitly diagnostic: a current-source reconstruction is not allowed to replace the published membership when validating the historical release.
@@ -17,6 +18,16 @@ ALeRCE now has two distinct lanes: the live TAP adapter remains useful for curre
 
 ALeRCE remains an independent reference system. Its predictions cannot satisfy
 ground-truth provenance requirements.
+
+The 150-object `ztf_dr24_source_subset` is a metadata probe. Its query returns
+only `oid`, `ra`, `dec`, and `ngoodobsrel`. It contains no class labels.
+The manifest therefore declares `evaluation_role=metadata_probe`, null label
+fields, and an empty class map. The benchmark runner rejects this role.
+
+The active product gate requires a separate `ztf_dr24_labelled_cohort`
+manifest. That manifest and cohort do not exist yet. The product scientific gate
+must remain blocked until the project obtains a real labelled cohort and records
+the label source, taxonomy, object identity, splits, hashes, and provenance.
 
 ## Completion contract
 

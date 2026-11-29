@@ -84,5 +84,16 @@ def test_external_reproduction_does_not_block_product_gate(tmp_path):
     assert result["product_gate"]["release_blocking"] is True
     assert result["external_reproduction"]["release_blocking"] is False
     assert result["status"] == "NOT_VERIFIED"
-    assert any("star_embed_ztf_40k" in item for item in result["blockers"])
+    assert any(
+        "ztf_dr24_labelled_cohort: manifest unavailable" in item
+        for item in result["blockers"]
+    )
+    assert not any("star_embed_ztf_40k" in item for item in result["blockers"])
+    labelled = next(
+        item
+        for item in result["benchmarks"]
+        if item["benchmark_id"] == "ztf_dr24_labelled_cohort"
+    )
+    assert labelled["validation_scope"] == "product"
+    assert labelled["status"] == "BLOCKED"
     assert result["external_blockers"]

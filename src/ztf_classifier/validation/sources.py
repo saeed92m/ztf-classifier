@@ -61,8 +61,12 @@ SOURCES: tuple[ValidationSource, ...] = (
         source_type="survey_release",
         version="DR24 (2026-01-22)",
         url="https://irsa.ipac.caltech.edu/data/ZTF/docs/releases/dr24/",
-        provenance_role="ground_truth",
-        acquisition="Use the official DR24 archive/API; pin release metadata, source/object IDs, query parameters, and returned-artifact hashes.",
+        provenance_role="metadata_probe",
+        acquisition=(
+            "Fetch bounded DR24 Objects Table metadata only. Record release metadata, "
+            "object IDs, query parameters, and returned-artifact hashes. This source "
+            "subset contains no class labels and is not a training or evaluation cohort."
+        ),
     ),
     ValidationSource(
         source_id="alerce_reference",
