@@ -128,6 +128,9 @@ Required work:
 - The quick guide explains workspace creation/opening and the limits of QC, classification, OOD and source identity.
 - Settings expose app/backend versions, data/workspace paths, database, connectivity, cache and diagnostic logs.
 - Uninstall behavior for user data and workspaces is explicit.
+- Displayed application version matches the installed build; DEMO rows and synthetic metrics are visibly marked and never presented as live scientific results.
+- ML inference is not shown as RUNNING when no object is loaded or no inference run exists; health and recent-operation states are backed by real probes and logs.
+- The supplied visual reference shows v1.1.0 and DEMO rows; it is a design reference, not proof of the current v1.0.1/Preview 5/Preview 6 runtime.
 
 **Exit criteria:** End-to-end workflow works through the supported user interface and API/batch paths with reproducible output and no mock scientific values.
 
