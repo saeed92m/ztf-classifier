@@ -21,7 +21,7 @@ No whole-project percentage is reported. The project has no approved weighted de
 | PR #332 — heavy-workflow scope guard | OPEN / DRAFT | Head `438c1170038e9ef28af5bfdedf9c3f6560574592` |
 | PR #333 — metadata probe contract correction | OPEN / DRAFT | CI not yet verified in the reviewed snapshot |
 | PR #335 — heterogeneous architecture Phase 0 | OPEN / DRAFT | Head 8b5cdfff; all engineering CI jobs, CodeQL and Product Scope Audit passed; scientific source-backed jobs skipped |
-| PR #336 — documentation synchronization | OPEN / DRAFT | Head ec3ecd05; 13 documentation files plus one lifecycle record; exact-head checks in progress |
+| PR #336 — documentation synchronization | OPEN / DRAFT | Head 28a7226c; 13 documentation files plus one lifecycle record; fresh exact-head checks pending |
 
 ### PR #329 exact-head evidence
 
@@ -66,7 +66,7 @@ The PR corrects the DR24 metadata-only probe so it cannot be represented as a la
 - Branch: `docs/park-preview6-documentation-sync-20261129`.
 - Current head: `ec3ecd05c7f556338ba1fe1b719c098b5687a826`.
 - Changed files: 14 (13 documentation files and one lifecycle record).
-- CI run 46271672634, Scientific Validation run 46271672657, CodeQL run 46271672606 and Product Scope Audit run 46271672615 were in progress at this snapshot.
+- Previous-head runs 46271672634, 46271672657, 46271672606 and 46271672615 are not final evidence for this updated head; the CI run was cancelled during a branch update. Fresh exact-head checks are required.
 - The Scientific Validation workflow skips source-backed data/reference/provenance jobs. No scientific PASS is claimed.
 - PR remains OPEN / DRAFT and unmerged.
 
