@@ -29,7 +29,7 @@
     "branch": "main",
     "scientific_baseline": "v0.2.0 immutable",
     "desktop_baseline": "Preview 5 latest published; unchanged",
-    "head_revision": "08bc344b0f4535fadc6effe4a620bc92c0edfa9f"
+    "head_revision": "84adee85dc85202be013ace4501bbb11d0be9fb3"
   },
   "expected_improvement": [
     "documentation consistency",
@@ -55,7 +55,7 @@
     "trade_off": "Preserve historical evidence while making the latest Preview 6 state clear. Keep the active scope freeze and fail-closed scientific gates."
   },
   "validation": {
-    "status": "VERIFIED",
+    "status": "NOT_VERIFIED",
     "scientific_gate_affected": false,
     "evidence": [
       "The documentation branch is based on main 8fe9c47c78b2eb8a2c19025ea012680f10f1af2d.",
@@ -66,7 +66,10 @@
       "Scientific Validation run 46280428387 passed benchmark/lifecycle contract checks; source provenance, historical ALeRCE and DR24/ALeRCE source-backed jobs were skipped.",
       "CodeQL run 46280428381 passed.",
       "Product Scope Audit run 46280428397 passed.",
-      "No runtime, scientific, baseline, data, dependency, workflow or packaging changes were made."
+      "No runtime, scientific, baseline, data, dependency, workflow or packaging changes were made.",
+      "Commit 84adee85dc85202be013ace4501bbb11d0be9fb3 adds the complete 16-gate Handbook table and an independent 16-seat research addendum. No runtime, scientific, baseline, data, dependency, workflow or packaging files were changed.",
+      "The research addendum records the DR24 HATS multi-OID identity rule, the 81 unresolved LEAVES ASASSN-V cross-band conflicts, the Gaia/ESA commercial-rights question, the archived CPVS evidence and its frozen scope status, and the separation of OOD from scientific anomaly evidence.",
+      "Fresh exact-head CI, CodeQL, Product Scope Audit and Scientific Validation contract checks for the updated documentation head have not yet completed."
     ]
   },
   "failure_analysis": {
@@ -80,14 +83,22 @@
       "The latest PR #329 code head passed engineering and hosted Windows install checks, but source-backed scientific validation and live DR24 acquisition were skipped.",
       "The worksheet contains 15 mapped claims; the binding scope-freeze policy tracks 16 gates including Park presentation/handoff.",
       "The 100,000-labelled-light-curve target is from the technical project document and active scope freeze, not a literal numeric requirement in the worksheet.",
-      "The approved DR24/ALeRCE/Zubercal paths do not yet provide a verified, independently labelled DR24 cohort."
+      "The approved DR24/ALeRCE/Zubercal paths do not yet provide a verified, independently labelled DR24 cohort.",
+      "DR24 HATS object identifiers are defined per filter, field and quadrant; a physical source may map to multiple OIDs, so source identity must preserve all candidates and ambiguity.",
+      "The 81 LEAVES cross-band label conflicts are confined to ASASSN-V identifiers and remain unresolved pending upstream label provenance.",
+      "Gaia DR3 best_class_score is a median of normalized classifier ranks, not a calibrated probability; ESA terms require prior authorisation for commercial use.",
+      "The archived CPVS four-field diagnostic exactly intersects the published membership only within the reconstructed candidate set; it is not proven to be the publisher's documented selection rule.",
+      "The CPVS investigation remains frozen by the Park scope policy; the review used archived evidence only and dispatched no CPVS workflow.",
+      "SNAD ZTF DR3 results show that machine-selected anomalies require artifact rejection and human expert review before scientific claims."
     ]
   },
   "regression": {
-    "status": "PASS",
-    "open_blockers": []
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Fresh exact-head CI, CodeQL, Product Scope Audit and Scientific Validation contract checks for the updated documentation head are pending."
+    ]
   },
-  "decision": "ACCEPT",
+  "decision": "REVISE",
   "knowledge_carried_forward": [
     "Preview 6 remains Draft and NO-GO.",
     "v0.2.0 and Preview 5 remain unchanged.",
@@ -95,6 +106,10 @@
     "Do not acquire StarEmbed or BTS under the current scope freeze.",
     "Written Park evaluation/distribution terms remain required.",
     "PR #337 documentation-only changes passed all eight CI jobs, CodeQL, Product Scope Audit and Scientific Validation contract checks on head 08bc344b0f4535fadc6effe4a620bc92c0edfa9f.",
-    "The documentation record distinguishes 15 worksheet claims from 16 scope-freeze gates."
+    "The documentation record distinguishes 15 worksheet claims from 16 scope-freeze gates.",
+    "The full independent research review is recorded in Think Tank Session 14, Section 13.",
+    "The Handbook gate table now reflects the binding G1–G16 register; fresh exact-head checks are required.",
+    "No DR24 cross-match was run; no match yield or OID count is claimed.",
+    "No CPVS workflow, model training, baseline change, merge or release was performed."
   ]
 }
