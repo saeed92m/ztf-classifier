@@ -19,7 +19,9 @@ from ztf_classifier.validation.sources import SOURCES
 # Only sources approved by the active Park prerelease scope are probed.
 # Dataset acquisition and all other source families remain outside this workflow.
 PROBES = {
-    "ztf_dr24_source_subset": "https://irsa.ipac.caltech.edu/data/ZTF/docs/releases/dr24/",
+    "ztf_dr24_source_subset": (
+        "https://irsa.ipac.caltech.edu/data/ZTF/docs/releases/dr24/"
+    ),
     "alerce_reference": "https://tap.alerce.online/tap/capabilities",
 }
 
