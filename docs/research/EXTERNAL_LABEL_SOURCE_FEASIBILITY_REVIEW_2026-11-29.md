@@ -69,13 +69,14 @@ A source must not be considered suitable merely because its class names look sim
 | CV/Nova | No | Possible catalogue overlap; inspect exact types | No direct broad CV/Nova truth set established | Novae appear, but not a complete CV population |
 | YSO | No | Possible catalogue overlap; inspect exact types | Candidate labels exist; require validation | No |
 
-Additional candidate catalogues for these classes are assessed in Sections 4.6–4.10: MILLIQUAS (QSO/AGN), Roma-BZCAT (Blazar), Ritter & Kolb (CV/Nova), Spitzer c2d (YSO) and AAVSO VSX (variable-star label index).
 | LPV | Direct class family | Strong candidate | Direct class family | No |
 | E | Direct eclipsing-binary family | Strong candidate | Direct eclipsing-binary family | No |
 | DSCT | Direct class | Strong candidate | Direct class | No |
 | RRL | Direct RR Lyrae family | Strong candidate | Direct RR Lyrae family | No |
 | CEP | Direct class | Strong candidate | Direct class | No |
 | Periodic-Other | ROT is a possible contributor, not an approved equivalence | Requires a formal mapping | Requires a formal mapping | No |
+
+Additional candidate catalogues for QSO, AGN, Blazar, CV/Nova and YSO are assessed in Sections 4.6–4.9: MILLIQUAS (QSO/AGN), Roma-BZCAT (Blazar), Ritter & Kolb (CV/Nova) and Spitzer c2d (YSO). AAVSO VSX is assessed in Section 4.10 as a variable-star label index.
 
 LEAVES provides direct candidate overlap for **five** frozen classes: LPV, E, DSCT, RRL and CEP. ROT may contribute to Periodic-Other only if the project ontology explicitly validates that mapping. Do not force this mapping to increase class coverage.
 
@@ -471,7 +472,7 @@ Until these conditions are met, the labelled-cohort gate remains **BLOCKED**. No
 5. Gaia DR3 Documentation, Classification Processing Steps. https://gea.esac.esa.int/archive/documentation/GDR3/Data_analysis/chap_cu7var/sec_cu7var_cls/ssec_cu7var_cls_processing.html
 6. ZTF Bright Transient Survey. https://sites.astro.caltech.edu/ztf/bts/bts.php
 7. BTS Sample Explorer Documentation. https://sites.astro.caltech.edu/ztf/bts/explorer_info.html
-8. Kim et al. (2020), *The Zwicky Transient Facility Bright Transient Survey. II. A Public Statistical Sample for Exploring Supernova Demographics*. https://doi.org/10.3847/1538-4357/abbd98
+8. Perley, D. A. et al. (2020), *The Zwicky Transient Facility Bright Transient Survey. II. A Public Statistical Sample for Exploring Supernova Demographics*, ApJ 904, 35. https://doi.org/10.3847/1538-4357/abbd98
 9. Transient Name Server API guide. https://www.wis-tns.org/node/20752
 10. Transient Name Server FAQ. https://www.wis-tns.org/content/faq
 11. IRSA Terms of Use. https://irsa.ipac.caltech.edu/data_use_terms.html
@@ -485,29 +486,76 @@ Until these conditions are met, the labelled-cohort gate remains **BLOCKED**. No
 
 ---
 
-## 12. Bounded LEAVES label-file access attempt (2026-11-29)
+## 12. LEAVES label-file acquisition and double-check audit (2026-11-29)
 
-**Authorized action:** Founder approval in the project conversation permits local inspection of the 32.92 MB `LEAVES_labels_10classes.csv` file and a bounded DR24 cross-match, while prohibiting full light-curve archive downloads and any model/Baseline changes.
+**Authorization:** Founder approval permits inspection of the supplied 32.92 MB labels CSV and a bounded DR24 cross-match. Full light-curve archive downloads, Git data ingestion, model training, calibration and baseline changes remain outside scope.
 
-**Official source evidence**
-- Dataset landing page: https://nadc.china-vo.org/res/r100962/?lang=en
-- Paper-data page: https://nadc.china-vo.org/res/r101406/
-- Official file endpoint identified from the landing page: https://nadc.china-vo.org/res/file_upload/download?id=47413
-- The official page lists the CSV at 32.92 MB and displays CC BY 4.0.
-- The paper-data page independently lists the same CSV and confirms the dataset is provided as class-wise CSV files.
+### 12.1 Acquisition and integrity
+- The user supplied `LEAVES_labels_10classes.csv` in the project conversation.
+- File size: 34,523,288 bytes.
+- SHA-256: `ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8`.
+- CSV parsed as UTF-8-compatible text with exact columns `ID`, `Class`, `Band`.
+- Independent recomputation found 1,112,515 rows, 1,100,564 unique IDs, zero nulls, zero empty cells and zero exact duplicate rows.
+- 11,951 IDs occur twice; every such ID has one `g` row and one `v` row.
+- 1,088,613 IDs occur once.
+- These figures were recomputed from the original CSV bytes. The original file was not modified.
 
-**Observed access result**
-- Opening the exact file endpoint redirects to the NADC login page rather than returning CSV bytes.
-- The execution container has no outbound DNS/network access to retrieve the file.
-- The read-only browser service could not be used because its connected service reported insufficient credits. No paid credit was added.
-- No authentication was attempted. No access control was bypassed.
-- No CSV bytes were obtained. Therefore no local schema inspection, row counts, checksum, identifier validation, DR24 match, or match-yield result exists.
+### 12.2 Label ontology discrepancy
+The filename contains `10classes`, but the `Class` column contains 13 distinct values:
+`CEP, DSCT, EA, EB, EW, LPV, M, Non-var, ROT, RR, RRAB, RRC, SR`.
 
-**Decision**
-- Status: `BLOCKED — FILE ACCESS REQUIRED`.
-- Do not infer the CSV schema or identifier fields from the paper or landing-page description.
-- Do not start a DR24 cross-match without the actual label records and validated identifiers.
-- Next safe path: obtain the CSV through an authorized NADC account or request a direct-access mirror from the publisher/authors. After the file is supplied, record SHA-256, file size, schema, row count, class counts, null/duplicate rates and source identifiers before any bounded cross-match.
-- The user may provide the downloaded CSV in this conversation. The file will be used only for the approved local metadata review and limited DR24 match; it will not be committed to GitHub.
+Row counts:
+- CEP 2,455; DSCT 18,600; EA 77,356; EB 6,785; EW 336,875.
+- LPV 5,095; M 19,168; Non-var 134,592; ROT 119,112.
+- RR 840; RRAB 41,823; RRC 18,703; SR 331,111.
 
-**Final status:** Research review complete at the documentary level. LEAVES is the leading variable-star dataset candidate; BTS/TNS is the leading transient-label candidate; ASAS-SN is a useful label index; Gaia DR3 is restricted and must not be treated as ground truth. The DR24 labelled cohort remains unbuilt and unverified.
+Band rows: `g` 693,748; `v` 418,767.
+
+**Decision:** the filename is not a sufficient taxonomy definition. Do not silently merge subclasses (for example EA/EB/EW, RR/RRAB/RRC, or M/SR/LPV). The discrepancy needs reconciliation with the paper's taxonomy and the row-level source-generation method.
+
+### 12.3 Identifier namespaces
+Unique ID counts:
+- `ZTFJ...`: 477,947.
+- `ASASSN-V...`: 475,303.
+- `AP...`: 134,592.
+- `GaiaID...`: 12,722.
+
+These are namespace counts in the CSV, not proof of DR24 identity. All 134,592 `AP...` IDs carry `Non-var` labels in this file. The 100-object sample was generated by sorting the unique ZTFJ IDs, applying pandas `sample(n=100, random_state=20261129)`, and sorting the selected IDs. Sampling the original unsorted CSV order produces a different set; the sorted-list method reproduces the supplied sample exactly.
+
+### 12.4 Cross-band label conflicts
+- 81 unique IDs have more than one class across their two band rows.
+- All 81 have one `g` and one `v` row.
+- Pair counts: EW/RRC 45; M/SR 15; RRAB/RRC 8; EA/EW 6; CEP/ROT 4; DSCT/EW 2; EW/RRAB 1.
+- The full conflict list is preserved in the local audit output. No automatic class resolution or row deletion was applied.
+
+### 12.5 ZTFJ coordinate parsing
+- All 477,947 unique ZTFJ IDs match the strict coordinate-name pattern `ZTFJHHMMSS.ss+/-DDMMSS.s`.
+- All parsed successfully; no malformed IDs were found.
+- RA range: 0.00054167–359.99770833 degrees.
+- Dec range: -20.74788889–80.25772222 degrees.
+- Recomputed coordinates for all 100 sample IDs agree with the exported RA/Dec values to better than 1e-10 degrees.
+- These coordinates are encoded in the source identifiers. They are not independent astrometric measurements and do not include proper-motion propagation.
+
+### 12.6 DR24 access path and matching semantics
+IRSA's current documentation identifies public DR24 HATS collections:
+- Objects Table: `s3://ipac-irsa-ztf/ztf/enhanced/dr24/objects/hats`.
+- Lightcurves: `s3://ipac-irsa-ztf/ztf/enhanced/dr24/lc/hats`.
+
+The official IRSA tutorial documents Objects Table columns `oid`, `ra`, `dec`, and the Lightcurves identifier `objectid`; it states that `objectid` and `oid` are the same ZTF object identifier. It also explicitly warns that ZTF objects are defined per filter, field and quadrant. One astrophysical source can therefore map to multiple DR24 OIDs, including multiple filters and boundary duplicates.
+
+**Matching consequence:** a positional match does not establish a one-to-one physical-source-to-OID relationship. The match output must preserve every candidate OID, filter/field/quadrant context, separation and ambiguity. A nearest-only join is not acceptable.
+
+### 12.7 Current execution status
+- LEAVES CSV acquisition: COMPLETE.
+- Local schema and integrity audit: COMPLETE; independently recomputed.
+- ZTFJ coordinate parsing and sample verification: COMPLETE; independently recomputed.
+- Conflicting labels: INVENTORIED; scientific resolution OPEN.
+- 13-value class ontology versus filename's `10classes`: UNRESOLVED.
+- DR24 cross-match: NOT EXECUTED. The current Python execution environment has no outbound network access. The earlier browser execution path was unavailable due to insufficient credits. Official documentation was reviewed, but no remote DR24 rows were queried.
+- DR24 match, unmatched and multiple-match counts: NOT MEASURED.
+- No DR24 OIDs or light curves were downloaded.
+- Commercial licence clarification for LEAVES and Gaia-derived content: OPEN.
+
+**Next safe action:** run the fixed 100-source match in an authorized environment with public S3 access, using the official IRSA HATS Objects Table. Preserve all candidate OIDs and angular separations. Select and document a match radius that accounts for the LEAVES identifier precision and DR24 per-filter/field/quadrant semantics before querying. Do not expand beyond 100 sources until multiplicity and ambiguity are understood.
+
+**No project baseline, model, feature contract, taxonomy, production registry, Park acceptance criteria, application code or dependencies were changed. No source was admitted to the training or evaluation cohort.**
