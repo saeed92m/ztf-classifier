@@ -1,3 +1,20 @@
+# Project Owner scope reset — 2026-11-30
+
+**This review is limited to WKS-02 of worksheet AP-02-140503.** It does not add a dataset-size threshold or approve a source. The 100,000-light-curve target is deferred until after Preview 6. Only the 15 worksheet claims WKS-01–WKS-15 define acceptance.
+
+## Current source qualification status — 2026-11-30
+
+- Hugging Face `hombit/ztf-bts-xmatch`: public card describes 10,311 rows and 35 distinct type values, but the dataset card says TODO and no explicit data license was visible in the inspected card. Not approved.
+- Zenodo 10.5281/zenodo.21628415: the record describes 6,221 classified sources (5,113 AGN, 1,042 SN, 66 TDE). SN/TDE labels cite BTS/TNS/manyTDE; AGN labels are catalogue-based, not spectroscopic. No clear record license was verified in the inspected record page. Not approved.
+- LEAVES DR1: local audit recorded 1,112,515 rows, 1,100,564 unique IDs and 81 cross-band label conflicts. Gaia-derived component licensing needs written clarification; DR24 matching has not run. Not approved.
+- ALeRCE Zenodo 4279623: public labelled-set record and related code are available, but the record page inspected here did not expose a clear data-file license. ALeRCE labels are reference-system labels, not independent astrophysical ground truth. Not approved as a source until rights and lineage are verified.
+- Official BTS pages publish classifications and describe the survey, but the pages inspected did not provide an explicit dataset reuse license. Public visibility alone is not proof of reuse or redistribution rights.
+- Zenodo's policy states that reuse is governed by each record's specific license. CC0 metadata does not grant a license to the deposited data files.
+
+**Decision: WKS-02 remains BLOCKED. No dataset was downloaded, admitted or used for training.**
+
+---
+
 # External Label-Source Feasibility Review for Park Preview 6
 
 **Document ID:** ZTF-RESEARCH-LABEL-SOURCES-2026-11-29  
@@ -17,7 +34,7 @@ No single external catalogue identified in this review supplies a defensible, in
 The strongest near-term strategy is a **multi-source, evidence-tiered label registry**, not a direct import of one large catalogue:
 
 1. **LEAVES DR1** is a strong candidate source for a subset of variable-star classes. It contains light curves from ASAS-SN, Gaia DR3 and ZTF DR2. Its published ZTF component is approximately 477,976 light-curve entries when the ZTF counts in the paper's class-composition table are summed. This is a count of light-curve entries, not a verified count of unique physical objects.
-2. **ZTF Bright Transient Survey (BTS)** is a strong candidate for spectroscopically classified transient classes. It provides ZTF identifiers and public classifications, but its selection function is not representative of Galactic variables, AGN or all ZTF sources. BTS is explicitly outside the active Park scope freeze; this review is a research-only exception and does not authorize acquisition or use.
+2. **ZTF Bright Transient Survey (BTS)** is a candidate source for WKS-02 only. It provides ZTF identifiers and public classifications, but its selection function is not representative of Galactic variables, AGN or all ZTF sources. It is not approved for training or redistribution until the exact data-use rights, immutable source revision and DR24 identity association are verified.
 3. **ASAS-SN Variable Stars Catalog** and **AAVSO VSX** are useful candidate indices for variable-star labels. Their source-level evidence and reuse terms must be checked row by row.
 4. **MILLIQUAS** is a strong candidate for spectroscopically supported QSO/AGN labels. **Roma-BZCAT** is a focused candidate for blazar labels. **Ritter & Kolb** is a focused candidate for CV/Nova labels. **Spitzer c2d** provides high-reliability and candidate YSO catalogues, but only in five nearby molecular-cloud regions.
 5. **Gaia DR3 variability classifications** provide broad class coverage and a large reference population, but the published score is not a calibrated probability. The data are licensed CC BY-NC 3.0 IGO, which creates a commercial-use restriction unless permission is obtained. Gaia classifier outputs must not be treated as independent ground truth.
@@ -28,7 +45,7 @@ The strongest near-term strategy is a **multi-source, evidence-tiered label regi
 
 ## 2. Scope and authority
 
-The active scope freeze limits implementation to the four Park phases and requires every task to map to an acceptance item. It also explicitly excludes new datasets that do not support the Park taxonomy, and identifies BTS as outside the active delivery scope.
+The Project Owner scope reset dated 2026-11-30 makes worksheet AP-02-140503 WKS-01–WKS-15 the sole Preview 6 acceptance basis. External dataset work is limited to WKS-02 source qualification. BTS/TNS may be evaluated as a candidate only if it supplies traceable labels and can be associated reproducibly with DR24; it is not approved yet.
 
 The Founder has now approved a narrow exception: **research and evaluate external labelled-data sources for the Park cohort**. This exception does not:
 - approve bulk data acquisition;
@@ -153,7 +170,7 @@ LEAVES provides direct candidate overlap for **five** frozen classes: LPV, E, DS
 - Do not use BTS to represent the full ZTF population or to label periodic variables, AGN or Galactic sources.
 
 **Scope note**
-- BTS remains outside the active Park scope freeze. The Founder-approved activity in this review is limited to feasibility research. Acquisition, source-registry admission and use in the Park cohort require a separate written approval.
+- BTS/TNS is a candidate for WKS-02 only. No acquisition, model training, source-registry admission or use in the Preview 6 cohort is approved until its data-use rights, immutable revision, label provenance and DR24 identity association are verified.
 
 **Preliminary status:** HIGH-VALUE RESEARCH CANDIDATE — not authorized for ingestion.
 
@@ -387,7 +404,7 @@ Use a staged, hierarchical cohort:
 ### Cohort assembly and evaluation
 - Do not change the frozen v0.2.0 class order or model.
 - Treat any new training dataset and model as a separately versioned experimental artefact.
-- Keep the 100,000-labelled-light-curve target from the technical project document distinct from the worksheet wording.
+- The separate 100,000-light-curve target from the technical dossier is deferred until after Preview 6; it is not a worksheet acceptance gate.
 - Count unique physical objects and light-curve records separately. A multi-band source may contribute more than one light curve but remains one physical object.
 - Build object-disjoint train, calibration, validation and test partitions. No object, alias, filter curve or duplicate observation may cross partitions.
 - Use time-aware evaluation where the scientific question requires future observations.

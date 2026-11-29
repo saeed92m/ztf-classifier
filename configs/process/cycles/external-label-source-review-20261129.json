@@ -22,13 +22,18 @@
       "source": "IRSA DR24 HATS tutorial and cloud-access documentation",
       "status": "VERIFIED",
       "detail": "Official object/lightcurve HATS locations, OID/objectid semantics and per-filter/field/quadrant identity model."
+    },
+    {
+      "source": "Project Owner scope reset, 2026-11-30",
+      "status": "VERIFIED",
+      "detail": "Preview 6 is limited to worksheet AP-02-140503 WKS-01–WKS-15. This PR is limited to WKS-02 source qualification. The 100,000-light-curve target is deferred and is not an acceptance gate."
     }
   ],
   "baseline": {
     "repository": "saeed92m/ztf-classifier",
     "branch": "research/external-label-source-review-20261129",
-    "base_commit": "8fe9c47c78b2eb8a2c19025ea012680f10f1af2d",
-    "head_commit_before_cycle_record": "a6af3d3f1df859284616260e7a1fa55ef6264fe2",
+    "base_commit": "fe1b7d910b9d09f96322fe7b334b1a61c0ea7bbe",
+    "head_commit_before_cycle_record": "3e3d4812c462f757d082362db4a0f1cb175594bc",
     "pull_request": 338,
     "scientific_baseline": "v0.2.0 immutable",
     "desktop_baseline": "Windows Preview 5 remains latest published desktop pre-release; unchanged"
@@ -72,7 +77,12 @@
       "13 distinct Class strings were observed: the 10 published leaf classes plus three Gaia-derived parent labels (EB, LPV, RR). These are not 13 flat classes.",
       "The three parent labels EB, LPV and RR occur only in GaiaID namespace records in the supplied CSV.",
       "All 81 cross-band class-conflict IDs are in the ASASSN-V namespace; none are ZTFJ, GaiaID or AP.",
-      "Oriented g-to-v conflict counts: RRC→EW 44; M→SR 8; SR→M 7; RRC→RRAB 5; EW→EA 4; ROT→CEP 4; RRAB→RRC 3; EA→EW 2; EW→DSCT 1; DSCT→EW 1; EW→RRC 1; RRAB→EW 1."
+      "Oriented g-to-v conflict counts: RRC→EW 44; M→SR 8; SR→M 7; RRC→RRAB 5; EW→EA 4; ROT→CEP 4; RRAB→RRC 3; EA→EW 2; EW→DSCT 1; DSCT→EW 1; EW→RRC 1; RRAB→EW 1.",
+      "2026-11-30 public-source review: HF BTS crossmatch page lists 10,311 rows and 35 type values but its card says TODO and no explicit data license was visible.",
+      "2026-11-30 public-source review: Zenodo 21628415 lists 6,221 classified sources; SN/TDE labels cite BTS/TNS/manyTDE and AGN labels are catalogue-based rather than spectroscopic. No clear record license was verified in the inspected page.",
+      "2026-11-30 public-source review: official BTS pages publish survey classifications but the inspected pages did not provide an explicit dataset reuse license.",
+      "Zenodo's official policy states that data reuse depends on the record-specific license; platform metadata CC0 does not license deposited data files.",
+      "No dataset was downloaded, admitted, redistributed or used for training. WKS-02 remains blocked."
     ]
   },
   "failure_analysis": {
@@ -94,7 +104,9 @@
       "Public dataset access and a displayed CC BY 4.0 label do not resolve Gaia-derived component licensing for commercial model use.",
       "The 13 distinct Class strings comprise 10 published leaf classes plus three Gaia-derived parent labels (EB, LPV, RR); do not flatten them into 13 model classes.",
       "All 81 cross-band class conflicts are confined to ASASSN-V identifiers, localizing the next provenance review to band-specific ASAS-SN label assignments.",
-      "The 81 ASASSN-V cross-band conflicts have 12 oriented g-to-v label transitions; preserve direction and original band-specific labels in future provenance review."
+      "The 81 ASASSN-V cross-band conflicts have 12 oriented g-to-v label transitions; preserve direction and original band-specific labels in future provenance review.",
+      "Public visibility or Zenodo metadata CC0 is not a data-file license; each candidate requires record-specific rights verification before acquisition, training or redistribution.",
+      "BTS/TNS may be considered only as a WKS-02 candidate; it is not an approved dataset and its selection function is not representative of all ZTF source classes."
     ]
   },
   "regression": {
@@ -102,7 +114,8 @@
     "open_blockers": [
       "The 100-source DR24 cross-match has not run; match yield, unmatched sources and multiple-match rates are unknown.",
       "Commercial licence scope for LEAVES records that incorporate Gaia-derived content requires written clarification.",
-      "The 81 cross-band leaf-label conflicts have not been resolved against source-level provenance."
+      "The 81 cross-band leaf-label conflicts have not been resolved against source-level provenance.",
+      "No explicit data-file reuse license has been verified for the HF BTS, Zenodo 21628415, ALeRCE 4279623 or official BTS candidate sources."
     ],
     "evidence": [
       "The local audit was repeated from the original CSV bytes and independently checked against the prior derived sample and conflict list.",
