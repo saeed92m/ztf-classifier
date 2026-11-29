@@ -152,7 +152,7 @@ This section records a source-metadata audit. It does not mark any scientific ac
 - The dataset provides coordinates (`ra`, `dec`), seven variable-star labels, per-band light-curve arrays and the train/validation/test/anom splits.
 - Therefore, direct string equality between StarEmbed `sourceid` and DR24 `objectid` is invalid as an association rule.
 - A DR24 object-level association requires a documented positional/catalog cross-match, uncertainty-aware matching, ambiguity handling and retained unmatched records. This is **not required** merely to train and test a standalone model on StarEmbed's own ZTF light curves, because each StarEmbed row already carries its own within-dataset source identity and labels. The association must not be inferred from a label or approximate identifier.
-- The repository manifest currently uses `revision: resolve_at_acquisition`. This is not an immutable dataset pin. A concrete Hub commit/revision and file-level hashes must be recorded before any model training or acceptance run.
+- The repository manifest uses `revision: resolve_at_acquisition`. The acquisition code resolves the current Hub commit SHA and constructs all five file URLs from that immutable SHA. This is an acceptable bootstrap only when the resulting evidence manifest is retained and independently checked for the resolved commit, exact URLs, sizes and SHA-256 values before training. A mutable branch name alone is not acceptable provenance.
 - The current Hugging Face dataset page displays MIT license metadata and reports 42,585 rows (560 MB). This supports the repository manifest's stated license field at the page level, but the exact dataset revision, its file inventory and any upstream component restrictions still need to be pinned and reviewed before redistribution.
 
 ### ZTF BTS cross-match catalog
@@ -181,3 +181,12 @@ The source-ID audit must not be interpreted as a requirement to cross-match Star
 - The next StarEmbed engineering task is therefore to implement a source-faithful parser and deterministic feature/input adapter for all four splits, verify object-level split isolation and duplicate records, pin revision and file hashes, and then evaluate a separately versioned seven-class model. DR24 transfer evaluation must be a distinct experiment with explicit feature parity and no cross-source identity assumptions.
 
 This correction changes the recommended implementation path, not the acceptance result. No classifier, calibration, OOD detector, scientific anomaly detector or DR24 transfer result is claimed as implemented.
+
+### Repository implementation audit — StarEmbed path
+
+- `src/ztf_classifier/validation/adapters.py` defines a five-file acquisition plan (two train shards plus validation, test and anom).
+- `src/ztf_classifier/validation/acquisition.py` resolves `resolve_at_acquisition` through the Hugging Face dataset-info API, validates that expected files exist at the resolved revision, downloads them and records acquisition evidence. This is source capture, not model training.
+- `src/ztf_classifier/validation/runner.py` reads an externally prepared CSV/Parquet prediction table. It computes metrics from existing truth/prediction columns; it does not parse StarEmbed light curves, create features, fit a classifier, or generate predictions.
+- The existing seven-class manifest declares StarEmbed labels and splits, but the repository has no verified end-to-end raw-StarEmbed-to-model training/inference path in the audited tree.
+- The acquisition path therefore provides a reproducible starting point. It does not satisfy the model-training, inference, calibration, abstention or scientific evaluation claims by itself.
+- StarEmbed provides MJD arrays, magnitude arrays, magnitude-error arrays and delta-time arrays. DR24 native extraction currently uses HMJD and native DR24 magnitudes. Time and photometry semantics must be reconciled in a new, explicit model input contract; do not silently rename MJD to HMJD or claim direct parity.
