@@ -68,7 +68,6 @@ A source must not be considered suitable merely because its class names look sim
 | Blazar | No | No | No direct equivalent established | No |
 | CV/Nova | No | Possible catalogue overlap; inspect exact types | No direct broad CV/Nova truth set established | Novae appear, but not a complete CV population |
 | YSO | No | Possible catalogue overlap; inspect exact types | Candidate labels exist; require validation | No |
-
 | LPV | Direct class family | Strong candidate | Direct class family | No |
 | E | Direct eclipsing-binary family | Strong candidate | Direct eclipsing-binary family | No |
 | DSCT | Direct class | Strong candidate | Direct class | No |
