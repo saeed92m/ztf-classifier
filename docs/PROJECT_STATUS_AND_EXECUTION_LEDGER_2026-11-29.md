@@ -21,6 +21,7 @@ No whole-project percentage is reported. The project has no approved weighted de
 | PR #332 — heavy-workflow scope guard | OPEN / DRAFT | Head `438c1170038e9ef28af5bfdedf9c3f6560574592` |
 | PR #333 — metadata probe contract correction | OPEN / DRAFT | CI not yet verified in the reviewed snapshot |
 | PR #335 — heterogeneous architecture Phase 0 | OPEN / DRAFT | Documentation/design only |
+| PR #336 — documentation synchronization | OPEN / DRAFT | 13 documentation files plus one lifecycle record; exact-head checks in progress |
 
 ### PR #329 exact-head evidence
 
