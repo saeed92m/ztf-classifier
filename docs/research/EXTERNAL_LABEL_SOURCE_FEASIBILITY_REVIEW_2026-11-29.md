@@ -485,4 +485,29 @@ Until these conditions are met, the labelled-cohort gate remains **BLOCKED**. No
 
 ---
 
+## 12. Bounded LEAVES label-file access attempt (2026-11-29)
+
+**Authorized action:** Founder approval in the project conversation permits local inspection of the 32.92 MB `LEAVES_labels_10classes.csv` file and a bounded DR24 cross-match, while prohibiting full light-curve archive downloads and any model/Baseline changes.
+
+**Official source evidence**
+- Dataset landing page: https://nadc.china-vo.org/res/r100962/?lang=en
+- Paper-data page: https://nadc.china-vo.org/res/r101406/
+- Official file endpoint identified from the landing page: https://nadc.china-vo.org/res/file_upload/download?id=47413
+- The official page lists the CSV at 32.92 MB and displays CC BY 4.0.
+- The paper-data page independently lists the same CSV and confirms the dataset is provided as class-wise CSV files.
+
+**Observed access result**
+- Opening the exact file endpoint redirects to the NADC login page rather than returning CSV bytes.
+- The execution container has no outbound DNS/network access to retrieve the file.
+- The read-only browser service could not be used because its connected service reported insufficient credits. No paid credit was added.
+- No authentication was attempted. No access control was bypassed.
+- No CSV bytes were obtained. Therefore no local schema inspection, row counts, checksum, identifier validation, DR24 match, or match-yield result exists.
+
+**Decision**
+- Status: `BLOCKED — FILE ACCESS REQUIRED`.
+- Do not infer the CSV schema or identifier fields from the paper or landing-page description.
+- Do not start a DR24 cross-match without the actual label records and validated identifiers.
+- Next safe path: obtain the CSV through an authorized NADC account or request a direct-access mirror from the publisher/authors. After the file is supplied, record SHA-256, file size, schema, row count, class counts, null/duplicate rates and source identifiers before any bounded cross-match.
+- The user may provide the downloaded CSV in this conversation. The file will be used only for the approved local metadata review and limited DR24 match; it will not be committed to GitHub.
+
 **Final status:** Research review complete at the documentary level. LEAVES is the leading variable-star dataset candidate; BTS/TNS is the leading transient-label candidate; ASAS-SN is a useful label index; Gaia DR3 is restricted and must not be treated as ground truth. The DR24 labelled cohort remains unbuilt and unverified.
