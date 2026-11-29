@@ -40,8 +40,23 @@ on:
       - "packaging/windows/**"
   workflow_dispatch:
     inputs:
+      run_heavy:
+        description: "Run the bounded live DR24 HATS smoke test. Default Windows builds remain offline."
+        required: true
+        default: false
+        type: boolean
       publish_preview:
         description: "Create the public Windows evaluation pre-release after the exact main-branch build passes"
+        required: true
+        default: false
+        type: boolean
+      park_acceptance_confirmed:
+        description: "Confirm all Park acceptance claims have verified evidence."
+        required: true
+        default: false
+        type: boolean
+      distribution_terms_confirmed:
+        description: "Confirm written Park evaluation and distribution terms."
         required: true
         default: false
         type: boolean
@@ -106,6 +121,7 @@ jobs:
         run: python -c "import hats, lsdb, s3fs; print('DR24 dependencies import successfully')"
 
       - name: Run bounded live DR24 single- and multi-OID smoke
+        if: github.event_name == 'workflow_dispatch' && inputs.run_heavy == true
         env:
           ZTF_DR24_LIVE_TEST: "1"
           DR24_LIVE_SMOKE_OUTPUT: "dist/dr24-live-smoke.json"
@@ -325,8 +341,15 @@ jobs:
           $setup = "dist/ZTFClassifier-0.1.0-preview.5-Setup.exe"
           $hash = (Get-FileHash -Path $setup -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  ZTFClassifier-0.1.0-preview.5-Setup.exe" | Set-Content -Encoding ascii "dist/SHA256SUMS.txt"
-          $dr24Hash = (Get-FileHash -Path "dist/dr24-live-smoke.json" -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$dr24Hash  dr24-live-smoke.json" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
+          $dr24SmokeStatus = "NOT_RUN"
+          $dr24SmokeReport = $null
+          $dr24SmokeHash = $null
+          if (Test-Path "dist/dr24-live-smoke.json") {
+            $dr24SmokeHash = (Get-FileHash -Path "dist/dr24-live-smoke.json" -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$dr24SmokeHash  dr24-live-smoke.json" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
+            $dr24SmokeStatus = "PASS"
+            $dr24SmokeReport = "dr24-live-smoke.json"
+          }
           $manifest = [ordered]@{
             schema_version = "ztf-windows-desktop-build-v1"
             desktop_version = "0.1.0-preview.5"
@@ -339,8 +362,9 @@ jobs:
             dependency_manifest = "desktop-windows-dependencies.txt"
             dependency_lock = "requirements-windows-desktop.lock"
             dependency_lock_sha256 = (Get-FileHash -Path "requirements-windows-desktop.lock" -Algorithm SHA256).Hash.ToLowerInvariant()
-            dr24_live_smoke_report = "dr24-live-smoke.json"
-            dr24_live_smoke_report_sha256 = (Get-FileHash -Path "dist/dr24-live-smoke.json" -Algorithm SHA256).Hash.ToLowerInvariant()
+            dr24_live_smoke_status = $dr24SmokeStatus
+            dr24_live_smoke_report = $dr24SmokeReport
+            dr24_live_smoke_report_sha256 = $dr24SmokeHash
             self_test_report = "desktop-self-test.json"
             gui_smoke_test_build_report = "desktop-gui-smoke-test-build.json"
             gui_smoke_test_installed_report = "desktop-gui-smoke-test-installed.json"
@@ -364,13 +388,13 @@ jobs:
             dist/desktop-gui-smoke-test-installed.json
             dist/User_Manual.pdf
             dist/Quick_Start.pdf
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 14
 
 
   publish-preview:
     name: Publish GitHub Windows preview pre-release
-    if: (github.event_name == 'workflow_dispatch' && inputs.publish_preview == true) || (github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[publish-desktop-preview]'))
+    if: github.event_name == 'workflow_dispatch' && inputs.run_heavy == true && inputs.publish_preview == true && inputs.park_acceptance_confirmed == true && inputs.distribution_terms_confirmed == true
     needs: windows-build
     runs-on: ubuntu-latest
     permissions:
