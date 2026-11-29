@@ -6,7 +6,7 @@ A CPU-first Astronomical Data Analysis & Discovery Platform for Zwicky Transient
 
 **Version:** v1.0.1
 **Release:** `v1.0.1` (immutable)
-**Status:** v1.0.1 released and immutable; v1.0.0 remains immutable; Scientific Validation, CI, CodeQL, release publication, and artifact verification passed
+**Status:** v1.0.1 software release is published and immutable. Windows Preview 5 remains the latest published desktop pre-release. Preview 6 is an open Draft candidate (PR #329), not a published release. Engineering CI, CodeQL, Workbench contract, and Windows installer checks passed on the recorded candidate head; source-backed scientific validation and Park acceptance remain incomplete.
 
 The v0.2 core pipeline includes:
 
@@ -17,11 +17,29 @@ The v0.2 core pipeline includes:
 * conformal prediction;
 * out-of-distribution (OOD) scoring;
 * historical and temporal evaluation;
-* persisted production model artifacts;
+* versioned model-artifact contracts and production-inference interfaces;
 * production inference;
 * single-object and batch inference interfaces.
 
 The current benchmark contains **150 ZTF objects across 15 ALeRCE classes**. ALeRCE classifications are used as benchmark labels and are not treated as independent ground truth.
+
+## Current delivery status — 2026-11-29
+
+The active delivery objective is a Windows-installable laboratory prototype for the Science & Technology Park. The Founder-approved scope freeze remains active until the prototype is tested and presented to the Park.
+
+- Main branch snapshot reviewed: 18fa1a822b159463c0e551b337415dfd139009ba.
+- Preview 6 candidate: Draft PR [#329](https://github.com/saeed92m/ztf-classifier/pull/329), head 63ff730da562abd87220198b933f4251b44bc232.
+- Exact-head CI: 815 passed, 14 skipped, 9 warnings. Format, lint, lifecycle, runtime smoke, package build, dependency audit and CI gate passed.
+- CodeQL, Product Scope Audit and DR24 Workbench UI Contract passed.
+- Windows installer, install/launch/uninstall and checksum/artifact steps passed. The temporary Actions artifact is not a GitHub Release and is not Park acceptance.
+- Scientific Validation contract checks passed, but source-backed data/reference/provenance jobs were skipped. No scientific PASS is claimed.
+- The experimental DR24-native feature path reports classification_status=NOT_EVALUATED; it is not a validated classifier.
+- The original frozen baseline_v0.2 production artifact remains unrecovered and unauthenticated in accessible repository evidence (Issue #282). Do not substitute a lab artifact.
+- Written Park evaluation/distribution terms and third-party rights review remain open (Issue #293).
+
+The frozen scientific baseline v0.2.0 and Windows Preview 5 remain unchanged. A passing engineering workflow does not establish scientific validity or release acceptance.
+
+See [the current handbook](docs/HANDBOOK_UPDATED_v3.1.md), [status ledger](docs/PROJECT_STATUS_AND_EXECUTION_LEDGER_2026-11-29.md), [Park execution roadmap](docs/roadmap/PLATFORM_EXPANSION_ROADMAP.md), and [documentation index](docs/DOCUMENTATION_INDEX.md).
 
 ## Product direction
 
@@ -100,7 +118,7 @@ reports/tables/final_feature_set_v0.2.parquet
 
 ## Model and calibration
 
-The production model uses the frozen v0.2 model configuration and persists the complete inference artifact.
+The production model contract identifies the frozen v0.2 model configuration. The original production artifact must be recovered and independently authenticated before production use; see Issue #282. Code support for an artifact format does not prove that the original artifact is available.
 
 The artifact includes:
 
@@ -113,7 +131,7 @@ The artifact includes:
 * conformal prediction diagnostics;
 * OOD diagnostics and production OOD model.
 
-The current artifact schema is **1.1** and remains backward-compatible with schema **1.0** artifacts.
+The application contains support for artifact schema **1.1** and compatibility handling for schema **1.0**. This schema support does not establish that the original frozen schema-1.0 production artifact has been recovered.
 
 ## Conformal prediction
 
