@@ -6,7 +6,11 @@
 - Linux/WSL is the recommended environment for scientific development workflows.
 - Use Python 3.11 for the published v1.0.1 package and source checkout.
 
-## Install the published package
+## Install the published wheel
+
+Download the v1.0.1 wheel from the official GitHub Releases page:
+
+https://github.com/saeed92m/ztf-classifier/releases
 
 Create and activate a virtual environment:
 
@@ -20,10 +24,10 @@ Windows PowerShell:
 
     .\.venv\Scripts\Activate.ps1
 
-Install the immutable software release:
+Install the downloaded wheel (adjust the path to the saved file):
 
     python -m pip install --upgrade pip
-    python -m pip install ztf-classifier==1.0.1
+    python -m pip install .\downloads\ztf_classifier-1.0.1-py3-none-any.whl
 
 Verify the command-line interface:
 
