@@ -8,6 +8,7 @@ import urllib.request
 from pathlib import Path
 from urllib.error import URLError
 
+import numpy as np
 import pytest
 import uvicorn
 
@@ -43,16 +44,21 @@ class FakeDR24Backend:
             if self.mode == "partial"
             else objectids
         )
-        records = tuple(
-            DR24LightcurveRecord(
-                objectid=objectid,
-                filterid=1 if objectid == 101 else 2,
-                fieldid=100,
-                rcid=4,
-                objra=120.0 + objectid / 1000,
-                objdec=-20.0,
-                catalog_nepochs=3,
-                epochs=(
+        records_list = []
+        for objectid in record_objectids:
+            if self.mode == "features":
+                epochs = tuple(
+                    {
+                        "hmjd": 60000.0 + index * 0.1,
+                        "mag": 19.0 + 0.2 * np.sin(2.0 * np.pi * index / 10.0),
+                        "magerr": 0.05,
+                        "clrcoeff": 0.1,
+                        "catflags": 0,
+                    }
+                    for index in range(40)
+                )
+            else:
+                epochs = (
                     {
                         "hmjd": 60000.1,
                         "mag": 18.2,
@@ -74,11 +80,21 @@ class FakeDR24Backend:
                         "clrcoeff": 0.1,
                         "catflags": 0,
                     },
-                ),
-                payload_sha256=f"{objectid:064x}",
+                )
+            records_list.append(
+                DR24LightcurveRecord(
+                    objectid=objectid,
+                    filterid=1 if objectid == 101 else 2,
+                    fieldid=100,
+                    rcid=4,
+                    objra=120.0 + objectid / 1000,
+                    objdec=-20.0,
+                    catalog_nepochs=len(epochs),
+                    epochs=epochs,
+                    payload_sha256=f"{objectid:064x}",
+                )
             )
-            for objectid in record_objectids
-        )
+        records = tuple(records_list)
         returned_oids = [record.objectid for record in records]
         return DR24LightcurveResult(
             records=records,
@@ -487,6 +503,78 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
             )
             assert page.locator("#dr24Results .panel").count() == 1
             assert backend.calls == [(101, 202), (303,), (404, 505), (606,), (707,)]
+            # The source-native feature action must run on the DR24 OID,
+            # remain separate from the ALeRCE executor, and restore with the workspace.
+            backend.mode = "features"
+            page.locator("#dr24LoadButton").click()
+            page.wait_for_function(
+                "() => document.querySelector('#dr24Status')?.textContent.includes('Raw DR24 response received')",
+                timeout=10_000,
+            )
+            assert page.locator("#dr24Results .dr24-feature-button").count() == 1
+            assert page.locator(".dr24-feature-button").evaluate(
+                "(button) => button.parentElement.querySelector('.dr24-feature-policy')?.id"
+            ) == "dr24FeaturePolicy-707"
+            feature_requests: list[str] = []
+            page.on(
+                "request",
+                lambda request: feature_requests.append(request.url)
+                if "/features" in request.url
+                else None,
+            )
+            page.locator("#dr24FeaturePolicy-707").select_option("likely_usable")
+            assert page.locator("#dr24FeaturePolicy-707").input_value() == "likely_usable"
+            page.locator('[data-view="workspaces"]').click()
+            page.locator('[data-view="dr24"]').click()
+            page.wait_for_function(
+                "() => document.querySelector('#dr24FeaturePolicy-707')?.value === 'likely_usable'",
+                timeout=5_000,
+            )
+            assert page.locator(".dr24-feature-button").evaluate(
+                "(button) => button.parentElement.querySelector('.dr24-feature-policy')?.value"
+            ) == "likely_usable"
+            page.locator(".dr24-feature-button").click()
+            page.wait_for_function(
+                "() => document.querySelector('#dr24FeatureResult-707')?.textContent.includes('ztf-dr24-native-feature-v1')",
+                timeout=10_000,
+            )
+            feature_text = page.locator("#dr24FeatureResult-707").inner_text()
+            assert any("quality_policy=likely_usable" in url for url in feature_requests), feature_requests
+            assert "NOT EVALUATED" in feature_text
+            assert "Input SHA-256" in feature_text
+            assert "Quality policy" in feature_text
+            assert "likely_usable" in feature_text
+            assert "g_n_obs" in feature_text
+            assert "r_n_obs" in feature_text
+            assert "Not eligible" in feature_text
+            assert "No model inference" in feature_text
+            assert "Classification was not evaluated" in page.locator(
+                "#dr24Status"
+            ).inner_text()
+            assert backend.calls == [
+                (101, 202),
+                (303,),
+                (404, 505),
+                (606,),
+                (707,),
+                (707,),
+                (707,),
+            ]
+
+            page.locator('[data-view="desktop-home"]').click()
+            page.locator('[data-view="dr24"]').click()
+            page.wait_for_function(
+                "() => document.querySelector('#dr24FeatureResult-707')?.textContent.includes('ztf-dr24-native-feature-v1')",
+                timeout=5_000,
+            )
+            assert "NOT EVALUATED" in page.locator(
+                "#dr24FeatureResult-707"
+            ).inner_text()
+            assert "likely_usable" in page.locator(
+                "#dr24FeatureResult-707"
+            ).inner_text()
+            assert page.locator("#dr24FeaturePolicy-707").input_value() == "likely_usable"
+            assert backend.calls[-1] == (707,)
             browser.close()
     finally:
         server.should_exit = True

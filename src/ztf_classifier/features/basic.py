@@ -6,25 +6,30 @@ import numpy as np
 import pandas as pd
 
 
-def basic_band_features(lc: pd.DataFrame) -> dict[str, float | int]:
+def basic_band_features(
+    lc: pd.DataFrame,
+    *,
+    time_column: str = "mjd",
+) -> dict[str, float | int]:
     """Extract basic photometric features from one ZTF band.
 
     Required columns:
-        mjd, mag, magerr
+        the selected time_column, mag, magerr
 
-    Rows with non-finite values or non-positive magerr are ignored.
+    Rows with non-finite values or non-positive magerr are ignored. The time
+    column is explicit so source-native time scales are not silently relabelled.
 
     The numerical definitions match the historical notebook implementation.
     """
-    required = {"mjd", "mag", "magerr"}
+    required = {time_column, "mag", "magerr"}
     missing = required - set(lc.columns)
     if missing:
         raise ValueError(f"Missing required columns: {sorted(missing)}")
 
-    data = lc[["mjd", "mag", "magerr"]].copy()
+    data = lc[[time_column, "mag", "magerr"]].copy()
 
     valid = (
-        np.isfinite(data["mjd"])
+        np.isfinite(data[time_column])
         & np.isfinite(data["mag"])
         & np.isfinite(data["magerr"])
         & (data["magerr"] > 0)
@@ -34,7 +39,7 @@ def basic_band_features(lc: pd.DataFrame) -> dict[str, float | int]:
     if data.empty:
         raise ValueError("No valid observations")
 
-    t = data["mjd"].to_numpy(dtype=float)
+    t = data[time_column].to_numpy(dtype=float)
     x = data["mag"].to_numpy(dtype=float)
     e = data["magerr"].to_numpy(dtype=float)
 

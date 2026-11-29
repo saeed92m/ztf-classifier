@@ -3,7 +3,7 @@
 - Date: 2026-11-28
 - Status: **NOT READY — evidence ledger only**
 - Controlling source: Park acceptance worksheet AP-02-140503, uploaded as `261007-091750-354.docx`
-- Audited repository revision: `main@1f6f38bd83ccd3c09215e8e3dd0b9ea893c33e2d`
+- Audited base revision: `main@18fa1a822b159463c0e551b337415dfd139009ba`; current PR #329 head: `fbd2403153cb92b2a9f16e21d9c46350cf309851`. The earlier code-head evidence below is retained as historical evidence; current-head runs are listed in the addendum.
 - Delivery format: Founder-selected Windows installable GitHub pre-release
 - Scope rule: This matrix maps worksheet claims only. It does not import requirements from the separate technical dossier.
 
@@ -13,21 +13,21 @@ This file is an evidence ledger. A requirement is not accepted because a UI exis
 
 | ID | Worksheet claim | Source | Minimum evidence required | Current status at audited revision |
 |---|---|---|---|---|
-| WKS-01 | Public ZTF DR24 light-curve ingestion | 2-4, 2-10 | Real DR24 retrieval; source-native identifiers; release/schema/query metadata; payload hashes; explicit missing/empty/failed states | **PARTIAL** — bounded native HATS retrieval exists; current adapter explicitly does not normalize or feed the model |
+| WKS-01 | Public ZTF DR24 light-curve ingestion | 2-4, 2-10 | Real DR24 retrieval; source-native identifiers; release/schema/query metadata; payload hashes; explicit missing/empty/failed states | **PARTIAL** — final-head Windows smoke retrieved three pinned OIDs (417 epochs total); all three source-payload SHA-256 values matched pinned expected hashes. A two-OID batch returned both OIDs with no missing IDs. No labelled DR24 cohort is connected. |
 | WKS-02 | Traceable data management and labelled public data | 2-10 | Pinned label source/version; source IDs; taxonomy and label provenance; reproducible association to DR24 records; retained unmatched/ambiguous cases | **NOT VERIFIED** — repository benchmark is 150 ALeRCE-labelled objects; a full labelled DR24 training cohort and source-to-DR24 association are not evidenced |
-| WKS-03 | Preprocessing and quality control for irregular/noisy light curves | 2-6, 2-10 | Versioned time/photometry semantics; documented QC policy; missingness and exclusion ledger; tests for irregular sampling, bad errors, flags and edge cases | **PARTIAL** — v0.2 preprocessing exists for internal MJD/fid/mag/magerr; DR24 HATS remains native HMJD/photometry and is not yet connected to that pipeline |
-| WKS-04 | Scientific feature engineering | 2-6, 2-10 | Versioned feature schema; reproducible extraction from eligible DR24 curves; numerical tests; feature provenance and output hashes | **NOT VERIFIED for DR24** — frozen 42-feature v0.2 extractor exists, but its input contract is not proven equivalent to DR24 HATS |
+| WKS-03 | Preprocessing and quality control for irregular/noisy light curves | 2-6, 2-10 | Versioned time/photometry semantics; documented QC policy; missingness and exclusion ledger; tests for irregular sampling, bad errors, flags and edge cases | **PARTIAL** — `strict_clean` was exercised in the final-head live HATS smoke; unit, API and browser tests cover both `strict_clean` and `likely_usable`. Both policies remain experimental and are not production-approved. |
+| WKS-04 | Scientific feature engineering | 2-6, 2-10 | Versioned feature schema; reproducible extraction from eligible DR24 curves; numerical tests; feature provenance and output hashes | **PARTIAL — PR #329** — experimental 56-slot `ztf-dr24-native-feature-v1` schema passed unit/API tests and final-head live extraction for three pinned OIDs. The live report records input and canonical output hashes. Independent numerical reference validation remains pending; this schema is not compatible with v0.2. |
 | WKS-05 | XGBoost/LightGBM classification and initial evaluation | 2-6, 2-10 | Train and evaluate XGBoost and LightGBM on a pinned labelled dataset; compare class metrics and confusion matrices; use source-group-aware splits; record model/data/feature hashes | **BLOCKED** — original `baseline_v0.2` artifact is unavailable in accessible repository evidence (Issue #282); no validated DR24-trained model or comparative XGBoost/LightGBM evaluation is evidenced |
 | WKS-06 | Calibrated confidence and uncertainty | 2-4, 2-6, 2-10 | Calibration fitted only on a held-out calibration split; reliability and calibration metrics; uncertainty output tied to model version | **PARTIAL / NOT VERIFIED for DR24** — calibration/conformal components exist in the v0.2 software contracts; no verified DR24 model workflow is evidenced |
 | WKS-07 | Abstention when evidence is insufficient | 2-4, 2-6, 2-10 | Explicit, versioned abstention rule; measurable coverage/risk trade-off; tests for low evidence, missing features and out-of-domain inputs | **NOT VERIFIED end-to-end** — interface/diagnostic components do not prove an operational DR24 abstention workflow |
 | WKS-08 | Anomaly detection | 2-4, 2-6, 2-10 | A distinct anomaly method and output; validation against a declared evaluation design; clear separation from classifier confidence and OOD scores | **NOT MET** — model documentation states that scientific anomaly evidence remains `not_evaluated`; OOD is not a substitute |
 | WKS-09 | Explainability, including SHAP evaluation | 2-6, 2-7, 2-10 | SHAP computation on the accepted model/data; reproducible per-object or cohort explanations; sanity and stability checks; limitations | **NOT VERIFIED** — no end-to-end SHAP evidence is present in the inspected release evidence |
 | WKS-10 | Independent, leakage-aware scientific evaluation | 2-6, 2-10 | Predeclared split by physical source identity; independent evaluation data; class-wise and aggregate metrics; calibration/abstention/anomaly results; limitations and provenance | **NOT VERIFIED** — no source-backed independent evaluation report is evidenced |
-| WKS-11 | Installable application and analytical dashboard | 2-5, 2-10 | Windows installer; clean-machine install and launch; dashboard executes the accepted scientific workflow, not only raw-data viewing; user-visible failure states | **PARTIAL** — Preview 5 installer and Windows CI smoke exist; Preview 5 DR24 UI is a raw/descriptive workflow, not the complete data-to-model workflow; actual clean-machine acceptance is outstanding |
-| WKS-12 | API and batch processing | 2-5, 2-10 | API and batch paths invoke the same validated pipeline; authentication/error contracts; deterministic outputs and provenance | **PARTIAL** — API/batch infrastructure exists; integration with the complete accepted DR24 model workflow is not evidenced |
+| WKS-11 | Installable application and analytical dashboard | 2-5, 2-10 | Windows installer; clean-machine install and launch; dashboard executes the accepted scientific workflow, not only raw-data viewing; user-visible failure states | **PARTIAL — PR #329** — final-head Windows installer built. Hosted runner passed frozen-app self-test, WebView2 GUI smoke, silent install, launch, uninstall, checksum and artifact upload. The installer is unsigned but checksummed. Park target-machine acceptance remains outstanding; dashboard is not the complete scientific workflow. |
+| WKS-12 | API and batch processing | 2-5, 2-10 | API and batch paths invoke the same validated pipeline; authentication/error contracts; deterministic outputs and provenance | **PARTIAL** — final-head live smoke verified the single-OID feature endpoint and two-OID raw batch retrieval. The generic ALeRCE analysis and job routes still reject `dr24_native`; a validated DR24 batch-to-model path is not evidenced. |
 | WKS-13 | Reports and exports | 2-5, 2-10 | Reproducible reports and machine-readable exports from persisted analysis results, including model/data provenance and limitations | **PARTIAL** — report/export infrastructure exists; full accepted model/anomaly/explainability outputs are not evidenced |
 | WKS-14 | Four phases and six-month delivery plan | 4-1 | Phase outputs mapped to working artifacts and acceptance evidence; schedule and deviations recorded | **NOT COMPLETE** — phases are defined in the worksheet; completion evidence for all phase outputs is absent |
-| WKS-15 | Documentation and commercialization preparation | 4-1 | User/developer documentation, limitations, reproducibility records, packaging and a documented commercialization/registration preparation status | **PARTIAL** — Preview 5 guides exist; they do not document the complete worksheet workflow |
+| WKS-15 | Documentation and commercialization preparation | 4-1 | User/developer documentation, limitations, reproducibility records, packaging and a documented commercialization/registration preparation status | **PARTIAL — PR #329** — DR24 feature contract, Preview 6 Quick Start/User Manual and a NO-GO release-notes draft are added; Park distribution terms and full worksheet evidence remain outstanding |
 
 ## 2. Four-phase acceptance structure
 
@@ -55,28 +55,54 @@ The following source files were inspected at the audited main revision:
 
 Verified facts:
 
-1. DR24 HATS retrieval preserves native HMJD and native photometry. It does not convert time, apply an approved catflags policy, normalize photometry, group OIDs or feed model inference.
+1. DR24 HATS retrieval preserves native HMJD and native photometry. PR #329 adds experimental QC policies and feature extraction on a working copy. It does not convert time, normalize photometry, group OIDs or feed model inference. The QC policies are not production-approved.
 2. The v0.2 feature extractor requires `mjd`, `fid`, `mag` and `magerr`. A direct column rename from DR24 is not a validated scientific transformation.
 3. The source-identity module defines identity and association contracts. It does not perform cross-matching.
 4. The frozen v0.2 feature contract contains 42 features. The model card describes a 150-object, 15-class ALeRCE reference-label benchmark. It does not establish population-level performance.
 5. The original production model artifact is tracked as unavailable/blocked in Issue #282. A lab-smoke artifact or interface test is not a substitute.
 6. The model card explicitly states that scientific-anomaly evidence is `not_evaluated`. OOD scores must remain a separate output.
 
+### PR #329 candidate implementation (not yet merged)
+
+- Adds `src/ztf_classifier/features/dr24_native.py` and registers a separate `dr24_native` backend.
+- Adds `POST /v1/dr24/objects/{objectid}/features` with source, release, policy, threshold, input-hash and feature-order provenance.
+- Adds a DR24 Explorer feature action. The action reports `NOT_EVALUATED` and does not call a model.
+- Adds unit and API tests for HMJD semantics, QC policies, single-OID identity, no ALeRCE fallback and missing-value handling.
+- Adds a browser integration test for feature execution and workspace restoration.
+- Extends the pinned live DR24 API smoke test to exercise the feature endpoint for three source-backed OIDs. Final-head Windows workflow run `46181039910` passed. The report records 417 epochs, three matching payload hashes, three input hashes and three canonical feature-output hashes. Classification remains `NOT_EVALUATED`.
+- Builds a separate Preview 6 installer and uploads artifact `15277973645` (174,395,131 bytes). The installer SHA-256 is `13d3cc4f6141b2fcfa5200e0ee4866f985ef2235f5dfa28d7548284b96011eeb`; the report SHA-256 is `526b85bffda3fd856ac8d3768fc0b1a980005ddbe8d1691ffe0e74152bd46ca2`. Both were independently recomputed from the downloaded artifact. The build used PR merge ref `9bd42e43784733627ce28ab8a245f2d9eb07a23e`, which identifies PR head `ec649c04856d59ca59bafd9560efa1e4065cbd0a`. No tag or release is created.
+
+### Exact-head engineering and build evidence — 2026-11-28
+
+- PR #329 head: `ec649c04856d59ca59bafd9560efa1e4065cbd0a`.
+- CI run `46181039867`: all jobs passed. The test suite reported **813 passed, 14 skipped, 9 warnings**, with **82% coverage**.
+- The 14 skips were inspected from the JUnit artifact. Three modules skipped because benchmark/raw-cache artifacts were absent; seven legacy inference tests skipped because the legacy production artifact/shared inputs were unavailable; three opt-in DR24/browser tests and one opt-in Zubercal live test were not enabled in the general suite. The dedicated DR24 browser and Windows live-source workflows ran separately.
+- DR24 Batch Workbench UI Contract run `46182862136`: passed. It verifies that `likely_usable` reaches the API, appears in result metadata and remains selected after workspace navigation. It also checks the selector is paired with the feature action.
+- Product Scope Audit run `46182862074`: passed. CodeQL run `46182862069`: passed. Scientific Validation workflow run `46182862066`: workflow completed, but source-backed scientific jobs were skipped. This is not scientific validation.
+- Windows Desktop Preview Build run `46182862146`: passed live HATS smoke, desktop runtime tests, JavaScript syntax, Ruff, one-folder build, frozen-app self-test, WebView2 GUI smoke, PDF generation, installer build, silent install/launch/uninstall, checksum and artifact upload.
+- Candidate artifact: `15278452616`; size 174,436,032 bytes. Installer SHA-256: `4f65c2f67c8f452208b278b819d1f3935621271dee59d2e027d22d581320d9b4`. The artifact manifest reports `UNSIGNED_CHECKSUMMED`. The smoke report SHA-256 is `612435cae91d50436c06819164bf0212cf4bc862347090f80a914f864fa2615c`.
+- The live report verifies three pinned OIDs and a two-OID batch (417 epochs). All three payload hashes match their pinned expected values. It does not establish a labelled cohort, model performance or classification. All feature results explicitly report `NOT_EVALUATED`.
+- The Windows publish job was skipped. PR #329 remains Draft and open. No tag or release was created.
+
+These checks verify engineering behavior and a hosted Windows candidate build. They do not replace the Park target-machine acceptance or the scientific acceptance gates.
+
 ## 4. Preview 6 release blockers
+
+PR #329 adds a source-native DR24 feature-only path and a Preview 6 Windows candidate build. Exact-head engineering CI, the browser contract and hosted Windows installer workflow passed. These changes improve the evidence for WKS-01, WKS-03, WKS-04, WKS-11, WKS-12 and WKS-15. They do not satisfy the scientific model, independent evaluation, calibration, abstention, anomaly, explainability or Park acceptance gates.
 
 These blockers must be resolved with evidence. Do not lower acceptance criteria to make a workflow green.
 
-1. Implement and test a provenance-preserving DR24-to-feature path. Do not silently rename HMJD to MJD or treat native photometry as ALeRCE-corrected photometry.
+1. Complete verification of the source-native DR24-to-feature path. PR #329 implements a single-OID feature-only route with explicit HMJD/native-photometry semantics and provenance. Exact-head live HATS evidence, independent numerical reference checks and a production-approved QC policy remain required.
 2. Pin a public labelled dataset and implement an auditable association process. Keep ambiguous and unmatched associations visible.
 3. Produce an evaluated classifier using a traceable dataset. Recover and authenticate the original baseline artifact if claiming `baseline_v0.2`; otherwise use a clearly new model version and lineage.
 4. Implement and evaluate calibration, uncertainty and abstention on held-out data.
 5. Implement a distinct scientific anomaly workflow. Do not relabel OOD as anomaly detection.
 6. Execute SHAP explanations on the accepted model and validate the outputs.
 7. Run independent, leakage-aware evaluation and publish a reproducible report with limitations.
-8. Integrate these exact workflows into the desktop dashboard, API, batch execution, reports and exports.
-9. Complete exact-head CI, Windows build/install/uninstall tests, and a clean Windows acceptance run.
+8. Extend the new feature-only desktop/API path into the accepted end-to-end model workflow, batch execution, persisted results, reports and exports. PR #329 does not implement those remaining stages.
+9. Complete exact-head CI, the Preview 6 Windows installer build/install/launch/uninstall, and the Park target-machine clean Windows acceptance run. Hosted Windows CI is necessary evidence but does not replace Park acceptance.
 10. Resolve written Park evaluation/distribution terms before distributing a binary. Issue #293 records that proprietary ownership is approved but the limited evaluation/demo terms are not yet approved or published.
-11. Update the Windows release workflow for Preview 6. The current workflow still hardcodes the Preview 5 tag, asset names and release-notes path. Do not reuse or overwrite the immutable Preview 5 tag.
+11. Verify the Preview 6 Windows installer, checksum, manuals and install/launch/uninstall on the exact PR head. PR #329 prepares a distinct Preview 6 tag, asset names and release-notes path. The release job requires explicit confirmation of all 15 worksheet claims and written Park terms. Do not publish while the release notes are marked NO-GO.
 
 ## 5. Scope decisions
 
@@ -94,3 +120,136 @@ These blockers must be resolved with evidence. Do not lower acceptance criteria 
 Preview 6 may be published only after all applicable worksheet claims in its release notes have working end-to-end evidence, exact-head CI and Windows checks pass, clean-Windows acceptance is recorded, and the limited Park evaluation/distribution terms are approved in writing.
 
 Preview 5 remains immutable. No Preview 6 tag, release, installer distribution or scientific PASS claim is created by this evidence matrix.
+
+
+## Current PR-head verification addendum — 2026-11-28
+
+Current PR #329 head: `fbd2403153cb92b2a9f16e21d9c46350cf309851`.
+
+Exact-head workflows:
+- CI: run `46183798481` — success.
+- CodeQL: run `46183798483` — success.
+- Product Scope Audit: run `46183798494` — success.
+- Scientific Validation: run `46183798512` — workflow success; the immutable historical-reference, source-provenance, independent benchmark and DR24/ALeRCE source-backed jobs were skipped. These are not scientific passes.
+- DR24 Batch Workbench UI Contract: run `46183798585` — success.
+- Windows Desktop Preview Build: run `46183798492` — Windows runtime, bounded live DR24 smoke, installer build, silent install/launch/uninstall, checksum and artifact upload succeeded. The publish job was skipped.
+
+Current Windows candidate artifact:
+- Artifact ID: `15279600251`; size 174,459,392 bytes.
+- Artifact archive SHA-256: `4dde81a17172f510faf3671aa949378b20b980ad5868405d8c9f5e8f626d1ef6`.
+- Expires 2026-12-12 20:10 UTC.
+- This is a temporary workflow artifact, not a GitHub Release.
+
+The scientific disposition remains NOT VERIFIED. The DR24 feature action reports `NOT_EVALUATED`; it does not execute a classifier. No Preview 6 release is authorized by these engineering checks.
+
+## 7. External labelled-source identity audit — 2026-11-29
+
+This section records a source-metadata audit. It does not mark any scientific acceptance claim as passed.
+
+### StarEmbed ZTF_40k
+
+- The published schema identifies `sourceid` as a **Catalina Surveys DR1 (CSDR1) source identifier**, not a ZTF DR24 `objectid`.
+- The dataset provides coordinates (`ra`, `dec`), seven variable-star labels, per-band light-curve arrays and the train/validation/test/anom splits.
+- Therefore, direct string equality between StarEmbed `sourceid` and DR24 `objectid` is invalid as an association rule.
+- A DR24 object-level association requires a documented positional/catalog cross-match, uncertainty-aware matching, ambiguity handling and retained unmatched records. This is **not required** merely to train and test a standalone model on StarEmbed's own ZTF light curves, because each StarEmbed row already carries its own within-dataset source identity and labels. The association must not be inferred from a label or approximate identifier.
+- The repository manifest uses `revision: resolve_at_acquisition`. The acquisition code resolves the current Hub commit SHA and constructs all five file URLs from that immutable SHA. This is an acceptable bootstrap only when the resulting evidence manifest is retained and independently checked for the resolved commit, exact URLs, sizes and SHA-256 values before training. A mutable branch name alone is not acceptable provenance.
+- The current Hugging Face dataset page displays MIT license metadata and reports 42,585 rows (560 MB). This supports the repository manifest's stated license field at the page level, but the exact dataset revision, its file inventory and any upstream component restrictions still need to be pinned and reviewed before redistribution.
+
+### ZTF BTS cross-match catalog
+
+- The public `hombit/ztf-bts-xmatch` catalog reports approximately 10.3k rows and includes `ZTFID`, coordinates and spectroscopic `type`, plus cross-matched catalog fields.
+- Its dataset card describes the catalog as ZTF BTS cross-matched with other catalogs, but its description is incomplete (TODO). The evidence reviewed here does not establish a complete license/redistribution grant or prove a one-to-one relation between every `ZTFID` and the DR24 HATS `objectid`.
+- Treat this as a candidate transient-label source only. Before use, pin its exact revision, verify license/terms, inspect all class values and missingness, resolve `ZTFID` to DR24 object identities with a documented exact/positional procedure, and retain ambiguous/unmatched cases.
+- BTS selection and spectroscopic follow-up define a selected transient population. Do not interpret it as a representative sample of all DR24 sources.
+
+### Consequence for Preview 6
+
+- StarEmbed is a credible candidate for a **standalone ZTF variable-star benchmark**. It is not yet a DR24-linked cohort, and its raw light curves have not yet been shown to pass the project's canonical preprocessing/feature contract. BTS is a candidate transient reference cohort, subject to its own source and identity audit.
+- Keep variable-star and transient datasets as separate model/evaluation domains unless a validated taxonomy and cross-domain evaluation justify combining them.
+- Do not start training, fit calibration, select thresholds, or claim independent validation until immutable source pins, rights, object associations, split isolation and feature compatibility are verified.
+- This audit improves the source-selection decision only. WKS-02, WKS-05, WKS-06, WKS-07, WKS-08, WKS-09 and WKS-10 remain unverified or blocked.
+
+## 8. Corrected StarEmbed integration interpretation — 2026-11-29
+
+The source-ID audit must not be interpreted as a requirement to cross-match StarEmbed to DR24 before any use.
+
+- StarEmbed's own records contain ZTF multi-band light curves, within-dataset CSDR1 source IDs, coordinates, seven expert-vetted variable-star labels and the publisher-defined train/validation/test/anom splits. These fields are sufficient to define an independent, standalone ZTF light-curve benchmark without joining its IDs to DR24 HATS objectid.
+- A positional/catalog cross-match is required only if a task needs to assert that a StarEmbed record and a DR24 HATS record are the same astrophysical object, or to measure overlap/leakage between those sources. Such a join must remain a separate, auditable artifact.
+- The current repository contains a StarEmbed acquisition plan and a downloader that resolves the Hub revision at acquisition and records the resolved revision. This is useful for reproducible source capture. It is not, by itself, a raw-light-curve parser, canonical feature adapter, model-training pipeline, or independent classifier evaluation.
+- The current dr24_native feature backend is explicitly experimental, uses a separate schema, includes only g/r (not i), and reports classification_status=NOT_EVALUATED. It is not compatible with the frozen 42-feature v0.2 model contract. A StarEmbed-trained model cannot be connected to DR24 until a shared input representation is scientifically specified and tested on both sources.
+- The anom split contains publisher-defined out-of-distribution classes that are disjoint from the seven in-distribution training classes. This can support a benchmark-specific OOD detection evaluation if used only as a held-out evaluation set. It does not, by itself, establish scientific rare-event discovery or general anomaly detection across the full DR24 population.
+- The next StarEmbed engineering task is therefore to implement a source-faithful parser and deterministic feature/input adapter for all four splits, verify object-level split isolation and duplicate records, pin revision and file hashes, and then evaluate a separately versioned seven-class model. DR24 transfer evaluation must be a distinct experiment with explicit feature parity and no cross-source identity assumptions.
+
+This correction changes the recommended implementation path, not the acceptance result. No classifier, calibration, OOD detector, scientific anomaly detector or DR24 transfer result is claimed as implemented.
+
+### Repository implementation audit — StarEmbed path
+
+- `src/ztf_classifier/validation/adapters.py` defines a five-file acquisition plan (two train shards plus validation, test and anom).
+- `src/ztf_classifier/validation/acquisition.py` resolves `resolve_at_acquisition` through the Hugging Face dataset-info API, validates that expected files exist at the resolved revision, downloads them and records acquisition evidence. This is source capture, not model training.
+- `src/ztf_classifier/validation/runner.py` reads an externally prepared CSV/Parquet prediction table. It computes metrics from existing truth/prediction columns; it does not parse StarEmbed light curves, create features, fit a classifier, or generate predictions.
+- The existing seven-class manifest declares StarEmbed labels and splits, but the repository has no verified end-to-end raw-StarEmbed-to-model training/inference path in the audited tree.
+- The acquisition path therefore provides a reproducible starting point. It does not satisfy the model-training, inference, calibration, abstention or scientific evaluation claims by itself.
+- StarEmbed provides MJD arrays, magnitude arrays, magnitude-error arrays and delta-time arrays. DR24 native extraction currently uses HMJD and native DR24 magnitudes. Time and photometry semantics must be reconciled in a new, explicit model input contract; do not silently rename MJD to HMJD or claim direct parity.
+
+
+## 9. Current-head and founder installation update — 2026-11-29
+
+This addendum supersedes earlier statements that the current exact-head CI or Windows installer checks were still running. Historical evidence above remains historical and must not be used as current-head evidence.
+
+### Current pull-request state
+
+- PR #329 remains open and Draft.
+- Current PR #329 head: `c804b6cf78ad3054b812e30a341bc585dcc8eddf`.
+- PR #332 remains open and Draft. Its current head is `438c1170038e9ef28af5bfdedf9c3f6560574592`.
+- Neither PR is merged. No Preview 6 tag or GitHub Release exists.
+
+### Exact-head engineering evidence for PR #329
+
+- CI run [46247369649](https://github.com/saeed92m/ztf-classifier/actions/runs/46247369649): all eight jobs completed successfully — Format Check, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and CI Gate.
+- Test Suite result recorded for this head: 815 passed, 14 skipped, 9 warnings; coverage 82%. Skipped tests are not passes.
+- CodeQL run [46247369550](https://github.com/saeed92m/ztf-classifier/actions/runs/46247369550): success.
+- Product Scope Audit run [46247369529](https://github.com/saeed92m/ztf-classifier/actions/runs/46247369529): success.
+- DR24 Batch Workbench UI Contract run [46247369600](https://github.com/saeed92m/ztf-classifier/actions/runs/46247369600): success.
+- Scientific Validation run [46247369522](https://github.com/saeed92m/ztf-classifier/actions/runs/46247369522): the benchmark/lifecycle contract job passed. Source-provenance acquisition, historical ALeRCE reference verification, DR24/ALeRCE source-backed evidence and other source-backed jobs were skipped. This workflow result is not scientific model validation.
+
+### Exact-head Windows evidence for PR #329
+
+- Windows Desktop Preview Build run [46247369564](https://github.com/saeed92m/ztf-classifier/actions/runs/46247369564): completed successfully.
+- The hosted Windows job passed desktop runtime checks, JavaScript syntax, Ruff, one-folder build, frozen-app self-test, WebView2 GUI smoke, PDF generation, installer build, silent install, launch, uninstall, manifest/checksum generation and artifact upload.
+- The live DR24 HATS smoke step was **SKIPPED** because the run did not receive the explicit heavy-data opt-in. The build manifest correctly records `dr24_live_smoke_status=NOT_RUN`.
+- The GitHub publication job was skipped. No public release was created.
+- Hosted artifact ID: `15305136630`; size: 174,460,145 bytes; archive SHA-256: `16b439861a8f75c462028da6dd92526013a0ed8bd48e6ebabcee5b2696b04ba9`; expiry: 2026-12-13 09:37 UTC.
+- The extracted installer SHA-256 was independently verified as `4ef80c3ab5ffb635c78a3e933a7279fab4b6c04a1a143fa90c1b2e27e98ede91`. The installer is unsigned and checksummed. A checksum does not authenticate the publisher.
+
+### Founder-reported installation
+
+On 2026-11-29, the Founder reported that Preview 6 was downloaded and installed on the Founder’s laptop and that the initial experience was good.
+
+This is user-reported installation and initial-use feedback. It is not an independently inspected test record. The Windows version/build, device configuration, installer hash checked on the device, restart, update/uninstall, data-preservation and full scientific workflow results were not supplied in that report.
+
+Therefore:
+- record the Founder’s initial installation as **USER-REPORTED PASS — INSTALL/INITIAL USE ONLY**;
+- do not mark G11 or G13 PASS;
+- retain the hosted Windows checks as separate CI evidence;
+- complete the clean-machine workflow and data-preservation acceptance before release.
+
+### Current scientific and product boundary
+
+The current Preview 6 candidate provides bounded raw DR24 lookup, light-curve display, raw-preserving diagnostic QC, descriptive summaries, provenance-aware JSON export and an experimental 56-slot source-native feature action. The feature action is limited to one OID and one filter, uses an experimental QC policy, and reports `classification_status=NOT_EVALUATED`. It does not invoke a classifier.
+
+The current candidate does not provide an accepted DR24 labelled cohort, a validated DR24 classifier, calibrated probabilities, an operational abstention policy, validated scientific anomaly detection, end-to-end SHAP explanations, or independent/temporal model evaluation. Do not show these as available capabilities or imply that the Park scientific phases are complete.
+
+### PR #332 current-head checks
+
+For PR #332 head `438c1170038e9ef28af5bfdedf9c3f6560574592`:
+- CI run [46247932420](https://github.com/saeed92m/ztf-classifier/actions/runs/46247932420): all eight jobs passed.
+- CodeQL run [46247932396](https://github.com/saeed92m/ztf-classifier/actions/runs/46247932396): success.
+- Product Scope Audit run [46247932458](https://github.com/saeed92m/ztf-classifier/actions/runs/46247932458): success.
+- Scientific Validation run [46247932499](https://github.com/saeed92m/ztf-classifier/actions/runs/46247932499): benchmark/lifecycle contract passed; source-backed acquisition and historical-reference jobs were skipped.
+- PR #332 remains Draft and unmerged. These checks do not establish scientific validation.
+
+### Release decision
+
+**NO-GO remains in force.**
+
+The Founder’s installation feedback improves desktop usability evidence. It does not close the scientific gaps. Keep both PRs Draft until their review conditions are met. Do not publish Preview 6 until every applicable worksheet claim has end-to-end evidence, the full installed workflow passes on a clean Windows system, scientific gates pass, and written Park evaluation/distribution terms are approved.
