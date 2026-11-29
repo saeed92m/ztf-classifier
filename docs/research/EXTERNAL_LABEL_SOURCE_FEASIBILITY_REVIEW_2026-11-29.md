@@ -553,7 +553,7 @@ The official IRSA tutorial documents Objects Table columns `oid`, `ra`, `dec`, a
 - Local schema and integrity audit: COMPLETE; independently recomputed.
 - ZTFJ coordinate parsing and sample verification: COMPLETE; independently recomputed.
 - Conflicting labels: INVENTORIED; scientific resolution OPEN.
-- 13-value class ontology versus filename's `10classes`: UNRESOLVED.
+- 13-value class ontology versus filename's `10classes`: RECONCILED as 10 published leaf classes plus three Gaia-derived parent labels (`EB`, `LPV`, `RR`). The 81 cross-band label conflicts remain unresolved.
 - DR24 cross-match: NOT EXECUTED. The current Python execution environment has no outbound network access. The earlier browser execution path was unavailable due to insufficient credits. Official documentation was reviewed, but no remote DR24 rows were queried.
 - DR24 match, unmatched and multiple-match counts: NOT MEASURED.
 - No DR24 OIDs or light curves were downloaded.
