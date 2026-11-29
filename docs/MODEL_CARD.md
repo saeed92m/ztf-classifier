@@ -1,12 +1,18 @@
 # ZTF Classifier — Model Card
 
 ## Model identity
-- Software release: v1.0.0
+- Software release: v1.0.1
 - Scientific baseline: v0.2.0 (immutable)
 - Production model version: baseline_v0.2
 - Model family: XGBoost
 - Feature schema: v0.2, 42 frozen features
 - Artifact schemas: 1.0 and 1.1
+
+## Artifact availability — 2026-11-29
+
+The frozen model identity and its 42-feature contract are retained as a scientific compatibility reference. The original schema-1.0 production artifact has not been recovered and independently authenticated in the accessible repository evidence. Issue #282 remains open. A schema-1.1 lab-smoke artifact is not an acceptable replacement. Do not claim that production inference is available until the original artifact passes the read-only audit or a separately approved new model receives a distinct identity and lineage.
+
+The experimental DR24-native feature path uses a separate 56-slot schema and currently reports classification_status=NOT_EVALUATED. It is not compatible with the v0.2 model by column renaming or positional coercion.
 
 ## Intended use
 The model is intended for research-oriented screening and classification of ZTF transient/variable objects represented by the project's feature contract.
@@ -38,6 +44,8 @@ The production baseline_v0.2 model does not claim to be a scientific-anomaly det
 A high OOD score is not, by itself, evidence of an astrophysical anomaly. Scientific anomaly evidence is a separately versioned analysis mode and remains not_evaluated unless such an analysis supplies explicit evidence.
 
 ## Limitations
+- The original frozen production artifact is currently unavailable for independent authentication in accessible repository evidence.
+- Preview 6 DR24-native features are experimental and do not produce validated model classifications.
 - The benchmark is small and balanced.
 - ALeRCE labels are reference/weak labels rather than independent ground truth.
 - No claim of full-ZTF population representativeness is made from this benchmark.
