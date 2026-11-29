@@ -79,7 +79,6 @@
     "status": "SUPPORTED",
     "root_causes": [
       "The bounded DR24 cross-match is blocked by the current execution environment's lack of outbound network access. The browser execution route was unavailable due to insufficient credits; no paid credits or access-control bypass were used.",
-      "81 object IDs have conflicting labels across g and v rows; source-methodology evidence is required before any resolution.",
       "81 ASASSN-V IDs have conflicting leaf-level labels across g and v rows; source-methodology evidence is required before resolution."
     ]
   },
