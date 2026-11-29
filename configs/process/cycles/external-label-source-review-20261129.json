@@ -70,7 +70,8 @@
       "No DR24 remote catalog rows were queried because the execution environment has no outbound network access. No DR24 match metrics are claimed.",
       "No data was committed to GitHub; no model, feature, taxonomy, baseline, dependency, workflow, backend or packaging change was made.",
       "13 distinct Class strings were observed: the 10 published leaf classes plus three Gaia-derived parent labels (EB, LPV, RR). These are not 13 flat classes.",
-      "The three parent labels EB, LPV and RR occur only in GaiaID namespace records in the supplied CSV."
+      "The three parent labels EB, LPV and RR occur only in GaiaID namespace records in the supplied CSV.",
+      "All 81 cross-band class-conflict IDs are in the ASASSN-V namespace; none are ZTFJ, GaiaID or AP."
     ]
   },
   "failure_analysis": {
@@ -78,7 +79,7 @@
     "root_causes": [
       "The bounded DR24 cross-match is blocked by the current execution environment's lack of outbound network access. The browser execution route was unavailable due to insufficient credits; no paid credits or access-control bypass were used.",
       "81 object IDs have conflicting labels across g and v rows; source-methodology evidence is required before any resolution.",
-      "81 IDs have conflicting leaf-level labels across g and v rows; source-methodology evidence is required before resolution."
+      "81 ASASSN-V IDs have conflicting leaf-level labels across g and v rows; source-methodology evidence is required before resolution."
     ]
   },
   "knowledge_extraction": {
@@ -91,7 +92,8 @@
       "A nearest-only match is not an acceptable identity policy; all candidate OIDs, separations and ambiguity must be preserved.",
       "LEAVES class conflicts and ontology discrepancy remain open scientific review items.",
       "Public dataset access and a displayed CC BY 4.0 label do not resolve Gaia-derived component licensing for commercial model use.",
-      "The 13 distinct Class strings comprise 10 published leaf classes plus three Gaia-derived parent labels (EB, LPV, RR); do not flatten them into 13 model classes."
+      "The 13 distinct Class strings comprise 10 published leaf classes plus three Gaia-derived parent labels (EB, LPV, RR); do not flatten them into 13 model classes.",
+      "All 81 cross-band class conflicts are confined to ASASSN-V identifiers, localizing the next provenance review to band-specific ASAS-SN label assignments."
     ]
   },
   "regression": {
