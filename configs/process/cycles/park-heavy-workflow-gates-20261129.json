@@ -57,7 +57,8 @@
       "The CI log shows the cumulative lifecycle validator passed, but the meaningful-PR cycle-record requirement failed because the PR had no cycle JSON file.",
       "The CI gate received AUDIT_RESULT=skipped after the upstream lifecycle failure. This is downstream fallout; skipped is not treated as PASS.",
       "The initial PR workflow conditions included both push and pull_request paths for ci/heavy/**, which could start duplicate heavy runs.",
-      "Restricted source_probe.py to the DR24 and ALeRCE endpoints; the new fixture-based test asserts that no other source endpoint is requested."
+      "Restricted source_probe.py to the DR24 and ALeRCE endpoints; the new fixture-based test asserts that no other source endpoint is requested.",
+      "An intermediate push-triggered Scientific Validation run for head 67aa4071829f105ecc46c7a58da68ebf41b1a568 completed with failure and zero jobs. Double-check found that the final ci/heavy/** push condition retained a trailing OR operator after the pull_request clause was removed; this expression has now been closed and a regression assertion was added."
     ]
   },
   "failure_analysis": {
@@ -66,7 +67,8 @@
       "The PR changed a meaningful workflow file but omitted the required cumulative cycle record.",
       "The workflow allowed both push and pull_request events to satisfy the heavy-branch conditions, creating a duplicate-run path.",
       "The existing release-scope test asserted that the StarEmbed identifier remained in the routine Scientific Validation workflow, which conflicts with the active Park freeze that defers StarEmbed acquisition.",
-      "The original source-provenance probe iterated every registered validation source and contacted StarEmbed and a deferred catalog endpoint even though those sources are outside the active Park scope."
+      "The original source-provenance probe iterated every registered validation source and contacted StarEmbed and a deferred catalog endpoint even though those sources are outside the active Park scope.",
+      "Removing the pull_request branch from the heavy-job conditions left a trailing logical OR operator on the final push condition. The incomplete expression caused the intermediate Scientific Validation workflow run to fail before any jobs were created."
     ]
   },
   "knowledge_extraction": {
@@ -76,7 +78,8 @@
       "The cumulative lifecycle gate is a required repository contract for meaningful PRs.",
       "Heavy acquisition can use a single push trigger for ci/heavy/** branches while pull_request runs remain lightweight.",
       "Regression tests must assert the intended disabled state of deferred acquisition, not merely the presence of a benchmark identifier.",
-      "A source registry may contain deferred benchmark metadata, but an active workflow must apply an explicit source allowlist before performing network probes."
+      "A source registry may contain deferred benchmark metadata, but an active workflow must apply an explicit source allowlist before performing network probes.",
+      "When simplifying multiline GitHub Actions if expressions, revalidate the complete expression after removing a branch; a trailing logical operator can prevent the workflow from creating jobs."
     ]
   },
   "regression": {
@@ -84,7 +87,8 @@
     "open_blockers": [
       "The revised workflow, lifecycle record and regression test must pass the complete PR CI suite.",
       "The resulting workflow trigger matrix must be reviewed after GitHub Actions completes.",
-      "No source-backed acquisition has been run; no scientific gate is claimed PASS."
+      "No source-backed acquisition has been run; no scientific gate is claimed PASS.",
+      "Re-run the Scientific Validation workflow after the expression correction and verify that the lightweight registry-contract job starts while all heavy acquisition jobs remain skipped for this PR branch."
     ]
   },
   "decision": "REVISE",
