@@ -337,7 +337,11 @@ Preview 5 remains immutable. No scientific PASS, Park acceptance or public Previ
 - Exact-head checks on `50c58f016ecc52ae7395d537898f887cf815a65b` all completed successfully: CI 46316592621 (8/8 jobs; 824 passed, 14 skipped, 9 warnings), CodeQL 46316592592, Product Scope Audit 46316592677, DR24 UI Contract 46316592648, Scientific Validation 46316592710 and Windows Desktop Preview Build 46316592601.
 - Scientific Validation passed only benchmark/lifecycle contract checks. Source provenance, immutable historical ALeRCE and DR24/ALeRCE source-backed jobs were skipped. The 14 pytest skips include 7 legacy production-inference tests (missing v1.0 artifacts/shared inputs), 3 missing benchmark/raw-input tests, 3 gated live DR24 tests and 1 gated Zubercal test. Skipped tests are not PASS.
 - The Windows artifact records `dr24_live_smoke_status=NOT_RUN` and `signature_status=UNSIGNED_CHECKSUMMED`; the publish job was skipped. Hosted install/launch/uninstall is not clean Park target-machine acceptance.
-- These results apply to the synchronized code head `50c58f...`; any later documentation-only head must pass its own exact-head checks.
+- The latest PR head is `3e020966feb9aa236f6bb3796eaa2c6d6b034fb7`. All six workflows were rerun on this exact head and passed: CI `46318892347`, Windows Desktop Preview Build `46318892367`, DR24 Batch Workbench UI Contract `46318892412`, Product Scope Audit `46318892461`, CodeQL `46318892533`, Scientific Validation `46318892524`.
+- Exact-head CI: 824 passed, 14 skipped, 9 warnings. The warnings include numerical edge-case warnings (degrees of freedom / invalid values), a single-label confusion-matrix warning, and a Starlette/httpx deprecation. Skipped tests are not PASS.
+- Exact-head Scientific Validation: benchmark/lifecycle contract job passed; source provenance, DR24/ALeRCE source-backed evidence and immutable historical ALeRCE jobs were skipped. This is not scientific model validation.
+- Exact-head Windows build and hosted install/launch/uninstall smoke passed. Live DR24 single-/multi-OID smoke was skipped; manifest records `dr24_live_smoke_status=NOT_RUN` and `signature_status=UNSIGNED_CHECKSUMMED`; publish job was skipped.
+- Exact-head Windows artifact ID `15333501710`, 174,446,473 bytes, expires 2026-12-13. ZIP SHA-256 `6a3bcc76fa5301b4a6a3a2d3b9856b0374d30012add5f8edd503470954d072e5`.
 - No scientific PASS, Preview 6 tag, GitHub Release or Park acceptance is claimed.
 
 ### Current blockers
@@ -355,6 +359,6 @@ WKS-02 remains unverified. WKS-03/WKS-04 remain experimental pending approved QC
 - Manifest source commit `c497911c936463c2a3939df2fad3d7970f8ed6bd` is a signature-verified GitHub PR test merge commit with parents main `fe1b7d9...` and PR code head `50c58f...`; provenance is consistent.
 
 
-### Documentation-only follow-up commit
+### Latest exact-head refresh — 2026-11-30
 
-This follow-up changes only this evidence matrix and its paired lifecycle record. It does not change executable source code, models, data, dependencies, packaging or workflow policy. The exact-head CI and security checks for this documentation-only follow-up must still be inspected before any merge decision.
+The latest branch head `3e020966feb9aa236f6bb3796eaa2c6d6b034fb7` is documentation-only relative to the tested code head. All six exact-head workflows have now completed successfully on this latest head (run IDs listed above). The latest Windows artifact is temporary and unsigned; it is not a GitHub Release.
