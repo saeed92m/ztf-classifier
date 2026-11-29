@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "windows-dr24-live-acquisition-scope-guard-20261129",
+  "objective": "Align the Windows desktop and DR24 API live-smoke workflows with the active Park scope freeze. Prevent automatic live DR24 acquisition on ordinary pull requests, pushes or research branches.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Founder-approved Park Windows prerelease scope freeze, 2026-11-24",
+      "status": "VERIFIED",
+      "detail": "Live DR24 acquisition is permitted only through explicit workflow_dispatch with run_heavy=true or a dedicated ci/heavy/** push. Ordinary pull requests and research branches must not start live acquisition."
+    },
+    {
+      "source": "main@8fe9c47c78b2eb8a2c19025ea012680f10f1af2d .github/workflows/windows-desktop-shell-spike.yml",
+      "status": "VERIFIED",
+      "detail": "The Windows build ran the live DR24 smoke unconditionally on matching pull requests and attempted to hash the report unconditionally."
+    },
+    {
+      "source": "main@8fe9c47c78b2eb8a2c19025ea012680f10f1af2d .github/workflows/dr24-api-live-smoke.yml",
+      "status": "VERIFIED",
+      "detail": "The API live-smoke workflow was triggered by a research branch push and had no explicit manual opt-in."
+    },
+    {
+      "source": "PR #332 and configs/process/cycles/park-heavy-workflow-gates-20261129.json",
+      "status": "VERIFIED",
+      "detail": "The Scientific Validation workflow already follows the explicit heavy-run policy. The desktop and DR24 API workflows remained outside that guard."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "base_commit": "8fe9c47c78b2eb8a2c19025ea012680f10f1af2d",
+    "scientific_baseline": "v0.2.0 immutable",
+    "branch": "fix/windows-dr24-heavy-scope-guard-20261129"
+  },
+  "expected_improvement": [
+    "Require explicit workflow_dispatch run_heavy=true before Windows live DR24 smoke.",
+    "Record dr24_live_smoke_status=NOT_RUN and null report/hash fields when live acquisition is not authorized.",
+    "Allow the DR24 API live-smoke workflow only on explicit manual opt-in or ci/heavy/** pushes.",
+    "Add regression tests for the disabled-by-default execution policy.",
+    "Keep ordinary desktop build, runtime, UI and packaging tests available without external DR24 acquisition.",
+    "Require explicit Park acceptance and written distribution-term confirmations before the legacy Windows publish job can run."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED"
+      },
+      "reliability": {
+        "status": "NOT_MEASURED"
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED"
+      }
+    },
+    "trade_off": "This change controls workflow authorization only. It does not acquire external data, change scientific methods, alter product behavior or establish scientific validity."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Read the current main-branch Windows and DR24 API workflows.",
+      "Compared their triggers with the Founder-approved Park scope freeze and the already merged Scientific Validation scope guard.",
+      "No live DR24 request or external data acquisition was executed."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The Windows workflow ran the live DR24 integration test unconditionally on qualifying pull requests.",
+      "The Windows build manifest required a live-smoke report even when a live run should be disabled.",
+      "The DR24 API live-smoke workflow allowed a research-branch push without the approved explicit heavy-run condition."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "VERIFIED",
+    "findings": [
+      "A live-data test must be gated at the workflow step or job level, not only by keeping the sample small.",
+      "A skipped live test must be represented as NOT_RUN, not as PASS and not as a missing-file failure.",
+      "The installer build and offline UI/runtime tests can continue when live acquisition is not authorized.",
+      "Every workflow capable of external acquisition must implement the same explicit scope policy."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Run exact-head CI, CodeQL, Product Scope Audit and Scientific Validation contract checks.",
+      "Confirm the Windows installer builds and uploads its offline evidence when the live DR24 report is absent.",
+      "Verify the live DR24 steps are skipped on ordinary pull-request events."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Keep all live DR24 acquisition disabled by default.",
+    "Do not run manual heavy acquisition as part of this scope-guard PR.",
+    "Preserve Preview 5 and the frozen v0.2.0 baseline.",
+    "A successful workflow-scope test is not scientific validation or Park acceptance."
+  ]
+}
