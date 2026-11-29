@@ -12,6 +12,32 @@ The Founder-approved scope freeze remains active until the prototype is tested a
 
 This roadmap does not authorize data acquisition, model training, release publication, or scope expansion by itself. Use the repository's approval and review process.
 
+## 2. Park worksheet alignment
+
+The supplied 10-page application worksheet AP-02-140503 defines a six-month plan with four phases. This is the applicant's planning estimate; it is not evidence that the Park approved the plan or that any phase has been completed.
+
+| Worksheet phase | Stated focus | Roadmap mapping |
+|---|---|---|
+| Phase 1 | Infrastructure, data and feature engineering | Tracks A–C |
+| Phase 2 | Core XGBoost / LightGBM model | Track D |
+| Phase 3 | Uncertainty, anomaly and validation | Track D |
+| Phase 4 | Dashboard, documentation and commercialization preparation | Tracks E–F |
+
+The worksheet's technical flow is: ZTF DR24 data → preprocessing and light-curve handling → feature engineering → XGBoost/LightGBM → calibration, uncertainty, abstention and anomaly evidence → dashboard/API.
+
+The six-month figure is retained as the submitted schedule estimate. Do not report it as actual elapsed time, verified completion or a Park commitment.
+
+### Staged cohort proposal
+
+A previous execution plan proposes two bounded stages:
+
+1. **5–10 objects:** validate the full acquisition → identity → QC → feature → inference/report path. This is an engineering smoke cohort, not a statistically valid benchmark.
+2. **30–50 objects:** demonstrate the end-to-end product workflow and repeatability. This is a product demonstration cohort, not a substitute for independent scientific evaluation.
+
+Both stages require source provenance, physical-source identity assessment, explicit missing/ambiguous states and a reproducible manifest. Do not claim a model metric from these small cohorts unless a suitable independent evaluation design supports it.
+
+The separate 100,000-light-curve target belongs to the technical dossier, not the wording of worksheet AP-02-140503. It remains a separate blocked objective.
+
 ## 2. Active roadmap — Park Windows prototype
 
 ### Track A — Scope, workflow and safety
