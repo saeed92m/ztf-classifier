@@ -1421,6 +1421,10 @@ async function loadDR24Explorer() {
     if (!Number.isSafeInteger(objectid) || objectid <= 0 || !targetSession) return;
     targetSession.featurePolicies = targetSession.featurePolicies || {};
     targetSession.featurePolicies[String(objectid)] = select.value;
+    for (const option of select.options) {
+      if (option.value === select.value) option.setAttribute("selected", "");
+      else option.removeAttribute("selected");
+    }
     targetSession.resultsHtml = dr24ResultsContainer.innerHTML;
   });
   dr24ResultsContainer.addEventListener("click", async event => {
