@@ -266,10 +266,15 @@ Zubercal adapter: src/ztf_classifier/io/zubercal_dr20.py
 - Returns NO_PS1_MATCH, SINGLE_PS1_ID or AMBIGUOUS_MULTIPLE_PS1_IDS.
 - Always sets crossmatch_decision=NOT_SELECTED. A single candidate is not an automatic identity decision.
 
+Source-identity contracts: src/ztf_classifier/domain/source_identity.py and tests/test_source_identity_contracts.py
+- The repository already implements typed contracts for SurveyObjectRef, CatalogEntryRef, AstrophysicalSourceRef, AssociationEvidence and SourceAssociation.
+- The contracts represent confirmed, ambiguous, unmatched, rejected and deferred associations, and require evidence and provenance for final decisions.
+- The module docstring and code explicitly state that these are data contracts only. They do not perform cross-matching, merge OIDs or infer physical-source identity.
+- No operational candidate-generation/matching engine or persistent canonical identity registry is established by these contracts.
+
 AOIC: docs/architecture/AOIC_IDENTITY_AND_CROSSMATCH_ARCHITECTURE_v0.1.md
-- Status remains Proposed architecture decision; not implemented.
-- It defines the correct long-term separation between canonical source identity, catalog aliases, detections, observations, events and identity decisions.
-- No canonical physical-source registry or production cross-survey identity resolver is established by the current adapters.
+- Status remains Proposed architecture decision.
+- It defines the long-term architecture for canonical source identity, catalog aliases, detections, observations, events and append-only identity decisions.
 
 DR24 QC: docs/scientific/DR24_RAW_QC_ASSESSMENT_v1.md
 - Status remains DIAGNOSTIC_NOT_PRODUCTION_APPROVED.

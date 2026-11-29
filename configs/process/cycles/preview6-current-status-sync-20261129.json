@@ -29,7 +29,7 @@
     "branch": "main",
     "scientific_baseline": "v0.2.0 immutable",
     "desktop_baseline": "Preview 5 latest published; unchanged",
-    "head_revision": "008de3ef31b17a3841ba4f965b1425ef0fa6f7ae"
+    "head_revision": "20d3112ce925be6f9f6dde4536a318e8fbb32154"
   },
   "expected_improvement": [
     "documentation consistency",
@@ -79,7 +79,8 @@
       "Read-only repository audit verified that the DR24 HATS adapter is already implemented in main. It queries indexed OIDs in batches of at most 10 and preserves native HMJD, photometry, quality flags and provenance.",
       "Read-only repository audit verified that the Zubercal adapter is already implemented in main, with a 1.2-arcsecond cone limit, 5,000-row cap and explicit PS1 ambiguity states. It never selects a PS1 ID.",
       "AOIC remains proposed and unimplemented. No production coordinate-to-canonical-source resolver exists. The DR24 QC policy remains diagnostic, not production-approved.",
-      "Existing live workflows do not provide a reusable 100-coordinate LEAVES-to-DR24 cross-match path. No new data acquisition was performed."
+      "Existing live workflows do not provide a reusable 100-coordinate LEAVES-to-DR24 cross-match path. No new data acquisition was performed.",
+      "Repository inspection found an existing source-identity domain contract module and unit tests. These model survey references, astrophysical source references and evidence-bearing association states, but do not implement matching, OID merging or persistent registry operations."
     ]
   },
   "failure_analysis": {
@@ -110,7 +111,9 @@
       "The current DR24 adapter is OID-indexed, capped at 10 OIDs per request, and intentionally does not group OIDs into physical sources.",
       "The current Zubercal adapter is bounded and ambiguity-preserving; it does not select PS1 identities or validate DR24/Zubercal photometric parity.",
       "AOIC is proposed but not implemented. A bounded 100-position cross-match still requires a separate Objects Table/HATS query and an explicit all-candidate manifest.",
-      "The existing DR24 live payload workflow accepts at most five OIDs; the current live workflows do not implement the approved fixed 100-coordinate sample."
+      "The existing DR24 live payload workflow accepts at most five OIDs; the current live workflows do not implement the approved fixed 100-coordinate sample.",
+      "Source-identity data contracts already exist in src/ztf_classifier/domain/source_identity.py. They preserve ambiguous and unmatched states and require evidence for final associations.",
+      "These source-identity contracts do not perform cross-matching, merge OIDs or infer physical identity. A matching engine and persistent registry remain unimplemented; AOIC remains proposed."
     ]
   },
   "regression": {
