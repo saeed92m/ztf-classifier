@@ -71,7 +71,8 @@
       "No data was committed to GitHub; no model, feature, taxonomy, baseline, dependency, workflow, backend or packaging change was made.",
       "13 distinct Class strings were observed: the 10 published leaf classes plus three Gaia-derived parent labels (EB, LPV, RR). These are not 13 flat classes.",
       "The three parent labels EB, LPV and RR occur only in GaiaID namespace records in the supplied CSV.",
-      "All 81 cross-band class-conflict IDs are in the ASASSN-V namespace; none are ZTFJ, GaiaID or AP."
+      "All 81 cross-band class-conflict IDs are in the ASASSN-V namespace; none are ZTFJ, GaiaID or AP.",
+      "Oriented g-to-v conflict counts: RRC→EW 44; M→SR 8; SR→M 7; RRC→RRAB 5; EW→EA 4; ROT→CEP 4; RRAB→RRC 3; EA→EW 2; EW→DSCT 1; DSCT→EW 1; EW→RRC 1; RRAB→EW 1."
     ]
   },
   "failure_analysis": {
@@ -93,7 +94,8 @@
       "LEAVES class conflicts and ontology discrepancy remain open scientific review items.",
       "Public dataset access and a displayed CC BY 4.0 label do not resolve Gaia-derived component licensing for commercial model use.",
       "The 13 distinct Class strings comprise 10 published leaf classes plus three Gaia-derived parent labels (EB, LPV, RR); do not flatten them into 13 model classes.",
-      "All 81 cross-band class conflicts are confined to ASASSN-V identifiers, localizing the next provenance review to band-specific ASAS-SN label assignments."
+      "All 81 cross-band class conflicts are confined to ASASSN-V identifiers, localizing the next provenance review to band-specific ASAS-SN label assignments.",
+      "The 81 ASASSN-V cross-band conflicts have 12 oriented g-to-v label transitions; preserve direction and original band-specific labels in future provenance review."
     ]
   },
   "regression": {
