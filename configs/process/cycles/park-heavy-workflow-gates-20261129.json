@@ -58,7 +58,8 @@
       "The CI gate received AUDIT_RESULT=skipped after the upstream lifecycle failure. This is downstream fallout; skipped is not treated as PASS.",
       "The initial PR workflow conditions included both push and pull_request paths for ci/heavy/**, which could start duplicate heavy runs.",
       "Restricted source_probe.py to the DR24 and ALeRCE endpoints; the new fixture-based test asserts that no other source endpoint is requested.",
-      "An intermediate push-triggered Scientific Validation run for head 67aa4071829f105ecc46c7a58da68ebf41b1a568 completed with failure and zero jobs. Double-check found that the final ci/heavy/** push condition retained a trailing OR operator after the pull_request clause was removed; this expression has now been closed and a regression assertion was added."
+      "An intermediate push-triggered Scientific Validation run for head 67aa4071829f105ecc46c7a58da68ebf41b1a568 completed with failure and zero jobs. Double-check found that the final ci/heavy/** push condition retained a trailing OR operator after the pull_request clause was removed; this expression has now been closed and a regression assertion was added.",
+      "The first complete Test Suite run on the push event reported 799 passed, 14 skipped, and one failure. The failure was a stale test assertion expecting the previous workflow name `scientific-validation-heavy`; the workflow is now named `Scientific Validation` and its heavy acquisition job has a separate descriptive name. The test assertion was updated to the current names."
     ]
   },
   "failure_analysis": {
@@ -68,7 +69,8 @@
       "The workflow allowed both push and pull_request events to satisfy the heavy-branch conditions, creating a duplicate-run path.",
       "The existing release-scope test asserted that the StarEmbed identifier remained in the routine Scientific Validation workflow, which conflicts with the active Park freeze that defers StarEmbed acquisition.",
       "The original source-provenance probe iterated every registered validation source and contacted StarEmbed and a deferred catalog endpoint even though those sources are outside the active Park scope.",
-      "Removing the pull_request branch from the heavy-job conditions left a trailing logical OR operator on the final push condition. The incomplete expression caused the intermediate Scientific Validation workflow run to fail before any jobs were created."
+      "Removing the pull_request branch from the heavy-job conditions left a trailing logical OR operator on the final push condition. The incomplete expression caused the intermediate Scientific Validation workflow run to fail before any jobs were created.",
+      "The source-scope regression test retained an obsolete workflow display/job-name assertion after the workflow was renamed. The test suite correctly exposed the stale assertion; the test was updated without weakening the acquisition-scope checks."
     ]
   },
   "knowledge_extraction": {
@@ -88,7 +90,8 @@
       "The revised workflow, lifecycle record and regression test must pass the complete PR CI suite.",
       "The resulting workflow trigger matrix must be reviewed after GitHub Actions completes.",
       "No source-backed acquisition has been run; no scientific gate is claimed PASS.",
-      "Re-run the Scientific Validation workflow after the expression correction and verify that the lightweight registry-contract job starts while all heavy acquisition jobs remain skipped for this PR branch."
+      "Re-run the Scientific Validation workflow after the expression correction and verify that the lightweight registry-contract job starts while all heavy acquisition jobs remain skipped for this PR branch.",
+      "The updated full Test Suite must pass on the latest PR #332 head. The earlier 799-pass/14-skip run had one stale-name test failure."
     ]
   },
   "decision": "REVISE",
