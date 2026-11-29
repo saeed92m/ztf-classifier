@@ -525,7 +525,6 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
             page.locator("#dr24FeaturePolicy-707").select_option("likely_usable")
             assert page.locator("#dr24FeaturePolicy-707").input_value() == "likely_usable"
             page.locator('[data-view="workspaces"]').click()
-            original_workspace.locator("[data-open-workspace]").click()
             page.locator('[data-view="dr24"]').click()
             page.wait_for_function(
                 "() => document.querySelector('#dr24FeaturePolicy-707')?.value === 'likely_usable'",
