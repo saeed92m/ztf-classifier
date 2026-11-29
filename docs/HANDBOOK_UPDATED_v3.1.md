@@ -1,0 +1,159 @@
+# ZTF Classifier — Handbook v3.1
+
+**Revision date:** 2026-11-29  
+**Status:** Current operational handbook  
+**Repository:** https://github.com/saeed92m/ztf-classifier
+
+## 1. Authority and scope
+
+This handbook records the current verified project state and operating rules. GitHub is the source of truth for code, commits, workflows and release artifacts. Notion is the project knowledge base for governance, decisions, review sessions and the complete documentation index.
+
+The active delivery objective is the Founder-approved Windows-installable laboratory prototype for the Science & Technology Park. The scope freeze dated 2026-11-24 remains active until the prototype is tested and presented to the Park and the result is recorded.
+
+Every active task must map to an acceptance gate G1–G11 in Issue #158 and the scope-freeze policy. A useful long-term idea is not, by itself, permission to start work.
+
+## 2. Current verified state
+
+Snapshot reviewed: main at `18fa1a822b159463c0e551b337415dfd139009ba`.
+
+| Area | Current status | Evidence and limits |
+|---|---|---|
+| Software release | v1.0.1 published and immutable | Software version only; it does not prove Preview 6 acceptance |
+| Scientific baseline | v0.2.0 frozen | 150 objects, 15 ALeRCE reference classes, 42 features; preserve all contracts |
+| Desktop release | Preview 5 remains latest published desktop pre-release | Do not reuse its tag or assets for Preview 6 |
+| Preview 6 | Draft candidate, not released | PR #329 is open and Draft |
+| Engineering CI | PASS on recorded PR #329 head | 815 passed, 14 skipped, 9 warnings |
+| Windows candidate build | PASS on recorded PR #329 head | Installer, install/launch/uninstall, checksum and temporary artifact upload passed |
+| Scientific validation | NOT VERIFIED | Contract tests passed; source-backed evidence jobs were skipped |
+| DR24 native features | Experimental | Separate 56-slot schema; `classification_status=NOT_EVALUATED` |
+| Original v0.2 production artifact | BLOCKED | Not recovered and independently authenticated in accessible repository evidence; Issue #282 |
+| Distribution terms | BLOCKED | Proprietary ownership is approved; limited Park evaluation terms and third-party rights review remain open under Issue #293 |
+
+### Exact Preview 6 candidate evidence
+
+- PR: https://github.com/saeed92m/ztf-classifier/pull/329
+- Head: `63ff730da562abd87220198b933f4251b44bc232`
+- CI run: https://github.com/saeed92m/ztf-classifier/actions/runs/46252817328
+- Scientific Validation: https://github.com/saeed92m/ztf-classifier/actions/runs/46252817392
+- CodeQL: https://github.com/saeed92m/ztf-classifier/actions/runs/46252817342
+- Product Scope Audit: https://github.com/saeed92m/ztf-classifier/actions/runs/46252817371
+- DR24 Workbench UI Contract: https://github.com/saeed92m/ztf-classifier/actions/runs/46252817332
+- Windows Desktop Preview Build: https://github.com/saeed92m/ztf-classifier/actions/runs/46252817407
+- Temporary Actions artifact: ID `15307310501`, SHA-256 `88e1a54a760686adfc73640b3c04f665bb9c516ff9a1aa6a1cd071cdf43ba357`. It expires 2026-12-13 and is not a GitHub Release.
+
+The Windows workflow's publication job was skipped. The artifact and successful installer smoke do not establish clean-machine acceptance or Park handover. The Founder reported a positive initial installation experience; this is user-reported feedback, not an independent clean-Windows acceptance record.
+
+## 3. Frozen scientific baseline
+
+The following baseline is protected:
+
+- Baseline release: v0.2.0.
+- Benchmark: 150 objects, 15 classes, 10 objects per class.
+- Label source: ALeRCE reference labels; not independent astrophysical ground truth.
+- Feature schema: 42 features, frozen order and semantics.
+- Model identity: `baseline_v0.2`.
+- Historical cutoff: 59447.224132.
+- Existing artifact and provenance contracts remain unchanged.
+
+Never modify the baseline, taxonomy, class order, feature semantics, model configuration or acceptance thresholds to make a test pass. A new model must have a new identity, data lineage, feature schema and evaluation protocol.
+
+The original schema-1.0 production artifact is not currently authenticated. A schema-1.1 lab-smoke artifact is not a substitute. See Issue #282.
+
+## 4. Data and scientific evidence rules
+
+1. Preserve source-native values and metadata.
+2. Keep survey object identifiers separate from astrophysical source identity.
+3. Preserve confirmed, ambiguous and unmatched association states.
+4. Do not silently combine filters, fields, quadrants or different surveys.
+5. Keep raw observations, normalized observations, features, predictions and scientific conclusions as distinct records.
+6. Treat ALeRCE output as a reference-system result, not independent ground truth.
+7. The current DR24 Objects Table probe is metadata-only. It is not a labelled light-curve cohort.
+8. The DR24-native feature endpoint is experimental and does not produce a validated classification.
+9. Do not treat OOD as scientific anomaly evidence.
+10. A successful CI workflow does not establish scientific validation when source-backed jobs are skipped.
+
+Every scientific result must identify source, version, query or object selection, input hash, transformation, feature schema, model identity, software commit, execution parameters and validation status.
+
+## 5. Park acceptance gates
+
+The release must satisfy the eleven gates recorded in the scope-freeze policy:
+
+| Gate | Required evidence |
+|---|---|
+| G1 Scope | Trace each worksheet claim to a feature, test and output |
+| G2 Build | Windows installer, version, commit, dependency lock and checksum |
+| G3 Clean install | Install on clean Windows without requiring Python, pip, Git or terminal use |
+| G4 Launch | Launch, restart and clear failure behavior |
+| G5 User workflow | Complete the primary workflow through the application UI |
+| G6 Data and provenance | Show source, version, run ID, data state and exclusion reasons |
+| G7 Scientific claims | Show only claims whose scientific gates passed |
+| G8 Reproducibility | Repeat a pinned run and compare outputs |
+| G9 QA | Windows test report, defects, limitations and rejected cases |
+| G10 Handover | User guide, release notes, demo script and delivery package |
+| G11 Park delivery | Evidence of actual delivery and recorded Park feedback |
+
+A release build alone does not pass these gates.
+
+## 6. Current blockers
+
+- A real labelled cohort with pinned source revision and label provenance is not yet available.
+- Source-to-DR24 association rules and ambiguous/unmatched handling are not complete.
+- DR24 time, photometry, QC and feature semantics are not approved for model inference.
+- The current DR24 sample is metadata-only; it cannot be used as labelled training data.
+- The original frozen model artifact is not authenticated. Any replacement model requires a separate identity and complete evidence.
+- Calibration, uncertainty, abstention, scientific anomaly evaluation, SHAP and independent leakage-aware evaluation remain unverified for the Park cohort.
+- The same accepted pipeline is not yet proven end-to-end through desktop, API, batch, reports and exports.
+- Clean-Windows user acceptance and actual Park handover remain open.
+- Limited Park evaluation terms and third-party rights review remain open.
+
+## 7. Engineering and release rules
+
+- Keep ordinary CI bounded and offline.
+- Run heavy source acquisition only through the approved opt-in workflow.
+- Preserve exact-head evidence and record skipped jobs explicitly.
+- Keep Draft PRs until review and all required checks are complete.
+- Do not merge a PR merely because its checks are green.
+- Do not publish Preview 6 until all applicable acceptance gates and distribution terms are verified.
+- Keep Preview 5 and v0.2.0 immutable.
+- Do not upload scientific datasets, secrets or private artifacts to Git.
+
+The repository declares Python `>=3.11.5,<3.12`. Python remains the primary implementation language and CPU execution remains the required reference path.
+
+## 8. Long-term architecture direction — deferred
+
+The owner-approved Phase 0 architecture work is documented in Draft PR #335. It defines a Python-primary, CPU-complete architecture, a provider-neutral compute contract and a regression plan.
+
+Phase 0 is documentation/design only. Its exact-head engineering checks passed, but the R0–R10 runtime regressions were not implemented or run. It does not authorize implementation of GPU, NPU, hybrid scheduling, native-language modules, Qt/QML migration or cross-platform packaging.
+
+The active Park scope freeze takes precedence. Continue the long-term architecture only after Park delivery or a new written scope decision.
+
+## 9. Operating sequence
+
+1. Complete review and safe merge sequence for the workflow scope guard (PR #332).
+2. Complete exact-head review and CI for the DR24 metadata-probe correction (PR #333).
+3. Reconcile the candidate PR #329 with those required dependencies.
+4. Pin a defensible labelled cohort and source association policy.
+5. Approve and test DR24 transformations and feature compatibility.
+6. Complete model, uncertainty, anomaly and independent-evaluation evidence.
+7. Connect the accepted workflow to the product interfaces.
+8. Complete clean-Windows acceptance, written distribution terms and Park handover.
+
+Do not infer completion from an issue, branch, mock screen or skipped workflow.
+
+## 10. Progress reporting
+
+Do not publish an overall percentage without a fixed, weighted acceptance denominator. Report each gate as PASS, PARTIAL, BLOCKED, NOT VERIFIED or NOT RUN, with its exact evidence and date.
+
+## 11. Related documents
+
+- [README](../README.md)
+- [Project status and execution ledger](PROJECT_STATUS_AND_EXECUTION_LEDGER_2026-11-29.md)
+- [Park Preview 6 roadmap](roadmap/PLATFORM_EXPANSION_ROADMAP.md)
+- [Model Card](MODEL_CARD.md)
+- [Data Card](DATA_CARD.md)
+- [Scientific validation benchmark contract](SCIENTIFIC_VALIDATION_BENCHMARK.md)
+- [Architecture v0.3](architecture/ARCHITECTURE_v0.3.md)
+- [Application / Scientific Core boundary](architecture/APPLICATION_CORE_BOUNDARY.md)
+- [Desktop UI framework evaluation](architecture/DESKTOP_UI_FRAMEWORK_EVALUATION.md)
+- [Phase 0 architecture PR](https://github.com/saeed92m/ztf-classifier/pull/335)
+- [Park delivery tracker](https://github.com/saeed92m/ztf-classifier/issues/158)
