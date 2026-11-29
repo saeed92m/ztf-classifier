@@ -94,3 +94,20 @@
 The recommended strategy is to complete the Park delivery gates first and keep the long-term architecture documented but inactive. No baseline, dependency, backend, model, dataset or production data change is authorized by this session.
 
 The Founder / Project Owner retains final authority over scope, budget, priorities, acceptance and release.
+
+
+## 8. Additional source alignment — worksheet and CIN
+
+The supplied AP-02-140503 worksheet specifies four phases over a six-month applicant planning estimate: infrastructure/data/features; XGBoost/LightGBM; uncertainty/anomaly/validation; and dashboard/documentation/commercialization preparation. This is a submitted planning estimate, not a Park approval or completion record.
+
+The prior execution plan proposes 5–10 objects for an engineering smoke cohort and 30–50 for a product demonstration. These are not statistically sufficient by themselves for independent model validation. The separate 100,000-light-curve target is from the technical dossier, not the worksheet.
+
+The uploaded Cosmic Intelligence Network specification defines a separate, human-in-the-loop subsystem. Its design principles are preserved for later work:
+- ZTF Classifier remains independently useful without CIN.
+- CIN owns task generation, human contributions, quality control, consensus, contributor calibration, expert review and versioned research datasets.
+- Raw responses, validated responses, aggregated responses, expert-reviewed annotations and research-ready datasets remain distinct.
+- Task families include light-curve assessment, image-artifact assessment, pairwise comparison, pattern recognition, novelty and similarity assessment.
+- Gold-standard tasks, repeated independent assessments, blind presentation, contributor calibration and disagreement preservation are required.
+- Human annotations must not directly overwrite the frozen v0.2 benchmark or retroactively change model predictions.
+
+CIN remains a strategic, design-only extension. Runtime implementation is deferred while the Park scope freeze is active.
