@@ -305,8 +305,8 @@ The following worksheet requirements remain blocked or unverified:
 
 - The worksheet contains 15 mapped claims (WKS-01 to WKS-15).
 - The binding scope-freeze policy tracks 16 gates (G1 to G16); G16 is Park presentation and recorded handoff, separate from the 15 worksheet rows.
-- The minimum target of 100,000 labelled light curves comes from the technical project document and the Founder-approved scope freeze. It is active in the delivery plan, but it is **not a literal numeric requirement in worksheet AP-02-140503**.
-- StarEmbed and BTS acquisition remain out of scope under the active freeze. Do not use either as a substitute without a new written Founder decision.
+- Worksheet AP-02-140503 requires traceable labelled public data. It does **not** set a fixed 100,000-light-curve minimum. Do not apply a numeric threshold from another project document as a Preview 6 acceptance gate.
+- Evaluate any candidate labelled source, including BTS or StarEmbed, only against WKS-02: explicit data-use rights, pinned version and hash, label provenance, identity association to DR24, ambiguity accounting and leakage-safe evaluation. Do not assume either source is approved or suitable before those checks pass.
 - The currently approved data paths do not yet provide a verified, independently labelled DR24 cohort at the required scale. ALeRCE outputs remain reference-system labels, not independent astrophysical ground truth. Do not promote model-generated labels to ground truth.
 - The live data workflows require explicit manual authorization. No heavy data acquisition was run for this exact-head verification.
 
