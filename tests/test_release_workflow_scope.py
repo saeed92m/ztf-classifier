@@ -7,7 +7,7 @@ SCIENTIFIC_WORKFLOW = ROOT / ".github" / "workflows" / "scientific-validation.ym
 RELEASE_WORKFLOW = ROOT / ".github" / "workflows" / "release.yml"
 
 
-def test_routine_scientific_workflow_does_not_acquire_cpvs_data() -> None:
+def test_routine_scientific_workflow_does_not_acquire_deferred_or_cpvs_data() -> None:
     workflow = SCIENTIFIC_WORKFLOW.read_text(encoding="utf-8")
 
     forbidden = (
@@ -17,11 +17,13 @@ def test_routine_scientific_workflow_does_not_acquire_cpvs_data() -> None:
         "derive-730k",
         "zenodo.org/records/3886372",
         "zenodo.org/records/5764899",
+        "independent-benchmark-acquisition:",
+        "--benchmark-id star_embed_ztf_40k",
+        "Acquire independent StarEmbed source package",
     )
     for value in forbidden:
         assert value not in workflow
 
-    assert "star_embed_ztf_40k" in workflow
     assert "name: scientific-validation-heavy" in workflow
     assert "ztf_dr24_source_subset" in workflow
     assert "alerce_reference" in workflow
@@ -47,7 +49,6 @@ def test_release_workflow_requires_product_evidence_without_cpvs() -> None:
     assert "frozen-reference-evidence-alerce_reference_frozen_20200609" in workflow
 
 
-
 def test_release_publication_is_manual_and_explicitly_authorized() -> None:
     workflow = RELEASE_WORKFLOW.read_text(encoding="utf-8")
 
@@ -59,7 +60,6 @@ def test_release_publication_is_manual_and_explicitly_authorized() -> None:
     assert "inputs.release_sha" in workflow
     assert '"head_branch": "main"' in workflow
     assert '"conclusion": "success"' in workflow
-
 
 
 def test_release_workflow_never_moves_existing_tags_or_overwrites_releases() -> None:
