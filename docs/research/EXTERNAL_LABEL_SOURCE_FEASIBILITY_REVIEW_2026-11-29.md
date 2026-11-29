@@ -1,0 +1,372 @@
+# External Label-Source Feasibility Review for Park Preview 6
+
+**Document ID:** ZTF-RESEARCH-LABEL-SOURCES-2026-11-29  
+**Status:** Research review — no source approved for ingestion  
+**Review date:** 2026-11-29  
+**Repository baseline inspected:** `main` at `8fe9c47c78b2eb8a2c19025ea012680f10f1af2d`  
+**Parent delivery tracker:** Issue #158  
+**Primary acceptance contract:** Park Windows Prototype — Binding Scope Freeze (2026-11-25)  
+**Approval boundary:** Founder approval in the project conversation on 2026-11-29 authorizes external-source research and feasibility assessment only.
+
+---
+
+## 1. Executive conclusion
+
+No single external catalogue identified in this review supplies a defensible, independently labelled cohort for all 15 frozen ZTF Classifier classes.
+
+The strongest near-term strategy is a **multi-source, evidence-tiered label registry**, not a direct import of one large catalogue:
+
+1. **LEAVES DR1** is a strong candidate source for a subset of variable-star classes. It contains light curves from ASAS-SN, Gaia DR3 and ZTF DR2. Its published ZTF component is approximately 477,976 light-curve entries when the ZTF counts in the paper's class-composition table are summed. This is a count of light-curve entries, not a verified count of unique physical objects. The dataset does not cover the transient, AGN, blazar, YSO or CV/Nova parts of the frozen taxonomy.
+2. **ZTF Bright Transient Survey (BTS)** is a strong candidate for spectroscopically classified transient classes. It provides ZTF identifiers and public classifications, but its selection function is not representative of Galactic variables, AGN or all ZTF sources. BTS is explicitly outside the active Park scope freeze; this review is a research-only exception and does not authorize acquisition or use.
+3. **ASAS-SN Variable Stars Catalog** is a useful candidate for variable-star label discovery and cross-match. Its classification provenance is mixed across catalogue releases and source populations. The catalogue record inspected does not establish a clear commercial-reuse licence.
+4. **Gaia DR3 variability classifications** provide broad class coverage and a large reference population, but the published score is not a calibrated probability. The data are licensed CC BY-NC 3.0 IGO, which creates a commercial-use restriction unless permission is obtained. Gaia classifier outputs must not be treated as independent ground truth.
+
+**Recommendation:** advance LEAVES, BTS/TNS and ASAS-SN to a bounded metadata and rights review. Do not ingest any of them yet. First establish source identifiers, label provenance, licence compatibility, DR24 match yield and class mapping. Keep the v0.2.0 benchmark and model unchanged.
+
+---
+
+## 2. Scope and authority
+
+The active scope freeze limits implementation to the four Park phases and requires every task to map to an acceptance item. It also explicitly excludes new datasets that do not support the Park taxonomy, and identifies BTS as outside the active delivery scope.
+
+The Founder has now approved a narrow exception: **research and evaluate external labelled-data sources for the Park cohort**. This exception does not:
+- approve bulk data acquisition;
+- add a source to the production source registry;
+- authorize data ingestion into the repository or product;
+- authorize changes to the 15-class taxonomy;
+- authorize changes to the v0.2.0 model, benchmark, feature contract or acceptance criteria;
+- authorize model training, calibration or release using a newly identified source.
+
+The current scientific baseline remains:
+- 15 ALeRCE reference classes;
+- 150 benchmark objects, 10 per class;
+- 42 features in the frozen feature contract;
+- XGBoost production baseline identity `baseline_v0.2`;
+- schema 1.1 and historical cutoff 59447.224132.
+
+ALeRCE labels remain reference/weak labels, not independent astrophysical ground truth.
+
+---
+
+## 3. Frozen taxonomy and source coverage
+
+The 15 frozen classes are:
+
+`SNIa, SNIbc, SNII, SLSN, QSO, AGN, Blazar, CV/Nova, YSO, LPV, E, DSCT, RRL, CEP, Periodic-Other`.
+
+A source must not be considered suitable merely because its class names look similar. Each mapping needs a documented scientific definition and evidence level.
+
+| Frozen class | LEAVES DR1 | ASAS-SN variable-star catalogue | Gaia DR3 variability | BTS / public TNS |
+|---|---|---|---|---|
+| SNIa | No | No | No | Strong candidate; spectra/classification |
+| SNIbc | No | No | No | Strong candidate; subtype completeness varies |
+| SNII | No | No | No | Strong candidate; subtype completeness varies |
+| SLSN | No | No | No | Candidate; small and imbalanced population |
+| QSO | No | Not a primary source | Partial AGN/QSO-related products; not equivalent to a spectroscopic reference | Not a complete source; AGN excluded from BTS completeness |
+| AGN | No | Not a primary source | Candidate reference; classifier-derived | Not a complete source |
+| Blazar | No | No | No direct equivalent established | Not a complete source |
+| CV/Nova | No | Possible catalogue overlap; must inspect exact types | No direct broad CV/Nova truth set established | Novae appear, but not a complete CV population |
+| YSO | No | Possible catalogue overlap; must inspect exact types | Candidate labels exist, but require validation | Not a complete source |
+| LPV | Direct class family | Strong candidate | Direct class family | No |
+| E | Direct eclipsing-binary family | Strong candidate | Direct eclipsing-binary family | No |
+| DSCT | Direct class | Strong candidate | Direct class | No |
+| RRL | Direct RR Lyrae family | Strong candidate | Direct RR Lyrae family | No |
+| CEP | Direct class | Strong candidate | Direct class | No |
+| Periodic-Other | ROT is a possible contributor, not an approved equivalence | Requires a formal mapping | Requires a formal mapping | No |
+
+LEAVES provides direct candidate overlap for **five** frozen classes: LPV, E, DSCT, RRL and CEP. ROT may contribute to Periodic-Other only if the project ontology explicitly validates that mapping. Do not force this mapping to increase class coverage.
+
+---
+
+## 4. Candidate source assessments
+
+### 4.1 LEAVES DR1 — priority candidate for variable-star labels
+
+**Primary records**
+- Dataset landing page: https://nadc.china-vo.org/res/r100962/
+- Dataset DOI: https://doi.org/10.12149/100962
+- Paper DOI: https://doi.org/10.3847/1538-4365/ad785b
+- Published paper: Fei et al. (2024), *The Astrophysical Journal Supplement Series*, 275, 10.
+- Dataset licence displayed by NADC: CC BY 4.0.
+
+**Published properties**
+- 977,953 variable-star light curves and 134,592 non-variable light curves.
+- Nine variable subclasses: EA, EW, ROT, RRAB, RRC, CEP, SR, M and DSCT.
+- Source surveys: ASAS-SN, Gaia DR3 and ZTF DR2.
+- The paper's composition table lists approximately 477,976 ZTF light-curve entries across the nine variable classes.
+- The published dataset contains 4.08 GB across eight files.
+
+**Label-generation and processing caveats**
+- ASAS-SN and Gaia candidate variables were selected using catalogue classification probability at or above 0.99.
+- ZTF periodic-variable candidates were selected using false-alarm probability below 0.001.
+- The paper removes points with magnitude errors greater than 99% and excludes curves with fewer than 20 data points.
+- The paper shifts each time series so its first observation is at time zero.
+- Its later preprocessing removes points identified as more than five standard deviations from the mean.
+- The source catalogue methods and label evidence differ by survey. These labels are not a uniform set of spectroscopically confirmed truth labels.
+- The non-variable sample was assembled from positions offset from variable stars and filtered for blend flags. It should be treated as a control/negative sample, not automatically as a spectroscopically confirmed non-variable population.
+- The paper reports an 80:20 class-wise train/test split. The inspected description does not establish a physical-object-grouped split across all surveys and bands. The published scores must not be reused as independent performance evidence for this project.
+
+**Use recommendation**
+- Do not use the packaged light curves as a substitute for raw DR24 observations.
+- First inspect the label-file schema and confirm whether it preserves survey, source identifier, coordinates, coordinate epoch, band and original catalogue provenance.
+- If source identity can be recovered, use the catalogue labels as candidate training references, then retrieve the corresponding raw DR24 light curves.
+- Preserve the original label source and evidence type for every object.
+- Rebuild object-level splits. Group all filters, survey duplicates and aliases for one physical object into one split.
+- Keep LEAVES-derived labels out of the independent evaluation set if they also contribute to training.
+
+**Blocking uncertainties**
+- The paper and landing page inspected do not document enough of the label-file identifier schema to prove that every ZTF DR2 entry can be mapped to a unique physical object and then to DR24.
+- The NADC page states CC BY 4.0, while the dataset includes Gaia DR3-derived content. Gaia DR3 itself is CC BY-NC 3.0 IGO. Obtain written clarification from NADC/authors on the scope of the LEAVES licence and commercial model-training/reuse before product use.
+- The reported ZTF count is a count of light-curve entries. Unique physical-object count and post-DR24-match yield remain unknown.
+
+**Preliminary status:** CONDITIONAL CANDIDATE — metadata, identity and licence review required.
+
+### 4.2 ZTF Bright Transient Survey (BTS) — priority candidate for transient labels
+
+**Primary records**
+- BTS sample and statistics: https://sites.astro.caltech.edu/ztf/bts/bts.php
+- Sample Explorer documentation: https://sites.astro.caltech.edu/ztf/bts/explorer_info.html
+- BTS statistical sample paper: https://doi.org/10.3847/1538-4357/abbd98
+- Current public classifications are largely announced through TNS.
+
+**Published properties**
+- The BTS page reports 11,819 spectroscopically confirmed transients brighter than 19 mag at the time of this review, including 11,675 supernovae and 144 other transients.
+- The catalogue exposes ZTF ID, TNS ID, coordinates, classification and other sample properties.
+- For events meeting the survey's quality and visibility criteria, the BTS reports approximately 95% spectroscopic completeness to 18.5 mag.
+
+**Selection and quality caveats**
+- The high-completeness statement applies only to qualifying extragalactic transients with adequate pre-peak, peak and post-peak coverage, visibility and other survey conditions.
+- BTS is not complete for Galactic variables or non-transients. The Explorer documentation explicitly says these populations are generally removed by the alert filter or scanners and are only retained if they were at some point considered possible extragalactic transients.
+- AGN are excluded from the core BTS transient completeness definition.
+- Subtype completeness is lower than broad SN-type completeness.
+- The Explorer documentation warns that a small number of TNS matches are wrong.
+- The public table can include non-final classifications and does not include non-public classifications.
+
+**Use recommendation**
+- BTS is the strongest candidate in this review for a spectroscopically supported transient-label cohort.
+- Require public classification status and capture classification evidence, date, reported type, spectrum availability and source/report identity.
+- Use the ZTF ID as a candidate join key, but verify the match with coordinates and aliases. Do not trust a TNS cross-match alone.
+- Pin a dated BTS/TNS snapshot and preserve later classification revisions separately.
+- Do not use BTS to represent the full ZTF population or to label periodic variables, AGN or Galactic sources.
+
+**Scope note**
+- BTS remains outside the active Park scope freeze. The Founder-approved activity in this review is limited to feasibility research. Acquisition, source-registry admission and use in the Park cohort require a separate written approval.
+
+**Preliminary status:** HIGH-VALUE RESEARCH CANDIDATE — not authorized for ingestion.
+
+### 4.3 ASAS-SN Catalog of Variable Stars — candidate label index
+
+**Primary record**
+- VizieR catalogue II/366: https://cdsarc.cds.unistra.fr/viz-bin/cat/II/366
+- ReadMe: https://cdsarc.cds.unistra.fr/viz-bin/ReadMe/II/366?format=html&tex=true
+- Catalogue papers include Jayasinghe et al. (2018–2021) and Christy et al. (2023).
+
+**Published properties**
+- The VizieR ReadMe lists 687,695 catalogue records in the available file.
+- The catalogue combines multiple ASAS-SN variable-star catalogue papers and includes cross-identifications.
+- The catalogue description states that candidate variables are classified using a random-forest classifier and visually verified.
+- The constituent papers include new ASAS-SN discoveries and light curves for variables previously discovered by other surveys.
+
+**Caveats**
+- The catalogue is a mixture of source populations and catalogue vintages. A single global label-confidence assumption is not justified.
+- Its magnitude, cadence, saturation and survey-selection properties differ from ZTF.
+- The VizieR record inspected did not expose a populated licence field. Public download access is not, by itself, proof of commercial reuse permission.
+
+**Use recommendation**
+- Use as a candidate label index for periodic and long-period variable classes after recording the original catalogue paper and type for every row.
+- Keep source discovery, catalogue classification and any independent spectroscopic evidence as separate fields.
+- Confirm licence and reuse terms before inclusion in a commercial product or model-training release.
+
+**Preliminary status:** CANDIDATE — provenance and licence review required.
+
+### 4.4 Gaia DR3 variability classifications — broad but restricted reference
+
+**Primary records**
+- ESA Gaia DR3 variability documentation: https://gea.esac.esa.int/archive/documentation/GDR3/Data_analysis/chap_cu7var/sec_cu7var_cls/
+- Processing steps: https://gea.esac.esa.int/archive/documentation/GDR3/Data_analysis/chap_cu7var/sec_cu7var_cls/ssec_cu7var_cls_processing.html
+- Gaia@AIP table metadata: https://gaia.aip.de/metadata/gaiadr3/vari_classifier_result/
+
+**Published properties**
+- Gaia DR3 publishes over 10 million general variability classifications across 24 variability types, with separate galaxy and AGN candidate tables.
+- The pipeline cross-matches literature catalogues, ranks those catalogues by reliability per class, selects training representatives and combines results from multiple classifiers.
+- The published `best_class_score` is the median of normalized ranks of classifier probabilities. It is not a calibrated class probability. Up to 12 classifiers may contribute, depending on source and class.
+
+**Caveats**
+- The Gaia classification is itself a machine-learning result. It is useful as a reference or weak label, but not as independent ground truth for evaluating another classifier.
+- Gaia source positions refer to Gaia epochs and must be propagated with proper motion when appropriate.
+- Gaia DR3 data are published under CC BY-NC 3.0 IGO. Commercial use requires separate authorization.
+
+**Use recommendation**
+- Do not use Gaia classifier output as the independent validation set.
+- Do not include Gaia DR3 data in a commercial training or distribution workflow unless the applicable licence and required permissions are confirmed.
+- If later approved for non-commercial research, retain `best_class_name`, `best_class_score`, source ID, release and classifier metadata separately. Never rename the score as probability or confidence without calibration.
+
+**Preliminary status:** REFERENCE ONLY / COMMERCIAL USE BLOCKED PENDING PERMISSION.
+
+### 4.5 Transient Name Server (TNS) — classification evidence service
+
+**Primary records**
+- TNS API guide: https://www.wis-tns.org/node/20752
+- TNS FAQ: https://www.wis-tns.org/content/faq
+- TNS provides a daily public CSV with basic public object details and Search/Get APIs. API use requires a bot API key.
+
+**Use recommendation**
+- TNS is a candidate source for public transient classifications and associated spectrum metadata.
+- Only public records may be considered.
+- Store classification report identifiers, reporting group, report date, classification type, spectrum availability and revision history.
+- Do not treat every TNS type string as a final spectroscopic label.
+- Confirm terms for automated bulk retrieval and commercial reuse before implementation.
+
+**Preliminary status:** SUPPORTING SOURCE — rights, rate limits and evidence semantics require review.
+
+---
+
+## 5. Source evidence tiers
+
+Use a source-specific evidence tier for each label. Do not assign one tier to an entire catalogue when its constituent rows have different provenance.
+
+| Tier | Evidence | Permitted role |
+|---|---|---|
+| A | Public, reviewed spectroscopic classification with traceable spectrum/report | Primary reference for eligible transient classes and independent evaluation |
+| B | Published expert-curated or visually reviewed catalogue classification with source-level provenance | Training reference; independent evaluation only after case-level evidence review |
+| C | Catalogue/model-derived class with a score, probability threshold or statistical selection | Weak-label training or exploratory analysis only; not independent ground truth |
+| D | Candidate/control label inferred from absence of variability or from a selection procedure | Control population only; never claim confirmed physical class without supporting evidence |
+| U | Unknown, conflicting, ambiguous or insufficiently documented evidence | Exclude from supervised target labels; preserve for audit |
+
+LEAVES must be decomposed by original source and evidence type. Its ASAS-SN, Gaia and ZTF-derived rows must not automatically receive the same tier.
+
+---
+
+## 6. Cross-match and data-integrity requirements
+
+No catalogue ID from one survey or data release may be assumed to equal a ZTF DR24 OID.
+
+Before accepting any external label, the match process must:
+1. Preserve the external source ID and original coordinates.
+2. Record coordinate reference frame, epoch and proper-motion fields where available.
+3. Propagate positions to a common epoch when the source has significant proper motion.
+4. Record the match radius, angular separation and all plausible alternatives.
+5. Preserve one-to-many and ambiguous matches; do not silently select the nearest candidate.
+6. Verify ZTF DR24 object identity and HATS OID semantics against the current data contract.
+7. Group all bands, duplicate survey entries and aliases belonging to one physical object before splitting.
+8. Keep conflicting labels and their sources; do not overwrite disagreement.
+9. Record source release, retrieval date, query, schema, licence, hashes and transformation history.
+10. Pin the resulting cohort and publish a machine-readable manifest before model training.
+
+A label match must be classified as `PASS`, `FAIL`, `UNKNOWN` or `AMBIGUOUS`. Unknown and ambiguous matches are not training labels.
+
+---
+
+## 7. Recommended Park cohort design
+
+A single flat merge of all source catalogues is not recommended.
+
+Use a staged, hierarchical cohort:
+
+### Cohort V — periodic and persistent variables
+- LEAVES and ASAS-SN are candidate sources.
+- Initial direct class overlap: E, RRL, CEP, LPV and DSCT.
+- ROT-to-Periodic-Other requires a formal ontology decision.
+- Non-variable/control records require their own evidence policy.
+
+### Cohort T — transient classes
+- BTS and public TNS classifications are candidate sources.
+- Prioritize public, spectroscopically supported SN Ia, SN Ibc, SN II and SLSN records.
+- Preserve subtype uncertainty and do not infer a subtype from a broad or incomplete report.
+
+### Cohort X — remaining classes
+- QSO, AGN, Blazar, CV/Nova and YSO need separately evaluated catalogues.
+- Potential catalogues include literature-backed quasar/blazar catalogues, AAVSO VSX/GCVS, published CV catalogues and curated YSO catalogues.
+- These sources have not been fully assessed in this review. Their availability, class definitions, cross-match yield and commercial terms remain open.
+
+### Cohort assembly and evaluation
+- Do not change the frozen v0.2.0 class order or model.
+- Treat any new training dataset and model as a separately versioned experimental artefact.
+- Keep the 100,000-labelled-light-curve target from the technical project document distinct from the worksheet wording.
+- Count unique physical objects and light-curve records separately. A multi-band source may contribute more than one light curve but remains one physical object.
+- Build object-disjoint train, calibration, validation and test partitions. No object, alias, filter curve or duplicate observation may cross partitions.
+- Use time-aware evaluation where the scientific question requires future observations.
+- Reserve genuinely independent, high-evidence labels for evaluation. Do not evaluate against labels that trained the model.
+- Report per-class counts, class imbalance, label tier, survey origin, magnitude/cadence coverage, match yield and exclusion reasons.
+- Train the Park model using the specified XGBoost or LightGBM workflow. LEAVES' published Random Forest model and reported metrics are not a substitute for project evaluation.
+
+---
+
+## 8. Licensing and commercial-use review
+
+| Source | Public access evidence | Licence/use finding | Current decision |
+|---|---|---|---|
+| ZTF DR24 via IRSA | Public HATS products | IRSA states most hosted public data have no usage restrictions; cite and acknowledge the archive | Existing approved source |
+| LEAVES DR1 | Public download page | NADC displays CC BY 4.0; underlying Gaia-derived content creates a licence-scope question | Written clarification required |
+| ASAS-SN / VizieR II/366 | Public catalogue access | Accessible record did not establish a clear commercial-use licence | Obtain provider/CDS clarification |
+| Gaia DR3 variability | Public archive/table access | CC BY-NC 3.0 IGO | Do not use commercially without authorization |
+| BTS / TNS | Public sample and public classifications | Bulk reuse and commercial terms were not conclusively established in this review | Obtain written terms before ingestion |
+
+This table is a research finding, not legal advice. Public accessibility must not be treated as permission to redistribute, train commercial models, or include source data in a shipped installer.
+
+---
+
+## 9. Research decisions
+
+| ID | Decision | Status |
+|---|---|---|
+| RS-01 | Use a multi-source, evidence-tiered label registry rather than one merged catalogue | Recommended |
+| RS-02 | Advance LEAVES to metadata, identity and licence review for variable classes | Recommended |
+| RS-03 | Evaluate BTS/TNS as a transient-only source under the research exception | Recommended; not approved for ingestion |
+| RS-04 | Evaluate ASAS-SN as a source-level variable-star label index | Recommended |
+| RS-05 | Do not treat Gaia `best_class_score` as a probability or independent truth | Required |
+| RS-06 | Do not use Gaia DR3 commercially without permission | Required |
+| RS-07 | Do not count light-curve entries as unique objects | Required |
+| RS-08 | Do not use LEAVES published random split metrics as independent project validation | Required |
+| RS-09 | Preserve v0.2.0 and all frozen benchmark/model artifacts | Required |
+| RS-10 | No source is admitted to the production registry or Park cohort by this review | Required |
+
+---
+
+## 10. Next actions and approval gates
+
+### Research-only actions that may proceed
+1. Inspect the LEAVES label-file schema only after a bounded metadata-download authorization or written schema response from the authors.
+2. Ask NADC/authors to clarify the CC BY 4.0 scope for Gaia-derived records and commercial model training.
+3. Ask CDS/ASAS-SN to clarify commercial reuse terms for catalogue records and derived labels.
+4. Confirm BTS/TNS bulk retrieval and commercial-use terms.
+5. Complete a source-to-taxonomy mapping for QSO, AGN, Blazar, CV/Nova and YSO using literature-backed catalogues.
+
+### Actions requiring separate Founder approval
+- Downloading source datasets or bulk catalogues.
+- Running a cross-match against DR24 at scale.
+- Adding a new source adapter or source registry entry.
+- Creating or storing a new labelled cohort.
+- Training, calibrating or evaluating a model on newly admitted data.
+- Changing the Park scope freeze or scientific acceptance criteria.
+
+### Completion criteria for this research phase
+- Source schema and identifiers are verified.
+- Label evidence is traceable at row level.
+- Licence terms are documented for commercial use.
+- Class mappings are approved and scientifically justified.
+- Expected unique-object yield after DR24 matching is measured.
+- A reproducible acquisition and matching plan is ready for approval.
+
+Until these conditions are met, the labelled-cohort gate remains **BLOCKED**. No scientific validation or Preview 6 release readiness is claimed.
+
+---
+
+## 11. References
+
+1. Fei, Y. et al. (2024), *LEAVES: An Expandable Light-curve Data Set for Automatic Classification of Variable Stars*, ApJS 275, 10. https://doi.org/10.3847/1538-4365/ad785b
+2. National Astronomical Data Center, LEAVES DR1. https://nadc.china-vo.org/res/r100962/
+3. Jayasinghe et al. (2018–2021), ASAS-SN Catalog of Variable Stars, VizieR II/366. https://cdsarc.cds.unistra.fr/viz-bin/cat/II/366
+4. Gaia DR3 Documentation, General Classification. https://gea.esac.esa.int/archive/documentation/GDR3/Data_analysis/chap_cu7var/sec_cu7var_cls/
+5. Gaia DR3 Documentation, Classification Processing Steps. https://gea.esac.esa.int/archive/documentation/GDR3/Data_analysis/chap_cu7var/sec_cu7var_cls/ssec_cu7var_cls_processing.html
+6. ZTF Bright Transient Survey. https://sites.astro.caltech.edu/ztf/bts/bts.php
+7. BTS Sample Explorer Documentation. https://sites.astro.caltech.edu/ztf/bts/explorer_info.html
+8. Kim et al. (2020), *The Zwicky Transient Facility Bright Transient Survey. II. A Public Statistical Sample for Exploring Supernova Demographics*. https://doi.org/10.3847/1538-4357/abbd98
+9. Transient Name Server API guide. https://www.wis-tns.org/node/20752
+10. Transient Name Server FAQ. https://www.wis-tns.org/content/faq
+11. IRSA Terms of Use. https://irsa.ipac.caltech.edu/data_use_terms.html
+12. IRSA ZTF DR24 HATS tutorial. https://caltech-ipac.github.io/irsa-tutorials/ztf-lightcurves/
+
+---
+
+**Final status:** Research review complete at the documentary level. LEAVES is the leading variable-star dataset candidate; BTS/TNS is the leading transient-label candidate; ASAS-SN is a useful label index; Gaia DR3 is restricted and must not be treated as ground truth. The DR24 labelled cohort remains unbuilt and unverified.
