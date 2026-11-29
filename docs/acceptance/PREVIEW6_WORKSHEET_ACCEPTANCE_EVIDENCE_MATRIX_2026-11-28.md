@@ -3,7 +3,7 @@
 - Date: 2026-11-28
 - Status: **NOT READY — evidence ledger only**
 - Controlling source: Park acceptance worksheet AP-02-140503, uploaded as `261007-091750-354.docx`
-- Audited base revision: `main@18fa1a822b159463c0e551b337415dfd139009ba`; current PR #329 head: `fbd2403153cb92b2a9f16e21d9c46350cf309851`. The earlier code-head evidence below is retained as historical evidence; current-head runs are listed in the addendum.
+- Audited base revision for this update: `main@8fe9c47c78b2eb8a2c19025ea012680f10f1af2d`; current PR #329 head: `10aec8f79aa18855f03f8f6bbcb7738259456d6e`. Earlier evidence sections are historical unless the latest-head addendum explicitly supersedes them.
 - Delivery format: Founder-selected Windows installable GitHub pre-release
 - Scope rule: This matrix maps worksheet claims only. It does not import requirements from the separate technical dossier.
 
@@ -192,7 +192,9 @@ This correction changes the recommended implementation path, not the acceptance 
 - StarEmbed provides MJD arrays, magnitude arrays, magnitude-error arrays and delta-time arrays. DR24 native extraction currently uses HMJD and native DR24 magnitudes. Time and photometry semantics must be reconciled in a new, explicit model input contract; do not silently rename MJD to HMJD or claim direct parity.
 
 
-## 9. Current-head and founder installation update — 2026-11-29
+## 9. Historical current-head and founder installation update — 2026-11-29 (superseded)
+
+> This section records an earlier PR head and is retained for audit history. Use Section 10 for the current PR head and current evidence.
 
 This addendum supersedes earlier statements that the current exact-head CI or Windows installer checks were still running. Historical evidence above remains historical and must not be used as current-head evidence.
 
@@ -253,3 +255,65 @@ For PR #332 head `438c1170038e9ef28af5bfdedf9c3f6560574592`:
 **NO-GO remains in force.**
 
 The Founder’s installation feedback improves desktop usability evidence. It does not close the scientific gaps. Keep both PRs Draft until their review conditions are met. Do not publish Preview 6 until every applicable worksheet claim has end-to-end evidence, the full installed workflow passes on a clean Windows system, scientific gates pass, and written Park evaluation/distribution terms are approved.
+
+
+## 10. Latest exact-head verification and release decision — 2026-11-29
+
+### Repository integration state
+
+- Current main: `8fe9c47c78b2eb8a2c19025ea012680f10f1af2d`.
+- PRs #332 (external-acquisition scope guard), #333 (DR24 metadata-only/fail-closed contract), #335 (heterogeneous-computing Phase 0 design), and #336 (Handbook/roadmap/documentation synchronization) are merged.
+- PR #329 remains OPEN / DRAFT. Current head: `10aec8f79aa18855f03f8f6bbcb7738259456d6e`.
+- No Preview 6 tag or GitHub Release exists.
+
+### Exact-head engineering evidence for PR #329
+
+- CI run [46277853378](https://github.com/saeed92m/ztf-classifier/actions/runs/46277853378): all eight jobs passed — Format Check, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and CI Gate.
+- Test Suite: **822 passed, 14 skipped, 9 warnings**. Skipped tests are not passes.
+- CodeQL run [46277853331](https://github.com/saeed92m/ztf-classifier/actions/runs/46277853331): passed.
+- Product Scope Audit run [46277853342](https://github.com/saeed92m/ztf-classifier/actions/runs/46277853342): passed.
+- DR24 Batch Workbench UI Contract run [46277853368](https://github.com/saeed92m/ztf-classifier/actions/runs/46277853368): passed.
+- Scientific Validation run [46277853428](https://github.com/saeed92m/ztf-classifier/actions/runs/46277853428): the benchmark/lifecycle contract passed. Source provenance acquisition, DR24/ALeRCE source-backed evidence and historical ALeRCE reference verification were skipped. This is not scientific model validation.
+
+### Exact-head Windows evidence
+
+- Windows Desktop Preview Build run [46277853468](https://github.com/saeed92m/ztf-classifier/actions/runs/46277853468): the hosted Windows job passed.
+- The frozen application self-test and real WebView2 GUI smoke passed.
+- The NSIS installer built. Silent install, installed-app self-test, GUI smoke, launch and uninstall passed. The test also verified that uninstall preserved user data.
+- The installer checksum and build manifest were generated. The installer is **UNSIGNED_CHECKSUMMED**; checksum integrity is not publisher authentication.
+- Artifact ID: `15316079760`; size: 174,472,771 bytes. Archive SHA-256: `81ae6ef9497cd8d66a5762837a5345ef3b8c789e3575f6c45dccf625a065fbad`.
+- This is a temporary Actions artifact, not a GitHub Release.
+- The live DR24 HATS smoke was **SKIPPED** because the run did not receive explicit `run_heavy=true`. The manifest records `dr24_live_smoke_status=NOT_RUN`.
+- The GitHub publish job was skipped. No Preview 6 tag or release was created.
+
+### Current acceptance status
+
+The current Preview 6 candidate provides desktop packaging, a local API, raw DR24 lookup, descriptive diagnostics, provenance-aware export and experimental single-OID/single-filter feature extraction. It does **not** invoke a classifier. The feature response remains `classification_status=NOT_EVALUATED`.
+
+The following worksheet requirements remain blocked or unverified:
+- WKS-02: pinned labelled public data and source-to-DR24 identity associations.
+- WKS-03/WKS-04: production-approved QC and independently validated feature semantics.
+- WKS-05: accepted XGBoost/LightGBM training and evaluation. The original frozen v0.2.0 production artifact is still unavailable; a replacement must have a new identity and lineage.
+- WKS-06/WKS-07: DR24 calibration, uncertainty and measurable abstention.
+- WKS-08: distinct scientific anomaly method and evaluation.
+- WKS-09: model-bound SHAP evidence and stability checks.
+- WKS-10: independent, leakage-aware and temporal evaluation.
+- WKS-11/WKS-12/WKS-13: the installed dashboard, API, batch, reports and exports do not yet execute the accepted scientific model workflow.
+- WKS-14/WKS-15: four-phase outputs, complete technical documentation and commercialization preparation are not complete.
+
+### Scope and source hierarchy
+
+- The worksheet contains 15 mapped claims (WKS-01 to WKS-15).
+- The binding scope-freeze policy tracks 16 gates (G1 to G16); G16 is Park presentation and recorded handoff, separate from the 15 worksheet rows.
+- The minimum target of 100,000 labelled light curves comes from the technical project document and the Founder-approved scope freeze. It is active in the delivery plan, but it is **not a literal numeric requirement in worksheet AP-02-140503**.
+- StarEmbed and BTS acquisition remain out of scope under the active freeze. Do not use either as a substitute without a new written Founder decision.
+- The currently approved data paths do not yet provide a verified, independently labelled DR24 cohort at the required scale. ALeRCE outputs remain reference-system labels, not independent astrophysical ground truth. Do not promote model-generated labels to ground truth.
+- The live data workflows require explicit manual authorization. No heavy data acquisition was run for this exact-head verification.
+
+### Release decision
+
+**NO-GO for publishing Preview 6.**
+
+The engineering candidate is ready for further controlled product work, not for scientific or Park acceptance. Keep PR #329 Draft and preserve the release-note NO-GO marker until all applicable worksheet claims have end-to-end evidence, the technical-plan cohort target is resolved under the approved scope, the full installed workflow passes on a clean Windows target, and written Park evaluation/distribution terms are approved.
+
+Preview 5 remains immutable. No scientific PASS, Park acceptance or public Preview 6 release is claimed.

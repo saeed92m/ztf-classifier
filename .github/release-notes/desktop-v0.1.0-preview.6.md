@@ -91,3 +91,22 @@ Do not create the `desktop-v0.1.0-preview.6` tag or publish a GitHub pre-release
 5. The release notes are updated with exact commit hashes, workflow run IDs, test outcomes, compatibility, upgrade instructions and remaining risks.
 
 Preview 5 tags, assets and release notes remain unchanged.
+
+
+## Latest exact-head verification — 2026-11-29
+
+Current PR #329 head: `10aec8f79aa18855f03f8f6bbcb7738259456d6e`.
+
+- CI run [46277853378](https://github.com/saeed92m/ztf-classifier/actions/runs/46277853378): all eight jobs passed; **822 passed, 14 skipped, 9 warnings**.
+- CodeQL [46277853331](https://github.com/saeed92m/ztf-classifier/actions/runs/46277853331): passed.
+- Product Scope Audit [46277853342](https://github.com/saeed92m/ztf-classifier/actions/runs/46277853342): passed.
+- DR24 Batch Workbench UI Contract [46277853368](https://github.com/saeed92m/ztf-classifier/actions/runs/46277853368): passed.
+- Scientific Validation [46277853428](https://github.com/saeed92m/ztf-classifier/actions/runs/46277853428): benchmark/lifecycle contracts passed; source provenance, DR24/ALeRCE and historical-reference jobs were skipped. This is not scientific model validation.
+- Windows Desktop Preview Build [46277853468](https://github.com/saeed92m/ztf-classifier/actions/runs/46277853468): installer build, frozen-app self-test, WebView2 GUI smoke, silent install, installed-app self-test, launch, uninstall and user-data preservation passed.
+- The live DR24 smoke was skipped because `run_heavy=true` was not supplied. The build manifest records `dr24_live_smoke_status=NOT_RUN`.
+- Temporary Actions artifact: ID `15316079760`, size 174,472,771 bytes, archive SHA-256 `81ae6ef9497cd8d66a5762837a5345ef3b8c789e3575f6c45dccf625a065fbad`. This is not a public release.
+- The GitHub publish job was skipped. No Preview 6 tag or release exists.
+
+The worksheet contains 15 mapped claims. The binding scope-freeze policy tracks 16 gates, including the separate Park presentation/handoff gate G16. The 100,000-labelled-light-curve minimum comes from the technical project document and the active scope freeze; it is not a literal numeric requirement in worksheet AP-02-140503.
+
+**Release decision remains NO-GO.** The current feature action reports `classification_status=NOT_EVALUATED`. The labelled cohort, accepted classifier, calibration, abstention, distinct anomaly evaluation, SHAP, independent/temporal validation, full end-to-end installed workflow, Park target-machine acceptance and written evaluation/distribution terms remain incomplete.
