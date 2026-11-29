@@ -8,7 +8,7 @@ A CPU-first Astronomical Data Analysis & Discovery Platform for Zwicky Transient
 **Release:** `v1.0.1` (immutable)
 **Status:** v1.0.1 software release is published and immutable. Windows Preview 5 remains the latest published desktop pre-release. Preview 6 is an open Draft candidate (PR #329), not a published release. Engineering CI, CodeQL, Workbench contract, and Windows installer checks passed on the recorded candidate head; source-backed scientific validation and Park acceptance remain incomplete.
 
-The v0.2 core pipeline includes:
+The v0.2 software contracts and implementation define the following capabilities when the required compatible model artifacts and calibration state are available:
 
 * light-curve acquisition and validation;
 * feature extraction;
@@ -18,7 +18,7 @@ The v0.2 core pipeline includes:
 * out-of-distribution (OOD) scoring;
 * historical and temporal evaluation;
 * versioned model-artifact contracts and production-inference interfaces;
-* production inference;
+* production-inference interfaces, conditional on an authenticated compatible model artifact;
 * single-object and batch inference interfaces.
 
 The current benchmark contains **150 ZTF objects across 15 ALeRCE classes**. ALeRCE classifications are used as benchmark labels and are not treated as independent ground truth.
@@ -120,7 +120,7 @@ reports/tables/final_feature_set_v0.2.parquet
 
 The production model contract identifies the frozen v0.2 model configuration. The original production artifact must be recovered and independently authenticated before production use; see Issue #282. Code support for an artifact format does not prove that the original artifact is available.
 
-The artifact includes:
+The expected production artifact manifest includes:
 
 * model configuration;
 * trained classifier;
@@ -135,16 +135,16 @@ The application contains support for artifact schema **1.1** and compatibility h
 
 ## Conformal prediction
 
-Conformal diagnostics are calibrated from held-out predictions and persisted with the production artifact.
+The v0.2 contract defines conformal diagnostics calibrated from held-out predictions and persisted with a versioned production artifact. The original artifact is not currently authenticated; current availability is not verified.
 
-Production inference can expose:
+When a compatible authenticated model and calibration state are available, the inference contract can expose:
 
 * significance level (`alpha`);
 * conformal threshold;
 * prediction set;
 * prediction-set size.
 
-Conformal outputs are available through both the JSON prediction interface and the batch Parquet interface.
+The software defines JSON and batch Parquet output contracts for conformal diagnostics. Park-cohort availability remains NOT_VERIFIED.
 
 ## Out-of-distribution detection
 
@@ -168,9 +168,9 @@ The OOD feature contract contains **42 features**, matching the frozen model fea
 
 ## Production inference
 
-The production inference layer loads a persisted artifact and performs inference using the stored model, preprocessing, calibration, conformal diagnostics, and OOD configuration.
+When a compatible authenticated artifact is available, the production inference layer loads its model, preprocessing, calibration, conformal diagnostics, and OOD configuration. The original frozen v0.2 production artifact is not currently authenticated in accessible repository evidence.
 
-Production outputs preserve model and diagnostic metadata so that downstream consumers can distinguish the exact artifact contract used for inference.
+The output contract preserves model and diagnostic metadata so downstream consumers can identify the artifact contract used for inference.
 
 ## Command-line interface
 
@@ -271,7 +271,7 @@ Empty batch outputs are rejected by the application contract.
 
 ## Security and artifact handling
 
-The production OOD artifact contains a `joblib` model file. Treat model artifacts as executable-trust-boundary inputs: only load artifacts from trusted sources and verify their manifest/checksum integrity before loading. Do not accept untrusted `joblib` files in a public inference service.
+An OOD artifact may contain a `joblib` model file. Treat model artifacts as executable-trust-boundary inputs: only load artifacts from trusted sources and verify their manifest/checksum integrity before loading. Do not accept untrusted `joblib` files in a public inference service.
 
 ## Reproducibility
 
@@ -284,11 +284,11 @@ Primary environment:
 * Ubuntu 26.04 LTS
 * WSL2
 
-The repository contains reproducibility, provenance, checksum validation, ingestion diagnostics, and artifact-contract components intended to make model production and inference auditable. CI uses the committed `requirements.lock` environment captured from a verified Python 3.11.16 Ubuntu runner. The CI gate also validates formatting, coverage reporting, package builds, wheel installation, and dependency security auditing.
+The repository contains reproducibility, provenance, checksum validation, ingestion diagnostics, and artifact-contract components intended to make model production and inference auditable. This software support does not prove that the original production artifact is available. CI uses the committed `requirements.lock` environment captured from a verified Python 3.11.16 Ubuntu runner. The CI gate also validates formatting, coverage reporting, package builds, wheel installation, and dependency security auditing.
 
 ## Validation status
 
-The production inference and batch-output contracts are covered by focused automated tests.
+The software's production-inference and batch-output contracts are covered by focused automated tests. These contract tests do not authenticate the original frozen model artifact or establish scientific validity on the Park cohort.
 
 Current validated areas include:
 
@@ -331,7 +331,7 @@ reports/                Frozen benchmark specifications and tables
 
 ## Scope and scientific limitations
 
-This repository is a production-oriented research pipeline and benchmark foundation. It provides validated production inference interfaces, but the benchmark itself remains intentionally limited and is not a claim of population-level ZTF performance.
+This repository is a research pipeline and benchmark foundation with tested production-inference software contracts. The original frozen production artifact is not currently authenticated, and the benchmark is intentionally limited; it is not a claim of population-level ZTF performance.
 
 The benchmark is intentionally small and balanced. Its labels originate from ALeRCE and therefore should not be interpreted as independent astrophysical ground truth.
 
