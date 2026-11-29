@@ -153,7 +153,7 @@ This section records a source-metadata audit. It does not mark any scientific ac
 - Therefore, direct string equality between StarEmbed `sourceid` and DR24 `objectid` is invalid as an association rule.
 - Any DR24 association requires a documented positional/catalog cross-match, uncertainty-aware matching, ambiguity handling and retained unmatched records. The association must not be inferred from a label or approximate identifier.
 - The repository manifest currently uses `revision: resolve_at_acquisition`. This is not an immutable dataset pin. A concrete Hub commit/revision and file-level hashes must be recorded before any model training or acceptance run.
-- The source page describes the dataset and schema. The current evidence reviewed here does not independently establish the repository manifest's MIT license claim. License metadata and redistribution rights must be checked against the exact pinned revision before packaging or distribution.
+- The current Hugging Face dataset page displays MIT license metadata and reports 42,585 rows (560 MB). This supports the repository manifest's stated license field at the page level, but the exact dataset revision, its file inventory and any upstream component restrictions still need to be pinned and reviewed before redistribution.
 
 ### ZTF BTS cross-match catalog
 
