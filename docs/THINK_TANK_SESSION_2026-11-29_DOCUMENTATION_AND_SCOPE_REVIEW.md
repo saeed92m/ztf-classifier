@@ -158,3 +158,224 @@ The latest PR #329 head `57f773f537c10863b7b8bbd6abfc480cb13f23b9` adds document
 ### Decision
 
 Keep Preview 6 publication NO-GO. Do not train on pseudo-labels, do not claim model inference from the feature-only path, and do not weaken source, identity, calibration, anomaly or evaluation gates. The 100,000-labelled-light-curve target remains active under the technical-plan scope freeze, although it is not a literal numeric statement in the worksheet.
+
+
+## 13. Independent research review — 2026-11-29
+
+### 13.1 Review method and authority
+
+This addendum combines the 16 specialist perspectives in Section 2, a separate Red Team review, the current GitHub repository and workflow evidence, the supplied project documents and the Park scope-freeze policy, plus primary ZTF/IRSA, NADC, Gaia/ESA and peer-reviewed research sources.
+
+This is a role-based technical review, not a vote by 16 independent human experts. The Founder retains authority over scope, budget, scientific acceptance and release.
+
+The controlling delivery scope remains the Park Windows prototype. This review does not authorize CPVS workflow execution, large archive acquisition, model training, baseline changes, CIN runtime work, platform expansion, merge or release.
+
+### 13.2 Repository and product state
+
+At the time of this review:
+- Main is 8fe9c47c78b2eb8a2c19025ea012680f10f1af2d.
+- PR #329 is the Preview 6 Draft candidate. Its latest recorded code-head engineering and hosted Windows checks passed, but source-backed scientific jobs and publication were skipped.
+- PR #337 is the documentation/status synchronization Draft. Its latest head is ea0127e661e0ad080d66e4177ce4c649f024d6d1.
+- PR #338 is the external label-source research Draft. Its latest head is 3e3d4812c462f757d082362db4a0f1cb175594bc. Automated review findings were closed. Scientific Validation passed, but two CI runs were still in progress or queued at the last status check.
+- PRs #332, #333, #335 and #336 are merged.
+- Preview 5 remains the latest published desktop pre-release. Preview 6 is not released.
+- The frozen v0.2.0 scientific baseline remains protected.
+
+A documentation consistency defect was found in PR #337: its introduction and roadmap use G1–G16, but the Handbook gate table still used G1–G11. This addendum corrects the Handbook table to match the binding scope-freeze policy. The Status Ledger already uses G1–G16. The policy defines 16 gates; G16 is Park presentation and recorded handoff. The worksheet has 15 separate claim rows (WKS-01–WKS-15).
+
+No whole-project completion percentage is reported. The project has no approved weighted denominator.
+
+### 13.3 ZTF DR24 and HATS data semantics
+
+Primary source: https://caltech-ipac.github.io/irsa-tutorials/ztf-lightcurves/
+
+Verified source facts:
+- DR24 HATS provides a Lightcurves catalog and an Objects Table.
+- The Lightcurves catalog stores a nested time series with timestamps, magnitudes, uncertainties and quality flags.
+- The Objects Table stores per-object summary statistics.
+- The light-curve identifier is objectid; the Objects Table identifier is oid. IRSA documents these as the same ZTF object identifier and uses them for table joins.
+- ZTF object IDs are defined per filter, field and quadrant. One physical astrophysical source can therefore map to multiple OIDs.
+- The Objects Table can contain sources absent from, or sparsely represented in, the Lightcurves catalog because the source lists use deeper co-added reference images.
+
+Engineering and scientific consequences:
+1. Preserve the native OID and its filter, field and quadrant context.
+2. Keep the physical-source identity as a separate entity.
+3. Preserve all candidate associations, angular separations, ambiguity and unmatched states.
+4. Do not select the nearest OID automatically.
+5. Do not treat Objects Table metadata as a light curve or a label.
+6. Do not treat a metadata-only probe as a model-ready cohort.
+7. Pin time units, time scale, photometric system, error semantics and quality-flag policy before feature extraction.
+
+A 1-arcsecond cone is a useful diagnostic starting point in the IRSA tutorial. It is not a universal identity rule. A production association method must test local source density, positional uncertainty, epoch propagation and nearby alternatives. Where proper motion data are used, propagate positions to the relevant observation epoch and record the astrometric source and epoch.
+
+The current 100-object LEAVES-to-DR24 cross-match has NOT run. No match yield, OID count, unmatched rate or ambiguity rate is claimed.
+
+### 13.4 LEAVES DR1: labels, taxonomy and source limitations
+
+Primary sources:
+- https://nadc.china-vo.org/res/r100962/?lang=en
+- https://doi.org/10.3847/1538-4365/ad785b
+
+The NADC record describes LEAVES DR1 as a compatible light-curve dataset assembled from ASAS-SN, Gaia DR3 and ZTF DR2. It reports 977,953 variable light curves and 134,592 non-variable light curves. Its nine variable subclasses are EA, EW, ROT, RRAB, RRC, CEP, SR, M and DSCT.
+
+The supplied labels file audit recorded:
+- 1,112,515 rows and 1,100,564 unique identifiers;
+- 11,951 identifiers with both g and v rows;
+- 13 distinct class strings;
+- zero null cells and zero exact duplicate rows;
+- 81 identifiers with conflicting leaf labels across g and v; all 81 use the ASASSN-V identifier namespace;
+- all 477,947 ZTFJ identifiers parse under the documented coordinate-name pattern.
+
+The 13 class strings must not be treated as 13 flat model classes. The reconciled interpretation is 10 leaf classes (nine variable classes plus Non-var) and three Gaia-derived parent labels (EB, LPV and RR). The parent labels must not be flattened into child labels without source-level evidence.
+
+The 81 conflicts remain unresolved. Do not delete, overwrite or auto-resolve them. The next valid step is source-level provenance analysis for those 81 identifiers: retrieve the exact upstream catalogue rows, class assignment method, band definition, source identifier, publication/version and any class hierarchy mapping. Determine whether the conflict is caused by band-specific classification, cross-match ambiguity, source blending, catalogue revisions or another mechanism. These are hypotheses, not established causes.
+
+The LEAVES g/v bands must not be assumed to be the ZTF g/r filters. Preserve each survey's native band definitions.
+
+The fixed 100-object ZTFJ sample was generated and its coordinate parsing was independently reproduced. The DR24 cross-match itself remains NOT RUN.
+
+### 13.5 LEAVES and Gaia licensing
+
+The NADC LEAVES landing page displays a CC BY 4.0 licence for the dataset record. Gaia DR3 data are separately distributed through ESA's Space Science Archives under CC BY-NC 3.0 IGO terms. ESA's terms state that commercial use requires prior authorisation or a licence request.
+
+Sources:
+- NADC LEAVES record: https://nadc.china-vo.org/res/r100962/?lang=en
+- ESA Space Science Archives terms: https://www.cosmos.esa.int/web/esdc/terms-and-conditions
+- Gaia DR3 table metadata: https://gaia.aip.de/metadata/gaiadr3/gaia_source/
+
+The public LEAVES record does not, by itself, resolve the rights chain for every embedded or derived Gaia component. Do not assume that the dataset-level CC BY 4.0 notice overrides the source-level ESA terms. Before commercial distribution, obtain written clarification from NADC/LEAVES authors and ESA on the exact derived data fields, permitted transformations, redistribution and commercial use. Keep the licence gate BLOCKED until that evidence is recorded.
+
+### 13.6 CPVS discrepancy — archived evidence, not an active workstream
+
+The CPVS issue is explicitly frozen by the binding Park scope decision. This section summarizes existing evidence only. No CPVS workflow was dispatched in this review.
+
+Archived figures:
+- Parent Table 2: 781,602 objects.
+- Published Table 4 reference: 730,184 objects.
+- Reconstructed two-band SNR candidates: 741,786 objects.
+- Candidate-only residuals: 11,602.
+- Published-only residuals: zero.
+
+The archived full-parent scan reported that approximate, exact and inverse-error SNR formulas produced the same candidate set. The tested permissive flag policies did not change it. A strict flag == 0 rule removed published members and is not acceptable as a substitute.
+
+The four-field diagnostic (gmag, rmag, Per-g, Per-r) gives an exact intersection with the 730,184 published IDs when applied to the reconstructed candidate set. It is not a sufficient parent-wide selector: 55 additional parent objects pass those four metadata fields but are not published members. This is an empirical discriminator, not proof of the publisher's intended rule.
+
+The 11,602 residual partition in the archived audit was:
+- 11,580 fail both the parent mean-magnitude pair and the per-band-period pair;
+- 17 pass both mean magnitudes but fail the per-band-period pair;
+- 5 pass the period pair but lack a positive g-band mean magnitude;
+- zero pass all four fields.
+
+The full-parent raw-data scan also found 55 four-field-complete controls that are not candidates because their raw two-band observations are incomplete. Missing raw rows must remain UNKNOWN until source identity, archive coverage and row provenance are reconciled. They must not be described as low-SNR failures without evidence.
+
+The 100-object lineage run recorded under PR #295 sampled raw/Table 2 row-count mismatches. It was not the fixed 100-object sample of candidate-only residuals required by the original CPVS diagnostic plan. Its coordinate aliases are leads only; no SourceID remapping is justified by angular proximity alone.
+
+A separate epoch-scale conflict remains in the archived work: the paper's phase equation defines t as MJD, the CDS ReadMe labels the raw time field MJD, while the Zenodo text description labels it HJD. The exact raw values and transformation must be verified before phase-fold or MGPR results can be accepted.
+
+The paper's documented 730,184 selection rule mentions at least one 2.5-sigma g-band and 3-sigma r-band detection. It does not explicitly document the four-field metadata condition. The root cause is therefore NOT PROVEN. The next scientific reconstruction, when the Park freeze ends or a new written Founder decision authorizes it, must reproduce the original selection pipeline and reconcile raw flags, epochs, periods, Fourier fits, adjusted R-squared, aliases, archive row counts and source identifiers. Do not change the production selector or v0.2.0 baseline.
+
+Archived project evidence: Issue #170, PRs #240, #285 and #295; Think Tank Session 08.
+- https://github.com/saeed92m/ztf-classifier/issues/170
+- https://github.com/saeed92m/ztf-classifier/pull/285
+- https://github.com/saeed92m/ztf-classifier/pull/295
+- https://doi.org/10.3847/1538-4357/ac69d4
+
+### 13.7 Labels, models and evaluation
+
+The ALeRCE classifier uses a hierarchical taxonomy with transient, stochastic and periodic superclasses and 15 subclasses. Its original training labels were assembled from external catalogues. The published classifier paper reports materially different performance at the top and lower levels of the hierarchy. ALeRCE output is therefore a reference-system result, not independent astrophysical ground truth.
+
+Sources:
+- https://arxiv.org/abs/2008.03311
+- https://science.alerce.online/alerce-pipeline/
+
+For any new Park model:
+1. Keep the v0.2.0 benchmark and 42-feature contract unchanged.
+2. Do not replace the missing or unauthenticated v0.2 production artifact with a lab-smoke artifact.
+3. If the original artifact cannot be recovered, require a separate Founder decision for a new model identity.
+4. Build a pinned labelled cohort with source and rights provenance.
+5. Split by physical source, not light-curve row or OID. Keep all records from one physical source in one partition.
+6. Add a temporal evaluation where the scientific claim concerns future observations.
+7. Fit calibration only on a separate calibration partition.
+8. Report per-class precision/recall, macro-F1, balanced accuracy and confusion matrices. Use PR-AUC for rare classes where appropriate.
+9. Evaluate probability quality with proper scoring rules such as Brier score and log loss, plus classwise reliability diagrams and calibration error.
+10. Measure abstention with risk–coverage and selective error.
+11. Treat OOD detection, statistical outlier detection and astrophysical anomaly confirmation as separate outputs.
+12. Keep independent evaluation sources separate from training labels. Do not use agreement between two ML systems as proof of truth.
+
+The 100,000 labelled-light-curve target is an active technical-plan requirement in the Park scope freeze. The currently approved data paths do not yet provide a defensible labelled DR24 cohort at this scale. This is a blocking source and governance problem, not a reason to create pseudo-labels.
+
+Research context:
+- https://www.nature.com/articles/s42254-024-00743-y
+- https://link.springer.com/article/10.1007/s10994-023-06336-7
+
+### 13.8 Anomaly discovery and human review
+
+The SNAD ZTF DR3 study provides a relevant operational precedent. Its pipeline combined feature extraction, multiple outlier algorithms and human expert review. Of 277 machine-selected outliers, 188 (68%) were judged bogus light curves, 66 were known sources and 23 were non-catalogued objects. This shows why an anomaly score is a prioritisation signal, not a discovery claim.
+
+Source: https://academic.oup.com/mnras/article/502/4/5147/6129794
+
+For ZTF Classifier:
+- maintain a dedicated artifact/QC rejection path;
+- keep OOD scores distinct from anomaly scores;
+- preserve the model version, feature space and candidate selection threshold;
+- require human or expert adjudication for scientific claims;
+- record rejected, known, uncertain and potentially novel candidates separately;
+- do not claim discovery without independent confirmation or follow-up evidence appropriate to the claim.
+
+### 13.9 Product, architecture and governance
+
+The immediate product is a Windows-installable Park prototype. The current build evidence supports engineering progress, but not the complete Park workflow.
+
+Open blockers remain:
+- no defensible labelled DR24 cohort;
+- no completed physical-source association policy;
+- unapproved DR24 time, photometry, QC and feature semantics for model inference;
+- unauthenticated original v0.2 production artifact;
+- unverified calibration, abstention, anomaly, SHAP and independent evaluation for the Park cohort;
+- incomplete end-to-end equivalence across desktop, API, batch, reports and exports;
+- clean-machine Windows acceptance and recorded Park handoff;
+- written limited Park evaluation terms and third-party rights review.
+
+The Python-first, CPU-complete architecture is the active reference. Phase 0 heterogeneous-computing documents are design-only. GPU/NPU, C++, Rust, Fortran, Qt/QML migration and broad platform packaging remain deferred. No new dependency or runtime backend is justified by this review.
+
+The Cosmic Intelligence Network remains a proposed independent human-in-the-loop subsystem. Its separation, contribution provenance, disagreement preservation and quality-control principles are valuable. Runtime work remains frozen until the Park delivery is accepted or a new written Founder decision changes scope.
+
+### 13.10 Red Team verdict
+
+The Red Team rejects the following claims unless new evidence is produced:
+- that a green CI run proves scientific validity;
+- that a DR24 metadata row is a labelled training example;
+- that an ALeRCE prediction is independent ground truth;
+- that a nearest OID is necessarily the same physical source;
+- that a 1-arcsecond match radius resolves all associations;
+- that the 4-field CPVS diagnostic is the publisher's documented selection rule;
+- that the 81 LEAVES conflicts are harmless or can be automatically resolved;
+- that Gaia's ranking score is a calibrated probability;
+- that an OOD score proves a scientific anomaly;
+- that a hosted installer build proves clean-machine acceptance;
+- that a candidate model artifact is the frozen v0.2 production artifact;
+- that a public data page automatically grants commercial redistribution rights for every embedded source.
+
+### 13.11 Prioritized action register
+
+| Priority | Action | Current disposition | Evidence required to close |
+|---|---|---|---|
+| P0 | Keep Preview 6 Draft and preserve the release NO-GO | ACTIVE | All applicable G1–G16 evidence and explicit release approval |
+| P0 | Resolve labelled cohort and source identity for Park | BLOCKED | Pinned source, rights, label provenance, multi-match audit and source-grouped split manifest |
+| P0 | Authenticate original v0.2 artifact or request new model identity | BLOCKED | Artifact hash, schema compatibility and provenance, or written owner decision |
+| P0 | Validate DR24 time, photometry, QC and feature semantics | BLOCKED | Versioned transformation contract, fixtures and regression tests |
+| P1 | Complete clean-Windows user acceptance and workflow test | NOT COMPLETE | Signed test record on clean target Windows and complete UI workflow |
+| P1 | Obtain written Park evaluation and third-party data terms | BLOCKED | Written permissions and source-specific licence review |
+| P1 | Reconcile the 81 LEAVES cross-band conflicts | RESEARCH OPEN | Upstream source rows and label-generation provenance |
+| P1 | Run the approved fixed 100-object LEAVES–DR24 cross-match | NOT RUN | Authorized network environment, full candidate OID output and match-yield report |
+| DEFERRED | Resume CPVS 11,602 investigation | FROZEN BY SCOPE | Park freeze ends or a new written Founder decision |
+| DEFERRED | Implement CIN runtime or heterogeneous compute | FROZEN BY SCOPE | Separate written scope approval after Park delivery |
+
+### 13.12 Final think-tank conclusion
+
+The strongest route is not to expand the product. It is to close the evidence chain for the Park prototype.
+
+The highest-risk dependency is the labelled DR24 cohort and physical-source identity. Without those, feature extraction and model evaluation cannot support the claims in the Park plan. The original model artifact and distribution terms are separate blockers. Engineering CI and installer progress must be reported independently from scientific readiness.
+
+No baseline, production selector, model, dataset, dependency, runtime backend, release or acceptance criterion is changed by this review. PRs remain unmerged. The CPVS and CIN workstreams remain frozen under the current Park scope decision.
+

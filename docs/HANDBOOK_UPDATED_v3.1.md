@@ -91,23 +91,28 @@ Every scientific result must identify source, version, query or object selection
 
 ## 5. Park acceptance gates
 
-The release must satisfy the eleven gates recorded in the scope-freeze policy:
+The binding scope-freeze policy defines 16 gates (G1–G16). The worksheet claims are tracked separately as WKS-01–WKS-15.
 
-| Gate | Required evidence |
+| Gate | Required result |
 |---|---|
-| G1 Scope | Trace each worksheet claim to a feature, test and output |
-| G2 Build | Windows installer, version, commit, dependency lock and checksum |
-| G3 Clean install | Install on clean Windows without requiring Python, pip, Git or terminal use |
-| G4 Launch | Launch, restart and clear failure behavior |
-| G5 User workflow | Complete the primary workflow through the application UI |
-| G6 Data and provenance | Show source, version, run ID, data state and exclusion reasons |
-| G7 Scientific claims | Show only claims whose scientific gates passed |
-| G8 Reproducibility | Repeat a pinned run and compare outputs |
-| G9 QA | Windows test report, defects, limitations and rejected cases |
-| G10 Handover | User guide, release notes, demo script and delivery package |
-| G11 Park delivery | Evidence of actual delivery and recorded Park feedback |
+| G1 — Scope | Every UI claim maps to a requirement and an acceptance test |
+| G2 — Data | DR24 cohort, labels, identity and provenance are pinned and reconciled |
+| G3 — Features | The versioned feature pipeline passes schema, numerical and regression tests |
+| G4 — Baseline | The approved baseline is reproduced without changes to frozen artifacts |
+| G5 — Main model | XGBoost or LightGBM evaluation passes leakage-safe tests |
+| G6 — Calibration | Calibration metrics and plots are produced on a separate eligible set |
+| G7 — Abstention | Risk–Coverage and selective error are measured |
+| G8 — Anomaly | Anomaly results use a separate validated method and evidence |
+| G9 — Explainability | SHAP output is reproducible and tied to the exact model and input |
+| G10 — Transferability | Temporal and external evaluation reports are complete |
+| G11 — Desktop | The full workflow runs from the installed Windows application |
+| G12 — Security | Local API, WebView, file access and dependencies pass review |
+| G13 — Installer | Clean Windows install, launch, restart, update/uninstall and data preservation pass |
+| G14 — Reproducibility | Inputs, code, features, model, split, outputs and hashes are recorded |
+| G15 — Handoff | Guides, limitations, demo script, release notes and evidence are complete |
+| G16 — Park delivery | The prototype is presented and the result is recorded |
 
-A release build alone does not pass these gates.
+Use only these states: PASS, FAIL, BLOCKED, NOT RUN or NOT APPLICABLE. A skipped test is not PASS. A green CI workflow does not prove scientific validity. A successful installer does not prove the scientific workflow.
 
 ### Park worksheet phase alignment
 
