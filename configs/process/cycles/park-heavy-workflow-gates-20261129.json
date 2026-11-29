@@ -59,7 +59,11 @@
       "The initial PR workflow conditions included both push and pull_request paths for ci/heavy/**, which could start duplicate heavy runs.",
       "Restricted source_probe.py to the DR24 and ALeRCE endpoints; the new fixture-based test asserts that no other source endpoint is requested.",
       "An intermediate push-triggered Scientific Validation run for head 67aa4071829f105ecc46c7a58da68ebf41b1a568 completed with failure and zero jobs. Double-check found that the final ci/heavy/** push condition retained a trailing OR operator after the pull_request clause was removed; this expression has now been closed and a regression assertion was added.",
-      "The first complete Test Suite run on the push event reported 799 passed, 14 skipped, and one failure. The failure was a stale test assertion expecting the previous workflow name `scientific-validation-heavy`; the workflow is now named `Scientific Validation` and its heavy acquisition job has a separate descriptive name. The test assertion was updated to the current names."
+      "The first complete Test Suite run on the push event reported 799 passed, 14 skipped, and one failure. The failure was a stale test assertion expecting the previous workflow name `scientific-validation-heavy`; the workflow is now named `Scientific Validation` and its heavy acquisition job has a separate descriptive name. The test assertion was updated to the current names.",
+      "Exact-head PR CI run 46245827836 passed Format Check, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and CI Gate.",
+      "The exact-head Test Suite reported 800 passed, 14 skipped, 9 warnings and 82% coverage.",
+      "Exact-head CodeQL run 46245827902 passed. Product Scope Audit run 46245827844 passed.",
+      "Exact-head Scientific Validation run 46245827837 passed its registry/lifecycle contract job. DR24/ALeRCE source-backed evidence, source provenance acquisition, and frozen historical reference jobs were skipped on the ordinary PR event as required."
     ]
   },
   "failure_analysis": {
@@ -85,13 +89,15 @@
     ]
   },
   "regression": {
-    "status": "BLOCKED",
+    "status": "PASS",
     "open_blockers": [
-      "The revised workflow, lifecycle record and regression test must pass the complete PR CI suite.",
-      "The resulting workflow trigger matrix must be reviewed after GitHub Actions completes.",
-      "No source-backed acquisition has been run; no scientific gate is claimed PASS.",
-      "Re-run the Scientific Validation workflow after the expression correction and verify that the lightweight registry-contract job starts while all heavy acquisition jobs remain skipped for this PR branch.",
-      "The updated full Test Suite must pass on the latest PR #332 head. The earlier 799-pass/14-skip run had one stale-name test failure."
+      "No manual workflow_dispatch run_heavy=true or ci/heavy/** push was executed. This is intentional; do not trigger source acquisition until its resource bounds and authorization are reviewed."
+    ],
+    "evidence": [
+      "Exact-head PR CI run 46245827836 passed all gated stages, including the complete test suite, package verification, dependency audit and final CI Gate.",
+      "The source-probe allowlist regression test passed as part of the full suite.",
+      "The heavy acquisition trigger regression test passed: no schedule or tag trigger, run_heavy=false by default, no pull_request heavy condition, and only explicit manual opt-in or ci/heavy/** push guards.",
+      "Scientific Validation's registry/lifecycle contract job passed; source-backed acquisition jobs were skipped as required for this PR."
     ]
   },
   "decision": "REVISE",
