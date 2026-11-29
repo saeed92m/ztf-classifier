@@ -141,3 +141,30 @@ Current Windows candidate artifact:
 - This is a temporary workflow artifact, not a GitHub Release.
 
 The scientific disposition remains NOT VERIFIED. The DR24 feature action reports `NOT_EVALUATED`; it does not execute a classifier. No Preview 6 release is authorized by these engineering checks.
+
+## 7. External labelled-source identity audit — 2026-11-29
+
+This section records a source-metadata audit. It does not mark any scientific acceptance claim as passed.
+
+### StarEmbed ZTF_40k
+
+- The published schema identifies `sourceid` as a **Catalina Surveys DR1 (CSDR1) source identifier**, not a ZTF DR24 `objectid`.
+- The dataset provides coordinates (`ra`, `dec`), seven variable-star labels, per-band light-curve arrays and the train/validation/test/anom splits.
+- Therefore, direct string equality between StarEmbed `sourceid` and DR24 `objectid` is invalid as an association rule.
+- Any DR24 association requires a documented positional/catalog cross-match, uncertainty-aware matching, ambiguity handling and retained unmatched records. The association must not be inferred from a label or approximate identifier.
+- The repository manifest currently uses `revision: resolve_at_acquisition`. This is not an immutable dataset pin. A concrete Hub commit/revision and file-level hashes must be recorded before any model training or acceptance run.
+- The source page describes the dataset and schema. The current evidence reviewed here does not independently establish the repository manifest's MIT license claim. License metadata and redistribution rights must be checked against the exact pinned revision before packaging or distribution.
+
+### ZTF BTS cross-match catalog
+
+- The public `hombit/ztf-bts-xmatch` catalog reports approximately 10.3k rows and includes `ZTFID`, coordinates and spectroscopic `type`, plus cross-matched catalog fields.
+- Its dataset card describes the catalog as ZTF BTS cross-matched with other catalogs, but its description is incomplete (TODO). The evidence reviewed here does not establish a complete license/redistribution grant or prove a one-to-one relation between every `ZTFID` and the DR24 HATS `objectid`.
+- Treat this as a candidate transient-label source only. Before use, pin its exact revision, verify license/terms, inspect all class values and missingness, resolve `ZTFID` to DR24 object identities with a documented exact/positional procedure, and retain ambiguous/unmatched cases.
+- BTS selection and spectroscopic follow-up define a selected transient population. Do not interpret it as a representative sample of all DR24 sources.
+
+### Consequence for Preview 6
+
+- Neither dataset is yet an accepted DR24 labelled cohort.
+- Keep variable-star and transient datasets as separate model/evaluation domains unless a validated taxonomy and cross-domain evaluation justify combining them.
+- Do not start training, fit calibration, select thresholds, or claim independent validation until immutable source pins, rights, object associations, split isolation and feature compatibility are verified.
+- This audit improves the source-selection decision only. WKS-02, WKS-05, WKS-06, WKS-07, WKS-08, WKS-09 and WKS-10 remain unverified or blocked.
