@@ -16,9 +16,9 @@ from urllib.request import Request, urlopen
 
 from ztf_classifier.validation.sources import SOURCES
 
+# Only sources approved by the active Park prerelease scope are probed.
+# Dataset acquisition and all other source families remain outside this workflow.
 PROBES = {
-    "star_embed_ztf_40k": "https://huggingface.co/api/datasets/StarEmbed/ZTF_40k",
-    "ztf_periodic_781k": "https://zenodo.org/api/records/3886372",
     "ztf_dr24_source_subset": "https://irsa.ipac.caltech.edu/data/ZTF/docs/releases/dr24/",
     "alerce_reference": "https://tap.alerce.online/tap/capabilities",
 }
@@ -41,14 +41,6 @@ def run(output: str | Path, fetcher=fetch) -> dict[str, object]:
     for source in SOURCES:
         url = PROBES.get(source.source_id)
         if url is None:
-            results.append(
-                {
-                    "source_id": source.source_id,
-                    "status": "DERIVED",
-                    "version": source.version,
-                    "note": "No independent endpoint; derived deterministically from the pinned parent source.",
-                }
-            )
             continue
 
         try:
@@ -83,6 +75,7 @@ def run(output: str | Path, fetcher=fetch) -> dict[str, object]:
 
     report = {
         "retrieved_at": retrieved_at,
+        "active_source_ids": list(PROBES),
         "scientific_interpretation": (
             "Reachability and response hashes are provenance evidence only; "
             "they do not constitute benchmark validation or ground truth."
