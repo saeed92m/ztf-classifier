@@ -119,6 +119,16 @@ Required work:
 - Provide reproducible report and CSV/Parquet exports.
 - Record run IDs, configuration, source hashes and software commit.
 
+**UI regression checklist from the prior screenshot audit — re-test on the latest candidate before calling any item a current defect:**
+- Workspace create/open state is checked before retrieval; errors explain the required action.
+- Network, HTTP, timeout, empty-result, invalid-schema and source errors are distinct.
+- Raw acquisition export is disabled until a successful retrieval exists.
+- Raw acquisition export and scientific analysis report are separate products.
+- Provenance records both successful and failed retrieval attempts.
+- The quick guide explains workspace creation/opening and the limits of QC, classification, OOD and source identity.
+- Settings expose app/backend versions, data/workspace paths, database, connectivity, cache and diagnostic logs.
+- Uninstall behavior for user data and workspaces is explicit.
+
 **Exit criteria:** End-to-end workflow works through the supported user interface and API/batch paths with reproducible output and no mock scientific values.
 
 ### Track F — Windows acceptance and Park handover
