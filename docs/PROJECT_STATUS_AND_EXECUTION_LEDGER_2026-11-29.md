@@ -108,7 +108,7 @@ This is candidate build evidence. It is not a GitHub Release, Park acceptance or
 
 ## 6. Scope and protected baselines
 
-The Founder-approved scope freeze remains active. Only work that directly completes a Park acceptance gate G1–G11 or removes a verified blocker may enter the active plan.
+The Founder-approved scope freeze remains active. Only work that directly completes a Park acceptance gate G1–G16 or removes a verified blocker may enter the active plan.
 
 Protected:
 - Scientific baseline v0.2.0.

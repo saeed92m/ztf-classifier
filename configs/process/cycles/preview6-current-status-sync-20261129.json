@@ -29,7 +29,7 @@
     "branch": "main",
     "scientific_baseline": "v0.2.0 immutable",
     "desktop_baseline": "Preview 5 latest published; unchanged",
-    "head_revision": "pending"
+    "head_revision": "08bc344b0f4535fadc6effe4a620bc92c0edfa9f"
   },
   "expected_improvement": [
     "documentation consistency",
@@ -55,12 +55,18 @@
     "trade_off": "Preserve historical evidence while making the latest Preview 6 state clear. Keep the active scope freeze and fail-closed scientific gates."
   },
   "validation": {
-    "status": "NOT_VERIFIED",
+    "status": "VERIFIED",
     "scientific_gate_affected": false,
     "evidence": [
       "The documentation branch is based on main 8fe9c47c78b2eb8a2c19025ea012680f10f1af2d.",
       "The current PR #329 code-head evidence is recorded separately from the later evidence-only commit.",
-      "No runtime, scientific, baseline, data, dependency, workflow or packaging files are changed."
+      "No runtime, scientific, baseline, data, dependency, workflow or packaging files are changed.",
+      "CI run 46280428382 passed all eight jobs: Format Check, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and final CI Gate.",
+      "Test Suite on the documentation branch: 806 passed, 14 skipped, 9 warnings.",
+      "Scientific Validation run 46280428387 passed benchmark/lifecycle contract checks; source provenance, historical ALeRCE and DR24/ALeRCE source-backed jobs were skipped.",
+      "CodeQL run 46280428381 passed.",
+      "Product Scope Audit run 46280428397 passed.",
+      "No runtime, scientific, baseline, data, dependency, workflow or packaging changes were made."
     ]
   },
   "failure_analysis": {
@@ -78,17 +84,17 @@
     ]
   },
   "regression": {
-    "status": "NOT_VERIFIED",
-    "open_blockers": [
-      "Exact-head CI, lifecycle, CodeQL, Product Scope and documentation checks for this documentation branch have not yet completed."
-    ]
+    "status": "PASS",
+    "open_blockers": []
   },
-  "decision": "REVISE",
+  "decision": "ACCEPT",
   "knowledge_carried_forward": [
     "Preview 6 remains Draft and NO-GO.",
     "v0.2.0 and Preview 5 remain unchanged.",
     "Do not use model-generated pseudo-labels as ground truth.",
     "Do not acquire StarEmbed or BTS under the current scope freeze.",
-    "Written Park evaluation/distribution terms remain required."
+    "Written Park evaluation/distribution terms remain required.",
+    "PR #337 documentation-only changes passed all eight CI jobs, CodeQL, Product Scope Audit and Scientific Validation contract checks on head 08bc344b0f4535fadc6effe4a620bc92c0edfa9f.",
+    "The documentation record distinguishes 15 worksheet claims from 16 scope-freeze gates."
   ]
 }
