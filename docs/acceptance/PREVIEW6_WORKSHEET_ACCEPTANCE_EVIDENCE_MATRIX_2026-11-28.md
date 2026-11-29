@@ -190,3 +190,66 @@ This correction changes the recommended implementation path, not the acceptance 
 - The existing seven-class manifest declares StarEmbed labels and splits, but the repository has no verified end-to-end raw-StarEmbed-to-model training/inference path in the audited tree.
 - The acquisition path therefore provides a reproducible starting point. It does not satisfy the model-training, inference, calibration, abstention or scientific evaluation claims by itself.
 - StarEmbed provides MJD arrays, magnitude arrays, magnitude-error arrays and delta-time arrays. DR24 native extraction currently uses HMJD and native DR24 magnitudes. Time and photometry semantics must be reconciled in a new, explicit model input contract; do not silently rename MJD to HMJD or claim direct parity.
+
+
+## 9. Current-head and founder installation update — 2026-11-29
+
+This addendum supersedes earlier statements that the current exact-head CI or Windows installer checks were still running. Historical evidence above remains historical and must not be used as current-head evidence.
+
+### Current pull-request state
+
+- PR #329 remains open and Draft.
+- Current PR #329 head: `c804b6cf78ad3054b812e30a341bc585dcc8eddf`.
+- PR #332 remains open and Draft. Its current head is `438c1170038e9ef28af5bfdedf9c3f6560574592`.
+- Neither PR is merged. No Preview 6 tag or GitHub Release exists.
+
+### Exact-head engineering evidence for PR #329
+
+- CI run [46247369649](https://github.com/saeed92m/ztf-classifier/actions/runs/46247369649): all eight jobs completed successfully — Format Check, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and CI Gate.
+- Test Suite result recorded for this head: 815 passed, 14 skipped, 9 warnings; coverage 82%. Skipped tests are not passes.
+- CodeQL run [46247369550](https://github.com/saeed92m/ztf-classifier/actions/runs/46247369550): success.
+- Product Scope Audit run [46247369529](https://github.com/saeed92m/ztf-classifier/actions/runs/46247369529): success.
+- DR24 Batch Workbench UI Contract run [46247369600](https://github.com/saeed92m/ztf-classifier/actions/runs/46247369600): success.
+- Scientific Validation run [46247369522](https://github.com/saeed92m/ztf-classifier/actions/runs/46247369522): the benchmark/lifecycle contract job passed. Source-provenance acquisition, historical ALeRCE reference verification, DR24/ALeRCE source-backed evidence and other source-backed jobs were skipped. This workflow result is not scientific model validation.
+
+### Exact-head Windows evidence for PR #329
+
+- Windows Desktop Preview Build run [46247369564](https://github.com/saeed92m/ztf-classifier/actions/runs/46247369564): completed successfully.
+- The hosted Windows job passed desktop runtime checks, JavaScript syntax, Ruff, one-folder build, frozen-app self-test, WebView2 GUI smoke, PDF generation, installer build, silent install, launch, uninstall, manifest/checksum generation and artifact upload.
+- The live DR24 HATS smoke step was **SKIPPED** because the run did not receive the explicit heavy-data opt-in. The build manifest correctly records `dr24_live_smoke_status=NOT_RUN`.
+- The GitHub publication job was skipped. No public release was created.
+- Hosted artifact ID: `15305136630`; size: 174,460,145 bytes; archive SHA-256: `16b439861a8f75c462028da6dd92526013a0ed8bd48e6ebabcee5b2696b04ba9`; expiry: 2026-12-13 09:37 UTC.
+- The extracted installer SHA-256 was independently verified as `4ef80c3ab5ffb635c78a3e933a7279fab4b6c04a1a143fa90c1b2e27e98ede91`. The installer is unsigned and checksummed. A checksum does not authenticate the publisher.
+
+### Founder-reported installation
+
+On 2026-11-29, the Founder reported that Preview 6 was downloaded and installed on the Founder’s laptop and that the initial experience was good.
+
+This is user-reported installation and initial-use feedback. It is not an independently inspected test record. The Windows version/build, device configuration, installer hash checked on the device, restart, update/uninstall, data-preservation and full scientific workflow results were not supplied in that report.
+
+Therefore:
+- record the Founder’s initial installation as **USER-REPORTED PASS — INSTALL/INITIAL USE ONLY**;
+- do not mark G11 or G13 PASS;
+- retain the hosted Windows checks as separate CI evidence;
+- complete the clean-machine workflow and data-preservation acceptance before release.
+
+### Current scientific and product boundary
+
+The current Preview 6 candidate provides bounded raw DR24 lookup, light-curve display, raw-preserving diagnostic QC, descriptive summaries, provenance-aware JSON export and an experimental 56-slot source-native feature action. The feature action is limited to one OID and one filter, uses an experimental QC policy, and reports `classification_status=NOT_EVALUATED`. It does not invoke a classifier.
+
+The current candidate does not provide an accepted DR24 labelled cohort, a validated DR24 classifier, calibrated probabilities, an operational abstention policy, validated scientific anomaly detection, end-to-end SHAP explanations, or independent/temporal model evaluation. Do not show these as available capabilities or imply that the Park scientific phases are complete.
+
+### PR #332 current-head checks
+
+For PR #332 head `438c1170038e9ef28af5bfdedf9c3f6560574592`:
+- CI run [46247932420](https://github.com/saeed92m/ztf-classifier/actions/runs/46247932420): all eight jobs passed.
+- CodeQL run [46247932396](https://github.com/saeed92m/ztf-classifier/actions/runs/46247932396): success.
+- Product Scope Audit run [46247932458](https://github.com/saeed92m/ztf-classifier/actions/runs/46247932458): success.
+- Scientific Validation run [46247932499](https://github.com/saeed92m/ztf-classifier/actions/runs/46247932499): benchmark/lifecycle contract passed; source-backed acquisition and historical-reference jobs were skipped.
+- PR #332 remains Draft and unmerged. These checks do not establish scientific validation.
+
+### Release decision
+
+**NO-GO remains in force.**
+
+The Founder’s installation feedback improves desktop usability evidence. It does not close the scientific gaps. Keep both PRs Draft until their review conditions are met. Do not publish Preview 6 until every applicable worksheet claim has end-to-end evidence, the full installed workflow passes on a clean Windows system, scientific gates pass, and written Park evaluation/distribution terms are approved.
