@@ -16,10 +16,11 @@ No single external catalogue identified in this review supplies a defensible, in
 
 The strongest near-term strategy is a **multi-source, evidence-tiered label registry**, not a direct import of one large catalogue:
 
-1. **LEAVES DR1** is a strong candidate source for a subset of variable-star classes. It contains light curves from ASAS-SN, Gaia DR3 and ZTF DR2. Its published ZTF component is approximately 477,976 light-curve entries when the ZTF counts in the paper's class-composition table are summed. This is a count of light-curve entries, not a verified count of unique physical objects. The dataset does not cover the transient, AGN, blazar, YSO or CV/Nova parts of the frozen taxonomy.
+1. **LEAVES DR1** is a strong candidate source for a subset of variable-star classes. It contains light curves from ASAS-SN, Gaia DR3 and ZTF DR2. Its published ZTF component is approximately 477,976 light-curve entries when the ZTF counts in the paper's class-composition table are summed. This is a count of light-curve entries, not a verified count of unique physical objects.
 2. **ZTF Bright Transient Survey (BTS)** is a strong candidate for spectroscopically classified transient classes. It provides ZTF identifiers and public classifications, but its selection function is not representative of Galactic variables, AGN or all ZTF sources. BTS is explicitly outside the active Park scope freeze; this review is a research-only exception and does not authorize acquisition or use.
-3. **ASAS-SN Variable Stars Catalog** is a useful candidate for variable-star label discovery and cross-match. Its classification provenance is mixed across catalogue releases and source populations. The catalogue record inspected does not establish a clear commercial-reuse licence.
-4. **Gaia DR3 variability classifications** provide broad class coverage and a large reference population, but the published score is not a calibrated probability. The data are licensed CC BY-NC 3.0 IGO, which creates a commercial-use restriction unless permission is obtained. Gaia classifier outputs must not be treated as independent ground truth.
+3. **ASAS-SN Variable Stars Catalog** and **AAVSO VSX** are useful candidate indices for variable-star labels. Their source-level evidence and reuse terms must be checked row by row.
+4. **MILLIQUAS** is a strong candidate for spectroscopically supported QSO/AGN labels. **Roma-BZCAT** is a focused candidate for blazar labels. **Ritter & Kolb** is a focused candidate for CV/Nova labels. **Spitzer c2d** provides high-reliability and candidate YSO catalogues, but only in five nearby molecular-cloud regions.
+5. **Gaia DR3 variability classifications** provide broad class coverage and a large reference population, but the published score is not a calibrated probability. The data are licensed CC BY-NC 3.0 IGO, which creates a commercial-use restriction unless permission is obtained. Gaia classifier outputs must not be treated as independent ground truth.
 
 **Recommendation:** advance LEAVES, BTS/TNS and ASAS-SN to a bounded metadata and rights review. Do not ingest any of them yet. First establish source identifiers, label provenance, licence compatibility, DR24 match yield and class mapping. Keep the v0.2.0 benchmark and model unchanged.
 
@@ -62,11 +63,13 @@ A source must not be considered suitable merely because its class names look sim
 | SNIbc | No | No | No | Strong candidate; subtype completeness varies |
 | SNII | No | No | No | Strong candidate; subtype completeness varies |
 | SLSN | No | No | No | Candidate; small and imbalanced population |
-| QSO | No | Not a primary source | Partial AGN/QSO-related products; not equivalent to a spectroscopic reference | Not a complete source; AGN excluded from BTS completeness |
-| AGN | No | Not a primary source | Candidate reference; classifier-derived | Not a complete source |
-| Blazar | No | No | No direct equivalent established | Not a complete source |
-| CV/Nova | No | Possible catalogue overlap; must inspect exact types | No direct broad CV/Nova truth set established | Novae appear, but not a complete CV population |
-| YSO | No | Possible catalogue overlap; must inspect exact types | Candidate labels exist, but require validation | Not a complete source |
+| QSO | No | No | Candidate classifier output; not independent truth | No; AGN excluded from BTS completeness |
+| AGN | No | No | Candidate classifier output; not independent truth | No; AGN excluded from BTS completeness |
+| Blazar | No | No | No direct equivalent established | No |
+| CV/Nova | No | Possible catalogue overlap; inspect exact types | No direct broad CV/Nova truth set established | Novae appear, but not a complete CV population |
+| YSO | No | Possible catalogue overlap; inspect exact types | Candidate labels exist; require validation | No |
+
+Additional candidate catalogues for these classes are assessed in Sections 4.6–4.10: MILLIQUAS (QSO/AGN), Roma-BZCAT (Blazar), Ritter & Kolb (CV/Nova), Spitzer c2d (YSO) and AAVSO VSX (variable-star label index).
 | LPV | Direct class family | Strong candidate | Direct class family | No |
 | E | Direct eclipsing-binary family | Strong candidate | Direct eclipsing-binary family | No |
 | DSCT | Direct class | Strong candidate | Direct class | No |
@@ -219,6 +222,105 @@ LEAVES provides direct candidate overlap for **five** frozen classes: LPV, E, DS
 
 **Preliminary status:** SUPPORTING SOURCE — rights, rate limits and evidence semantics require review.
 
+### 4.6 MILLIQUAS v8 — strong candidate for QSO/AGN labels
+
+**Primary records**
+- Catalogue page: https://www.quasars.org/milliquas.htm
+- ReadMe: https://www.quasars.org/Milliquas-ReadMe.txt
+- Paper: Flesch (2023), Open Journal of Astrophysics 6, 49. https://doi.org/10.21105/astro.2308.01505
+
+**Published properties**
+- Final v8 edition includes 907,144 type-I QSOs and AGN, plus 66,026 QSO candidates selected through radio/X-ray associations, for a total of 1,021,800 entries including blazars and type-II objects.
+- The ReadMe states that QSO/AGN classes Q, A, K and N require spectroscopic/grism redshifts. The catalogue requires two spectral lines, or one line that refines a compatible photometric redshift.
+- It provides J2000 coordinates, original names, class codes, redshift, and citations. It states that rows are deduplicated across source catalogues.
+
+**Caveats and use recommendation**
+- Use only the spectroscopically supported QSO/AGN subsets for high-evidence labels. Exclude the 66,026 radio/X-ray QSO candidates from independent evaluation.
+- Preserve the exact catalogue code: Q (type-I broad-line QSO), A (type-I Seyfert/host-dominated AGN), K (type-II QSO), N (type-II AGN). Do not collapse K/N into Q/A without a taxonomy decision.
+- The catalogue's class B is BL Lac, while FSRQs are typed as QSOs. This means MILLIQUAS alone does not provide a clean, complete Blazar class.
+- Position epochs and astrometric provenance vary. Use source-level astrometry and cited source records when cross-matching.
+- Public download is available, but a clear commercial redistribution/model-training licence was not established in the inspected source. Obtain written terms.
+
+**Preliminary status:** HIGH-VALUE QSO/AGN CANDIDATE — source-level spectrum and licence checks required.
+
+### 4.7 Roma-BZCAT, fifth edition — focused blazar candidate
+
+**Primary records**
+- NASA HEASARC description: https://heasarc.gsfc.nasa.gov/W3Browse/all/romabzcat.html
+- NASA Open Data record: https://data.nasa.gov/dataset/roma-bzcat-multi-frequency-catalog-of-blazars
+- CDS source catalogue: https://cdsarc.cds.unistra.fr/ftp/cats/VII/274/
+
+**Published properties**
+- Fifth edition contains 3,561 blazar sources with coordinates and multi-frequency data.
+- The source describes 1,151 BZB, 1,909 BZQ, 274 BZG and 227 BZU entries.
+- The catalogue reports that complete spectroscopic information was available to the authors for all except BL Lac candidates; 92 BZB entries are identified as candidates without an optical spectrum.
+
+**Caveats and use recommendation**
+- Preserve BZB/BZQ/BZG/BZU subtypes and the candidate flag.
+- For a strict Tier A evaluation set, exclude the 92 BZB candidates without spectra unless independent evidence is obtained.
+- This is a radio-selected catalogue. It does not represent all possible blazars or all ZTF sources.
+- Public access through HEASARC does not by itself establish the original catalogue's commercial redistribution terms. Confirm rights before product use.
+
+**Preliminary status:** HIGH-VALUE BLAZAR CANDIDATE — spectrum and licence checks required.
+
+### 4.8 Ritter & Kolb Cataclysmic Binaries — focused CV/Nova candidate
+
+**Primary record**
+- HEASARC RITTERCV: https://heasarc.gsfc.nasa.gov/W3Browse/star-catalog/rittercv.html
+
+**Published properties**
+- The inspected release is the seventh edition, release 7.21, based on literature through 1 January 2014 and last updated by HEASARC in April 2014.
+- The complete catalogue describes 1,166 cataclysmic binaries, 105 low-mass X-ray binaries and 500 related objects. The RITTERCV table contains the CV subset.
+- The table includes J2000 coordinates, positional accuracy, object-type codes, uncertainty flags, orbital periods and other physical properties.
+- Its type vocabulary includes CV, dwarf novae, nova-like variables and classical/recurrent novae.
+
+**Caveats and use recommendation**
+- Use only the CV table and retain all type and uncertainty flags. Do not mix low-mass X-ray binaries or related binaries into CV/Nova.
+- Exclude or separately tier rows marked with uncertain type flags.
+- The catalogue is old and may not reflect later classifications or revised coordinates. Reconcile aliases and literature updates before use.
+- Use as a curated seed list, not as a complete CV population. Confirm source rights and commercial reuse terms.
+
+**Preliminary status:** CANDIDATE — useful class definitions and coordinates; age and source-level updates require review.
+
+### 4.9 Spitzer c2d — regional YSO candidate source
+
+**Primary records**
+- IRSA overview: https://irsa.ipac.caltech.edu/data/SPITZER/C2D/overview.html
+- Catalogue definitions: https://irsa.ipac.caltech.edu/data/SPITZER/C2D/gator/cloud_star_core.html
+
+**Published properties**
+- c2d provides FULL, high-reliability (HREL) and YSO-candidate (YSOc) catalogues for five nearby molecular clouds: Chamaeleon II, Lupus, Ophiuchus, Perseus and Serpens, plus off-cloud, core and star catalogues.
+- The merged catalogue includes source name, J2000 coordinates, positional uncertainties, position-quality flags, object type, infrared spectral index and photometric/quality information.
+- IRSA documents public access and requests appropriate citations.
+
+**Caveats and use recommendation**
+- Use HREL and YSOc as distinct evidence categories. Do not merge candidates and high-reliability sources into one undifferentiated YSO label.
+- The sky coverage is limited to five molecular-cloud regions. It cannot represent the all-sky YSO population.
+- The source classification is based on infrared data and catalogue criteria, not necessarily spectroscopy for every row.
+- IRSA states that most hosted public data have no usage restrictions; follow its acknowledgement and citation requirements.
+
+**Preliminary status:** USEFUL REGIONAL YSO CANDIDATE — appropriate for a bounded YSO cohort, not all-sky completeness.
+
+### 4.10 AAVSO International Variable Star Index (VSX) — broad variable-star index
+
+**Primary records**
+- AAVSO VSX: https://www.aavso.org/vsx/
+- AAVSO search and download information: https://aavso.org/search-and-download-data/
+- NASA HEASARC summary: https://data.nasa.gov/dataset/aavso-international-variable-star-index
+
+**Published properties**
+- AAVSO reports more than 10.2 million variable-star entries.
+- VSX contains known or suspected Galactic variable stars. It began with GCVS and NSV and incorporates many catalogues, literature discoveries and later updates.
+- The NASA HEASARC description says positions, types and periods are updated and duplicates are removed. The database is continually maintained.
+
+**Caveats and use recommendation**
+- VSX is a discovery and label-index resource, not a uniform ground-truth catalogue. Known and suspected entries must be separated.
+- Retain the original reference, variability type, confirmation/suspected status, period and update date.
+- Use only source-level entries with traceable literature evidence for supervised labels. Do not infer confidence from the total catalogue size.
+- NASA metadata lists an unspecified licence category; the underlying AAVSO/CDS terms need clarification before commercial reuse.
+
+**Preliminary status:** HIGH-COVERAGE LABEL INDEX — row-level provenance and licence review required.
+
 ---
 
 ## 5. Source evidence tiers
@@ -275,9 +377,12 @@ Use a staged, hierarchical cohort:
 - Preserve subtype uncertainty and do not infer a subtype from a broad or incomplete report.
 
 ### Cohort X — remaining classes
-- QSO, AGN, Blazar, CV/Nova and YSO need separately evaluated catalogues.
-- Potential catalogues include literature-backed quasar/blazar catalogues, AAVSO VSX/GCVS, published CV catalogues and curated YSO catalogues.
-- These sources have not been fully assessed in this review. Their availability, class definitions, cross-match yield and commercial terms remain open.
+- QSO/AGN: MILLIQUAS is the leading candidate. Use spectroscopically supported classes only; exclude radio/X-ray QSO candidates from independent evaluation.
+- Blazar: Roma-BZCAT is the leading focused candidate. Keep BZB/BZQ/BZG/BZU subtypes and exclude no-spectrum candidates from the strict reference set.
+- CV/Nova: Ritter & Kolb is a focused seed catalogue; preserve subtype and uncertainty flags. Public TNS/BTS novae can supplement transient evidence but do not represent the full CV population.
+- YSO: Spitzer c2d HREL and YSOc catalogues are regional candidates for five nearby molecular clouds. Keep HREL and candidate labels separate.
+- Periodic-Other: AAVSO VSX may supply source-level candidates after explicit ontology mapping. Do not map all unassigned VSX types automatically.
+- All of these remain candidates. Rights, row-level evidence and DR24 match yield must be verified before use.
 
 ### Cohort assembly and evaluation
 - Do not change the frozen v0.2.0 class order or model.
@@ -301,6 +406,11 @@ Use a staged, hierarchical cohort:
 | ASAS-SN / VizieR II/366 | Public catalogue access | Accessible record did not establish a clear commercial-use licence | Obtain provider/CDS clarification |
 | Gaia DR3 variability | Public archive/table access | CC BY-NC 3.0 IGO | Do not use commercially without authorization |
 | BTS / TNS | Public sample and public classifications | Bulk reuse and commercial terms were not conclusively established in this review | Obtain written terms before ingestion |
+| MILLIQUAS | Public download and HEASARC/CDS mirrors | Original catalogue commercial-reuse terms not established | Obtain author/provider terms |
+| Roma-BZCAT | Public HEASARC/NASA record | Original catalogue commercial-reuse terms not established | Obtain author/provider terms |
+| Ritter & Kolb / HEASARC | Public HEASARC table | Source-catalogue reuse terms not independently verified | Confirm original catalogue terms |
+| Spitzer c2d / IRSA | Public IRSA catalogues | IRSA public data generally have no usage restrictions; acknowledgement/citation required | Candidate subject to citation and data-product checks |
+| AAVSO VSX | Public index/search | NASA metadata lists an unspecified licence category; underlying AAVSO/CDS terms unresolved | Obtain provider terms |
 
 This table is a research finding, not legal advice. Public accessibility must not be treated as permission to redistribute, train commercial models, or include source data in a shipped installer.
 
@@ -366,6 +476,12 @@ Until these conditions are met, the labelled-cohort gate remains **BLOCKED**. No
 10. Transient Name Server FAQ. https://www.wis-tns.org/content/faq
 11. IRSA Terms of Use. https://irsa.ipac.caltech.edu/data_use_terms.html
 12. IRSA ZTF DR24 HATS tutorial. https://caltech-ipac.github.io/irsa-tutorials/ztf-lightcurves/
+13. Flesch (2023), MILLIQUAS v8. https://www.quasars.org/milliquas.htm
+14. MILLIQUAS v8 ReadMe. https://www.quasars.org/Milliquas-ReadMe.txt
+15. Roma-BZCAT fifth edition, NASA HEASARC. https://heasarc.gsfc.nasa.gov/W3Browse/all/romabzcat.html
+16. Ritter & Kolb Cataclysmic Binaries, HEASARC RITTERCV. https://heasarc.gsfc.nasa.gov/W3Browse/star-catalog/rittercv.html
+17. Spitzer c2d catalogue definitions, IRSA. https://irsa.ipac.caltech.edu/data/SPITZER/C2D/gator/cloud_star_core.html
+18. AAVSO International Variable Star Index. https://www.aavso.org/vsx/
 
 ---
 
