@@ -94,6 +94,19 @@ The release must satisfy the eleven gates recorded in the scope-freeze policy:
 
 A release build alone does not pass these gates.
 
+### Park worksheet phase alignment
+
+The supplied worksheet AP-02-140503 gives a six-month planning estimate with four phases:
+
+1. Infrastructure, data and feature engineering.
+2. XGBoost / LightGBM core model.
+3. Uncertainty, anomaly and scientific validation.
+4. Dashboard, documentation and commercialization preparation.
+
+This is the applicant's schedule estimate, not Park approval or evidence of completed work.
+
+A staged engineering demonstration may begin with 5–10 objects to validate the complete path, followed by 30–50 objects for a repeatable product demonstration. These cohorts do not replace a labelled, leakage-aware independent evaluation set and must not be presented as a statistically validated benchmark.
+
 ## 6. Current blockers
 
 - A real labelled cohort with pinned source revision and label provenance is not yet available.
