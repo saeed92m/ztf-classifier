@@ -2,6 +2,8 @@
 
 The application layer orchestrates user workflows without duplicating or bypassing scientific logic.
 
+> **Current implementation boundary — 2026-11-29:** The experimental DR24-native path preserves source-native values and produces a separate 56-slot feature result. It currently reports classification_status=NOT_EVALUATED and does not invoke the frozen v0.2 classifier. The normal normalized observation service and the DR24 raw-native path remain distinct. Do not silently fall back between sources or label feature-only output as a classification. See PR #329 and Issue #305.
+
 ## Rules
 
 1. Application code owns user workflow, state, orchestration, and presentation envelopes.

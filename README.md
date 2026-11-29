@@ -6,9 +6,9 @@ A CPU-first Astronomical Data Analysis & Discovery Platform for Zwicky Transient
 
 **Version:** v1.0.1
 **Release:** `v1.0.1` (immutable)
-**Status:** v1.0.1 released and immutable; v1.0.0 remains immutable; Scientific Validation, CI, CodeQL, release publication, and artifact verification passed
+**Status:** v1.0.1 software release is published and immutable. Windows Preview 5 remains the latest published desktop pre-release. Preview 6 is an open Draft candidate (PR #329), not a published release. Supporting safety and DR24 contract fixes (PRs #332 and #333) and the Phase 0 architecture design (PR #335) are merged. Documentation synchronization PR #336 is undergoing its final exact-head checks. Engineering CI and Windows installer checks passed on the recorded Preview 6 candidate; source-backed scientific validation and Park acceptance remain incomplete.
 
-The v0.2 core pipeline includes:
+The v0.2 software contracts and implementation define the following capabilities when the required compatible model artifacts and calibration state are available:
 
 * light-curve acquisition and validation;
 * feature extraction;
@@ -17,15 +17,32 @@ The v0.2 core pipeline includes:
 * conformal prediction;
 * out-of-distribution (OOD) scoring;
 * historical and temporal evaluation;
-* persisted production model artifacts;
-* production inference;
+* versioned model-artifact contracts and conditional production-inference interfaces, available only when an authenticated compatible model artifact and calibration state exist;
 * single-object and batch inference interfaces.
 
 The current benchmark contains **150 ZTF objects across 15 ALeRCE classes**. ALeRCE classifications are used as benchmark labels and are not treated as independent ground truth.
 
+## Current delivery status — 2026-11-29
+
+The active delivery objective is a Windows-installable laboratory prototype for the Science & Technology Park. The Founder-approved scope freeze remains active until the prototype is tested and presented to the Park.
+
+- Main branch snapshot reviewed: 18fa1a822b159463c0e551b337415dfd139009ba.
+- Preview 6 candidate: Draft PR [#329](https://github.com/saeed92m/ztf-classifier/pull/329), head 63ff730da562abd87220198b933f4251b44bc232.
+- Exact-head CI: 815 passed, 14 skipped, 9 warnings. Format, lint, lifecycle, runtime smoke, package build, dependency audit and CI gate passed.
+- CodeQL, Product Scope Audit and DR24 Workbench UI Contract passed.
+- Windows installer, install/launch/uninstall and checksum/artifact steps passed. The temporary Actions artifact is not a GitHub Release and is not Park acceptance.
+- Scientific Validation contract checks passed, but source-backed data/reference/provenance jobs were skipped. No scientific PASS is claimed.
+- The experimental DR24-native feature path reports classification_status=NOT_EVALUATED; it is not a validated classifier.
+- The original frozen baseline_v0.2 production artifact remains unrecovered and unauthenticated in accessible repository evidence (Issue #282). Do not substitute a lab artifact.
+- Written Park evaluation/distribution terms and third-party rights review remain open (Issue #293).
+
+The frozen scientific baseline v0.2.0 and Windows Preview 5 remain unchanged. A passing engineering workflow does not establish scientific validity or release acceptance.
+
+See [the current handbook](docs/HANDBOOK_UPDATED_v3.1.md), [status ledger](docs/PROJECT_STATUS_AND_EXECUTION_LEDGER_2026-11-29.md), [Park execution roadmap](docs/roadmap/PLATFORM_EXPANSION_ROADMAP.md), and [documentation index](docs/DOCUMENTATION_INDEX.md).
+
 ## Product direction
 
-ZTF Classifier is evolving from a research classifier into a broader astronomical data analysis platform. The public repository documents implemented interfaces, supported workflows, scientific contracts, and user guidance. Internal roadmaps, project governance, Park planning, and operational knowledge are maintained in the private project workspace.
+ZTF Classifier is evolving from a research classifier into a broader astronomical data analysis platform. The public repository documents implemented interfaces, supported workflows, scientific contracts, and user guidance. A limited Park delivery roadmap and evidence ledger are published for traceability. Full internal governance, detailed decisions and operational knowledge are maintained in the private project workspace.
 
 See [the technical architecture](docs/architecture/ARCHITECTURE_v0.3.md) for the public architecture reference.
 
@@ -100,9 +117,9 @@ reports/tables/final_feature_set_v0.2.parquet
 
 ## Model and calibration
 
-The production model uses the frozen v0.2 model configuration and persists the complete inference artifact.
+The production model contract identifies the frozen v0.2 model configuration. The original production artifact must be recovered and independently authenticated before production use; see Issue #282. Code support for an artifact format does not prove that the original artifact is available.
 
-The artifact includes:
+The expected production artifact manifest includes:
 
 * model configuration;
 * trained classifier;
@@ -113,20 +130,20 @@ The artifact includes:
 * conformal prediction diagnostics;
 * OOD diagnostics and production OOD model.
 
-The current artifact schema is **1.1** and remains backward-compatible with schema **1.0** artifacts.
+The application contains support for artifact schema **1.1** and compatibility handling for schema **1.0**. This schema support does not establish that the original frozen schema-1.0 production artifact has been recovered.
 
 ## Conformal prediction
 
-Conformal diagnostics are calibrated from held-out predictions and persisted with the production artifact.
+The v0.2 contract defines conformal diagnostics calibrated from held-out predictions and persisted with a versioned production artifact. The original artifact is not currently authenticated; current availability is not verified.
 
-Production inference can expose:
+When a compatible authenticated model and calibration state are available, the inference contract can expose:
 
 * significance level (`alpha`);
 * conformal threshold;
 * prediction set;
 * prediction-set size.
 
-Conformal outputs are available through both the JSON prediction interface and the batch Parquet interface.
+The software defines JSON and batch Parquet output contracts for conformal diagnostics. Park-cohort availability remains NOT_VERIFIED.
 
 ## Out-of-distribution detection
 
@@ -150,9 +167,9 @@ The OOD feature contract contains **42 features**, matching the frozen model fea
 
 ## Production inference
 
-The production inference layer loads a persisted artifact and performs inference using the stored model, preprocessing, calibration, conformal diagnostics, and OOD configuration.
+When a compatible authenticated artifact is available, the production inference layer loads its model, preprocessing, calibration, conformal diagnostics, and OOD configuration. The original frozen v0.2 production artifact is not currently authenticated in accessible repository evidence.
 
-Production outputs preserve model and diagnostic metadata so that downstream consumers can distinguish the exact artifact contract used for inference.
+The output contract preserves model and diagnostic metadata so downstream consumers can identify the artifact contract used for inference.
 
 ## Command-line interface
 
@@ -253,7 +270,7 @@ Empty batch outputs are rejected by the application contract.
 
 ## Security and artifact handling
 
-The production OOD artifact contains a `joblib` model file. Treat model artifacts as executable-trust-boundary inputs: only load artifacts from trusted sources and verify their manifest/checksum integrity before loading. Do not accept untrusted `joblib` files in a public inference service.
+An OOD artifact may contain a `joblib` model file. Treat model artifacts as executable-trust-boundary inputs: only load artifacts from trusted sources and verify their manifest/checksum integrity before loading. Do not accept untrusted `joblib` files in a public inference service.
 
 ## Reproducibility
 
@@ -266,11 +283,11 @@ Primary environment:
 * Ubuntu 26.04 LTS
 * WSL2
 
-The repository contains reproducibility, provenance, checksum validation, ingestion diagnostics, and artifact-contract components intended to make model production and inference auditable. CI uses the committed `requirements.lock` environment captured from a verified Python 3.11.16 Ubuntu runner. The CI gate also validates formatting, coverage reporting, package builds, wheel installation, and dependency security auditing.
+The repository contains reproducibility, provenance, checksum validation, ingestion diagnostics, and artifact-contract components intended to make model production and inference auditable. This software support does not prove that the original production artifact is available. CI uses the committed `requirements.lock` environment captured from a verified Python 3.11.16 Ubuntu runner. The CI gate also validates formatting, coverage reporting, package builds, wheel installation, and dependency security auditing.
 
 ## Validation status
 
-The production inference and batch-output contracts are covered by focused automated tests.
+The software's production-inference and batch-output contracts are covered by focused automated tests. These contract tests do not authenticate the original frozen model artifact or establish scientific validity on the Park cohort.
 
 Current validated areas include:
 
@@ -313,7 +330,7 @@ reports/                Frozen benchmark specifications and tables
 
 ## Scope and scientific limitations
 
-This repository is a production-oriented research pipeline and benchmark foundation. It provides validated production inference interfaces, but the benchmark itself remains intentionally limited and is not a claim of population-level ZTF performance.
+This repository is a research pipeline and benchmark foundation with tested production-inference software contracts. The original frozen production artifact is not currently authenticated, and the benchmark is intentionally limited; it is not a claim of population-level ZTF performance.
 
 The benchmark is intentionally small and balanced. Its labels originate from ALeRCE and therefore should not be interpreted as independent astrophysical ground truth.
 

@@ -9,6 +9,12 @@
 - Source: targeted ZTF light curves acquired through the ALeRCE interface
 - Labels: ALeRCE reference/weak labels
 
+## Park Preview 6 data boundary — 2026-11-29
+
+The current 150-row DR24 Objects Table probe is an unlabelled metadata snapshot. Its recorded fields are oid, ra, dec, and ngoodobsrel; it is not a labelled light-curve cohort and must not be used as ground-truth training or evaluation data. ALeRCE output remains a reference-system result, not independent astrophysical ground truth.
+
+The Park worksheet's labelled-data requirement remains open. The separate technical dossier's 100,000-light-curve target is tracked independently and is not wording from the Park worksheet. Neither target is considered complete without a pinned source revision, licensing review, source identity, label provenance, explicit ambiguity handling, and object-level split manifest.
+
 ## Intended use
 The benchmark is intended for reproducible software validation, model-development regression tests, and controlled scientific experiments.
 

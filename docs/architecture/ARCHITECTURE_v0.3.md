@@ -5,6 +5,18 @@
 > Base commit: c1955676f9feeef10d480d8b8abd8452555c61d3
 > Branch: feature/v0.3-architecture-contracts
 
+> **Current implementation and governance snapshot — 2026-11-29**
+>
+> - Main snapshot reviewed: `18fa1a822b159463c0e551b337415dfd139009ba`.
+> - The current implementation remains Python-first and CPU-first. `pyproject.toml` declares Python `>=3.11.5,<3.12`.
+> - The current Windows desktop baseline is the WebView-based Preview 5. Preview 6 is an open Draft candidate, not a published release.
+> - The experimental DR24-native feature path is separate from the frozen v0.2 feature/model contract and reports `classification_status=NOT_EVALUATED`.
+> - The original frozen v0.2 production artifact is not independently authenticated in accessible repository evidence (Issue #282).
+> - The owner-approved Park Windows delivery scope freeze remains active. Broad platform expansion, native-language implementations, GPU/NPU backends, and framework migration are deferred unless required by a Park acceptance gate or separately approved.
+> - The proposed heterogeneous-computing architecture and design contracts are documented in [PR #335](https://github.com/saeed92m/ztf-classifier/pull/335). They are design-only; no compute backend or runtime regression implementation is included.
+>
+> Engineering CI success does not establish scientific validity, cross-platform support, or Park acceptance.
+
 ## 1. Purpose
 
 This document defines the target architecture and contract boundaries for ZTF Classifier v0.3 and later product development.
