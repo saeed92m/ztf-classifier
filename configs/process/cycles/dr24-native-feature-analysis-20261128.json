@@ -84,7 +84,12 @@
       "Exact-head Windows Desktop Preview Build 46316592601 passed build, frozen self-test, WebView2 GUI smoke, installer build, silent install/launch/uninstall and artifact upload.",
       "Windows artifact 15332985438: 174457255 bytes; archive SHA-256 f2bf0ef1dece441f46099c81cd9126b04219adea5ab41a88eeabe8916961e570. Installer SHA-256 a6d14bd7602f60f822f30834f74c251c3870952408965a4ae4824eeec558a76c independently matches manifest and SHA256SUMS.",
       "Windows manifest source_commit c497911c936463c2a3939df2fad3d7970f8ed6bd is the signature-verified GitHub PR test merge commit whose parents are main fe1b7d910b9d09f96322fe7b334b1a61c0ea7bbe and PR code head 50c58f016ecc52ae7395d537898f887cf815a65b.",
-      "Windows manifest records dr24_live_smoke_status=NOT_RUN and signature_status=UNSIGNED_CHECKSUMMED. Publish job skipped; artifact is temporary, not a GitHub Release."
+      "Windows manifest records dr24_live_smoke_status=NOT_RUN and signature_status=UNSIGNED_CHECKSUMMED. Publish job skipped; artifact is temporary, not a GitHub Release.",
+      "Latest PR head 3e020966feb9aa236f6bb3796eaa2c6d6b034fb7: all six exact-head workflows passed (CI 46318892347; Windows Desktop Preview Build 46318892367; DR24 UI Contract 46318892412; Product Scope Audit 46318892461; CodeQL 46318892533; Scientific Validation 46318892524).",
+      "Latest exact-head CI: 824 passed, 14 skipped, 9 warnings. Skips are not passes; warnings include numerical edge cases and a confusion-matrix single-label warning.",
+      "Latest exact-head Scientific Validation: benchmark/lifecycle contract passed; source provenance, DR24/ALeRCE source-backed evidence and immutable historical ALeRCE jobs were skipped. No scientific model validation is established.",
+      "Latest exact-head Windows build passed hosted install/launch/uninstall smoke. Live DR24 single-/multi-OID smoke was skipped; manifest says NOT_RUN and UNSIGNED_CHECKSUMMED; publish job was skipped.",
+      "Latest Windows artifact 15333501710: 174446473 bytes; ZIP SHA-256 6a3bcc76fa5301b4a6a3a2d3b9856b0374d30012add5f8edd503470954d072e5; expires 2026-12-13."
     ],
     "blocker": "Scientific and Park acceptance remain incomplete. No pinned labelled public dataset and reproducible source-to-DR24 association are yet evidenced against worksheet claim WKS-02. The 100,000-light-curve target is deferred and is not a Preview 6 gate. The current feature action is single-OID/single-filter and classification_status=NOT_EVALUATED. Production QC, independent numerical feature validation, an accepted XGBoost/LightGBM model, held-out calibration, abstention, distinct anomaly evaluation, SHAP, independent/temporal evaluation, full desktop/API/batch/report/export integration, Park target-machine acceptance and written Park evaluation/distribution terms remain unverified. Heavy source acquisition was not run."
   },
@@ -135,7 +140,8 @@
       "Current exact-head Windows run 46277853468 passed build, self-test, WebView2 GUI smoke, install, launch, uninstall and user-data preservation. Live DR24 acquisition was skipped by policy; no source-backed scientific claim is made.",
       "Exact-head CI 46316592621 passed 8/8 jobs (824 passed, 14 skipped, 9 warnings).",
       "Exact-head CodeQL 46316592592, Product Scope Audit 46316592677 and DR24 Batch Workbench UI Contract 46316592648 passed.",
-      "Exact-head Windows build 46316592601 passed installer and hosted install/launch/uninstall smoke; live DR24 was not run and publication was skipped."
+      "Exact-head Windows build 46316592601 passed installer and hosted install/launch/uninstall smoke; live DR24 was not run and publication was skipped.",
+      "Latest PR head 3e020966feb9aa236f6bb3796eaa2c6d6b034fb7 passed exact-head CI 46318892347 (824 passed, 14 skipped, 9 warnings), CodeQL 46318892533, Product Scope Audit 46318892461, DR24 UI Contract 46318892412, Scientific Validation contract 46318892524 and Windows build 46318892367."
     ]
   },
   "decision": "REVISE",
