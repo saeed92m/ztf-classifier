@@ -35,7 +35,6 @@ def _frame(count: int = 40) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-
 def test_dr24_features_match_independent_numeric_reference() -> None:
     frame = _frame(count=120)
     index = np.arange(len(frame), dtype=float)
