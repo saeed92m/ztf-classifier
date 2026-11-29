@@ -68,7 +68,7 @@
     ]
   },
   "knowledge_extraction": {
-    "status": "NOT_VERIFIED",
+    "status": "SUPPORTED",
     "findings": [
       "Source reachability and object metadata do not establish class labels.",
       "A metadata-only source probe must have an explicit role and must be rejected by the benchmark runner.",
