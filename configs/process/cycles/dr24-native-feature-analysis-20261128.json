@@ -21,7 +21,8 @@
   "expected_improvement": [
     "correctness",
     "reproducibility",
-    "maintainability"
+    "maintainability",
+    "Ensure every live DR24 source-access workflow requires explicit manual run_heavy=true or a dedicated ci/heavy/** push; keep ordinary Windows installer builds offline."
   ],
   "measurement": {
     "metrics": {
@@ -57,7 +58,9 @@
       "The Windows publish job was skipped. No Preview 6 tag, GitHub release or public distribution was created.",
       "Current PR head fbd2403153cb92b2a9f16e21d9c46350cf309851: CI run 46183798481 passed; CodeQL 46183798483 passed; Product Scope Audit 46183798494 passed; DR24 Batch Workbench UI Contract 46183798585 passed; Windows Desktop Preview Build 46183798492 passed.",
       "Current-head Scientific Validation workflow 46183798512 completed successfully, but the immutable historical-reference, source-provenance, independent benchmark and DR24/ALeRCE source-backed jobs were skipped. These are not scientific passes.",
-      "Current-head Windows artifact 15279600251 is 174459392 bytes; archive SHA-256 4dde81a17172f510faf3671aa949378b20b980ad5868405d8c9f5e8f626d1ef6; expires 2026-12-12T20:10:08Z. It is a workflow artifact, not a GitHub Release."
+      "Current-head Windows artifact 15279600251 is 174459392 bytes; archive SHA-256 4dde81a17172f510faf3671aa949378b20b980ad5868405d8c9f5e8f626d1ef6; expires 2026-12-12T20:10:08Z. It is a workflow artifact, not a GitHub Release.",
+      "A scope audit found two automatic DR24 acquisition paths in the Preview 6 candidate workflows: the API smoke workflow ran on pushes to the feature branch, and the Windows installer workflow ran the live smoke during pull_request builds. Both paths have now been gated behind explicit run_heavy=true; the standalone API workflow also accepts ci/heavy/** push only.",
+      "The Windows build now records dr24_live_smoke_status=NOT_RUN when no explicit live run occurs, and includes the report/hash only when the live smoke actually runs. The release job requires run_heavy=true and continues to require a PASS report."
     ],
     "blocker": "Scientific validation remains incomplete. The live smoke covers three OIDs and a two-OID batch only. The normal SourceBackedAnalysisExecutor and generic object-analysis route remain ALeRCE-backed; DR24 feature extraction is a separate feature-only path. No labelled DR24 cohort, independent numerical reference validation, production-approved QC, accepted DR24 model, calibration, abstention, anomaly evaluation, SHAP, Park target-machine acceptance or written Park distribution terms are evidenced. The latest PR head is fbd2403153cb92b2a9f16e21d9c46350cf309851; current-head engineering checks passed, but the source-backed scientific jobs remained skipped."
   },
@@ -65,7 +68,8 @@
     "status": "ROOT_CAUSE_IDENTIFIED",
     "root_causes": [
       "The existing DR24 raw endpoint stopped at source-native retrieval and did not enter a versioned feature backend.",
-      "The existing v0.2 feature backend expects a different time and observation contract; silently renaming HMJD to MJD would hide a scientific incompatibility."
+      "The existing v0.2 feature backend expects a different time and observation contract; silently renaming HMJD to MJD would hide a scientific incompatibility.",
+      "The new DR24 API live-smoke workflow triggered on normal feature-branch pushes, and the Windows Preview 6 build ran the live HATS test on pull_request events. Both violated the active source-acquisition scope gate."
     ],
     "unresolved": [
       "The current DR24 feature endpoint is single-OID and single-filter. Cross-OID and cross-band analysis requires confirmed identity evidence.",
@@ -84,12 +88,16 @@
       "One-OID feature extraction must reject mixed object IDs, filters, fields and quadrants.",
       "A feature-only endpoint can report diagnostics and provenance without claiming model inference.",
       "Preview 5 and Preview 6 require separate immutable tags, filenames, release notes and installer versions.",
-      "The public publish path must require explicit confirmation of all 15 worksheet claims and written distribution terms; a NO-GO release note must block publication."
+      "The public publish path must require explicit confirmation of all 15 worksheet claims and written distribution terms; a NO-GO release note must block publication.",
+      "A live-source smoke test is still an external data acquisition. It must not run automatically inside an otherwise offline installer build."
     ]
   },
   "regression": {
-    "status": "PASS",
-    "open_blockers": [],
+    "status": "BLOCKED",
+    "open_blockers": [
+      "The latest PR #329 head must pass Format, Lint, Test Suite, Product Scope Audit, CodeQL, DR24 UI contract and Windows offline installer build after the live-acquisition guards are added.",
+      "Verify that pull_request and ordinary feature-branch push events skip both live DR24 smoke workflows, while explicit workflow_dispatch run_heavy=true is the only manual execution path and ci/heavy/** push is the only automatic heavy-branch path."
+    ],
     "evidence": [
       "Final code head CI run 46182862082 passed all jobs, including the complete test suite, runtime smoke, package verification and dependency audit.",
       "The complete test suite reported 813 passed; 14 skipped are separately classified in validation evidence and do not count as passes.",
