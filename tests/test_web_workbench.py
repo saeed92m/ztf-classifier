@@ -449,7 +449,8 @@ def test_desktop_dr24_failure_and_scientific_gate_are_explicit() -> None:
     assert 'Boolean(desktopRawExport?.source_payload?.records?.length)' in script.text
     assert "No returned records · export unavailable." in script.text
     assert "Product validation gate" in script.text
-    assert "External reproduction evidence" in script.text
+    assert "Park acceptance worksheet" in script.text
+    assert 'fetchJson("/v1/park-acceptance")' in script.text
     assert "product_gate" in validation.json()
     assert "external_reproduction" in validation.json()
     assert "#dr24ExportButton:disabled" in styles.text
