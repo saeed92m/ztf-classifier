@@ -89,13 +89,13 @@
     ]
   },
   "regression": {
-    "status": "NOT_VERIFIED",
+    "status": "BLOCKED",
     "open_blockers": [
       "R0–R10 are a design-level regression plan only; no compute backend or runtime regression tests were implemented or executed in Phase 0.",
       "Any implementation or execution of the planned compute regressions requires a separately approved scope after the active Park Windows delivery freeze."
     ]
   },
-  "decision": "ACCEPT",
+  "decision": "BLOCKED",
   "knowledge_carried_forward": [
     "Scientific baseline v0.2.0 is unchanged.",
     "Windows Preview 5 is unchanged.",
@@ -104,7 +104,7 @@
     "No workflow or packaging configuration was changed.",
     "No scientific validation or cross-platform release claim is made.",
     "Future implementation requires a separate approved scope and regression evidence.",
-    "Phase 0 documentation and design contracts are accepted for planning purposes; this does not authorize implementation.",
-    "Multi-platform and heterogeneous-computing implementation remains deferred while the Founder-approved Park Windows pre-release scope freeze is active."
+    "Multi-platform and heterogeneous-computing implementation remains deferred while the Founder-approved Park Windows pre-release scope freeze is active.",
+    "Phase 0 design documents are available for planning; runtime implementation and R0–R10 execution remain BLOCKED by the active Park scope freeze and require separate authorization."
   ]
 }
