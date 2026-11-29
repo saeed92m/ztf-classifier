@@ -111,3 +111,8 @@ The uploaded Cosmic Intelligence Network specification defines a separate, human
 - Human annotations must not directly overwrite the frozen v0.2 benchmark or retroactively change model predictions.
 
 CIN remains a strategic, design-only extension. Runtime implementation is deferred while the Park scope freeze is active.
+
+
+## 9. UI evidence follow-up
+
+The prior screenshot audit is retained as a regression source, not as proof that each observation still exists in the latest candidate. Before Park acceptance, re-test workspace creation/opening, distinct retrieval errors, disabled exports before successful acquisition, provenance on success/failure, quick-guide completeness, settings/diagnostics and uninstall data-retention behavior.
