@@ -37,9 +37,22 @@ def test_heavy_scientific_acquisition_requires_explicit_scope() -> None:
     assert "default: false" in workflow
     assert "github.ref == 'refs/heads/main'" not in workflow
     assert "startsWith(github.ref, 'refs/tags/v')" not in workflow
-    assert "github.event_name == 'pull_request' && startsWith(github.head_ref, 'ci/heavy/')" not in workflow
-    assert workflow.count("(github.event_name == 'workflow_dispatch' && inputs.run_heavy == true) ||") == 3
-    assert workflow.count("(github.event_name == 'push' && startsWith(github.ref, 'refs/heads/ci/heavy/'))") == 3
+    assert (
+        "github.event_name == 'pull_request' && startsWith(github.head_ref, 'ci/heavy/')"
+        not in workflow
+    )
+    assert (
+        workflow.count(
+            "(github.event_name == 'workflow_dispatch' && inputs.run_heavy == true) ||"
+        )
+        == 3
+    )
+    assert (
+        workflow.count(
+            "(github.event_name == 'push' && startsWith(github.ref, 'refs/heads/ci/heavy/'))"
+        )
+        == 3
+    )
 
 
 def test_release_workflow_requires_product_evidence_without_cpvs() -> None:
