@@ -29,6 +29,19 @@ def test_routine_scientific_workflow_does_not_acquire_deferred_or_cpvs_data() ->
     assert "alerce_reference" in workflow
 
 
+def test_heavy_scientific_acquisition_requires_explicit_scope() -> None:
+    workflow = SCIENTIFIC_WORKFLOW.read_text(encoding="utf-8")
+
+    assert "schedule:" not in workflow
+    assert "tags:" not in workflow
+    assert "default: false" in workflow
+    assert "github.ref == 'refs/heads/main'" not in workflow
+    assert "startsWith(github.ref, 'refs/tags/v')" not in workflow
+    assert "github.event_name == 'pull_request' && startsWith(github.head_ref, 'ci/heavy/')" not in workflow
+    assert workflow.count("(github.event_name == 'workflow_dispatch' && inputs.run_heavy == true) ||") == 3
+    assert workflow.count("(github.event_name == 'push' && startsWith(github.ref, 'refs/heads/ci/heavy/'))") == 3
+
+
 def test_release_workflow_requires_product_evidence_without_cpvs() -> None:
     workflow = RELEASE_WORKFLOW.read_text(encoding="utf-8")
 
