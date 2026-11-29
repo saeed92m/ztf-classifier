@@ -131,6 +131,7 @@ A prior screenshot audit identified areas that must be re-tested on the latest P
 - The quick guide explains workspace setup and states that diagnostic QC, feature output, classification, OOD and physical-source identity are different concepts.
 - Settings expose app/backend versions, data and workspace paths, database state, connectivity, cache and diagnostic logs.
 - Uninstall behavior for user data and workspaces is documented.
+- The supplied Software.jpeg reference shows v1.1.0 and DEMO rows. Treat it as a visual reference only until tied to a verified build and runtime logs. The displayed version must match the installed build; synthetic rows and metrics must be marked; inference and health states must reflect actual runs and probes.
 
 These are regression checks from historical screenshots. Do not mark them as current defects until reproduced on the latest build.
 
