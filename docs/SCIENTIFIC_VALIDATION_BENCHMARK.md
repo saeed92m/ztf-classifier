@@ -1,3 +1,11 @@
+> **Current Park Preview 6 validation status — 2026-11-29**
+>
+> The latest candidate engineering checks passed, but the Scientific Validation workflow skipped source-backed data, reference and provenance jobs. This workflow result is not a scientific model-validation pass.
+>
+> The current DR24 Objects Table probe is metadata-only and has no labelled cohort. ALeRCE output is a reference-system result, not independent astrophysical ground truth. StarEmbed and BTS are candidate evaluation sources with separate taxonomies and selection effects; neither is accepted as a unified labelled cohort by this notice.
+>
+> A Park scientific claim requires a pinned labelled source, source-to-object association evidence, versioned time/photometry/QC transformations, leakage-aware splits, a separately identified model, independent evaluation and reproducible result manifests. Missing evidence remains BLOCKED or NOT_VERIFIED.
+
 # Scientific Validation & External Benchmark Contract
 
 ## Purpose
