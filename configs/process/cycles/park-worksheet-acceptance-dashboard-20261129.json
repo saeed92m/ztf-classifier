@@ -55,7 +55,9 @@
       "Updated the Scientific Validation view to display the 15 claims, current evidence summaries, next required actions and four phase states.",
       "Removed the external-reproduction panel from the active desktop validation view.",
       "Added API and status-manifest regression tests. Exact-head CI and desktop browser checks are pending.",
-      "Updated the desktop workbench contract test to assert the Park worksheet panel and GET /v1/park-acceptance endpoint."
+      "Updated the desktop workbench contract test to assert the Park worksheet panel and GET /v1/park-acceptance endpoint.",
+      "Observed Windows run 46256057824 execute the bounded live DR24 single/multi-OID smoke under the inherited main workflow without explicit run_heavy opt-in; the result is excluded from acceptance evidence.",
+      "Replace the inherited workflow with the Preview 6 workflow that defaults run_heavy to false, runs live smoke only on explicit workflow_dispatch with run_heavy=true, and requires explicit Park/distribution confirmations for publication."
     ]
   },
   "failure_analysis": {
@@ -64,7 +66,8 @@
       "The existing desktop Scientific Validation view displayed benchmark-level gate state but did not display all 15 worksheet claims.",
       "The existing view included an external-reproduction panel that is outside the active Preview 6 product workflow.",
       "The Founder needs a direct in-app view that distinguishes implemented evidence from blocked worksheet claims.",
-      "An existing desktop UI contract test still expected the removed external-reproduction panel; it must assert the new Park worksheet panel instead."
+      "An existing desktop UI contract test still expected the removed external-reproduction panel; it must assert the new Park worksheet panel instead.",
+      "The Windows preview workflow inherited from main ran a bounded live DR24 smoke automatically. The step was not explicitly authorized, so its successful result is not accepted as release evidence."
     ]
   },
   "knowledge_extraction": {
@@ -83,7 +86,8 @@
       "Verify the new API route and all 15 claim records in tests.",
       "Verify the desktop browser view renders all 15 claims and four phases without JavaScript errors.",
       "Verify the status panel remains English-only and uses only allowed fail-closed status values.",
-      "Keep all claims BLOCKED until the complete worksheet evidence exists."
+      "Keep all claims BLOCKED until the complete worksheet evidence exists.",
+      "Verify the corrected exact-head Windows workflow skips live DR24 smoke by default and records dr24_live_smoke_status=NOT_RUN."
     ]
   },
   "decision": "REVISE",

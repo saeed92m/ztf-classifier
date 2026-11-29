@@ -3,13 +3,23 @@ name: DR24 API Live Smoke
 on:
   push:
     branches:
-      - research/dr24-api-live-smoke-20261105
+      - "ci/heavy/**"
     paths:
       - .github/workflows/dr24-api-live-smoke.yml
       - src/ztf_classifier/api/app.py
       - src/ztf_classifier/application/observations.py
       - src/ztf_classifier/io/dr24_lightcurve.py
+      - src/ztf_classifier/features/dr24_native.py
+      - src/ztf_classifier/features/basic.py
+      - src/ztf_classifier/features/periodicity.py
       - tests/integration/test_dr24_api_live_smoke.py
+  workflow_dispatch:
+    inputs:
+      run_heavy:
+        description: "Run the bounded live DR24 HATS smoke test."
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -20,6 +30,9 @@ concurrency:
 
 jobs:
   live-api-smoke:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.run_heavy == true) ||
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/ci/heavy/'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
