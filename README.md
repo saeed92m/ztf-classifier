@@ -6,7 +6,7 @@ A CPU-first Astronomical Data Analysis & Discovery Platform for Zwicky Transient
 
 **Version:** v1.0.1
 **Release:** `v1.0.1` (immutable)
-**Status:** v1.0.1 software release is published and immutable. Windows Preview 5 remains the latest published desktop pre-release. Preview 6 is an open Draft candidate (PR #329), not a published release. Supporting safety and DR24 contract fixes (PRs #332 and #333) and the Phase 0 architecture design (PR #335) are merged. Documentation synchronization PR #336 is undergoing its final exact-head checks. Engineering CI and Windows installer checks passed on the recorded Preview 6 candidate; source-backed scientific validation and Park acceptance remain incomplete.
+**Status:** v1.0.1 software release is published and immutable. Windows Preview 5 remains the latest published desktop pre-release. Preview 6 is an open Draft candidate (PR #329), not a published release. PRs #332, #333, #335 and #336 are merged. The latest code head passed engineering CI and hosted Windows installer checks; a later evidence-documentation commit is undergoing fresh exact-head checks. Source-backed scientific validation and Park acceptance remain incomplete.
 
 The v0.2 software contracts and implementation define the following capabilities when the required compatible model artifacts and calibration state are available:
 
@@ -24,17 +24,22 @@ The current benchmark contains **150 ZTF objects across 15 ALeRCE classes**. ALe
 
 ## Current delivery status — 2026-11-29
 
-The active delivery objective is a Windows-installable laboratory prototype for the Science & Technology Park. The Founder-approved scope freeze remains active until the prototype is tested and presented to the Park.
+The active delivery objective is a Windows-installable laboratory prototype for the Science & Technology Park. The Founder-approved scope freeze remains active until the prototype is tested and presented to the Park and the result is recorded.
 
-- Main branch snapshot reviewed: 18fa1a822b159463c0e551b337415dfd139009ba.
-- Preview 6 candidate: Draft PR [#329](https://github.com/saeed92m/ztf-classifier/pull/329), head 63ff730da562abd87220198b933f4251b44bc232.
-- Exact-head CI: 815 passed, 14 skipped, 9 warnings. Format, lint, lifecycle, runtime smoke, package build, dependency audit and CI gate passed.
-- CodeQL, Product Scope Audit and DR24 Workbench UI Contract passed.
-- Windows installer, install/launch/uninstall and checksum/artifact steps passed. The temporary Actions artifact is not a GitHub Release and is not Park acceptance.
-- Scientific Validation contract checks passed, but source-backed data/reference/provenance jobs were skipped. No scientific PASS is claimed.
-- The experimental DR24-native feature path reports classification_status=NOT_EVALUATED; it is not a validated classifier.
-- The original frozen baseline_v0.2 production artifact remains unrecovered and unauthenticated in accessible repository evidence (Issue #282). Do not substitute a lab artifact.
+- Main branch: `8fe9c47c78b2eb8a2c19025ea012680f10f1af2d`.
+- Preview 6 candidate: Draft PR [#329](https://github.com/saeed92m/ztf-classifier/pull/329), latest evidence-documentation head `57f773f537c10863b7b8bbd6abfc480cb13f23b9`.
+- Latest code head before the documentation-only evidence update: `10aec8f79aa18855f03f8f6bbcb7738259456d6e`.
+- Exact-head CI on that code head: **822 passed, 14 skipped, 9 warnings**; all eight CI jobs passed.
+- CodeQL, Product Scope Audit and DR24 Batch Workbench UI Contract passed on that code head.
+- Hosted Windows build passed frozen-app self-test, WebView2 GUI smoke, installer build, silent install, installed-app self-test, launch, uninstall and user-data preservation.
+- The live DR24 HATS smoke and GitHub publish job were skipped. The build manifest records `dr24_live_smoke_status=NOT_RUN`.
+- The temporary Windows artifact is not a GitHub Release and is not Park acceptance.
+- Scientific Validation contract checks passed, but source-provenance, DR24/ALeRCE and historical-reference jobs were skipped. No scientific PASS is claimed.
+- The experimental DR24-native feature path reports `classification_status=NOT_EVALUATED`; it does not invoke a classifier.
+- The original frozen `baseline_v0.2` production artifact remains unrecovered and unauthenticated in accessible repository evidence (Issue #282). Do not substitute a lab artifact.
 - Written Park evaluation/distribution terms and third-party rights review remain open (Issue #293).
+
+The worksheet has 15 mapped claims (WKS-01–WKS-15). The binding scope-freeze policy tracks 16 gates (G1–G16), including the separate Park presentation/handoff gate G16. The 100,000-labelled-light-curve minimum comes from the technical project document and active Founder-approved scope freeze. It is not a literal numeric requirement in the worksheet.
 
 The frozen scientific baseline v0.2.0 and Windows Preview 5 remain unchanged. A passing engineering workflow does not establish scientific validity or release acceptance.
 
@@ -375,7 +380,7 @@ An unresolved external reproduction claim must not silently become a product fai
 ### v1.0.1 release state
 
 - Software release: v1.0.1, published and immutable.
-- Release infrastructure is event-driven from successful Scientific Validation and no longer depends on manual dispatch.
+- The general v1.0.1 software release pipeline is event-driven. The separate Preview 6 Windows workflow requires explicit manual heavy-run authorization and Park/distribution confirmations before publication.
 - Curated release notes are mandatory for every future release.
 - The frozen scientific baseline remains v0.2.0 and the production model remains baseline_v0.2.
 - Exact CPVS reconstruction remains UNRESOLVED: the current Seq-based run finds 741,786 candidates, all 730,184 published objects, and 11,602 candidate-only objects with zero published-only or unmapped names. Selection semantics for the extra candidates remain under investigation; no threshold or flag rule may be tuned solely to force the published cardinality.

@@ -8,7 +8,7 @@
 
 The only active delivery objective is a Windows-installable laboratory prototype that demonstrates the approved Park acceptance worksheet workflow end to end.
 
-The Founder-approved scope freeze remains active until the prototype is tested and presented to the Park and the result is recorded. Each task must map to one or more gates G1–G11. Work without a direct acceptance-gate link remains inactive.
+The Founder-approved scope freeze remains active until the prototype is tested and presented to the Park and the result is recorded. Each task must map to one or more gates G1–G16. Work without a direct acceptance-gate link remains inactive.
 
 This roadmap does not authorize data acquisition, model training, release publication, or scope expansion by itself. Use the repository's approval and review process.
 
@@ -18,8 +18,8 @@ This roadmap does not authorize data acquisition, model training, release public
 1. **PR #332 — scope guard:** MERGED as `37431d5316e1b8ecc74449da978117f2ee85eab3`. Heavy source acquisition now requires explicit authorization.
 2. **PR #333 — metadata-probe contract:** MERGED as `da980fa7947d2d9d761cc21ae3111c295931aecd`. Metadata-only DR24 rows cannot enter the labelled benchmark path; malformed manifest types now fail closed in gate and CLI.
 3. **PR #335 — architecture Phase 0:** MERGED as `833ea6cafdedb30b092cbc26dfa0d3eb7f97ccd4`. Design only; R0–R10 remain a plan and runtime implementation is deferred.
-4. **PR #336 — project documentation:** open Draft on head `bf4f682d313c9a0dc9a3ba80818a29e71be72b13`. All eight CI jobs, CodeQL and Product Scope Audit passed; Scientific Validation contract passed and source-backed jobs were skipped. Automated review approved. Final status synchronization is being added and will be rechecked.
-5. **PR #329 — Preview 6:** keep Draft. Engineering and Windows installer checks passed, but scientific evidence, original model artifact authentication, distribution terms and Park acceptance remain incomplete.
+4. **PR #336 — project documentation:** MERGED as `8fe9c47c78b2eb8a2c19025ea012680f10f1af2d`. All eight CI jobs, CodeQL and Product Scope Audit passed; Scientific Validation contract passed and source-backed jobs were skipped.
+5. **PR #329 — Preview 6:** latest code head `10aec8f79aa18855f03f8f6bbcb7738259456d6e` passed eight CI jobs (822 passed, 14 skipped, 9 warnings), CodeQL, Product Scope, Workbench UI and hosted Windows install checks. Evidence-only update `57f773f537c10863b7b8bbd6abfc480cb13f23b9` requires fresh exact-head checks. Keep Draft; scientific evidence and Park acceptance remain incomplete.
 
 No Preview 6 release is published. A passing contract workflow is not a scientific validation result.
 
@@ -55,8 +55,8 @@ The 100,000-light-curve target originates in the technical dossier, not the word
 
 **Goal:** Keep the candidate build aligned with the controlling worksheet and prevent misleading claims.
 
-- Maintain the requirements-to-evidence matrix for G1–G11.
-- PR #332 and PR #333 are merged. Verify the integrated scope guard and metadata-only contract in the next Preview 6 candidate checks.
+- Maintain the 15 worksheet claim rows (WKS-01–WKS-15) and the separate 16-gate scope-freeze register (G1–G16).
+- PRs #332, #333, #335 and #336 are merged. The current Preview 6 code head passed the scope guard, metadata-only contract and hosted Windows build checks.
 - Keep ordinary CI bounded and offline.
 - Record every skipped source-backed test as NOT RUN, not PASS.
 
@@ -158,7 +158,7 @@ Required work:
 - Publish a new Preview 6 pre-release only after all applicable gates pass.
 - Present the build to the Park and record feedback.
 
-**Exit criteria:** G1–G11 have evidence, the release is approved, and Park delivery is recorded.
+**Exit criteria:** G1–G16 have evidence, the release is approved, and Park delivery is recorded.
 
 ## 3. Long-term architecture roadmap — inactive until separately authorized
 
@@ -246,3 +246,20 @@ CIN remains design-only. This section does not authorize implementation, storage
 - [PR #332 — workflow scope guard](https://github.com/saeed92m/ztf-classifier/pull/332)
 - [PR #333 — metadata probe correction](https://github.com/saeed92m/ztf-classifier/pull/333)
 - [PR #335 — Phase 0 architecture documents](https://github.com/saeed92m/ztf-classifier/pull/335)
+
+
+## 7A. Current Preview 6 evidence — 2026-11-29
+
+Code head `10aec8f79aa18855f03f8f6bbcb7738259456d6e` passed CI run 46277853378 (822 passed, 14 skipped, 9 warnings), CodeQL 46277853331, Product Scope Audit 46277853342, Workbench UI Contract 46277853368 and Windows Desktop Preview Build 46277853468.
+
+The Windows job passed installer build, frozen-app self-test, WebView2 GUI smoke, install, launch, uninstall and user-data preservation. The live DR24 HATS smoke and publication job were skipped. The scientific workflow passed contract checks but skipped source-backed provenance and model evidence. The latest evidence-only commit is `57f773f537c10863b7b8bbd6abfc480cb13f23b9`; its fresh checks are in progress.
+
+The current data sources do not yet provide a defensible labelled DR24 cohort:
+- DR24 Objects Table probe: metadata only, no labels.
+- ALeRCE live query: up to 150 reference-system predictions, not independent ground truth.
+- Zubercal DR20: supplementary photometry; current adapter preserves ambiguity and does not select a physical counterpart.
+- StarEmbed and BTS: outside the active scope freeze.
+
+The 100,000-labelled-light-curve target is from the technical project document and active scope freeze, not a literal numeric statement in the worksheet. It remains blocked. The worksheet has 15 claims; the scope-freeze policy tracks 16 gates, including G16 for Park presentation/handoff.
+
+Preview 6 publication remains NO-GO. Do not lower acceptance criteria or publish until the scientific, product, clean-Windows and written distribution gates pass.

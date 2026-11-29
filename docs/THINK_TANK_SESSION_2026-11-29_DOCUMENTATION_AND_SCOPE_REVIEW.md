@@ -9,7 +9,7 @@
 
 ## 1. Inputs reviewed
 
-- Current main commit: `18fa1a822b159463c0e551b337415dfd139009ba`.
+- Current main commit at initial review: `18fa1a822b159463c0e551b337415dfd139009ba`; latest verified main after documentation merge: `8fe9c47c78b2eb8a2c19025ea012680f10f1af2d`.
 - Park scope-freeze decision dated 2026-11-24 and Issue #158.
 - Preview 6 candidate PR #329 and its exact-head CI, scientific-contract, CodeQL, Product Scope, Workbench and Windows build results.
 - PR #332 workflow scope guard.
@@ -49,8 +49,8 @@
 | DR24 native feature path | EXPERIMENTAL | 56 slots; classification remains NOT_EVALUATED |
 | ALeRCE labels | REFERENCE ONLY | Not independent astrophysical ground truth |
 | Original v0.2 artifact | BLOCKED | Not recovered and independently authenticated |
-| PR #332 | REVIEW REQUIRED | Safety dependency; exact-head engineering checks passed |
-| PR #333 | REVIEW AND CI REQUIRED | Corrects false metadata-as-label contract |
+| PR #332 | MERGED | Heavy source acquisition requires explicit authorization |
+| PR #333 | MERGED | DR24 metadata-only rows cannot be treated as labelled benchmark data |
 | PR #335 | DESIGN ONLY | Phase 0 documents accepted for planning; runtime implementation deferred |
 | Cross-platform / GPU / NPU / native languages | DEFERRED | Outside active Park delivery unless separately approved |
 | CIN runtime | DEFERRED | No active implementation during the scope freeze |
@@ -58,16 +58,15 @@
 
 ## 4. Recommended execution order
 
-1. Complete review of PR #332 and preserve the heavy-workflow opt-in rule.
-2. Complete exact-head checks and review for PR #333.
-3. Reconcile PR #329 with both required dependencies.
-4. Pin a licensed labelled source and a defensible source-association policy.
-5. Approve DR24 time, photometry, QC and feature transformations.
-6. Recover/authenticate the original baseline artifact or obtain a separate owner decision for a new model.
-7. Complete model comparison, calibration, abstention, anomaly, SHAP and independent evaluation.
-8. Integrate the accepted workflow across desktop, API, batch, reports and exports.
-9. Complete clean-Windows acceptance and written Park distribution terms.
-10. Present the accepted build and record Park feedback.
+1. Keep PR #329 Draft; complete exact-head checks for its evidence-only update.
+2. Perform a bounded, read-only feasibility and rights review of the approved DR24/ALeRCE/Zubercal sources.
+3. Resolve a defensible label source, source identity policy, ambiguity handling and cohort/split manifest. Do not use model agreement as ground truth.
+4. Validate DR24 time, photometry, QC and feature transformations.
+5. Recover/authenticate the frozen baseline artifact, or use a separately versioned new model only after the required owner decision.
+6. Complete XGBoost/LightGBM comparison, held-out calibration, abstention, separate anomaly evaluation, SHAP and independent/temporal validation.
+7. Integrate the accepted pipeline across desktop, API, batch, reports and exports.
+8. Complete target-Windows acceptance and written Park evaluation/distribution terms.
+9. Present the accepted build and record Park feedback.
 
 ## 5. Documentation actions
 
@@ -132,3 +131,30 @@ The supplied Software.jpeg shows a v1.1.0 label, DEMO queue rows and live-lookin
 - PR #329 remains Draft. No scientific PASS, Preview 6 release or Park acceptance is claimed.
 
 The 100,000-light-curve target is not literal worksheet wording, but Issue #158 explicitly lists it as a Park acceptance output. It remains active and blocked.
+
+
+## 12. Current execution review — 2026-11-29
+
+### Verified code-head result
+
+PR #329 code head `10aec8f79aa18855f03f8f6bbcb7738259456d6e` passed:
+- CI: 8/8 jobs; 822 passed, 14 skipped, 9 warnings.
+- CodeQL, Product Scope Audit and DR24 Batch Workbench UI Contract.
+- Hosted Windows installer build, frozen-app self-test, WebView2 GUI smoke, silent install, installed-app self-test, launch, uninstall and user-data preservation.
+
+The live DR24 HATS smoke and publication job were skipped. Scientific Validation passed contract checks, but source-provenance, DR24/ALeRCE and historical-reference jobs were skipped. No scientific PASS is established.
+
+The latest PR #329 head `57f773f537c10863b7b8bbd6abfc480cb13f23b9` adds documentation/evidence corrections only. Fresh exact-head checks are required.
+
+### Source feasibility conclusion
+
+- DR24 Objects Table sample: metadata only; no labels.
+- ALeRCE live reference: at most 150 objects; reference-system predictions, not independent astrophysical ground truth.
+- Zubercal DR20: supplementary photometry; the current adapter retains multiple PS1 candidates and does not select a counterpart.
+- The approved sources do not yet provide a defensible labelled DR24 cohort at the active technical-plan scale.
+- StarEmbed and BTS are outside the active scope freeze. No acquisition or implementation is authorized.
+- The original frozen `baseline_v0.2` artifact remains unavailable in accessible repository evidence.
+
+### Decision
+
+Keep Preview 6 publication NO-GO. Do not train on pseudo-labels, do not claim model inference from the feature-only path, and do not weaken source, identity, calibration, anomaly or evaluation gates. The 100,000-labelled-light-curve target remains active under the technical-plan scope freeze, although it is not a literal numeric statement in the worksheet.

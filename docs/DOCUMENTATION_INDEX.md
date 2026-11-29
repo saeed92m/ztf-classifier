@@ -1,7 +1,8 @@
 # ZTF Classifier — Documentation Index
 
 **Updated:** 2026-11-29  
-**Current handbook:** [Handbook v3.1](HANDBOOK_UPDATED_v3.1.md)
+**Current handbook:** [Handbook v3.1](HANDBOOK_UPDATED_v3.1.md)  
+**Current main snapshot:** `8fe9c47c78b2eb8a2c19025ea012680f10f1af2d`
 
 ## Current operational documents
 
@@ -10,6 +11,7 @@
 - [Project Status & Execution Ledger](PROJECT_STATUS_AND_EXECUTION_LEDGER_2026-11-29.md) — exact evidence, PR state and next actions.
 - [Park Preview 6 Roadmap](roadmap/PLATFORM_EXPANSION_ROADMAP.md) — active acceptance path and deferred strategic work.
 - [Think Tank Session 14](THINK_TANK_SESSION_2026-11-29_DOCUMENTATION_AND_SCOPE_REVIEW.md) — simulated 16-seat review and Red Team findings.
+- [Preview 6 acceptance matrix and current candidate evidence](https://github.com/saeed92m/ztf-classifier/pull/329) — Draft PR; worksheet claims, exact-head test evidence and NO-GO decision.
 
 ## Scientific contracts
 
@@ -35,6 +37,7 @@
 - [PR #332 — heavy-workflow scope guard](https://github.com/saeed92m/ztf-classifier/pull/332)
 - [PR #333 — DR24 metadata-probe contract correction](https://github.com/saeed92m/ztf-classifier/pull/333)
 - [PR #335 — architecture Phase 0](https://github.com/saeed92m/ztf-classifier/pull/335)
+- [PR #336 — merged project documentation sync](https://github.com/saeed92m/ztf-classifier/pull/336)
 
 ## Documentation governance
 

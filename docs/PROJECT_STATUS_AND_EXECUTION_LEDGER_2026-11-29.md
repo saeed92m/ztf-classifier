@@ -2,7 +2,7 @@
 
 **Snapshot date:** 2026-11-29  
 **Reviewed default branch:** `main`  
-**Reviewed main commit:** `833ea6cafdedb30b092cbc26dfa0d3eb7f97ccd4`
+**Reviewed main commit:** `8fe9c47c78b2eb8a2c19025ea012680f10f1af2d`
 
 ## 1. Executive status
 
@@ -16,14 +16,14 @@ No whole-project percentage is reported. The project has no approved weighted de
 
 | Item | Verified state | Evidence |
 |---|---|---|
-| Main branch | `833ea6cafdedb30b092cbc26dfa0d3eb7f97ccd4` | Includes merged PRs #332, #333 and #335 |
-| PR #329 — Preview 6 candidate | OPEN / DRAFT | Head `63ff730da562abd87220198b933f4251b44bc232` |
+| Main branch | `8fe9c47c78b2eb8a2c19025ea012680f10f1af2d` | Includes merged PRs #332, #333, #335 and #336 |
+| PR #329 — Preview 6 candidate | OPEN / DRAFT | Latest head `57f773f537c10863b7b8bbd6abfc480cb13f23b9`; previous code head `10aec8f79aa18855f03f8f6bbcb7738259456d6e` passed exact-head engineering checks |
 | PR #332 — heavy-workflow scope guard | MERGED | Merge commit `37431d5316e1b8ecc74449da978117f2ee85eab3`; CI, CodeQL, Product Scope Audit and scientific contract passed; source-backed jobs skipped |
 | PR #333 — metadata probe contract correction | MERGED | Merge commit `da980fa7947d2d9d761cc21ae3111c295931aecd`; all eight CI jobs passed; 805 tests passed, 14 skipped, 9 warnings; CodeQL and Product Scope passed; source-backed scientific jobs skipped |
 | PR #335 — heterogeneous architecture Phase 0 | MERGED | Merge commit `833ea6cafdedb30b092cbc26dfa0d3eb7f97ccd4`; engineering CI, CodeQL and Product Scope Audit passed; scientific source-backed jobs skipped; implementation deferred |
-| PR #336 — documentation synchronization | OPEN / DRAFT | Head `bf4f682d313c9a0dc9a3ba80818a29e71be72b13`; 14 files; all eight CI jobs passed (799 passed, 14 skipped, 9 warnings); CodeQL and Product Scope Audit passed; scientific source-backed jobs skipped; automated review approved |
+| PR #336 — documentation synchronization | MERGED | Merge commit `8fe9c47c78b2eb8a2c19025ea012680f10f1af2d`; all eight CI jobs passed; 806 passed, 14 skipped, 9 warnings; CodeQL and Product Scope Audit passed; source-backed scientific jobs skipped |
 
-### PR #329 exact-head evidence
+### PR #329 exact-head evidence — historical snapshot (superseded by latest-head addendum)
 
 - CI run 46252817328: all eight jobs succeeded.
 - Test Suite: 815 passed, 14 skipped, 9 warnings.
@@ -61,16 +61,15 @@ This is candidate build evidence. It is not a GitHub Release, Park acceptance or
 - R0–R10 remain planned tests. No runtime backend or heterogeneous-compute implementation was added.
 - GPU/NPU, C++, Fortran, Rust and Qt/QML work remain deferred under the Park scope freeze.
 
-### PR #336 — documentation synchronization
+### PR #336 — merged documentation synchronization
 
-- Branch: `docs/park-preview6-documentation-sync-20261129`.
-- Verified head: `bf4f682d313c9a0dc9a3ba80818a29e71be72b13`.
+- Merge commit: `8fe9c47c78b2eb8a2c19025ea012680f10f1af2d`.
 - Changed files: 14 (13 documentation files and one lifecycle record).
-- CI run 46275360675: all eight jobs passed; Test Suite 799 passed, 14 skipped, 9 warnings; Format, Lint, Lifecycle, Runtime Smoke, Package Build, Dependency Audit and final CI Gate passed.
-- CodeQL 46275360663 and Product Scope Audit 46275360682 passed.
-- Scientific Validation run 46275360750: contract checks passed; all source-backed benchmark/provenance jobs were skipped.
+- Exact-head CI run 46276519897: all eight jobs passed; Test Suite 806 passed, 14 skipped, 9 warnings.
+- CodeQL run 46276519935 and Product Scope Audit run 46276519950 passed.
+- Scientific Validation run 46276519930: contract checks passed; all source-backed benchmark/provenance jobs were skipped.
 - Automated review approved the documentation-only changes with no open findings.
-- PR remains OPEN / DRAFT while the final merged-PR status update is added and rechecked.
+- PR #336 is closed and merged.
 
 ## 3. Current product and scientific state
 
@@ -156,3 +155,54 @@ The earlier execution plan proposes 5–10 objects for an engineering end-to-end
 - [PR #332 — workflow scope guard](https://github.com/saeed92m/ztf-classifier/pull/332)
 - [PR #333 — metadata probe correction](https://github.com/saeed92m/ztf-classifier/pull/333)
 - [PR #335 — architecture Phase 0](https://github.com/saeed92m/ztf-classifier/pull/335)
+
+
+## 9. Latest Preview 6 status — 2026-11-29
+
+### Repository state
+
+- Main: `8fe9c47c78b2eb8a2c19025ea012680f10f1af2d`.
+- PRs #332, #333, #335 and #336 are merged.
+- PR #329 remains OPEN / DRAFT. Latest evidence-documentation head: `57f773f537c10863b7b8bbd6abfc480cb13f23b9`.
+- The latest code head before the documentation-only evidence update was `10aec8f79aa18855f03f8f6bbcb7738259456d6e`.
+
+### Exact-head evidence on code head 10aec8f
+
+- CI run [46277853378](https://github.com/saeed92m/ztf-classifier/actions/runs/46277853378): all eight jobs passed; 822 passed, 14 skipped, 9 warnings.
+- CodeQL [46277853331](https://github.com/saeed92m/ztf-classifier/actions/runs/46277853331), Product Scope Audit [46277853342](https://github.com/saeed92m/ztf-classifier/actions/runs/46277853342), and DR24 Batch Workbench UI Contract [46277853368](https://github.com/saeed92m/ztf-classifier/actions/runs/46277853368) passed.
+- Scientific Validation [46277853428](https://github.com/saeed92m/ztf-classifier/actions/runs/46277853428): benchmark/lifecycle contract passed; source provenance, DR24/ALeRCE and historical-reference jobs were skipped.
+- Windows Desktop Preview Build [46277853468](https://github.com/saeed92m/ztf-classifier/actions/runs/46277853468): frozen-app self-test, WebView2 GUI smoke, installer build, silent install, installed-app self-test, launch, uninstall and user-data preservation passed.
+- Live DR24 HATS smoke and GitHub publication were skipped. The build manifest records `dr24_live_smoke_status=NOT_RUN`.
+- Temporary artifact ID `15316079760`, 174,472,771 bytes; archive SHA-256 `81ae6ef9497cd8d66a5762837a5345ef3b8c789e3575f6c45dccf625a065fbad`. This is not a GitHub Release.
+
+### Scientific and product blockers
+
+- The 150-row DR24 Objects Table probe is metadata-only. It does not contain labels.
+- The live ALeRCE reference query is capped at 150 objects and returns reference-system classifier output, not independent astrophysical ground truth.
+- Zubercal DR20 is supplementary photometry. Its current adapter preserves multiple PS1 candidates and returns `crossmatch_decision=NOT_SELECTED`; it does not provide labels or an approved identity resolution.
+- The currently approved data paths therefore do not yet provide a defensible, pinned labelled DR24 cohort. Do not fabricate labels or use model agreement as ground truth.
+- The technical-plan target of 100,000 labelled light curves remains active under the binding scope freeze. It is not a literal numeric statement in the worksheet.
+- The original frozen `baseline_v0.2` production artifact remains unavailable in accessible repository evidence. A replacement model must have a new identity and lineage.
+- DR24 production QC, validated feature semantics, XGBoost/LightGBM evaluation, held-out calibration, abstention, separate anomaly evaluation, SHAP, independent/temporal evaluation and full desktop/API/batch/report/export integration remain open.
+- Park target-Windows acceptance and written limited evaluation/distribution terms remain open.
+
+### Scope and acceptance mapping
+
+- The worksheet contains 15 mapped claims (WKS-01–WKS-15).
+- The binding scope-freeze policy tracks 16 gates (G1–G16); G16 is Park presentation and recorded handoff.
+- StarEmbed and BTS remain outside the active scope freeze. Do not acquire or implement them without a new written Founder decision.
+- The frozen v0.2.0 baseline and Preview 5 remain unchanged.
+
+### Next execution order
+
+1. Keep PR #329 Draft. Complete exact-head checks for the evidence-documentation commit.
+2. Complete a bounded, read-only feasibility and rights review of the approved DR24/ALeRCE/Zubercal paths. Do not trigger heavy acquisition without explicit authorization and resource review.
+3. Resolve the label-source and physical-source identity policy before cohort construction.
+4. Build and validate the labelled cohort and source-grouped split manifest before model training.
+5. Implement a separately versioned CPU-first XGBoost/LightGBM model. Do not relabel a replacement as `baseline_v0.2`.
+6. Complete held-out calibration and abstention, distinct anomaly analysis, SHAP and independent/temporal evaluation.
+7. Integrate the accepted scientific pipeline across desktop, API, batch, reports and exports.
+8. Complete target-Windows acceptance and written Park evaluation/distribution terms.
+9. Publish Preview 6 only after all applicable gates pass and the owner explicitly authorizes publication.
+
+The current candidate remains **NO-GO for Preview 6 publication**. No scientific PASS, Park acceptance or public release is claimed.
