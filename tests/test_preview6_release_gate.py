@@ -76,6 +76,8 @@ def test_live_dr24_source_access_requires_explicit_heavy_opt_in() -> None:
         "if: github.event_name == 'workflow_dispatch' && inputs.run_heavy == true"
         in live_step
     )
+    assert '$dr24SmokeStatus = "NOT_RUN"' in windows_workflow
+    assert "$dr24SmokeReport = $null" in windows_workflow
     assert "dr24_live_smoke_status = $dr24SmokeStatus" in windows_workflow
     assert "dr24_live_smoke_report_sha256 = $dr24SmokeHash" in windows_workflow
     assert "if-no-files-found: warn" in windows_workflow
