@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "dr24-metadata-probe-contract-20261129",
+  "objective": "Correct the DR24 source-subset manifest so metadata-only records cannot be represented or executed as a labelled scientific benchmark. Keep the Park product gate fail-closed until a real labelled cohort is available.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Park acceptance worksheet AP-02-140503, uploaded as 261007-091750-354.docx",
+      "status": "VERIFIED",
+      "detail": "Sections 2-4 through 2-10 require traceable ZTF data, labelled public data, preprocessing/QC/features, XGBoost/LightGBM evaluation, calibrated uncertainty, abstention, anomaly detection, SHAP, independent evaluation and an installable analytical product."
+    },
+    {
+      "source": "configs/benchmarks/ztf_dr24_source_subset.json at main@18fa1a822b159463c0e551b337415dfd139009ba",
+      "status": "VERIFIED",
+      "detail": "The declared HATS query returns oid, ra, dec and ngoodobsrel only. The previous manifest nevertheless declared ground_truth_label, a taxonomy, a class map and a prediction column."
+    },
+    {
+      "source": "Founder-approved Park Windows prerelease scope freeze",
+      "status": "VERIFIED",
+      "detail": "Only the approved Park phases and source paths may satisfy this release. A metadata probe cannot be used as a labelled training/evaluation cohort."
+    }
+  ],
+  "baseline": {
+    "revision": "18fa1a822b159463c0e551b337415dfd139009ba",
+    "public_repo": "saeed92m/ztf-classifier",
+    "scientific_baseline": "v0.2.0 unchanged",
+    "branch": "fix/dr24-metadata-probe-contract-20261129"
+  },
+  "expected_improvement": [
+    "correctness",
+    "reliability",
+    "reproducibility"
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED"
+      },
+      "reliability": {
+        "status": "NOT_MEASURED"
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED"
+      }
+    },
+    "trade_off": "This correction removes a false label claim and makes the missing labelled cohort an explicit blocker. It does not create labels or scientific model evidence."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": true,
+    "evidence": [
+      "Changed the DR24 source-subset evaluation_role to metadata_probe.",
+      "Set label_column and label_taxonomy to null and class_mapping to an empty object.",
+      "Corrected the object identifier field to oid and removed the prediction_column declaration.",
+      "Added a runner guard that rejects metadata probes as labelled benchmarks.",
+      "Removed the metadata probe and deferred source from the active Park product gate.",
+      "Added the required ztf_dr24_labelled_cohort gate entry. Its manifest is intentionally absent, so the product gate remains BLOCKED.",
+      "Added an explicit BLOCKED row when a required benchmark manifest is missing.",
+      "Added regression tests for the metadata-only contract, runner rejection, gate scope and dashboard response.",
+      "First exact-head CI attempt exposed one Ruff TRY004 issue and one stale API test expecting five benchmark rows. Both were corrected in commit 86a72be3150a7df955c78afb3980560db2ecb4db. The rerun is pending."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The DR24 metadata query did not provide class labels, but the manifest represented it as a ground-truth benchmark.",
+      "The product gate included the metadata probe and a deferred dataset instead of requiring a separate labelled cohort.",
+      "The dashboard omitted a visible benchmark row when a required manifest was missing."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "NOT_VERIFIED",
+    "findings": [
+      "Source reachability and object metadata do not establish class labels.",
+      "A metadata-only source probe must have an explicit role and must be rejected by the benchmark runner.",
+      "Reference-system predictions must remain separate from independent ground truth.",
+      "The product gate must display a missing labelled cohort as BLOCKED rather than infer or fabricate a substitute.",
+      "A green contract workflow does not establish a validated classifier or scientific acceptance."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Obtain passing exact-head CI, CodeQL, Product Scope Audit and Scientific Validation contract checks after commit 86a72be3150a7df955c78afb3980560db2ecb4db.",
+      "Acquire or approve a real labelled cohort with source, taxonomy, identity, split, hash and provenance records.",
+      "Keep the product gate BLOCKED until that cohort and its evaluation evidence exist.",
+      "Do not use the metadata-only DR24 subset for model training or evaluation.",
+      "Complete the remaining Park scientific and Windows acceptance requirements."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "The DR24 source subset is metadata-only and cannot satisfy WKS-02 or model evaluation.",
+    "Do not infer labels from coordinates, object identifiers or reference-system agreement.",
+    "Do not weaken the fail-closed scientific gate.",
+    "The original v0.2.0 baseline remains unchanged.",
+    "Preview 6 remains NO-GO until applicable worksheet claims have end-to-end evidence."
+  ]
+}
