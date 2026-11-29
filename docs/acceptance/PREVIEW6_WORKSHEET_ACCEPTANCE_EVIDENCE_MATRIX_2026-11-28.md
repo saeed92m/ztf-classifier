@@ -151,7 +151,7 @@ This section records a source-metadata audit. It does not mark any scientific ac
 - The published schema identifies `sourceid` as a **Catalina Surveys DR1 (CSDR1) source identifier**, not a ZTF DR24 `objectid`.
 - The dataset provides coordinates (`ra`, `dec`), seven variable-star labels, per-band light-curve arrays and the train/validation/test/anom splits.
 - Therefore, direct string equality between StarEmbed `sourceid` and DR24 `objectid` is invalid as an association rule.
-- Any DR24 association requires a documented positional/catalog cross-match, uncertainty-aware matching, ambiguity handling and retained unmatched records. The association must not be inferred from a label or approximate identifier.
+- A DR24 object-level association requires a documented positional/catalog cross-match, uncertainty-aware matching, ambiguity handling and retained unmatched records. This is **not required** merely to train and test a standalone model on StarEmbed's own ZTF light curves, because each StarEmbed row already carries its own within-dataset source identity and labels. The association must not be inferred from a label or approximate identifier.
 - The repository manifest currently uses `revision: resolve_at_acquisition`. This is not an immutable dataset pin. A concrete Hub commit/revision and file-level hashes must be recorded before any model training or acceptance run.
 - The current Hugging Face dataset page displays MIT license metadata and reports 42,585 rows (560 MB). This supports the repository manifest's stated license field at the page level, but the exact dataset revision, its file inventory and any upstream component restrictions still need to be pinned and reviewed before redistribution.
 
@@ -164,7 +164,20 @@ This section records a source-metadata audit. It does not mark any scientific ac
 
 ### Consequence for Preview 6
 
-- Neither dataset is yet an accepted DR24 labelled cohort.
+- StarEmbed is a credible candidate for a **standalone ZTF variable-star benchmark**. It is not yet a DR24-linked cohort, and its raw light curves have not yet been shown to pass the project's canonical preprocessing/feature contract. BTS is a candidate transient reference cohort, subject to its own source and identity audit.
 - Keep variable-star and transient datasets as separate model/evaluation domains unless a validated taxonomy and cross-domain evaluation justify combining them.
 - Do not start training, fit calibration, select thresholds, or claim independent validation until immutable source pins, rights, object associations, split isolation and feature compatibility are verified.
 - This audit improves the source-selection decision only. WKS-02, WKS-05, WKS-06, WKS-07, WKS-08, WKS-09 and WKS-10 remain unverified or blocked.
+
+## 8. Corrected StarEmbed integration interpretation — 2026-11-29
+
+The source-ID audit must not be interpreted as a requirement to cross-match StarEmbed to DR24 before any use.
+
+- StarEmbed's own records contain ZTF multi-band light curves, within-dataset CSDR1 source IDs, coordinates, seven expert-vetted variable-star labels and the publisher-defined train/validation/test/anom splits. These fields are sufficient to define an independent, standalone ZTF light-curve benchmark without joining its IDs to DR24 HATS objectid.
+- A positional/catalog cross-match is required only if a task needs to assert that a StarEmbed record and a DR24 HATS record are the same astrophysical object, or to measure overlap/leakage between those sources. Such a join must remain a separate, auditable artifact.
+- The current repository contains a StarEmbed acquisition plan and a downloader that resolves the Hub revision at acquisition and records the resolved revision. This is useful for reproducible source capture. It is not, by itself, a raw-light-curve parser, canonical feature adapter, model-training pipeline, or independent classifier evaluation.
+- The current dr24_native feature backend is explicitly experimental, uses a separate schema, includes only g/r (not i), and reports classification_status=NOT_EVALUATED. It is not compatible with the frozen 42-feature v0.2 model contract. A StarEmbed-trained model cannot be connected to DR24 until a shared input representation is scientifically specified and tested on both sources.
+- The anom split contains publisher-defined out-of-distribution classes that are disjoint from the seven in-distribution training classes. This can support a benchmark-specific OOD detection evaluation if used only as a held-out evaluation set. It does not, by itself, establish scientific rare-event discovery or general anomaly detection across the full DR24 population.
+- The next StarEmbed engineering task is therefore to implement a source-faithful parser and deterministic feature/input adapter for all four splits, verify object-level split isolation and duplicate records, pin revision and file hashes, and then evaluate a separately versioned seven-class model. DR24 transfer evaluation must be a distinct experiment with explicit feature parity and no cross-source identity assumptions.
+
+This correction changes the recommended implementation path, not the acceptance result. No classifier, calibration, OOD detector, scientific anomaly detector or DR24 transfer result is claimed as implemented.
