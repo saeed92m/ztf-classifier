@@ -72,6 +72,7 @@ from ztf_classifier.models.registry import (
 from ztf_classifier.reporting import ScientificReportService
 from ztf_classifier.results import ScientificResultStore
 from ztf_classifier.validation.gate import evaluate_release_gate
+from ztf_classifier.validation.park_acceptance import get_park_acceptance_status
 
 API_VERSION = "v1"
 LOGGER = logging.getLogger(__name__)
@@ -883,6 +884,14 @@ def create_app(
             source_probe=source_probe,
             interpretation=result["interpretation"],
         )
+
+    @app.get(
+        "/v1/park-acceptance",
+        tags=["park-acceptance"],
+    )
+    def park_acceptance() -> dict[str, Any]:
+        """Return the versioned, fail-closed Park worksheet claim ledger."""
+        return get_park_acceptance_status()
 
     @app.get(
         "/v1/features/backends",

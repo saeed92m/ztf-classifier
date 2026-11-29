@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "park-worksheet-acceptance-dashboard-20261129",
+  "objective": "Expose all 15 claims and four delivery phases from Park acceptance worksheet AP-02-140503 inside the Windows application with fail-closed status, evidence summaries and next required actions. Remove the unrelated external-reproduction panel from the active desktop validation view.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Park acceptance worksheet AP-02-140503, uploaded as 261007-091750-354.docx",
+      "status": "VERIFIED",
+      "detail": "The worksheet defines the product claims across Sections 2-4 to 2-10 and four delivery phases in Section 4-1."
+    },
+    {
+      "source": "docs/acceptance/PREVIEW6_WORKSHEET_ACCEPTANCE_EVIDENCE_MATRIX_2026-11-28.md",
+      "status": "VERIFIED",
+      "detail": "The evidence matrix contains 15 worksheet claims, four phase rows and explicit evidence/limitations. Partial implementation is not acceptance."
+    },
+    {
+      "source": "PR #333 — DR24 metadata-probe contract correction",
+      "status": "VERIFIED",
+      "detail": "The source subset is metadata-only. The product scientific gate requires a separate labelled cohort and remains blocked until it exists."
+    }
+  ],
+  "baseline": {
+    "revision": "d0fb4cd9abb7e79d0cd085e87c6ff5d2d3807a1b",
+    "public_repo": "saeed92m/ztf-classifier",
+    "scientific_baseline": "v0.2.0 unchanged",
+    "branch": "feat/park-worksheet-acceptance-dashboard-20261129"
+  },
+  "expected_improvement": [
+    "transparency",
+    "correctness",
+    "traceability",
+    "usability"
+  ],
+  "measurement": {
+    "metrics": {
+      "transparency": {
+        "status": "NOT_MEASURED"
+      },
+      "correctness": {
+        "status": "NOT_MEASURED"
+      },
+      "traceability": {
+        "status": "NOT_MEASURED"
+      }
+    },
+    "trade_off": "The new panel reports current status. It does not implement missing classifiers, calibration, abstention, anomaly detection, SHAP or independent evaluation."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Added a versioned Park worksheet status snapshot with all 15 WKS claim IDs and all four phases.",
+      "Every claim and phase is currently BLOCKED because the complete acceptance evidence is not available.",
+      "Added GET /v1/park-acceptance to expose the status snapshot to the local desktop application.",
+      "Updated the Scientific Validation view to display the 15 claims, current evidence summaries, next required actions and four phase states.",
+      "Removed the external-reproduction panel from the active desktop validation view.",
+      "Added API and status-manifest regression tests. Exact-head CI and desktop browser checks are pending."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The existing desktop Scientific Validation view displayed benchmark-level gate state but did not display all 15 worksheet claims.",
+      "The existing view included an external-reproduction panel that is outside the active Preview 6 product workflow.",
+      "The Founder needs a direct in-app view that distinguishes implemented evidence from blocked worksheet claims."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Every worksheet claim should have a stable ID, status, evidence summary and next required action in the application.",
+      "A partial feature remains BLOCKED until its full acceptance evidence exists.",
+      "A status ledger improves transparency but is not a substitute for implementing and validating the claimed capability.",
+      "The status snapshot must be updated whenever verified evidence or implementation state changes."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Run exact-head CI, CodeQL, Product Scope Audit and Scientific Validation contract checks.",
+      "Verify the new API route and all 15 claim records in tests.",
+      "Verify the desktop browser view renders all 15 claims and four phases without JavaScript errors.",
+      "Verify the status panel remains English-only and uses only allowed fail-closed status values.",
+      "Keep all claims BLOCKED until the complete worksheet evidence exists."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "The Park worksheet is the controlling source for the 15 claim records.",
+    "A green CI run or visible UI is not scientific acceptance.",
+    "Do not mark a claim PASS until its end-to-end evidence is available.",
+    "The product scientific gate remains blocked until a real labelled cohort and independent evaluation exist.",
+    "Preview 6 remains NO-GO for publication until all applicable claims and clean-Windows acceptance pass."
+  ]
+}

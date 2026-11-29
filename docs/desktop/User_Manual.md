@@ -1,6 +1,6 @@
 # ZTF Classifier Windows Preview - User Manual
 
-**Version:** 0.1.0-preview.1
+**Version:** 0.1.0-preview.6
 
 ## Purpose
 
@@ -17,8 +17,8 @@ This is a data-inspection prototype. It is not a scientifically accepted classif
 
 ## Install
 
-1. Download the installer and SHA256SUMS.txt from the GitHub Pre-release.
-2. In PowerShell, run: Get-FileHash .\ZTFClassifier-0.1.0-preview.1-Setup.exe -Algorithm SHA256
+1. Obtain the installer and SHA256SUMS.txt from the supplied Preview 6 package. The current package is an unsigned test artifact, not a public release.
+2. In PowerShell, run: Get-FileHash .\ZTFClassifier-0.1.0-preview.6-Setup.exe -Algorithm SHA256
 3. Compare the hash with SHA256SUMS.txt.
 4. Run the installer.
 5. Start ZTF Classifier from the Desktop shortcut or Start Menu.
@@ -64,6 +64,10 @@ After a successful retrieval, select Download raw JSON + QC. The application sav
 
 To restore the latest export, open Workspaces and select Restore export. Then open Reports and exports and download the restored JSON.
 
+## Park acceptance status
+
+Open Scientific Validation to review all 15 claims in worksheet AP-02-140503 and the four delivery phases. Each row shows its current status, available evidence, and next required step. The current snapshot is fail-closed. A claim remains BLOCKED until its complete acceptance evidence is available. The status panel does not replace implementation or scientific validation.
+
 ## Limitations
 
 - Internet access is required for live DR24 retrieval.
@@ -72,7 +76,7 @@ To restore the latest export, open Workspaces and select Restore export. Then op
 - Classification, calibrated probabilities, abstention, anomaly detection, and transferability are not accepted for the Park target population.
 - Do not present raw summaries as model predictions.
 - A ZTF OID is a catalogue identifier. It does not prove physical-source identity.
-- CPVS candidate-membership discrepancy remains an open scientific validation blocker.
+- The Park acceptance panel reports the current state of the worksheet. It does not mark incomplete capabilities as accepted.
 - A successful desktop build is not scientific validation.
 
 ## Troubleshooting
@@ -88,4 +92,4 @@ To restore the latest export, open Workspaces and select Restore export. Then op
 
 ## Scientific status
 
-This preview demonstrates desktop packaging, local workspace handling, bounded DR24 raw-data retrieval, diagnostic QC, descriptive summaries, and provenance-aware export. It does not complete the four-phase Park scientific acceptance plan. Model authentication, DR24-to-feature compatibility, labelled cohort verification, calibrated classification, abstention, anomaly detection, explainability, and independent/temporal validation remain separate acceptance requirements.
+This preview demonstrates desktop packaging, local workspace handling, bounded DR24 raw-data retrieval, diagnostic QC, descriptive summaries, provenance-aware export, and a fail-closed view of the Park acceptance worksheet. It does not complete the four-phase Park scientific acceptance plan. Model authentication, DR24-to-feature compatibility, labelled cohort verification, calibrated classification, abstention, anomaly detection, explainability, and independent/temporal validation remain separate acceptance requirements.

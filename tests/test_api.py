@@ -704,6 +704,20 @@ def test_scientific_validation_dashboard_is_fail_closed(tmp_path: Path) -> None:
     assert payload["blockers"]
 
 
+def test_park_acceptance_dashboard_exposes_all_worksheet_claims() -> None:
+    client = TestClient(create_app(ApiSettings()))
+    response = client.get("/v1/park-acceptance")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["source_document"] == "AP-02-140503"
+    assert payload["overall_status"] == "BLOCKED"
+    assert len(payload["claims"]) == 15
+    assert len(payload["phases"]) == 4
+    allowed = {"PASS", "FAIL", "BLOCKED", "NOT RUN", "NOT APPLICABLE"}
+    assert {item["status"] for item in payload["claims"]} <= allowed
+    assert all(item["status"] == "BLOCKED" for item in payload["claims"])
+
+
 def test_application_settings_are_persisted_and_validated(tmp_path: Path) -> None:
     settings_path = tmp_path / "state" / "settings.json"
     client = TestClient(create_app(ApiSettings(application_state_path=settings_path)))

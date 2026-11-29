@@ -1,11 +1,11 @@
 # ZTF Classifier Windows Preview - Quick Start
 
-**Version:** 0.1.0-preview.1
+**Version:** 0.1.0-preview.6
 
 ## Install
 
-1. Download ZTFClassifier-0.1.0-preview.1-Setup.exe and SHA256SUMS.txt from the GitHub Pre-release.
-2. Verify the installer in PowerShell: Get-FileHash .\ZTFClassifier-0.1.0-preview.1-Setup.exe -Algorithm SHA256
+1. Obtain ZTFClassifier-0.1.0-preview.6-Setup.exe and SHA256SUMS.txt from the supplied Preview 6 package. The current package is an unsigned test artifact, not a public release.
+2. Verify the installer in PowerShell: Get-FileHash .\ZTFClassifier-0.1.0-preview.6-Setup.exe -Algorithm SHA256
 3. Compare the hash with SHA256SUMS.txt.
 4. Run the installer.
 5. Launch ZTF Classifier from the Desktop shortcut or Start Menu.
@@ -35,4 +35,6 @@ Descriptive statistics are not machine-learning features. Diagnostic QC is not a
 
 This preview does not provide validated classification, calibrated probabilities, abstention, or anomaly detection for the Park population. Do not present raw-data summaries as model predictions.
 
-See User_Manual.pdf in the release assets for full instructions and troubleshooting.
+Open Scientific Validation to review all 15 Park worksheet claims and four delivery phases. The current status snapshot is fail-closed; a partial capability remains BLOCKED until its complete evidence is available.
+
+See User_Manual.pdf in the supplied Preview 6 package for full instructions and troubleshooting.
