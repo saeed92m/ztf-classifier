@@ -29,7 +29,7 @@
     "branch": "main",
     "scientific_baseline": "v0.2.0 immutable",
     "desktop_baseline": "Preview 5 latest published; unchanged",
-    "head_revision": "888e448dff208368e71a3820f5233671217aad2c"
+    "head_revision": "008de3ef31b17a3841ba4f965b1425ef0fa6f7ae"
   },
   "expected_improvement": [
     "documentation consistency",
@@ -75,7 +75,11 @@
       "No Zubercal data were acquired. No bulk download, cross-match execution, model training or baseline change was performed.",
       "Repository inspection verified that Zubercal adapter PR #277 was merged on 2026-11-11. The current scientific adapter document had stale Draft wording; it is corrected in this PR.",
       "Historical bounded live parity run 43110915120 passed. It returned 123 raw g/r rows for ZTF OID 264114400013085 and two PS1 IDs. The adapter preserved both candidates as AMBIGUOUS_MULTIPLE_PS1_IDS and selected neither.",
-      "No additional Zubercal data were acquired during this review. The historical one-object probe is not the fixed 100-object DR24 cross-match and does not establish DR24/Zubercal photometric parity or model-input validity."
+      "No additional Zubercal data were acquired during this review. The historical one-object probe is not the fixed 100-object DR24 cross-match and does not establish DR24/Zubercal photometric parity or model-input validity.",
+      "Read-only repository audit verified that the DR24 HATS adapter is already implemented in main. It queries indexed OIDs in batches of at most 10 and preserves native HMJD, photometry, quality flags and provenance.",
+      "Read-only repository audit verified that the Zubercal adapter is already implemented in main, with a 1.2-arcsecond cone limit, 5,000-row cap and explicit PS1 ambiguity states. It never selects a PS1 ID.",
+      "AOIC remains proposed and unimplemented. No production coordinate-to-canonical-source resolver exists. The DR24 QC policy remains diagnostic, not production-approved.",
+      "Existing live workflows do not provide a reusable 100-coordinate LEAVES-to-DR24 cross-match path. No new data acquisition was performed."
     ]
   },
   "failure_analysis": {
@@ -102,7 +106,11 @@
       "The Park plan's Zubercal role is bounded supplementary calibration only. Do not bulk-download the approximately 10 TB product or combine its photometry with DR24 without a validated transformation.",
       "Zubercal adapter PR #277 is merged and its bounded live parity test passed; the adapter is already implemented, so no duplicate implementation is needed.",
       "The verified one-object Zubercal probe returned 123 raw g/r rows and two PS1 IDs for one ZTF OID; ambiguity was retained and no PS1 counterpart was selected.",
-      "The historical one-object Zubercal probe does not complete the fixed 100-object LEAVES-to-DR24 cross-match and does not establish model-input parity."
+      "The historical one-object Zubercal probe does not complete the fixed 100-object LEAVES-to-DR24 cross-match and does not establish model-input parity.",
+      "The current DR24 adapter is OID-indexed, capped at 10 OIDs per request, and intentionally does not group OIDs into physical sources.",
+      "The current Zubercal adapter is bounded and ambiguity-preserving; it does not select PS1 identities or validate DR24/Zubercal photometric parity.",
+      "AOIC is proposed but not implemented. A bounded 100-position cross-match still requires a separate Objects Table/HATS query and an explicit all-candidate manifest.",
+      "The existing DR24 live payload workflow accepts at most five OIDs; the current live workflows do not implement the approved fixed 100-coordinate sample."
     ]
   },
   "regression": {
@@ -125,6 +133,7 @@
     "No DR24 cross-match was run; no match yield or OID count is claimed.",
     "No CPVS workflow, model training, baseline change, merge or release was performed.",
     "Zubercal DR20 is supplementary calibration data, not labels or ground truth; use only a bounded sample under the Park plan.",
-    "Zubercal DR20 adapter is implemented and merged in PR #277; its approved role is bounded supplementary calibration access only, not physical identity selection or direct model input."
+    "Zubercal DR20 adapter is implemented and merged in PR #277; its approved role is bounded supplementary calibration access only, not physical identity selection or direct model input.",
+    "Do not reimplement the existing DR24 or Zubercal adapters. Use the existing DR24 adapter after coordinate-to-OID candidate discovery, in batches of no more than 10 OIDs."
   ]
 }

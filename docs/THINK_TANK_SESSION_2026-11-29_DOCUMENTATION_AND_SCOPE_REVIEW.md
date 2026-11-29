@@ -246,6 +246,51 @@ The adapter is already implemented and merged via [PR #277](https://github.com/s
 The Zubercal query is not a solution to the 100,000 labelled-light-curve requirement. It improves photometric calibration for a restricted PS1-matched subset; it does not supply the required 15-class labels.
 
 
+### 13.3.2 Current repository adapter audit
+
+A read-only audit of the current main branch confirms that the project already has bounded DR24 and Zubercal data adapters. This is implementation evidence, not proof of scientific validation.
+
+DR24 adapter: src/ztf_classifier/io/dr24_lightcurve.py
+- Queries the DR24 Lightcurves HATS catalog by indexed objectid, not by sky position.
+- Accepts at most 10 OIDs per request.
+- Preserves native HMJD, mag, magerr, clrcoeff and catflags without conversion or filtering.
+- Preserves filterid, fieldid, rcid, object coordinates and epoch counts.
+- Checks requested/returned OIDs, duplicate OID rows, schema columns and nested epoch-count consistency.
+- Records schema and payload hashes, missing OIDs and source interpretation.
+- Explicitly performs no physical-source grouping across OIDs.
+
+Zubercal adapter: src/ztf_classifier/io/zubercal_dr20.py
+- Uses LSDB ConeSearch against the public Zubercal HATS catalog.
+- Limits the cone radius to 1.2 arcseconds and returned rows to 5,000.
+- Preserves raw Zubercal rows, candidate PS1 IDs, row-level separations, candidate row counts and bands.
+- Returns NO_PS1_MATCH, SINGLE_PS1_ID or AMBIGUOUS_MULTIPLE_PS1_IDS.
+- Always sets crossmatch_decision=NOT_SELECTED. A single candidate is not an automatic identity decision.
+
+AOIC: docs/architecture/AOIC_IDENTITY_AND_CROSSMATCH_ARCHITECTURE_v0.1.md
+- Status remains Proposed architecture decision; not implemented.
+- It defines the correct long-term separation between canonical source identity, catalog aliases, detections, observations, events and identity decisions.
+- No canonical physical-source registry or production cross-survey identity resolver is established by the current adapters.
+
+DR24 QC: docs/scientific/DR24_RAW_QC_ASSESSMENT_v1.md
+- Status remains DIAGNOSTIC_NOT_PRODUCTION_APPROVED.
+- It preserves raw epochs and separates catalog-likely-usable from strict-clean states.
+- It does not define the model-input selection policy.
+
+Live-workflow audit:
+- The DR24 payload probe is workflow_dispatch-only and accepts at most five explicit OIDs. It is not a 100-coordinate cross-match workflow.
+- The DR24 API smoke and two-OID batch parity workflows are branch-specific.
+- The Zubercal live parity workflow is also branch-specific and was used for the historical one-OID probe. It is not a general reusable 100-target dispatch workflow.
+- No current workflow accepts the fixed 100-coordinate LEAVES sample and returns all candidate DR24 OIDs.
+
+Required bounded research sequence:
+1. Query the DR24 Objects Table/HATS catalog by the 100 supplied sky positions using an authorized network-enabled environment.
+2. Preserve every candidate OID, filter, field, readout channel, object coordinate, separation, release observation counts, and ambiguity state. Do not choose the nearest OID.
+3. Query returned OIDs through the existing DR24 adapter in batches of no more than 10. Preserve missing OIDs and raw light curves.
+4. Where the Park plan requires supplementary calibration, query Zubercal per eligible DR24 candidate using the existing adapter. Preserve all PS1 candidates and do not select a counterpart.
+5. Produce a hashed, reproducible match manifest and report 1-arcsecond and 2-arcsecond sensitivity. These radii are diagnostics, not universal identity rules.
+
+This sequence is a bounded research execution plan. It does not authorize an AOIC implementation, automatic identity selection, photometric merging, feature generation, model inference or full-catalog acquisition.
+
 ### 13.4 LEAVES DR1: labels, taxonomy and source limitations
 
 Primary sources:
