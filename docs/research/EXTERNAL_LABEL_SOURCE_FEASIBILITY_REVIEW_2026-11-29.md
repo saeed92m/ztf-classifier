@@ -501,8 +501,10 @@ Until these conditions are met, the labelled-cohort gate remains **BLOCKED**. No
 - These figures were recomputed from the original CSV bytes. The original file was not modified.
 
 ### 12.2 Label ontology discrepancy
-The filename contains `10classes`, but the `Class` column contains 13 distinct values:
+The filename contains `10classes`, and the `Class` column contains 13 distinct strings:
 `CEP, DSCT, EA, EB, EW, LPV, M, Non-var, ROT, RR, RRAB, RRC, SR`.
+
+This is not a 13-leaf-class taxonomy. The published paper describes 10 leaf classes (nine variable subclasses plus Nonvar) within a hierarchical taxonomy. In this supplied CSV, `EB`, `LPV` and `RR` occur only for `GaiaID...` records and represent Gaia-derived parent/superclass labels. The other ten values are the leaf-level labels. Preserve this parent/child distinction. Do not expand parent labels into specific children without source-level evidence.
 
 Row counts:
 - CEP 2,455; DSCT 18,600; EA 77,356; EB 6,785; EW 336,875.
@@ -511,7 +513,7 @@ Row counts:
 
 Band rows: `g` 693,748; `v` 418,767.
 
-**Decision:** the filename is not a sufficient taxonomy definition. Do not silently merge subclasses (for example EA/EB/EW, RR/RRAB/RRC, or M/SR/LPV). The discrepancy needs reconciliation with the paper's taxonomy and the row-level source-generation method.
+**Decision:** the apparent filename-versus-13-string discrepancy is reconciled at the published hierarchy level: 10 leaf classes plus three Gaia parent labels. Do not flatten these 13 strings into one model taxonomy. Keep parent labels as parent-level/weak labels unless the source-generation method supports a more specific child label. The 81 cross-band leaf-label conflicts remain unresolved and require source-level review.
 
 ### 12.3 Identifier namespaces
 Unique ID counts:
