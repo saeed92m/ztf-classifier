@@ -121,3 +121,14 @@ The prior screenshot audit is retained as a regression source, not as proof that
 ## 10. Visual-reference integrity
 
 The supplied Software.jpeg shows a v1.1.0 label, DEMO queue rows and live-looking inference/health indicators. It is useful as a UI reference, but it does not prove that the current repository build has those capabilities or that the displayed metrics/objects are live. Re-test that the installed version is displayed correctly, DEMO data is visibly synthetic, inference is not RUNNING without an object/run, and health/recent-operation indicators are backed by real probes and logs.
+
+
+## 11. Execution result — 2026-11-29
+
+- PR #332 merged: `37431d5316e1b8ecc74449da978117f2ee85eab3`.
+- PR #333 merged: `da980fa7947d2d9d761cc21ae3111c295931aecd`; 805 tests passed, 14 skipped, 9 warnings. Source-backed scientific jobs were skipped.
+- PR #335 merged: `833ea6cafdedb30b092cbc26dfa0d3eb7f97ccd4`; design only, no runtime implementation.
+- PR #336 head `bf4f682d313c9a0dc9a3ba80818a29e71be72b13`: all eight CI jobs passed, 799 tests passed, 14 skipped, 9 warnings; CodeQL and Product Scope Audit passed; source-backed scientific jobs were skipped. Automated review approved. A final status-ledger synchronization is pending exact-head checks.
+- PR #329 remains Draft. No scientific PASS, Preview 6 release or Park acceptance is claimed.
+
+The 100,000-light-curve target is not literal worksheet wording, but Issue #158 explicitly lists it as a Park acceptance output. It remains active and blocked.

@@ -2,7 +2,7 @@
 
 **Snapshot date:** 2026-11-29  
 **Reviewed default branch:** `main`  
-**Reviewed main commit:** `18fa1a822b159463c0e551b337415dfd139009ba`
+**Reviewed main commit:** `833ea6cafdedb30b092cbc26dfa0d3eb7f97ccd4`
 
 ## 1. Executive status
 
@@ -16,12 +16,12 @@ No whole-project percentage is reported. The project has no approved weighted de
 
 | Item | Verified state | Evidence |
 |---|---|---|
-| Main branch | `18fa1a822b159463c0e551b337415dfd139009ba` | GitHub commit |
+| Main branch | `833ea6cafdedb30b092cbc26dfa0d3eb7f97ccd4` | Includes merged PRs #332, #333 and #335 |
 | PR #329 — Preview 6 candidate | OPEN / DRAFT | Head `63ff730da562abd87220198b933f4251b44bc232` |
-| PR #332 — heavy-workflow scope guard | OPEN / READY FOR REVIEW | Head `438c1170038e9ef28af5bfdedf9c3f6560574592`; CI, CodeQL and Product Scope Audit passed; scientific contract passed, source-backed jobs skipped |
-| PR #333 — metadata probe contract correction | OPEN / DRAFT | Head `cd1b3a25c412aff5dc5c0d268b87ecf343316372`; 805 tests passed, 14 skipped, 9 warnings; format/lint/lifecycle/runtime smoke/CodeQL/Product Scope/scientific contract passed; package build and CI gate pending |
-| PR #335 — heterogeneous architecture Phase 0 | OPEN / READY FOR REVIEW | Head `8b5cdfff77b76cee4cbabd4445b1c81154437156`; engineering CI, CodeQL and Product Scope Audit passed; scientific source-backed jobs skipped |
-| PR #336 — documentation synchronization | OPEN / DRAFT | Head `649e457ac7ba3c9473cffcee8dbfd36dd0ff2783`; 14 files; all 8 CI jobs, CodeQL and Product Scope Audit passed; scientific source-backed jobs skipped; further documentation clarification is being checked |
+| PR #332 — heavy-workflow scope guard | MERGED | Merge commit `37431d5316e1b8ecc74449da978117f2ee85eab3`; CI, CodeQL, Product Scope Audit and scientific contract passed; source-backed jobs skipped |
+| PR #333 — metadata probe contract correction | MERGED | Merge commit `da980fa7947d2d9d761cc21ae3111c295931aecd`; all eight CI jobs passed; 805 tests passed, 14 skipped, 9 warnings; CodeQL and Product Scope passed; source-backed scientific jobs skipped |
+| PR #335 — heterogeneous architecture Phase 0 | MERGED | Merge commit `833ea6cafdedb30b092cbc26dfa0d3eb7f97ccd4`; engineering CI, CodeQL and Product Scope Audit passed; scientific source-backed jobs skipped; implementation deferred |
+| PR #336 — documentation synchronization | OPEN / DRAFT | Head `bf4f682d313c9a0dc9a3ba80818a29e71be72b13`; 14 files; all eight CI jobs passed (799 passed, 14 skipped, 9 warnings); CodeQL and Product Scope Audit passed; scientific source-backed jobs skipped; automated review approved |
 
 ### PR #329 exact-head evidence
 
@@ -36,44 +36,41 @@ No whole-project percentage is reported. The project has no approved weighted de
 
 This is candidate build evidence. It is not a GitHub Release, Park acceptance or scientific validation.
 
-### PR #332 exact-head evidence
+### PR #332 — merged scope guard
 
-- Head: `438c1170038e9ef28af5bfdedf9c3f6560574592`.
-- CI run 46247932420: all eight jobs succeeded.
-- CodeQL run 46247932396: success.
-- Product Scope Audit run 46247932458: success.
-- Scientific Validation contract/lifecycle check passed; source-backed jobs were skipped.
-- PR remains open and Draft. It is a required safety dependency for PR #329.
+- Merge commit: `37431d5316e1b8ecc74449da978117f2ee85eab3`.
+- Exact-head CI, CodeQL, Product Scope Audit and scientific contract checks passed.
+- Source-backed acquisition and reference jobs remained skipped under the approved scope freeze.
+- The merged workflow requires explicit authorization for heavy source acquisition.
 
-### PR #333 status
+### PR #333 — merged DR24 metadata-probe contract
 
-- Current head: `913a1243f3a4b5770635f631b2aa5c9082606339`.
-- The PR makes the DR24 Objects Table sample explicitly metadata-only; it does not create labels or a labelled cohort.
-- Automated review found that a malformed non-object `class_mapping` raised `TypeError`, which escaped the fail-closed gate and CLI handlers.
-- Corrective commit changes malformed manifest container errors to `ValueError` and adds regression tests for parser, release-gate BLOCKED reporting, and CLI exit code 2 without traceback.
-- Exact-head CI, CodeQL, Product Scope Audit and Scientific Validation contract checks are running. Do not mark the PR ready until they complete and review re-runs.
+- Merge commit: `da980fa7947d2d9d761cc21ae3111c295931aecd`.
+- DR24 Objects Table probe remains metadata-only; it does not create labels or a labelled light-curve cohort.
+- Automated review found malformed `class_mapping` could raise `TypeError` outside fail-closed handlers. The merged fix catches `TypeError` in the release gate and CLI and adds regression tests for parser, BLOCKED gate output and CLI exit code 2.
+- Exact-head CI run 46274503700: all eight jobs passed; Test Suite 805 passed, 14 skipped, 9 warnings.
+- CodeQL 46274503734 and Product Scope Audit 46274503662 passed.
+- Scientific Validation contract tests passed; all source-backed jobs were skipped.
+- The labelled DR24 cohort remains BLOCKED. No scientific PASS is implied.
 
-### PR #335 Phase 0 status
+### PR #335 — merged Phase 0 architecture design
 
-- Branch: `docs/phase0-heterogeneous-architecture-20261129`.
-- Current head: `8b5cdfff77b76cee4cbabd4445b1c81154437156`.
-- CI run 46270854192: all eight engineering jobs passed.
-- CodeQL run 46270854107 and Product Scope Audit run 46270854061: passed.
-- Scientific Validation run 46270854046: benchmark/lifecycle contract validation passed; all source-backed jobs were skipped.
-- Automated review approved the documentation-only design with no findings.
-- R0–R10 remain a design-level regression plan, not executed runtime tests.
-- PR is open and Ready for Review. No implementation is authorized.
+- Merge commit: `833ea6cafdedb30b092cbc26dfa0d3eb7f97ccd4`.
+- The Python-primary, CPU-complete target architecture, compute abstraction contract, decision log and R0–R10 regression plan are merged as documentation.
+- Engineering CI, CodeQL and Product Scope Audit passed; source-backed scientific jobs were skipped.
+- R0–R10 remain planned tests. No runtime backend or heterogeneous-compute implementation was added.
+- GPU/NPU, C++, Fortran, Rust and Qt/QML work remain deferred under the Park scope freeze.
 
-### PR #336 documentation synchronization status
+### PR #336 — documentation synchronization
 
 - Branch: `docs/park-preview6-documentation-sync-20261129`.
-- Current head: `8113f86e9b60aedd43d72713ab14e0c1a423153b`.
+- Verified head: `bf4f682d313c9a0dc9a3ba80818a29e71be72b13`.
 - Changed files: 14 (13 documentation files and one lifecycle record).
-- CI run 46272118614: all eight jobs passed, including format, lint, lifecycle, test suite, runtime smoke, package verification, dependency audit and final CI gate.
-- CodeQL run 46272118387 and Product Scope Audit run 46272118574: passed.
-- Scientific Validation run 46272118582: contract tests passed; all source-backed benchmark/provenance jobs were skipped.
-- Automated review approved the documentation-only changes with no findings.
-- PR is open and Ready for Review. It is not merged.
+- CI run 46275360675: all eight jobs passed; Test Suite 799 passed, 14 skipped, 9 warnings; Format, Lint, Lifecycle, Runtime Smoke, Package Build, Dependency Audit and final CI Gate passed.
+- CodeQL 46275360663 and Product Scope Audit 46275360682 passed.
+- Scientific Validation run 46275360750: contract checks passed; all source-backed benchmark/provenance jobs were skipped.
+- Automated review approved the documentation-only changes with no open findings.
+- PR remains OPEN / DRAFT while the final merged-PR status update is added and rechecked.
 
 ## 3. Current product and scientific state
 
@@ -138,9 +135,10 @@ The earlier execution plan proposes 5–10 objects for an engineering end-to-end
 
 ## 7. Next actions
 
-1. Review and merge PR #332 only through the repository's normal owner-controlled process; it protects the active scope freeze.
-2. Run and review exact-head checks for PR #333. Confirm that metadata-only input cannot enter a labelled benchmark.
-3. Rebase or reconcile PR #329 with the approved scope guard and metadata-probe contract.
+1. PRs #332 and #333 are merged. Verify their post-merge behavior in the next Preview 6 candidate run.
+2. PR #335 Phase 0 design documents are merged; keep implementation deferred.
+3. Complete the final status synchronization and review for PR #336.
+4. Reconcile PR #329 with the merged scope guard and metadata-probe contract, then rerun exact-head checks.
 4. Pin a defensible labelled source and verify license, source identity, label semantics and source-grouped splits.
 5. Approve versioned DR24 time, photometry, QC and feature mappings before model integration.
 6. Recover and authenticate the original v0.2 artifact, or obtain a separate owner-approved decision for a new model with distinct lineage.

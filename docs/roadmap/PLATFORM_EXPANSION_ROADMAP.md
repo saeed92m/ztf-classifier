@@ -15,13 +15,13 @@ This roadmap does not authorize data acquisition, model training, release public
 
 ## 1A. Current execution sequence — 2026-11-29
 
-1. **PR #332 — scope guard:** open and Ready for Review. Its CI, CodeQL and Product Scope Audit passed. Obtain owner/maintainer review before merge. This is the safety dependency that prevents routine heavy acquisition.
-2. **PR #333 — metadata-probe contract:** a targeted fail-closed bug was found in review and corrected in commit `913a1243f3a4b5770635f631b2aa5c9082606339`. New tests cover malformed manifests, gate BLOCKED output and CLI exit code 2. Wait for exact-head checks and automated re-review.
-3. **PR #336 — project documentation:** open and Ready for Review. All eight CI jobs, CodeQL and Product Scope Audit passed; scientific source-backed jobs were skipped.
-4. **PR #335 — architecture Phase 0:** open and Ready for Review. The documents are approved for review; R0–R10 are still a plan. Do not start implementation under the current scope freeze.
-5. **PR #329 — Preview 6:** keep Draft. Its engineering and Windows installer checks passed, but scientific evidence, model artifact authentication, distribution terms and Park acceptance remain incomplete.
+1. **PR #332 — scope guard:** MERGED as `37431d5316e1b8ecc74449da978117f2ee85eab3`. Heavy source acquisition now requires explicit authorization.
+2. **PR #333 — metadata-probe contract:** MERGED as `da980fa7947d2d9d761cc21ae3111c295931aecd`. Metadata-only DR24 rows cannot enter the labelled benchmark path; malformed manifest types now fail closed in gate and CLI.
+3. **PR #335 — architecture Phase 0:** MERGED as `833ea6cafdedb30b092cbc26dfa0d3eb7f97ccd4`. Design only; R0–R10 remain a plan and runtime implementation is deferred.
+4. **PR #336 — project documentation:** open Draft on head `bf4f682d313c9a0dc9a3ba80818a29e71be72b13`. All eight CI jobs, CodeQL and Product Scope Audit passed; Scientific Validation contract passed and source-backed jobs were skipped. Automated review approved. Final status synchronization is being added and will be rechecked.
+5. **PR #329 — Preview 6:** keep Draft. Engineering and Windows installer checks passed, but scientific evidence, original model artifact authentication, distribution terms and Park acceptance remain incomplete.
 
-No PR is merged and no release is published by this sequence. A passing contract workflow is not a scientific validation result.
+No Preview 6 release is published. A passing contract workflow is not a scientific validation result.
 
 ## 2. Park worksheet alignment
 
@@ -56,8 +56,7 @@ The 100,000-light-curve target originates in the technical dossier, not the word
 **Goal:** Keep the candidate build aligned with the controlling worksheet and prevent misleading claims.
 
 - Maintain the requirements-to-evidence matrix for G1–G11.
-- Complete review of PR #332, which gates heavy source acquisition behind explicit opt-in.
-- Complete review of PR #333, which prevents metadata-only source records from being represented as labelled benchmark data.
+- PR #332 and PR #333 are merged. Verify the integrated scope guard and metadata-only contract in the next Preview 6 candidate checks.
 - Keep ordinary CI bounded and offline.
 - Record every skipped source-backed test as NOT RUN, not PASS.
 
@@ -167,7 +166,7 @@ The multi-platform and heterogeneous-computing direction remains a strategic tar
 
 ### Phase 0 — Architecture and design contracts
 
-Status: documentation/design prepared in Draft PR #335. Exact-head engineering checks passed on the initial head; a later lifecycle-record correction requires fresh checks. No runtime tests are claimed.
+Status: merged to main through PR #335 as documentation/design only. Exact-head engineering checks passed. R0–R10 are a planned regression set; no runtime backend or heterogeneous-compute tests were implemented.
 
 Deliverables:
 - Python-primary, CPU-complete target architecture.

@@ -6,7 +6,7 @@ A CPU-first Astronomical Data Analysis & Discovery Platform for Zwicky Transient
 
 **Version:** v1.0.1
 **Release:** `v1.0.1` (immutable)
-**Status:** v1.0.1 software release is published and immutable. Windows Preview 5 remains the latest published desktop pre-release. Preview 6 is an open Draft candidate (PR #329), not a published release. Engineering CI, CodeQL, Workbench contract, and Windows installer checks passed on the recorded candidate head; source-backed scientific validation and Park acceptance remain incomplete.
+**Status:** v1.0.1 software release is published and immutable. Windows Preview 5 remains the latest published desktop pre-release. Preview 6 is an open Draft candidate (PR #329), not a published release. Supporting safety and DR24 contract fixes (PRs #332 and #333) and the Phase 0 architecture design (PR #335) are merged. Documentation synchronization PR #336 is undergoing its final exact-head checks. Engineering CI and Windows installer checks passed on the recorded Preview 6 candidate; source-backed scientific validation and Park acceptance remain incomplete.
 
 The v0.2 software contracts and implementation define the following capabilities when the required compatible model artifacts and calibration state are available:
 

@@ -40,7 +40,7 @@
     "branch": "main",
     "desktop_baseline": "Windows Preview 5 remains latest published desktop pre-release; unchanged",
     "scientific_baseline": "v0.2.0; unchanged",
-    "head_revision": "8113f86e9b60aedd43d72713ab14e0c1a423153b"
+    "head_revision": "bf4f682d313c9a0dc9a3ba80818a29e71be72b13"
   },
   "expected_improvement": [
     "documentation consistency",
@@ -70,11 +70,11 @@
     "status": "VERIFIED",
     "scientific_gate_affected": false,
     "evidence": [
-      "Documentation-only branch head 8113f86e9b60aedd43d72713ab14e0c1a423153b was checked.",
-      "CI run 46272118614: Format Check, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and CI Gate all passed.",
-      "CodeQL run 46272118387 passed.",
-      "Product Scope Audit run 46272118574 passed.",
-      "Scientific Validation run 46272118582: benchmark/lifecycle contract checks passed; source-backed StarEmbed, DR24/ALeRCE, historical reference and provenance jobs were skipped.",
+      "Documentation-only branch head bf4f682d313c9a0dc9a3ba80818a29e71be72b13 was checked.",
+      "CI run 46275360675: all eight jobs passed; Test Suite 799 passed, 14 skipped, 9 warnings; Format Check, Lint, Cumulative Lifecycle Gate, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and final CI Gate passed.",
+      "CodeQL run 46275360663 passed.",
+      "Product Scope Audit run 46275360682 passed.",
+      "Scientific Validation run 46275360750: benchmark/lifecycle contract checks passed; source-backed StarEmbed, DR24/ALeRCE, historical reference and provenance jobs were skipped.",
       "Automated review on PR #336 approved the documentation-only changes with no findings.",
       "No runtime, scientific, baseline, dependency, data, backend, workflow or packaging changes were made."
     ]
@@ -90,7 +90,8 @@
       "Preview 6 is an open Draft candidate; engineering success does not establish scientific validation or Park acceptance.",
       "The current DR24 metadata probe is unlabelled and the DR24-native feature path does not produce model inference.",
       "The original frozen v0.2 production artifact and written Park distribution terms remain open blockers.",
-      "Heterogeneous-computing Phase 0 is design-only; runtime implementation remains deferred."
+      "Heterogeneous-computing Phase 0 is design-only; runtime implementation remains deferred.",
+      "Issue #158 explicitly makes the 100,000-light-curve labelled DR24 subset an active Park acceptance output even though it is not literal worksheet wording."
     ]
   },
   "regression": {
@@ -104,6 +105,7 @@
     "No scientific PASS, Preview 6 release or Park acceptance is claimed.",
     "Historical Notion records are preserved and linked to current dated sources.",
     "The active Park scope freeze remains in force.",
-    "Documentation CI and lifecycle validation passed on the recorded exact head; no scientific validation is implied."
+    "Documentation CI and lifecycle validation passed on the recorded exact head; no scientific validation is implied.",
+    "PR #332, PR #333 and PR #335 were merged to main; PR #336 remains under final exact-head review."
   ]
 }

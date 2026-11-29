@@ -14,7 +14,7 @@ Every active task must map to an acceptance gate G1–G11 in Issue #158 and the 
 
 ## 2. Current verified state
 
-Snapshot reviewed: main at `18fa1a822b159463c0e551b337415dfd139009ba`.
+Snapshot reviewed: main at `833ea6cafdedb30b092cbc26dfa0d3eb7f97ccd4`.
 
 | Area | Current status | Evidence and limits |
 |---|---|---|
@@ -49,10 +49,10 @@ The Windows workflow's publication job was skipped. The artifact and successful 
 | PR | Purpose | Current state | Evidence / limitation |
 |---|---|---|---|
 | [#329](https://github.com/saeed92m/ztf-classifier/pull/329) | Windows Preview 6 candidate | OPEN / DRAFT | Engineering CI and installer passed; scientific source-backed jobs and publication skipped |
-| [#332](https://github.com/saeed92m/ztf-classifier/pull/332) | Heavy-workflow scope guard | OPEN / READY FOR REVIEW | CI, CodeQL, Product Scope Audit and scientific contract checks passed; source-backed jobs skipped |
-| [#333](https://github.com/saeed92m/ztf-classifier/pull/333) | DR24 metadata-probe contract | OPEN / DRAFT | TypeError fail-closed correction reviewed and approved; 805 tests passed, 14 skipped, 9 warnings; package build and CI gate pending |
-| [#335](https://github.com/saeed92m/ztf-classifier/pull/335) | Heterogeneous architecture Phase 0 | OPEN / READY FOR REVIEW | Documentation-only; all engineering checks passed; implementation remains deferred |
-| [#336](https://github.com/saeed92m/ztf-classifier/pull/336) | Handbook, roadmap and documentation sync | OPEN / DRAFT | Head 649e; all eight CI jobs, CodeQL and Product Scope Audit passed; documentation clarification is being added and rechecked |
+| [#332](https://github.com/saeed92m/ztf-classifier/pull/332) | Heavy-workflow scope guard | MERGED | Merge 37431d53; CI, CodeQL and Product Scope passed; source-backed jobs skipped |
+| [#333](https://github.com/saeed92m/ztf-classifier/pull/333) | DR24 metadata-probe contract | MERGED | Merge da980fa7; 805 tests passed, 14 skipped, 9 warnings; source-backed jobs skipped |
+| [#335](https://github.com/saeed92m/ztf-classifier/pull/335) | Heterogeneous architecture Phase 0 | MERGED | Merge 833ea6ca; documentation only; implementation remains deferred |
+| [#336](https://github.com/saeed92m/ztf-classifier/pull/336) | Handbook, roadmap and documentation sync | OPEN / DRAFT | Head bf4f682d; 799 tests passed, 14 skipped, 9 warnings; all eight CI jobs, CodeQL and Product Scope passed; scientific source-backed jobs skipped |
 
 Do not merge or publish solely because these checks are green. Preview 6 remains blocked by scientific evidence, original model-artifact authentication, written distribution terms and clean-machine/Park acceptance. Keep the candidate Draft until its scope dependencies and applicable acceptance gates are satisfied.
 
@@ -165,7 +165,7 @@ The repository declares Python `>=3.11.5,<3.12`. Python remains the primary impl
 
 ## 8. Long-term architecture direction — deferred
 
-The owner-approved Phase 0 architecture work is documented in Draft PR #335. It defines a Python-primary, CPU-complete architecture, a provider-neutral compute contract and a regression plan.
+The owner-approved Phase 0 architecture work was merged through PR #335. It defines a Python-primary, CPU-complete architecture, a provider-neutral compute contract and a regression plan. Runtime implementation remains deferred.
 
 Phase 0 is documentation/design only. Its exact-head engineering checks passed, but the R0–R10 runtime regressions were not implemented or run. It does not authorize implementation of GPU, NPU, hybrid scheduling, native-language modules, Qt/QML migration or cross-platform packaging.
 
@@ -173,9 +173,10 @@ The active Park scope freeze takes precedence. Continue the long-term architectu
 
 ## 9. Operating sequence
 
-1. Complete review and safe merge sequence for the workflow scope guard (PR #332).
-2. Complete exact-head review and CI for the DR24 metadata-probe correction (PR #333).
-3. Reconcile the candidate PR #329 with those required dependencies.
+1. PR #332 and PR #333 are merged; verify their behavior in the next Preview 6 candidate run.
+2. PR #335 Phase 0 design is merged; keep runtime implementation deferred.
+3. Complete final review and safe merge of the documentation sync PR #336.
+4. Reconcile PR #329 with the merged safety and metadata-probe contracts.
 4. Pin a defensible labelled cohort and source association policy.
 5. Approve and test DR24 transformations and feature compatibility.
 6. Complete model, uncertainty, anomaly and independent-evaluation evidence.
