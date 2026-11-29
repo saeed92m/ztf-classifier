@@ -91,7 +91,7 @@
       "All AP IDs are labelled Non-var in this CSV, but this does not independently establish physical non-variability.",
       "DR24 matching can yield multiple OIDs per astrophysical source because the archive defines objects per filter, field and quadrant.",
       "A nearest-only match is not an acceptable identity policy; all candidate OIDs, separations and ambiguity must be preserved.",
-      "LEAVES class conflicts and ontology discrepancy remain open scientific review items.",
+      "The 10-leaf plus three-parent ontology is reconciled; the 81 cross-band label conflicts remain open scientific review items.",
       "Public dataset access and a displayed CC BY 4.0 label do not resolve Gaia-derived component licensing for commercial model use.",
       "The 13 distinct Class strings comprise 10 published leaf classes plus three Gaia-derived parent labels (EB, LPV, RR); do not flatten them into 13 model classes.",
       "All 81 cross-band class conflicts are confined to ASASSN-V identifiers, localizing the next provenance review to band-specific ASAS-SN label assignments.",
