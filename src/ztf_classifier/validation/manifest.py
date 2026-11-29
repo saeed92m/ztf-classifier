@@ -96,7 +96,7 @@ class BenchmarkManifest:
             )
         class_mapping = payload["class_mapping"]
         if not isinstance(class_mapping, dict):
-            raise ValueError("class_mapping must be an object")
+            raise TypeError("class_mapping must be an object")
         if evaluation_role == "metadata_probe":
             if payload["label_column"] is not None or payload["label_taxonomy"] is not None:
                 raise ValueError(
