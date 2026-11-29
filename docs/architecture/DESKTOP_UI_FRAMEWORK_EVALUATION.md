@@ -127,3 +127,10 @@ The workspace-session correction passed its exact-head engineering acceptance on
 - CodeQL: `46156815565` — passed.
 
 The PR-branch workflow skipped installer artifact upload and publication. These results do not establish comparative UI-framework performance, do not approve a Qt migration, and do not establish scientific validation or Preview 6 acceptance.
+
+
+## Current status correction — 2026-11-29
+
+The Windows Preview 6 candidate uses the existing WebView-based desktop path. Its exact-head Windows installer workflow passed build, install/launch/uninstall, checksum and temporary artifact-upload checks on PR #329 head `63ff730da562abd87220198b933f4251b44bc232` (run 46252817407). The publish job was skipped. This is a candidate-build result, not a published release or clean-Park-machine acceptance.
+
+The Phase 0 heterogeneous-computing design is recorded in Draft PR #335. It does not select Qt/QML, implement a new UI, or authorize a framework migration. The current Park scope freeze takes precedence; framework evaluation remains deferred until the Park delivery gate is met or a new scope decision is approved.
