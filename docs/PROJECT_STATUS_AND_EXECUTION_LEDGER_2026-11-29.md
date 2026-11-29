@@ -88,6 +88,7 @@ The PR corrects the DR24 metadata-only probe so it cannot be represented as a la
 | Independent evaluation | NOT VERIFIED | Requires pinned labels, source association and leakage-safe splits |
 | Windows installer build | PASS on candidate head | Does not equal clean-machine acceptance |
 | Park handover | NOT STARTED | No accepted release and recorded Park result |
+| Supplied visual UI reference | DESIGN REFERENCE ONLY | Shows v1.1.0 and DEMO rows; not evidence of current runtime version, live inference or health state |
 
 ## 4. Data-source interpretation
 
