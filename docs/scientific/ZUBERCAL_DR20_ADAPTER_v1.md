@@ -2,7 +2,7 @@
 
 ## Status
 
-Implementation proposal in Draft PR #277. The adapter is a supplementary data-access path. It is not an approved astrophysical cross-match or model-input source.
+Implemented and merged via [PR #277](https://github.com/saeed92m/ztf-classifier/pull/277) on 2026-11-11. The adapter is approved as a bounded supplementary calibration data-access path for the Park workflow. It is not a physical-source identity resolver, an approved automatic cross-match decision, or a direct model-input source.
 
 ## Request contract
 
@@ -39,6 +39,12 @@ The response always sets `crossmatch_decision=NOT_SELECTED`. The adapter does no
 - Raw `magerr` is stored in units of 1e-4 mag. The derived value is `magerr_raw / 10000`.
 - `flag` and `info` are Zubercal flags. They are not DR24 `catflags`.
 - No time conversion, magnitude correction, epoch filtering or feature generation is performed.
+
+## Implementation and source-contract status
+
+The source-product boundary was defined in [PR #275](https://github.com/saeed92m/ztf-classifier/pull/275), merged on 2026-11-11. DR24 HATS remains the primary raw discovery/time-series stream. Zubercal DR20 remains a supplementary PS1-associated recalibrated photometry stream. Their native identifiers, time scales, photometry, uncertainty and quality fields are not interchangeable.
+
+The adapter is implemented in `src/ztf_classifier/io/zubercal_dr20.py`. It preserves raw rows, PS1 candidate IDs, row-level separations, candidate counts, band coverage and SHA-256 provenance. It never selects a PS1 ID and always reports `crossmatch_decision=NOT_SELECTED`.
 
 ## Bounded live evidence
 

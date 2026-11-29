@@ -241,6 +241,8 @@ Engineering decision:
 6. Compare DR24 and Zubercal only over their common temporal and source-coverage domain. Report missing PS1 matches as a selection limitation, not as evidence that the astrophysical source is absent.
 7. Do not mix Zubercal and DR24 photometry in one feature vector until a versioned cross-survey transformation, uncertainty contract and regression suite pass.
 
+The adapter is already implemented and merged via [PR #277](https://github.com/saeed92m/ztf-classifier/pull/277) on 2026-11-11; it is not a future implementation task. Its bounded live parity run [43110915120](https://github.com/saeed92m/ztf-classifier/actions/runs/43110915120) passed. The one-object probe returned 123 raw g/r rows for ZTF OID 264114400013085 and two PS1 IDs (82251425938786635 and 82251425941826616). Both candidates were retained as AMBIGUOUS_MULTIPLE_PS1_IDS, with crossmatch_decision=NOT_SELECTED. This is verified one-object live evidence, not the fixed 100-object DR24 cross-match, not photometric parity, and not a model-input validation.
+
 The Zubercal query is not a solution to the 100,000 labelled-light-curve requirement. It improves photometric calibration for a restricted PS1-matched subset; it does not supply the required 15-class labels.
 
 

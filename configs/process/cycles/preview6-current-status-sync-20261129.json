@@ -29,7 +29,7 @@
     "branch": "main",
     "scientific_baseline": "v0.2.0 immutable",
     "desktop_baseline": "Preview 5 latest published; unchanged",
-    "head_revision": "8ed5bd7df44bb4aafa973bdbffc03c1788ebd06b"
+    "head_revision": "888e448dff208368e71a3820f5233671217aad2c"
   },
   "expected_improvement": [
     "documentation consistency",
@@ -72,7 +72,10 @@
       "Fresh exact-head CI, CodeQL, Product Scope Audit and Scientific Validation contract checks for the updated documentation head have not yet completed.",
       "Supplementary source review added for Zubercal DR20. It is a PS1-matched, PS1-calibrated ZTF DR20 photometry product, not a label catalogue or a DR24 replacement.",
       "Zubercal coverage, PS1 matching, TDB MJD time scale, scaled magerr, bitwise flags, missing catflags, 0.1% r-band Parquet corruption report, service-continuity caveat and bounded-query requirement are recorded.",
-      "No Zubercal data were acquired. No bulk download, cross-match execution, model training or baseline change was performed."
+      "No Zubercal data were acquired. No bulk download, cross-match execution, model training or baseline change was performed.",
+      "Repository inspection verified that Zubercal adapter PR #277 was merged on 2026-11-11. The current scientific adapter document had stale Draft wording; it is corrected in this PR.",
+      "Historical bounded live parity run 43110915120 passed. It returned 123 raw g/r rows for ZTF OID 264114400013085 and two PS1 IDs. The adapter preserved both candidates as AMBIGUOUS_MULTIPLE_PS1_IDS and selected neither.",
+      "No additional Zubercal data were acquired during this review. The historical one-object probe is not the fixed 100-object DR24 cross-match and does not establish DR24/Zubercal photometric parity or model-input validity."
     ]
   },
   "failure_analysis": {
@@ -96,7 +99,10 @@
       "Zubercal DR20 is a PS1-calibrated recalibration of ZTF DR20 PSF photometry for sources with PS1 matches within 1.2 arcseconds and colour information; it is not a label source.",
       "Zubercal objectid is a PS1 ID, its timestamps are MJD(TDB), and magerr is stored multiplied by 10,000. Its flags are distinct from DR24 catflags.",
       "Zubercal excludes unmatched transients and other sources without PS1 counterparts; it also reports about 0.1% corrupted r-band Parquet files and warns that its service may be discontinued.",
-      "The Park plan's Zubercal role is bounded supplementary calibration only. Do not bulk-download the approximately 10 TB product or combine its photometry with DR24 without a validated transformation."
+      "The Park plan's Zubercal role is bounded supplementary calibration only. Do not bulk-download the approximately 10 TB product or combine its photometry with DR24 without a validated transformation.",
+      "Zubercal adapter PR #277 is merged and its bounded live parity test passed; the adapter is already implemented, so no duplicate implementation is needed.",
+      "The verified one-object Zubercal probe returned 123 raw g/r rows and two PS1 IDs for one ZTF OID; ambiguity was retained and no PS1 counterpart was selected.",
+      "The historical one-object Zubercal probe does not complete the fixed 100-object LEAVES-to-DR24 cross-match and does not establish model-input parity."
     ]
   },
   "regression": {
@@ -118,6 +124,7 @@
     "The Handbook gate table now reflects the binding G1–G16 register; fresh exact-head checks are required.",
     "No DR24 cross-match was run; no match yield or OID count is claimed.",
     "No CPVS workflow, model training, baseline change, merge or release was performed.",
-    "Zubercal DR20 is supplementary calibration data, not labels or ground truth; use only a bounded sample under the Park plan."
+    "Zubercal DR20 is supplementary calibration data, not labels or ground truth; use only a bounded sample under the Park plan.",
+    "Zubercal DR20 adapter is implemented and merged in PR #277; its approved role is bounded supplementary calibration access only, not physical identity selection or direct model input."
   ]
 }
