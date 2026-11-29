@@ -527,7 +527,8 @@ These are namespace counts in the CSV, not proof of DR24 identity. All 134,592 `
 ### 12.4 Cross-band label conflicts
 - 81 unique IDs have more than one class across their two band rows.
 - All 81 have one `g` and one `v` row, and all 81 are in the `ASASSN-V...` namespace. None are `ZTFJ...`, `GaiaID...` or `AP...`.
-- Pair counts: EW/RRC 45; M/SR 15; RRAB/RRC 8; EA/EW 6; CEP/ROT 4; DSCT/EW 2; EW/RRAB 1.
+- Unordered pair counts: EW/RRC 45; M/SR 15; RRAB/RRC 8; EA/EW 6; CEP/ROT 4; DSCT/EW 2; EW/RRAB 1.
+- Oriented `g → v` counts: RRC→EW 44; M→SR 8; SR→M 7; RRC→RRAB 5; EW→EA 4; ROT→CEP 4; RRAB→RRC 3; EA→EW 2; EW→DSCT 1; DSCT→EW 1; EW→RRC 1; RRAB→EW 1.
 - The full conflict list is preserved in the local audit output. This localizes the conflict review to ASAS-SN namespace records and their band-specific label provenance. No automatic class resolution or row deletion was applied.
 
 ### 12.5 ZTFJ coordinate parsing
