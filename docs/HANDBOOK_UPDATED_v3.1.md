@@ -119,6 +119,21 @@ A staged engineering demonstration may begin with 5–10 objects to validate the
 - Clean-Windows user acceptance and actual Park handover remain open.
 - Limited Park evaluation terms and third-party rights review remain open.
 
+### Workbench UX regression checklist
+
+A prior screenshot audit identified areas that must be re-tested on the latest Preview 6 candidate before they are reported as current defects:
+
+- Workspace state and create/open guidance are explicit before retrieval.
+- Network, HTTP, timeout, empty-result, invalid-schema and source failures have distinct messages.
+- Raw JSON download remains disabled until a successful retrieval exists.
+- Raw acquisition export is separate from the scientific analysis report.
+- Provenance records successful and failed retrieval attempts.
+- The quick guide explains workspace setup and states that diagnostic QC, feature output, classification, OOD and physical-source identity are different concepts.
+- Settings expose app/backend versions, data and workspace paths, database state, connectivity, cache and diagnostic logs.
+- Uninstall behavior for user data and workspaces is documented.
+
+These are regression checks from historical screenshots. Do not mark them as current defects until reproduced on the latest build.
+
 ## 7. Engineering and release rules
 
 - Keep ordinary CI bounded and offline.
