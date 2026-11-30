@@ -546,3 +546,37 @@ Resolve WKS-02 before dependent model work. Prioritize a rights-cleared ASAS-SN-
 - This run did not retrieve DR24 Lightcurves rows, validate photometry/cadence, confirm physical identity, train a model, or create a complete labelled DR24 training cohort.
 - The fixed sample is not stratified and is strongly weighted toward SR. Do not generalize its match rate to the full LEAVES source.
 - Next: retrieve bounded Lightcurves records for the retained close candidates, inspect OID filter/field/quadrant grouping and photometric coverage, and independently adjudicate a small sample. Preserve all ambiguous and unmatched records.
+
+
+## 15. DR24 API live HATS smoke — 2026-11-30
+
+### Verified execution
+
+- Workflow: [DR24 API Live Smoke run 46397171792](https://github.com/saeed92m/ztf-classifier/actions/runs/46397171792).
+- Branch: `ci/heavy/dr24-api/preview6-live-smoke-20261130`.
+- Code revision: `c8c9cb526cca0714f9b1b9a3fd772921f1050bce`, based on PR #329 head `d70974cd0d102795e5df829bca2bef9a98dd1d6b`; the only branch-specific source change adds `api/schemas.py` to the live-smoke workflow path filter.
+- Result: **1 passed** in 72.71 seconds, 1 warning.
+- Artifact: `dr24-api-live-smoke`, ID `15369655191`, ZIP SHA-256 `3c7db1c8d18e960462680e02441b5da6830d4d91343cb635e26a230345650239`.
+
+### Retrieved evidence
+
+Three single-object requests succeeded through FastAPI to IRSA ZTF DR24 Lightcurves HATS. All returned epoch counts matched the catalog counts and the predeclared payload SHA-256 values:
+
+| OID | Filter | Epochs | Payload SHA-256 |
+|---:|---|---:|---|
+| 264114400013085 | g | 78 | `735ee15135670a1a28b03b76edfb394e9c0c193d528f3da56ebb593468baf2a0` |
+| 264214400000912 | r | 123 | `a37f6fa2ee91009805b6fab3a5563b793cba9e84f6a82ec333bae507442c70ae` |
+| 278115200026587 | g | 216 | `03d865e1ce0dc76c721eb09534f0441370c45d4fbb1fffb715e5433899d2ed5f` |
+
+- Total retrieved epochs: **417**.
+- A batch request for the first two OIDs returned both requested OIDs; no OIDs were missing.
+- The source-native feature endpoint ran with `strict_clean`. It selected 71, 115 and 191 epochs, respectively, and emitted input/output hashes under feature schema `ztf-dr24-native-feature-v1`.
+- Every feature response explicitly reported `classification_status=NOT_EVALUATED`.
+
+### Acceptance interpretation
+
+This upgrades WKS-01 evidence from metadata-only reachability to a successful, bounded API-to-HATS light-curve retrieval for three known OIDs, with payload hashes, source-native fields and a batch request. It does not yet demonstrate discovery or association for an arbitrary labelled cohort, comprehensive missing/empty/error behavior, or Park clean-machine acceptance.
+
+The feature endpoint provides limited WKS-03/WKS-04 implementation evidence only. Its QC policy and feature schema remain experimental; no time conversion, color correction, OID grouping or model inference is performed. No classification performance is established.
+
+**Status:** WKS-01 remains PARTIAL pending broader source/edge-state coverage and end-to-end product acceptance. WKS-03 remains PARTIAL. WKS-04 remains NOT VERIFIED for accepted model use. Preview 6 remains NO-GO.
