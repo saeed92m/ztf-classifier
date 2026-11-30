@@ -41,19 +41,27 @@
         "reason": "Scientific reproducibility was not measured by this CI-workflow repair."
       },
       "reliability": {
-        "status": "NOT_MEASURED",
-        "reason": "Reliability improvement is pending a complete exact-head CI pass."
+        "status": "VERIFIED",
+        "reason": "Exact-head CI on PR #338 passed all eight jobs. The corrected format gate listed changed Python files, Ruff format passed, Ruff lint covered scripts/research, and the regression tests passed."
       },
       "regression_protection_count": {
         "before": 0,
         "after": 2,
         "unit": "new regression test functions"
+      },
+      "format_scope_coverage": {
+        "status": "VERIFIED",
+        "evidence": "PR #338 run 46427272767 selected and formatted all changed Python files; PR #329 run 46426675851 selected 17 files and Ruff reported all formatted."
+      },
+      "lint_scope_coverage": {
+        "status": "VERIFIED",
+        "evidence": "Ruff lint logs on PR #338 explicitly included scripts/research with src and tests."
       }
     },
     "trade_off": "Full history increases checkout time and storage slightly. It avoids false-green formatting checks."
   },
   "validation": {
-    "status": "NOT_VERIFIED",
+    "status": "VERIFIED",
     "evidence": [
       "The CI Format Check log on the WKS-02 PR reported fatal: origin/main...HEAD: no merge base, then printed 'No changed Python source/test files require formatting validation.' and exited 0.",
       "The format job was changed to fetch-depth 0, fetch the base branch without depth truncation, compute git merge-base explicitly, and include scripts/research/**/*.py.",
@@ -65,7 +73,12 @@
       "The lint path is conditional: scripts/research is included when that directory exists. This supports PR #338 without breaking PR #329, where the research script is not present.",
       "The first full-history/regex format workflow edit left a stale fragment at the end of ci.yml. GitHub rejected the workflow before creating jobs on PR #338 run 46370207216 and PR #329 run 46370212271.",
       "The stale fragment was removed from both branches. The regression test now requires ci.yml to end at the CI Gate success line. The repaired workflow still requires a new successful run before validation can be claimed.",
-      "Lifecycle validation of this record failed because it omitted knowledge_extraction and used metric names outside the lifecycle schema. This record is being corrected to match src/ztf_classifier/lifecycle.py; the next exact-head run must verify it."
+      "Lifecycle validation of this record failed because it omitted knowledge_extraction and used metric names outside the lifecycle schema. This record is being corrected to match src/ztf_classifier/lifecycle.py; the next exact-head run must verify it.",
+      "PR #338 exact head 27bfd4daed77df94417079b92efe83389c29219c completed CI run 46427272767 successfully; all eight jobs passed.",
+      "The corrected Format Check listed all changed Python files and passed; Ruff lint explicitly included scripts/research.",
+      "The Test Suite passed with 825 passed, 14 skipped, 9 warnings and 83% coverage.",
+      "Runtime Smoke Tests, Build & Verify Package, Dependency Audit and CI Gate all passed.",
+      "PR #329 head 71716de1a9a14f794f0f3f7ed9b087c52804a38d run 46426675851 independently passed Format Check, Ruff lint, lifecycle gate, Test Suite and Runtime Smoke Tests."
     ],
     "scientific_gate_affected": false
   },
@@ -79,22 +92,22 @@
     ]
   },
   "regression": {
-    "status": "NOT_VERIFIED",
-    "open_blockers": [
-      "Run PR CI after the workflow and regression-test changes.",
-      "Verify the format job discovers changed Python files and runs Ruff format.",
-      "Verify Ruff lint includes the WKS-02 research script.",
-      "Confirm the latest exact-head format log lists every changed Python file under src, tests and scripts/research.",
-      "Verify the latest exact-head format check passes after the five Ruff formatting repairs.",
-      "Verify GitHub accepts the repaired ci.yml and starts Format Check, Lint, Test Suite, Runtime Smoke, Build and Dependency Audit jobs."
-    ],
-    "evidence": []
+    "status": "PASS",
+    "open_blockers": [],
+    "evidence": [
+      "The missing-merge-base false-pass is absent from the latest exact-head logs.",
+      "The explicit merge-base calculation succeeds and the changed-file list is non-empty.",
+      "The regression tests in tests/test_ci_format_scope.py passed in the exact-head Test Suite.",
+      "The format job selected changed Python files under src, tests and scripts/research; Ruff lint covered those directories."
+    ]
   },
-  "decision": "REVISE",
+  "decision": "ACCEPT",
   "knowledge_carried_forward": [
     "A green format job is not evidence if the diff command failed.",
     "Full history or an explicit merge-base fetch is required for PR diff validation.",
-    "Research scripts that support acceptance evidence must be included in lint and format checks."
+    "Research scripts that support acceptance evidence must be included in lint and format checks.",
+    "Do not accept an empty file list when git diff fails; merge-base and changed-file selection must fail closed.",
+    "CI format and lint validation must cover research scripts that produce acceptance evidence."
   ],
   "knowledge_extraction": {
     "status": "SUPPORTED",
@@ -103,7 +116,9 @@
       "The corrected format job uses full history, explicit merge-base resolution, and a fail-closed changed-file selection.",
       "Ruff format and lint now include scripts/research when that directory exists.",
       "The new regression test contains two test functions for full-history merge-base handling and research-script coverage.",
-      "The exact-head run confirmed that the format job now detects real unformatted files. The first corrected run then passed format on PR #329; its lifecycle stage exposed this record-schema omission."
+      "The exact-head run confirmed that the format job now detects real unformatted files. The first corrected run then passed format on PR #329; its lifecycle stage exposed this record-schema omission.",
+      "The corrected CI format and lint gates are now verified on PR #338's exact head, with a full eight-job CI pass.",
+      "The earlier green Format Check runs remain invalid because they did not inspect changed files."
     ]
   }
 }
