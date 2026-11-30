@@ -1,5 +1,6 @@
 """Bounded WKS-02 LEAVES source audit and DR24 candidate association.
 
+Namespace counts retain malformed ASASSN-V identifiers as explicit exclusions.
 This is a research utility. It does not confirm astrophysical identity, train a
 model, or admit any row to the production dataset.
 """
