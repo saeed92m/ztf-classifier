@@ -261,4 +261,3 @@ class DR24FeatureAnalysisResponse(BaseModel):
     observation_provenance: dict[str, Any]
     classification_status: str = "NOT_EVALUATED"
     warnings: list[str] = Field(default_factory=list)
-
