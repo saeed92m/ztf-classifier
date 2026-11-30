@@ -48,12 +48,12 @@ jobs:
       - name: Install minimal deterministic test dependencies
         run: |
           python -m pip install --disable-pip-version-check \
-            "numpy==2.4.6" "pandas==3.0.6"
+            "numpy==2.4.6" "pandas==3.0.6" "pytest==9.1.1"
 
       - name: Run deterministic parser and audit tests
         run: |
-          python -m unittest tests.research.test_wks02_leaves_dr24_match -v
-          python -m unittest tests.research.test_wks02_dr24_lightcurve_probe -v
+          python -m pytest -q tests/research/test_wks02_leaves_dr24_match.py
+          python -m pytest -q tests/research/test_wks02_dr24_lightcurve_probe.py
 
       - name: Download the single LEAVES label CSV
         id: download
