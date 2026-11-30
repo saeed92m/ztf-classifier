@@ -366,7 +366,9 @@ def create_app(
         request: Request,
         exc: ApiContractError,
     ) -> JSONResponse:
-        request_id = getattr(request.state, "request_id", None) or request.headers.get("X-Request-ID")
+        request_id = getattr(request.state, "request_id", None) or request.headers.get(
+            "X-Request-ID"
+        )
         return _error_response(exc, request_id=request_id)
 
     @app.exception_handler(Exception)
@@ -381,7 +383,8 @@ def create_app(
                 "The API could not complete the request.",
                 status_code=500,
             ),
-            request_id=getattr(request.state, "request_id", None) or request.headers.get("X-Request-ID"),
+            request_id=getattr(request.state, "request_id", None)
+            or request.headers.get("X-Request-ID"),
         )
 
     @app.exception_handler(RequestValidationError)
@@ -415,7 +418,6 @@ def create_app(
     def health() -> ServiceStatusResponse:
         """Return process-level liveness."""
         return ServiceStatusResponse(status="ok")
-
 
     def _desktop_release_candidates(channel: str) -> list[dict[str, Any]]:
         """Fetch official GitHub releases and return Windows installer metadata."""
@@ -467,7 +469,9 @@ def create_app(
                     or not isinstance(digest, str)
                     or len(digest) != 71
                     or not digest.lower().startswith("sha256:")
-                    or any(char not in "0123456789abcdef" for char in digest[7:].lower())
+                    or any(
+                        char not in "0123456789abcdef" for char in digest[7:].lower()
+                    )
                     or not isinstance(size, int)
                     or size <= 0
                     or size > 512 * 1024 * 1024
@@ -485,15 +489,17 @@ def create_app(
                     )
                 ):
                     continue
-                candidates.append({
-                    "tag_name": str(release.get("tag_name", "")),
-                    "published_at": release.get("published_at"),
-                    "body": str(release.get("body") or "")[:12000],
-                    "name": name,
-                    "size": size,
-                    "digest": digest.lower(),
-                    "download_url": url,
-                })
+                candidates.append(
+                    {
+                        "tag_name": str(release.get("tag_name", "")),
+                        "published_at": release.get("published_at"),
+                        "body": str(release.get("body") or "")[:12000],
+                        "name": name,
+                        "size": size,
+                        "digest": digest.lower(),
+                        "download_url": url,
+                    }
+                )
         candidates.sort(
             key=lambda item: str(item.get("published_at") or ""),
             reverse=True,
@@ -514,9 +520,14 @@ def create_app(
     @app.get("/v1/desktop/releases/{tag}/installer", tags=["desktop-updates"])
     def download_desktop_installer(tag: str) -> FileResponse:
         """Download and verify an official installer before returning it."""
-        if not tag or len(tag) > 100 or any(
-            char not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-"
-            for char in tag
+        if (
+            not tag
+            or len(tag) > 100
+            or any(
+                char
+                not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-"
+                for char in tag
+            )
         ):
             raise ApiContractError(
                 "desktop_release_tag_invalid",
@@ -524,12 +535,14 @@ def create_app(
                 status_code=422,
             )
         matches = [
-            item for item in _desktop_release_candidates("stable")
+            item
+            for item in _desktop_release_candidates("stable")
             if item["tag_name"] == tag
         ]
         if not matches:
             matches = [
-                item for item in _desktop_release_candidates("preview")
+                item
+                for item in _desktop_release_candidates("preview")
                 if item["tag_name"] == tag
             ]
         if not matches:
@@ -551,7 +564,8 @@ def create_app(
                 final_url = urlsplit(response.geturl())
                 if (
                     final_url.scheme != "https"
-                    or final_url.hostname not in {
+                    or final_url.hostname
+                    not in {
                         "github.com",
                         "release-assets.githubusercontent.com",
                     }
@@ -790,9 +804,7 @@ def create_app(
             return Response(
                 content=export_path.read_bytes(),
                 media_type="application/json",
-                headers={
-                    "Content-Disposition": f'attachment; filename="{file_name}"'
-                },
+                headers={"Content-Disposition": f'attachment; filename="{file_name}"'},
             )
         except WorkspaceNotFoundError as exc:
             raise ApiContractError(
@@ -1349,7 +1361,8 @@ def create_app(
             records = payload.get("records", [])
             record = next(
                 (
-                    item for item in records
+                    item
+                    for item in records
                     if isinstance(item, dict) and item.get("objectid") == objectid
                 ),
                 None,
@@ -1359,7 +1372,13 @@ def create_app(
                     "dr24_object_not_found",
                     f"No DR24 light curve was returned for objectid: {objectid}",
                     status_code=404,
-                    details=[{"missing_oids": payload.get("provenance", {}).get("missing_oids", [])}],
+                    details=[
+                        {
+                            "missing_oids": payload.get("provenance", {}).get(
+                                "missing_oids", []
+                            )
+                        }
+                    ],
                 )
             epochs = record.get("epochs", [])
             if not epochs:
@@ -1408,12 +1427,8 @@ def create_app(
         }
         feature_provenance = feature_result.provenance.to_dict()
         feature_output_manifest = {
-            "feature_schema_version": feature_provenance[
-                "feature_schema_version"
-            ],
-            "input_observation_sha256": feature_provenance[
-                "input_observation_sha256"
-            ],
+            "feature_schema_version": feature_provenance["feature_schema_version"],
+            "input_observation_sha256": feature_provenance["input_observation_sha256"],
             "feature_order_sha256": diagnostics["feature_order_sha256"],
             "parameters": feature_provenance["parameters"],
             "features": features,
@@ -1428,13 +1443,11 @@ def create_app(
             ).encode("utf-8")
         ).hexdigest()
         selected_count = sum(
-            int(item["selected_epoch_count"])
-            for item in diagnostics["bands"].values()
+            int(item["selected_epoch_count"]) for item in diagnostics["bands"].values()
         )
         warnings: list[str] = []
         if not any(
-            item["basic_features_eligible"]
-            for item in diagnostics["bands"].values()
+            item["basic_features_eligible"] for item in diagnostics["bands"].values()
         ):
             warnings.append(
                 "No g/r band met the minimum observation count for basic features."
