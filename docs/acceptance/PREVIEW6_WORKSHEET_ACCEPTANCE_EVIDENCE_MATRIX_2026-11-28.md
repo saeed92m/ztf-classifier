@@ -427,7 +427,7 @@ Resolve WKS-02 before dependent model work. Prioritize a rights-cleared ASAS-SN-
 - Trigger branch: `ci/heavy/preview6-wks02-leaves-match-20261130`.
 - Triggering this branch unintentionally activated the repository's broad `ci/heavy/**` Scientific Validation jobs. The WKS-02 workflow was separate.
 - Code version in the acquired evidence: `8fce1580b558657ad338765f89892e3b1b60143c`.
-- The registry/lifecycle contract, DR24/ALeRCE source-backed evidence and source-provenance jobs completed successfully. The immutable historical ALeRCE reference job was still in progress at the last status check and requires cancellation by the Project Owner if it remains active.
+- The registry/lifecycle contract, DR24/ALeRCE source-backed evidence, source-provenance probe and immutable historical ALeRCE reference jobs all completed successfully. The run completed at 2026-11-30T06:46:18Z; no cancellation is now required.
 - This run was not an approved WKS-02 dataset acquisition. Its results are retained as bounded source-reachability evidence only.
 
 ### DR24 Objects Table evidence
@@ -468,6 +468,15 @@ Resolve WKS-02 before dependent model work. Prioritize a rights-cleared ASAS-SN-
 - Intended WKS-02 run [46367971325](https://github.com/saeed92m/ztf-classifier/actions/runs/46367971325) failed in a unit test because the fixture has seven data rows and the test expected six.
 - Failure occurred before NADC download. No official LEAVES CSV was downloaded and no DR24 cone search was executed.
 - The expected row count was corrected in the PR #338 branch. Heavy workflow triggers were separated into `ci/heavy/scientific-validation/**`, `ci/heavy/dr24-api/**` and `ci/heavy/wks02/**` to prevent cross-triggering.
+
+### Frozen historical ALeRCE snapshot integrity
+
+- Artifact: `15354045403` (`frozen-reference-evidence-alerce_reference_frozen_20200609`).
+- Archive: `files_for_lc_classifier_SanchezSaez2020.tar.gz`.
+- Publisher snapshot MD5: `f0c8c47fb530613718a3cf0c4678a3e4`.
+- Publisher snapshot SHA-256: `427c258d7c53d8709845818add42af71968887f81271b39e568ba7e384952878`.
+- Three required members were present: `ALeRCE_lc_classifier_outputs_ZTF_unlabeled_set_20200609.csv`, `features_for_lc_classifier_20200609.csv`, and `labeled_set_lc_classifier_SanchezSaez_2020.csv`.
+- This verifies the frozen publisher archive checksum and member inventory. It does not independently validate the model, reproduce the benchmark metrics, or establish astrophysical ground truth.
 
 ### Acceptance impact
 
