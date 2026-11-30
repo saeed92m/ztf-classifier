@@ -33,7 +33,8 @@
       "Added required scientific_validation_run_id input and exact main-branch SHA/conclusion checks.",
       "Added downloads and validation for the StarEmbed acquisition/audit artifact, DR24/ALeRCE source evidence and frozen ALeRCE reference evidence.",
       "Added third_party_rights_confirmed to the publish-preview input and condition.",
-      "Extended regression tests for the new release conditions."
+      "Extended regression tests for the new release conditions.",
+      "The Windows publish job also verifies the validation workflow path, StarEmbed DR23/CSDR1 provenance, declared MIT licence, all five source hashes and the Parquet schema hash."
     ]
   },
   "regression": {
