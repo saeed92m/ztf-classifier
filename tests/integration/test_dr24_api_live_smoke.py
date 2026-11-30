@@ -18,17 +18,26 @@ from ztf_classifier.io.dr24_lightcurve import DR24LightcurveBackend
 
 EXPECTED = {
     264114400013085: {
-        "filterid": 1, "fieldid": 264, "rcid": 55, "epochs": 78,
+        "filterid": 1,
+        "fieldid": 264,
+        "rcid": 55,
+        "epochs": 78,
         "payload_sha256": "735ee15135670a1a28b03b76edfb394e9c0c193d528f3da56ebb593468baf2a0",
         "catflags": {"0": 71, "32768": 7},
     },
     264214400000912: {
-        "filterid": 2, "fieldid": 264, "rcid": 55, "epochs": 123,
+        "filterid": 2,
+        "fieldid": 264,
+        "rcid": 55,
+        "epochs": 123,
         "payload_sha256": "a37f6fa2ee91009805b6fab3a5563b793cba9e84f6a82ec333bae507442c70ae",
         "catflags": {"0": 115, "32768": 8},
     },
     278115200026587: {
-        "filterid": 1, "fieldid": 278, "rcid": 57, "epochs": 216,
+        "filterid": 1,
+        "fieldid": 278,
+        "rcid": 57,
+        "epochs": 216,
         "payload_sha256": "03d865e1ce0dc76c721eb09534f0441370c45d4fbb1fffb715e5433899d2ed5f",
         "catflags": {"0": 191, "32768": 25},
     },
@@ -79,7 +88,10 @@ def test_live_dr24_api_matches_verified_hats_payloads(tmp_path: Path) -> None:
         assert len(epochs) == expected["epochs"]
         assert record["payload_sha256"] == expected["payload_sha256"]
         assert set(epochs[0]) == {"hmjd", "mag", "magerr", "clrcoeff", "catflags"}
-        assert dict(Counter(str(row["catflags"]) for row in epochs)) == expected["catflags"]
+        assert (
+            dict(Counter(str(row["catflags"]) for row in epochs))
+            == expected["catflags"]
+        )
         assert all(row["hmjd"] is not None for row in epochs)
         assert all(row["mag"] is not None for row in epochs)
         assert all(row["magerr"] is not None and row["magerr"] > 0 for row in epochs)
@@ -112,9 +124,10 @@ def test_live_dr24_api_matches_verified_hats_payloads(tmp_path: Path) -> None:
         ]
         assert len(feature_input_sha256) == 64
         assert len(feature_output_sha256) == 64
-        assert feature_payload["observation_provenance"]["payload_sha256"][
-            str(objectid)
-        ] == expected["payload_sha256"]
+        assert (
+            feature_payload["observation_provenance"]["payload_sha256"][str(objectid)]
+            == expected["payload_sha256"]
+        )
         feature_objects.append(
             {
                 "objectid": objectid,
