@@ -51,7 +51,10 @@
       "The format job was changed to fetch-depth 0, fetch the base branch without depth truncation, compute git merge-base explicitly, and include scripts/research/**/*.py.",
       "The Ruff lint scope was expanded to include scripts/research.",
       "A regression test file tests/test_ci_format_scope.py was added.",
-      "An intermediate changed-file selection edit produced a truncated workflow block; immediate file inspection detected it and the full format job was replaced before relying on any new CI result. No scientific data acquisition was triggered by this edit."
+      "An intermediate changed-file selection edit produced a truncated workflow block; immediate file inspection detected it and the full format job was replaced before relying on any new CI result. No scientific data acquisition was triggered by this edit.",
+      "After the merge-base fix, the first real PR #329 format run 46369458490 discovered five unformatted files: src/ztf_classifier/api/app.py, src/ztf_classifier/api/schemas.py, src/ztf_classifier/features/dr24_native.py, tests/integration/test_dr24_api_live_smoke.py, and tests/integration/test_dr24_batch_workbench_ui.py.",
+      "Ruff's exact formatting changes were applied to those five files on PR #329. These are formatting-only edits; the next exact-head run must verify them.",
+      "The lint path is conditional: scripts/research is included when that directory exists. This supports PR #338 without breaking PR #329, where the research script is not present."
     ]
   },
   "failure_analysis": {
@@ -68,7 +71,8 @@
       "Run PR CI after the workflow and regression-test changes.",
       "Verify the format job discovers changed Python files and runs Ruff format.",
       "Verify Ruff lint includes the WKS-02 research script.",
-      "Confirm the latest exact-head format log lists every changed Python file under src, tests and scripts/research."
+      "Confirm the latest exact-head format log lists every changed Python file under src, tests and scripts/research.",
+      "Verify the latest exact-head format check passes after the five Ruff formatting repairs."
     ],
     "evidence": []
   },
