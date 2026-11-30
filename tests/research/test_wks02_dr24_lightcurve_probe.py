@@ -77,9 +77,18 @@ def test_probe_selection_excludes_i_band_candidates() -> None:
         ]
     )
     per_source = [
-        {"source_id": "g_source", "candidate_status": "SINGLE_CANDIDATE_WITHIN_1_ARCSEC"},
-        {"source_id": "r_source", "candidate_status": "SINGLE_CANDIDATE_WITHIN_1_ARCSEC"},
-        {"source_id": "i_source", "candidate_status": "SINGLE_CANDIDATE_WITHIN_1_ARCSEC"},
+        {
+            "source_id": "g_source",
+            "candidate_status": "SINGLE_CANDIDATE_WITHIN_1_ARCSEC",
+        },
+        {
+            "source_id": "r_source",
+            "candidate_status": "SINGLE_CANDIDATE_WITHIN_1_ARCSEC",
+        },
+        {
+            "source_id": "i_source",
+            "candidate_status": "SINGLE_CANDIDATE_WITHIN_1_ARCSEC",
+        },
     ]
 
     selected = select_probe_candidates(candidates, per_source, max_oids=10)
