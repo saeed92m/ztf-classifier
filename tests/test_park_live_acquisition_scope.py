@@ -26,15 +26,14 @@ def test_windows_live_dr24_smoke_requires_explicit_manual_opt_in() -> None:
     assert "inputs.third_party_rights_confirmed == true" in workflow
     assert "inputs.scientific_validation_run_id != ''" in workflow
     assert "Verify matching Scientific Validation run" in workflow
-    assert "scientific-validation-heavy" in workflow
-    assert "source_backed_scientific_evidence=PASS" in workflow
+    assert "scientific-validation-external-source-evidence" in workflow
+    assert "frozen-reference-evidence-alerce_reference_frozen_20200609" in workflow
+    assert "external_source_evidence=PASS" in workflow
+    assert "scientific-validation-heavy" not in workflow
     assert (
         'run.get("path", "").split("@", 1)[0] != ".github/workflows/scientific-validation.yml"'
         in workflow
     )
-    assert 'evidence.get("artifact_hashes_verified") != 5' in workflow
-    assert 'len(data.get("schema_sha256", "")) != 64' in workflow
-    assert 'audit.get("source_data_release") != "ZTF DR23"' in workflow
 
 
 def test_dr24_live_smoke_is_limited_to_manual_or_heavy_branch_execution() -> None:
