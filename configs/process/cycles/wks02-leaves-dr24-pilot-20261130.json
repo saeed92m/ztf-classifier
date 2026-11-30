@@ -1,128 +1,154 @@
 {
   "schema_version": "1.1",
   "stage_id": "wks02-leaves-dr24-pilot-20261130",
-  "repository": "saeed92m/ztf-classifier",
-  "pr": 338,
-  "run_id": 46417174647,
-  "head_commit": "02ee5d9fca7310b57b92ab33adcea958da57cd3b",
-  "artifact": {
-    "id": 15378272004,
-    "name": "wks02-leaves-dr24-lightcurve-evidence",
-    "sha256": "sha256:269cc1f932c7d2692bc769ca728d3662a370cefba86379853af1dc3e5c0c729c",
-    "size_bytes": 39151,
-    "retention_days": 7
-  },
-  "source": {
-    "publisher": "National Astronomical Data Center",
-    "record_url": "https://nadc.china-vo.org/res/r100962/?lang=en",
-    "doi": "10.12149/100962",
-    "license": "CC BY 4.0",
-    "file_size_bytes": 34523288,
-    "sha256": "ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8",
-    "expected_sha256_match": true,
-    "rows": 1112515,
-    "unique_ids": 1100564,
-    "distinct_class_strings": 13,
-    "class_strings": [
-      "CEP",
-      "DSCT",
-      "EA",
-      "EB",
-      "EW",
-      "LPV",
-      "M",
-      "Non-var",
-      "ROT",
-      "RR",
-      "RRAB",
-      "RRC",
-      "SR"
-    ],
-    "null_cells": 0,
-    "exact_duplicate_rows": 0,
-    "ids_with_multiple_classes": 81,
-    "conflict_namespace_counts": {
-      "ASASSN-V": 81
+  "objective": "Audit a bounded 100-source LEAVES DR1 sample against the official ZTF DR24 Objects Table and retrieve up to ten DR24 g/r light curves with full provenance and ambiguity accounting.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "NADC LEAVES DR1 record",
+      "status": "VERIFIED",
+      "detail": "DOI 10.12149/100962; public sharing scope; CC BY 4.0; source record https://nadc.china-vo.org/res/r100962/?lang=en."
     },
-    "asassn_v_unique_ids": 475303,
-    "asassn_v_conflict_ids": 81,
-    "asassn_v_unparseable_ids": 409,
-    "asassn_v_eligible_ids": 474813,
-    "sample_size": 100,
-    "sample_seed": 20261130,
-    "sample_class_counts": {
-      "EA": 12,
-      "EW": 13,
-      "M": 4,
-      "ROT": 7,
-      "RRAB": 6,
-      "RRC": 3,
-      "SR": 55
+    {
+      "source": "Previously supplied LEAVES CSV audit",
+      "status": "VERIFIED",
+      "detail": "Expected SHA-256 ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8."
+    },
+    {
+      "source": "PR #338 WKS-02 workflow run 46417174647",
+      "status": "VERIFIED",
+      "detail": "The bounded source audit, 100-source DR24 candidate search and 10-OID Lightcurves retrieval completed; test preflight was incomplete because pytest-style tests were not collected."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "run_id": 46417174647,
+    "commit": "02ee5d9fca7310b57b92ab33adcea958da57cd3b",
+    "artifact_id": 15378272004,
+    "artifact_sha256": "269cc1f932c7d2692bc769ca728d3662a370cefba86379853af1dc3e5c0c729c"
+  },
+  "expected_improvement": [
+    "Verify exact NADC source bytes and preserve publisher license and citation.",
+    "Audit the full label CSV for nulls, duplicates, conflicting IDs, namespaces and parseability.",
+    "Retain a deterministic 100-object diagnostic sample and all candidate OIDs within the sensitivity radius.",
+    "Retrieve and hash up to ten DR24 g/r light curves with epoch accounting.",
+    "Preserve unmatched and ambiguous cases; never claim identity from positional proximity alone."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "Positional candidates and retrieved curves do not independently confirm physical identity or label truth."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "No model training, calibration, anomaly detection or independent validation was performed."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "The 100-source sample is not class-stratified or representative of the full LEAVES dataset."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "A corrected pytest preflight run is still required."
+      }
+    },
+    "source_audit": {
+      "rows": 1112515,
+      "unique_ids": 1100564,
+      "class_strings": 13,
+      "null_cells": 0,
+      "exact_duplicate_rows": 0,
+      "conflicting_ids": 81,
+      "asassn_v_unparseable_ids": 409,
+      "eligible_asassn_v_ids": 474813
+    },
+    "sample": {
+      "size": 100,
+      "seed": 20261130,
+      "class_counts": {
+        "EA": 12,
+        "EW": 13,
+        "M": 4,
+        "ROT": 7,
+        "RRAB": 6,
+        "RRC": 3,
+        "SR": 55
+      }
+    },
+    "dr24_objects": {
+      "unique_oids": 701,
+      "sources_within_10_arcsec": 64,
+      "sources_within_1_arcsec": 50,
+      "query_errors": 0,
+      "status_counts": {
+        "MULTIPLE_CANDIDATES_1_TO_10_ARCSEC": 14,
+        "MULTIPLE_CANDIDATES_WITHIN_1_ARCSEC": 44,
+        "NO_CANDIDATE_WITHIN_10_ARCSEC": 36,
+        "ONE_WITHIN_1_PLUS_OTHERS_WITHIN_10_ARCSEC": 5,
+        "SINGLE_CANDIDATE_WITHIN_1_ARCSEC": 1
+      }
+    },
+    "dr24_lightcurves": {
+      "requested_oids": 10,
+      "returned_oids": 10,
+      "missing_oids": 0,
+      "query_errors": 0,
+      "filters": {
+        "zg": 7,
+        "zr": 3
+      },
+      "retrieved_epochs": 3668,
+      "good_epochs": 3096,
+      "good_epoch_fraction": 0.8440567066521265
     }
   },
-  "dr24_objects_match": {
-    "catalog": "IRSA ZTF DR24 Objects Table HATS",
-    "source_count": 100,
-    "status": "CANDIDATE_SEARCH_COMPLETED",
-    "query_errors": 0,
-    "unique_dr24_oids": 701,
-    "sources_with_candidates_within_10_arcsec": 64,
-    "sources_with_candidate_within_1_arcsec": 50,
-    "status_counts": {
-      "MULTIPLE_CANDIDATES_1_TO_10_ARCSEC": 14,
-      "MULTIPLE_CANDIDATES_WITHIN_1_ARCSEC": 44,
-      "NO_CANDIDATE_WITHIN_10_ARCSEC": 36,
-      "ONE_WITHIN_1_PLUS_OTHERS_WITHIN_10_ARCSEC": 5,
-      "SINGLE_CANDIDATE_WITHIN_1_ARCSEC": 1
-    },
-    "primary_radius_arcsec": 1,
-    "sensitivity_radius_arcsec": 10,
-    "shared_oids_across_source_ids": 0,
-    "identity_confirmed": false
-  },
-  "lightcurves_probe": {
-    "catalog": "IRSA ZTF DR24 Lightcurves HATS",
-    "status": "LIGHTCURVES_RETRIEVED",
-    "requested_oids": 10,
-    "returned_oids": 10,
-    "missing_oids": 0,
-    "query_errors": 0,
-    "distinct_source_ids": 10,
-    "filter_counts": {
-      "zg": 7,
-      "zr": 3
-    },
-    "retrieved_epochs": 3668,
-    "good_epochs_catflags_zero": 3096,
-    "good_epoch_fraction": 0.8440567066521265,
-    "all_nepoch_metadata_match": true,
-    "raw_lightcurve_rows_included": false,
-    "raw_lightcurve_sha256_per_oid": true,
-    "identity_confirmed": false
-  },
-  "diagnostic_observations": [
-    "The 100-object sample is deterministic but not class-stratified or representative. It contains only seven of the thirteen source class strings and is dominated by SR (55/100).",
-    "The source CSV includes 81 ASASSN-V cross-band class conflicts; these IDs were excluded from the eligible ASASSN-V sample.",
-    "409 ASASSN-V identifiers could not be decoded from the expected J2000 designation pattern and were excluded.",
-    "The 1 arcsec primary association returned 50 source rows with candidates, but 49 of those were ambiguous/multiple-candidate cases; only one source had exactly one candidate within 1 arcsec and no other candidate within 10 arcsec.",
-    "The 10 retrieved light curves are selected diagnostics only. A matching coordinate and a retrieved OID do not confirm physical identity.",
-    "No model training, calibration, anomaly detection, SHAP, production ingestion, or independent label validation was performed."
-  ],
   "validation": {
-    "artifact_integrity": "VERIFIED",
-    "source_hash": "VERIFIED",
-    "parser_tests": "PARTIAL_EVIDENCE_ONLY",
-    "test_collection_issue": "The run used unittest for a pytest-style probe module; those plain pytest functions were not collected. A corrected workflow now uses pytest explicitly, but that correction was added after this run.",
-    "dr24_query_integrity": "VERIFIED_FOR_THIS_BOUNDED_RUN",
-    "identity_association": "NOT_CONFIRMED",
-    "dataset_approval": "NOT_APPROVED",
-    "preview6_acceptance": "NO_GO"
+    "status": "NOT_VERIFIED",
+    "evidence": [
+      "NADC CSV size 34,523,288 bytes; SHA-256 matched the expected digest ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8.",
+      "Full CSV audit: 1,112,515 rows, 1,100,564 unique IDs, 13 class strings, zero null cells, zero exact duplicate rows, 81 conflicting ASASSN-V IDs and 409 unparseable ASASSN-V identifiers.",
+      "100-source DR24 Objects Table candidate search completed with 701 unique OIDs and zero query errors. 64 sources had candidates within 10 arcsec; 50 within 1 arcsec; 49 of those 50 were ambiguous.",
+      "Ten distinct OIDs were retrieved from DR24 Lightcurves; zero missing OIDs or query errors; all epoch counts matched metadata; per-OID raw-data hashes recorded.",
+      "The previous heavy run used unittest for a pytest-style module. The probe tests were not collected, so the workflow's preflight is not accepted."
+    ],
+    "scientific_gate_affected": false
   },
-  "next_actions": [
-    "Rerun the bounded WKS-02 workflow after the pytest collection correction. Require pytest to report non-zero collection and all tests passing.",
-    "Audit the 409 unparseable identifiers and the 81 label conflicts; preserve excluded IDs and their source provenance.",
-    "Investigate the 49 ambiguous primary-radius sources. Do not select nearest-only OIDs or infer identity.",
-    "Assess class coverage and design a separately pre-registered stratified diagnostic sample if needed; do not change the fixed 100-object result.",
-    "Do not train or admit the subset until the source mapping and label semantics are approved."
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "49 of 50 sources with a candidate inside the 1 arcsec primary radius had multiple OID candidates inside that radius.",
+      "The 100-object sample is dominated by SR and contains only seven class strings.",
+      "409 ASASSN-V IDs did not match the expected coordinate-designation parser.",
+      "The J2000 designation coordinates were not propagated for proper motion.",
+      "The test workflow did not collect pytest-style tests in its previous configuration."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "The NADC LEAVES DR1 record explicitly lists CC BY 4.0 and DOI 10.12149/100962.",
+      "The source CSV is byte-identical to the previously audited file.",
+      "A positional association to DR24 OIDs is highly ambiguous in this bounded sample; 49/50 primary-radius sources have multiple candidate OIDs.",
+      "A bounded DR24 Lightcurves retrieval is technically possible for the ten selected OIDs, but it does not confirm physical identity.",
+      "The 100-source sample is not suitable for class-performance evaluation or model training without broader taxonomy coverage and a validated split."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Repeat the heavy workflow after correcting pytest collection and the hard-cap fixture.",
+      "Investigate all 81 conflicting source IDs and 409 unparseable ASASSN-V identifiers; preserve their exclusions and provenance.",
+      "Investigate the 49 ambiguous primary-radius source associations without nearest-only joins.",
+      "Assess class coverage across all source namespaces; do not generalize the ASASSN-V-only sample to the full LEAVES dataset.",
+      "Do not admit the data to model training or production until source-to-DR24 association and label semantics are validated."
+    ],
+    "evidence": []
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "The official source's declared license does not establish astrophysical ground truth.",
+    "A retrieved DR24 light curve is not proof of physical identity.",
+    "All candidate OIDs, unmatched sources, class conflicts and unparseable IDs must remain traceable.",
+    "A fixed random sample can reveal source feasibility but cannot replace class-stratified model evaluation."
   ]
 }
