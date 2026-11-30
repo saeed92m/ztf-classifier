@@ -24,38 +24,63 @@
   "measurement": {
     "metrics": {
       "requested_oids": {
-        "status": "NOT_MEASURED"
+        "status": "MEASURED",
+        "value": 3
       },
       "returned_oids": {
-        "status": "NOT_MEASURED"
+        "status": "MEASURED",
+        "value": 3
       },
       "missing_oids": {
-        "status": "NOT_MEASURED"
+        "status": "MEASURED",
+        "value": 0
       },
       "epoch_counts": {
-        "status": "NOT_MEASURED"
+        "status": "MEASURED",
+        "per_oid": [
+          78,
+          123,
+          216
+        ],
+        "total": 417
       },
       "payload_hashes": {
-        "status": "NOT_MEASURED"
+        "status": "MEASURED",
+        "all_expected_hashes_match": true
+      },
+      "batch_request": {
+        "status": "MEASURED",
+        "requested": 2,
+        "returned": 2,
+        "missing": 0
       }
     }
   },
   "validation": {
-    "status": "PENDING",
+    "status": "PASS",
     "evidence": [
-      "The smoke must run only under ci/heavy/dr24-api/** and preserve explicit source provenance."
+      "Workflow run 46522351101 completed the bounded live FastAPI-to-HATS smoke with status PASS.",
+      "All three pinned OIDs were returned; catalog epoch counts matched payload epoch counts; all three payload SHA-256 values matched the pinned expected hashes.",
+      "The two-OID batch request returned both OIDs with zero missing identifiers.",
+      "The strict_clean feature path selected 71, 115 and 191 epochs; all feature responses retained classification_status=NOT_EVALUATED.",
+      "Artifact 15427598479 (dr24-api-live-smoke.zip) SHA-256: 2d499ca30ae9b83e15f206ca642125044d0c79039becec8f44d2c5b83ce20eff.",
+      "Report SHA-256: c59347041970f6f2b8549f70e3ada43bd94906f9d74dad22956bea5fc9a06a95.",
+      "Tested code revision: 20e8b8f56a21824785859f8c44cf3eb755490fc1; the tested DR24 source/API implementation matches PR #329 candidate source files. The smoke-branch delta is workflow/cycle documentation only."
     ]
   },
   "regression": {
-    "status": "NOT_VERIFIED",
+    "status": "VERIFIED",
     "open_blockers": [
-      "Await bounded live DR24 workflow result and inspect its report and artifact."
+      "This bounded smoke does not prove astrophysical source identity, a labelled DR24 cohort, classifier performance, calibration, abstention, anomaly detection, SHAP or independent scientific validation.",
+      "The smoke branch run is not the exact main-branch release commit required by the Preview 6 publication workflow."
     ]
   },
-  "decision": "REVISE",
+  "decision": "ACCEPT",
   "knowledge_carried_forward": [
     "DR24 API reachability does not establish physical source identity.",
     "Feature output remains NOT_EVALUATED and does not imply classification.",
-    "A successful live smoke does not complete WKS-02 through WKS-10 or authorize Preview 6 publication."
+    "A successful live smoke does not complete WKS-02 through WKS-10 or authorize Preview 6 publication.",
+    "Three pinned DR24 OIDs yielded 417 epochs with exact expected payload SHA-256 matches; the two-OID batch returned both objects.",
+    "Strict-clean feature extraction selected 71, 115 and 191 epochs and kept classification_status=NOT_EVALUATED."
   ]
 }
