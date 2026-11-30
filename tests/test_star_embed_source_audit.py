@@ -1,0 +1,78 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+from ztf_classifier.validation.star_embed_audit import audit_parquet_files
+
+
+def _row(source_id: str, label: str) -> dict:
+    band = {
+        "target": [15.1, 15.2, 15.0],
+        "past_feat_dynamic_real": [0.01, 0.02, 0.01],
+        "feat_dynamic_real": [0.0, 1.0, 1.0],
+        "mjd": [60000.0, 60001.0, 60002.0],
+        "length": 3,
+    }
+    return {
+        "sourceid": source_id,
+        "bands_data": {"g": band, "r": band, "i": None},
+        "period": 0.5,
+        "class_str": label,
+        "ra": 120.0,
+        "dec": 20.0,
+    }
+
+
+def _write(path: Path, rows: list[dict]) -> None:
+    payload = rows if rows else [_row("CSS_EMPTY_SCHEMA", "EW")]
+    table = pa.Table.from_pylist(payload)
+    if not rows:
+        table = table.slice(0, 0)
+    pq.write_table(table, path)
+
+
+def test_star_embed_audit_accepts_disjoint_splits_and_taxonomies(tmp_path: Path) -> None:
+    id_labels = ["EW", "EA", "RRab", "RRc", "RRd", "RS CVn", "LPV"]
+    _write(tmp_path / "train-00000-of-00002.parquet", [_row(f"CSS_{i}", label) for i, label in enumerate(id_labels[:4])])
+    _write(tmp_path / "train-00001-of-00002.parquet", [_row(f"CSS_{i}", label) for i, label in enumerate(id_labels[4:], 4)])
+    _write(tmp_path / "validation-00000-of-00001.parquet", [_row("CSS_VAL", "EW")])
+    _write(tmp_path / "test-00000-of-00001.parquet", [_row("CSS_TEST", "EA")])
+    _write(tmp_path / "anom-00000-of-00001.parquet", [_row("CSS_OOD", "Blazhko")])
+
+    result = audit_parquet_files(tmp_path, expected_total_rows=10)
+
+    assert result["status"] == "PASS"
+    assert result["total_rows"] == 10
+    assert result["unique_source_ids"] == 10
+    assert result["in_distribution_classes"] == sorted(id_labels)
+    assert result["anomaly_classes"] == ["Blazhko"]
+    assert result["cross_split_duplicate_source_ids"] == 0
+
+
+def test_star_embed_audit_fails_on_source_id_leakage(tmp_path: Path) -> None:
+    _write(tmp_path / "train-00000-of-00002.parquet", [_row("CSS_DUP", "EW")])
+    _write(tmp_path / "train-00001-of-00002.parquet", [])
+    _write(tmp_path / "validation-00000-of-00001.parquet", [_row("CSS_DUP", "EA")])
+    _write(tmp_path / "test-00000-of-00001.parquet", [_row("CSS_TEST", "RRab")])
+    _write(tmp_path / "anom-00000-of-00001.parquet", [_row("CSS_OOD", "Blazhko")])
+
+    result = audit_parquet_files(tmp_path, expected_total_rows=3)
+
+    assert result["status"] == "FAIL"
+    assert any("sourceid leakage across splits" in item for item in result["errors"])
+
+
+def test_star_embed_audit_fails_on_unknown_label(tmp_path: Path) -> None:
+    _write(tmp_path / "train-00000-of-00002.parquet", [_row("CSS_1", "UNKNOWN")])
+    _write(tmp_path / "train-00001-of-00002.parquet", [])
+    _write(tmp_path / "validation-00000-of-00001.parquet", [_row("CSS_VAL", "EW")])
+    _write(tmp_path / "test-00000-of-00001.parquet", [_row("CSS_TEST", "EA")])
+    _write(tmp_path / "anom-00000-of-00001.parquet", [_row("CSS_OOD", "Blazhko")])
+
+    result = audit_parquet_files(tmp_path, expected_total_rows=4)
+
+    assert result["status"] == "FAIL"
+    assert any("unexpected in-distribution label" in item for item in result["errors"])
