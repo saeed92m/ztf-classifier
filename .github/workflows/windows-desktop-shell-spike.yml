@@ -66,8 +66,9 @@ on:
         default: false
         type: boolean
       scientific_validation_run_id:
-        description: "Successful Scientific Validation run ID on main for this exact commit."
-        required: true
+        description: "Optional for build-only runs; required by the publish-preview gate. Use a successful Scientific Validation run ID on main for this exact commit."
+        required: false
+        default: ""
         type: string
 
 permissions:
