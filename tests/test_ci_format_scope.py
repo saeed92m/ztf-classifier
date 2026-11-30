@@ -17,7 +17,7 @@ def test_ci_workflow_is_valid_yaml_without_duplicate_job_keys() -> None:
 
     jobs_block = workflow_text.split("\njobs:\n", maxsplit=1)[1]
     declared_job_names = re.findall(
-        r"^  ([A-Za-z0-9_-]+):\\s*$",
+        r"^  ([A-Za-z0-9_-]+):\s*$",
         jobs_block,
         flags=re.MULTILINE,
     )
