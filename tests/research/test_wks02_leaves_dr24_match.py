@@ -70,6 +70,7 @@ class SourceAuditTests(unittest.TestCase):
                 ("ZTFJ123456.78+123456.7", "g", "RRAB"),
                 ("GaiaID123456789", "g", "EB"),
                 ("AP123456", "g", "Nonvar"),
+                ("ASASSN-V invalid", "g", "SR"),
             ]
             with source.open("w", newline="", encoding="utf-8") as stream:
                 csv.writer(stream).writerows(rows)
@@ -90,12 +91,21 @@ class SourceAuditTests(unittest.TestCase):
                 result["source_license_url"],
                 "https://creativecommons.org/licenses/by/4.0/",
             )
-            self.assertEqual(result["row_count"], 7)
-            self.assertEqual(result["unique_id_count"], 5)
+            self.assertEqual(result["row_count"], 8)
+            self.assertEqual(result["unique_id_count"], 6)
             self.assertEqual(result["ids_with_multiple_classes"], 1)
             self.assertEqual(result["asassn_v_unique_ids"], 2)
             self.assertEqual(result["asassn_v_conflict_ids"], 1)
+            self.assertEqual(result["asassn_v_unparseable_ids"], 1)
             self.assertEqual(result["asassn_v_eligible_ids"], 1)
+            self.assertEqual(result["asassn_v_exclusion_records"], 2)
+            self.assertEqual(
+                result["asassn_v_exclusion_counts"],
+                {
+                    "CONFLICTING_CLASS_LABELS": 1,
+                    "UNPARSEABLE_COORDINATE_DESIGNATION": 1,
+                },
+            )
             self.assertEqual(result["actual_sample_size"], 1)
             self.assertEqual(result["unique_ids_by_namespace"]["ZTFJ"], 1)
             self.assertEqual(result["unique_ids_by_namespace"]["GaiaID"], 1)
@@ -106,6 +116,25 @@ class SourceAuditTests(unittest.TestCase):
             self.assertEqual(len(sample), 1)
             self.assertEqual(sample[0]["label_class"], "EA")
             self.assertEqual(sample[0]["source_id"], "ASASSN-V J123456.78+123456.7")
+
+            exclusions_path = output / "wks02_leaves_source_exclusions.csv"
+            with exclusions_path.open(encoding="utf-8", newline="") as stream:
+                exclusions = list(csv.DictReader(stream))
+            self.assertEqual(len(exclusions), 2)
+            self.assertEqual(
+                {item["exclusion_reason"] for item in exclusions},
+                {
+                    "CONFLICTING_CLASS_LABELS",
+                    "UNPARSEABLE_COORDINATE_DESIGNATION",
+                },
+            )
+            self.assertEqual(
+                {item["source_id"] for item in exclusions},
+                {
+                    "ASASSN-V J123457.78+123456.7",
+                    "ASASSN-V invalid",
+                },
+            )
 
     def test_hash_mismatch_is_recorded_without_source_promotion(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
