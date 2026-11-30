@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "wks02-dr24-lightcurve-probe-20261130",
+  "objective": "Add a deterministic, resource-bounded diagnostic retrieval of selected LEAVES-to-DR24 OID candidates from the official DR24 Lightcurves HATS index. Preserve per-filter/field/quadrant identity and ambiguity without claiming physical identity.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "WKS-02 run 46380072693 and artifact 15358188348",
+      "status": "VERIFIED",
+      "detail": "Official NADC LEAVES CSV hash matched; 100-source ASAS-SN sample produced 701 DR24 Objects Table OID candidates, with unmatched and ambiguous states retained."
+    },
+    {
+      "source": "IRSA DR24 Lightcurves HATS tutorial https://caltech-ipac.github.io/irsa-tutorials/ztf-lightcurves/",
+      "status": "VERIFIED",
+      "detail": "Lightcurves HATS supports indexed objectid lookups; each row contains objectid, filterid, fieldid, rcid, objra, objdec, nepochs and nested hmjd/mag/magerr/clrcoeff/catflags arrays. One astrophysical source may map to multiple OIDs across filter, field and quadrant."
+    },
+    {
+      "source": "IRSA ZTF DR24 release notes https://irsa.ipac.caltech.edu/data/ZTF/docs/releases/dr24/ztf_release_notes_dr24.pdf",
+      "status": "VERIFIED",
+      "detail": "The Lightcurves objectid is the Objects Table oid; filterid maps g/r/i and fieldid/rcid identify survey field and readout quadrant."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "main_commit": "fe1b7d910b9d09f96322fe7b334b1a61c0ea7bbe",
+    "branch": "research/external-label-source-review-20261129",
+    "source_workflow": "46380072693",
+    "source_artifact": "15358188348"
+  },
+  "expected_improvement": [
+    "Verify that selected DR24 Objects Table candidates have retrievable Lightcurves records.",
+    "Preserve exact OID, filter, field, quadrant, coordinates, epoch counts and raw-series hashes.",
+    "Record explicit missing OIDs and per-series QC summaries.",
+    "Preserve multiple OIDs per source; do not infer canonical identity from nearest-neighbour position alone.",
+    "Keep the probe deterministic and capped at ten OIDs."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The live Lightcurves query has not completed; unit tests cover deterministic selection and summary behavior only."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "The live query manifest and payload hashes are pending."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "The bounded live workflow has not yet passed."
+      },
+      "regression_protection_count": {
+        "before": 0,
+        "after": 4,
+        "unit": "new deterministic unit tests"
+      }
+    },
+    "trade_off": "A 10-OID cap limits HATS index retrieval and memory use. Raw lightcurve rows are summarized and hashed but are not uploaded as an artifact."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Added scripts/research/wks02_dr24_lightcurve_probe.py with deterministic OID selection, objectid index retrieval, per-filter/field/rcid metadata, epoch-quality summary and canonical SHA-256.",
+      "Added four unit tests for match-state-aware selection, the hard OID cap, row-order-independent hashing and raw epoch QC summaries.",
+      "The WKS-02 workflow now runs the Lightcurves probe tests after installing the bounded HATS dependencies and validates the output manifest.",
+      "The live Lightcurves retrieval is pending in WKS-02 workflow run 46382409035.",
+      "First live probe attempt in workflow 46382409035 passed source audit, candidate search and unit tests, then failed before Lightcurves retrieval because the catalog was opened at the nested catalog directory and hc_collection was None.",
+      "The path was corrected to the HATS collection root documented by IRSA. A regression test now guards that path contract. The next live run must verify index metadata loads and OID retrieval completes."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The first live probe opened the nested catalog directory rather than the HATS collection root. LSDB therefore did not load the collection/index metadata and catalog.hc_collection was None.",
+      "The official IRSA tutorial opens the Lightcurves HATS collection root and then uses the objectid index; the code path has been corrected to match that documented access pattern."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "DR24 Objects Table and Lightcurves share the same OID value, exposed as oid in Objects Table and objectid in Lightcurves.",
+      "A DR24 OID is scoped to a filter, field and readout quadrant; multiple OIDs near one external source may represent the same astrophysical source.",
+      "Objects Table entries may not have corresponding Lightcurves rows or may have sparse light curves; object-table candidate counts do not guarantee time-series availability.",
+      "A positional candidate plus a retrievable light curve is still not independent proof of physical identity."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Run the updated WKS-02 workflow and verify the 10-OID Lightcurves query completes.",
+      "Inspect returned/missing OID accounting and nepochs-versus-row-count consistency.",
+      "Review filter/field/rcid groupings and per-source ambiguity without selecting a nearest-only identity.",
+      "Verify the PR CI format, lint, lifecycle and test stages on the latest head.",
+      "Verify that opening the collection root loads the objectid index and returns the bounded OID sample."
+    ],
+    "evidence": []
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Keep raw Lightcurves rows out of Git and workflow artifacts; retain per-OID hashes and compact QC summaries.",
+    "Never merge OIDs across filter, field or quadrant without a documented and tested association rule.",
+    "Do not promote candidate matches to confirmed physical identity without independent adjudication."
+  ]
+}
