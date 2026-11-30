@@ -72,9 +72,14 @@ jobs:
           base_ref="origin/$base_branch"
           merge_base="$(git merge-base "$base_ref" HEAD)"
           changed_files="$(git diff --name-only "$merge_base" HEAD)"
-          mapfile -t files < <(printf '%s\\n' "$changed_files" | grep -E '^(src|tests|scripts/research)/.*\\.py
-
-
+          mapfile -t files < <(printf '%s\n' "$changed_files" | grep -E '^(src|tests|scripts/research)/.*\.py$' || true)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No changed Python source/test/research files require formatting validation."
+            exit 0
+          fi
+          printf 'Changed Python files selected for Ruff format:\n'
+          printf ' - %s\n' "${files[@]}"
+          python -m ruff format --check "${files[@]}"
   cumulative-lifecycle:
     name: Cumulative Lifecycle Gate
     needs: lint
