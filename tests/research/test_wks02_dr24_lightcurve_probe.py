@@ -68,13 +68,17 @@ def test_probe_selection_prioritizes_distinct_match_states_and_sources() -> None
 
 def test_probe_selection_enforces_hard_maximum() -> None:
     candidates = pd.DataFrame(
-        [_candidate("source", oid, 0.1 + oid / 1000) for oid in range(20)]
+        [
+            _candidate(f"source-{index:02d}", 1000 + index, 0.1)
+            for index in range(20)
+        ]
     )
     per_source = [
         {
-            "source_id": "source",
-            "candidate_status": "MULTIPLE_CANDIDATES_WITHIN_1_ARCSEC",
+            "source_id": f"source-{index:02d}",
+            "candidate_status": "SINGLE_CANDIDATE_WITHIN_1_ARCSEC",
         }
+        for index in range(20)
     ]
 
     selected = select_probe_candidates(candidates, per_source, max_oids=10)
