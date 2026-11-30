@@ -1,5 +1,8 @@
 name: DR24 API Live Smoke
 
+# Push-triggered live acquisition is isolated to ci/heavy/dr24-api/**.
+# WKS-02 and other research probes must use their own heavy branch namespaces.
+
 on:
   push:
     branches:
