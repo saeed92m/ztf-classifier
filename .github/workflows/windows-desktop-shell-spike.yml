@@ -60,6 +60,15 @@ on:
         required: true
         default: false
         type: boolean
+      third_party_rights_confirmed:
+        description: "Confirm third-party code, data, model and dependency rights review is complete."
+        required: true
+        default: false
+        type: boolean
+      scientific_validation_run_id:
+        description: "Successful Scientific Validation run ID on main for this exact commit."
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -394,11 +403,19 @@ jobs:
 
   publish-preview:
     name: Publish GitHub Windows preview pre-release
-    if: github.event_name == 'workflow_dispatch' && inputs.run_heavy == true && inputs.publish_preview == true && inputs.park_acceptance_confirmed == true && inputs.distribution_terms_confirmed == true
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.run_heavy == true &&
+      inputs.publish_preview == true &&
+      inputs.park_acceptance_confirmed == true &&
+      inputs.distribution_terms_confirmed == true &&
+      inputs.third_party_rights_confirmed == true &&
+      inputs.scientific_validation_run_id != ''
     needs: windows-build
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     steps:
       - name: Check out tagged release notes
         uses: actions/checkout@v7
@@ -410,6 +427,111 @@ jobs:
         with:
           name: ztf-classifier-windows-preview-${{ github.sha }}
           path: release-assets
+
+      - name: Verify matching Scientific Validation run
+        env:
+          VALIDATION_RUN_ID: ${{ inputs.scientific_validation_run_id }}
+          EXPECTED_SHA: ${{ github.sha }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import subprocess
+
+          run_id = os.environ["VALIDATION_RUN_ID"]
+          if not run_id.isdigit():
+              raise SystemExit("scientific_validation_run_id must be numeric")
+          run = json.loads(subprocess.check_output([
+              "gh", "api",
+              f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{run_id}",
+          ], text=True))
+          expected = {
+              "name": "Scientific Validation",
+              "status": "completed",
+              "conclusion": "success",
+              "head_branch": "main",
+              "head_sha": os.environ["EXPECTED_SHA"],
+          }
+          mismatches = {
+              key: (run.get(key), value)
+              for key, value in expected.items()
+              if run.get(key) != value
+          }
+          if mismatches:
+              raise SystemExit(
+                  f"Scientific Validation run does not match release SHA: {mismatches}"
+              )
+          if run.get("event") != "workflow_dispatch":
+              raise SystemExit("Scientific Validation must be an explicit heavy workflow_dispatch run")
+          print(f"scientific_validation_run={run_id} exact_sha=PASS")
+          PY
+
+      - name: Download StarEmbed scientific evidence
+        uses: actions/download-artifact@v8
+        with:
+          name: scientific-validation-heavy
+          path: scientific-evidence
+          run-id: ${{ inputs.scientific_validation_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download DR24 and ALeRCE source evidence
+        uses: actions/download-artifact@v8
+        with:
+          name: scientific-validation-external-source-evidence
+          path: scientific-evidence/external_source_evidence
+          run-id: ${{ inputs.scientific_validation_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download frozen ALeRCE reference evidence
+        uses: actions/download-artifact@v8
+        with:
+          name: frozen-reference-evidence-alerce_reference_frozen_20200609
+          path: scientific-evidence/frozen_reference
+          run-id: ${{ inputs.scientific_validation_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify source-backed scientific evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s scientific-evidence/ztf_star_embed.acquisition.json
+          test -s scientific-evidence/ztf_star_embed.audit.json
+          test -s scientific-evidence/ztf_star_embed/ztf_star_embed.evidence.json
+          test -s scientific-evidence/external_source_evidence/ztf_dr24_source_subset/response.tsv.evidence.json
+          test -s scientific-evidence/external_source_evidence/alerce_reference/response.tsv.evidence.json
+          test -s scientific-evidence/frozen_reference/evidence_manifest.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("scientific-evidence")
+          acquisition = json.loads((root / "ztf_star_embed.acquisition.json").read_text(encoding="utf-8"))
+          audit = json.loads((root / "ztf_star_embed.audit.json").read_text(encoding="utf-8"))
+          if acquisition.get("status") != "ACQUIRED":
+              raise SystemExit("StarEmbed acquisition is not ACQUIRED")
+          if audit.get("status") != "PASS":
+              raise SystemExit(f"StarEmbed audit is not PASS: {audit.get('errors')}")
+          evidence = audit.get("evidence", {})
+          data = audit.get("data_audit", {})
+          if evidence.get("status") != "PASS" or data.get("status") != "PASS":
+              raise SystemExit("StarEmbed evidence/data audit is not PASS")
+          if data.get("total_rows") != 42585 or data.get("unique_source_ids") != 42585:
+              raise SystemExit("StarEmbed row count or source-ID uniqueness mismatch")
+          if data.get("cross_split_duplicate_source_ids") != 0:
+              raise SystemExit("StarEmbed source-ID split leakage detected")
+          if len(evidence.get("dataset_revision", "")) != 40:
+              raise SystemExit("StarEmbed dataset revision is not immutable")
+          for relative in (
+              "external_source_evidence/ztf_dr24_source_subset/response.tsv.evidence.json",
+              "external_source_evidence/alerce_reference/response.tsv.evidence.json",
+              "frozen_reference/evidence_manifest.json",
+          ):
+              payload = json.loads((root / relative).read_text(encoding="utf-8"))
+              if payload.get("immutable") is not True:
+                  raise SystemExit(f"Scientific evidence is not immutable: {relative}")
+          print("source_backed_scientific_evidence=PASS")
+          PY
 
       - name: Verify release payload
         shell: bash
