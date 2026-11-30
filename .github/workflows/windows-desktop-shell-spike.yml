@@ -464,7 +464,7 @@ jobs:
               )
           if run.get("event") != "workflow_dispatch":
               raise SystemExit("Scientific Validation must be an explicit heavy workflow_dispatch run")
-          if run.get("path") != ".github/workflows/scientific-validation.yml":
+          if run.get("path", "").split("@", 1)[0] != ".github/workflows/scientific-validation.yml":
               raise SystemExit("Validation run did not use the Scientific Validation workflow")
           print(f"scientific_validation_run={run_id} exact_sha=PASS")
           PY
