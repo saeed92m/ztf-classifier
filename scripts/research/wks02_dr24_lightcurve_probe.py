@@ -190,7 +190,7 @@ def summarize_lightcurve(
 
     return {
         "retrieved_epoch_count": row_count,
-        "nepochs_metadata": int(nepochs),
+        "nepochs_metadata": nepochs,
         "nepoch_count_matches_metadata": row_count == int(nepochs),
         "finite_hmjd_count": int(np.isfinite(hmjd).sum()),
         "finite_mag_count": int(np.isfinite(mag).sum()),
@@ -330,7 +330,6 @@ def run_probe(
         "requested_oids": requested_oids,
         "returned_oids": returned_oids_ordered,
         "missing_oids": missing_oids,
-        "query_error_count": 0,
         "identity_confirmed": False,
         "records": records,
         "csv_file": csv_path.name,
