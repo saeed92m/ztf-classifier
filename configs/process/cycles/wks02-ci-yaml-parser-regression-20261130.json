@@ -92,7 +92,7 @@
     ]
   },
   "regression": {
-    "status": "VERIFIED",
+    "status": "PASS",
     "open_blockers": [],
     "evidence": [
       "The regression test parses the current GitHub Actions workflow with PyYAML.",
