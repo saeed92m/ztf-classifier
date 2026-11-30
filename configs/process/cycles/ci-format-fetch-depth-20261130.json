@@ -32,14 +32,22 @@
   ],
   "measurement": {
     "metrics": {
-      "merge_base_resolution": {
-        "status": "NOT_VERIFIED"
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The change corrects CI workflow validation only; it does not change scientific code or outputs."
       },
-      "research_script_format_coverage": {
-        "status": "NOT_VERIFIED"
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "Scientific reproducibility was not measured by this CI-workflow repair."
       },
-      "research_script_lint_coverage": {
-        "status": "NOT_VERIFIED"
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "Reliability improvement is pending a complete exact-head CI pass."
+      },
+      "regression_protection_count": {
+        "before": 0,
+        "after": 2,
+        "unit": "new regression test functions"
       }
     },
     "trade_off": "Full history increases checkout time and storage slightly. It avoids false-green formatting checks."
@@ -56,8 +64,10 @@
       "Ruff's exact formatting changes were applied to those five files on PR #329. These are formatting-only edits; the next exact-head run must verify them.",
       "The lint path is conditional: scripts/research is included when that directory exists. This supports PR #338 without breaking PR #329, where the research script is not present.",
       "The first full-history/regex format workflow edit left a stale fragment at the end of ci.yml. GitHub rejected the workflow before creating jobs on PR #338 run 46370207216 and PR #329 run 46370212271.",
-      "The stale fragment was removed from both branches. The regression test now requires ci.yml to end at the CI Gate success line. The repaired workflow still requires a new successful run before validation can be claimed."
-    ]
+      "The stale fragment was removed from both branches. The regression test now requires ci.yml to end at the CI Gate success line. The repaired workflow still requires a new successful run before validation can be claimed.",
+      "Lifecycle validation of this record failed because it omitted knowledge_extraction and used metric names outside the lifecycle schema. This record is being corrected to match src/ztf_classifier/lifecycle.py; the next exact-head run must verify it."
+    ],
+    "scientific_gate_affected": false
   },
   "failure_analysis": {
     "status": "SUPPORTED",
@@ -85,5 +95,15 @@
     "A green format job is not evidence if the diff command failed.",
     "Full history or an explicit merge-base fetch is required for PR diff validation.",
     "Research scripts that support acceptance evidence must be included in lint and format checks."
-  ]
+  ],
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "A shallow Git fetch caused a missing merge-base error that was hidden by process substitution; the format gate falsely passed without checking files.",
+      "The corrected format job uses full history, explicit merge-base resolution, and a fail-closed changed-file selection.",
+      "Ruff format and lint now include scripts/research when that directory exists.",
+      "The new regression test contains two test functions for full-history merge-base handling and research-script coverage.",
+      "The exact-head run confirmed that the format job now detects real unformatted files. The first corrected run then passed format on PR #329; its lifecycle stage exposed this record-schema omission."
+    ]
+  }
 }
