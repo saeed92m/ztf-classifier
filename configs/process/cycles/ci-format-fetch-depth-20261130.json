@@ -50,7 +50,8 @@
       "The CI Format Check log on the WKS-02 PR reported fatal: origin/main...HEAD: no merge base, then printed 'No changed Python source/test files require formatting validation.' and exited 0.",
       "The format job was changed to fetch-depth 0, fetch the base branch without depth truncation, compute git merge-base explicitly, and include scripts/research/**/*.py.",
       "The Ruff lint scope was expanded to include scripts/research.",
-      "A regression test file tests/test_ci_format_scope.py was added."
+      "A regression test file tests/test_ci_format_scope.py was added.",
+      "An intermediate changed-file selection edit produced a truncated workflow block; immediate file inspection detected it and the full format job was replaced before relying on any new CI result. No scientific data acquisition was triggered by this edit."
     ]
   },
   "failure_analysis": {
@@ -66,7 +67,8 @@
     "open_blockers": [
       "Run PR CI after the workflow and regression-test changes.",
       "Verify the format job discovers changed Python files and runs Ruff format.",
-      "Verify Ruff lint includes the WKS-02 research script."
+      "Verify Ruff lint includes the WKS-02 research script.",
+      "Confirm the latest exact-head format log lists every changed Python file under src, tests and scripts/research."
     ],
     "evidence": []
   },
