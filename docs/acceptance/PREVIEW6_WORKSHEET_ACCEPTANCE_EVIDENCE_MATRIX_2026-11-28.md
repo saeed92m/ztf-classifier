@@ -672,53 +672,72 @@ The heavy WKS-02 run [46417174647](https://github.com/saeed92m/ztf-classifier/ac
 **Status:** test fixture and workflow corrected, not yet verified. WKS-02 remains NOT VERIFIED; no physical identity is confirmed.
 
 
-## 18. WKS-02 bounded Lightcurves retrieval and explicit exclusions — 2026-11-30
+## 18. WKS-02 source, OID grouping and Lightcurves evidence — 2026-11-30
 
-### Latest corrected-head workflow and artifact
+### Latest verified workflow and artifact
 
-- Workflow: [46424633726](https://github.com/saeed92m/ztf-classifier/actions/runs/46424633726), SUCCESS.
-- Branch: `ci/heavy/wks02/preview6-leaves-pilot-20261130`.
-- Code revision: `5c5faeb19fa25ac6b8edf714f0c8df90c180a2c1`, based on PR #338's corrected parser/test changes.
-- Artifact: [15380912465](https://github.com/saeed92m/ztf-classifier/actions/runs/46424633726/artifacts/15380912465).
-- Artifact SHA-256: `930075d85994b894e49bfba25cafffa8420f58fcd5b55d8fcb8d78419a5ae8f0`.
-- All workflow steps passed: deterministic tests, official source download/hash check, source audit, DR24 Objects Table candidate search, Lightcurves retrieval, manifest validation, artifact upload and fail-closed query gate.
-- Artifact contains source audit JSON, explicit exclusions CSV, fixed 100-source sample CSV, candidate OID CSV, Lightcurves probe JSON and summary CSV. It does not contain the source CSV or raw lightcurve rows.
+- Workflow: [46427082638](https://github.com/saeed92m/ztf-classifier/actions/runs/46427082638), SUCCESS.
+- Branch: `ci/heavy/wks02/preview6-oid-grouping-20261130`.
+- Code revision: `a81288c583d96ae9bebd5ad3ef5802bc5640a037`.
+- Artifact: [15384915440](https://github.com/saeed92m/ztf-classifier/actions/runs/46427082638/artifacts/15384915440).
+- Artifact SHA-256: `b3f4fbf83f81d1a8a2521b3d03e6b3b505596f31c074e7197c4773eff5c3deda`.
+- All workflow steps passed: deterministic tests, source download/hash, source audit, 100-source candidate search, diverse-source Lightcurves probe, same-filter OID-pair probe, both manifest validators and fail-closed gates.
+- Artifact includes source audit JSON, 490-row exclusion CSV, fixed sample CSV, candidate OID CSV, diverse-source probe JSON/CSV and same-filter pair probe JSON/CSV. It excludes the source CSV and raw lightcurve rows.
 
-### Source and exclusion provenance
+### LEAVES source provenance and coverage
 
-- NADC LEAVES DR1 record: `https://nadc.china-vo.org/res/r100962/?lang=en`; the record publishes CC BY 4.0.
-- Official CSV: 34,523,288 bytes; SHA-256 `ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8`; exact match with the previously audited supplied file.
-- Source audit: 1,112,515 rows; 1,100,564 unique IDs; 13 distinct Class strings; zero null cells; zero exact duplicate rows; 81 IDs with conflicting labels.
-- ASASSN-V namespace: 475,303 unique IDs; 81 conflicting IDs; 409 unparseable coordinate designations; 474,813 eligible IDs with one class label and parseable J2000 coordinates.
-- Explicit exclusion ledger: 490 rows — 81 `CONFLICTING_CLASS_LABELS`, 409 `UNPARSEABLE_COORDINATE_DESIGNATION`. Each record retains source ID, namespace, reason, classes, bands and source row count.
-- Exclusion CSV SHA-256: `5229b1a79020a6a41418e39e51c4528fa85d7c3552bed3f333127d83acd40d46`.
-- Source audit JSON SHA-256: `8993daa47d6f267859b009383b0377174f4d5fa775b80c71231f99e346c39b13d`.
-- Fixed sample: 100 source IDs, seed `20261130`; not stratified.
+- NADC LEAVES DR1 record: `https://nadc.china-vo.org/res/r100962/?lang=en`; license CC BY 4.0.
+- NADC describes LEAVES as combining ASAS-SN, Gaia DR3 and ZTF DR2. It reports 977,953 variable-star light curves and 134,592 non-variable light curves.
+- Official label CSV: 34,523,288 bytes; SHA-256 `ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8`; exact match with the previously audited supplied file.
+- CSV audit: 1,112,515 rows; 1,100,564 unique IDs; 13 distinct Class strings; zero null cells; zero exact duplicate rows; 81 IDs with conflicting labels.
+- The NADC page's reported light-curve total is 1,112,545, which is 30 greater than the CSV row count. The cause is unresolved. Do not silently reconcile these counts.
+- Namespace counts: `ASASSN-V` 475,303; `ZTFJ` 477,947; `GaiaID` 12,722; `AP` 134,592.
+- The current pilot uses only ASASSN-V. The other 625,261 IDs are not yet included in the DR24 association pilot. The 100-source pilot is not representative of all LEAVES.
+- The 13 class strings comprise 10 published leaf classes and three parent labels (EB, LPV, RR); the parent labels are not additional leaf classes.
+- ASASSN-V: 81 conflicting IDs and 409 unparseable designations are excluded. The separate exclusion ledger has 490 rows: 81 `CONFLICTING_CLASS_LABELS` and 409 `UNPARSEABLE_COORDINATE_DESIGNATION`. All records retain source ID, namespace, reason, classes, bands and source row count.
+- Eligible ASASSN-V IDs: 474,813. Fixed sample: 100 IDs, seed `20261130`; not stratified.
 
 ### DR24 Objects Table candidate search
 
 - 701 unique OIDs for 64/100 source IDs; 36 had no candidate within 10 arcsec.
-- Candidate status counts: 44 sources with multiple candidates within 1 arcsec; 14 with multiple candidates in the 1–10 arcsec envelope; 5 with one candidate within 1 arcsec plus additional candidates within 10 arcsec; 1 with a single candidate within 1 arcsec; 36 with no candidate within 10 arcsec.
+- 164 OID rows lie within 1 arcsec across 50 source IDs: 6 have one OID, 44 have multiple OID records.
+- Of the 44 multi-OID source IDs, 24 include two filter codes, 14 include three filter codes, and 6 have multiple OIDs in one filter.
+- Filter counts among the 164 rows: 83 `zg`, 65 `zr`, 16 `zi`.
 - No OID candidate was shared by two different source IDs in this fixed sample.
-- Candidate CSV SHA-256: `f19c9a00e70381f6b08c83da1f0a316e62269b25a6eee15d0a7560ca01505929`.
 
-### Bounded DR24 Lightcurves retrieval
+### Diverse-source Lightcurves probe
 
 - Requested 10 OIDs; returned 10; missing 0; query errors 0.
 - Filter distribution: 7 `zg`, 3 `zr`.
-- Total retrieved epochs: 3,668.
+- Total epochs: 3,668; 3,096 have `catflags=0`; 572 have non-zero `catflags`.
 - Retrieved epoch counts match Objects Table metadata for all 10 OIDs.
-- 3,096 epochs have `catflags=0`; 572 have non-zero `catflags`.
-- All 3,668 epochs have finite HMJD, finite magnitude and positive finite magnitude error.
-- Source-designation-to-lightcurve-position separation ranges from 0.0318 to 0.9806 arcsec.
-- Per-OID raw payload SHA-256 values are retained in the JSON manifest. Raw lightcurve rows are not included in the artifact.
-- Probe JSON SHA-256: `c6cd9786d82cbdd34bbe6d5019b04292c163262d2735ac12b7ee4704eb4ded13`.
-- Probe CSV SHA-256: `11842d2dda2933fb0d0e1558e5b7371bae0d906dcd077c8f3edc84f08c5e600f`.
-- The sample CSV, candidate CSV and Lightcurves probe files match the previous successful run [46420667542](https://github.com/saeed92m/ztf-classifier/actions/runs/46420667542) byte-for-byte. The latest source-audit JSON adds explicit exclusion counts and the new exclusion CSV.
+- All epochs have finite HMJD, finite magnitude and positive finite magnitude error.
+- Maximum source-designation-to-lightcurve-position separation: 0.9806 arcsec.
+- Per-OID raw payload SHA-256 values are retained in the manifest; raw rows are not included.
 
-### Scientific interpretation
+### Same-filter OID-pair grouping probe
 
-**WKS-02 status: PARTIAL.** The workflow verifies a reproducible public source download, byte-level hash reconciliation, full source audit, explicit exclusions, fixed-sample positional candidate association, and bounded DR24 Lightcurves retrieval.
+- Requested 10 OIDs for five sources (two `zg` OIDs per source); returned 10; missing 0; query errors 0.
+- All five pairs have different field IDs and readout-channel IDs:
+  - J000619.30-033036.7 (RRC): 396/24 vs 1389/59; pair separation 0.0537 arcsec.
+  - J020329.02-061735.8 (RRAB): 349/60 vs 400/7; 0.0343 arcsec.
+  - J041715.98+665756.8 (M): 836/4 vs 1843/41; 0.1332 arcsec.
+  - J043105.11-192843.4 (ROT): 303/1 vs 1296/44; 0.0707 arcsec.
+  - J060049.34-073904.6 (SR): 357/54 vs 1402/26; 0.0341 arcsec.
+- Pair-probe epochs: 3,189; 2,834 have `catflags=0`; 355 have non-zero `catflags`.
+- Each OID's good-epoch count matches Objects Table `ngoodobsrel`.
+- Maximum separation of the ten individual lightcurve positions from the J2000 source designations: 0.4034 arcsec.
 
-The probe explicitly records `identity_confirmed=false`. Positional association and retrieved light curves do not prove physical-source identity. No proper-motion propagation was applied. The sample is not stratified or representative. The labels are catalogue-derived, not uniform spectroscopic ground truth. No complete labelled DR24 cohort, model training, model evaluation, calibration, abstention, anomaly evaluation, SHAP or independent validation is established.
+IRSA documents that ZTF objects are defined per filter, field and quadrant. A single astrophysical source can map to multiple OIDs across filters and field/quadrant boundaries. The five same-filter pairs have different field IDs and readout channels and very close positions. This supports the interpretation that multiple OID records are often repeated survey representations of the same sky source, not separate astrophysical sources.
+
+### Scientific interpretation and remaining limits
+
+**WKS-02 status: PARTIAL.** The evidence verifies a reproducible public source download, hash reconciliation, source audit, explicit exclusions, fixed-sample positional candidate search, bounded DR24 Lightcurves retrieval and a same-filter OID grouping diagnostic.
+
+The manifests explicitly retain `identity_confirmed=false`. The sample is non-stratified and covers only ASASSN-V. No proper-motion propagation or Gaia/TNS/spectroscopic adjudication was performed. Close positions and different field/quadrant OIDs do not independently confirm physical identity. The other LEAVES namespaces are not yet cross-matched. No complete labelled DR24 cohort, model training, evaluation, calibration, abstention, anomaly evaluation, SHAP or independent validation is established.
+
+Sources:
+- NADC LEAVES DR1 record: `https://nadc.china-vo.org/res/r100962/?lang=en`
+- IRSA ZTF DR24 Lightcurves HATS tutorial: `https://caltech-ipac.github.io/irsa-tutorials/ztf-lightcurves/`
+- ZTF DR24 release notes: `https://irsa.ipac.caltech.edu/data/ZTF/docs/releases/dr24/ztf_release_notes_dr24.pdf`
 
