@@ -34,10 +34,18 @@ def _write(path: Path, rows: list[dict]) -> None:
     pq.write_table(table, path)
 
 
-def test_star_embed_audit_accepts_disjoint_splits_and_taxonomies(tmp_path: Path) -> None:
+def test_star_embed_audit_accepts_disjoint_splits_and_taxonomies(
+    tmp_path: Path,
+) -> None:
     id_labels = ["EW", "EA", "RRab", "RRc", "RRd", "RS CVn", "LPV"]
-    _write(tmp_path / "train-00000-of-00002.parquet", [_row(f"CSS_{i}", label) for i, label in enumerate(id_labels[:4])])
-    _write(tmp_path / "train-00001-of-00002.parquet", [_row(f"CSS_{i}", label) for i, label in enumerate(id_labels[4:], 4)])
+    first_train_rows = [
+        _row(f"CSS_{i}", label) for i, label in enumerate(id_labels[:4])
+    ]
+    _write(tmp_path / "train-00000-of-00002.parquet", first_train_rows)
+    second_train_rows = [
+        _row(f"CSS_{i}", label) for i, label in enumerate(id_labels[4:], 4)
+    ]
+    _write(tmp_path / "train-00001-of-00002.parquet", second_train_rows)
     _write(tmp_path / "validation-00000-of-00001.parquet", [_row("CSS_VAL", "EW")])
     _write(tmp_path / "test-00000-of-00001.parquet", [_row("CSS_TEST", "EA")])
     _write(tmp_path / "anom-00000-of-00001.parquet", [_row("CSS_OOD", "Blazhko")])
