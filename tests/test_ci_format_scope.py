@@ -1,0 +1,22 @@
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CI_WORKFLOW = ROOT / ".github" / "workflows" / "ci.yml"
+
+
+def test_format_check_uses_complete_history_and_explicit_merge_base() -> None:
+    workflow = CI_WORKFLOW.read_text(encoding="utf-8")
+    format_job = workflow.split("  format:\n", maxsplit=1)[1].split(
+        "\n  cumulative-lifecycle:", maxsplit=1
+    )[0]
+
+    assert "fetch-depth: 0" in format_job
+    assert "git merge-base" in format_job
+    assert "--depth=1" not in format_job
+    assert "scripts/research/**/*.py" in format_job
+    assert "git diff --name-only" in format_job
+
+
+def test_lint_includes_research_python_scripts() -> None:
+    workflow = CI_WORKFLOW.read_text(encoding="utf-8")
+    assert "python -m ruff check src tests scripts/research" in workflow
