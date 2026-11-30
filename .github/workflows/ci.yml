@@ -41,7 +41,14 @@ jobs:
         run: python -m pip check
 
       - name: Run Ruff lint
-        run: python -m ruff check src tests scripts/research
+        shell: bash
+        run: |
+          set -euo pipefail
+          lint_paths=(src tests)
+          if [ -d scripts/research ]; then
+            lint_paths+=(scripts/research)
+          fi
+          python -m ruff check "${lint_paths[@]}"
 
   format:
     name: Format Check
