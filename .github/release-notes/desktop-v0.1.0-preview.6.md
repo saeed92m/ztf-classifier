@@ -129,3 +129,18 @@ PR #329 head: `80fd2ce6d5bcad696593c95484c2551d62ed4b0b`.
 The scientific limitations remain unchanged: WKS-02 remains unverified. LEAVES DR1 is the primary conditional label-source candidate because the NADC record is public and displays CC BY 4.0, but its supplied CSV audit differs from the published total by 30 rows, has 81 ASASSN-V cross-band conflicts, and has no DR24 OID association. Its ZTF component is CPVS-derived and excluded from this Preview 6 path; Gaia-derived rows require rights clarification because Gaia@AIP displays CC BY-NC 3.0 IGO; ASAS-SN/Gaia labels are catalogue-derived, and the non-variable sample is a control sample rather than confirmed negative truth. DR24 QC/features remain experimental; model training/comparison, calibration, abstention, anomaly evaluation, SHAP and independent validation are not established; and the installed application does not yet execute the accepted scientific model workflow.
 
 **Release decision remains NO-GO.** The 100,000-light-curve target is deferred and is not a Preview 6 worksheet gate. Do not publish or distribute this candidate until worksheet evidence, clean target-machine acceptance and written Park evaluation/distribution terms are complete.
+
+
+## Additional bounded source evidence — 2026-11-30
+
+A push to the broad `ci/heavy/preview6-wks02-leaves-match-20261130` branch unintentionally triggered Scientific Validation run [46367971294](https://github.com/saeed92m/ztf-classifier/actions/runs/46367971294). The source-backed DR24/ALeRCE evidence and source-provenance jobs completed. The immutable historical ALeRCE reference job was still in progress at the last status check and requires cancellation by the Project Owner if it remains active.
+
+The completed source evidence is limited:
+
+- DR24 Objects Table: 150 unique OIDs, retrieved by deterministic lexicographic selection from one HATS partition. Only `oid`, `ra`, `dec` and `ngoodobsrel` were returned. No labels were returned. 57/150 rows have `ngoodobsrel=0`. This is metadata reachability evidence, not representative light-curve retrieval.
+- ALeRCE: 150 unique OIDs and 8 predicted classes. The snapshot contains two classifier-version values and probabilities from 0.15336 to 0.773356; 119/150 are below 0.5. These are reference-system outputs, not independent truth or calibrated project probabilities.
+- IRSA DR24 release documentation and ALeRCE TAP capabilities both returned HTTP 200. This is endpoint reachability only.
+
+The intended WKS-02 workflow [46367971325](https://github.com/saeed92m/ztf-classifier/actions/runs/46367971325) failed in a unit test before the NADC download step. It did not download the official LEAVES CSV or query DR24. The test expectation was corrected in the WKS-02 PR branch. Heavy workflow triggers are now separated into dedicated scientific-validation, DR24 API and WKS-02 branch namespaces.
+
+These additional results do not change the NO-GO release decision. WKS-01 remains partial; WKS-02 remains unverified; model training, calibration, abstention, anomaly detection, SHAP and independent evaluation remain unverified. No Preview 6 acceptance or Park approval is claimed.
