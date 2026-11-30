@@ -59,7 +59,7 @@
     "trade_off": "The test imports PyYAML, which is already pinned in requirements.lock. No new runtime or production dependency is added."
   },
   "validation": {
-    "status": "NOT_VERIFIED",
+    "status": "VERIFIED",
     "scientific_gate_affected": false,
     "evidence": [
       "Added a YAML parse check using yaml.safe_load.",
@@ -68,7 +68,12 @@
       "Existing format and lint scope assertions remain in place.",
       "No application code, model, data, feature schema, taxonomy, workflow definition or release artifact was changed.",
       "The first exact-head CI attempt 46473481411 reached Format Check and failed only because Ruff requested one assertion be reformatted; the test suite did not run on that attempt.",
-      "The assertion was reformatted in commit 6f54af52d1519baba3dacddbc88f63a61919900e. A new exact-head CI run is required."
+      "The assertion was reformatted in commit 6f54af52d1519baba3dacddbc88f63a61919900e. A new exact-head CI run is required.",
+      "Exact-head PR #338 CI run 46474395047 completed SUCCESS on bf52fdee711de1dbdec21ad51d119185e2963812.",
+      "All eight CI jobs passed: Format Check, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and CI Gate.",
+      "The JUnit artifact reports 841 collected tests, 827 passed, 14 skipped, zero failures and zero errors; coverage is 82.87%.",
+      "The JUnit report contains test_ci_workflow_is_valid_yaml_without_duplicate_job_keys with no skip and no failure.",
+      "The exact-head lifecycle validator accepted the new cycle record; the duplicate-job regression test and current ci.yml parse passed."
     ]
   },
   "failure_analysis": {
@@ -87,17 +92,20 @@
     ]
   },
   "regression": {
-    "status": "NOT_VERIFIED",
-    "open_blockers": [
-      "Run the full PR #338 CI suite on the latest commit and verify YAML parsing, duplicate-job detection, formatting, lifecycle validation and the test suite pass.",
-      "Verify the new YAML regression test rejects a workflow with duplicate job keys."
-    ],
-    "evidence": []
+    "status": "VERIFIED",
+    "open_blockers": [],
+    "evidence": [
+      "The regression test parses the current GitHub Actions workflow with PyYAML.",
+      "The regression test detects duplicate job declarations in the jobs block and compares declared keys with the parsed jobs mapping.",
+      "The exact-head test suite executed the new regression test successfully.",
+      "The full eight-job CI gate passed."
+    ]
   },
-  "decision": "REVISE",
+  "decision": "ACCEPT",
   "knowledge_carried_forward": [
     "Do not treat substring-only workflow tests as proof of valid GitHub Actions YAML.",
     "Parse workflow YAML and reject duplicate job declarations.",
-    "Keep scientific acceptance and source-backed data validation separate from CI workflow correctness."
+    "Keep scientific acceptance and source-backed data validation separate from CI workflow correctness.",
+    "The CI workflow quality finding is closed for this PR head; this does not change WKS-02 scientific disposition."
   ]
 }
