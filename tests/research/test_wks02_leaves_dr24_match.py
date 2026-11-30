@@ -167,11 +167,12 @@ class SourceAuditTests(unittest.TestCase):
             root = Path(temporary)
             source = root / "labels.csv"
             rows = [("ID", "Band", "Class")]
-            for label in ("EA", "EW", "ROT"):
+            for class_index, label in enumerate(("EA", "EW", "ROT")):
                 for index in range(4):
+                    source_num = class_index * 10 + index
                     rows.append(
                         (
-                            f"ASASSN-V J12345{index}.{index:02d}+12345{index}.0",
+                            f"ASASSN-V J1234{source_num:02d}.00+1234{source_num:02d}.0",
                             "g",
                             label,
                         )
