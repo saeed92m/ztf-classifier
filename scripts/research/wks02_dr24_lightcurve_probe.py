@@ -330,6 +330,7 @@ def run_probe(
         "requested_oid_count": len(requested_oids),
         "returned_oid_count": len(returned_oids),
         "missing_oid_count": len(missing_oids),
+        "query_error_count": 0,
         "requested_oids": requested_oids,
         "returned_oids": returned_oids_ordered,
         "missing_oids": missing_oids,
