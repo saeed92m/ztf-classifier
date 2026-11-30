@@ -69,6 +69,7 @@ class PredictionResponse(BaseModel):
     provenance: dict[str, Any]
     warnings: list[str] = Field(default_factory=list)
 
+
 class ModelResponse(BaseModel):
     """Public model metadata exposed by the API."""
 
