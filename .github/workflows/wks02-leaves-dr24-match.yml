@@ -46,9 +46,7 @@ jobs:
           python-version: "3.11"
 
       - name: Run deterministic parser and audit tests
-        run: |
-          python -m unittest tests.research.test_wks02_leaves_dr24_match -v
-          python -m unittest tests.research.test_wks02_dr24_lightcurve_probe -v
+        run: python -m unittest tests.research.test_wks02_leaves_dr24_match -v
 
       - name: Download the single LEAVES label CSV
         id: download
@@ -91,6 +89,10 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check \
             "lsdb==0.10.4" "s3fs>=2026.9.0,<2027.0.0"
+
+      - name: Run bounded Lightcurves probe unit tests
+        if: steps.audit.outputs.hash_match == 'true'
+        run: python -m unittest tests.research.test_wks02_dr24_lightcurve_probe -v
 
       - name: Run the 100-source DR24 OID candidate search
         if: steps.audit.outputs.hash_match == 'true'
