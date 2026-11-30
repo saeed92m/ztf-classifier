@@ -45,6 +45,11 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Install minimal deterministic test dependencies
+        run: |
+          python -m pip install --disable-pip-version-check \
+            "numpy==2.4.6" "pandas==3.0.6"
+
       - name: Run deterministic parser and audit tests
         run: |
           python -m unittest tests.research.test_wks02_leaves_dr24_match -v
