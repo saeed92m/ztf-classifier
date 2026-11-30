@@ -122,7 +122,6 @@ def test_lightcurve_summary_preserves_raw_epoch_counts_and_qc() -> None:
     assert len(summary["raw_lightcurve_sha256"]) == 64
 
 
-
 def test_lightcurves_catalog_uses_hats_collection_root() -> None:
     assert DR24_LIGHTCURVES_HATS.endswith("/lc/hats")
     assert not DR24_LIGHTCURVES_HATS.endswith("/ztf_dr24_lc-hats")
