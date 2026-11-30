@@ -7,7 +7,7 @@ SCIENTIFIC_WORKFLOW = ROOT / ".github" / "workflows" / "scientific-validation.ym
 RELEASE_WORKFLOW = ROOT / ".github" / "workflows" / "release.yml"
 
 
-def test_routine_scientific_workflow_does_not_acquire_deferred_or_cpvs_data() -> None:
+def test_scientific_workflow_keeps_deferred_catalogs_separate_and_gates_star_embed() -> None:
     workflow = SCIENTIFIC_WORKFLOW.read_text(encoding="utf-8")
 
     forbidden = (
@@ -17,9 +17,6 @@ def test_routine_scientific_workflow_does_not_acquire_deferred_or_cpvs_data() ->
         "derive-730k",
         "zenodo.org/records/3886372",
         "zenodo.org/records/5764899",
-        "independent-benchmark-acquisition:",
-        "--benchmark-id star_embed_ztf_40k",
-        "Acquire independent StarEmbed source package",
     )
     for value in forbidden:
         assert value not in workflow
@@ -28,6 +25,11 @@ def test_routine_scientific_workflow_does_not_acquire_deferred_or_cpvs_data() ->
     assert "name: Execute DR24 and ALeRCE source-backed evidence" in workflow
     assert "ztf_dr24_source_subset" in workflow
     assert "alerce_reference" in workflow
+    assert "star-embed-source-audit:" in workflow
+    assert "inputs.run_star_embed == true" in workflow
+    assert "refs/heads/ci/heavy/star-embed/" in workflow
+    assert "name: scientific-validation-heavy" in workflow
+    assert "ztf_star_embed.acquisition.json" in workflow
 
 
 def test_heavy_scientific_acquisition_requires_explicit_scope() -> None:
@@ -52,10 +54,15 @@ def test_heavy_scientific_acquisition_requires_explicit_scope() -> None:
     heavy_push_conditions = [
         line.strip()
         for line in workflow.splitlines()
-        if "startsWith(github.ref, 'refs/heads/ci/heavy/')" in line
+        if "startsWith(github.ref, 'refs/heads/ci/heavy/dr24-api/')" in line
     ]
     assert len(heavy_push_conditions) == 3
     assert all(not line.endswith("||") for line in heavy_push_conditions)
+    assert (
+        "startsWith(github.ref, 'refs/heads/ci/heavy/star-embed/')"
+        in workflow
+    )
+    assert "inputs.run_star_embed == true" in workflow
 
 
 def test_release_workflow_requires_product_evidence_without_cpvs() -> None:
