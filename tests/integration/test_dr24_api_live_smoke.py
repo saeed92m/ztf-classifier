@@ -1,5 +1,7 @@
 """Live DR24 API smoke test; disabled in ordinary offline CI."""
 
+# Trigger-only branch annotation: rerun the bounded Preview 6 live-source smoke without changing test behavior.
+
 from __future__ import annotations
 
 import json
