@@ -199,6 +199,7 @@ def test_generic_alerce_analysis_routes_reject_dr24_backend_without_fallback() -
     assert service.alerce_calls == 0
     assert service.requested == []
 
+
 def test_dr24_feature_endpoint_preserves_selected_quality_policy() -> None:
     service = FakeDR24ObservationService()
     client = TestClient(
