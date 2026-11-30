@@ -246,4 +246,3 @@ def test_dr24_backend_rejects_thresholds_below_shared_feature_minima() -> None:
             _frame(),
             parameters={"min_periodicity_observations": 20},
         )
-
