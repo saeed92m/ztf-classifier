@@ -56,7 +56,12 @@
       "The failed WKS-02 run 46367971325 did not download the NADC CSV and did not query DR24.",
       "The unintended Scientific Validation run 46367971294 started the DR24/ALeRCE source-evidence, frozen historical ALeRCE and source-provenance jobs.",
       "A cancellation attempt through the available browser connector was rejected because the Browser Use project had insufficient credits. The GitHub connector exposes read-only workflow-run inspection and no cancellation action. User cancellation is required for run 46367971294.",
-      "The PR branch now separates the three heavy workflow namespaces and adds a regression test. Exact-head PR checks are still required."
+      "The PR branch now separates the three heavy workflow namespaces and adds a regression test. Exact-head PR checks are still required.",
+      "Run 46367971294 completed the DR24/ALeRCE source-backed evidence job and source-provenance probe successfully. It retrieved 150 DR24 metadata rows from one HATS partition and 150 ALeRCE reference predictions; these are not labels or independent validation.",
+      "The DR24 metadata response SHA-256 is 4cc5827cd077252ceca99af587e4091e5cb5b4e7ca00a45d0d3a07bbfaaa52c7. The ALeRCE response SHA-256 is 5ecdeff0edc52bd7ba920acdf2a28847aa0ed7826d48c15671b1c3db493b8e7d.",
+      "At the last check, only the immutable historical ALeRCE reference job 141677990803 remained in progress. Owner cancellation is required if the run has not completed.",
+      "The intended WKS-02 workflow run 46367971325 failed on a fixture row-count assertion before downloading the NADC CSV or querying DR24. The test expectation was corrected from six to seven rows in the PR branch.",
+      "The official NADC LEAVES CSV was not downloaded by run 46367971325; no LEAVES-to-DR24 association was performed."
     ]
   },
   "failure_analysis": {
@@ -78,11 +83,13 @@
   "regression": {
     "status": "NOT_VERIFIED",
     "open_blockers": [
-      "Run PR CI after the namespace changes and corrected fixture expectation.",
       "Verify the WKS-02 workflow triggers only on ci/heavy/wks02/**.",
       "Verify Scientific Validation triggers only on ci/heavy/scientific-validation/**.",
       "Verify DR24 API live smoke triggers only on ci/heavy/dr24-api/**.",
-      "User must cancel run 46367971294 if it remains in progress."
+      "User must cancel run 46367971294 if it remains in progress.",
+      "Verify the namespace-isolation regression tests pass on the current PR head.",
+      "Run the corrected WKS-02 workflow only on ci/heavy/wks02/** after the existing unintended historical-reference run is cancelled or completed.",
+      "Reconcile the official NADC CSV hash before any DR24 candidate search."
     ],
     "evidence": []
   },
