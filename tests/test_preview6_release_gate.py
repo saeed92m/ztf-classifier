@@ -4,7 +4,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_preview6_installer_and_release_assets_have_distinct_version() -> None:
-    installer = (ROOT / "packaging/windows/installer.nsi").read_text(encoding="utf-8")
+    installer = (
+        ROOT / "packaging/windows/installer.nsi"
+    ).read_text(encoding="utf-8")
     workflow = (
         ROOT / ".github/workflows/windows-desktop-shell-spike.yml"
     ).read_text(encoding="utf-8")
