@@ -35,7 +35,10 @@
     "evidence": [
       "Added a streaming Parquet audit for all five StarEmbed source files.",
       "Added tests for source-ID leakage and label taxonomy errors.",
-      "Workflow uploads compact evidence manifests only; raw dataset files remain outside Git and are not uploaded as workflow artifacts."
+      "Workflow uploads compact evidence manifests only; raw dataset files remain outside Git and are not uploaded as workflow artifacts.",
+      "Added a separate run_star_embed opt-in to the existing Scientific Validation workflow; DR24/ALeRCE heavy jobs and DR24 live smoke are restricted to ci/heavy/dr24-api/**.",
+      "Aligned the compact StarEmbed evidence artifact with the release workflow's scientific-validation-heavy artifact contract.",
+      "The release workflow now requires explicit Park target-machine acceptance, written distribution terms and third-party rights confirmations; it also validates the StarEmbed acquisition and source-audit reports before publication."
     ]
   },
   "failure_analysis": {
@@ -49,7 +52,10 @@
       "Verify row counts, class taxonomy, source-ID uniqueness and split isolation.",
       "Verify nested light-curve array schemas and measurement integrity.",
       "After source audit, design a source-faithful feature adapter and compare XGBoost/LightGBM using official splits.",
-      "Keep DR24 transfer and cross-release compatibility as separate validation tasks."
+      "Keep DR24 transfer and cross-release compatibility as separate validation tasks.",
+      "PR checks have not yet produced an exact-head result for this branch.",
+      "The bounded StarEmbed acquisition workflow has not yet run; workflow_dispatch with run_star_embed=true is required.",
+      "Review the source-audit report before treating StarEmbed as an accepted benchmark."
     ]
   },
   "decision": "RESEARCH_ONLY",
@@ -57,6 +63,8 @@
     "No source dataset is accepted until acquisition and audit pass.",
     "StarEmbed DR23 data are not silently treated as DR24 observations.",
     "Source labels, reference predictions and model predictions remain separate.",
-    "All raw data remain outside Git."
+    "All raw data remain outside Git.",
+    "A successful source audit does not complete WKS-02 model-data acceptance or WKS-05 through WKS-10.",
+    "Release publication must remain blocked until Park acceptance, written evaluation/distribution terms and third-party rights review are confirmed."
   ]
 }
