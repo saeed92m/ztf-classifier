@@ -267,7 +267,9 @@ def run_probe(
         character not in "abcdefghijklmnopqrstuvwxyz0123456789_"
         for character in output_prefix
     ):
-        raise ValueError("output_prefix must contain lowercase letters, digits or underscores.")
+        raise ValueError(
+            "output_prefix must contain lowercase letters, digits or underscores."
+        )
     selected = select_probe_candidates(
         candidates,
         match.get("per_source", []),
