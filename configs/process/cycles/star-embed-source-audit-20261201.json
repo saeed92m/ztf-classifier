@@ -39,7 +39,8 @@
       "Added a separate run_star_embed opt-in to the existing Scientific Validation workflow; DR24/ALeRCE heavy jobs and DR24 live smoke are restricted to ci/heavy/dr24-api/**.",
       "Aligned the compact StarEmbed evidence artifact with the release workflow's scientific-validation-heavy artifact contract.",
       "The StarEmbed audit job produces the compact scientific-validation-heavy artifact consumed by the existing scientific evidence workflow contract.",
-      "The workflow now removes raw Parquet payloads in an always-run cleanup step, including when acquisition or audit fails, before uploading compact evidence."
+      "The workflow now removes raw Parquet payloads in an always-run cleanup step, including when acquisition or audit fails, before uploading compact evidence.",
+      "The upload-artifact path now explicitly whitelists only the two evidence manifests, acquisition report and audit report; raw Parquet files cannot enter the artifact even if cleanup fails."
     ]
   },
   "failure_analysis": {
@@ -58,7 +59,8 @@
       "The bounded StarEmbed acquisition workflow has not yet run; workflow_dispatch with run_star_embed=true is required.",
       "Review the source-audit report before treating StarEmbed as an accepted benchmark.",
       "Review and align the Windows Preview 6 publish job with the same-commit Scientific Validation evidence and explicit third-party rights approval.",
-      "Verify the always-run raw-payload cleanup and compact-artifact behavior in a manual heavy acquisition."
+      "Verify the always-run raw-payload cleanup and compact-artifact behavior in a manual heavy acquisition.",
+      "Confirm the uploaded artifact contains only the four whitelisted compact evidence files."
     ]
   },
   "decision": "RESEARCH_ONLY",
