@@ -108,6 +108,19 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+      - name: Fail closed if DR24 candidate queries have errors
+        if: steps.audit.outputs.hash_match == 'true'
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("reports/wks02_leaves_dr24/wks02_leaves_source_audit.json").read_text())
+          result = report.get("dr24_match", {})
+          if result.get("status") != "CANDIDATE_SEARCH_COMPLETED" or result.get("query_error_count", 0):
+              raise SystemExit("DR24 candidate search is incomplete or contains query errors.")
+          print("DR24 candidate search completed. Identity remains unconfirmed.")
+          PY
+
       - name: Fail closed if the official source differs from the audited file
         if: steps.download.outputs.download_status == 'DOWNLOADED' && steps.audit.outputs.hash_match != 'true'
         run: |
