@@ -24,8 +24,7 @@ def test_ci_workflow_is_valid_yaml_without_duplicate_job_keys() -> None:
 
     assert declared_job_names
     assert len(declared_job_names) == len(set(declared_job_names)), (
-        "Duplicate GitHub Actions job keys detected: "
-        f"{declared_job_names}"
+        f"Duplicate GitHub Actions job keys detected: {declared_job_names}"
     )
     assert set(declared_job_names) == set(jobs)
 
