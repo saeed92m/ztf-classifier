@@ -245,6 +245,10 @@ def audit_parquet_files(
             errors.append(
                 f"{split}: expected {len(names)} Parquet files, found {found_files}"
             )
+        if counters.get("missing_g_or_r_rows", 0):
+            errors.append(
+                f"{split}: {counters['missing_g_or_r_rows']} rows lack g or r band data"
+            )
         split_class_counts[split] = dict(sorted(class_counts.items()))
         split_band_counts[split] = {
             "band_rows": dict(sorted(band_counts.items())),
@@ -260,8 +264,11 @@ def audit_parquet_files(
             f"in-distribution taxonomy mismatch: expected {sorted(ID_CLASSES)}, "
             f"got {sorted(all_id_classes)}"
         )
-    if not all_ood_classes:
-        errors.append("anomaly split contains no labelled OOD classes")
+    if all_ood_classes != OOD_CLASSES:
+        errors.append(
+            f"anomaly taxonomy mismatch: expected {sorted(OOD_CLASSES)}, "
+            f"got {sorted(all_ood_classes)}"
+        )
     if all_id_classes & all_ood_classes:
         errors.append(
             f"ID/OOD class leakage: {sorted(all_id_classes & all_ood_classes)}"
@@ -338,6 +345,13 @@ def audit_acquisition_evidence(data_dir: Path) -> dict[str, Any]:
         query = json.loads(query_path.read_text(encoding="utf-8"))
 
     revision = query.get("revision")
+    canonical_query = json.dumps(
+        query, sort_keys=True, separators=(",", ":")
+    ).encode("utf-8")
+    expected_query_hash = evidence.get("query_manifest_sha256")
+    actual_query_hash = hashlib.sha256(canonical_query).hexdigest() if query else None
+    if expected_query_hash != actual_query_hash:
+        errors.append("resolved query manifest SHA-256 mismatch")
     if (
         not isinstance(revision, str)
         or len(revision) != 40
