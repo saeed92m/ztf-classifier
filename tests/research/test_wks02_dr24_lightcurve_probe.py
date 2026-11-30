@@ -98,14 +98,19 @@ def test_probe_selection_excludes_i_band_candidates() -> None:
 
 
 def test_probe_selection_enforces_hard_maximum() -> None:
+    source_ids = [f"source-{index:02d}" for index in range(20)]
     candidates = pd.DataFrame(
-        [_candidate("source", oid, 0.1 + oid / 1000) for oid in range(20)]
+        [
+            _candidate(source_id, 1000 + index, 0.1 + index / 1000)
+            for index, source_id in enumerate(source_ids)
+        ]
     )
     per_source = [
         {
-            "source_id": "source",
+            "source_id": source_id,
             "candidate_status": "MULTIPLE_CANDIDATES_WITHIN_1_ARCSEC",
         }
+        for source_id in source_ids
     ]
 
     selected = select_probe_candidates(candidates, per_source, max_oids=10)
