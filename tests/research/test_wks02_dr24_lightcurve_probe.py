@@ -16,6 +16,7 @@ def _candidate(
     separation: float,
     *,
     ngoodobsrel: int = 20,
+    filtercode: str = "zg",
 ) -> dict[str, object]:
     return {
         "source_id": source_id,
@@ -27,6 +28,7 @@ def _candidate(
         "dr24_ra_deg": 10.0,
         "dr24_dec_deg": 20.0,
         "ngoodobsrel": ngoodobsrel,
+        "filtercode": filtercode,
         "separation_arcsec": separation,
         "within_1_arcsec": separation <= 1.0,
     }
@@ -64,6 +66,26 @@ def test_probe_selection_prioritizes_distinct_match_states_and_sources() -> None
     assert [int(item["dr24_oid"]) for item in selected] == [101, 201, 301, 302]
     assert len({item["source_id"] for item in selected[:3]}) == 3
     assert 401 not in [int(item["dr24_oid"]) for item in selected]
+
+
+def test_probe_selection_excludes_i_band_candidates() -> None:
+    candidates = pd.DataFrame(
+        [
+            _candidate("g_source", 501, 0.1, filtercode="zg"),
+            _candidate("r_source", 502, 0.2, filtercode="zr"),
+            _candidate("i_source", 503, 0.1, filtercode="zi"),
+        ]
+    )
+    per_source = [
+        {"source_id": "g_source", "candidate_status": "SINGLE_CANDIDATE_WITHIN_1_ARCSEC"},
+        {"source_id": "r_source", "candidate_status": "SINGLE_CANDIDATE_WITHIN_1_ARCSEC"},
+        {"source_id": "i_source", "candidate_status": "SINGLE_CANDIDATE_WITHIN_1_ARCSEC"},
+    ]
+
+    selected = select_probe_candidates(candidates, per_source, max_oids=10)
+
+    assert [int(item["dr24_oid"]) for item in selected] == [501, 502]
+    assert {str(item["filtercode"]) for item in selected} == {"zg", "zr"}
 
 
 def test_probe_selection_enforces_hard_maximum() -> None:
