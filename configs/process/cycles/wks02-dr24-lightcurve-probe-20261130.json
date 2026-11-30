@@ -66,11 +66,20 @@
         "reason": "Positional identity is unconfirmed and no independent label adjudication or model evaluation was performed."
       }
     },
-    "trade_off": "A 10-OID cap limits HATS index retrieval and memory use. Raw lightcurve rows are summarized and hashed but are not uploaded as an artifact."
+    "trade_off": "A 10-OID cap limits HATS index retrieval and memory use. Raw lightcurve rows are summarized and hashed but are not uploaded as an artifact.",
+    "same_filter_probe": {
+      "source_pairs": 5,
+      "oids_per_source": 2,
+      "filtercode": "zg",
+      "distinct_fieldid_and_rcid": true,
+      "oid_pair_separation_arcsec_min": 0.034,
+      "oid_pair_separation_arcsec_max": 0.133,
+      "identity_confirmed": false
+    }
   },
   "validation": {
     "status": "NOT_VERIFIED",
-    "scientific_gate_affected": false,
+    "scientific_gate_affected": true,
     "evidence": [
       "WKS-02 run 46396483914 completed the first 10-OID mixed-band probe: 10/10 OIDs returned, 0 missing, 0 query errors, 3,075 raw epochs, 2,605 good epochs, all epoch counts matched metadata. That first probe included 7 g, 1 r and 2 i OIDs.",
       "The official IRSA Objects Table schema exposes filtercode. IRSA release documentation defines zg/zr/zi as g/r/i respectively.",
@@ -79,7 +88,9 @@
       "The g/r-only retrieval contains 3,668 raw epochs and 3,096 good epochs under the recorded finite-HMJD, finite-magnitude, positive-finite-magerr and catflags==0 rule. All 10 retrieved epoch counts match HATS metadata.",
       "Artifact 15368473654 has ZIP SHA-256 43172f910d55570714dc97bf52c6c1ac88f4e66c888a87f43f15f0c2df40cebc. It contains the source audit, fixed sample, all 701 OID candidates, and per-OID lightcurve summaries and hashes; it does not contain the source CSV or raw epoch arrays.",
       "The per-OID output currently records Lightcurves filterid/filter and selected_filtercode_counts. A follow-up code change adds the Objects Table filtercode to each output row for direct per-OID provenance; verify it in PR CI.",
-      "All output rows retain identity_confirmed=false. The sample is bounded and not representative."
+      "All output rows retain identity_confirmed=false. The sample is bounded and not representative.",
+      "Same-filter probe run 46427082638 retrieved two zg OIDs for each of five source IDs. Every pair has different fieldid and rcid values; pairwise OID position separation is 0.034–0.133 arcsec. Artifact 15384915440 SHA-256 b3f4fbf83f81d1a8a2521b3d03e6b3b505596f31c074e7197c4773eff5c3deda.",
+      "The latest PR #338 exact-head CI completed successfully; per-row Objects Table filtercode and the bounded probe tests are covered by CI."
     ]
   },
   "failure_analysis": {
@@ -87,7 +98,8 @@
     "root_causes": [
       "The first probe selected OIDs by separation and ngoodobsrel only, so 2 of 10 selected OIDs were i-band.",
       "The project requires g/r-focused DR24 evidence. The Objects Table exposes filtercode, so the selection now requires zg or zr and excludes zi.",
-      "The initial output CSV did not retain the Objects Table filtercode on each OID row. A per-row provenance field was added to the PR branch after the live run."
+      "The initial output CSV did not retain the Objects Table filtercode on each OID row. A per-row provenance field was added to the PR branch after the live run.",
+      "The five same-filter OID pairs are distinct field/rcid entries with near-identical coordinates. This supports a repeated-observation explanation for OID multiplicity but does not independently establish physical identity."
     ]
   },
   "knowledge_extraction": {
@@ -99,18 +111,19 @@
       "A positional candidate plus a retrievable light curve is still not independent proof of physical identity.",
       "DR24 Objects Table filtercode values are zg, zr and zi; the g/r probe uses zg and zr and excludes zi.",
       "A 100-source candidate search can return hundreds of per-filter OIDs. A 10-OID diagnostic sample is not a representative training cohort.",
-      "The g/r-only probe verifies HATS retrieval and epoch-count consistency, not physical identity."
+      "The g/r-only probe verifies HATS retrieval and epoch-count consistency, not physical identity.",
+      "The same-filter diagnostic confirms that a single LEAVES source can have multiple DR24 OIDs in different fields and quadrants, with near-identical coordinates. These OIDs must remain linked to the source but must not be collapsed or treated as independent astrophysical objects without adjudication."
     ]
   },
   "regression": {
     "status": "NOT_VERIFIED",
     "open_blockers": [
-      "Verify latest PR #338 CI passes after adding per-row Objects Table filtercode to the output CSV.",
       "Resolve the NADC publisher count difference: record total 1,112,545 light curves versus CSV 1,112,515 rows (30 fewer).",
       "Reconcile the 13 CSV class strings with the publisher's stated nine variable classes plus non-variable; do not infer parent/leaf mappings.",
       "Investigate the 81 ASASSN-V IDs with conflicting labels; keep them excluded until provenance resolves them.",
       "Obtain independent identity adjudication for positional candidates before approving a training cohort.",
-      "Run broader g/r sampling with class-stratified design only after source taxonomy and count discrepancies are understood."
+      "Run broader g/r sampling with class-stratified design only after source taxonomy and count discrepancies are understood.",
+      "Independently adjudicate the five same-filter OID pairs and broader candidate groups before approving any source-to-OID identity mapping."
     ],
     "evidence": [
       "The WKS-02 g/r-only live workflow passed its source hash, candidate query, lightcurve retrieval, manifest validation and fail-closed checks.",
@@ -125,6 +138,15 @@
     "Do not promote candidate matches to confirmed physical identity without independent adjudication.",
     "Keep the first mixed-band probe as historical diagnostic evidence; the g/r-only run supersedes it for Preview 6 band scope.",
     "Retain Objects Table filtercode and Lightcurves filterid/filter per OID.",
-    "Do not interpret the 64/100 positional candidate yield as identity precision or model accuracy."
+    "Do not interpret the 64/100 positional candidate yield as identity precision or model accuracy.",
+    "Same-filter OID pairs with distinct fieldid/rcid and sub-arcsecond coordinate agreement are consistent with DR24 OID construction, but they remain candidate associations until independently adjudicated."
+  ],
+  "follow_up_evidence": [
+    {
+      "run_id": 46427082638,
+      "artifact_id": 15384915440,
+      "artifact_sha256": "b3f4fbf83f81d1a8a2521b3d03e6b3b505596f31c074e7197c4773eff5c3deda",
+      "description": "Same-filter probe: five source pairs, two zg OIDs per source, distinct fieldid/rcid; close OID positions but no identity confirmation."
+    }
   ]
 }
