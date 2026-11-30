@@ -38,7 +38,8 @@
     "metrics": {
       "regression_protection_count": {
         "before": 0,
-        "after": 3
+        "after": 4,
+        "unit": "workflow branch-isolation regression tests"
       },
       "scientific_validity": {
         "status": "NOT_MEASURED"
@@ -62,7 +63,12 @@
       "The official NADC LEAVES DR1 record explicitly lists public access and a CC BY 4.0 license, DOI 10.12149/100962.",
       "Run 46396483914 on branch ci/heavy/wks02/20261130-leaves-dr24-pilot triggered the WKS-02-specific heavy workflow only. Its check-runs include no Scientific Validation or DR24 API live-smoke heavy job. This is a verified isolation result for the current branch namespace.",
       "In run 46396483914, both deterministic test modules passed, the official CSV download succeeded, the audit step succeeded, and the workflow proceeded to install DR24 HATS dependencies and execute the 100-source candidate search. Because this step is conditional on hash_match=true, the official CSV SHA-256 matched the audited value ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8.",
-      "The 100-source candidate search is still in progress. No OID candidate counts or Lightcurves retrieval results are claimed yet."
+      "The 100-source candidate search is still in progress. No OID candidate counts or Lightcurves retrieval results are claimed yet.",
+      "On PR #329's earlier broad-trigger revision, the bounded DR24 API branch ci/heavy/dr24-api/preview6-live-smoke-20261130 also triggered all four Scientific Validation jobs. This was an unintended cross-trigger, although those jobs completed successfully.",
+      "The Scientific Validation workflow was corrected on both PR #329 and PR #338 branches: workflow-level push branches and all three heavy-job conditions now use only ci/heavy/scientific-validation/**.",
+      "The regression test test_heavy_scientific_acquisition_requires_explicit_scope now requires exactly three job conditions using refs/heads/ci/heavy/scientific-validation/ and rejects the broad refs/heads/ci/heavy/ prefix.",
+      "The WKS-02 branch ci/heavy/wks02/20261130-leaves-dr24-pilot triggered only the WKS-02 acquisition workflow; no Scientific Validation or DR24 API heavy workflow was triggered for that branch.",
+      "The PR CI suite exposed two independent test issues: a hard-cap test incorrectly expected ten OIDs from a single source although the selection policy allows at most two per source, and the scientific branch-scope test expected the obsolete broad branch prefix. Both test expectations were corrected."
     ]
   },
   "failure_analysis": {
@@ -84,14 +90,15 @@
   "regression": {
     "status": "NOT_VERIFIED",
     "open_blockers": [
-      "Complete the 100-source DR24 Objects Table candidate search without query errors.",
-      "Complete the bounded 10-OID Lightcurves retrieval and verify the returned/missing OID accounting.",
-      "Inspect the uploaded evidence artifact, record source and output hashes, and preserve ambiguous/unmatched source IDs.",
-      "Run exact-head PR #338 CI after the lifecycle-record correction."
+      "Verify latest exact-head PR #338 Format, Lint, Lifecycle, full Test Suite, Product Scope and CodeQL checks pass after the branch-scope and test corrections.",
+      "Verify latest exact-head PR #329 checks pass after the same Scientific Validation branch-scope correction.",
+      "Confirm future pushes to ci/heavy/wks02/** and ci/heavy/dr24-api/** do not trigger Scientific Validation heavy jobs."
     ],
     "evidence": [
-      "Three regression assertions in tests/test_park_live_acquisition_scope.py verify disjoint scientific-validation, DR24 API and WKS-02 heavy branch namespaces.",
-      "Run 46396483914 shows only the WKS-02-specific heavy acquisition workflow for the ci/heavy/wks02 branch. No unrelated Scientific Validation or DR24 API heavy workflow was triggered."
+      "WKS-02 run 46396483914 triggered only the WKS-02-specific heavy workflow.",
+      "DR24 API run 46397171792 completed the bounded live API smoke. The same branch also triggered Scientific Validation jobs before branch isolation was corrected.",
+      "The branch namespace correction is committed on both PR #329 and PR #338 branches.",
+      "Four regression tests now protect the disjoint heavy-workflow branch namespaces."
     ]
   },
   "decision": "REVISE",
@@ -103,6 +110,8 @@
     "The unintended broad-trigger run completed; it produced useful bounded source and frozen-archive integrity evidence, but it does not change Preview 6 acceptance.",
     "The official LEAVES record identifies CC BY 4.0, but this dataset's labels remain catalogue-derived and must not be treated as independent spectroscopic truth.",
     "The official CSV hash matched before the DR24 candidate search was allowed to start.",
-    "A successful source hash and candidate search do not confirm astrophysical identity; preserve ambiguous and unmatched cases."
+    "A successful source hash and candidate search do not confirm astrophysical identity; preserve ambiguous and unmatched cases.",
+    "A successful unintended cross-trigger is still a workflow-isolation defect; success does not make the trigger correct.",
+    "Keep separate namespaces for scientific-validation, dr24-api and wks02 heavy runs, and test both workflow-level push filters and job-level conditions."
   ]
 }
