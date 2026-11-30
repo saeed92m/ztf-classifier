@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "ci-format-fetch-depth-20261130",
+  "objective": "Make Python format and lint checks inspect changed research scripts and fail closed when Git cannot determine the merge base.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "CI run 46369097724 Format Check log",
+      "status": "VERIFIED",
+      "detail": "The job ran git fetch origin main --depth=1. git diff origin/main...HEAD failed with 'no merge base'. Because the command was inside process substitution, the shell continued with an empty file list and exited 0."
+    },
+    {
+      "source": "CI workflow .github/workflows/ci.yml on main",
+      "status": "VERIFIED",
+      "detail": "The format job used default checkout depth 1 and shallow-fetched the base branch. The Ruff lint command covered src and tests but not scripts/research."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "base_commit": "fe1b7d910b9d09f96322fe7b334b1a61c0ea7bbe",
+    "affected_branches": [
+      "research/external-label-source-review-20261129",
+      "feat/dr24-native-feature-analysis-20261128"
+    ]
+  },
+  "expected_improvement": [
+    "Use full Git history in the format job.",
+    "Compute and require an explicit merge base before diffing.",
+    "Include scripts/research/**/*.py in Ruff format validation.",
+    "Include scripts/research in Ruff lint.",
+    "Add regression tests for the CI workflow contract.",
+    "Do not interpret an empty changed-file list after a Git error as a successful format check."
+  ],
+  "measurement": {
+    "metrics": {
+      "merge_base_resolution": {
+        "status": "NOT_VERIFIED"
+      },
+      "research_script_format_coverage": {
+        "status": "NOT_VERIFIED"
+      },
+      "research_script_lint_coverage": {
+        "status": "NOT_VERIFIED"
+      }
+    },
+    "trade_off": "Full history increases checkout time and storage slightly. It avoids false-green formatting checks."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "evidence": [
+      "The CI Format Check log on the WKS-02 PR reported fatal: origin/main...HEAD: no merge base, then printed 'No changed Python source/test files require formatting validation.' and exited 0.",
+      "The format job was changed to fetch-depth 0, fetch the base branch without depth truncation, compute git merge-base explicitly, and include scripts/research/**/*.py.",
+      "The Ruff lint scope was expanded to include scripts/research.",
+      "A regression test file tests/test_ci_format_scope.py was added."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "A shallow base fetch did not include the merge-base commit.",
+      "The process-substitution pipeline did not propagate the git diff failure under set -e, so the empty array was treated as no files.",
+      "Research scripts were outside the Ruff lint and format scopes."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Run PR CI after the workflow and regression-test changes.",
+      "Verify the format job discovers changed Python files and runs Ruff format.",
+      "Verify Ruff lint includes the WKS-02 research script."
+    ],
+    "evidence": []
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "A green format job is not evidence if the diff command failed.",
+    "Full history or an explicit merge-base fetch is required for PR diff validation.",
+    "Research scripts that support acceptance evidence must be included in lint and format checks."
+  ]
+}
