@@ -32,10 +32,10 @@
     "scientific_gate_affected": true,
     "evidence": [
       "Added required scientific_validation_run_id input and exact main-branch SHA/conclusion checks.",
-      "Added downloads and validation for the StarEmbed acquisition/audit artifact, DR24/ALeRCE source evidence and frozen ALeRCE reference evidence.",
       "Added third_party_rights_confirmed to the publish-preview input and condition.",
       "Extended regression tests for the new release conditions.",
-      "The Windows publish job also verifies the validation workflow path, StarEmbed DR23/CSDR1 provenance, declared MIT licence, all five source hashes and the Parquet schema hash."
+      "The Windows publish job validates DR24/ALeRCE source evidence and the frozen ALeRCE reference from the exact same-commit Scientific Validation run.",
+      "StarEmbed remains an optional candidate source for later training research; it is not treated as a worksheet-specific release gate or as proof of DR24 association."
     ]
   },
   "regression": {
@@ -48,7 +48,8 @@
       "Written Park evaluation/distribution terms and third-party rights review must be complete before their confirmation inputs are set true.",
       "The Preview 6 release notes must no longer be marked DRAFT — NO-GO.",
       "No tag or release may be published until every gate is satisfied.",
-      "Re-run exact-head format, CI and Windows build checks after the formatting correction."
+      "Re-run exact-head format, CI and Windows build checks after the formatting correction.",
+      "WKS-02 remains partial until the selected labelled cohort has a reproducible, adjudicated association to DR24 object identifiers; a StarEmbed audit alone does not satisfy this requirement."
     ]
   },
   "decision": "REVISE",
@@ -56,6 +57,7 @@
     "A Windows installer and live DR24 smoke are not substitutes for complete scientific validation.",
     "A manual release flag does not replace source-backed evidence; the workflow verifies the exact Scientific Validation run and its artifacts.",
     "The v0.2.0 baseline remains unchanged.",
-    "No release is authorized by this workflow change."
+    "No release is authorized by this workflow change.",
+    "StarEmbed ZTF DR23/CSDR1 data are a candidate training benchmark only; they are not DR24 OIDs and do not complete WKS-02 by themselves."
   ]
 }
