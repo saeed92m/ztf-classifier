@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "wks02-pytest-test-collection-20261130",
+  "issue": "WKS-02 / PR #338",
+  "finding": {
+    "status": "VERIFIED",
+    "workflow": ".github/workflows/wks02-leaves-dr24-match.yml",
+    "previous_commands": [
+      "python -m unittest tests.research.test_wks02_leaves_dr24_match -v",
+      "python -m unittest tests.research.test_wks02_dr24_lightcurve_probe -v"
+    ],
+    "cause": "The LEAVES parser module uses unittest.TestCase and is collected by unittest. The Lightcurves probe module defines plain pytest test functions. unittest does not collect those functions, so the second command could exit successfully after running zero tests.",
+    "independent_confirmation": "The PR #338 pytest suite run 46417048048 executed the Lightcurves probe tests and exposed a real failing assertion in test_probe_selection_enforces_hard_maximum."
+  },
+  "failure": {
+    "test": "tests/research/test_wks02_dr24_lightcurve_probe.py::test_probe_selection_enforces_hard_maximum",
+    "previous_fixture": "20 candidate OIDs belonging to one source ID",
+    "observed": "select_probe_candidates returned 2 OIDs",
+    "root_cause": "The selection policy intentionally selects one OID per source in its first pass and at most one additional OID per source in its second pass. The test incorrectly expected ten OIDs from a single source, contradicting the implemented source-diversity policy.",
+    "decision": "Fix the test fixture, not the selection algorithm. Use 20 distinct source IDs and one eligible candidate per source to test the global ten-OID hard cap."
+  },
+  "corrections": [
+    "Install pinned pytest==9.1.1 from requirements.lock in the WKS-02 workflow.",
+    "Replace unittest invocation for both research modules with explicit python -m pytest -q calls. Pytest also collects the unittest.TestCase parser tests.",
+    "Change the hard-cap fixture to 20 distinct source IDs, each with one candidate OID. Assert ten unique OIDs are selected when max_oids=10."
+  ],
+  "evidence": [
+    "PR #338 CI run 46417048048: Format Check passed, Ruff lint passed, lifecycle gate passed; Test Suite failed with 823 passed, 1 failed, 14 skipped, 9 warnings.",
+    "The single failure was the hard-maximum fixture mismatch described above.",
+    "WKS-02 run 46417174647 passed the old unittest commands, but the second module's pytest-style functions were not collected. The run is not accepted as proof that the full WKS-02 test suite ran."
+  ],
+  "validation": {
+    "status": "FIX_IMPLEMENTED_NOT_YET_VERIFIED"
+  },
+  "open_blockers": [
+    "Run PR #338 CI on the latest head and verify the corrected test passes.",
+    "Run the corrected WKS-02 heavy workflow so both test modules execute under pytest before relying on the acquisition and matching evidence.",
+    "Re-audit the resulting candidate and light-curve manifests; no identity confirmation is implied."
+  ],
+  "knowledge_carried_forward": [
+    "A successful unittest command is not evidence that pytest-style functions ran.",
+    "A test fixture must reflect the intended selection policy rather than force the implementation to violate its diversity rules.",
+    "Do not count a test step as successful without verifying its collection count."
+  ]
+}
