@@ -133,7 +133,7 @@ The scientific limitations remain unchanged: WKS-02 remains unverified. LEAVES D
 
 ## Additional bounded source evidence — 2026-11-30
 
-A push to the broad `ci/heavy/preview6-wks02-leaves-match-20261130` branch unintentionally triggered Scientific Validation run [46367971294](https://github.com/saeed92m/ztf-classifier/actions/runs/46367971294). The source-backed DR24/ALeRCE evidence and source-provenance jobs completed. The immutable historical ALeRCE reference job was still in progress at the last status check and requires cancellation by the Project Owner if it remains active.
+A push to the broad `ci/heavy/preview6-wks02-leaves-match-20261130` branch unintentionally triggered Scientific Validation run [46367971294](https://github.com/saeed92m/ztf-classifier/actions/runs/46367971294). The source-backed DR24/ALeRCE evidence and source-provenance jobs completed. The immutable historical ALeRCE reference job also completed successfully; no cancellation is now required.
 
 The completed source evidence is limited:
 
@@ -142,5 +142,7 @@ The completed source evidence is limited:
 - IRSA DR24 release documentation and ALeRCE TAP capabilities both returned HTTP 200. This is endpoint reachability only.
 
 The intended WKS-02 workflow [46367971325](https://github.com/saeed92m/ztf-classifier/actions/runs/46367971325) failed in a unit test before the NADC download step. It did not download the official LEAVES CSV or query DR24. The test expectation was corrected in the WKS-02 PR branch. Heavy workflow triggers are now separated into dedicated scientific-validation, DR24 API and WKS-02 branch namespaces.
+
+Frozen historical ALeRCE archive integrity was also verified. Artifact `15354045403` records archive `files_for_lc_classifier_SanchezSaez2020.tar.gz`, MD5 `f0c8c47fb530613718a3cf0c4678a3e4`, SHA-256 `427c258d7c53d8709845818add42af71968887f81271b39e568ba7e384952878`, and all three required members. This verifies the publisher snapshot's bytes and member inventory only; it does not validate model performance or ground truth.
 
 These additional results do not change the NO-GO release decision. WKS-01 remains partial; WKS-02 remains unverified; model training, calibration, abstention, anomaly detection, SHAP and independent evaluation remain unverified. No Preview 6 acceptance or Park approval is claimed.
