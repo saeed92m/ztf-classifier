@@ -51,7 +51,8 @@ def test_heavy_scientific_acquisition_requires_explicit_scope() -> None:
     heavy_push_conditions = [
         line.strip()
         for line in workflow.splitlines()
-        if "startsWith(github.ref, 'refs/heads/ci/heavy/scientific-validation/')" in line
+        if "startsWith(github.ref, 'refs/heads/ci/heavy/scientific-validation/')"
+        in line
     ]
     assert len(heavy_push_conditions) == 3
     assert "startsWith(github.ref, 'refs/heads/ci/heavy/')" not in workflow
