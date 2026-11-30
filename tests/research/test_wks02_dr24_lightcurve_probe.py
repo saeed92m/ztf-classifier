@@ -68,10 +68,7 @@ def test_probe_selection_prioritizes_distinct_match_states_and_sources() -> None
 
 def test_probe_selection_enforces_hard_maximum() -> None:
     candidates = pd.DataFrame(
-        [
-            _candidate(f"source-{index:02d}", 1000 + index, 0.1)
-            for index in range(20)
-        ]
+        [_candidate(f"source-{index:02d}", 1000 + index, 0.1) for index in range(20)]
     )
     per_source = [
         {
