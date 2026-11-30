@@ -399,6 +399,23 @@ def audit_star_embed_dataset(
         "declared_license": "MIT",
         "source_data_release": "ZTF DR23",
         "source_identifier": "Catalina Surveys DR1 sourceid",
+        "label_provenance": {
+            "catalog": "Catalina Surveys Periodic Variable Star Catalog (CSDR1)",
+            "label_status": "expert-vetted source catalogue labels",
+            "ground_truth_limit": (
+                "These are catalogue labels, not per-object spectroscopic confirmations."
+            ),
+        },
+        "photometry": "AB magnitudes",
+        "time_basis": {
+            "column": "mjd",
+            "time_scale": "not established by this source audit",
+            "heliocentric_correction": "not established by this source audit",
+            "compatibility_limit": (
+                "Do not map MJD directly to DR24 HMJD or the frozen v0.2 feature contract "
+                "without an explicit, validated time conversion."
+            ),
+        },
         "evidence": evidence,
         "data_audit": data,
         "status": "PASS" if not errors else "FAIL",
