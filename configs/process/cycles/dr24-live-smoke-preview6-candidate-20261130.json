@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "dr24-live-smoke-preview6-candidate-20261130",
+  "objective": "Run the bounded, source-backed DR24 API smoke on the current Preview 6 candidate code without changing application or test behavior.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "PR #329 head c0010a40063e123f7ef938942d91b8ae43f1c5ef",
+      "status": "VERIFIED",
+      "detail": "The current Preview 6 candidate contains the DR24 API and experimental native feature endpoint."
+    },
+    {
+      "source": "tests/integration/test_dr24_api_live_smoke.py",
+      "status": "VERIFIED",
+      "detail": "The integration test is bounded to three pinned OIDs (417 total epochs), one two-OID batch request, and source-payload hash checks. It does not acquire a general dataset."
+    },
+    {
+      "source": "Issue #158 and Park scope controls",
+      "status": "VERIFIED",
+      "detail": "External source access must use an explicit bounded workflow. The dedicated ci/heavy/dr24-api branch namespace is used."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "source_commit": "c0010a40063e123f7ef938942d91b8ae43f1c5ef",
+    "branch": "ci/heavy/dr24-api/preview6-c0010",
+    "pull_request": 329,
+    "scientific_baseline": "v0.2.0 unchanged"
+  },
+  "expected_improvement": [
+    "Verify current Preview 6 DR24 single-object and batch API behavior against pinned HATS payload hashes.",
+    "Verify the experimental DR24 feature endpoint retains HMJD/native-photometry semantics and NOT_EVALUATED classification status.",
+    "Record an inspectable exact-code-revision live smoke artifact."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The live smoke checks API contracts and payload identity, not astrophysical classification correctness."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "The workflow compares fixed payload hashes but does not measure scientific model reproducibility."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "A single bounded source-backed smoke is not a reliability study."
+      }
+    },
+    "trade_off": "The workflow has a 30-minute timeout and requests only three pinned OIDs plus one two-OID batch; it does not download a catalogue or full survey subset."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": true,
+    "evidence": [
+      "Created a dedicated ci/heavy/dr24-api/ branch from the current PR #329 head.",
+      "Added only a trigger comment to the existing live smoke test; no test logic or production code changed.",
+      "The workflow is configured to run only on this dedicated branch namespace and the changed integration-test path.",
+      "Awaiting the exact-branch workflow result and artifact inspection."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The ordinary pull-request Windows build uses run_heavy=false and records DR24 live smoke as NOT_RUN.",
+      "The current GitHub connector does not expose a workflow_dispatch action; the dedicated, bounded branch trigger is the configured alternative."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Hosted installer smoke and live DR24 source verification are separate evidence types.",
+      "The live smoke must be bound to the exact candidate code revision and pinned source payload hashes.",
+      "A passing feature smoke does not establish a labelled cohort, model training, calibration, anomaly detection or scientific validation."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Verify the live DR24 workflow completes successfully on the dedicated branch.",
+      "Inspect the uploaded JSON report and confirm the code revision, OID counts and payload hashes.",
+      "Keep WKS-05 through WKS-10 blocked until a labelled cohort and model evidence exist."
+    ],
+    "evidence": []
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Use bounded source-backed smoke tests for integration evidence; do not treat them as model validation.",
+    "Do not run broad or unbounded external acquisition on routine PR events.",
+    "Preserve explicit NOT_EVALUATED status for feature-only DR24 results."
+  ]
+}
