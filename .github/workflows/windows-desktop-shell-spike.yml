@@ -510,6 +510,12 @@ jobs:
           audit = json.loads((root / "ztf_star_embed.audit.json").read_text(encoding="utf-8"))
           if acquisition.get("status") != "ACQUIRED":
               raise SystemExit("StarEmbed acquisition is not ACQUIRED")
+          if acquisition.get("benchmark_id") != "star_embed_ztf_40k":
+              raise SystemExit("StarEmbed acquisition benchmark ID mismatch")
+          if acquisition.get("source_id") != "star_embed_ztf_40k":
+              raise SystemExit("StarEmbed acquisition source ID mismatch")
+          if audit.get("benchmark_id") != "star_embed_ztf_40k":
+              raise SystemExit("StarEmbed audit benchmark ID mismatch")
           if audit.get("status") != "PASS":
               raise SystemExit(f"StarEmbed audit is not PASS: {audit.get('errors')}")
           evidence = audit.get("evidence", {})
@@ -520,7 +526,20 @@ jobs:
               raise SystemExit("StarEmbed row count or source-ID uniqueness mismatch")
           if data.get("cross_split_duplicate_source_ids") != 0:
               raise SystemExit("StarEmbed source-ID split leakage detected")
-          if len(evidence.get("dataset_revision", "")) != 40:
+          if data.get("in_distribution_classes") != sorted(
+              ["EW", "EA", "RRab", "RRc", "RRd", "RS CVn", "LPV"]
+          ):
+              raise SystemExit("StarEmbed in-distribution taxonomy mismatch")
+          if data.get("anomaly_classes") != sorted(
+              ["Beta_Lyrae", "Blazhko", "ACEP", "Cep-II", "HADS",
+               "LADS", "ELL", "Hump", "PCEB", "EA_UP"]
+          ):
+              raise SystemExit("StarEmbed OOD taxonomy mismatch")
+          revision = evidence.get("dataset_revision", "")
+          if (
+              len(revision) != 40
+              or any(character not in "0123456789abcdef" for character in revision.lower())
+          ):
               raise SystemExit("StarEmbed dataset revision is not immutable")
           for relative in (
               "external_source_evidence/ztf_dr24_source_subset/response.tsv.evidence.json",
