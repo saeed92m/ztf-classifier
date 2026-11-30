@@ -47,8 +47,9 @@ def select_probe_candidates(
     per_source: list[dict[str, Any]],
     *,
     max_oids: int = MAX_PROBE_OIDS,
+    selection_mode: str = "diverse_sources",
 ) -> list[dict[str, Any]]:
-    """Select a deterministic, bounded OID sample with distinct match states."""
+    """Select a deterministic OID sample for source diversity or same-filter grouping."""
     if max_oids < 1 or max_oids > MAX_PROBE_OIDS:
         raise ValueError(f"max_oids must be between 1 and {MAX_PROBE_OIDS}.")
 
@@ -108,6 +109,30 @@ def select_probe_candidates(
         source_id: group.to_dict(orient="records")
         for source_id, group in eligible.groupby("source_id", sort=False)
     }
+
+    if selection_mode == "same_filter_pairs":
+        selected_pairs: list[dict[str, Any]] = []
+        for source_id in sorted(grouped):
+            by_filter: dict[str, list[dict[str, Any]]] = {}
+            for item in grouped[source_id]:
+                by_filter.setdefault(str(item["filtercode"]).lower(), []).append(item)
+            pair = next(
+                (
+                    by_filter[filtercode][:2]
+                    for filtercode in sorted(by_filter)
+                    if len(by_filter[filtercode]) >= 2
+                ),
+                None,
+            )
+            if pair is None:
+                continue
+            selected_pairs.extend(pair)
+            if len(selected_pairs) >= max_oids:
+                return selected_pairs[:max_oids]
+        return selected_pairs[:max_oids]
+
+    if selection_mode != "diverse_sources":
+        raise ValueError(f"Unsupported selection mode: {selection_mode}")
 
     # First pass: one close OID per source, prioritizing distinct match states.
     for source_id in source_ids:
@@ -216,6 +241,8 @@ def run_probe(
     output_dir: Path,
     *,
     max_oids: int = MAX_PROBE_OIDS,
+    selection_mode: str = "diverse_sources",
+    output_prefix: str = "wks02_leaves_dr24_lightcurve_probe",
 ) -> dict[str, Any]:
     """Retrieve a small OID sample by the official DR24 Lightcurves index."""
     candidates = pd.read_csv(candidate_csv)
@@ -236,10 +263,16 @@ def run_probe(
     excluded_i_band_candidate_count = int(
         (quality_candidate_mask & filtercode.eq("zi")).sum()
     )
+    if not output_prefix or any(
+        character not in "abcdefghijklmnopqrstuvwxyz0123456789_"
+        for character in output_prefix
+    ):
+        raise ValueError("output_prefix must contain lowercase letters, digits or underscores.")
     selected = select_probe_candidates(
         candidates,
         match.get("per_source", []),
         max_oids=max_oids,
+        selection_mode=selection_mode,
     )
     requested_oids = sorted({int(item["dr24_oid"]) for item in selected})
     if not requested_oids:
@@ -326,7 +359,7 @@ def run_probe(
     records.sort(key=lambda item: (item["source_id"], item["dr24_oid"]))
 
     output_dir.mkdir(parents=True, exist_ok=True)
-    csv_path = output_dir / "wks02_leaves_dr24_lightcurve_probe.csv"
+    csv_path = output_dir / f"{output_prefix}.csv"
     pd.DataFrame(records).to_csv(csv_path, index=False)
 
     manifest = {
@@ -337,10 +370,16 @@ def run_probe(
         "source": "IRSA ZTF DR24 Lightcurves HATS",
         "catalog_path": DR24_LIGHTCURVES_HATS,
         "lookup_index": "objectid",
+        "selection_mode": selection_mode,
         "selection_policy": (
-            "Within 1 arcsec, ngoodobsrel > 0, and Objects Table filtercode in "
-            "{zg, zr}; one OID per source before a second OID per ambiguous "
-            "source; deterministic status priority."
+            "Within 1 arcsec and ngoodobsrel > 0, with filtercode in {zg, zr}; "
+            "select two OIDs from the same filter for each eligible source."
+            if selection_mode == "same_filter_pairs"
+            else (
+                "Within 1 arcsec, ngoodobsrel > 0, and Objects Table filtercode "
+                "in {zg, zr}; one OID per source before a second OID per "
+                "ambiguous source; deterministic status priority."
+            )
         ),
         "eligible_g_r_candidate_count": eligible_g_r_candidate_count,
         "excluded_i_band_candidate_count": excluded_i_band_candidate_count,
@@ -371,7 +410,7 @@ def run_probe(
             "No model training, calibration, anomaly detection or production ingestion is performed.",
         ],
     }
-    json_path = output_dir / "wks02_leaves_dr24_lightcurve_probe.json"
+    json_path = output_dir / f"{output_prefix}.json"
     json_path.write_text(
         json.dumps(manifest, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
@@ -386,6 +425,15 @@ def main() -> int:
     parser.add_argument("--audit-json", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--max-oids", type=int, default=MAX_PROBE_OIDS)
+    parser.add_argument(
+        "--selection-mode",
+        choices=("diverse_sources", "same_filter_pairs"),
+        default="diverse_sources",
+    )
+    parser.add_argument(
+        "--output-prefix",
+        default="wks02_leaves_dr24_lightcurve_probe",
+    )
     args = parser.parse_args()
     if args.max_oids < 1 or args.max_oids > MAX_PROBE_OIDS:
         parser.error(f"--max-oids must be between 1 and {MAX_PROBE_OIDS}")
@@ -394,6 +442,8 @@ def main() -> int:
         args.audit_json,
         args.output_dir,
         max_oids=args.max_oids,
+        selection_mode=args.selection_mode,
+        output_prefix=args.output_prefix,
     )
     return 0
 
