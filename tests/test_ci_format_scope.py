@@ -21,4 +21,7 @@ def test_format_check_uses_complete_history_and_explicit_merge_base() -> None:
 
 def test_lint_includes_research_python_scripts() -> None:
     workflow = CI_WORKFLOW.read_text(encoding="utf-8")
-    assert "python -m ruff check src tests scripts/research" in workflow
+    assert "lint_paths=(src tests)" in workflow
+    assert "if [ -d scripts/research ]" in workflow
+    assert "lint_paths+=(scripts/research)" in workflow
+    assert 'python -m ruff check "${lint_paths[@]}"' in workflow
