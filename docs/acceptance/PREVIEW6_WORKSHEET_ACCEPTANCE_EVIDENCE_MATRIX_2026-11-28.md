@@ -670,3 +670,43 @@ A separate workflow issue was found: the WKS-02 workflow used `unittest` to invo
 The heavy WKS-02 run [46417174647](https://github.com/saeed92m/ztf-classifier/actions/runs/46417174647) started before this correction. Its preflight test step is not accepted as complete test evidence. A new heavy run is required after the current run finishes.
 
 **Status:** test fixture and workflow corrected, not yet verified. WKS-02 remains NOT VERIFIED; no physical identity is confirmed.
+
+
+## 18. WKS-02 bounded Lightcurves retrieval — 2026-11-30
+
+### Verified workflow and artifact
+
+- Workflow: [46420667542](https://github.com/saeed92m/ztf-classifier/actions/runs/46420667542), SUCCESS.
+- Branch: `ci/heavy/wks02/20261130-preview6-source-match-validated`.
+- Code revision: `c1e930cecf44d830bbe73a8f9dd3308e145e849a`.
+- Artifact: [15380270583](https://github.com/saeed92m/ztf-classifier/actions/runs/46420667542/artifacts/15380270583).
+- Artifact SHA-256: `83e115185111fea2307ccf75fd62b1734e265de1d837c7693fb3d88d160d4b90`.
+- Artifact contains source audit JSON, fixed 100-source sample CSV, candidate OID CSV, Lightcurves probe JSON and summary CSV. It does not contain the source CSV or raw lightcurve rows.
+
+### Source and candidate lineage
+
+- NADC LEAVES DR1 record: `https://nadc.china-vo.org/res/r100962/?lang=en`; published license is CC BY 4.0.
+- Official CSV: 34,523,288 bytes; SHA-256 `ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8`; exact hash match with the previously audited supplied file.
+- Source audit: 1,112,515 rows; 1,100,564 unique IDs; 13 distinct Class strings; zero null cells; zero exact duplicate rows; 81 IDs with conflicting labels.
+- ASASSN-V namespace: 475,303 unique IDs; 81 conflicting IDs; 409 unparseable designations; 474,813 eligible IDs with one class label and parseable J2000 coordinates.
+- Fixed sample: 100 source IDs, seed `20261130`; not stratified.
+- DR24 Objects Table candidate search: 701 unique OIDs for 64/100 source IDs; 36 had no candidate within 10 arcsec. Candidate status counts are retained in the source audit. No shared OID candidate occurred in this sample.
+
+### Bounded Lightcurves retrieval
+
+- Requested 10 OIDs; returned 10; missing 0; query errors 0.
+- Filter distribution: 7 `zg`, 3 `zr`.
+- Total retrieved epochs: 3,668.
+- Retrieved epoch counts match Objects Table metadata for all 10 OIDs.
+- 3,096 epochs have `catflags=0`; 572 have non-zero `catflags`.
+- All 3,668 epochs have finite HMJD, finite magnitude and positive finite magnitude error.
+- Source-designation-to-lightcurve-position separation ranges from 0.0318 to 0.9806 arcsec.
+- Per-OID raw payload SHA-256 values are retained in the JSON manifest. Raw lightcurve rows are not included in the artifact.
+
+### Scientific interpretation
+
+**WKS-02 status: PARTIAL.** The run verifies a reproducible public source download, full source audit, fixed-sample positional candidate association, and bounded DR24 Lightcurves retrieval.
+
+The probe explicitly records `identity_confirmed=false`. Positional association and retrieval do not prove physical-source identity. No proper-motion propagation was applied. The sample is not stratified or representative. The labels are catalogue-derived, not uniform spectroscopic ground truth. No complete labelled DR24 cohort, training run, model evaluation, calibration, abstention, anomaly evaluation, SHAP or independent validation is established.
+
+A newer run [46424633726](https://github.com/saeed92m/ztf-classifier/actions/runs/46424633726) is in progress on the corrected PR #338 test branch. It adds explicit per-source exclusion records and repeats the bounded acquisition. Its result is not yet counted.
