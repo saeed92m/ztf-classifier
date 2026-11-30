@@ -44,7 +44,6 @@ def test_preview6_publication_requires_all_acceptance_and_terms_gates() -> None:
     assert 'grep -q "DRAFT — NO-GO"' in publish_job
 
 
-
 def test_live_dr24_source_access_requires_explicit_heavy_opt_in() -> None:
     api_workflow = (ROOT / ".github/workflows/dr24-api-live-smoke.yml").read_text(
         encoding="utf-8"
