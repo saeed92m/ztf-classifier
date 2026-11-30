@@ -26,9 +26,17 @@
     "reproducible label and data provenance"
   ],
   "measurement": {
-    "correctness": "NOT_MEASURED",
-    "reproducibility": "NOT_MEASURED",
-    "reliability": "NOT_MEASURED"
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED"
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED"
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED"
+      }
+    }
   },
   "validation": {
     "status": "PENDING",
@@ -51,7 +59,7 @@
     ]
   },
   "regression": {
-    "status": "PENDING",
+    "status": "NOT_VERIFIED",
     "open_blockers": [
       "Verify actual Hugging Face revision and all five file hashes.",
       "Verify row counts, class taxonomy, source-ID uniqueness and split isolation.",
@@ -67,7 +75,7 @@
       "Re-run exact-head lint and full CI after the Ruff fixes."
     ]
   },
-  "decision": "RESEARCH_ONLY",
+  "decision": "REVISE",
   "knowledge_carried_forward": [
     "No source dataset is accepted until acquisition and audit pass.",
     "StarEmbed DR23 data are not silently treated as DR24 observations.",
@@ -76,5 +84,18 @@
     "A successful source audit does not complete WKS-02 model-data acceptance or WKS-05 through WKS-10.",
     "The stable Python package release workflow is outside this Preview 6 research PR; Preview 6 Windows publication uses its separate workflow.",
     "WKS-02 remains partial until a selected labelled cohort has reproducible, adjudicated association to DR24 OIDs; StarEmbed CSDR1 source IDs are not interchangeable with DR24 OIDs."
-  ]
+  ],
+  "previous_knowledge_consumed": [
+    "The Preview 6 acceptance matrix says StarEmbed is not a named release gate; it is an optional candidate benchmark.",
+    "CSDR1 source IDs are not DR24 OIDs; source audit alone cannot complete WKS-02.",
+    "The source card and paper describe a ZTF DR23 labelled dataset with a separate OOD split."
+  ],
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "StarEmbed provides a potentially useful labelled training benchmark, but it is not a DR24 identity catalogue.",
+      "The dataset revision, five source-file hashes, Parquet schemas, split isolation and taxonomy must be checked against the acquired files.",
+      "MJD time scale and heliocentric correction must remain unresolved until independently established."
+    ]
+  }
 }
