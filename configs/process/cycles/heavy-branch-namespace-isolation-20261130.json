@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "heavy-branch-namespace-isolation-20261130",
+  "objective": "Prevent a dedicated WKS-02 heavy branch from activating unrelated DR24/ALeRCE source acquisition and historical-reference jobs.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Founder-approved live acquisition policy",
+      "status": "VERIFIED",
+      "detail": "Heavy acquisition is permitted only through explicit workflow_dispatch run_heavy=true or a dedicated ci/heavy/** execution path. The path must be specific to the intended workflow."
+    },
+    {
+      "source": "Scientific Validation workflow at main",
+      "status": "VERIFIED",
+      "detail": "The workflow used a broad ci/heavy/** branch trigger for DR24/ALeRCE acquisition, immutable historical ALeRCE verification and source-provenance probes."
+    },
+    {
+      "source": "WKS-02 branch run 46367971294",
+      "status": "VERIFIED",
+      "detail": "A push to ci/heavy/preview6-wks02-leaves-match-20261130 unintentionally started all three Scientific Validation heavy jobs. The WKS-02-specific run 46367971325 failed in unit tests before downloading the label CSV or querying DR24."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "main_commit": "fe1b7d910b9d09f96322fe7b334b1a61c0ea7bbe",
+    "source_branch": "research/external-label-source-review-20261129",
+    "intended_workflow_branch_namespace": "ci/heavy/wks02/**"
+  },
+  "expected_improvement": [
+    "Restrict Scientific Validation heavy execution to ci/heavy/scientific-validation/**.",
+    "Restrict DR24 API live smoke to ci/heavy/dr24-api/**.",
+    "Restrict WKS-02 LEAVES matching to ci/heavy/wks02/**.",
+    "Require matching job-level if expressions and branch filters.",
+    "Add regression tests that reject broad ci/heavy/** triggers.",
+    "Keep workflow_dispatch run_heavy=false by default.",
+    "Do not alter scientific data, model, taxonomy, baseline or acceptance criteria."
+  ],
+  "measurement": {
+    "metrics": {
+      "cross_trigger_count": {
+        "status": "NOT_MEASURED"
+      },
+      "workflow_isolation": {
+        "status": "NOT_VERIFIED"
+      },
+      "source_acquisition": {
+        "status": "NOT_RUN"
+      }
+    },
+    "trade_off": "This change isolates workflow authorization paths. It does not acquire scientific data, establish WKS-02, or validate the model."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "The WKS-02 workflow unit tests exposed a fixture assertion error: the fixture contains seven data rows, not six. The failure occurred before the source download step.",
+      "The failed WKS-02 run 46367971325 did not download the NADC CSV and did not query DR24.",
+      "The unintended Scientific Validation run 46367971294 started the DR24/ALeRCE source-evidence, frozen historical ALeRCE and source-provenance jobs.",
+      "A cancellation attempt through the available browser connector was rejected because the Browser Use project had insufficient credits. The GitHub connector exposes read-only workflow-run inspection and no cancellation action. User cancellation is required for run 46367971294.",
+      "The PR branch now separates the three heavy workflow namespaces and adds a regression test. Exact-head PR checks are still required."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The generic ci/heavy/** branch pattern was shared by multiple workflows, so a WKS-02-only push triggered unrelated Scientific Validation jobs.",
+      "The WKS-02 parser test expected six fixture rows while the fixture actually contains seven."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "VERIFIED",
+    "findings": [
+      "A dedicated heavy branch is not sufficiently scoped when multiple workflows share the same broad branch glob.",
+      "Each external-acquisition workflow must use its own branch namespace and a matching job-level guard.",
+      "A unit-test failure before download means no external data acquisition occurred; it must not be reported as a source-data failure.",
+      "Workflow cancellation must be verified; an attempted cancellation is not a successful cancellation."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Run PR CI after the namespace changes and corrected fixture expectation.",
+      "Verify the WKS-02 workflow triggers only on ci/heavy/wks02/**.",
+      "Verify Scientific Validation triggers only on ci/heavy/scientific-validation/**.",
+      "Verify DR24 API live smoke triggers only on ci/heavy/dr24-api/**.",
+      "User must cancel run 46367971294 if it remains in progress."
+    ],
+    "evidence": []
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Never use a broad ci/heavy/** branch when several workflows have external acquisition jobs.",
+    "Keep DR24/ALeRCE historical acquisition separate from the WKS-02 label-source audit.",
+    "Do not claim WKS-02 acceptance from a candidate search or a workflow status.",
+    "Keep Preview 6 NO-GO until the worksheet evidence is complete."
+  ]
+}
