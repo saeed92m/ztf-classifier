@@ -229,26 +229,35 @@ jobs:
       - name: Acquire source package
         run: |
           set -euo pipefail
+          mkdir -p reports/scientific_validation
           python -m ztf_classifier.validation acquire \
             --benchmark-id star_embed_ztf_40k \
-            --output reports/star_embed/data \
+            --output reports/scientific_validation/ztf_star_embed \
             --code-version "${GITHUB_SHA}"
 
       - name: Audit source schemas, hashes, splits and labels
         run: |
           set -euo pipefail
           python scripts/research/audit_star_embed_source.py \
-            --data-dir reports/star_embed/data \
-            --output reports/star_embed/audit_report.json
+            --data-dir reports/scientific_validation/ztf_star_embed \
+            --output reports/scientific_validation/ztf_star_embed.audit.json
 
-      - name: Upload compact evidence only
+      - name: Remove downloaded Parquet payloads from compact release evidence
+        run: |
+          set -euo pipefail
+          find reports/scientific_validation/ztf_star_embed -maxdepth 1 -type f -name '*.parquet' -delete
+          test -s reports/scientific_validation/ztf_star_embed/ztf_star_embed.evidence.json
+          test -s reports/scientific_validation/ztf_star_embed.acquisition.json
+          test -s reports/scientific_validation/ztf_star_embed.audit.json
+
+      - name: Upload compact scientific validation evidence
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: star-embed-source-audit-${{ github.sha }}
+          name: scientific-validation-heavy
           path: |
-            reports/star_embed/data/data.evidence.json
-            reports/star_embed/data/data.evidence.query.json
-            reports/star_embed/audit_report.json
+            reports/scientific_validation/ztf_star_embed/**
+            reports/scientific_validation/ztf_star_embed.acquisition.json
+            reports/scientific_validation/ztf_star_embed.audit.json
           if-no-files-found: warn
           retention-days: 30
