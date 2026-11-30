@@ -54,7 +54,9 @@
       "An intermediate changed-file selection edit produced a truncated workflow block; immediate file inspection detected it and the full format job was replaced before relying on any new CI result. No scientific data acquisition was triggered by this edit.",
       "After the merge-base fix, the first real PR #329 format run 46369458490 discovered five unformatted files: src/ztf_classifier/api/app.py, src/ztf_classifier/api/schemas.py, src/ztf_classifier/features/dr24_native.py, tests/integration/test_dr24_api_live_smoke.py, and tests/integration/test_dr24_batch_workbench_ui.py.",
       "Ruff's exact formatting changes were applied to those five files on PR #329. These are formatting-only edits; the next exact-head run must verify them.",
-      "The lint path is conditional: scripts/research is included when that directory exists. This supports PR #338 without breaking PR #329, where the research script is not present."
+      "The lint path is conditional: scripts/research is included when that directory exists. This supports PR #338 without breaking PR #329, where the research script is not present.",
+      "The first full-history/regex format workflow edit left a stale fragment at the end of ci.yml. GitHub rejected the workflow before creating jobs on PR #338 run 46370207216 and PR #329 run 46370212271.",
+      "The stale fragment was removed from both branches. The regression test now requires ci.yml to end at the CI Gate success line. The repaired workflow still requires a new successful run before validation can be claimed."
     ]
   },
   "failure_analysis": {
@@ -62,7 +64,8 @@
     "root_causes": [
       "A shallow base fetch did not include the merge-base commit.",
       "The process-substitution pipeline did not propagate the git diff failure under set -e, so the empty array was treated as no files.",
-      "Research scripts were outside the Ruff lint and format scopes."
+      "Research scripts were outside the Ruff lint and format scopes.",
+      "An intermediate scripted block replacement did not remove the old trailing format-step fragment, leaving invalid YAML after the CI Gate job."
     ]
   },
   "regression": {
@@ -72,7 +75,8 @@
       "Verify the format job discovers changed Python files and runs Ruff format.",
       "Verify Ruff lint includes the WKS-02 research script.",
       "Confirm the latest exact-head format log lists every changed Python file under src, tests and scripts/research.",
-      "Verify the latest exact-head format check passes after the five Ruff formatting repairs."
+      "Verify the latest exact-head format check passes after the five Ruff formatting repairs.",
+      "Verify GitHub accepts the repaired ci.yml and starts Format Check, Lint, Test Suite, Runtime Smoke, Build and Dependency Audit jobs."
     ],
     "evidence": []
   },
