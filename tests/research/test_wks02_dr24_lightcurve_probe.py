@@ -108,7 +108,7 @@ def test_probe_selection_enforces_hard_maximum() -> None:
     per_source = [
         {
             "source_id": source_id,
-            "candidate_status": "MULTIPLE_CANDIDATES_WITHIN_1_ARCSEC",
+            "candidate_status": "SINGLE_CANDIDATE_WITHIN_1_ARCSEC",
         }
         for source_id in source_ids
     ]
