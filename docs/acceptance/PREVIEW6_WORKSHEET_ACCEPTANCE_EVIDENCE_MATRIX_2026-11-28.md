@@ -632,7 +632,7 @@ A push to `ci/heavy/dr24-api/preview6-live-smoke-20261130` also triggered the Sc
 - The regression test requires three scoped job conditions and rejects the broad `refs/heads/ci/heavy/` prefix.
 - The same workflow and regression test correction is present on PR #338.
 
-**Status:** IMPLEMENTED; latest exact-head CI and test verification is pending. This change prevents unrelated WKS-02 and DR24 API branch pushes from starting Scientific Validation heavy acquisition.
+**Status:** VERIFIED on PR #338 head `582cdb58cf09853cf5b3015472f14fe7b1abe344` by CI run [46424485191](https://github.com/saeed92m/ztf-classifier/actions/runs/46424485191), which passed Format, Ruff lint, lifecycle, tests, runtime smoke, package verification, dependency audit and CI gate. WKS-02 branch run [46424633726](https://github.com/saeed92m/ztf-classifier/actions/runs/46424633726) executed the WKS-02 workflow without triggering Scientific Validation. This change prevents unrelated WKS-02 and DR24 API branch pushes from starting Scientific Validation heavy acquisition.
 
 
 ## 15. Exact-head CI skipped-test and warning audit — 2026-11-30
