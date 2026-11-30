@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       run_heavy:
-        description: "Run the bounded 100-source LEAVES-to-DR24 candidate search."
+        description: "Run the bounded 100-source LEAVES-to-DR24 candidate search and 10-OID Lightcurves probe."
         required: true
         default: false
         type: boolean
