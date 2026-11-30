@@ -107,6 +107,25 @@ Current PR #329 head: `10aec8f79aa18855f03f8f6bbcb7738259456d6e`.
 - Temporary Actions artifact: ID `15316079760`, size 174,472,771 bytes, archive SHA-256 `81ae6ef9497cd8d66a5762837a5345ef3b8c789e3575f6c45dccf625a065fbad`. This is not a public release.
 - The GitHub publish job was skipped. No Preview 6 tag or release exists.
 
-The worksheet contains 15 mapped claims. The binding scope-freeze policy tracks 16 gates, including the separate Park presentation/handoff gate G16. The 100,000-labelled-light-curve minimum comes from the technical project document and the active scope freeze; it is not a literal numeric requirement in worksheet AP-02-140503.
+The worksheet contains 15 mapped claims (WKS-01–WKS-15). It does not set a fixed 100,000-light-curve minimum. The Project Owner's active Preview 6 scope reset defers the separate 100,000-light-curve target until after Preview 6. Do not treat it as a Preview 6 acceptance gate.
 
 **Release decision remains NO-GO.** The current feature action reports `classification_status=NOT_EVALUATED`. The labelled cohort, accepted classifier, calibration, abstention, distinct anomaly evaluation, SHAP, independent/temporal validation, full end-to-end installed workflow, Park target-machine acceptance and written evaluation/distribution terms remain incomplete.
+
+
+## Latest exact-head verification — 2026-11-30
+
+PR #329 head: `80fd2ce6d5bcad696593c95484c2551d62ed4b0b`.
+
+- CI [46323070252](https://github.com/saeed92m/ztf-classifier/actions/runs/46323070252): all 8 jobs passed; **824 passed, 14 skipped, 9 warnings**; 83% total coverage.
+- CodeQL [46323070814](https://github.com/saeed92m/ztf-classifier/actions/runs/46323070814): passed.
+- Product Scope Audit [46323070261](https://github.com/saeed92m/ztf-classifier/actions/runs/46323070261): passed.
+- DR24 Batch Workbench UI Contract [46323070251](https://github.com/saeed92m/ztf-classifier/actions/runs/46323070251): passed; this was the deterministic offline browser contract.
+- Scientific Validation [46323070266](https://github.com/saeed92m/ztf-classifier/actions/runs/46323070266): benchmark/lifecycle contract passed. Historical ALeRCE, source-provenance and DR24/ALeRCE source-backed jobs were skipped. This is not scientific model validation.
+- Windows Desktop Preview Build [46323070255](https://github.com/saeed92m/ztf-classifier/actions/runs/46323070255): hosted Windows runtime, installer, install, launch and uninstall passed. Live DR24 smoke and GitHub publication were skipped.
+- Windows artifact ID: `15335252023`; size 174,470,133 bytes; archive SHA-256 `f193d2450abfff5544ea8c271fea4e63b83fbc12bb8b5fe306c1a933c7ddd474`; expires 2026-12-13. This is a temporary Actions artifact, not a GitHub Release.
+- The current exact-head build did not run live DR24 acquisition. The manifest must record `dr24_live_smoke_status=NOT_RUN`.
+- PR #329 remains open and Draft. No tag or release exists.
+
+The scientific limitations remain unchanged: WKS-02 labelled-data provenance and DR24 association are unverified; DR24 QC/features remain experimental; model training/comparison, calibration, abstention, anomaly evaluation, SHAP and independent validation are not established; and the installed application does not yet execute the accepted scientific model workflow.
+
+**Release decision remains NO-GO.** The 100,000-light-curve target is deferred and is not a Preview 6 worksheet gate. Do not publish or distribute this candidate until worksheet evidence, clean target-machine acceptance and written Park evaluation/distribution terms are complete.
