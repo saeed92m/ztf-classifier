@@ -226,10 +226,9 @@ def run_probe(
     if match.get("query_error_count") != 0:
         raise RuntimeError("The DR24 Objects Table candidate search has query errors.")
 
-    quality_candidate_mask = (
-        candidates["within_1_arcsec"].astype(bool)
-        & pd.to_numeric(candidates["ngoodobsrel"], errors="coerce").gt(0)
-    )
+    quality_candidate_mask = candidates["within_1_arcsec"].astype(bool) & pd.to_numeric(
+        candidates["ngoodobsrel"], errors="coerce"
+    ).gt(0)
     filtercode = candidates["filtercode"].astype("string").str.lower()
     eligible_g_r_candidate_count = int(
         (quality_candidate_mask & filtercode.isin({"zg", "zr"})).sum()
@@ -347,9 +346,11 @@ def run_probe(
         "excluded_i_band_candidate_count": excluded_i_band_candidate_count,
         "selected_filtercode_counts": {
             str(key): int(value)
-            for key, value in pd.Series(
-                [str(item["filtercode"]).lower() for item in selected]
-            ).value_counts().items()
+            for key, value in (
+                pd.Series([str(item["filtercode"]).lower() for item in selected])
+                .value_counts()
+                .items()
+            )
         },
         "requested_oid_count": len(requested_oids),
         "returned_oid_count": len(returned_oids),
