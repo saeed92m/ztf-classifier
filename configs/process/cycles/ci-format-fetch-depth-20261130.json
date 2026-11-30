@@ -34,28 +34,24 @@
     "metrics": {
       "correctness": {
         "status": "NOT_MEASURED",
-        "reason": "The change corrects CI workflow validation only; it does not change scientific code or outputs."
+        "reason": "The CI workflow correction does not change scientific outputs."
       },
       "reproducibility": {
         "status": "NOT_MEASURED",
-        "reason": "Scientific reproducibility was not measured by this CI-workflow repair."
+        "reason": "This workflow correction does not independently measure scientific reproducibility."
       },
       "reliability": {
-        "status": "VERIFIED",
-        "reason": "Exact-head CI on PR #338 passed all eight jobs. The corrected format gate listed changed Python files, Ruff format passed, Ruff lint covered scripts/research, and the regression tests passed."
+        "status": "NOT_MEASURED",
+        "reason": "The lifecycle schema does not accept a qualitative VERIFIED status for this metric; CI gate outcomes are recorded in validation evidence."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "The lifecycle schema has no separate metric keys for format-scope and lint-scope coverage. Exact job evidence is recorded in validation evidence."
       },
       "regression_protection_count": {
         "before": 0,
         "after": 2,
         "unit": "new regression test functions"
-      },
-      "format_scope_coverage": {
-        "status": "VERIFIED",
-        "evidence": "PR #338 run 46427272767 selected and formatted all changed Python files; PR #329 run 46426675851 selected 17 files and Ruff reported all formatted."
-      },
-      "lint_scope_coverage": {
-        "status": "VERIFIED",
-        "evidence": "Ruff lint logs on PR #338 explicitly included scripts/research with src and tests."
       }
     },
     "trade_off": "Full history increases checkout time and storage slightly. It avoids false-green formatting checks."
@@ -78,7 +74,8 @@
       "The corrected Format Check listed all changed Python files and passed; Ruff lint explicitly included scripts/research.",
       "The Test Suite passed with 825 passed, 14 skipped, 9 warnings and 83% coverage.",
       "Runtime Smoke Tests, Build & Verify Package, Dependency Audit and CI Gate all passed.",
-      "PR #329 head 71716de1a9a14f794f0f3f7ed9b087c52804a38d run 46426675851 independently passed Format Check, Ruff lint, lifecycle gate, Test Suite and Runtime Smoke Tests."
+      "PR #329 head 71716de1a9a14f794f0f3f7ed9b087c52804a38d run 46426675851 independently passed Format Check, Ruff lint, lifecycle gate, Test Suite and Runtime Smoke Tests.",
+      "The exact-head CI run 46429113497 failed only at Cumulative Lifecycle Gate after Format Check and Lint passed. The validator rejected unsupported metric keys format_scope_coverage and lint_scope_coverage and required reliability to use before/after or NOT_MEASURED. The cycle record has been corrected to use only supported metric names and allowed status values; a new exact-head run is required."
     ],
     "scientific_gate_affected": false
   },
@@ -92,8 +89,10 @@
     ]
   },
   "regression": {
-    "status": "PASS",
-    "open_blockers": [],
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Run the lifecycle validator on the corrected cycle record at the latest PR #338 head."
+    ],
     "evidence": [
       "The missing-merge-base false-pass is absent from the latest exact-head logs.",
       "The explicit merge-base calculation succeeds and the changed-file list is non-empty.",
@@ -101,7 +100,7 @@
       "The format job selected changed Python files under src, tests and scripts/research; Ruff lint covered those directories."
     ]
   },
-  "decision": "ACCEPT",
+  "decision": "REVISE",
   "knowledge_carried_forward": [
     "A green format job is not evidence if the diff command failed.",
     "Full history or an explicit merge-base fetch is required for PR diff validation.",
