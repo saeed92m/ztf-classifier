@@ -617,3 +617,19 @@ The feature endpoint provides limited WKS-03/WKS-04 implementation evidence only
 - This verifies the publisher snapshot's bytes and member inventory only.
 
 **Acceptance interpretation:** source-backed reachability and frozen archive integrity are now reproducible. These results do not train or validate the Preview 6 model, establish labels, calibration, abstention, anomaly detection or SHAP, or satisfy Park acceptance. WKS-01 remains PARTIAL; WKS-02 is addressed separately by the LEAVES candidate-association pilot.
+
+
+## 17. Heavy workflow namespace isolation — 2026-11-30
+
+### Finding
+
+A push to `ci/heavy/dr24-api/preview6-live-smoke-20261130` also triggered the Scientific Validation heavy jobs because the workflow still accepted the broad `ci/heavy/**` branch pattern. Run [46397171786](https://github.com/saeed92m/ztf-classifier/actions/runs/46397171786) completed all four jobs, but the cross-trigger was not intended.
+
+### Correction
+
+- Scientific Validation workflow-level push branches now use only `ci/heavy/scientific-validation/**`.
+- All three heavy job conditions use the exact `refs/heads/ci/heavy/scientific-validation/` prefix.
+- The regression test requires three scoped job conditions and rejects the broad `refs/heads/ci/heavy/` prefix.
+- The same workflow and regression test correction is present on PR #338.
+
+**Status:** IMPLEMENTED; latest exact-head CI and test verification is pending. This change prevents unrelated WKS-02 and DR24 API branch pushes from starting Scientific Validation heavy acquisition.
