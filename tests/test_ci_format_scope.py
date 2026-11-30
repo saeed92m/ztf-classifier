@@ -1,7 +1,33 @@
+import re
 from pathlib import Path
+
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 CI_WORKFLOW = ROOT / ".github" / "workflows" / "ci.yml"
+
+
+def test_ci_workflow_is_valid_yaml_without_duplicate_job_keys() -> None:
+    workflow_text = CI_WORKFLOW.read_text(encoding="utf-8")
+    workflow = yaml.safe_load(workflow_text)
+
+    assert isinstance(workflow, dict)
+    jobs = workflow.get("jobs")
+    assert isinstance(jobs, dict)
+
+    jobs_block = workflow_text.split("\njobs:\n", maxsplit=1)[1]
+    declared_job_names = re.findall(
+        r"^  ([A-Za-z0-9_-]+):\\s*$",
+        jobs_block,
+        flags=re.MULTILINE,
+    )
+
+    assert declared_job_names
+    assert len(declared_job_names) == len(set(declared_job_names)), (
+        "Duplicate GitHub Actions job keys detected: "
+        f"{declared_job_names}"
+    )
+    assert set(declared_job_names) == set(jobs)
 
 
 def test_format_check_uses_complete_history_and_explicit_merge_base() -> None:
