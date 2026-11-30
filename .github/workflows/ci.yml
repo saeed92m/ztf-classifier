@@ -41,7 +41,7 @@ jobs:
         run: python -m pip check
 
       - name: Run Ruff lint
-        run: python -m ruff check src tests
+        run: python -m ruff check src tests scripts/research
 
   format:
     name: Format Check
@@ -49,6 +49,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v7
@@ -65,10 +67,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git fetch origin "${GITHUB_BASE_REF:-main}" --depth=1
-          mapfile -t files < <(git diff --name-only "origin/${GITHUB_BASE_REF:-main}...HEAD" -- 'src/**/*.py' 'tests/**/*.py')
+          base_branch="${GITHUB_BASE_REF:-main}"
+          git fetch origin "$base_branch"
+          base_ref="origin/$base_branch"
+          merge_base="$(git merge-base "$base_ref" HEAD)"
+          mapfile -t files < <(git diff --name-only "$merge_base" HEAD -- 'src/**/*.py' 'tests/**/*.py' 'scripts/research/**/*.py')
           if [ "${#files[@]}" -eq 0 ]; then
-            echo "No changed Python source/test files require formatting validation."
+            echo "No changed Python source/test/research files require formatting validation."
             exit 0
           fi
           python -m ruff format --check "${files[@]}"
