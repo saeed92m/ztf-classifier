@@ -580,3 +580,40 @@ This upgrades WKS-01 evidence from metadata-only reachability to a successful, b
 The feature endpoint provides limited WKS-03/WKS-04 implementation evidence only. Its QC policy and feature schema remain experimental; no time conversion, color correction, OID grouping or model inference is performed. No classification performance is established.
 
 **Status:** WKS-01 remains PARTIAL pending broader source/edge-state coverage and end-to-end product acceptance. WKS-03 remains PARTIAL. WKS-04 remains NOT VERIFIED for accepted model use. Preview 6 remains NO-GO.
+
+
+## 16. Source-backed reference and frozen archive evidence — 2026-11-30
+
+### Workflow execution
+
+- Scientific Validation run: [46397171786](https://github.com/saeed92m/ztf-classifier/actions/runs/46397171786).
+- Code revision: `c8c9cb526cca0714f9b1b9a3fd772921f1050bce`, based on PR #329 head `d70974cd0d102795e5df829bca2bef9a98dd1d6b).
+- All four jobs passed: benchmark/lifecycle contract, source provenance, DR24/ALeRCE source-backed evidence, and immutable historical ALeRCE archive verification.
+- External evidence artifact: `15368021928`, SHA-256 `f305f2adc4744ee5f9edc69f0b4b48862ce29ec54261e6b8d30d0c4329951446`.
+
+### DR24 Objects Table metadata
+
+- 150 unique OIDs, selected deterministically by lexicographic OID order from one HATS partition.
+- Returned columns: `oid`, `ra`, `dec`, `ngoodobsrel`; no class labels or light curves.
+- `ngoodobsrel`: median 1, mean 26.1267, maximum 119; 57/150 rows have zero.
+- Response SHA-256: `4cc5827cd077252ceca99af587e4091e5cb5b4e7ca00a45d0d3a07bbfaaa52c7`.
+- This verifies a bounded catalog metadata query only. The selection is not representative.
+
+### ALeRCE reference predictions
+
+- 150 unique OIDs and 8 predicted classes.
+- Class distribution: Periodic-Other 53, E 25, LPV 23, YSO 20, CEP 14, RRL 11, CV/Nova 3, SNIa 1.
+- Classifier versions: `lc_classifier_1.1.13` 143 rows; `hierarchical_rf_1.1.0` 7 rows.
+- Probability range 0.15336–0.773356; mean 0.378558; 119/150 below 0.5.
+- Response SHA-256: `5ecdeff0edc52bd7ba920acdf2a28847aa0ed7826d48c15671b1c3db493b8e7d`.
+- These are live ALeRCE reference predictions, not independent ground truth and not calibrated probabilities from this project.
+
+### Frozen historical ALeRCE archive
+
+- Artifact: `15369421447`.
+- Archive MD5: `f0c8c47fb530613718a3cf0c4678a3e4`.
+- Archive SHA-256: `427c258d7c53d8709845818add42af71968887f81271b39e568ba7e384952878`.
+- All three required archive members are present.
+- This verifies the publisher snapshot's bytes and member inventory only.
+
+**Acceptance interpretation:** source-backed reachability and frozen archive integrity are now reproducible. These results do not train or validate the Preview 6 model, establish labels, calibration, abstention, anomaly detection or SHAP, or satisfy Park acceptance. WKS-01 remains PARTIAL; WKS-02 is addressed separately by the LEAVES candidate-association pilot.
