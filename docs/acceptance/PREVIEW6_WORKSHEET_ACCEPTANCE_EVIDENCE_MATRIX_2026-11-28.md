@@ -657,3 +657,16 @@ The exact test names, reasons and impacts are recorded in `configs/process/cycle
 These warnings did not fail CI, but must not be hidden. The numerical warnings require scientific edge-case review. The confusion-matrix warning requires fixed class-label shape. The deprecation warning is technical debt.
 
 **Acceptance impact:** 826 executed tests passed, but the 14 skips leave benchmark, model-artifact and live-integration evidence gaps. This CI run does not establish model validation or Preview 6 scientific acceptance.
+
+
+## 16. WKS-02 test-collection false green — 2026-11-30
+
+PR #338 CI run [46417048048](https://github.com/saeed92m/ztf-classifier/actions/runs/46417048048) passed Format Check, Ruff lint and the lifecycle gate, but failed the test suite: **823 passed, 1 failed, 14 skipped, 9 warnings**.
+
+The failure was `tests/research/test_wks02_dr24_lightcurve_probe.py::test_probe_selection_enforces_hard_maximum`. The test expected ten OIDs from one source, but the selector intentionally chooses at most two OIDs per source to preserve source diversity. The test fixture is corrected to use twenty distinct sources, one OID each. The selector policy was not weakened.
+
+A separate workflow issue was found: the WKS-02 workflow used `unittest` to invoke a module whose tests are plain pytest functions. That command could pass while collecting zero tests. The workflow now installs pinned `pytest==9.1.1` and explicitly runs both WKS-02 test modules with `python -m pytest -q`.
+
+The heavy WKS-02 run [46417174647](https://github.com/saeed92m/ztf-classifier/actions/runs/46417174647) started before this correction. Its preflight test step is not accepted as complete test evidence. A new heavy run is required after the current run finishes.
+
+**Status:** test fixture and workflow corrected, not yet verified. WKS-02 remains NOT VERIFIED; no physical identity is confirmed.
