@@ -6,6 +6,7 @@ import hashlib
 import json
 import math
 from collections import Counter
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -74,10 +75,8 @@ def _audit_band(
     for field in ("target", "past_feat_dynamic_real", "mjd"):
         if field in arrays and len(arrays[field]) != length:
             errors.append(
-                (
-                    f"{source_id}: {band_name}.{field} length "
-                    f"{len(arrays[field])} != {length}"
-                )
+                f"{source_id}: {band_name}.{field} length "
+                f"{len(arrays[field])} != {length}"
             )
 
     if "feat_dynamic_real" in arrays and len(arrays["feat_dynamic_real"]) not in {
@@ -102,7 +101,7 @@ def _audit_band(
     )
 
     times = [float(value) for value in arrays.get("mjd", []) if _finite(value)]
-    if any(right < left for left, right in zip(times, times[1:])):
+    if any(right < left for left, right in pairwise(times)):
         counters[f"{band_name}_nonmonotonic_mjd_sources"] += 1
 
 
@@ -200,10 +199,8 @@ def audit_parquet_files(
                             all_id_classes.add(label)
                             if label not in ID_CLASSES:
                                 errors.append(
-                                    (
-                                        f"{source_id}: unexpected in-distribution "
-                                        f"label {label!r}"
-                                    )
+                                    f"{source_id}: unexpected in-distribution "
+                                    f"label {label!r}"
                                 )
 
                     period = row.get("period")
@@ -265,10 +262,8 @@ def audit_parquet_files(
 
     if expected_total_rows is not None and total_rows != expected_total_rows:
         errors.append(
-            (
-                f"dataset row count changed: expected {expected_total_rows}, "
-                f"got {total_rows}"
-            )
+            f"dataset row count changed: expected {expected_total_rows}, "
+            f"got {total_rows}"
         )
     if all_id_classes != ID_CLASSES:
         errors.append(
