@@ -28,7 +28,7 @@ def test_windows_live_dr24_smoke_requires_explicit_manual_opt_in() -> None:
     assert "Verify matching Scientific Validation run" in workflow
     assert "scientific-validation-heavy" in workflow
     assert "source_backed_scientific_evidence=PASS" in workflow
-    assert 'run.get("path") != ".github/workflows/scientific-validation.yml"' in workflow
+    assert 'run.get("path", "").split("@", 1)[0] != ".github/workflows/scientific-validation.yml"' in workflow
     assert 'evidence.get("artifact_hashes_verified") != 5' in workflow
     assert 'len(data.get("schema_sha256", "")) != 64' in workflow
     assert 'audit.get("source_data_release") != "ZTF DR23"' in workflow
