@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "star-embed-source-audit-20261201",
+  "objective": "Acquire and audit a public labelled ZTF benchmark required by Preview 6 worksheet claim WKS-02, without changing the v0.2.0 baseline or production inference.",
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "base_branch": "main",
+    "scientific_baseline": "v0.2.0 immutable",
+    "scope": "Preview 6 worksheet AP-02-140503 only"
+  },
+  "scope_decision": {
+    "basis": "Founder direction recorded in Issue #158: StarEmbed is deferred unless a worksheet claim requires it.",
+    "worksheet_requirement": "Section 2-10 requires public labelled datasets for model training, with version, object IDs, label provenance and processing history.",
+    "use": "StarEmbed is treated only as a separate ZTF DR23 labelled benchmark. It is not merged with CPVS, LEAVES, ALeRCE or DR24 labels.",
+    "limits": [
+      "This acquisition does not establish a DR24 source-ID association.",
+      "This acquisition does not validate DR24 transfer performance.",
+      "The anom split is an OOD-labelled holdout, not universal scientific anomaly ground truth.",
+      "No model training, production model replacement, baseline change or release publication is performed."
+    ]
+  },
+  "expected_improvement": [
+    "immutable source revision and artifact hashes",
+    "audited split and source-ID isolation",
+    "verified class and nested light-curve schemas",
+    "reproducible label and data provenance"
+  ],
+  "measurement": {
+    "correctness": "NOT_MEASURED",
+    "reproducibility": "NOT_MEASURED",
+    "reliability": "NOT_MEASURED"
+  },
+  "validation": {
+    "status": "PENDING",
+    "evidence": [
+      "Added a streaming Parquet audit for all five StarEmbed source files.",
+      "Added tests for source-ID leakage and label taxonomy errors.",
+      "Workflow uploads compact evidence manifests only; raw dataset files remain outside Git and are not uploaded as workflow artifacts."
+    ]
+  },
+  "failure_analysis": {
+    "status": "PENDING",
+    "root_causes": []
+  },
+  "regression": {
+    "status": "PENDING",
+    "open_blockers": [
+      "Verify actual Hugging Face revision and all five file hashes.",
+      "Verify row counts, class taxonomy, source-ID uniqueness and split isolation.",
+      "Verify nested light-curve array schemas and measurement integrity.",
+      "After source audit, design a source-faithful feature adapter and compare XGBoost/LightGBM using official splits.",
+      "Keep DR24 transfer and cross-release compatibility as separate validation tasks."
+    ]
+  },
+  "decision": "RESEARCH_ONLY",
+  "knowledge_carried_forward": [
+    "No source dataset is accepted until acquisition and audit pass.",
+    "StarEmbed DR23 data are not silently treated as DR24 observations.",
+    "Source labels, reference predictions and model predictions remain separate.",
+    "All raw data remain outside Git."
+  ]
+}
