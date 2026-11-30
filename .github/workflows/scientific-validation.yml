@@ -5,7 +5,7 @@ on:
   push:
     branches:
       - main
-      - "ci/heavy/**"
+      - "ci/heavy/scientific-validation/**"
   workflow_dispatch:
     inputs:
       run_heavy:
@@ -18,7 +18,7 @@ permissions:
   contents: read
 
 jobs:
-  # Heavy source acquisition runs on ci/heavy/** push only, or on an
+  # Heavy source acquisition runs on ci/heavy/scientific-validation/** push only, or on an
   # explicitly authorized workflow_dispatch. Pull-request runs remain lightweight.
   registry-contract:
     name: Validate benchmark and cumulative lifecycle contracts
@@ -54,7 +54,7 @@ jobs:
     name: Execute DR24 and ALeRCE source-backed evidence
     if: >-
       (github.event_name == 'workflow_dispatch' && inputs.run_heavy == true) ||
-      (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/ci/heavy/'))
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/ci/heavy/scientific-validation/'))
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -100,7 +100,7 @@ jobs:
     name: Verify immutable historical ALeRCE reference
     if: >-
       (github.event_name == 'workflow_dispatch' && inputs.run_heavy == true) ||
-      (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/ci/heavy/'))
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/ci/heavy/scientific-validation/'))
     runs-on: ubuntu-latest
     timeout-minutes: 150
     strategy:
