@@ -62,6 +62,7 @@ def select_probe_candidates(
         "dr24_ra_deg",
         "dr24_dec_deg",
         "ngoodobsrel",
+        "filtercode",
         "separation_arcsec",
         "within_1_arcsec",
     }
@@ -74,6 +75,7 @@ def select_probe_candidates(
     eligible = candidates.loc[
         candidates["within_1_arcsec"].astype(bool)
         & pd.to_numeric(candidates["ngoodobsrel"], errors="coerce").gt(0)
+        & candidates["filtercode"].astype("string").str.lower().isin({"zg", "zr"})
     ].copy()
     if eligible.empty:
         return []
@@ -224,6 +226,17 @@ def run_probe(
     if match.get("query_error_count") != 0:
         raise RuntimeError("The DR24 Objects Table candidate search has query errors.")
 
+    quality_candidate_mask = (
+        candidates["within_1_arcsec"].astype(bool)
+        & pd.to_numeric(candidates["ngoodobsrel"], errors="coerce").gt(0)
+    )
+    filtercode = candidates["filtercode"].astype("string").str.lower()
+    eligible_g_r_candidate_count = int(
+        (quality_candidate_mask & filtercode.isin({"zg", "zr"})).sum()
+    )
+    excluded_i_band_candidate_count = int(
+        (quality_candidate_mask & filtercode.eq("zi")).sum()
+    )
     selected = select_probe_candidates(
         candidates,
         match.get("per_source", []),
@@ -325,9 +338,18 @@ def run_probe(
         "catalog_path": DR24_LIGHTCURVES_HATS,
         "lookup_index": "objectid",
         "selection_policy": (
-            "Within 1 arcsec, ngoodobsrel > 0; one OID per source before "
-            "a second OID per ambiguous source; deterministic status priority."
+            "Within 1 arcsec, ngoodobsrel > 0, and Objects Table filtercode in "
+            "{zg, zr}; one OID per source before a second OID per ambiguous "
+            "source; deterministic status priority."
         ),
+        "eligible_g_r_candidate_count": eligible_g_r_candidate_count,
+        "excluded_i_band_candidate_count": excluded_i_band_candidate_count,
+        "selected_filtercode_counts": {
+            str(key): int(value)
+            for key, value in pd.Series(
+                [str(item["filtercode"]).lower() for item in selected]
+            ).value_counts().items()
+        },
         "requested_oid_count": len(requested_oids),
         "returned_oid_count": len(returned_oids),
         "missing_oid_count": len(missing_oids),
