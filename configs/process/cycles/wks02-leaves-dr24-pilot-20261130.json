@@ -17,6 +17,16 @@
       "source": "PR #338 WKS-02 workflow run 46417174647",
       "status": "VERIFIED",
       "detail": "The bounded source audit, 100-source DR24 candidate search and 10-OID Lightcurves retrieval completed; test preflight was incomplete because pytest-style tests were not collected."
+    },
+    {
+      "source": "Corrected WKS-02 pilot run 46424633726",
+      "status": "VERIFIED",
+      "detail": "Corrected pytest preflight; source audit and 100-source candidate search artifact 15380912465. Artifact SHA-256 930075d85994b894e49bfba25cafffa8420f58fcd5b55d8fcb8d78419a5ae8f0."
+    },
+    {
+      "source": "Same-filter OID grouping probe run 46427082638",
+      "status": "VERIFIED",
+      "detail": "Five source pairs, two zg OIDs per source, distinct fieldid/rcid; artifact 15384915440. Artifact SHA-256 b3f4fbf83f81d1a8a2521b3d03e6b3b505596f31c074e7197c4773eff5c3deda."
     }
   ],
   "baseline": {
@@ -60,7 +70,14 @@
       "exact_duplicate_rows": 0,
       "conflicting_ids": 81,
       "asassn_v_unparseable_ids": 409,
-      "eligible_asassn_v_ids": 474813
+      "eligible_asassn_v_ids": 474813,
+      "unparseable_coordinate_diagnostic": {
+        "total": 409,
+        "dec_seconds_exactly_60": 375,
+        "ra_seconds_exactly_60": 34,
+        "other_invalid_sexagesimal_components": 0,
+        "interpretation": "Non-normalized sexagesimal seconds are a strong source-format hypothesis; do not silently normalize identifiers."
+      }
     },
     "sample": {
       "size": 100,
@@ -100,6 +117,15 @@
       "retrieved_epochs": 3668,
       "good_epochs": 3096,
       "good_epoch_fraction": 0.8440567066521265
+    },
+    "same_filter_probe": {
+      "source_pairs": 5,
+      "oids_per_source": 2,
+      "filtercode": "zg",
+      "distinct_fieldid_and_rcid": true,
+      "oid_pair_separation_arcsec_min": 0.034,
+      "oid_pair_separation_arcsec_max": 0.133,
+      "identity_confirmed": false
     }
   },
   "validation": {
@@ -109,9 +135,12 @@
       "Full CSV audit: 1,112,515 rows, 1,100,564 unique IDs, 13 class strings, zero null cells, zero exact duplicate rows, 81 conflicting ASASSN-V IDs and 409 unparseable ASASSN-V identifiers.",
       "100-source DR24 Objects Table candidate search completed with 701 unique OIDs and zero query errors. 64 sources had candidates within 10 arcsec; 50 within 1 arcsec; 49 of those 50 were ambiguous.",
       "Ten distinct OIDs were retrieved from DR24 Lightcurves; zero missing OIDs or query errors; all epoch counts matched metadata; per-OID raw-data hashes recorded.",
-      "The previous heavy run used unittest for a pytest-style module. The probe tests were not collected, so the workflow's preflight is not accepted."
+      "The previous heavy run used unittest for a pytest-style module. The probe tests were not collected, so the workflow's preflight is not accepted.",
+      "Corrected heavy run 46424633726 completed the bounded 100-source source audit and candidate search; artifact 15380912465 SHA-256 930075d85994b894e49bfba25cafffa8420f58fcd5b55d8fcb8d78419a5ae8f0.",
+      "Same-filter probe run 46427082638 retrieved two zg OIDs for each of five sources. Each pair has distinct fieldid/rcid; the OID positions are 0.034–0.133 arcsec apart. Artifact 15384915440 SHA-256 b3f4fbf83f81d1a8a2521b3d03e6b3b505596f31c074e7197c4773eff5c3deda.",
+      "Independent parsing of all 409 excluded ASASSN-V designations found exactly 375 declination seconds=60.0 and 34 right-ascension seconds=60.0, with no other invalid sexagesimal components. This supports a non-normalized designation hypothesis but does not authorize coordinate normalization."
     ],
-    "scientific_gate_affected": false
+    "scientific_gate_affected": true
   },
   "failure_analysis": {
     "status": "SUPPORTED",
@@ -120,7 +149,9 @@
       "The 100-object sample is dominated by SR and contains only seven class strings.",
       "409 ASASSN-V IDs did not match the expected coordinate-designation parser.",
       "The J2000 designation coordinates were not propagated for proper motion.",
-      "The test workflow did not collect pytest-style tests in its previous configuration."
+      "The test workflow did not collect pytest-style tests in its previous configuration.",
+      "All 409 unparseable ASASSN-V designations match the expected identifier pattern but have a seconds component exactly equal to 60.0: 375 declination cases and 34 right-ascension cases. This likely reflects a non-normalized sexagesimal boundary; canonical coordinates and publisher semantics are still required.",
+      "The five same-filter OID pairs have distinct fieldid/rcid values and near-identical positions, consistent with repeated observations in overlapping DR24 fields/quadrants. This is not independent physical-identity confirmation."
     ]
   },
   "knowledge_extraction": {
@@ -130,17 +161,20 @@
       "The source CSV is byte-identical to the previously audited file.",
       "A positional association to DR24 OIDs is highly ambiguous in this bounded sample; 49/50 primary-radius sources have multiple candidate OIDs.",
       "A bounded DR24 Lightcurves retrieval is technically possible for the ten selected OIDs, but it does not confirm physical identity.",
-      "The 100-source sample is not suitable for class-performance evaluation or model training without broader taxonomy coverage and a validated split."
+      "The 100-source sample is not suitable for class-performance evaluation or model training without broader taxonomy coverage and a validated split.",
+      "The 409 parser exclusions are not random malformed strings: every case has exactly 60.0 seconds in RA or Dec. The source identifier must remain unchanged until canonical coordinates are obtained from an approved source.",
+      "The five same-filter OID pairs show that one LEAVES source can map to multiple DR24 OIDs in different fields/quadrants; OID multiplicity must not be treated as multiple astrophysical objects."
     ]
   },
   "regression": {
     "status": "NOT_VERIFIED",
     "open_blockers": [
-      "Repeat the heavy workflow after correcting pytest collection and the hard-cap fixture.",
       "Investigate all 81 conflicting source IDs and 409 unparseable ASASSN-V identifiers; preserve their exclusions and provenance.",
       "Investigate the 49 ambiguous primary-radius source associations without nearest-only joins.",
       "Assess class coverage across all source namespaces; do not generalize the ASASSN-V-only sample to the full LEAVES dataset.",
-      "Do not admit the data to model training or production until source-to-DR24 association and label semantics are validated."
+      "Do not admit the data to model training or production until source-to-DR24 association and label semantics are validated.",
+      "Obtain a rights-cleared canonical ASAS-SN RAJ2000/DEJ2000 source or written publisher clarification for the 409 non-normalized designations; do not silently carry 60.0 seconds.",
+      "Independently adjudicate the five same-filter OID pairs and broader ambiguous candidate groups before admitting any source-to-OID association."
     ],
     "evidence": []
   },
@@ -149,6 +183,22 @@
     "The official source's declared license does not establish astrophysical ground truth.",
     "A retrieved DR24 light curve is not proof of physical identity.",
     "All candidate OIDs, unmatched sources, class conflicts and unparseable IDs must remain traceable.",
-    "A fixed random sample can reveal source feasibility but cannot replace class-stratified model evaluation."
+    "A fixed random sample can reveal source feasibility but cannot replace class-stratified model evaluation.",
+    "ASASSN-V identifiers with seconds exactly 60.0 must remain excluded until canonical coordinates are verified; IAU guidance treats coordinate designations as proper names and discourages rounding.",
+    "A same-filter pair with close positions and different fieldid/rcid is consistent with DR24 OID construction but is not proof of physical identity."
+  ],
+  "follow_up_evidence": [
+    {
+      "run_id": 46424633726,
+      "artifact_id": 15380912465,
+      "artifact_sha256": "930075d85994b894e49bfba25cafffa8420f58fcd5b55d8fcb8d78419a5ae8f0",
+      "description": "Corrected bounded 100-source LEAVES/DR24 source audit and candidate search."
+    },
+    {
+      "run_id": 46427082638,
+      "artifact_id": 15384915440,
+      "artifact_sha256": "b3f4fbf83f81d1a8a2521b3d03e6b3b505596f31c074e7197c4773eff5c3deda",
+      "description": "Five same-filter source-pair Lightcurves probe with per-row filtercode, fieldid and rcid."
+    }
   ]
 }
