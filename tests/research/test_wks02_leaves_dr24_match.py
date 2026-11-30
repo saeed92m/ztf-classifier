@@ -162,5 +162,53 @@ class SourceAuditTests(unittest.TestCase):
             self.assertEqual(result["status"], "SOURCE_HASH_MISMATCH")
 
 
+    def test_stratified_sample_is_deterministic_and_balanced(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "labels.csv"
+            rows = [("ID", "Band", "Class")]
+            for label in ("EA", "EW", "ROT"):
+                for index in range(4):
+                    rows.append(
+                        (
+                            f"ASASSN-V J12345{index}.{index:02d}+12345{index}.0",
+                            "g",
+                            label,
+                        )
+                    )
+            with source.open("w", newline="", encoding="utf-8") as stream:
+                csv.writer(stream).writerows(rows)
+            expected_hash = hashlib.sha256(source.read_bytes()).hexdigest()
+
+            first = audit_source_csv(
+                source,
+                root / "first",
+                sample_size=10,
+                seed=20261201,
+                expected_sha256=expected_hash,
+                sample_strategy="stratified",
+                samples_per_class=2,
+            )
+            second = audit_source_csv(
+                source,
+                root / "second",
+                sample_size=10,
+                seed=20261201,
+                expected_sha256=expected_hash,
+                sample_strategy="stratified",
+                samples_per_class=2,
+            )
+
+            self.assertEqual(first["sample_strategy"], "stratified")
+            self.assertEqual(first["actual_sample_size"], 6)
+            self.assertEqual(
+                first["sample_class_counts"], {"EA": 2, "EW": 2, "ROT": 2}
+            )
+            self.assertEqual(
+                (root / "first" / "wks02_leaves_asassn_sample.csv").read_bytes(),
+                (root / "second" / "wks02_leaves_asassn_sample.csv").read_bytes(),
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
