@@ -241,6 +241,7 @@ def audit_source_csv(
 
         id_classes: dict[str, set[str]] = defaultdict(set)
         id_bands: dict[str, set[str]] = defaultdict(set)
+        id_row_counts: Counter[str] = Counter()
         seen_rows: set[tuple[str, ...]] = set()
         exact_duplicate_rows = 0
         null_cell_count = 0
@@ -264,6 +265,7 @@ def audit_source_csv(
                 raise SourceAuditError("CSV contains a blank ID, class or band value.")
             id_classes[source_id].add(label)
             id_bands[source_id].add(band)
+            id_row_counts[source_id] += 1
             all_classes.add(label)
             row_count += 1
 
@@ -290,15 +292,36 @@ def audit_source_csv(
     ]
 
     eligible: list[dict[str, Any]] = []
+    exclusion_records: list[dict[str, Any]] = []
     unparseable_asassn_ids = 0
     for source_id in asassn_ids:
         labels = id_classes[source_id]
         if len(labels) != 1:
+            exclusion_records.append(
+                {
+                    "source_id": source_id,
+                    "namespace": "ASASSN-V",
+                    "exclusion_reason": "CONFLICTING_CLASS_LABELS",
+                    "classes": ";".join(sorted(labels)),
+                    "bands": ";".join(sorted(id_bands[source_id])),
+                    "source_row_count": id_row_counts[source_id],
+                }
+            )
             continue
         try:
             ra_deg, dec_deg = parse_asassn_v_identifier(source_id)
         except ValueError:
             unparseable_asassn_ids += 1
+            exclusion_records.append(
+                {
+                    "source_id": source_id,
+                    "namespace": "ASASSN-V",
+                    "exclusion_reason": "UNPARSEABLE_COORDINATE_DESIGNATION",
+                    "classes": ";".join(sorted(labels)),
+                    "bands": ";".join(sorted(id_bands[source_id])),
+                    "source_row_count": id_row_counts[source_id],
+                }
+            )
             continue
         eligible.append(
             {
@@ -336,6 +359,27 @@ def audit_source_csv(
         for item in sample:
             writer.writerow({**item, "bands": ";".join(item["bands"])})
 
+    exclusions_path = output_dir / "wks02_leaves_source_exclusions.csv"
+    with exclusions_path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(
+            stream,
+            fieldnames=[
+                "source_id",
+                "namespace",
+                "exclusion_reason",
+                "classes",
+                "bands",
+                "source_row_count",
+            ],
+        )
+        writer.writeheader()
+        writer.writerows(
+            sorted(
+                exclusion_records,
+                key=lambda item: (item["exclusion_reason"], item["source_id"]),
+            )
+        )
+
     manifest: dict[str, Any] = {
         "schema_version": "wks02-leaves-source-audit-v1",
         "status": "SOURCE_HASH_MATCH" if hash_match else "SOURCE_HASH_MISMATCH",
@@ -371,6 +415,11 @@ def audit_source_csv(
         "actual_sample_size": sample_count,
         "sample_file": sample_path.name,
         "sample_ids": [item["source_id"] for item in sample],
+        "exclusions_file": exclusions_path.name,
+        "asassn_v_exclusion_records": len(exclusion_records),
+        "asassn_v_exclusion_counts": dict(
+            sorted(Counter(item["exclusion_reason"] for item in exclusion_records).items())
+        ),
         "limitations": [
             "The sample uses only ASASSN-V IDs with one consistent source label.",
             "All 81 previously reported ASASSN-V cross-band conflicts must remain excluded unless source provenance resolves them.",
