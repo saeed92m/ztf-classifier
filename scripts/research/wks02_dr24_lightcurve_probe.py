@@ -237,7 +237,7 @@ def run_probe(
         match.get("per_source", []),
         max_oids=max_oids,
     )
-    requested_oids = [int(item["dr24_oid"]) for item in selected]
+    requested_oids = sorted({int(item["dr24_oid"]) for item in selected})
     if not requested_oids:
         raise RuntimeError("No close, positive-quality DR24 OID candidates are available.")
 
@@ -256,9 +256,9 @@ def run_probe(
 
     result = catalog.id_search(values={"objectid": requested_oids}).compute()
     returned_oids: set[int] = set()
-    candidate_by_oid = {
-        int(item["dr24_oid"]): item for item in selected
-    }
+    candidate_by_oid: dict[int, list[dict[str, Any]]] = {}
+    for item in selected:
+        candidate_by_oid.setdefault(int(item["dr24_oid"]), []).append(item)
     records: list[dict[str, Any]] = []
 
     for _, row in result.iterrows():
@@ -266,7 +266,6 @@ def run_probe(
         if oid not in candidate_by_oid:
             raise RuntimeError(f"DR24 returned an unrequested OID: {oid}")
         returned_oids.add(oid)
-        candidate = candidate_by_oid[oid]
         lightcurve = row["lightcurve"]
         if not isinstance(lightcurve, pd.DataFrame):
             lightcurve = pd.DataFrame(lightcurve)
@@ -277,35 +276,36 @@ def run_probe(
         )
         objra = float(row["objra"])
         objdec = float(row["objdec"])
-        source_separation = angular_separation_arcsec(
-            float(candidate["source_ra_j2000_deg"]),
-            float(candidate["source_dec_j2000_deg"]),
-            objra,
-            objdec,
-        )
-        records.append(
-            {
-                "source_id": candidate["source_id"],
-                "source_class": candidate["source_class"],
-                "source_bands": candidate["source_bands"],
-                "source_ra_j2000_deg": float(candidate["source_ra_j2000_deg"]),
-                "source_dec_j2000_deg": float(candidate["source_dec_j2000_deg"]),
-                "dr24_oid": oid,
-                "filterid": int(row["filterid"]),
-                "filter": FILTER_NAMES.get(int(row["filterid"]), "unknown"),
-                "fieldid": int(row["fieldid"]),
-                "rcid": int(row["rcid"]),
-                "objra": objra,
-                "objdec": objdec,
-                "objects_table_separation_arcsec": float(
-                    candidate["separation_arcsec"]
-                ),
-                "lightcurve_position_separation_arcsec": source_separation,
-                "objects_table_ngoodobsrel": int(candidate["ngoodobsrel"]),
-                "identity_confirmed": False,
-                **summary,
-            }
-        )
+        for candidate in candidate_by_oid[oid]:
+            source_separation = angular_separation_arcsec(
+                float(candidate["source_ra_j2000_deg"]),
+                float(candidate["source_dec_j2000_deg"]),
+                objra,
+                objdec,
+            )
+            records.append(
+                {
+                    "source_id": candidate["source_id"],
+                    "source_class": candidate["source_class"],
+                    "source_bands": candidate["source_bands"],
+                    "source_ra_j2000_deg": float(candidate["source_ra_j2000_deg"]),
+                    "source_dec_j2000_deg": float(candidate["source_dec_j2000_deg"]),
+                    "dr24_oid": oid,
+                    "filterid": int(row["filterid"]),
+                    "filter": FILTER_NAMES.get(int(row["filterid"]), "unknown"),
+                    "fieldid": int(row["fieldid"]),
+                    "rcid": int(row["rcid"]),
+                    "objra": objra,
+                    "objdec": objdec,
+                    "objects_table_separation_arcsec": float(
+                        candidate["separation_arcsec"]
+                    ),
+                    "lightcurve_position_separation_arcsec": source_separation,
+                    "objects_table_ngoodobsrel": int(candidate["ngoodobsrel"]),
+                    "identity_confirmed": False,
+                    **summary,
+                }
+            )
 
     returned_oids_ordered = sorted(returned_oids)
     missing_oids = sorted(set(requested_oids) - returned_oids)
