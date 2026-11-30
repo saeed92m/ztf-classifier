@@ -188,7 +188,7 @@ def summarize_lightcurve(
 
     finite_hmjd = hmjd[np.isfinite(hmjd)]
     finite_magerr = magerr[np.isfinite(magerr) & magerr.gt(0)]
-    row_count = int(len(frame))
+    row_count = len(frame)
 
     return {
         "retrieved_epoch_count": row_count,
