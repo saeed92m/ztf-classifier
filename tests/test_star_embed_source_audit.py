@@ -48,15 +48,22 @@ def test_star_embed_audit_accepts_disjoint_splits_and_taxonomies(
     _write(tmp_path / "train-00001-of-00002.parquet", second_train_rows)
     _write(tmp_path / "validation-00000-of-00001.parquet", [_row("CSS_VAL", "EW")])
     _write(tmp_path / "test-00000-of-00001.parquet", [_row("CSS_TEST", "EA")])
-    _write(tmp_path / "anom-00000-of-00001.parquet", [_row("CSS_OOD", "Blazhko")])
+    ood_labels = [
+        "Beta_Lyrae", "Blazhko", "ACEP", "Cep-II", "HADS",
+        "LADS", "ELL", "Hump", "PCEB", "EA_UP",
+    ]
+    anomaly_rows = [
+        _row(f"CSS_OOD_{index}", label) for index, label in enumerate(ood_labels)
+    ]
+    _write(tmp_path / "anom-00000-of-00001.parquet", anomaly_rows)
 
-    result = audit_parquet_files(tmp_path, expected_total_rows=10)
+    result = audit_parquet_files(tmp_path, expected_total_rows=19)
 
     assert result["status"] == "PASS"
-    assert result["total_rows"] == 10
-    assert result["unique_source_ids"] == 10
+    assert result["total_rows"] == 19
+    assert result["unique_source_ids"] == 19
     assert result["in_distribution_classes"] == sorted(id_labels)
-    assert result["anomaly_classes"] == ["Blazhko"]
+    assert result["anomaly_classes"] == sorted(ood_labels)
     assert result["cross_split_duplicate_source_ids"] == 0
 
 
