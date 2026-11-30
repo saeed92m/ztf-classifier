@@ -501,12 +501,25 @@ jobs:
           for relative in (
               "external_source_evidence/ztf_dr24_source_subset/response.tsv.evidence.json",
               "external_source_evidence/alerce_reference/response.tsv.evidence.json",
-              "frozen_reference/evidence_manifest.json",
           ):
               payload = json.loads((root / relative).read_text(encoding="utf-8"))
               if payload.get("immutable") is not True:
-                  raise SystemExit(f"Scientific evidence is not immutable: {relative}")
+                  raise SystemExit(f"External source evidence is not immutable: {relative}")
+
+          frozen = json.loads(
+              (root / "frozen_reference/evidence_manifest.json").read_text(encoding="utf-8")
+          )
+          if frozen.get("benchmark_id") != "alerce_reference_frozen_20200609":
+              raise SystemExit("Frozen ALeRCE benchmark identity mismatch")
+          if frozen.get("archive") != "files_for_lc_classifier_SanchezSaez2020.tar.gz":
+              raise SystemExit("Frozen ALeRCE archive name mismatch")
+          if frozen.get("md5") != "f0c8c47fb530613718a3cf0c4678a3e4":
+              raise SystemExit("Frozen ALeRCE archive MD5 mismatch")
+          import re
+          if not re.fullmatch(r"[0-9a-f]{64}", frozen.get("sha256", "")):
+              raise SystemExit("Frozen ALeRCE SHA-256 is missing or malformed")
           print("external_source_evidence=PASS")
+          print("frozen_reference_identity=PASS")
           PY
 
       - name: Verify release payload
