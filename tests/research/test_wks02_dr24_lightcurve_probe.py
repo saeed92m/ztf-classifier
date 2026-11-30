@@ -68,6 +68,41 @@ def test_probe_selection_prioritizes_distinct_match_states_and_sources() -> None
     assert 401 not in [int(item["dr24_oid"]) for item in selected]
 
 
+def test_same_filter_pair_mode_selects_two_oids_per_source() -> None:
+    candidates = pd.DataFrame(
+        [
+            _candidate("source-a", 101, 0.1, filtercode="zg"),
+            _candidate("source-a", 102, 0.2, filtercode="zg"),
+            _candidate("source-a", 103, 0.3, filtercode="zr"),
+            _candidate("source-b", 201, 0.1, filtercode="zr"),
+            _candidate("source-b", 202, 0.2, filtercode="zr"),
+            _candidate("source-c", 301, 0.1, filtercode="zg"),
+            _candidate("source-d", 401, 0.1, filtercode="zi"),
+            _candidate("source-d", 402, 0.2, filtercode="zi"),
+        ]
+    )
+
+    selected = select_probe_candidates(
+        candidates,
+        [],
+        max_oids=10,
+        selection_mode="same_filter_pairs",
+    )
+
+    by_source: dict[str, list[dict[str, object]]] = {}
+    for item in selected:
+        by_source.setdefault(str(item["source_id"]), []).append(item)
+
+    assert len(selected) == 4
+    assert set(by_source) == {"source-a", "source-b"}
+    assert all(len(items) == 2 for items in by_source.values())
+    assert all(
+        len({str(item["filtercode"]) for item in items}) == 1
+        for items in by_source.values()
+    )
+    assert [int(item["dr24_oid"]) for item in selected] == [101, 102, 201, 202]
+
+
 def test_probe_selection_excludes_i_band_candidates() -> None:
     candidates = pd.DataFrame(
         [
