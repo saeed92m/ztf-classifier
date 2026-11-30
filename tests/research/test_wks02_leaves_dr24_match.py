@@ -12,6 +12,7 @@ from scripts.research.wks02_leaves_dr24_match import (
     audit_source_csv,
     classify_candidate_counts,
     parse_asassn_v_identifier,
+    source_namespace,
 )
 
 
@@ -53,6 +54,11 @@ class MatchClassificationTests(unittest.TestCase):
         self.assertEqual(
             classify_candidate_counts(2, 4), "MULTIPLE_CANDIDATES_WITHIN_1_ARCSEC"
         )
+
+
+class SourceNamespaceTests(unittest.TestCase):
+    def test_malformed_asassn_v_identifier_keeps_its_namespace(self) -> None:
+        self.assertEqual(source_namespace("ASASSN-V invalid"), "ASASSN-V")
 
 
 class SourceAuditTests(unittest.TestCase):
