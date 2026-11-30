@@ -25,3 +25,6 @@ def test_lint_includes_research_python_scripts() -> None:
     assert "if [ -d scripts/research ]" in workflow
     assert "lint_paths+=(scripts/research)" in workflow
     assert 'python -m ruff check "${lint_paths[@]}"' in workflow
+
+    assert workflow.rstrip().endswith('echo "All gated CI stages passed."')
+    assert "|| true)" not in workflow
