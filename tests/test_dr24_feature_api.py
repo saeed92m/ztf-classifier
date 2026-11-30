@@ -99,7 +99,10 @@ def test_dr24_feature_endpoint_runs_source_native_analysis_without_model() -> No
     assert payload["diagnostics"]["grouping_applied"] is False
     assert len(payload["feature_provenance"]["input_observation_sha256"]) == 64
     assert payload["feature_provenance"]["parameters"]["min_basic_observations"] == 10
-    assert payload["feature_provenance"]["parameters"]["min_periodicity_observations"] == 30
+    assert (
+        payload["feature_provenance"]["parameters"]["min_periodicity_observations"]
+        == 30
+    )
     assert payload["feature_provenance"]["parameters"]["time_column"] == "hmjd"
     assert payload["feature_provenance"]["parameters"]["qc_policy_id"] == (
         "ztf-dr24-feature-eligibility-v1"
