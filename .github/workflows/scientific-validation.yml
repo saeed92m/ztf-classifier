@@ -207,6 +207,7 @@ jobs:
 
   star-embed-source-audit:
     name: Acquire and audit immutable StarEmbed source snapshot
+    needs: registry-contract
     if: >-
       (github.event_name == 'workflow_dispatch' && inputs.run_star_embed == true) ||
       (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/ci/heavy/star-embed/'))
