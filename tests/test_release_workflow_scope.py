@@ -40,8 +40,7 @@ def test_heavy_scientific_acquisition_requires_explicit_scope() -> None:
     assert "startsWith(github.ref, 'refs/tags/v')" not in workflow
     assert (
         "github.event_name == 'pull_request' && "
-        "startsWith(github.head_ref, 'ci/heavy/')"
-        not in workflow
+        "startsWith(github.head_ref, 'ci/heavy/')" not in workflow
     )
     assert (
         workflow.count(
