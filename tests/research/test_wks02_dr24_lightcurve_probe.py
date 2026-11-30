@@ -3,6 +3,7 @@ from __future__ import annotations
 import pandas as pd
 
 from scripts.research.wks02_dr24_lightcurve_probe import (
+    DR24_LIGHTCURVES_HATS,
     canonical_lightcurve_sha256,
     select_probe_candidates,
     summarize_lightcurve,
@@ -119,3 +120,9 @@ def test_lightcurve_summary_preserves_raw_epoch_counts_and_qc() -> None:
     assert summary["catflags_zero_count"] == 3
     assert summary["good_epoch_count"] == 1
     assert len(summary["raw_lightcurve_sha256"]) == 64
+
+
+
+def test_lightcurves_catalog_uses_hats_collection_root() -> None:
+    assert DR24_LIGHTCURVES_HATS.endswith("/lc/hats")
+    assert not DR24_LIGHTCURVES_HATS.endswith("/ztf_dr24_lc-hats")
