@@ -253,6 +253,7 @@ jobs:
         run: |
           set -euo pipefail
           test -s reports/scientific_validation/ztf_star_embed/ztf_star_embed.evidence.json
+          test -s reports/scientific_validation/ztf_star_embed/ztf_star_embed.evidence.query.json
           test -s reports/scientific_validation/ztf_star_embed.acquisition.json
           test -s reports/scientific_validation/ztf_star_embed.audit.json
 
@@ -262,7 +263,8 @@ jobs:
         with:
           name: scientific-validation-heavy
           path: |
-            reports/scientific_validation/ztf_star_embed/**
+            reports/scientific_validation/ztf_star_embed/ztf_star_embed.evidence.json
+            reports/scientific_validation/ztf_star_embed/ztf_star_embed.evidence.query.json
             reports/scientific_validation/ztf_star_embed.acquisition.json
             reports/scientific_validation/ztf_star_embed.audit.json
           if-no-files-found: warn
