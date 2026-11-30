@@ -62,12 +62,17 @@
       "Added scripts/research/wks02_dr24_lightcurve_probe.py with deterministic OID selection, objectid index retrieval, per-filter/field/rcid metadata, epoch-quality summary and canonical SHA-256.",
       "Added four unit tests for match-state-aware selection, the hard OID cap, row-order-independent hashing and raw epoch QC summaries.",
       "The WKS-02 workflow now runs the Lightcurves probe tests after installing the bounded HATS dependencies and validates the output manifest.",
-      "The live Lightcurves retrieval is pending in WKS-02 workflow run 46382409035."
+      "The live Lightcurves retrieval is pending in WKS-02 workflow run 46382409035.",
+      "First live probe attempt in workflow 46382409035 passed source audit, candidate search and unit tests, then failed before Lightcurves retrieval because the catalog was opened at the nested catalog directory and hc_collection was None.",
+      "The path was corrected to the HATS collection root documented by IRSA. A regression test now guards that path contract. The next live run must verify index metadata loads and OID retrieval completes."
     ]
   },
   "failure_analysis": {
-    "status": "NOT_REQUIRED",
-    "root_causes": []
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The first live probe opened the nested catalog directory rather than the HATS collection root. LSDB therefore did not load the collection/index metadata and catalog.hc_collection was None.",
+      "The official IRSA tutorial opens the Lightcurves HATS collection root and then uses the objectid index; the code path has been corrected to match that documented access pattern."
+    ]
   },
   "knowledge_extraction": {
     "status": "SUPPORTED",
@@ -84,7 +89,8 @@
       "Run the updated WKS-02 workflow and verify the 10-OID Lightcurves query completes.",
       "Inspect returned/missing OID accounting and nepochs-versus-row-count consistency.",
       "Review filter/field/rcid groupings and per-source ambiguity without selecting a nearest-only identity.",
-      "Verify the PR CI format, lint, lifecycle and test stages on the latest head."
+      "Verify the PR CI format, lint, lifecycle and test stages on the latest head.",
+      "Verify that opening the collection root loads the objectid index and returns the bounded OID sample."
     ],
     "evidence": []
   },
