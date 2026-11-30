@@ -94,7 +94,8 @@ class SourceAuditTests(unittest.TestCase):
             self.assertEqual(result["row_count"], 8)
             self.assertEqual(result["unique_id_count"], 6)
             self.assertEqual(result["ids_with_multiple_classes"], 1)
-            self.assertEqual(result["asassn_v_unique_ids"], 2)
+            # Namespace counts include malformed ASASSN-V identifiers; eligibility does not.
+            self.assertEqual(result["asassn_v_unique_ids"], 3)
             self.assertEqual(result["asassn_v_conflict_ids"], 1)
             self.assertEqual(result["asassn_v_unparseable_ids"], 1)
             self.assertEqual(result["asassn_v_eligible_ids"], 1)
