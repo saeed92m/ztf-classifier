@@ -20,7 +20,22 @@ A dataset is not accepted because it is public, because it contains a column cal
 - IRSA states that most public data hosted by IRSA have no usage restrictions. Use still requires the relevant ZTF/IRSA citations and acknowledgements. The AWS Open Data Registry lists separate DOIs for the Objects Table (10.26131/IRSA597) and Lightcurves (10.26131/IRSA598).
 - **Disposition:** approved public observation source; not a label source.
 
-### 2.2 ALeRCE
+### 2.2 LEAVES DR1 — primary conditional candidate
+
+- Official NADC record: [LEAVES DR1](https://nadc.china-vo.org/res/r100962/?lang=en), DOI `10.12149/100962`, published 2024-08-03. The record marks the dataset public and displays **CC BY 4.0**.
+- The record lists 977,953 variable-star light curves and 134,592 non-variable light curves. It describes nine variable subclasses: EA, EW, ROT, RRAB, RRC, CEP, SR, M and DSCT. The dataset combines ASAS-SN, Gaia DR3 and ZTF DR2 material.
+- The paper's ZTF component is a set of DR2 light-curve entries, not a verified count of unique physical objects. The ZTF component is based on a published ZTF periodic-variable catalogue; it must not be treated as permission to reopen the deferred CPVS reconstruction track.
+- The prior PR #338 audit of a supplied `LEAVES_labels_10classes.csv` reported 34,523,288 bytes and SHA-256 `ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8`: 1,112,515 rows, 1,100,564 unique IDs, 477,947 unique `ZTFJ...` IDs, zero nulls and zero exact duplicate rows. The NADC record's published totals sum to 1,112,545 rows, 30 more than the audited file. The exact downloaded NADC file has not been re-hashed in this session; the prior supplied-file hash is not claimed to match the NADC download.
+- The audit found 81 cross-band label conflicts. All 81 are in the `ASASSN-V...` namespace. The 13 distinct `Class` strings are 10 leaf classes plus Gaia-derived parent labels `EB`, `LPV` and `RR`; they are not 13 flat classes. No conflict was auto-resolved.
+- The source taxonomy directly overlaps five frozen project classes: LPV, E, DSCT, RRL and CEP. ROT is only a possible contributor to Periodic-Other and requires an explicit scientific crosswalk. The dataset does not cover the frozen transient, QSO/AGN, Blazar, CV/Nova and YSO classes.
+- The NADC record displays CC BY 4.0 for the released dataset. However, the dataset includes Gaia DR3-derived content, while the Gaia@AIP DR3 variability-classification tables separately display CC BY-NC 3.0 IGO. Written clarification is required before commercial use of any Gaia-derived rows. Do not assume the NADC record sublicenses upstream material.
+- The Gaia-derived parent labels occur only in GaiaID namespace records in the prior CSV audit. The 81 cross-band conflicts occur only in ASASSN-V IDs. This may allow a carefully isolated non-Gaia, non-conflicted subset, but the subset must be built from source-level provenance, not inferred from the class strings alone.
+- The prior audit parsed ZTFJ coordinate-name identifiers, but no DR24 OID association has run. ZTFJ names are not DR24 OIDs. Preserve multiple DR24 OIDs per physical source, ambiguous matches and unmatched rows.
+- LEAVES light curves are already preprocessed and multi-survey. They must not replace raw DR24 observations or be treated as DR24 photometry. Use them as a label/reference layer only after source-specific rights, taxonomy, and identity association are accepted.
+- The NADC CSV direct download is `https://nadc.china-vo.org/res/file_upload/download?id=47413`. A direct download attempt in this session failed; the prior audit file is therefore not independently revalidated against the official download.
+- **Disposition:** strongest current WKS-02 candidate, but **NOT APPROVED**. Required gates: exact NADC file/hash reconciliation, source-level component filtering, Gaia commercial-rights clarification, resolution/exclusion of the 81 conflicts, taxonomy crosswalk, and bounded DR24 identity association.
+
+### 2.3 ALeRCE
 
 - The official ALeRCE TAP documentation describes public TAP access to object, detection, feature and probability tables, including the ZTF schema. It recommends TAP for programmatic queries.
 - The repository's frozen v0.2 benchmark contains 150 objects, 15 classes and 10 objects per class. Its labels are explicitly ALeRCE reference/weak labels, not independent astrophysical ground truth.
@@ -29,11 +44,11 @@ A dataset is not accepted because it is public, because it contains a column cal
 - ALeRCE outputs may be useful for a clearly named reference-agreement or weak-label experiment. They must not be reported as independent scientific truth. Any use as a training-label source requires explicit label semantics, a pinned query/retrieval snapshot, a rights review, and a separately held-out independent evaluation design.
 - **Disposition:** conditional reference/weak-label candidate only; not approved as the WKS-02 cohort.
 
-### 2.3 Excluded candidate families
+### 2.4 Excluded candidate families
 
 - BTS: inactive for this Preview 6 scope; do not acquire or substitute it without a new written Project Owner scope decision.
 - StarEmbed: deferred until after Park presentation under the active scope freeze.
-- CPVS: outside the Preview 6 acceptance path.
+- CPVS reconstruction: outside the Preview 6 acceptance path. Do not use the LEAVES ZTF component as a reason to reopen CPVS reconstruction.
 - Model-generated or ALeRCE-predicted labels must not be promoted to ground truth.
 
 ## 3. Role-based think-tank findings
