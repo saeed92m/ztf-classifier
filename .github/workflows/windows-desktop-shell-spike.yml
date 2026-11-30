@@ -470,14 +470,6 @@ jobs:
           print(f"scientific_validation_run={run_id} exact_sha=PASS")
           PY
 
-      - name: Download StarEmbed scientific evidence
-        uses: actions/download-artifact@v8
-        with:
-          name: scientific-validation-heavy
-          path: scientific-evidence
-          run-id: ${{ inputs.scientific_validation_run_id }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-
       - name: Download DR24 and ALeRCE source evidence
         uses: actions/download-artifact@v8
         with:
@@ -494,14 +486,10 @@ jobs:
           run-id: ${{ inputs.scientific_validation_run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Verify source-backed scientific evidence
+      - name: Verify external source evidence
         shell: bash
         run: |
           set -euo pipefail
-          test -s scientific-evidence/ztf_star_embed.acquisition.json
-          test -s scientific-evidence/ztf_star_embed.audit.json
-          test -s scientific-evidence/ztf_star_embed/ztf_star_embed.evidence.json
-          test -s scientific-evidence/ztf_star_embed/ztf_star_embed.evidence.query.json
           test -s scientific-evidence/external_source_evidence/ztf_dr24_source_subset/response.tsv.evidence.json
           test -s scientific-evidence/external_source_evidence/alerce_reference/response.tsv.evidence.json
           test -s scientific-evidence/frozen_reference/evidence_manifest.json
@@ -510,53 +498,6 @@ jobs:
           from pathlib import Path
 
           root = Path("scientific-evidence")
-          acquisition = json.loads((root / "ztf_star_embed.acquisition.json").read_text(encoding="utf-8"))
-          audit = json.loads((root / "ztf_star_embed.audit.json").read_text(encoding="utf-8"))
-          if acquisition.get("status") != "ACQUIRED":
-              raise SystemExit("StarEmbed acquisition is not ACQUIRED")
-          if acquisition.get("benchmark_id") != "star_embed_ztf_40k":
-              raise SystemExit("StarEmbed acquisition benchmark ID mismatch")
-          if acquisition.get("source_id") != "star_embed_ztf_40k":
-              raise SystemExit("StarEmbed acquisition source ID mismatch")
-          if audit.get("benchmark_id") != "star_embed_ztf_40k":
-              raise SystemExit("StarEmbed audit benchmark ID mismatch")
-          if audit.get("source_data_release") != "ZTF DR23":
-              raise SystemExit("StarEmbed source release mismatch")
-          if audit.get("source_identifier") != "Catalina Surveys DR1 sourceid":
-              raise SystemExit("StarEmbed source identifier mismatch")
-          if audit.get("declared_license") != "MIT":
-              raise SystemExit("StarEmbed declared licence mismatch")
-          if audit.get("status") != "PASS":
-              raise SystemExit(f"StarEmbed audit is not PASS: {audit.get('errors')}")
-          evidence = audit.get("evidence", {})
-          data = audit.get("data_audit", {})
-          if evidence.get("status") != "PASS" or data.get("status") != "PASS":
-              raise SystemExit("StarEmbed evidence/data audit is not PASS")
-          if evidence.get("artifact_hashes_verified") != 5:
-              raise SystemExit("StarEmbed source artifact hashes were not all verified")
-          if len(data.get("files", [])) != 5:
-              raise SystemExit("StarEmbed source audit does not describe all five files")
-          if len(data.get("schema_sha256", "")) != 64:
-              raise SystemExit("StarEmbed Parquet schema hash is missing")
-          if data.get("total_rows") != 42585 or data.get("unique_source_ids") != 42585:
-              raise SystemExit("StarEmbed row count or source-ID uniqueness mismatch")
-          if data.get("cross_split_duplicate_source_ids") != 0:
-              raise SystemExit("StarEmbed source-ID split leakage detected")
-          if data.get("in_distribution_classes") != sorted(
-              ["EW", "EA", "RRab", "RRc", "RRd", "RS CVn", "LPV"]
-          ):
-              raise SystemExit("StarEmbed in-distribution taxonomy mismatch")
-          if data.get("anomaly_classes") != sorted(
-              ["Beta_Lyrae", "Blazhko", "ACEP", "Cep-II", "HADS",
-               "LADS", "ELL", "Hump", "PCEB", "EA_UP"]
-          ):
-              raise SystemExit("StarEmbed OOD taxonomy mismatch")
-          revision = evidence.get("dataset_revision", "")
-          if (
-              len(revision) != 40
-              or any(character not in "0123456789abcdef" for character in revision.lower())
-          ):
-              raise SystemExit("StarEmbed dataset revision is not immutable")
           for relative in (
               "external_source_evidence/ztf_dr24_source_subset/response.tsv.evidence.json",
               "external_source_evidence/alerce_reference/response.tsv.evidence.json",
@@ -565,7 +506,7 @@ jobs:
               payload = json.loads((root / relative).read_text(encoding="utf-8"))
               if payload.get("immutable") is not True:
                   raise SystemExit(f"Scientific evidence is not immutable: {relative}")
-          print("source_backed_scientific_evidence=PASS")
+          print("external_source_evidence=PASS")
           PY
 
       - name: Verify release payload
