@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Bounded WKS-02 LEAVES source audit and DR24 candidate association.
 
 This is a research utility. It does not confirm astrophysical identity, train a
@@ -74,7 +73,7 @@ def source_namespace(source_id: str) -> str:
 
 def parse_asassn_v_identifier(source_id: str) -> tuple[float, float]:
     """Decode the J2000 coordinate encoded in an ASASSN-V designation."""
-    value = re.sub(r"^ASASSN-V[_\s]+", "ASASSN-V ", source_id.strip(), flags=re.I)
+    value = re.sub(r"^ASASSN-V[_\s]+", "ASASSN-V ", source_id.strip(), flags=re.IGNORECASE)
     match = ASASSN_PATTERN.fullmatch(value)
     if match is None:
         raise ValueError(f"Invalid ASASSN-V coordinate identifier: {source_id!r}")
@@ -449,7 +448,7 @@ def run_dr24_candidate_search(sample_path: Path, output_dir: Path) -> dict[str, 
                     ),
                 }
             )
-        except Exception as exc:  # retain source-specific failures in the report
+        except Exception as exc:  # noqa: BLE001 - retain each source-specific query failure
             query_errors.append(
                 {"source_id": source_id, "error": f"{type(exc).__name__}: {exc}"}
             )
@@ -570,7 +569,7 @@ def main() -> int:
                 manifest["dr24_match"] = run_dr24_candidate_search(
                     sample_path, args.output_dir
                 )
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - serialize acquisition failure
                 manifest["dr24_match"] = {
                     "status": "FAILED",
                     "identity_confirmed": False,
