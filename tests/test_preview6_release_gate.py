@@ -90,7 +90,6 @@ def test_live_dr24_source_access_requires_explicit_heavy_opt_in() -> None:
     )
 
 
-
 def test_frozen_reference_release_gate_matches_acquisition_manifest() -> None:
     workflow = (ROOT / ".github/workflows/windows-desktop-shell-spike.yml").read_text(
         encoding="utf-8"
