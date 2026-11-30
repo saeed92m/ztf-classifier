@@ -1,4 +1,5 @@
 name: WKS-02 LEAVES DR24 Candidate Association
+# Bounded class-stratified sample execution on 2026-12-01.
 
 on:
   push:
