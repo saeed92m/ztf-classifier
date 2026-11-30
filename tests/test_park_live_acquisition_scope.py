@@ -45,7 +45,10 @@ def test_heavy_workflows_use_disjoint_branch_namespaces() -> None:
     wks02 = WKS02_WORKFLOW.read_text(encoding="utf-8")
 
     assert '"ci/heavy/scientific-validation/**"' in scientific
-    assert "startsWith(github.ref, 'refs/heads/ci/heavy/scientific-validation/')" in scientific
+    assert (
+        "startsWith(github.ref, 'refs/heads/ci/heavy/scientific-validation/')"
+        in scientific
+    )
     assert '"ci/heavy/dr24-api/**"' in dr24
     assert "startsWith(github.ref, 'refs/heads/ci/heavy/dr24-api/')" in dr24
     assert '"ci/heavy/wks02/**"' in wks02
