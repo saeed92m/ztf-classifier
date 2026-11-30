@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "dr24-live-smoke-preview6-20261201",
+  "objective": "Run the bounded live DR24 API-to-HATS smoke against the Preview 6 candidate code tree after isolating the DR24 heavy workflow namespace.",
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "pull_request": 329,
+    "candidate_commit": "a24e015b9eaf0503aacec784930758ba7dbd4fca",
+    "candidate_branch": "feat/dr24-native-feature-analysis-20261128",
+    "smoke_branch": "ci/heavy/dr24-api/preview6-pr329-final-20261201",
+    "scientific_baseline": "v0.2.0 immutable"
+  },
+  "scope": {
+    "allowed": "Bounded pinned-OID live DR24 API smoke only.",
+    "prohibited": [
+      "model training",
+      "bulk dataset acquisition",
+      "publishing",
+      "tagging",
+      "changes to scientific baseline",
+      "cross-source identity claims"
+    ]
+  },
+  "measurement": {
+    "metrics": {
+      "requested_oids": {
+        "status": "NOT_MEASURED"
+      },
+      "returned_oids": {
+        "status": "NOT_MEASURED"
+      },
+      "missing_oids": {
+        "status": "NOT_MEASURED"
+      },
+      "epoch_counts": {
+        "status": "NOT_MEASURED"
+      },
+      "payload_hashes": {
+        "status": "NOT_MEASURED"
+      }
+    }
+  },
+  "validation": {
+    "status": "PENDING",
+    "evidence": [
+      "The smoke must run only under ci/heavy/dr24-api/** and preserve explicit source provenance."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Await bounded live DR24 workflow result and inspect its report and artifact."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "DR24 API reachability does not establish physical source identity.",
+    "Feature output remains NOT_EVALUATED and does not imply classification.",
+    "A successful live smoke does not complete WKS-02 through WKS-10 or authorize Preview 6 publication."
+  ]
+}
