@@ -34,12 +34,16 @@ def test_preview6_publication_requires_all_acceptance_and_terms_gates() -> None:
     assert "default: false" in workflow
     assert "park_acceptance_confirmed" in workflow
     assert "distribution_terms_confirmed" in workflow
-    assert (
-        "inputs.run_heavy == true && "
-        "inputs.publish_preview == true && "
-        "inputs.park_acceptance_confirmed == true && "
-        "inputs.distribution_terms_confirmed == true"
-    ) in publish_job
+    for required_gate in (
+        "github.event_name == 'workflow_dispatch'",
+        "inputs.run_heavy == true",
+        "inputs.publish_preview == true",
+        "inputs.park_acceptance_confirmed == true",
+        "inputs.distribution_terms_confirmed == true",
+        "inputs.third_party_rights_confirmed == true",
+        "inputs.scientific_validation_run_id != ''",
+    ):
+        assert required_gate in publish_job
     assert "github.event_name == 'push'" not in publish_job
     assert 'grep -q "DRAFT — NO-GO"' in publish_job
 
@@ -55,7 +59,7 @@ def test_live_dr24_source_access_requires_explicit_heavy_opt_in() -> None:
     assert "workflow_dispatch:" in api_workflow
     assert "run_heavy:" in api_workflow
     assert "default: false" in api_workflow
-    assert '"ci/heavy/**"' in api_workflow
+    assert '"ci/heavy/dr24-api/**"' in api_workflow
     assert "feat/dr24-native-feature-analysis-20261128" not in api_workflow
     assert "research/dr24-api-live-smoke-20261105" not in api_workflow
     assert "pull_request:" not in api_workflow
@@ -64,7 +68,7 @@ def test_live_dr24_source_access_requires_explicit_heavy_opt_in() -> None:
         in api_workflow
     )
     assert (
-        "github.event_name == 'push' && startsWith(github.ref, 'refs/heads/ci/heavy/')"
+        "github.event_name == 'push' && startsWith(github.ref, 'refs/heads/ci/heavy/dr24-api/')"
         in api_workflow
     )
 
@@ -84,3 +88,25 @@ def test_live_dr24_source_access_requires_explicit_heavy_opt_in() -> None:
         "inputs.run_heavy == true"
         in windows_workflow.split("publish-preview:", maxsplit=1)[1]
     )
+
+
+
+def test_frozen_reference_release_gate_matches_acquisition_manifest() -> None:
+    workflow = (ROOT / ".github/workflows/windows-desktop-shell-spike.yml").read_text(
+        encoding="utf-8"
+    )
+    acquisition = (ROOT / "scripts/acquire_frozen_reference_evidence.py").read_text(
+        encoding="utf-8"
+    )
+    publish_job = workflow.split("publish-preview:", maxsplit=1)[1]
+
+    assert '"benchmark_id": benchmark_id' in acquisition
+    assert '"md5": actual_md5' in acquisition
+    assert '"sha256": _sha256(archive)' in acquisition
+    assert 'frozen.get("benchmark_id") != "alerce_reference_frozen_20200609"' in publish_job
+    assert 'frozen.get("md5") != "f0c8c47fb530613718a3cf0c4678a3e4"' in publish_job
+    assert 're.fullmatch(r"[0-9a-f]{64}", frozen.get("sha256", ""))' in publish_job
+    assert 'payload.get("immutable") is not True' in publish_job
+    assert '"frozen_reference/evidence_manifest.json"' not in publish_job.split(
+        'for relative in (', maxsplit=1
+    )[1].split('):', maxsplit=1)[0]
