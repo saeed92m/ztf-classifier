@@ -146,3 +146,10 @@ The intended WKS-02 workflow [46367971325](https://github.com/saeed92m/ztf-class
 Frozen historical ALeRCE archive integrity was also verified. Artifact `15354045403` records archive `files_for_lc_classifier_SanchezSaez2020.tar.gz`, MD5 `f0c8c47fb530613718a3cf0c4678a3e4`, SHA-256 `427c258d7c53d8709845818add42af71968887f81271b39e568ba7e384952878`, and all three required members. This verifies the publisher snapshot's bytes and member inventory only; it does not validate model performance or ground truth.
 
 These additional results do not change the NO-GO release decision. WKS-01 remains partial; WKS-02 remains unverified; model training, calibration, abstention, anomaly detection, SHAP and independent evaluation remain unverified. No Preview 6 acceptance or Park approval is claimed.
+
+
+## CI validation correction — 2026-11-30
+
+A review of the Format Check logs found a false-pass condition on both PR #329 and PR #338. The job reported `no merge base`, then treated the empty changed-file list as a successful format check. The previous Format Check green statuses are therefore not valid formatting evidence.
+
+The CI workflow now uses full Git history, resolves the merge base explicitly, includes `scripts/research/**/*.py` in format validation, and includes `scripts/research` in Ruff lint. A regression test covers these rules. This correction is implemented on the PR branches but remains unverified until new exact-head CI runs complete.
