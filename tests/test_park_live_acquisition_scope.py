@@ -26,9 +26,9 @@ def test_windows_live_dr24_smoke_requires_explicit_manual_opt_in() -> None:
 def test_dr24_live_smoke_is_limited_to_manual_or_heavy_branch_execution() -> None:
     workflow = DR24_WORKFLOW.read_text(encoding="utf-8")
 
-    assert '      - "ci/heavy/**"' in workflow
+    assert '      - "ci/heavy/dr24-api/**"' in workflow
     assert "research/dr24-api-live-smoke-20261105" not in workflow
     assert "workflow_dispatch:" in workflow
     assert "default: false" in workflow
     assert "github.event_name == 'workflow_dispatch' && inputs.run_heavy == true" in workflow
-    assert "startsWith(github.ref, 'refs/heads/ci/heavy/')" in workflow
+    assert "startsWith(github.ref, 'refs/heads/ci/heavy/dr24-api/')" in workflow
