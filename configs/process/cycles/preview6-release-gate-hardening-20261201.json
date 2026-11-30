@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "preview6-release-gate-hardening-20261201",
+  "objective": "Make the Windows Preview 6 publication path fail closed on same-commit scientific evidence, Park acceptance, written distribution terms and third-party rights.",
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "pull_request": 329,
+    "scientific_baseline": "v0.2.0 immutable",
+    "desktop_candidate": "0.1.0-preview.6"
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The previous publish-preview condition required a live DR24 smoke, publish_preview=true, Park acceptance and written distribution terms, but it did not require a successful same-commit Scientific Validation run.",
+      "The previous publish-preview condition did not require explicit confirmation that third-party code, data, model and dependency rights had been reviewed."
+    ]
+  },
+  "expected_improvement": [
+    "Require a successful Scientific Validation workflow run on main at the exact Windows release commit.",
+    "Download and validate StarEmbed, DR24, ALeRCE and frozen-reference evidence from that run.",
+    "Require explicit Park acceptance, written distribution terms and third-party rights confirmations.",
+    "Preserve the existing exact-commit Windows build and DR24 smoke checks."
+  ],
+  "measurement": {
+    "correctness": "NOT_MEASURED",
+    "reliability": "NOT_MEASURED",
+    "reproducibility": "NOT_MEASURED"
+  },
+  "validation": {
+    "status": "PENDING",
+    "scientific_gate_affected": true,
+    "evidence": [
+      "Added required scientific_validation_run_id input and exact main-branch SHA/conclusion checks.",
+      "Added downloads and validation for the StarEmbed acquisition/audit artifact, DR24/ALeRCE source evidence and frozen ALeRCE reference evidence.",
+      "Added third_party_rights_confirmed to the publish-preview input and condition.",
+      "Extended regression tests for the new release conditions."
+    ]
+  },
+  "regression": {
+    "status": "PENDING",
+    "open_blockers": [
+      "Exact-head CI and Windows workflow contract tests must pass.",
+      "The StarEmbed acquisition and source audit must pass in Scientific Validation.",
+      "The same-commit Scientific Validation run must pass all required jobs.",
+      "All 15 worksheet claims must have verified evidence before park_acceptance_confirmed is set true.",
+      "Written Park evaluation/distribution terms and third-party rights review must be complete before their confirmation inputs are set true.",
+      "The Preview 6 release notes must no longer be marked DRAFT — NO-GO.",
+      "No tag or release may be published until every gate is satisfied."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "A Windows installer and live DR24 smoke are not substitutes for complete scientific validation.",
+    "A manual release flag does not replace source-backed evidence; the workflow verifies the exact Scientific Validation run and its artifacts.",
+    "The v0.2.0 baseline remains unchanged.",
+    "No release is authorized by this workflow change."
+  ]
+}
