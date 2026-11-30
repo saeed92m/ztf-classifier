@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "wks02-ci-yaml-parser-regression-20261130",
+  "objective": "Strengthen the WKS-02 branch regression test so malformed GitHub Actions YAML and duplicate job keys cannot pass through substring-only checks.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Gitar review on PR #338, 2026-11-30",
+      "status": "VERIFIED",
+      "detail": "The existing format-scope test inspected workflow text only. It did not parse YAML and could pass when ci.yml contained duplicated job keys."
+    },
+    {
+      "source": "tests/test_ci_format_scope.py before this change",
+      "status": "VERIFIED",
+      "detail": "The test checked format and lint command substrings but did not validate YAML syntax or uniqueness of job declarations."
+    },
+    {
+      "source": "requirements.lock",
+      "status": "VERIFIED",
+      "detail": "PyYAML==6.0.3 is already pinned in the repository lock file; no new runtime dependency is introduced."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "research/external-label-source-review-20261129",
+    "pull_request": 338,
+    "head_commit_before_cycle_record": "abbe48a7c214bfc551237986da268777e612823c",
+    "affected_files": [
+      "tests/test_ci_format_scope.py",
+      ".github/workflows/ci.yml"
+    ],
+    "scientific_baseline": "v0.2.0 unchanged"
+  },
+  "expected_improvement": [
+    "Parse ci.yml with PyYAML before checking its workflow contract.",
+    "Count job declarations within the jobs block and reject duplicate names.",
+    "Require the parsed jobs mapping and declared job names to agree.",
+    "Retain the existing full-history merge-base and research-script lint/format assertions."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "This is a CI regression-test improvement and does not change scientific outputs."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "No scientific experiment or dataset processing was changed."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "The new test requires an exact-head CI run before its regression protection is verified."
+      },
+      "regression_protection_count": {
+        "before": 2,
+        "after": 3,
+        "unit": "test functions in tests/test_ci_format_scope.py"
+      }
+    },
+    "trade_off": "The test imports PyYAML, which is already pinned in requirements.lock. No new runtime or production dependency is added."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Added a YAML parse check using yaml.safe_load.",
+      "Added a duplicate job-key check scoped to the jobs block.",
+      "Added an assertion that parsed job names match the declarations in the source text.",
+      "Existing format and lint scope assertions remain in place.",
+      "No application code, model, data, feature schema, taxonomy, workflow definition or release artifact was changed."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "Substring assertions can pass even when GitHub Actions YAML is malformed.",
+      "PyYAML safe_load alone does not reject duplicate mapping keys, so a separate declaration-count check is required."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "A workflow contract test must parse the workflow file, not only search for expected text.",
+      "Duplicate YAML mapping keys require an explicit uniqueness check because the default safe loader can overwrite earlier values.",
+      "The regression test should compare the declared job names with the parsed jobs mapping."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Run the full PR #338 CI suite on the new commit.",
+      "Verify the new YAML regression test fails on a fixture with duplicate job keys and passes on the current ci.yml."
+    ],
+    "evidence": []
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Do not treat substring-only workflow tests as proof of valid GitHub Actions YAML.",
+    "Parse workflow YAML and reject duplicate job declarations.",
+    "Keep scientific acceptance and source-backed data validation separate from CI workflow correctness."
+  ]
+}
