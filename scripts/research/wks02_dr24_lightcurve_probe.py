@@ -12,9 +12,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-DR24_LIGHTCURVES_HATS = (
-    "s3://ipac-irsa-ztf/ztf/enhanced/dr24/lc/hats/ztf_dr24_lc-hats"
-)
+DR24_LIGHTCURVES_HATS = "s3://ipac-irsa-ztf/ztf/enhanced/dr24/lc/hats/ztf_dr24_lc-hats"
 LIGHTCURVE_COLUMNS = [
     "objectid",
     "objra",
@@ -34,9 +32,7 @@ def angular_separation_arcsec(
     ra1_deg: float, dec1_deg: float, ra2_deg: float, dec2_deg: float
 ) -> float:
     """Return great-circle angular separation in arcseconds."""
-    ra1, dec1, ra2, dec2 = map(
-        math.radians, (ra1_deg, dec1_deg, ra2_deg, dec2_deg)
-    )
+    ra1, dec1, ra2, dec2 = map(math.radians, (ra1_deg, dec1_deg, ra2_deg, dec2_deg))
     delta_ra = ra2 - ra1
     delta_dec = dec2 - dec1
     value = (
@@ -82,17 +78,15 @@ def select_probe_candidates(
     if eligible.empty:
         return []
 
-    eligible["dr24_oid"] = pd.to_numeric(
-        eligible["dr24_oid"], errors="raise"
-    ).astype("int64")
+    eligible["dr24_oid"] = pd.to_numeric(eligible["dr24_oid"], errors="raise").astype(
+        "int64"
+    )
     eligible = eligible.sort_values(
         ["source_id", "separation_arcsec", "dr24_oid"],
         kind="stable",
     )
 
-    statuses = {
-        item["source_id"]: item["candidate_status"] for item in per_source
-    }
+    statuses = {item["source_id"]: item["candidate_status"] for item in per_source}
     priority = {
         "SINGLE_CANDIDATE_WITHIN_1_ARCSEC": 0,
         "ONE_WITHIN_1_PLUS_OTHERS_WITHIN_10_ARCSEC": 1,
@@ -200,9 +194,7 @@ def summarize_lightcurve(
         "nepoch_count_matches_metadata": row_count == int(nepochs),
         "finite_hmjd_count": int(np.isfinite(hmjd).sum()),
         "finite_mag_count": int(np.isfinite(mag).sum()),
-        "positive_finite_magerr_count": int(
-            (np.isfinite(magerr) & magerr.gt(0)).sum()
-        ),
+        "positive_finite_magerr_count": int((np.isfinite(magerr) & magerr.gt(0)).sum()),
         "valid_catflags_count": int(valid_flags.sum()),
         "catflags_zero_count": int((valid_flags & catflags.eq(0)).sum()),
         "catflags_nonzero_count": int((valid_flags & catflags.ne(0)).sum()),
@@ -239,12 +231,16 @@ def run_probe(
     )
     requested_oids = sorted({int(item["dr24_oid"]) for item in selected})
     if not requested_oids:
-        raise RuntimeError("No close, positive-quality DR24 OID candidates are available.")
+        raise RuntimeError(
+            "No close, positive-quality DR24 OID candidates are available."
+        )
 
     try:
         import lsdb
     except ImportError as exc:
-        raise RuntimeError("DR24 Lightcurves retrieval requires lsdb and s3fs.") from exc
+        raise RuntimeError(
+            "DR24 Lightcurves retrieval requires lsdb and s3fs."
+        ) from exc
 
     catalog = lsdb.open_catalog(
         DR24_LIGHTCURVES_HATS,
