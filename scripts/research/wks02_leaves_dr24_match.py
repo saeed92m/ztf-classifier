@@ -340,7 +340,9 @@ def audit_source_csv(
     eligible.sort(key=lambda item: item["source_id"])
     if sample_strategy == "random":
         sample_count = min(sample_size, len(eligible))
-        sample = random.Random(seed).sample(eligible, sample_count) if sample_count else []
+        sample = (
+            random.Random(seed).sample(eligible, sample_count) if sample_count else []
+        )
     elif sample_strategy == "stratified":
         if samples_per_class < 1:
             raise SourceAuditError("samples_per_class must be at least 1.")
@@ -439,7 +441,9 @@ def audit_source_csv(
         "asassn_v_eligible_ids": len(eligible),
         "sample_seed": seed,
         "sample_strategy": sample_strategy,
-        "samples_per_class": samples_per_class if sample_strategy == "stratified" else None,
+        "samples_per_class": samples_per_class
+        if sample_strategy == "stratified"
+        else None,
         "sample_class_counts": sample_class_counts,
         "requested_sample_size": sample_size,
         "actual_sample_size": sample_count,
