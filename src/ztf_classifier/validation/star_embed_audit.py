@@ -1,0 +1,381 @@
+"""Streaming source audit for the public StarEmbed ZTF_40k benchmark."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+import pyarrow.parquet as pq
+
+EXPECTED_FILES = {
+    "train": ("train-00000-of-00002.parquet", "train-00001-of-00002.parquet"),
+    "validation": ("validation-00000-of-00001.parquet",),
+    "test": ("test-00000-of-00001.parquet",),
+    "anom": ("anom-00000-of-00001.parquet",),
+}
+ID_CLASSES = {"EW", "EA", "RRab", "RRc", "RRd", "RS CVn", "LPV"}
+OOD_CLASSES = {
+    "Beta_Lyrae", "Blazhko", "ACEP", "Cep-II", "HADS",
+    "LADS", "ELL", "Hump", "PCEB", "EA_UP",
+}
+EXPECTED_TOTAL_ROWS = 42585
+REQUIRED_COLUMNS = {"sourceid", "bands_data", "period", "class_str", "ra", "dec"}
+BANDS = ("g", "r", "i")
+BAND_ARRAYS = ("target", "past_feat_dynamic_real", "feat_dynamic_real", "mjd")
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _finite(value: Any) -> bool:
+    try:
+        return math.isfinite(float(value))
+    except (TypeError, ValueError):
+        return False
+
+
+def _audit_band(
+    band_data: Any,
+    *,
+    source_id: str,
+    band_name: str,
+    counters: Counter[str],
+    errors: list[str],
+) -> None:
+    if band_data is None:
+        return
+    if not isinstance(band_data, dict):
+        errors.append(f"{source_id}: {band_name} band is not a struct")
+        return
+
+    counters[f"{band_name}_present"] += 1
+    length = band_data.get("length")
+    if isinstance(length, bool) or not isinstance(length, int) or length < 0:
+        errors.append(f"{source_id}: {band_name} has invalid length")
+        return
+
+    arrays: dict[str, list[Any]] = {}
+    for field in BAND_ARRAYS:
+        value = band_data.get(field)
+        if not isinstance(value, list):
+            errors.append(f"{source_id}: {band_name}.{field} is not a list")
+            continue
+        arrays[field] = value
+
+    for field in ("target", "past_feat_dynamic_real", "mjd"):
+        if field in arrays and len(arrays[field]) != length:
+            errors.append(
+                f"{source_id}: {band_name}.{field} length {len(arrays[field])} != {length}"
+            )
+
+    if "feat_dynamic_real" in arrays and len(arrays["feat_dynamic_real"]) not in {
+        length,
+        max(0, length - 1),
+    }:
+        errors.append(
+            f"{source_id}: {band_name}.feat_dynamic_real length "
+            f"{len(arrays['feat_dynamic_real'])} is inconsistent with {length}"
+        )
+
+    for field in ("target", "past_feat_dynamic_real", "mjd"):
+        values = arrays.get(field, [])
+        counters[f"{band_name}_{field}_values"] += len(values)
+        counters[f"{band_name}_{field}_nonfinite"] += sum(
+            not _finite(value) for value in values
+        )
+
+    counters[f"{band_name}_nonpositive_magerr"] += sum(
+        _finite(value) and float(value) <= 0
+        for value in arrays.get("past_feat_dynamic_real", [])
+    )
+
+    times = [float(value) for value in arrays.get("mjd", []) if _finite(value)]
+    if any(right < left for left, right in zip(times, times[1:])):
+        counters[f"{band_name}_nonmonotonic_mjd_sources"] += 1
+
+
+def audit_parquet_files(
+    data_dir: Path,
+    *,
+    expected_total_rows: int | None = EXPECTED_TOTAL_ROWS,
+) -> dict[str, Any]:
+    errors: list[str] = []
+    split_rows: dict[str, int] = {}
+    split_class_counts: dict[str, dict[str, int]] = {}
+    split_band_counts: dict[str, dict[str, Any]] = {}
+    global_ids: dict[str, str] = {}
+    all_id_classes: set[str] = set()
+    all_ood_classes: set[str] = set()
+    reference_schema = None
+    schema_text: str | None = None
+    schema_hash: str | None = None
+    file_records: list[dict[str, Any]] = []
+    total_rows = 0
+    cross_split_duplicates = 0
+
+    for split, names in EXPECTED_FILES.items():
+        class_counts: Counter[str] = Counter()
+        band_counts: Counter[str] = Counter()
+        counters: Counter[str] = Counter()
+        seen_in_split: set[str] = set()
+        split_rows[split] = 0
+        found_files = 0
+
+        for name in names:
+            path = data_dir / name
+            if not path.is_file():
+                errors.append(f"missing source artifact: {name}")
+                continue
+            found_files += 1
+
+            parquet = pq.ParquetFile(path)
+            schema = parquet.schema_arrow
+            missing_columns = sorted(REQUIRED_COLUMNS - set(schema.names))
+            if missing_columns:
+                errors.append(f"{name}: missing columns {missing_columns}")
+
+            current_schema = str(schema)
+            current_schema_hash = hashlib.sha256(
+                current_schema.encode("utf-8")
+            ).hexdigest()
+            if reference_schema is None:
+                reference_schema = schema
+                schema_text = current_schema
+                schema_hash = current_schema_hash
+            elif not reference_schema.equals(schema, check_metadata=False):
+                errors.append(f"{name}: schema differs from the first Parquet file")
+
+            file_rows = 0
+            for batch in parquet.iter_batches(batch_size=512):
+                for row in batch.to_pylist():
+                    file_rows += 1
+                    split_rows[split] += 1
+                    total_rows += 1
+
+                    source_id = row.get("sourceid")
+                    if not isinstance(source_id, str) or not source_id.strip():
+                        errors.append(f"{name}: row has empty or invalid sourceid")
+                        continue
+                    source_id = source_id.strip()
+
+                    if source_id in seen_in_split:
+                        errors.append(f"{name}: duplicate sourceid within split: {source_id}")
+                    seen_in_split.add(source_id)
+                    previous_split = global_ids.get(source_id)
+                    if previous_split is not None and previous_split != split:
+                        cross_split_duplicates += 1
+                        errors.append(
+                            f"sourceid leakage across splits: {source_id} "
+                            f"({previous_split}, {split})"
+                        )
+                    global_ids[source_id] = split
+
+                    label = row.get("class_str")
+                    if not isinstance(label, str) or not label.strip():
+                        errors.append(f"{source_id}: missing class_str")
+                    else:
+                        label = label.strip()
+                        class_counts[label] += 1
+                        if split == "anom":
+                            all_ood_classes.add(label)
+                            if label not in OOD_CLASSES:
+                                errors.append(
+                                    f"{source_id}: unexpected anomaly label {label!r}"
+                                )
+                        else:
+                            all_id_classes.add(label)
+                            if label not in ID_CLASSES:
+                                errors.append(
+                                    f"{source_id}: unexpected in-distribution label {label!r}"
+                                )
+
+                    period = row.get("period")
+                    if not _finite(period) or float(period) <= 0:
+                        counters["invalid_period_rows"] += 1
+
+                    ra, dec = row.get("ra"), row.get("dec")
+                    if (
+                        not _finite(ra)
+                        or not _finite(dec)
+                        or not 0 <= float(ra) < 360
+                        or not -90 <= float(dec) <= 90
+                    ):
+                        counters["invalid_coordinate_rows"] += 1
+
+                    bands = row.get("bands_data")
+                    if not isinstance(bands, dict):
+                        errors.append(f"{source_id}: bands_data is not a struct")
+                        continue
+                    for band_name in BANDS:
+                        band_data = bands.get(band_name)
+                        if band_data is not None:
+                            band_counts[band_name] += 1
+                        _audit_band(
+                            band_data,
+                            source_id=source_id,
+                            band_name=band_name,
+                            counters=counters,
+                            errors=errors,
+                        )
+                    if bands.get("g") is not None and bands.get("r") is not None:
+                        counters["g_and_r_present"] += 1
+                    else:
+                        counters["missing_g_or_r_rows"] += 1
+
+            file_records.append(
+                {
+                    "name": name,
+                    "rows": file_rows,
+                    "size_bytes": path.stat().st_size,
+                    "sha256": sha256_file(path),
+                    "schema_sha256": current_schema_hash,
+                }
+            )
+
+        if found_files != len(names):
+            errors.append(
+                f"{split}: expected {len(names)} Parquet files, found {found_files}"
+            )
+        split_class_counts[split] = dict(sorted(class_counts.items()))
+        split_band_counts[split] = {
+            "band_rows": dict(sorted(band_counts.items())),
+            "qc": dict(sorted(counters.items())),
+        }
+
+    if expected_total_rows is not None and total_rows != expected_total_rows:
+        errors.append(
+            f"dataset row count changed: expected {expected_total_rows}, got {total_rows}"
+        )
+    if all_id_classes != ID_CLASSES:
+        errors.append(
+            f"in-distribution taxonomy mismatch: expected {sorted(ID_CLASSES)}, "
+            f"got {sorted(all_id_classes)}"
+        )
+    if not all_ood_classes:
+        errors.append("anomaly split contains no labelled OOD classes")
+    if all_id_classes & all_ood_classes:
+        errors.append(
+            f"ID/OOD class leakage: {sorted(all_id_classes & all_ood_classes)}"
+        )
+
+    return {
+        "status": "PASS" if not errors else "FAIL",
+        "total_rows": total_rows,
+        "unique_source_ids": len(global_ids),
+        "cross_split_duplicate_source_ids": cross_split_duplicates,
+        "split_rows": split_rows,
+        "split_class_counts": split_class_counts,
+        "split_band_counts_and_qc": split_band_counts,
+        "in_distribution_classes": sorted(all_id_classes),
+        "anomaly_classes": sorted(all_ood_classes),
+        "schema_sha256": schema_hash,
+        "schema": schema_text,
+        "files": file_records,
+        "errors": errors,
+        "interpretation_limits": [
+            "The dataset contains ZTF DR23 light curves, not DR24 observations.",
+            "sourceid is a Catalina Surveys DR1 identifier, not a DR24 OID.",
+            "The source-provided train/validation/test/anom splits are audited, not regenerated.",
+            "A passing source audit does not establish DR24 transfer performance or model accuracy.",
+            "The anomaly split is an OOD-labelled holdout; it is not by itself a general scientific anomaly ground truth.",
+        ],
+    }
+
+
+def audit_acquisition_evidence(data_dir: Path) -> dict[str, Any]:
+    evidence_path = data_dir / f"{data_dir.name}.evidence.json"
+    query_path = data_dir / f"{data_dir.name}.evidence.query.json"
+    errors: list[str] = []
+    if not evidence_path.is_file():
+        errors.append(f"missing acquisition evidence manifest: {evidence_path.name}")
+        evidence: dict[str, Any] = {}
+    else:
+        evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
+
+    if evidence.get("benchmark_id") != "star_embed_ztf_40k":
+        errors.append("evidence manifest benchmark_id mismatch")
+    if evidence.get("source_id") != "star_embed_ztf_40k":
+        errors.append("evidence manifest source_id mismatch")
+    if evidence.get("immutable") is not True:
+        errors.append("evidence manifest is not immutable")
+
+    artifacts = evidence.get("artifacts", [])
+    artifact_by_name = {
+        Path(str(item.get("path", ""))).name: item
+        for item in artifacts
+        if isinstance(item, dict)
+    }
+    expected_names = {name for names in EXPECTED_FILES.values() for name in names}
+    if set(artifact_by_name) != expected_names:
+        errors.append(
+            "evidence artifact names mismatch: "
+            f"expected {sorted(expected_names)}, got {sorted(artifact_by_name)}"
+        )
+
+    for name, item in artifact_by_name.items():
+        path = data_dir / name
+        if not path.is_file():
+            errors.append(f"evidence artifact missing on disk: {name}")
+            continue
+        if sha256_file(path) != item.get("sha256"):
+            errors.append(f"evidence SHA-256 mismatch: {name}")
+        if path.stat().st_size != item.get("size_bytes"):
+            errors.append(f"evidence size mismatch: {name}")
+
+    if not query_path.is_file():
+        errors.append(f"missing resolved query manifest: {query_path.name}")
+        query: dict[str, Any] = {}
+    else:
+        query = json.loads(query_path.read_text(encoding="utf-8"))
+
+    revision = query.get("revision")
+    if (
+        not isinstance(revision, str)
+        or len(revision) != 40
+        or any(character not in "0123456789abcdef" for character in revision.lower())
+    ):
+        errors.append("resolved Hugging Face revision is not a 40-character commit SHA")
+
+    return {
+        "status": "PASS" if not errors else "FAIL",
+        "evidence_manifest": evidence_path.name,
+        "query_manifest": query_path.name,
+        "source_version": evidence.get("source_version"),
+        "code_version": evidence.get("code_version"),
+        "acquisition_timestamp": evidence.get("acquisition_timestamp"),
+        "dataset_revision": revision,
+        "artifact_hashes_verified": len(artifact_by_name) if not errors else 0,
+        "errors": errors,
+    }
+
+
+def audit_star_embed_dataset(
+    data_dir: Path,
+    *,
+    expected_total_rows: int | None = EXPECTED_TOTAL_ROWS,
+) -> dict[str, Any]:
+    evidence = audit_acquisition_evidence(data_dir)
+    data = audit_parquet_files(data_dir, expected_total_rows=expected_total_rows)
+    errors = evidence["errors"] + data["errors"]
+    return {
+        "schema_version": "star-embed-source-audit-v1",
+        "benchmark_id": "star_embed_ztf_40k",
+        "source_url": "https://huggingface.co/datasets/StarEmbed/ZTF_40k",
+        "doi": "10.48550/arXiv.2510.06200",
+        "declared_license": "MIT",
+        "source_data_release": "ZTF DR23",
+        "source_identifier": "Catalina Surveys DR1 sourceid",
+        "evidence": evidence,
+        "data_audit": data,
+        "status": "PASS" if not errors else "FAIL",
+        "errors": errors,
+    }
