@@ -103,10 +103,16 @@ def test_frozen_reference_release_gate_matches_acquisition_manifest() -> None:
     assert '"benchmark_id": benchmark_id' in acquisition
     assert '"md5": actual_md5' in acquisition
     assert '"sha256": _sha256(archive)' in acquisition
-    assert 'frozen.get("benchmark_id") != "alerce_reference_frozen_20200609"' in publish_job
+    assert (
+        'frozen.get("benchmark_id") != "alerce_reference_frozen_20200609"'
+        in publish_job
+    )
     assert 'frozen.get("md5") != "f0c8c47fb530613718a3cf0c4678a3e4"' in publish_job
     assert 're.fullmatch(r"[0-9a-f]{64}", frozen.get("sha256", ""))' in publish_job
     assert 'payload.get("immutable") is not True' in publish_job
-    assert '"frozen_reference/evidence_manifest.json"' not in publish_job.split(
-        'for relative in (', maxsplit=1
-    )[1].split('):', maxsplit=1)[0]
+    assert (
+        '"frozen_reference/evidence_manifest.json"'
+        not in publish_job.split("for relative in (", maxsplit=1)[1].split(
+            "):", maxsplit=1
+        )[0]
+    )
