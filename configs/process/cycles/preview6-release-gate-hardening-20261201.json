@@ -23,9 +23,17 @@
     "Preserve the existing exact-commit Windows build and DR24 smoke checks."
   ],
   "measurement": {
-    "correctness": "NOT_MEASURED",
-    "reliability": "NOT_MEASURED",
-    "reproducibility": "NOT_MEASURED"
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED"
+      },
+      "reliability": {
+        "status": "NOT_MEASURED"
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED"
+      }
+    }
   },
   "validation": {
     "status": "PENDING",
@@ -39,7 +47,7 @@
     ]
   },
   "regression": {
-    "status": "PENDING",
+    "status": "NOT_VERIFIED",
     "open_blockers": [
       "Exact-head CI and Windows workflow contract tests must pass.",
       "The StarEmbed acquisition and source audit must pass in Scientific Validation.",
@@ -59,5 +67,18 @@
     "The v0.2.0 baseline remains unchanged.",
     "No release is authorized by this workflow change.",
     "StarEmbed ZTF DR23/CSDR1 data are a candidate training benchmark only; they are not DR24 OIDs and do not complete WKS-02 by themselves."
-  ]
+  ],
+  "previous_knowledge_consumed": [
+    "The official Preview 6 worksheet and acceptance matrix are the only release scope.",
+    "The previous Windows build and DR24 live smoke are not same-commit release evidence.",
+    "Issue #293 remains open: written Park evaluation terms and third-party rights review are not yet approved."
+  ],
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "A public Preview 6 release must require a successful Scientific Validation run on main at the exact release SHA.",
+      "A successful installer build and live DR24 smoke do not replace all 15 worksheet claims.",
+      "Park acceptance, written distribution terms and third-party rights approval remain explicit human release conditions."
+    ]
+  }
 }
