@@ -40,7 +40,8 @@
       "Aligned the compact StarEmbed evidence artifact with the release workflow's scientific-validation-heavy artifact contract.",
       "The StarEmbed audit job produces the compact scientific-validation-heavy artifact consumed by the existing scientific evidence workflow contract.",
       "The workflow now removes raw Parquet payloads in an always-run cleanup step, including when acquisition or audit fails, before uploading compact evidence.",
-      "The upload-artifact path now explicitly whitelists only the two evidence manifests, acquisition report and audit report; raw Parquet files cannot enter the artifact even if cleanup fails."
+      "The upload-artifact path now explicitly whitelists only the two evidence manifests, acquisition report and audit report; raw Parquet files cannot enter the artifact even if cleanup fails.",
+      "The heavy StarEmbed acquisition job depends on the successful registry-contract job; acquisition cannot start before the source-audit tests pass."
     ]
   },
   "failure_analysis": {
