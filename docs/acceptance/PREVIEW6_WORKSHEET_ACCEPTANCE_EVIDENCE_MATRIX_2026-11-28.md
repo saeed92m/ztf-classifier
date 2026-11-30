@@ -362,3 +362,58 @@ WKS-02 remains unverified. WKS-03/WKS-04 remain experimental pending approved QC
 ### Latest exact-head refresh — 2026-11-30
 
 The latest branch head `3e020966feb9aa236f6bb3796eaa2c6d6b034fb7` is documentation-only relative to the tested code head. All six exact-head workflows have now completed successfully on this latest head (run IDs listed above). The latest Windows artifact is temporary and unsigned; it is not a GitHub Release.
+
+
+## 12. Latest exact-head verification — 2026-11-30
+
+### Repository state
+
+- Main: `fe1b7d910b9d09f96322fe7b334b1a61c0ea7bbe`.
+- PR #329 head: `80fd2ce6d5bcad696593c95484c2551d62ed4b0b`.
+- PR #329 remains OPEN / DRAFT. It is 123 commits ahead and 0 behind main; GitHub reports mergeable=true. Mergeability is not acceptance.
+- The two commits after `3e020966feb9aa236f6bb3796eaa2c6d6b034fb7` modify only the lifecycle record and this evidence matrix. No executable source, model, data, dependency or workflow policy changed in those two commits.
+
+### Exact-head engineering evidence
+
+All six workflows completed successfully on exact head `80fd2ce6d5bcad696593c95484c2551d62ed4b0b`:
+
+- CI [46323070252](https://github.com/saeed92m/ztf-classifier/actions/runs/46323070252): all 8 jobs passed. Test Suite: **824 passed, 14 skipped, 9 warnings**; total coverage **83%**.
+- CodeQL [46323070814](https://github.com/saeed92m/ztf-classifier/actions/runs/46323070814): passed.
+- Product Scope Audit [46323070261](https://github.com/saeed92m/ztf-classifier/actions/runs/46323070261): passed.
+- DR24 Batch Workbench UI Contract [46323070251](https://github.com/saeed92m/ztf-classifier/actions/runs/46323070251): passed. This is the deterministic offline browser contract.
+- Scientific Validation [46323070266](https://github.com/saeed92m/ztf-classifier/actions/runs/46323070266): benchmark/lifecycle contract job passed. Immutable historical ALeRCE, source-provenance acquisition, and DR24/ALeRCE source-backed jobs were skipped. This is not scientific model validation.
+- Windows Desktop Preview Build [46323070255](https://github.com/saeed92m/ztf-classifier/actions/runs/46323070255): hosted Windows runtime, installer, install, launch and uninstall job passed. The live DR24 single-/multi-OID smoke was skipped. The publish job was skipped.
+
+### Artifact evidence
+
+- Windows Actions artifact ID: `15335252023`.
+- Size: 174,470,133 bytes.
+- Archive SHA-256: `f193d2450abfff5544ea8c271fea4e63b83fbc12bb8b5fe306c1a933c7ddd474`.
+- Expires: 2026-12-13.
+- The artifact is temporary and unsigned/checksummed; it is not a GitHub Release.
+- The current exact-head build did not run live DR24 acquisition. Its manifest must therefore record `dr24_live_smoke_status=NOT_RUN`. Do not carry forward earlier live-smoke results as if they were produced by this exact head.
+
+### Acceptance disposition
+
+- WKS-01 remains **PARTIAL**. Earlier bounded DR24 source-backed evidence exists on an earlier code head. The exact-head Windows run above did not repeat live retrieval.
+- WKS-02 remains **NOT VERIFIED**. The DR24 metadata probe has no labels. The 150-object v0.2 ALeRCE benchmark uses reference/weak labels and is not independent astrophysical ground truth; it does not yet establish a pinned labelled DR24 cohort or source-to-DR24 association.
+- WKS-03/WKS-04 remain **PARTIAL / EXPERIMENTAL**. The 56-slot DR24 feature schema and QC policies are not production-approved; independent numerical reference validation remains outstanding.
+- WKS-05 through WKS-10 remain **BLOCKED or NOT VERIFIED** for accepted XGBoost/LightGBM training, calibration, abstention, distinct anomaly evaluation, SHAP and independent leakage-aware evaluation.
+- WKS-11 through WKS-13 remain **PARTIAL** because the installed application does not execute the accepted scientific model workflow.
+- WKS-14/WKS-15 remain **NOT COMPLETE / PARTIAL** for phase outputs, documentation and commercialization preparation.
+
+### Think-tank review disposition
+
+This is a role-based multidisciplinary review record, not a claim that 16 external people voted. The relevant seats converge on the following controls:
+
+1. Chief Scientist, ZTF specialist, variable/transient astrophysicist and time-series statistician: do not convert the DR24 metadata probe into labels or approve experimental HMJD/native-photometry features as model inputs without independent numerical and photometric validation.
+2. Astroinformatics and cross-match specialists: preserve OID/filter/field/quadrant identity; require explicit confirmed, ambiguous and unmatched association outcomes before grouping physical sources.
+3. ML and benchmark-validation specialists: do not train or score against ALeRCE predictions as if they were independent truth. A reference-agreement experiment must be labelled as such and kept separate from independent scientific evaluation.
+4. Architecture, backend, MLOps, QA and UX seats: keep source selection explicit, fail closed, and do not expose classification, calibrated probabilities or anomaly outputs while the model path is not validated.
+5. Product, documentation and Red Team seats: retain the NO-GO release marker, publish only verified evidence, and correct stale acceptance statements before merge.
+
+### Next controlled action
+
+Resolve WKS-02 before dependent model work: establish a candidate labelled public dataset with explicit usage rights, immutable version/hash, taxonomy and label provenance; then design a bounded, reproducible association to DR24 OIDs with ambiguity accounting. Do not trigger heavy external acquisition until the approved workflow's resource bounds, query limits, expected storage and retry behavior have been reviewed. Do not substitute BTS, StarEmbed, CPVS or model-generated labels without a new written scope decision.
+
+**Release decision: NO-GO.** No Preview 6 merge, tag, public release, scientific PASS or Park acceptance is claimed.
