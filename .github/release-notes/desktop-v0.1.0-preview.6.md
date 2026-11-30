@@ -153,3 +153,34 @@ These additional results do not change the NO-GO release decision. WKS-01 remain
 A review of the Format Check logs found a false-pass condition on both PR #329 and PR #338. The job reported `no merge base`, then treated the empty changed-file list as a successful format check. The previous Format Check green statuses are therefore not valid formatting evidence.
 
 The CI workflow now uses full Git history, resolves the merge base explicitly, includes `scripts/research/**/*.py` in format validation, and includes `scripts/research` in Ruff lint. A regression test covers these rules. This correction is implemented on the PR branches but remains unverified until new exact-head CI runs complete.
+
+
+## Updated WKS-02 and CI evidence — 2026-11-30
+
+This section supersedes earlier statements in this draft that described WKS-02 as unverified or as having no DR24 OID association. Those statements were accurate for the earlier failed run but are no longer the latest status.
+
+### WKS-02 — PARTIAL, not PASS
+
+- Successful workflow [46424633726](https://github.com/saeed92m/ztf-classifier/actions/runs/46424633726) verified the official NADC LEAVES CSV download and exact SHA-256 match, source audit, explicit exclusion ledger, fixed 100-source sample, DR24 Objects Table candidate search and bounded Lightcurves retrieval.
+- Successful workflow [46427082638](https://github.com/saeed92m/ztf-classifier/actions/runs/46427082638) added the same-filter OID-pair diagnostic.
+- The label CSV has 1,112,515 rows and 1,100,564 unique IDs across four namespaces: ASASSN-V 475,303; ZTFJ 477,947; GaiaID 12,722; AP 134,592. The current pilot uses only ASASSN-V; 625,261 IDs in the other namespaces are not yet matched.
+- The NADC record reports 977,953 variable-star and 134,592 non-variable light curves (1,112,545 total), 30 more than the audited CSV row count. The cause remains unresolved.
+- The source audit retains 490 ASASSN-V exclusions: 81 conflicting labels and 409 unparseable coordinate designations.
+- The fixed 100-source sample found 701 DR24 OID candidates for 64 sources. This is positional candidate evidence, not a representative yield estimate.
+- The diverse-source probe retrieved 10/10 OIDs and 3,668 epochs. The same-filter pair probe retrieved 10/10 OIDs for five sources and 3,189 epochs. All requested objects were returned with no query errors.
+- The five same-filter pairs have different field IDs and readout channels, with pairwise positional separations of 0.0341–0.1332 arcsec. This is consistent with IRSA's documented per-filter, per-field, per-quadrant ZTF OID model. Multiple OIDs are not automatically multiple astrophysical sources.
+- The workflow continues to set `identity_confirmed=false`. No proper-motion propagation or independent Gaia/TNS/spectroscopic identity adjudication was performed.
+
+### CI format-gate correction — VERIFIED
+
+The earlier Format Check false-pass was corrected. The latest verified PR #329 head at the time of the check was `71716de1a9a14f794f0f3f7ed9b087c52804a38d`, run [46426675851](https://github.com/saeed92m/ztf-classifier/actions/runs/46426675851). It resolved the merge base, selected 17 changed Python files, and Ruff confirmed all 17 were formatted. Ruff lint, lifecycle, full test suite and runtime smoke passed on the same head. PR #338 independently verified the correction on head `27bfd4daed77df94417079b92efe83389c29219c`.
+
+The current PR #329 head is `85b1ac88bcc2da94a6b8dc2a797181865a9b6a95`. Its latest CI and Windows build runs are still in progress at this update. Do not treat those runs as passed until they complete.
+
+### Acceptance boundary
+
+WKS-02 remains PARTIAL. The sample is not stratified, and the other three source namespaces are not cross-matched. The LEAVES labels are catalogue-derived and are not independent spectroscopic ground truth. The 100-source pilot is not a complete labelled DR24 training cohort.
+
+The following worksheet evidence remains unproven: accepted XGBoost/LightGBM training and comparison, calibrated probabilities, uncertainty/abstention, separate anomaly evaluation, SHAP, independent object/time validation, stability, and the complete installed end-to-end workflow. Park target-machine acceptance and written evaluation/distribution terms are also outstanding.
+
+**Release decision remains NO-GO.** No tag or release is authorized.
