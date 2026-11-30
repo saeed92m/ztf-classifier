@@ -82,6 +82,26 @@ jobs:
           hash_match="$(python -c "import json; print(str(json.load(open('reports/wks02_leaves_dr24/wks02_leaves_source_audit.json'))['source_hash_match']).lower())")"
           echo "hash_match=$hash_match" >> "$GITHUB_OUTPUT"
 
+      - name: Require the complete deterministic 100-source sample
+        if: steps.audit.outputs.hash_match == 'true'
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(
+              Path("reports/wks02_leaves_dr24/wks02_leaves_source_audit.json").read_text()
+          )
+          sample_ids = report.get("sample_ids", [])
+          if report.get("actual_sample_size") != 100 or len(sample_ids) != 100:
+              raise SystemExit("The audited source did not produce exactly 100 eligible sample IDs.")
+          if len(set(sample_ids)) != 100:
+              raise SystemExit("The deterministic 100-source sample contains duplicate IDs.")
+          if report.get("source_hash_match") is not True:
+              raise SystemExit("The official LEAVES source hash was not verified.")
+          print("Official source hash and unique 100-source sample verified.")
+          PY
+
       - name: Install bounded DR24 HATS dependencies
         if: steps.audit.outputs.hash_match == 'true'
         run: |
