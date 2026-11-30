@@ -74,7 +74,10 @@ def _audit_band(
     for field in ("target", "past_feat_dynamic_real", "mjd"):
         if field in arrays and len(arrays[field]) != length:
             errors.append(
-                f"{source_id}: {band_name}.{field} length {len(arrays[field])} != {length}"
+                (
+                    f"{source_id}: {band_name}.{field} length "
+                    f"{len(arrays[field])} != {length}"
+                )
             )
 
     if "feat_dynamic_real" in arrays and len(arrays["feat_dynamic_real"]) not in {
@@ -168,7 +171,9 @@ def audit_parquet_files(
                     source_id = source_id.strip()
 
                     if source_id in seen_in_split:
-                        errors.append(f"{name}: duplicate sourceid within split: {source_id}")
+                        errors.append(
+                            f"{name}: duplicate sourceid within split: {source_id}"
+                        )
                     seen_in_split.add(source_id)
                     previous_split = global_ids.get(source_id)
                     if previous_split is not None and previous_split != split:
@@ -195,7 +200,10 @@ def audit_parquet_files(
                             all_id_classes.add(label)
                             if label not in ID_CLASSES:
                                 errors.append(
-                                    f"{source_id}: unexpected in-distribution label {label!r}"
+                                    (
+                                        f"{source_id}: unexpected in-distribution "
+                                        f"label {label!r}"
+                                    )
                                 )
 
                     period = row.get("period")
@@ -257,7 +265,10 @@ def audit_parquet_files(
 
     if expected_total_rows is not None and total_rows != expected_total_rows:
         errors.append(
-            f"dataset row count changed: expected {expected_total_rows}, got {total_rows}"
+            (
+                f"dataset row count changed: expected {expected_total_rows}, "
+                f"got {total_rows}"
+            )
         )
     if all_id_classes != ID_CLASSES:
         errors.append(
