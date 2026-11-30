@@ -1,0 +1,121 @@
+from __future__ import annotations
+
+import pandas as pd
+
+from scripts.research.wks02_dr24_lightcurve_probe import (
+    canonical_lightcurve_sha256,
+    select_probe_candidates,
+    summarize_lightcurve,
+)
+
+
+def _candidate(
+    source_id: str,
+    oid: int,
+    separation: float,
+    *,
+    ngoodobsrel: int = 20,
+) -> dict[str, object]:
+    return {
+        "source_id": source_id,
+        "source_class": "EA",
+        "source_bands": "g",
+        "source_ra_j2000_deg": 10.0,
+        "source_dec_j2000_deg": 20.0,
+        "dr24_oid": oid,
+        "dr24_ra_deg": 10.0,
+        "dr24_dec_deg": 20.0,
+        "ngoodobsrel": ngoodobsrel,
+        "separation_arcsec": separation,
+        "within_1_arcsec": separation <= 1.0,
+    }
+
+
+def test_probe_selection_prioritizes_distinct_match_states_and_sources() -> None:
+    candidates = pd.DataFrame(
+        [
+            _candidate("single", 101, 0.1),
+            _candidate("one_plus", 201, 0.2),
+            _candidate("one_plus", 202, 2.0),
+            _candidate("multiple", 301, 0.1),
+            _candidate("multiple", 302, 0.2),
+            _candidate("multiple", 303, 0.3),
+            _candidate("no_quality", 401, 0.1, ngoodobsrel=0),
+        ]
+    )
+    per_source = [
+        {
+            "source_id": "single",
+            "candidate_status": "SINGLE_CANDIDATE_WITHIN_1_ARCSEC",
+        },
+        {
+            "source_id": "one_plus",
+            "candidate_status": "ONE_WITHIN_1_PLUS_OTHERS_WITHIN_10_ARCSEC",
+        },
+        {
+            "source_id": "multiple",
+            "candidate_status": "MULTIPLE_CANDIDATES_WITHIN_1_ARCSEC",
+        },
+    ]
+
+    selected = select_probe_candidates(candidates, per_source, max_oids=4)
+
+    assert [int(item["dr24_oid"]) for item in selected] == [101, 201, 301, 302]
+    assert len({item["source_id"] for item in selected[:3]}) == 3
+    assert 401 not in [int(item["dr24_oid"]) for item in selected]
+
+
+def test_probe_selection_enforces_hard_maximum() -> None:
+    candidates = pd.DataFrame(
+        [_candidate("source", oid, 0.1 + oid / 1000) for oid in range(20)]
+    )
+    per_source = [
+        {
+            "source_id": "source",
+            "candidate_status": "MULTIPLE_CANDIDATES_WITHIN_1_ARCSEC",
+        }
+    ]
+
+    selected = select_probe_candidates(candidates, per_source, max_oids=10)
+
+    assert len(selected) == 10
+    assert len({int(item["dr24_oid"]) for item in selected}) == 10
+
+
+def test_canonical_lightcurve_hash_is_independent_of_row_order() -> None:
+    lightcurve = pd.DataFrame(
+        {
+            "hmjd": [3.0, 1.0, 2.0],
+            "mag": [15.3, 15.1, 15.2],
+            "magerr": [0.03, 0.01, 0.02],
+            "clrcoeff": [0.0, 0.0, 0.0],
+            "catflags": [0, 0, 1],
+        }
+    )
+
+    forward = canonical_lightcurve_sha256(lightcurve)
+    reverse = canonical_lightcurve_sha256(lightcurve.iloc[::-1].reset_index(drop=True))
+
+    assert forward == reverse
+
+
+def test_lightcurve_summary_preserves_raw_epoch_counts_and_qc() -> None:
+    lightcurve = pd.DataFrame(
+        {
+            "hmjd": [1.0, 2.0, float("nan"), 4.0],
+            "mag": [15.0, 15.1, 15.2, 15.3],
+            "magerr": [0.1, 0.0, 0.1, 0.2],
+            "clrcoeff": [0.0, 0.0, 0.0, 0.0],
+            "catflags": [0, 0, 0, 32768],
+        }
+    )
+
+    summary = summarize_lightcurve(lightcurve, nepochs=4)
+
+    assert summary["retrieved_epoch_count"] == 4
+    assert summary["nepoch_count_matches_metadata"] is True
+    assert summary["finite_hmjd_count"] == 3
+    assert summary["positive_finite_magerr_count"] == 3
+    assert summary["catflags_zero_count"] == 3
+    assert summary["good_epoch_count"] == 1
+    assert len(summary["raw_lightcurve_sha256"]) == 64
