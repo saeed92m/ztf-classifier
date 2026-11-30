@@ -45,6 +45,7 @@ def build_dr24_feature_parameters(quality_policy: str) -> dict[str, Any]:
         "quality_policy": quality_policy,
     }
 
+
 _BASIC_RENAMES = {
     "n_obs": "n_obs",
     "baseline_days": "baseline_hmjd_days",
