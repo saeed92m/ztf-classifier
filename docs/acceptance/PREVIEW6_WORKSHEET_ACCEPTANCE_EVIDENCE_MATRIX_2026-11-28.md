@@ -417,3 +417,62 @@ This is a role-based multidisciplinary review record, not a claim that 16 extern
 Resolve WKS-02 before dependent model work. Prioritize a rights-cleared ASAS-SN-only LEAVES subset: reconcile the official NADC CSV bytes/hash against the previously audited file; exclude the CPVS-derived ZTF component and Gaia rows unless their rights are clarified; preserve the 81 conflicting ASASSN-V IDs as ambiguous; verify label provenance; then run a bounded, reproducible DR24 OID association with confirmed, ambiguous and unmatched outcomes. A 100-object pilot is diagnostic only, not an accepted cohort. The source-by-source decision and 16-role review are recorded in [WKS-02 Label-Source Audit](WKS02_LABEL_SOURCE_AUDIT_2026-11-30.md). Do not trigger heavy external acquisition until the approved workflow's resource bounds, query limits, expected storage and retry behavior have been reviewed. Do not substitute BTS, StarEmbed, CPVS or model-generated labels without a new written scope decision.
 
 **Release decision: NO-GO.** No Preview 6 merge, tag, public release, scientific PASS or Park acceptance is claimed.
+
+
+## 13. Additional bounded source evidence — 2026-11-30
+
+### Execution provenance and scope incident
+
+- Run: [Scientific Validation 46367971294](https://github.com/saeed92m/ztf-classifier/actions/runs/46367971294).
+- Trigger branch: `ci/heavy/preview6-wks02-leaves-match-20261130`.
+- Triggering this branch unintentionally activated the repository's broad `ci/heavy/**` Scientific Validation jobs. The WKS-02 workflow was separate.
+- Code version in the acquired evidence: `8fce1580b558657ad338765f89892e3b1b60143c`.
+- The registry/lifecycle contract, DR24/ALeRCE source-backed evidence and source-provenance jobs completed successfully. The immutable historical ALeRCE reference job was still in progress at the last status check and requires cancellation by the Project Owner if it remains active.
+- This run was not an approved WKS-02 dataset acquisition. Its results are retained as bounded source-reachability evidence only.
+
+### DR24 Objects Table evidence
+
+- Retrieved 150 unique OIDs from the DR24 Objects Table HATS secondary index.
+- Query method: deterministic lexicographic first 150 OIDs, not a random or representative sample.
+- All 150 rows came from one HATS partition: `Norder=3 / Dir=0 / Npix=257`.
+- Returned columns: `oid`, `ra`, `dec`, `ngoodobsrel`. No class labels were returned.
+- `ngoodobsrel`: 57/150 rows are zero; median 1; mean 26.13; maximum 119. A returned object row does not prove that a usable light curve exists.
+- Response SHA-256: `4cc5827cd077252ceca99af587e4091e5cb5b4e7ca00a45d0d3a07bbfaaa52c7`.
+- Query manifest SHA-256: `6293b2e0a47798c2ba400e78807c9123d8905f9139b387896576065a67999d4c`.
+- Partition manifest SHA-256: `6e3a51185fede2660bd0d0479fc85270fcb6215e50b75c6c5d781b1341122806`.
+
+**Disposition:** WKS-01 source reachability is demonstrated. WKS-01 remains PARTIAL because this is metadata-only retrieval from one partition; it does not demonstrate representative DR24 light-curve retrieval or installed-application acquisition.
+
+### ALeRCE reference-system evidence
+
+- Retrieved 150 unique OIDs from `ztf.probability`, filtered to `classifier_name='lc_classifier'` and `ranking=1`.
+- Eight predicted classes appeared: Periodic-Other 53, E 25, LPV 23, YSO 20, CEP 14, RRL 11, CV/Nova 3 and SNIa 1.
+- The response contains two classifier-version values: `lc_classifier_1.1.13` (143 rows) and `hierarchical_rf_1.1.0` (7 rows). This mixed-version result needs source interpretation before model/reference comparison.
+- Probability range: 0.15336–0.773356; mean 0.37856; 119/150 values are below 0.5. These are reference-system outputs, not calibrated project probabilities or independent ground truth.
+- Response SHA-256: `5ecdeff0edc52bd7ba920acdf2a28847aa0ed7826d48c15671b1c3db493b8e7d`.
+- Query manifest SHA-256: `ffcc10bdf4e1d443e1d5d9a4ca62a6dae24686975f944a87c55d98e0717a5eb5`.
+- VOTable SHA-256: `3de34ed2ae2059f6b37ff76c92775932ba43f5c1a5f748b7c508a6639e89a4ea`.
+
+**Disposition:** ALeRCE endpoint reachability and a 150-row reference snapshot are demonstrated. This is not a labelled training cohort, not independent validation, and not a calibration result.
+
+### Source-provenance probe
+
+- IRSA DR24 release documentation: HTTP 200, `REACHABLE`.
+- ALeRCE TAP capabilities endpoint: HTTP 200, `REACHABLE`.
+- Probe SHA-256 values and retrieval timestamps are preserved in artifact `15353770176`.
+
+**Disposition:** reachability only. It does not establish scientific validity.
+
+### Separate WKS-02 workflow result
+
+- Intended WKS-02 run [46367971325](https://github.com/saeed92m/ztf-classifier/actions/runs/46367971325) failed in a unit test because the fixture has seven data rows and the test expected six.
+- Failure occurred before NADC download. No official LEAVES CSV was downloaded and no DR24 cone search was executed.
+- The expected row count was corrected in the PR #338 branch. Heavy workflow triggers were separated into `ci/heavy/scientific-validation/**`, `ci/heavy/dr24-api/**` and `ci/heavy/wks02/**` to prevent cross-triggering.
+
+### Acceptance impact
+
+- WKS-01: PARTIAL; source endpoint and metadata query are reachable, but no representative light-curve retrieval or installed workflow evidence.
+- WKS-02: NOT VERIFIED; no LEAVES-to-DR24 OID candidate association has run.
+- Model training, calibration, abstention, anomaly detection, SHAP and independent evaluation remain unverified.
+- No model, label, taxonomy or acceptance criterion changed.
+- No scientific PASS, Preview 6 acceptance or Park approval is claimed.
