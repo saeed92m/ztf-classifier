@@ -505,7 +505,7 @@ Resolve WKS-02 before dependent model work. Prioritize a rights-cleared ASAS-SN-
 - Regression test `tests/test_ci_format_scope.py` asserts these workflow requirements.
 - The fix and cycle record were added to both PR #329 and supporting PR #338 branches.
 
-**Status:** FIX IMPLEMENTED, NOT YET VERIFIED. A new exact-head CI run must pass and show actual changed-file formatting. Prior Format Check green statuses are invalidated for changed-file formatting evidence.
+**Status:** VERIFIED on exact PR #329 head `71716de1a9a14f794f0f3f7ed9b087c52804a38d` by push CI run [46426675851](https://github.com/saeed92m/ztf-classifier/actions/runs/46426675851). The corrected Format Check resolved the merge base and listed 17 changed Python files; Ruff reported all 17 already formatted. Ruff lint, lifecycle gate, full test suite and runtime smoke also passed on that same head. PR #338 independently verified the same correction on head `27bfd4daed77df94417079b92efe83389c29219c`: run [46427272767](https://github.com/saeed92m/ztf-classifier/actions/runs/46427272767) passed Format Check, Ruff lint and lifecycle gate; its full test suite was still running at this matrix update. The previous false-green Format Check runs remain invalid evidence.
 
 
 ## 15. WKS-02 official LEAVES and DR24 candidate association — 2026-11-30
