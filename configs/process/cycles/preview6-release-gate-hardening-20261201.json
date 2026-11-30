@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1",
   "stage_id": "preview6-release-gate-hardening-20261201",
-  "objective": "Make the Windows Preview 6 publication path fail closed on same-commit scientific evidence, Park acceptance, written distribution terms and third-party rights.",
+  "objective": "Harden the Windows Preview 6 publication path with exact-commit scientific evidence, explicit Park/legal confirmations, correct frozen-reference manifest validation, and isolated heavy workflow triggers.",
   "baseline": {
     "repository": "saeed92m/ztf-classifier",
     "pull_request": 329,
@@ -13,14 +13,18 @@
     "root_causes": [
       "The previous publish-preview condition required a live DR24 smoke, publish_preview=true, Park acceptance and written distribution terms, but it did not require a successful same-commit Scientific Validation run.",
       "The previous publish-preview condition did not require explicit confirmation that third-party code, data, model and dependency rights had been reviewed.",
-      "Exact-head Ruff format check flagged two long assertions in tests/test_park_live_acquisition_scope.py; both assertions were wrapped in formatter-compliant multiline form."
+      "Exact-head Ruff format check flagged two long assertions in tests/test_park_live_acquisition_scope.py; both assertions were wrapped in formatter-compliant multiline form.",
+      "The publish validator required an immutable=true field from the frozen-reference manifest, but the acquisition script emits a pinned benchmark_id, archive, MD5, SHA-256 and member inventory instead; the validator and producer schemas did not match.",
+      "The DR24 live-smoke workflow used the broad ci/heavy/** branch prefix, so unrelated WKS-02 and research branches could trigger the DR24 live workflow.",
+      "The release-gate regression test asserted the previous, weaker condition string instead of checking each required gate independently."
     ]
   },
   "expected_improvement": [
     "Require a successful Scientific Validation workflow run on main at the exact Windows release commit.",
-    "Download and validate StarEmbed, DR24, ALeRCE and frozen-reference evidence from that run.",
+    "Validate DR24 and ALeRCE source evidence immutability and validate the frozen ALeRCE archive against its actual pinned manifest fields and expected MD5.",
     "Require explicit Park acceptance, written distribution terms and third-party rights confirmations.",
-    "Preserve the existing exact-commit Windows build and DR24 smoke checks."
+    "Isolate DR24 live smoke to ci/heavy/dr24-api/** and preserve explicit manual run_heavy opt-in.",
+    "Keep Preview 6 NO-GO until all worksheet claims and human distribution conditions are satisfied."
   ],
   "measurement": {
     "metrics": {
@@ -43,21 +47,24 @@
       "Added third_party_rights_confirmed to the publish-preview input and condition.",
       "Extended regression tests for the new release conditions.",
       "The Windows publish job validates DR24/ALeRCE source evidence and the frozen ALeRCE reference from the exact same-commit Scientific Validation run.",
-      "StarEmbed remains an optional candidate source for later training research; it is not treated as a worksheet-specific release gate or as proof of DR24 association."
+      "StarEmbed remains an optional candidate source for later training research; it is not treated as a worksheet-specific release gate or as proof of DR24 association.",
+      "Updated DR24 API live-smoke push and job guards to the dedicated ci/heavy/dr24-api/** namespace.",
+      "Updated frozen-reference release validation to check benchmark_id, archive name, pinned MD5 and SHA-256 syntax, while retaining immutable=true checks for DR24 and ALeRCE evidence manifests.",
+      "Updated regression tests to verify all seven publication conditions, the dedicated DR24 branch namespace and the frozen-reference producer/consumer schema contract.",
+      "Ruff format check on the first implementation head identified formatting only in the new regression test; formatter-compliant assertions were committed in the follow-up commit."
     ]
   },
   "regression": {
     "status": "NOT_VERIFIED",
     "open_blockers": [
-      "Exact-head CI and Windows workflow contract tests must pass.",
-      "The StarEmbed acquisition and source audit must pass in Scientific Validation.",
+      "Exact-head CI, Product Scope, CodeQL, DR24 UI contract and Windows build checks must pass.",
       "The same-commit Scientific Validation run must pass all required jobs.",
       "All 15 worksheet claims must have verified evidence before park_acceptance_confirmed is set true.",
       "Written Park evaluation/distribution terms and third-party rights review must be complete before their confirmation inputs are set true.",
       "The Preview 6 release notes must no longer be marked DRAFT — NO-GO.",
       "No tag or release may be published until every gate is satisfied.",
       "Re-run exact-head format, CI and Windows build checks after the formatting correction.",
-      "WKS-02 remains partial until the selected labelled cohort has a reproducible, adjudicated association to DR24 object identifiers; a StarEmbed audit alone does not satisfy this requirement."
+      "All worksheet claims WKS-01–WKS-15 must have verified evidence before Park acceptance is confirmed."
     ]
   },
   "decision": "REVISE",
@@ -71,14 +78,17 @@
   "previous_knowledge_consumed": [
     "The official Preview 6 worksheet and acceptance matrix are the only release scope.",
     "The previous Windows build and DR24 live smoke are not same-commit release evidence.",
-    "Issue #293 remains open: written Park evaluation terms and third-party rights review are not yet approved."
+    "Issue #293 remains open: written Park evaluation terms and third-party rights review are not yet approved.",
+    "scripts/acquire_frozen_reference_evidence.py emits benchmark_id, archive, md5, sha256 and member inventory; it does not emit immutable."
   ],
   "knowledge_extraction": {
     "status": "SUPPORTED",
     "findings": [
       "A public Preview 6 release must require a successful Scientific Validation run on main at the exact release SHA.",
       "A successful installer build and live DR24 smoke do not replace all 15 worksheet claims.",
-      "Park acceptance, written distribution terms and third-party rights approval remain explicit human release conditions."
+      "Park acceptance, written distribution terms and third-party rights approval remain explicit human release conditions.",
+      "The frozen-reference acquisition manifest has no immutable boolean; release validation must check the manifest's actual pinned identity fields rather than assume a field that the producer does not emit.",
+      "DR24 live smoke must use its dedicated ci/heavy/dr24-api/** namespace so WKS-02 and optional research workflows cannot trigger it."
     ]
   }
 }
