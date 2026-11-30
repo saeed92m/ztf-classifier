@@ -34,3 +34,20 @@ def test_dr24_live_smoke_is_limited_to_manual_or_heavy_branch_execution() -> Non
     assert "default: false" in workflow
     assert "github.event_name == 'workflow_dispatch' && inputs.run_heavy == true" in workflow
     assert "startsWith(github.ref, 'refs/heads/ci/heavy/dr24-api/')" in workflow
+
+
+def test_heavy_workflows_use_disjoint_branch_namespaces() -> None:
+    scientific = SCIENTIFIC_WORKFLOW.read_text(encoding="utf-8")
+    dr24 = DR24_WORKFLOW.read_text(encoding="utf-8")
+    wks02 = WKS02_WORKFLOW.read_text(encoding="utf-8")
+
+    assert '"ci/heavy/scientific-validation/**"' in scientific
+    assert "startsWith(github.ref, 'refs/heads/ci/heavy/scientific-validation/')" in scientific
+    assert '"ci/heavy/dr24-api/**"' in dr24
+    assert "startsWith(github.ref, 'refs/heads/ci/heavy/dr24-api/')" in dr24
+    assert '"ci/heavy/wks02/**"' in wks02
+    assert "startsWith(github.ref, 'refs/heads/ci/heavy/wks02/')" in wks02
+
+    assert '"ci/heavy/**"' not in scientific
+    assert '"ci/heavy/**"' not in dr24
+    assert '"ci/heavy/**"' not in wks02
