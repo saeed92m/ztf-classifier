@@ -243,9 +243,15 @@ jobs:
             --output reports/scientific_validation/ztf_star_embed.audit.json
 
       - name: Remove downloaded Parquet payloads from compact release evidence
+        if: always()
         run: |
           set -euo pipefail
+          mkdir -p reports/scientific_validation/ztf_star_embed
           find reports/scientific_validation/ztf_star_embed -maxdepth 1 -type f -name '*.parquet' -delete
+
+      - name: Verify compact scientific evidence package
+        run: |
+          set -euo pipefail
           test -s reports/scientific_validation/ztf_star_embed/ztf_star_embed.evidence.json
           test -s reports/scientific_validation/ztf_star_embed.acquisition.json
           test -s reports/scientific_validation/ztf_star_embed.audit.json
