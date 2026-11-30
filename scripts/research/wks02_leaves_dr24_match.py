@@ -24,8 +24,8 @@ NADC_CSV = "https://nadc.china-vo.org/res/file_upload/download?id=47413"
 EXPECTED_SUPPLIED_CSV_SHA256 = (
     "ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8"
 )
-DR24_OBJECTS_HATS = "s3://ipac-irsa-ztf/ztf/enhanced/dr24/objects/hats"
-DR24_COLUMNS = ("oid", "ra", "dec", "filtercode", "ngoodobsrel")
+DR24_OBJECTS_HATS = "s3://ipac-irsa-ztf/ztf/enhanced/dr24/objects/hats/ztf_dr24_objects-hats"
+DR24_COLUMNS = ("oid", "ra", "dec", "ngoodobsrel")
 PRIMARY_RADIUS_ARCSEC = 1.0
 SENSITIVITY_RADIUS_ARCSEC = 10.0
 KNOWN_CLASSES = {
@@ -395,7 +395,6 @@ def run_dr24_candidate_search(
                     "dr24_oid": int(row["oid"]),
                     "dr24_ra_deg": dr24_ra,
                     "dr24_dec_deg": dr24_dec,
-                    "filtercode": str(row.get("filtercode", "")),
                     "ngoodobsrel": (
                         int(row["ngoodobsrel"])
                         if row.get("ngoodobsrel") is not None else None
@@ -451,7 +450,7 @@ def run_dr24_candidate_search(
         fieldnames = [
             "source_id", "source_class", "source_ra_j2000_deg",
             "source_dec_j2000_deg", "dr24_oid", "dr24_ra_deg", "dr24_dec_deg",
-            "filtercode", "ngoodobsrel", "separation_arcsec", "within_1_arcsec",
+            "ngoodobsrel", "separation_arcsec", "within_1_arcsec",
             "shared_oid_candidate", "source_candidate_count_for_oid",
         ]
         writer = csv.DictWriter(stream, fieldnames=fieldnames)
