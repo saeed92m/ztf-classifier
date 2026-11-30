@@ -61,7 +61,9 @@
       "The DR24 metadata response SHA-256 is 4cc5827cd077252ceca99af587e4091e5cb5b4e7ca00a45d0d3a07bbfaaa52c7. The ALeRCE response SHA-256 is 5ecdeff0edc52bd7ba920acdf2a28847aa0ed7826d48c15671b1c3db493b8e7d.",
       "At the last check, only the immutable historical ALeRCE reference job 141677990803 remained in progress. Owner cancellation is required if the run has not completed.",
       "The intended WKS-02 workflow run 46367971325 failed on a fixture row-count assertion before downloading the NADC CSV or querying DR24. The test expectation was corrected from six to seven rows in the PR branch.",
-      "The official NADC LEAVES CSV was not downloaded by run 46367971325; no LEAVES-to-DR24 association was performed."
+      "The official NADC LEAVES CSV was not downloaded by run 46367971325; no LEAVES-to-DR24 association was performed.",
+      "Run 46367971294 completed successfully at 2026-11-30T06:46:18Z. All four jobs passed; no cancellation is now required.",
+      "Frozen historical ALeRCE artifact 15354045403 verified archive MD5 f0c8c47fb530613718a3cf0c4678a3e4 and SHA-256 427c258d7c53d8709845818add42af71968887f81271b39e568ba7e384952878, with all three required members present."
     ]
   },
   "failure_analysis": {
@@ -86,7 +88,6 @@
       "Verify the WKS-02 workflow triggers only on ci/heavy/wks02/**.",
       "Verify Scientific Validation triggers only on ci/heavy/scientific-validation/**.",
       "Verify DR24 API live smoke triggers only on ci/heavy/dr24-api/**.",
-      "User must cancel run 46367971294 if it remains in progress.",
       "Verify the namespace-isolation regression tests pass on the current PR head.",
       "Run the corrected WKS-02 workflow only on ci/heavy/wks02/** after the existing unintended historical-reference run is cancelled or completed.",
       "Reconcile the official NADC CSV hash before any DR24 candidate search."
@@ -98,6 +99,7 @@
     "Never use a broad ci/heavy/** branch when several workflows have external acquisition jobs.",
     "Keep DR24/ALeRCE historical acquisition separate from the WKS-02 label-source audit.",
     "Do not claim WKS-02 acceptance from a candidate search or a workflow status.",
-    "Keep Preview 6 NO-GO until the worksheet evidence is complete."
+    "Keep Preview 6 NO-GO until the worksheet evidence is complete.",
+    "The unintended broad-trigger run completed; it produced useful bounded source and frozen-archive integrity evidence, but it does not change Preview 6 acceptance."
   ]
 }
