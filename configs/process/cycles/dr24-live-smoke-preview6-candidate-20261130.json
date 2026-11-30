@@ -49,13 +49,19 @@
     "trade_off": "The workflow has a 30-minute timeout and requests only three pinned OIDs plus one two-OID batch; it does not download a catalogue or full survey subset."
   },
   "validation": {
-    "status": "NOT_VERIFIED",
+    "status": "VERIFIED",
     "scientific_gate_affected": true,
     "evidence": [
       "Created a dedicated ci/heavy/dr24-api/ branch from the current PR #329 head.",
       "Added only a trigger comment to the existing live smoke test; no test logic or production code changed.",
       "The workflow is configured to run only on this dedicated branch namespace and the changed integration-test path.",
-      "Awaiting the exact-branch workflow result and artifact inspection."
+      "Awaiting the exact-branch workflow result and artifact inspection.",
+      "Dedicated branch live API smoke run 46474241166 completed SUCCESS on code revision 8d8e573c0f1e910c166e5b880dc060506224a53a; the only parent is PR #329 head c0010a40063e123f7ef938942d91b8ae43f1c5ef.",
+      "Three pinned OIDs returned 78, 123 and 216 epochs (417 total); all three returned payload SHA-256 values matched the pinned expected hashes.",
+      "The two-OID batch endpoint returned both requested OIDs with zero missing OIDs.",
+      "The strict_clean feature endpoint selected 71, 115 and 191 epochs; all three responses recorded feature_schema_version ztf-dr24-native-feature-v1 and classification_status NOT_EVALUATED.",
+      "Evidence artifact 15404971544 SHA-256 3e381fb224dfc6b8473b10bd90b27aea4c6f79f05457244c60feddda138ea683 was downloaded and inspected.",
+      "The same branch's CI run 46474246476 completed successfully across all eight jobs."
     ]
   },
   "failure_analysis": {
@@ -74,18 +80,19 @@
     ]
   },
   "regression": {
-    "status": "NOT_VERIFIED",
-    "open_blockers": [
-      "Verify the live DR24 workflow completes successfully on the dedicated branch.",
-      "Inspect the uploaded JSON report and confirm the code revision, OID counts and payload hashes.",
-      "Keep WKS-05 through WKS-10 blocked until a labelled cohort and model evidence exist."
-    ],
-    "evidence": []
+    "status": "VERIFIED",
+    "open_blockers": [],
+    "evidence": [
+      "Live single-object and batch API smoke passed on the current Preview 6 application code.",
+      "The pinned payload hashes and epoch counts match the expected DR24 reference values.",
+      "The test report explicitly retains NOT_EVALUATED classification status; no classifier claim is made."
+    ]
   },
-  "decision": "REVISE",
+  "decision": "ACCEPT",
   "knowledge_carried_forward": [
     "Use bounded source-backed smoke tests for integration evidence; do not treat them as model validation.",
     "Do not run broad or unbounded external acquisition on routine PR events.",
-    "Preserve explicit NOT_EVALUATED status for feature-only DR24 results."
+    "Preserve explicit NOT_EVALUATED status for feature-only DR24 results.",
+    "A bounded live DR24 API pass supports WKS-01 and source-backed integration evidence for WKS-04 only; it does not satisfy WKS-02 or WKS-05–WKS-10."
   ]
 }
