@@ -80,6 +80,8 @@ def test_release_workflow_requires_product_evidence_without_cpvs() -> None:
 
     assert "scientific-validation-heavy" in workflow
     assert "ztf_star_embed.acquisition.json" in workflow
+    assert "ztf_star_embed.audit.json" in workflow
+    assert "star_embed_source_audit=PASS" in workflow
     assert "ztf_dr24_source_subset" in workflow
     assert "alerce_reference" in workflow
     assert "frozen-reference-evidence-alerce_reference_frozen_20200609" in workflow
@@ -92,6 +94,9 @@ def test_release_publication_is_manual_and_explicitly_authorized() -> None:
     assert "workflow_dispatch:" in workflow
     assert "default: false" in workflow
     assert "inputs.publish == true" in workflow
+    assert "inputs.park_acceptance_confirmed == true" in workflow
+    assert "inputs.distribution_terms_confirmed == true" in workflow
+    assert "inputs.third_party_rights_confirmed == true" in workflow
     assert "inputs.validation_run_id" in workflow
     assert "inputs.release_sha" in workflow
     assert '"head_branch": "main"' in workflow
