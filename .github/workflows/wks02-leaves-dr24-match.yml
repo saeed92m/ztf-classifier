@@ -138,6 +138,7 @@ jobs:
           print("Bounded Lightcurves retrieval manifest is internally consistent.")
           PY
 
+      # ZTF OIDs are per filter, field and quadrant; this second probe tests same-filter OID grouping.
       - name: Retrieve same-filter OID pairs for grouping diagnostics
         if: steps.audit.outputs.hash_match == 'true'
         run: |
