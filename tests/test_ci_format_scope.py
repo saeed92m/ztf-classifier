@@ -13,7 +13,9 @@ def test_format_check_uses_complete_history_and_explicit_merge_base() -> None:
     assert "fetch-depth: 0" in format_job
     assert "git merge-base" in format_job
     assert "--depth=1" not in format_job
-    assert "scripts/research/**/*.py" in format_job
+    assert "grep -E" in format_job
+    assert "scripts/research" in format_job
+    assert "Changed Python files selected for Ruff format" in format_job
     assert "git diff --name-only" in format_job
 
 
