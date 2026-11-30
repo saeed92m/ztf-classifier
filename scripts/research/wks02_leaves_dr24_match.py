@@ -418,7 +418,9 @@ def audit_source_csv(
         "exclusions_file": exclusions_path.name,
         "asassn_v_exclusion_records": len(exclusion_records),
         "asassn_v_exclusion_counts": dict(
-            sorted(Counter(item["exclusion_reason"] for item in exclusion_records).items())
+            sorted(
+                Counter(item["exclusion_reason"] for item in exclusion_records).items()
+            )
         ),
         "limitations": [
             "The sample uses only ASASSN-V IDs with one consistent source label.",
