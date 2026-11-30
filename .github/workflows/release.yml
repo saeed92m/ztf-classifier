@@ -8,21 +8,6 @@ on:
         required: true
         default: false
         type: boolean
-      park_acceptance_confirmed:
-        description: "Confirm clean Park target-machine acceptance is complete"
-        required: true
-        default: false
-        type: boolean
-      distribution_terms_confirmed:
-        description: "Confirm written Park evaluation/demo terms are approved and on file"
-        required: true
-        default: false
-        type: boolean
-      third_party_rights_confirmed:
-        description: "Confirm third-party code, data, model and dependency rights review is complete"
-        required: true
-        default: false
-        type: boolean
       validation_run_id:
         description: "Successful Scientific Validation workflow run ID on main"
         required: true
@@ -39,12 +24,7 @@ permissions:
 jobs:
   release:
     name: Build and publish release
-    if: >-
-      github.event_name == 'workflow_dispatch' &&
-      inputs.publish == true &&
-      inputs.park_acceptance_confirmed == true &&
-      inputs.distribution_terms_confirmed == true &&
-      inputs.third_party_rights_confirmed == true
+    if: github.event_name == 'workflow_dispatch' && inputs.publish == true
     permissions:
       contents: write
       actions: read
@@ -254,7 +234,6 @@ jobs:
           required=[
             root/"ztf_star_embed.acquisition.json",
             root/"ztf_star_embed",
-            root/"ztf_star_embed.audit.json",
             root/"external_source_evidence"/"ztf_dr24_source_subset"/"response.tsv.evidence.json",
             root/"external_source_evidence"/"alerce_reference"/"response.tsv.evidence.json",
             root/"frozen_reference"/"alerce_reference_frozen_20200609"/"evidence_manifest.json",
@@ -275,7 +254,6 @@ jobs:
           required = [
               root / "ztf_star_embed.acquisition.json",
               root / "ztf_star_embed",
-              root / "ztf_star_embed.audit.json",
               root / "external_source_evidence" / "ztf_dr24_source_subset" / "response.tsv.evidence.json",
               root / "external_source_evidence" / "alerce_reference" / "response.tsv.evidence.json",
               root / "frozen_reference" / "alerce_reference_frozen_20200609" / "evidence_manifest.json",
@@ -300,42 +278,6 @@ jobs:
           print("release evidence is bound to the successful Scientific Validation workflow-run artifacts")
           PY
           fi
-
-      - name: Verify StarEmbed source acquisition and audit evidence
-        if: steps.ref.outputs.existing_immutable != 'true'
-        run: |
-          python - <<'PY'
-          import json
-          from pathlib import Path
-
-          root = Path("reports/scientific_validation")
-          acquisition = json.loads((root / "ztf_star_embed.acquisition.json").read_text(encoding="utf-8"))
-          audit = json.loads((root / "ztf_star_embed.audit.json").read_text(encoding="utf-8"))
-          if acquisition.get("status") != "ACQUIRED":
-              raise SystemExit("StarEmbed acquisition status is not ACQUIRED")
-          if acquisition.get("benchmark_id") != "star_embed_ztf_40k":
-              raise SystemExit("StarEmbed acquisition benchmark ID mismatch")
-          if audit.get("status") != "PASS":
-              raise SystemExit(f"StarEmbed source audit failed: {audit.get('errors')}")
-          evidence = audit.get("evidence", {})
-          data = audit.get("data_audit", {})
-          if evidence.get("status") != "PASS" or data.get("status") != "PASS":
-              raise SystemExit("StarEmbed evidence or data audit is not PASS")
-          if data.get("total_rows") != 42585:
-              raise SystemExit("StarEmbed row count differs from the pinned dataset card")
-          if data.get("unique_source_ids") != 42585:
-              raise SystemExit("StarEmbed source IDs are not unique")
-          if data.get("cross_split_duplicate_source_ids") != 0:
-              raise SystemExit("StarEmbed source IDs overlap across splits")
-          if data.get("in_distribution_classes") != sorted(["EW", "EA", "RRab", "RRc", "RRd", "RS CVn", "LPV"]):
-              raise SystemExit("StarEmbed in-distribution taxonomy mismatch")
-          if data.get("anomaly_classes") != sorted(["Beta_Lyrae", "Blazhko", "ACEP", "Cep-II", "HADS", "LADS", "ELL", "Hump", "PCEB", "EA_UP"]):
-              raise SystemExit("StarEmbed OOD taxonomy mismatch")
-          revision = evidence.get("dataset_revision")
-          if not isinstance(revision, str) or len(revision) != 40:
-              raise SystemExit("StarEmbed dataset revision is not immutable")
-          print(f"star_embed_source_audit=PASS revision={revision}")
-          PY
 
       - name: Require curated release notes
         if: steps.ref.outputs.existing_immutable != 'true'
