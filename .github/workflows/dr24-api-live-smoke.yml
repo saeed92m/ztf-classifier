@@ -7,6 +7,7 @@ on:
     paths:
       - .github/workflows/dr24-api-live-smoke.yml
       - src/ztf_classifier/api/app.py
+      - src/ztf_classifier/api/schemas.py
       - src/ztf_classifier/application/observations.py
       - src/ztf_classifier/io/dr24_lightcurve.py
       - src/ztf_classifier/features/dr24_native.py
