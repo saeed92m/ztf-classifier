@@ -12,7 +12,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-DR24_LIGHTCURVES_HATS = "s3://ipac-irsa-ztf/ztf/enhanced/dr24/lc/hats/ztf_dr24_lc-hats"
+DR24_LIGHTCURVES_HATS = "s3://ipac-irsa-ztf/ztf/enhanced/dr24/lc/hats"
 LIGHTCURVE_COLUMNS = [
     "objectid",
     "objra",
@@ -246,7 +246,12 @@ def run_probe(
         DR24_LIGHTCURVES_HATS,
         columns=LIGHTCURVE_COLUMNS,
     )
-    indexes = catalog.hc_collection.all_indexes
+    collection = catalog.hc_collection
+    if collection is None:
+        raise RuntimeError(
+            "The DR24 Lightcurves HATS collection metadata did not load."
+        )
+    indexes = collection.all_indexes
     if "objectid" not in indexes:
         raise RuntimeError("The DR24 Lightcurves HATS objectid index is unavailable.")
 
