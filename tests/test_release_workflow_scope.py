@@ -7,7 +7,8 @@ SCIENTIFIC_WORKFLOW = ROOT / ".github" / "workflows" / "scientific-validation.ym
 RELEASE_WORKFLOW = ROOT / ".github" / "workflows" / "release.yml"
 
 
-def test_scientific_workflow_keeps_deferred_catalogs_separate_and_gates_star_embed() -> None:
+def test_scientific_workflow_keeps_deferred_catalogs_separate_and_gates_star_embed(
+) -> None:
     workflow = SCIENTIFIC_WORKFLOW.read_text(encoding="utf-8")
 
     forbidden = (
