@@ -498,6 +498,7 @@ jobs:
           test -s scientific-evidence/ztf_star_embed.acquisition.json
           test -s scientific-evidence/ztf_star_embed.audit.json
           test -s scientific-evidence/ztf_star_embed/ztf_star_embed.evidence.json
+          test -s scientific-evidence/ztf_star_embed/ztf_star_embed.evidence.query.json
           test -s scientific-evidence/external_source_evidence/ztf_dr24_source_subset/response.tsv.evidence.json
           test -s scientific-evidence/external_source_evidence/alerce_reference/response.tsv.evidence.json
           test -s scientific-evidence/frozen_reference/evidence_manifest.json
