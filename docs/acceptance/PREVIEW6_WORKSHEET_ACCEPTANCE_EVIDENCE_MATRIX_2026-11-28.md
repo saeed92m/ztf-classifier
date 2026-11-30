@@ -14,7 +14,7 @@ This file is an evidence ledger. A requirement is not accepted because a UI exis
 | ID | Worksheet claim | Source | Minimum evidence required | Current status at audited revision |
 |---|---|---|---|---|
 | WKS-01 | Public ZTF DR24 light-curve ingestion | 2-4, 2-10 | Real DR24 retrieval; source-native identifiers; release/schema/query metadata; payload hashes; explicit missing/empty/failed states | **PARTIAL** — final-head Windows smoke retrieved three pinned OIDs (417 epochs total); all three source-payload SHA-256 values matched pinned expected hashes. A two-OID batch returned both OIDs with no missing IDs. No labelled DR24 cohort is connected. |
-| WKS-02 | Traceable data management and labelled public data | 2-10 | Pinned label source/version; source IDs; taxonomy and label provenance; reproducible association to DR24 records; retained unmatched/ambiguous cases | **NOT VERIFIED** — repository benchmark is 150 ALeRCE-labelled objects; a full labelled DR24 training cohort and source-to-DR24 association are not evidenced |
+| WKS-02 | Traceable data management and labelled public data | 2-10 | Pinned label source/version; source IDs; taxonomy and label provenance; reproducible association to DR24 records; retained unmatched/ambiguous cases | **PARTIAL** — official LEAVES DR1 CSV hash reconciled; fixed 100-source ASAS-SN sample searched against DR24 Objects Table; 64/100 sources have positional candidates and 36/100 have none within 10 arcsec. All candidate OIDs and ambiguity states are retained. Physical identity and a full labelled DR24 cohort are not established |
 | WKS-03 | Preprocessing and quality control for irregular/noisy light curves | 2-6, 2-10 | Versioned time/photometry semantics; documented QC policy; missingness and exclusion ledger; tests for irregular sampling, bad errors, flags and edge cases | **PARTIAL** — `strict_clean` was exercised in the final-head live HATS smoke; unit, API and browser tests cover both `strict_clean` and `likely_usable`. Both policies remain experimental and are not production-approved. |
 | WKS-04 | Scientific feature engineering | 2-6, 2-10 | Versioned feature schema; reproducible extraction from eligible DR24 curves; numerical tests; feature provenance and output hashes | **PARTIAL — PR #329** — experimental 56-slot `ztf-dr24-native-feature-v1` schema passed unit/API tests and final-head live extraction for three pinned OIDs. The live report records input and canonical output hashes. Independent numerical reference validation remains pending; this schema is not compatible with v0.2. |
 | WKS-05 | XGBoost/LightGBM classification and initial evaluation | 2-6, 2-10 | Train and evaluate XGBoost and LightGBM on a pinned labelled dataset; compare class metrics and confusion matrices; use source-group-aware splits; record model/data/feature hashes | **BLOCKED** — no approved pinned labelled cohort and no DR24-trained XGBoost/LightGBM comparison are evidenced. Recovery of the original v0.2.0 artifact is a separate historical task, not a Preview 6 worksheet gate; any new model must have its own identity and lineage |
@@ -506,3 +506,43 @@ Resolve WKS-02 before dependent model work. Prioritize a rights-cleared ASAS-SN-
 - The fix and cycle record were added to both PR #329 and supporting PR #338 branches.
 
 **Status:** FIX IMPLEMENTED, NOT YET VERIFIED. A new exact-head CI run must pass and show actual changed-file formatting. Prior Format Check green statuses are invalidated for changed-file formatting evidence.
+
+
+## 15. WKS-02 official LEAVES and DR24 candidate association — 2026-11-30
+
+### Official source and byte-level provenance
+
+- NADC record: https://nadc.china-vo.org/res/r100962/?lang=en
+- NADC record explicitly lists CC BY 4.0. Attribution, a licence link and an indication of changes are required.
+- LEAVES DR1 is described by NADC as compiled from ASAS-SN, Gaia DR3 and ZTF DR2. It contains nine variable-star classes and a non-variable class.
+- Official downloaded CSV size: 34,523,288 bytes.
+- Official downloaded CSV SHA-256: `ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8`.
+- This hash exactly matches the previously audited supplied CSV.
+- Audit: 1,112,515 rows; 1,100,564 unique IDs; 13 distinct Class strings; zero null cells; zero exact duplicate rows; 81 IDs with conflicting class labels.
+- The 13 Class strings comprise 10 published leaf classes and three Gaia-derived parent labels. The parent labels are not treated as additional leaf classes.
+- All 81 conflicting IDs are ASASSN-V. 409 ASASSN-V identifiers could not be parsed by the strict coordinate-name parser. Both sets are excluded from the eligible sample.
+- 474,813 unique ASASSN-V IDs remain eligible: one consistent class label and parseable J2000 coordinates.
+- The fixed sample contains 100 IDs, seed `20261130`. It is not stratified: 55 SR, 13 EW, 12 EA, 7 ROT, 6 RRAB, 4 M and 3 RRC. Match yield from this sample is not a population-wide estimate.
+
+### DR24 candidate-search result
+
+- Workflow: [46380072693](https://github.com/saeed92m/ztf-classifier/actions/runs/46380072693), completed SUCCESS.
+- Artifact: [15358188348](https://github.com/saeed92m/ztf-classifier/actions/runs/46380072693/artifacts/15358188348), ZIP SHA-256 `1bc8e2ed4c58acf22f86f997a16768dc69c3ea85cd8f78e7e069229256b903d7`.
+- Manifest SHA-256: `a2f646cac7984d46903792673fbf9cddac7c355ea46bc594d2f913a7a53020b6`.
+- Fixed sample CSV SHA-256: `524e34e348d96f7760638519285323b26ca6913d0f4d331e0441cf0c70918322`.
+- Candidate CSV SHA-256: `34ce3ea2e5417ea76857ce4472a18f337df628580afef18cdc0c2ebfe3f67142`.
+- Official source download, parser tests, exact hash reconciliation, 100-unique-ID guard, dependency installation, 100-source DR24 query, artifact upload and fail-closed query-error gate all passed.
+- DR24 Objects Table returned 701 unique OID candidates for 64 of the 100 source IDs. 36 sources had no candidate within 10 arcsec.
+- 164 candidates are within 1 arcsec; 162 of these have `ngoodobsrel > 0`. Across all 701 candidates, 121 have `ngoodobsrel = 0`.
+- Candidate states: 44 sources have multiple candidates within 1 arcsec; 14 have multiple candidates in the 1–10 arcsec envelope; 5 have one candidate within 1 arcsec plus additional candidates within 10 arcsec; 1 has a single candidate within 1 arcsec; 36 have no candidate within 10 arcsec.
+- No DR24 OID candidate is shared by two different source IDs in this fixed sample.
+- The source-to-candidate table retains all OIDs, source IDs, source class, source bands, coordinates, separation, `ngoodobsrel`, and ambiguity indicators. No nearest-only join is applied.
+
+### Scientific interpretation and remaining work
+
+- **Status: PARTIAL.** This is a reproducible positional candidate association to the DR24 Objects Table, not confirmed physical identity.
+- DR24 OIDs are per filter, field and quadrant. Multiple OIDs near one source may be valid survey records for the same astrophysical source. They must be grouped only with an explicit, tested rule.
+- The search uses J2000 coordinates decoded from ASASSN-V designations. No proper-motion propagation was applied.
+- This run did not retrieve DR24 Lightcurves rows, validate photometry/cadence, confirm physical identity, train a model, or create a complete labelled DR24 training cohort.
+- The fixed sample is not stratified and is strongly weighted toward SR. Do not generalize its match rate to the full LEAVES source.
+- Next: retrieve bounded Lightcurves records for the retained close candidates, inspect OID filter/field/quadrant grouping and photometric coverage, and independently adjudicate a small sample. Preserve all ambiguous and unmatched records.
