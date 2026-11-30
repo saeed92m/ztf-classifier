@@ -20,6 +20,10 @@ from typing import Any
 
 NADC_RECORD = "https://nadc.china-vo.org/res/r100962/?lang=en"
 NADC_CSV = "https://nadc.china-vo.org/res/file_upload/download?id=47413"
+NADC_DOI = "10.12149/100962"
+NADC_LICENSE = "CC BY 4.0"
+NADC_LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/"
+NADC_CITATION = "Yu, C. (2024). An Expandable Light Curve Dataset for Automatic Classification of Variable Stars (LEAVES), DR1. National Astronomical Data Center. https://doi.org/10.12149/100962"
 EXPECTED_SUPPLIED_CSV_SHA256 = (
     "ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8"
 )
@@ -339,6 +343,10 @@ def audit_source_csv(
         "source": "LEAVES DR1",
         "source_record_url": NADC_RECORD,
         "source_csv_url": NADC_CSV,
+        "source_doi": NADC_DOI,
+        "source_license": NADC_LICENSE,
+        "source_license_url": NADC_LICENSE_URL,
+        "source_citation": NADC_CITATION,
         "source_file_size_bytes": file_size,
         "source_file_sha256": source_hash,
         "previous_supplied_file_sha256": expected_sha256,
