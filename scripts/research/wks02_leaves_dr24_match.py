@@ -221,6 +221,8 @@ def audit_source_csv(
     sample_size: int,
     seed: int,
     expected_sha256: str,
+    sample_strategy: str = "random",
+    samples_per_class: int = 10,
 ) -> dict[str, Any]:
     source_hash, file_size = _sha256_file(input_csv)
     hash_match = source_hash == expected_sha256.lower()
@@ -336,9 +338,34 @@ def audit_source_csv(
         )
 
     eligible.sort(key=lambda item: item["source_id"])
-    sample_count = min(sample_size, len(eligible))
-    sample = random.Random(seed).sample(eligible, sample_count) if sample_count else []
+    if sample_strategy == "random":
+        sample_count = min(sample_size, len(eligible))
+        sample = random.Random(seed).sample(eligible, sample_count) if sample_count else []
+    elif sample_strategy == "stratified":
+        if samples_per_class < 1:
+            raise SourceAuditError("samples_per_class must be at least 1.")
+        eligible_by_class: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        for item in eligible:
+            eligible_by_class[item["label_class"]].append(item)
+        rng = random.Random(seed)
+        sample = []
+        for label_class in sorted(eligible_by_class):
+            class_items = eligible_by_class[label_class]
+            sample.extend(
+                rng.sample(class_items, min(samples_per_class, len(class_items)))
+            )
+        if len(sample) > sample_size:
+            raise SourceAuditError(
+                "Stratified sample exceeds sample_size; reduce samples_per_class "
+                "or increase the permitted sample_size."
+            )
+        sample_count = len(sample)
+    else:
+        raise SourceAuditError(f"Unsupported sample strategy: {sample_strategy!r}")
     sample.sort(key=lambda item: item["source_id"])
+    sample_class_counts = dict(
+        sorted(Counter(item["label_class"] for item in sample).items())
+    )
 
     output_dir.mkdir(parents=True, exist_ok=True)
     sample_path = output_dir / "wks02_leaves_asassn_sample.csv"
@@ -411,6 +438,9 @@ def audit_source_csv(
         "asassn_v_unparseable_ids": unparseable_asassn_ids,
         "asassn_v_eligible_ids": len(eligible),
         "sample_seed": seed,
+        "sample_strategy": sample_strategy,
+        "samples_per_class": samples_per_class if sample_strategy == "stratified" else None,
+        "sample_class_counts": sample_class_counts,
         "requested_sample_size": sample_size,
         "actual_sample_size": sample_count,
         "sample_file": sample_path.name,
@@ -603,6 +633,10 @@ def main() -> int:
     parser.add_argument("--expected-sha256", default=EXPECTED_SUPPLIED_CSV_SHA256)
     parser.add_argument("--sample-size", type=int, default=100)
     parser.add_argument("--seed", type=int, default=20261130)
+    parser.add_argument(
+        "--sample-strategy", choices=("random", "stratified"), default="random"
+    )
+    parser.add_argument("--samples-per-class", type=int, default=10)
     parser.add_argument("--match-dr24", action="store_true")
     args = parser.parse_args()
 
@@ -618,6 +652,8 @@ def main() -> int:
         sample_size=args.sample_size,
         seed=args.seed,
         expected_sha256=args.expected_sha256,
+        sample_strategy=args.sample_strategy,
+        samples_per_class=args.samples_per_class,
     )
 
     if args.match_dr24:
