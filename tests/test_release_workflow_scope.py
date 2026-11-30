@@ -30,7 +30,12 @@ def test_scientific_workflow_keeps_deferred_catalogs_separate_and_gates_star_emb
     assert "inputs.run_star_embed == true" in workflow
     assert "refs/heads/ci/heavy/star-embed/" in workflow
     assert "name: scientific-validation-heavy" in workflow
+    assert "needs: registry-contract" in workflow
     assert "ztf_star_embed.acquisition.json" in workflow
+    assert "ztf_star_embed/ztf_star_embed.evidence.json" in workflow
+    assert "ztf_star_embed/ztf_star_embed.evidence.query.json" in workflow
+    assert "reports/scientific_validation/ztf_star_embed/**" not in workflow
+    assert "Remove downloaded Parquet payloads from compact release evidence" in workflow
 
 
 def test_heavy_scientific_acquisition_requires_explicit_scope() -> None:
