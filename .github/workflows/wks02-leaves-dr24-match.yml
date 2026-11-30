@@ -8,6 +8,8 @@ on:
       - .github/workflows/wks02-leaves-dr24-match.yml
       - scripts/research/wks02_leaves_dr24_match.py
       - tests/research/test_wks02_leaves_dr24_match.py
+      - scripts/research/wks02_dr24_lightcurve_probe.py
+      - tests/research/test_wks02_dr24_lightcurve_probe.py
   workflow_dispatch:
     inputs:
       run_heavy:
@@ -44,7 +46,9 @@ jobs:
           python-version: "3.11"
 
       - name: Run deterministic parser and audit tests
-        run: python -m unittest tests.research.test_wks02_leaves_dr24_match -v
+        run: |
+          python -m unittest tests.research.test_wks02_leaves_dr24_match -v
+          python -m unittest tests.research.test_wks02_dr24_lightcurve_probe -v
 
       - name: Download the single LEAVES label CSV
         id: download
@@ -98,6 +102,32 @@ jobs:
             --sample-size 100 \
             --seed 20261130 \
             --match-dr24
+
+      - name: Retrieve a bounded DR24 Lightcurves OID sample
+        if: steps.audit.outputs.hash_match == 'true'
+        run: |
+          python scripts/research/wks02_dr24_lightcurve_probe.py             --candidate-csv reports/wks02_leaves_dr24/wks02_leaves_dr24_oid_candidates.csv             --audit-json reports/wks02_leaves_dr24/wks02_leaves_source_audit.json             --output-dir reports/wks02_leaves_dr24             --max-oids 10
+
+      - name: Validate bounded Lightcurves probe manifest
+        if: steps.audit.outputs.hash_match == 'true'
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(
+              Path("reports/wks02_leaves_dr24/wks02_leaves_dr24_lightcurve_probe.json").read_text()
+          )
+          if report.get("requested_oid_count", 0) > 10:
+              raise SystemExit("Lightcurves probe exceeded the 10-OID limit.")
+          if report.get("query_error_count") != 0:
+              raise SystemExit("Lightcurves probe reported query errors.")
+          if report.get("returned_oid_count", 0) + report.get("missing_oid_count", 0) != report.get("requested_oid_count"):
+              raise SystemExit("Lightcurves probe returned/missing OID accounting is inconsistent.")
+          if report.get("identity_confirmed") is not False:
+              raise SystemExit("Lightcurves probe must not claim physical identity confirmation.")
+          print("Bounded Lightcurves retrieval manifest is internally consistent.")
+          PY
 
       - name: Upload source and candidate-match evidence (no source CSV)
         if: always()
