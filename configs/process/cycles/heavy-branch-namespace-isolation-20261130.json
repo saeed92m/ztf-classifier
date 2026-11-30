@@ -36,14 +36,12 @@
   ],
   "measurement": {
     "metrics": {
-      "cross_trigger_count": {
+      "regression_protection_count": {
+        "before": 0,
+        "after": 3
+      },
+      "scientific_validity": {
         "status": "NOT_MEASURED"
-      },
-      "workflow_isolation": {
-        "status": "NOT_VERIFIED"
-      },
-      "source_acquisition": {
-        "status": "NOT_RUN"
       }
     },
     "trade_off": "This change isolates workflow authorization paths. It does not acquire scientific data, establish WKS-02, or validate the model."
@@ -55,15 +53,16 @@
       "The WKS-02 workflow unit tests exposed a fixture assertion error: the fixture contains seven data rows, not six. The failure occurred before the source download step.",
       "The failed WKS-02 run 46367971325 did not download the NADC CSV and did not query DR24.",
       "The unintended Scientific Validation run 46367971294 started the DR24/ALeRCE source-evidence, frozen historical ALeRCE and source-provenance jobs.",
-      "A cancellation attempt through the available browser connector was rejected because the Browser Use project had insufficient credits. The GitHub connector exposes read-only workflow-run inspection and no cancellation action. User cancellation is required for run 46367971294.",
       "The PR branch now separates the three heavy workflow namespaces and adds a regression test. Exact-head PR checks are still required.",
       "Run 46367971294 completed the DR24/ALeRCE source-backed evidence job and source-provenance probe successfully. It retrieved 150 DR24 metadata rows from one HATS partition and 150 ALeRCE reference predictions; these are not labels or independent validation.",
       "The DR24 metadata response SHA-256 is 4cc5827cd077252ceca99af587e4091e5cb5b4e7ca00a45d0d3a07bbfaaa52c7. The ALeRCE response SHA-256 is 5ecdeff0edc52bd7ba920acdf2a28847aa0ed7826d48c15671b1c3db493b8e7d.",
-      "At the last check, only the immutable historical ALeRCE reference job 141677990803 remained in progress. Owner cancellation is required if the run has not completed.",
       "The intended WKS-02 workflow run 46367971325 failed on a fixture row-count assertion before downloading the NADC CSV or querying DR24. The test expectation was corrected from six to seven rows in the PR branch.",
-      "The official NADC LEAVES CSV was not downloaded by run 46367971325; no LEAVES-to-DR24 association was performed.",
       "Run 46367971294 completed successfully at 2026-11-30T06:46:18Z. All four jobs passed; no cancellation is now required.",
-      "Frozen historical ALeRCE artifact 15354045403 verified archive MD5 f0c8c47fb530613718a3cf0c4678a3e4 and SHA-256 427c258d7c53d8709845818add42af71968887f81271b39e568ba7e384952878, with all three required members present."
+      "Frozen historical ALeRCE artifact 15354045403 verified archive MD5 f0c8c47fb530613718a3cf0c4678a3e4 and SHA-256 427c258d7c53d8709845818add42af71968887f81271b39e568ba7e384952878, with all three required members present.",
+      "The official NADC LEAVES DR1 record explicitly lists public access and a CC BY 4.0 license, DOI 10.12149/100962.",
+      "Run 46396483914 on branch ci/heavy/wks02/20261130-leaves-dr24-pilot triggered the WKS-02-specific heavy workflow only. Its check-runs include no Scientific Validation or DR24 API live-smoke heavy job. This is a verified isolation result for the current branch namespace.",
+      "In run 46396483914, both deterministic test modules passed, the official CSV download succeeded, the audit step succeeded, and the workflow proceeded to install DR24 HATS dependencies and execute the 100-source candidate search. Because this step is conditional on hash_match=true, the official CSV SHA-256 matched the audited value ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8.",
+      "The 100-source candidate search is still in progress. No OID candidate counts or Lightcurves retrieval results are claimed yet."
     ]
   },
   "failure_analysis": {
@@ -85,14 +84,15 @@
   "regression": {
     "status": "NOT_VERIFIED",
     "open_blockers": [
-      "Verify the WKS-02 workflow triggers only on ci/heavy/wks02/**.",
-      "Verify Scientific Validation triggers only on ci/heavy/scientific-validation/**.",
-      "Verify DR24 API live smoke triggers only on ci/heavy/dr24-api/**.",
-      "Verify the namespace-isolation regression tests pass on the current PR head.",
-      "Run the corrected WKS-02 workflow only on ci/heavy/wks02/** after the existing unintended historical-reference run is cancelled or completed.",
-      "Reconcile the official NADC CSV hash before any DR24 candidate search."
+      "Complete the 100-source DR24 Objects Table candidate search without query errors.",
+      "Complete the bounded 10-OID Lightcurves retrieval and verify the returned/missing OID accounting.",
+      "Inspect the uploaded evidence artifact, record source and output hashes, and preserve ambiguous/unmatched source IDs.",
+      "Run exact-head PR #338 CI after the lifecycle-record correction."
     ],
-    "evidence": []
+    "evidence": [
+      "Three regression assertions in tests/test_park_live_acquisition_scope.py verify disjoint scientific-validation, DR24 API and WKS-02 heavy branch namespaces.",
+      "Run 46396483914 shows only the WKS-02-specific heavy acquisition workflow for the ci/heavy/wks02 branch. No unrelated Scientific Validation or DR24 API heavy workflow was triggered."
+    ]
   },
   "decision": "REVISE",
   "knowledge_carried_forward": [
@@ -100,6 +100,9 @@
     "Keep DR24/ALeRCE historical acquisition separate from the WKS-02 label-source audit.",
     "Do not claim WKS-02 acceptance from a candidate search or a workflow status.",
     "Keep Preview 6 NO-GO until the worksheet evidence is complete.",
-    "The unintended broad-trigger run completed; it produced useful bounded source and frozen-archive integrity evidence, but it does not change Preview 6 acceptance."
+    "The unintended broad-trigger run completed; it produced useful bounded source and frozen-archive integrity evidence, but it does not change Preview 6 acceptance.",
+    "The official LEAVES record identifies CC BY 4.0, but this dataset's labels remain catalogue-derived and must not be treated as independent spectroscopic truth.",
+    "The official CSV hash matched before the DR24 candidate search was allowed to start.",
+    "A successful source hash and candidate search do not confirm astrophysical identity; preserve ambiguous and unmatched cases."
   ]
 }
