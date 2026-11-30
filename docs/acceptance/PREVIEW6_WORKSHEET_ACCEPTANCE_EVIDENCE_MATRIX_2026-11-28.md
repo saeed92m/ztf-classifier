@@ -485,3 +485,24 @@ Resolve WKS-02 before dependent model work. Prioritize a rights-cleared ASAS-SN-
 - Model training, calibration, abstention, anomaly detection, SHAP and independent evaluation remain unverified.
 - No model, label, taxonomy or acceptance criterion changed.
 - No scientific PASS, Preview 6 acceptance or Park approval is claimed.
+
+
+## 14. CI format-gate false pass — 2026-11-30
+
+### Finding
+
+- The Format Check job in PR #329 run `46368874445` and PR #338 run `46369097724` used a shallow checkout and fetched the base branch with `--depth=1`.
+- Both logs report `fatal: origin/main...HEAD: no merge base`.
+- Because the failing `git diff` was inside process substitution, the shell continued with an empty file list and printed `No changed Python source/test files require formatting validation.`, then exited successfully.
+- Therefore those Format Check successes did **not** validate the changed Python files. Do not count them as format evidence.
+- The Ruff lint command also omitted `scripts/research`, so the new WKS-02 research script was outside lint coverage.
+
+### Corrective change
+
+- The CI workflow now checks out full history (`fetch-depth: 0`), fetches the base branch without truncation, computes `git merge-base` explicitly, and fails if the merge base cannot be resolved.
+- The format path set now includes `scripts/research/**/*.py`.
+- Ruff lint now includes `scripts/research`.
+- Regression test `tests/test_ci_format_scope.py` asserts these workflow requirements.
+- The fix and cycle record were added to both PR #329 and supporting PR #338 branches.
+
+**Status:** FIX IMPLEMENTED, NOT YET VERIFIED. A new exact-head CI run must pass and show actual changed-file formatting. Prior Format Check green statuses are invalidated for changed-file formatting evidence.
