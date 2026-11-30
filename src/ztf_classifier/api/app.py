@@ -407,7 +407,8 @@ def create_app(
                 status_code=422,
                 details=details,
             ),
-            request_id=getattr(request.state, "request_id", None) or request.headers.get("X-Request-ID"),
+            request_id=getattr(request.state, "request_id", None)
+            or request.headers.get("X-Request-ID"),
         )
 
     @app.get(
