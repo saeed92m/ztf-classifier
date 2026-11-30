@@ -30,7 +30,7 @@ EXPECTED_SUPPLIED_CSV_SHA256 = (
 DR24_OBJECTS_HATS = (
     "s3://ipac-irsa-ztf/ztf/enhanced/dr24/objects/hats/ztf_dr24_objects-hats"
 )
-DR24_COLUMNS = ("oid", "ra", "dec", "ngoodobsrel")
+DR24_COLUMNS = ("oid", "ra", "dec", "ngoodobsrel", "filtercode")
 PRIMARY_RADIUS_ARCSEC = 1.0
 SENSITIVITY_RADIUS_ARCSEC = 10.0
 KNOWN_CLASSES = {
@@ -438,6 +438,7 @@ def run_dr24_candidate_search(sample_path: Path, output_dir: Path) -> dict[str, 
                         if row.get("ngoodobsrel") is not None
                         else None
                     ),
+                    "filtercode": str(row["filtercode"]),
                     "separation_arcsec": separation,
                     "within_1_arcsec": separation <= PRIMARY_RADIUS_ARCSEC,
                 }
@@ -498,6 +499,7 @@ def run_dr24_candidate_search(sample_path: Path, output_dir: Path) -> dict[str, 
             "dr24_ra_deg",
             "dr24_dec_deg",
             "ngoodobsrel",
+            "filtercode",
             "separation_arcsec",
             "within_1_arcsec",
             "shared_oid_candidate",
