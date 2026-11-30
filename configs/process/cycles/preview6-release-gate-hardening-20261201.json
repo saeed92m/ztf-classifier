@@ -12,7 +12,8 @@
     "status": "SUPPORTED",
     "root_causes": [
       "The previous publish-preview condition required a live DR24 smoke, publish_preview=true, Park acceptance and written distribution terms, but it did not require a successful same-commit Scientific Validation run.",
-      "The previous publish-preview condition did not require explicit confirmation that third-party code, data, model and dependency rights had been reviewed."
+      "The previous publish-preview condition did not require explicit confirmation that third-party code, data, model and dependency rights had been reviewed.",
+      "Exact-head Ruff format check flagged two long assertions in tests/test_park_live_acquisition_scope.py; both assertions were wrapped in formatter-compliant multiline form."
     ]
   },
   "expected_improvement": [
@@ -46,7 +47,8 @@
       "All 15 worksheet claims must have verified evidence before park_acceptance_confirmed is set true.",
       "Written Park evaluation/distribution terms and third-party rights review must be complete before their confirmation inputs are set true.",
       "The Preview 6 release notes must no longer be marked DRAFT — NO-GO.",
-      "No tag or release may be published until every gate is satisfied."
+      "No tag or release may be published until every gate is satisfied.",
+      "Re-run exact-head format, CI and Windows build checks after the formatting correction."
     ]
   },
   "decision": "REVISE",
