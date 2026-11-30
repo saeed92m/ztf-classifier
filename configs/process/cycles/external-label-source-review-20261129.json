@@ -27,7 +27,8 @@
       "source": "Project Owner scope reset, 2026-11-30",
       "status": "VERIFIED",
       "detail": "Preview 6 is limited to worksheet AP-02-140503 WKS-01–WKS-15. This PR is limited to WKS-02 source qualification. The 100,000-light-curve target is deferred and is not an acceptance gate."
-    }
+    },
+    "LEAVES paper: Fei et al. 2024, ApJS 275, 10, DOI 10.3847/1538-4365/ad785b; its Table 1 and Figure 2 describe the hierarchical taxonomy."
   ],
   "baseline": {
     "repository": "saeed92m/ztf-classifier",
@@ -59,7 +60,52 @@
         "reason": "No runtime or scientific production component was changed or exercised."
       }
     },
-    "trade_off": "Use a bounded, reproducible local audit and preserve ambiguity. Do not claim DR24 matching or independent ground truth without remote catalog evidence."
+    "trade_off": "Use a bounded, reproducible local audit and preserve ambiguity. Do not claim DR24 matching or independent ground truth without remote catalog evidence.",
+    "taxonomy_review": {
+      "status": "EXPLAINED_AT_TAXONOMY_LEVEL",
+      "source_paper_doi": "10.3847/1538-4365/ad785b",
+      "superclass_labels": [
+        "EB",
+        "ROT",
+        "RR",
+        "CEP",
+        "LPV",
+        "DSCT"
+      ],
+      "subclass_labels": [
+        "EA",
+        "EW",
+        "ROT",
+        "RRAB",
+        "RRC",
+        "CEP",
+        "M",
+        "SR",
+        "DSCT"
+      ],
+      "nonvariable_label": "Non-var",
+      "parent_child_mapping": {
+        "EB": [
+          "EA",
+          "EW"
+        ],
+        "RR": [
+          "RRAB",
+          "RRC"
+        ],
+        "LPV": [
+          "M",
+          "SR"
+        ]
+      },
+      "shared_superclass_subclass_labels": [
+        "ROT",
+        "CEP",
+        "DSCT"
+      ],
+      "unique_csv_label_count": 13,
+      "interpretation": "The 13 unique strings are consistent with the paper's hierarchical taxonomy; they are not 13 independent leaf classes."
+    }
   },
   "validation": {
     "status": "VERIFIED",
@@ -82,14 +128,16 @@
       "2026-11-30 public-source review: Zenodo 21628415 lists 6,221 classified sources; SN/TDE labels cite BTS/TNS/manyTDE and AGN labels are catalogue-based rather than spectroscopic. No clear record license was verified in the inspected page.",
       "2026-11-30 public-source review: official BTS pages publish survey classifications but the inspected pages did not provide an explicit dataset reuse license.",
       "Zenodo's official policy states that data reuse depends on the record-specific license; platform metadata CC0 does not license deposited data files.",
-      "No dataset was downloaded, admitted, redistributed or used for training. WKS-02 remains blocked."
+      "No dataset was downloaded, admitted, redistributed or used for training. WKS-02 remains blocked.",
+      "The LEAVES paper (Fei et al. 2024, ApJS 275, 10, DOI 10.3847/1538-4365/ad785b) describes six superclass labels and nine subclass labels. EB, RR and LPV are parent labels for EA/EW, RRAB/RRC and M/SR; ROT, CEP and DSCT occur at both levels. The 13 unique CSV strings are therefore consistent with the hierarchy plus Non-var, not 13 leaf classes."
     ]
   },
   "failure_analysis": {
     "status": "SUPPORTED",
     "root_causes": [
       "The bounded DR24 cross-match is blocked by the current execution environment's lack of outbound network access. The browser execution route was unavailable due to insufficient credits; no paid credits or access-control bypass were used.",
-      "81 ASASSN-V IDs have conflicting leaf-level labels across g and v rows; source-methodology evidence is required before resolution."
+      "81 ASASSN-V IDs have conflicting leaf-level labels across g and v rows; source-methodology evidence is required before resolution.",
+      "The 13 distinct CSV label strings reflect the LEAVES paper's hierarchical taxonomy: six superclasses and nine subclasses with ROT, CEP and DSCT shared across levels, plus Non-var. The count difference from nine variable leaf classes is explained at taxonomy level; row-level parent/leaf semantics still require an explicit mapping."
     ]
   },
   "knowledge_extraction": {
@@ -106,7 +154,8 @@
       "All 81 cross-band class conflicts are confined to ASASSN-V identifiers, localizing the next provenance review to band-specific ASAS-SN label assignments.",
       "The 81 ASASSN-V cross-band conflicts have 12 oriented g-to-v label transitions; preserve direction and original band-specific labels in future provenance review.",
       "Public visibility or Zenodo metadata CC0 is not a data-file license; each candidate requires record-specific rights verification before acquisition, training or redistribution.",
-      "BTS/TNS may be considered only as a WKS-02 candidate; it is not an approved dataset and its selection function is not representative of all ZTF source classes."
+      "BTS/TNS may be considered only as a WKS-02 candidate; it is not an approved dataset and its selection function is not representative of all ZTF source classes.",
+      "The 13 unique LEAVES label strings are consistent with the published hierarchy. EB maps to EA/EW, RR to RRAB/RRC, and LPV to M/SR; ROT, CEP and DSCT appear at both levels. Preserve the hierarchy and do not treat parent labels as leaf labels."
     ]
   },
   "regression": {
@@ -115,7 +164,8 @@
       "The 100-source DR24 cross-match has not run; match yield, unmatched sources and multiple-match rates are unknown.",
       "Commercial licence scope for LEAVES records that incorporate Gaia-derived content requires written clarification.",
       "The 81 cross-band leaf-label conflicts have not been resolved against source-level provenance.",
-      "No explicit data-file reuse license has been verified for the HF BTS, Zenodo 21628415, ALeRCE 4279623 or official BTS candidate sources."
+      "No explicit data-file reuse license has been verified for the HF BTS, Zenodo 21628415, ALeRCE 4279623 or official BTS candidate sources.",
+      "Implement and test an explicit parent/subclass taxonomy contract from the LEAVES paper, while preserving original source labels and preventing parent-to-leaf label leakage."
     ],
     "evidence": [
       "The local audit was repeated from the original CSV bytes and independently checked against the prior derived sample and conflict list.",
@@ -130,6 +180,7 @@
     "Do not treat a DR24 positional match as one physical source to one OID without preserving multi-OID identity.",
     "Execute the fixed 100-source DR24 match only in an authorized environment with public S3 access, then review multiplicity before scaling.",
     "No scientific validation or Preview 6 readiness is claimed.",
-    "The apparent 10classes filename versus 13 Class strings discrepancy is reconciled as 10 leaf classes plus three Gaia-derived parent labels; preserve hierarchy."
+    "The apparent 10classes filename versus 13 Class strings discrepancy is reconciled as 10 leaf classes plus three Gaia-derived parent labels; preserve hierarchy.",
+    "The 13 CSV label strings are explained by the published LEAVES hierarchy; this does not resolve the 81 cross-band label conflicts or prove DR24 source identity."
   ]
 }
