@@ -390,6 +390,7 @@ def run_dr24_candidate_search(
                 candidate = {
                     "source_id": source_id,
                     "source_class": item["label_class"],
+                    "source_bands": ";".join(item["bands"]),
                     "source_ra_j2000_deg": ra_deg,
                     "source_dec_j2000_deg": dec_deg,
                     "dr24_oid": int(row["oid"]),
@@ -448,7 +449,7 @@ def run_dr24_candidate_search(
     candidates_path = output_dir / "wks02_leaves_dr24_oid_candidates.csv"
     with candidates_path.open("w", encoding="utf-8", newline="") as stream:
         fieldnames = [
-            "source_id", "source_class", "source_ra_j2000_deg",
+            "source_id", "source_class", "source_bands", "source_ra_j2000_deg",
             "source_dec_j2000_deg", "dr24_oid", "dr24_ra_deg", "dr24_dec_deg",
             "ngoodobsrel", "separation_arcsec", "within_1_arcsec",
             "shared_oid_candidate", "source_candidate_count_for_oid",
