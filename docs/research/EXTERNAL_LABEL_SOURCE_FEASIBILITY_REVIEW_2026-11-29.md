@@ -6,7 +6,7 @@
 
 - Hugging Face `hombit/ztf-bts-xmatch`: public card describes 10,311 rows and 35 distinct type values, but the dataset card says TODO and no explicit data license was visible in the inspected card. Not approved.
 - Zenodo 10.5281/zenodo.21628415: the record describes 6,221 classified sources (5,113 AGN, 1,042 SN, 66 TDE). SN/TDE labels cite BTS/TNS/manyTDE; AGN labels are catalogue-based, not spectroscopic. No clear record license was verified in the inspected record page. Not approved.
-- LEAVES DR1: local audit recorded 1,112,515 rows, 1,100,564 unique IDs and 81 cross-band label conflicts. Gaia-derived component licensing needs written clarification; DR24 matching has not run. Not approved.
+- LEAVES DR1: the official NADC record is public and displays CC BY 4.0. The supplied CSV audit recorded 1,112,515 rows and 1,100,564 unique IDs; the NADC record reports 1,112,545 total light curves, leaving a 30-row discrepancy. The audit found 81 cross-band conflicts, all in ASASSN-V IDs. Gaia-derived content has a separate CC BY-NC 3.0 IGO notice at Gaia@AIP, so commercial use of those rows needs written clarification. DR24 matching has not run. LEAVES is the primary conditional WKS-02 candidate, not an approved cohort.
 - ALeRCE Zenodo 4279623: public labelled-set record and related code are available, but the record page inspected here did not expose a clear data-file license. ALeRCE labels are reference-system labels, not independent astrophysical ground truth. Not approved as a source until rights and lineage are verified.
 - Official BTS pages publish classifications and describe the survey, but the pages inspected did not provide an explicit dataset reuse license. Public visibility alone is not proof of reuse or redistribution rights.
 - Zenodo's policy states that reuse is governed by each record's specific license. CC0 metadata does not grant a license to the deposited data files.
@@ -22,7 +22,7 @@
 **Review date:** 2026-11-29  
 **Repository baseline inspected:** `main` at `8fe9c47c78b2eb8a2c19025ea012680f10f1af2d`  
 **Parent delivery tracker:** Issue #158  
-**Primary acceptance contract:** Park Windows Prototype — Binding Scope Freeze (2026-11-25)  
+**Primary acceptance contract:** Worksheet AP-02-140503 WKS-01–WKS-15 (Project Owner scope reset, 2026-11-30; supersedes the prior Binding Scope Freeze as the Preview 6 acceptance basis)  
 **Approval boundary:** Founder approval in the project conversation on 2026-11-29 authorizes external-source research and feasibility assessment only.
 
 ---
