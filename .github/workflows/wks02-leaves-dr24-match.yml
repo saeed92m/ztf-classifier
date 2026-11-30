@@ -138,6 +138,46 @@ jobs:
           print("Bounded Lightcurves retrieval manifest is internally consistent.")
           PY
 
+      - name: Retrieve same-filter OID pairs for grouping diagnostics
+        if: steps.audit.outputs.hash_match == 'true'
+        run: |
+          python scripts/research/wks02_dr24_lightcurve_probe.py \
+            --candidate-csv reports/wks02_leaves_dr24/wks02_leaves_dr24_oid_candidates.csv \
+            --audit-json reports/wks02_leaves_dr24/wks02_leaves_source_audit.json \
+            --output-dir reports/wks02_leaves_dr24 \
+            --max-oids 10 \
+            --selection-mode same_filter_pairs \
+            --output-prefix wks02_leaves_dr24_same_filter_probe
+
+      - name: Validate same-filter OID grouping probe
+        if: steps.audit.outputs.hash_match == 'true'
+        run: |
+          python - <<'PY'
+          import json
+          from collections import defaultdict
+          from pathlib import Path
+
+          report = json.loads(
+              Path("reports/wks02_leaves_dr24/wks02_leaves_dr24_same_filter_probe.json").read_text()
+          )
+          if report.get("status") != "LIGHTCURVES_RETRIEVED":
+              raise SystemExit("Same-filter probe did not retrieve all requested light curves.")
+          if report.get("requested_oid_count") != 10 or report.get("returned_oid_count") != 10:
+              raise SystemExit("Same-filter probe must retrieve exactly ten OIDs.")
+          if report.get("missing_oid_count") != 0 or report.get("query_error_count") != 0:
+              raise SystemExit("Same-filter probe has missing OIDs or query errors.")
+          if report.get("identity_confirmed") is not False:
+              raise SystemExit("Same-filter probe must not claim physical identity confirmation.")
+          by_source = defaultdict(list)
+          for item in report.get("records", []):
+              by_source[item["source_id"]].append(item)
+          if len(by_source) != 5 or any(len(items) != 2 for items in by_source.values()):
+              raise SystemExit("Same-filter probe must contain two OIDs for each of five sources.")
+          if any(len({item["objects_table_filtercode"] for item in items}) != 1 for items in by_source.values()):
+              raise SystemExit("Each source pair must use the same ZTF filter.")
+          print("Five same-filter source pairs were retrieved and validated. Physical identity remains unconfirmed.")
+          PY
+
       - name: Upload source and candidate-match evidence (no source CSV)
         if: always()
         uses: actions/upload-artifact@v4
