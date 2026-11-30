@@ -87,7 +87,8 @@ class SourceAuditTests(unittest.TestCase):
             self.assertEqual(result["source_doi"], "10.12149/100962")
             self.assertEqual(result["source_license"], "CC BY 4.0")
             self.assertEqual(
-                result["source_license_url"], "https://creativecommons.org/licenses/by/4.0/"
+                result["source_license_url"],
+                "https://creativecommons.org/licenses/by/4.0/",
             )
             self.assertEqual(result["row_count"], 7)
             self.assertEqual(result["unique_id_count"], 5)
