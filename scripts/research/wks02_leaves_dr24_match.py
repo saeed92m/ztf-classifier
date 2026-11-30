@@ -24,7 +24,9 @@ NADC_CSV = "https://nadc.china-vo.org/res/file_upload/download?id=47413"
 EXPECTED_SUPPLIED_CSV_SHA256 = (
     "ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8"
 )
-DR24_OBJECTS_HATS = "s3://ipac-irsa-ztf/ztf/enhanced/dr24/objects/hats/ztf_dr24_objects-hats"
+DR24_OBJECTS_HATS = (
+    "s3://ipac-irsa-ztf/ztf/enhanced/dr24/objects/hats/ztf_dr24_objects-hats"
+)
 DR24_COLUMNS = ("oid", "ra", "dec", "ngoodobsrel")
 PRIMARY_RADIUS_ARCSEC = 1.0
 SENSITIVITY_RADIUS_ARCSEC = 10.0
