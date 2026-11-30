@@ -4,6 +4,7 @@ This backend keeps HMJD and native DR24 magnitudes in their published
 semantics. It does not rename HMJD to MJD, apply color correction, merge OIDs,
 or classify objects. The output is a separate, experimental feature schema.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -38,9 +39,7 @@ DR24_DEFAULT_FEATURE_PARAMETERS = {
 def build_dr24_feature_parameters(quality_policy: str) -> dict[str, Any]:
     """Return the complete, explicit parameter manifest for one DR24 run."""
     if quality_policy not in {"strict_clean", "likely_usable"}:
-        raise ValueError(
-            "quality_policy must be 'strict_clean' or 'likely_usable'."
-        )
+        raise ValueError("quality_policy must be 'strict_clean' or 'likely_usable'.")
     return {
         **DR24_DEFAULT_FEATURE_PARAMETERS,
         "quality_policy": quality_policy,
@@ -91,18 +90,12 @@ def _feature_names() -> tuple[str, ...]:
 def _parameters(parameters: Mapping[str, Any]) -> dict[str, Any]:
     quality_policy = parameters.get("quality_policy", "strict_clean")
     if quality_policy not in {"strict_clean", "likely_usable"}:
-        raise ValueError(
-            "quality_policy must be 'strict_clean' or 'likely_usable'."
-        )
+        raise ValueError("quality_policy must be 'strict_clean' or 'likely_usable'.")
     min_basic = parameters.get("min_basic_observations", 10)
     min_periodicity = parameters.get("min_periodicity_observations", 30)
     min_period = parameters.get("min_period_days", 0.05)
     samples_per_peak = parameters.get("samples_per_peak", 5)
-    if (
-        isinstance(min_basic, bool)
-        or not isinstance(min_basic, int)
-        or min_basic < 10
-    ):
+    if isinstance(min_basic, bool) or not isinstance(min_basic, int) or min_basic < 10:
         raise ValueError("min_basic_observations must be an integer >= 10.")
     if (
         isinstance(min_periodicity, bool)
@@ -174,10 +167,7 @@ def _selected_epochs(
 
     flags = frame["catflags"]
     flags_valid = (
-        flags.notna()
-        & np.isfinite(flags)
-        & (flags >= 0)
-        & (np.floor(flags) == flags)
+        flags.notna() & np.isfinite(flags) & (flags >= 0) & (np.floor(flags) == flags)
     )
     if effective["quality_policy"] == "strict_clean":
         quality_valid = flags_valid & (flags == 0)
