@@ -633,3 +633,27 @@ A push to `ci/heavy/dr24-api/preview6-live-smoke-20261130` also triggered the Sc
 - The same workflow and regression test correction is present on PR #338.
 
 **Status:** IMPLEMENTED; latest exact-head CI and test verification is pending. This change prevents unrelated WKS-02 and DR24 API branch pushes from starting Scientific Validation heavy acquisition.
+
+
+## 15. Exact-head CI skipped-test and warning audit — 2026-11-30
+
+PR #329 head `f708b83751644dce915ef296619f8d87f6774a2c`, CI run [46400882563](https://github.com/saeed92m/ztf-classifier/actions/runs/46400882563), completed with **826 passed, 14 skipped, 9 warnings**. Overall coverage was 83%. The test job took 126.07 seconds.
+
+### Skipped tests — not counted as passes
+
+- 3 benchmark/data-dependent collection skips: frozen feature/benchmark artifact or raw detection cache was not present.
+- 7 production inference tests: the legacy v1.0 artifact or shared model inputs were unavailable. This is not equivalent to the recorded v0.2.0 scientific baseline. No production inference evidence is claimed from these tests.
+- 4 opt-in integration skips: live DR24 HATS API smoke, browser batch UI, batch live HATS parity and live Zubercal adapter parity were not enabled.
+
+The exact test names, reasons and impacts are recorded in `configs/process/cycles/ci-skipped-tests-20261130.json`.
+
+### Warnings — retained for review
+
+- 1 Starlette/httpx test-client deprecation warning.
+- 2 NumPy small-sample warnings (degrees of freedom and invalid scalar division).
+- 4 Astropy Lomb–Scargle false-alarm probability warnings for edge cases.
+- 2 scikit-learn confusion-matrix warnings where a fold contains a single label.
+
+These warnings did not fail CI, but must not be hidden. The numerical warnings require scientific edge-case review. The confusion-matrix warning requires fixed class-label shape. The deprecation warning is technical debt.
+
+**Acceptance impact:** 826 executed tests passed, but the 14 skips leave benchmark, model-artifact and live-integration evidence gaps. This CI run does not establish model validation or Preview 6 scientific acceptance.
