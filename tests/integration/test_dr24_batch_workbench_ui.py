@@ -143,7 +143,9 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
         ready = False
         for _ in range(120):
             try:
-                with urllib.request.urlopen("http://127.0.0.1:8766/health", timeout=1) as response:
+                with urllib.request.urlopen(
+                    "http://127.0.0.1:8766/health", timeout=1
+                ) as response:
                     ready = response.status == 200
                 if ready:
                     break
@@ -167,9 +169,11 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
             analysis_requests: list[str] = []
             analysis_page.on(
                 "request",
-                lambda request: analysis_requests.append(request.url)
-                if "/analysis" in request.url
-                else None,
+                lambda request: (
+                    analysis_requests.append(request.url)
+                    if "/analysis" in request.url
+                    else None
+                ),
             )
             analysis_page.goto(
                 "http://127.0.0.1:8766/workbench/",
@@ -178,9 +182,10 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
             analysis_page.locator("#runAnalysisButton").wait_for(state="visible")
             analysis_page.locator("#runAnalysisButton").click()
             assert analysis_requests == []
-            assert "Enter an object ID before analysis" in analysis_page.locator(
-                ".connection-state"
-            ).inner_text()
+            assert (
+                "Enter an object ID before analysis"
+                in analysis_page.locator(".connection-state").inner_text()
+            )
             analysis_page.close()
 
             page.goto(
@@ -198,11 +203,15 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
             assert page.locator(".mission-metrics .mission-metric").count() == 4
             assert page.locator("#missionStatusRows .mission-status-row").count() == 5
             assert page.locator("#missionHealthRows .mission-health-row").count() == 4
-            assert page.locator("#missionValidationStatus").inner_text() not in {"", "CHECKING"}
+            assert page.locator("#missionValidationStatus").inner_text() not in {
+                "",
+                "CHECKING",
+            }
             assert page.locator("#missionResultCount").inner_text() == "0"
-            assert "No saved scientific results are available yet." in page.locator(
-                "#missionReviewQueue"
-            ).inner_text()
+            assert (
+                "No saved scientific results are available yet."
+                in page.locator("#missionReviewQueue").inner_text()
+            )
             assert page.get_by_text("SCIENTIFIC GATE:", exact=False).is_visible()
             artifact_dir = Path("test-artifacts")
             artifact_dir.mkdir(parents=True, exist_ok=True)
@@ -217,11 +226,18 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
                 "() => document.querySelector('#dr24Status')?.textContent.includes('Create or open a workspace')",
                 timeout=5_000,
             )
-            assert "Create or open a workspace before requesting DR24 data." in page.locator(
-                "#dr24Status"
-            ).inner_text()
-            assert "No acquisition was attempted" in page.locator("#dr24Results").inner_text()
-            assert "Create or open a workspace" in page.locator("#dr24Results").inner_text()
+            assert (
+                "Create or open a workspace before requesting DR24 data."
+                in page.locator("#dr24Status").inner_text()
+            )
+            assert (
+                "No acquisition was attempted"
+                in page.locator("#dr24Results").inner_text()
+            )
+            assert (
+                "Create or open a workspace"
+                in page.locator("#dr24Results").inner_text()
+            )
             assert "NOT RUN" in page.locator("#dr24Provenance").inner_text()
             assert page.locator("#dr24ExportButton").is_disabled()
             assert backend.calls == []
