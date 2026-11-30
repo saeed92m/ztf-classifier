@@ -414,6 +414,6 @@ This is a role-based multidisciplinary review record, not a claim that 16 extern
 
 ### Next controlled action
 
-Resolve WKS-02 before dependent model work: establish a candidate labelled public dataset with explicit usage rights, immutable version/hash, taxonomy and label provenance; then design a bounded, reproducible association to DR24 OIDs with ambiguity accounting. Do not trigger heavy external acquisition until the approved workflow's resource bounds, query limits, expected storage and retry behavior have been reviewed. Do not substitute BTS, StarEmbed, CPVS or model-generated labels without a new written scope decision.
+Resolve WKS-02 before dependent model work: establish a candidate labelled public dataset with explicit usage rights, immutable version/hash, taxonomy and label provenance; then design a bounded, reproducible association to DR24 OIDs with ambiguity accounting. The source-by-source decision and 16-role review are recorded in [WKS-02 Label-Source Audit](WKS02_LABEL_SOURCE_AUDIT_2026-11-30.md). Do not trigger heavy external acquisition until the approved workflow's resource bounds, query limits, expected storage and retry behavior have been reviewed. Do not substitute BTS, StarEmbed, CPVS or model-generated labels without a new written scope decision.
 
 **Release decision: NO-GO.** No Preview 6 merge, tag, public release, scientific PASS or Park acceptance is claimed.
