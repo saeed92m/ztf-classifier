@@ -202,9 +202,7 @@ class SourceAuditTests(unittest.TestCase):
 
             self.assertEqual(first["sample_strategy"], "stratified")
             self.assertEqual(first["actual_sample_size"], 6)
-            self.assertEqual(
-                first["sample_class_counts"], {"EA": 2, "EW": 2, "ROT": 2}
-            )
+            self.assertEqual(first["sample_class_counts"], {"EA": 2, "EW": 2, "ROT": 2})
             self.assertEqual(
                 (root / "first" / "wks02_leaves_asassn_sample.csv").read_bytes(),
                 (root / "second" / "wks02_leaves_asassn_sample.csv").read_bytes(),
