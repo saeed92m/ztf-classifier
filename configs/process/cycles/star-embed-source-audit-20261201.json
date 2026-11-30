@@ -45,8 +45,10 @@
     ]
   },
   "failure_analysis": {
-    "status": "PENDING",
-    "root_causes": []
+    "status": "SUPPORTED",
+    "root_causes": [
+      "Exact-head Ruff lint identified three unnecessary parenthesis groups and one use of zip() for successive pairs; the code was corrected with direct concatenated strings and itertools.pairwise."
+    ]
   },
   "regression": {
     "status": "PENDING",
@@ -61,7 +63,8 @@
       "Review the source-audit report before treating StarEmbed as an accepted benchmark.",
       "Review and align the Windows Preview 6 publish job with the same-commit Scientific Validation evidence and explicit third-party rights approval.",
       "Verify the always-run raw-payload cleanup and compact-artifact behavior in a manual heavy acquisition.",
-      "Confirm the uploaded artifact contains only the four whitelisted compact evidence files."
+      "Confirm the uploaded artifact contains only the four whitelisted compact evidence files.",
+      "Re-run exact-head lint and full CI after the Ruff fixes."
     ]
   },
   "decision": "RESEARCH_ONLY",
