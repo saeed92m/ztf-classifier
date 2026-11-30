@@ -73,7 +73,9 @@ def source_namespace(source_id: str) -> str:
 
 def parse_asassn_v_identifier(source_id: str) -> tuple[float, float]:
     """Decode the J2000 coordinate encoded in an ASASSN-V designation."""
-    value = re.sub(r"^ASASSN-V[_\s]+", "ASASSN-V ", source_id.strip(), flags=re.IGNORECASE)
+    value = re.sub(
+        r"^ASASSN-V[_\s]+", "ASASSN-V ", source_id.strip(), flags=re.IGNORECASE
+    )
     match = ASASSN_PATTERN.fullmatch(value)
     if match is None:
         raise ValueError(f"Invalid ASASSN-V coordinate identifier: {source_id!r}")
