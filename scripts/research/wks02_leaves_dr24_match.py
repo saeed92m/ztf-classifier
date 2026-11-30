@@ -31,8 +31,19 @@ DR24_COLUMNS = ("oid", "ra", "dec", "ngoodobsrel")
 PRIMARY_RADIUS_ARCSEC = 1.0
 SENSITIVITY_RADIUS_ARCSEC = 10.0
 KNOWN_CLASSES = {
-    "EA", "EB", "EW", "ROT", "RRAB", "RRC", "CEP", "SR", "M", "DSCT",
-    "Nonvar", "LPV", "RR",
+    "EA",
+    "EB",
+    "EW",
+    "ROT",
+    "RRAB",
+    "RRC",
+    "CEP",
+    "SR",
+    "M",
+    "DSCT",
+    "Nonvar",
+    "LPV",
+    "RR",
 }
 ASASSN_PATTERN = re.compile(
     r"^ASASSN-V\s+J"
@@ -92,9 +103,7 @@ def angular_separation_arcsec(
     ra1_deg: float, dec1_deg: float, ra2_deg: float, dec2_deg: float
 ) -> float:
     """Return great-circle separation using the haversine formula."""
-    ra1, dec1, ra2, dec2 = map(
-        math.radians, (ra1_deg, dec1_deg, ra2_deg, dec2_deg)
-    )
+    ra1, dec1, ra2, dec2 = map(math.radians, (ra1_deg, dec1_deg, ra2_deg, dec2_deg))
     delta_ra = ra2 - ra1
     delta_dec = dec2 - dec1
     hav = (
@@ -120,7 +129,9 @@ def classify_candidate_counts(within_1_arcsec: int, within_10_arcsec: int) -> st
     return "MULTIPLE_CANDIDATES_1_TO_10_ARCSEC"
 
 
-def _infer_columns(fieldnames: list[str], sample: list[dict[str, str]]) -> dict[str, str]:
+def _infer_columns(
+    fieldnames: list[str], sample: list[dict[str, str]]
+) -> dict[str, str]:
     if len(fieldnames) != 3:
         raise SourceAuditError(
             f"Expected the audited three-column label file; found {fieldnames!r}"
@@ -131,8 +142,10 @@ def _infer_columns(fieldnames: list[str], sample: list[dict[str, str]]) -> dict[
 
     id_col = next(
         (
-            name for name in fieldnames
-            if normalized(name) in {"id", "source_id", "sourceid", "object_id", "objectid"}
+            name
+            for name in fieldnames
+            if normalized(name)
+            in {"id", "source_id", "sourceid", "object_id", "objectid"}
         ),
         None,
     )
@@ -150,7 +163,8 @@ def _infer_columns(fieldnames: list[str], sample: list[dict[str, str]]) -> dict[
 
     class_col = next(
         (
-            name for name in fieldnames
+            name
+            for name in fieldnames
             if normalized(name) in {"class", "label", "type", "class_name"}
         ),
         None,
@@ -158,7 +172,8 @@ def _infer_columns(fieldnames: list[str], sample: list[dict[str, str]]) -> dict[
     if class_col is None:
         scores = {
             name: sum((row.get(name) or "").strip() in KNOWN_CLASSES for row in sample)
-            for name in fieldnames if name != id_col
+            for name in fieldnames
+            if name != id_col
         }
         if not scores:
             raise SourceAuditError("Could not identify the class column.")
@@ -168,7 +183,8 @@ def _infer_columns(fieldnames: list[str], sample: list[dict[str, str]]) -> dict[
 
     band_col = next(
         (
-            name for name in fieldnames
+            name
+            for name in fieldnames
             if name not in {id_col, class_col}
             and normalized(name) in {"band", "filter", "filtercode", "filter_id"}
         ),
@@ -194,7 +210,11 @@ def _sha256_file(path: Path) -> tuple[str, int]:
 
 
 def audit_source_csv(
-    input_csv: Path, output_dir: Path, *, sample_size: int, seed: int,
+    input_csv: Path,
+    output_dir: Path,
+    *,
+    sample_size: int,
+    seed: int,
     expected_sha256: str,
 ) -> dict[str, Any]:
     source_hash, file_size = _sha256_file(input_csv)
@@ -251,10 +271,13 @@ def audit_source_csv(
     conflict_ids = [
         source_id for source_id, labels in id_classes.items() if len(labels) > 1
     ]
-    conflict_namespaces = Counter(source_namespace(source_id) for source_id in conflict_ids)
+    conflict_namespaces = Counter(
+        source_namespace(source_id) for source_id in conflict_ids
+    )
 
     asassn_ids = [
-        source_id for source_id in id_classes
+        source_id
+        for source_id in id_classes
         if source_namespace(source_id) == "ASASSN-V"
     ]
     asassn_conflicts = [
@@ -295,8 +318,13 @@ def audit_source_csv(
         writer = csv.DictWriter(
             stream,
             fieldnames=[
-                "source_id", "ra_deg", "dec_deg", "label_class", "bands",
-                "coordinate_epoch", "label_evidence",
+                "source_id",
+                "ra_deg",
+                "dec_deg",
+                "label_class",
+                "bands",
+                "coordinate_epoch",
+                "label_evidence",
             ],
         )
         writer.writeheader()
@@ -346,9 +374,7 @@ def audit_source_csv(
     return manifest
 
 
-def run_dr24_candidate_search(
-    sample_path: Path, output_dir: Path
-) -> dict[str, Any]:
+def run_dr24_candidate_search(sample_path: Path, output_dir: Path) -> dict[str, Any]:
     """Search DR24 Objects Table within 10 arcsec; preserve all candidates."""
     try:
         import lsdb
@@ -400,7 +426,8 @@ def run_dr24_candidate_search(
                     "dr24_dec_deg": dr24_dec,
                     "ngoodobsrel": (
                         int(row["ngoodobsrel"])
-                        if row.get("ngoodobsrel") is not None else None
+                        if row.get("ngoodobsrel") is not None
+                        else None
                     ),
                     "separation_arcsec": separation,
                     "within_1_arcsec": separation <= PRIMARY_RADIUS_ARCSEC,
@@ -423,7 +450,9 @@ def run_dr24_candidate_search(
                 }
             )
         except Exception as exc:  # retain source-specific failures in the report
-            query_errors.append({"source_id": source_id, "error": f"{type(exc).__name__}: {exc}"})
+            query_errors.append(
+                {"source_id": source_id, "error": f"{type(exc).__name__}: {exc}"}
+            )
             per_source.append(
                 {
                     "source_id": source_id,
@@ -451,10 +480,19 @@ def run_dr24_candidate_search(
     candidates_path = output_dir / "wks02_leaves_dr24_oid_candidates.csv"
     with candidates_path.open("w", encoding="utf-8", newline="") as stream:
         fieldnames = [
-            "source_id", "source_class", "source_bands", "source_ra_j2000_deg",
-            "source_dec_j2000_deg", "dr24_oid", "dr24_ra_deg", "dr24_dec_deg",
-            "ngoodobsrel", "separation_arcsec", "within_1_arcsec",
-            "shared_oid_candidate", "source_candidate_count_for_oid",
+            "source_id",
+            "source_class",
+            "source_bands",
+            "source_ra_j2000_deg",
+            "source_dec_j2000_deg",
+            "dr24_oid",
+            "dr24_ra_deg",
+            "dr24_dec_deg",
+            "ngoodobsrel",
+            "separation_arcsec",
+            "within_1_arcsec",
+            "shared_oid_candidate",
+            "source_candidate_count_for_oid",
         ]
         writer = csv.DictWriter(stream, fieldnames=fieldnames)
         writer.writeheader()
@@ -463,8 +501,7 @@ def run_dr24_candidate_search(
     status_counts = Counter(item["candidate_status"] for item in per_source)
     result = {
         "status": (
-            "CANDIDATE_SEARCH_COMPLETED"
-            if not query_errors else "PARTIAL_QUERY_ERRORS"
+            "CANDIDATE_SEARCH_COMPLETED" if not query_errors else "PARTIAL_QUERY_ERRORS"
         ),
         "identity_confirmed": False,
         "source_count": len(sample),
