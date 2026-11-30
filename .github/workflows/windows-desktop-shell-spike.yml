@@ -464,6 +464,8 @@ jobs:
               )
           if run.get("event") != "workflow_dispatch":
               raise SystemExit("Scientific Validation must be an explicit heavy workflow_dispatch run")
+          if run.get("path") != ".github/workflows/scientific-validation.yml":
+              raise SystemExit("Validation run did not use the Scientific Validation workflow")
           print(f"scientific_validation_run={run_id} exact_sha=PASS")
           PY
 
@@ -517,12 +519,24 @@ jobs:
               raise SystemExit("StarEmbed acquisition source ID mismatch")
           if audit.get("benchmark_id") != "star_embed_ztf_40k":
               raise SystemExit("StarEmbed audit benchmark ID mismatch")
+          if audit.get("source_data_release") != "ZTF DR23":
+              raise SystemExit("StarEmbed source release mismatch")
+          if audit.get("source_identifier") != "Catalina Surveys DR1 sourceid":
+              raise SystemExit("StarEmbed source identifier mismatch")
+          if audit.get("declared_license") != "MIT":
+              raise SystemExit("StarEmbed declared licence mismatch")
           if audit.get("status") != "PASS":
               raise SystemExit(f"StarEmbed audit is not PASS: {audit.get('errors')}")
           evidence = audit.get("evidence", {})
           data = audit.get("data_audit", {})
           if evidence.get("status") != "PASS" or data.get("status") != "PASS":
               raise SystemExit("StarEmbed evidence/data audit is not PASS")
+          if evidence.get("artifact_hashes_verified") != 5:
+              raise SystemExit("StarEmbed source artifact hashes were not all verified")
+          if len(data.get("files", [])) != 5:
+              raise SystemExit("StarEmbed source audit does not describe all five files")
+          if len(data.get("schema_sha256", "")) != 64:
+              raise SystemExit("StarEmbed Parquet schema hash is missing")
           if data.get("total_rows") != 42585 or data.get("unique_source_ids") != 42585:
               raise SystemExit("StarEmbed row count or source-ID uniqueness mismatch")
           if data.get("cross_split_duplicate_source_ids") != 0:
