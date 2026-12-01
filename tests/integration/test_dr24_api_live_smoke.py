@@ -16,7 +16,8 @@ from ztf_classifier.api.config import ApiSettings
 from ztf_classifier.application.observations import ObservationService
 from ztf_classifier.io.dr24_lightcurve import DR24LightcurveBackend
 
-# Pinned OIDs and a two-OID batch keep the live source request count deterministic.\nEXPECTED = {
+# Pinned OIDs and a two-OID batch keep the live source request count deterministic.
+EXPECTED = {
     264114400013085: {
         "filterid": 1,
         "fieldid": 264,
@@ -210,7 +211,8 @@ def test_live_dr24_api_matches_verified_hats_payloads(tmp_path: Path) -> None:
     if output:
         output_path = Path(output)
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        output_path.write_text(json.dumps(report, indent=2) + "
+", encoding="utf-8")
 
 
 def test_live_smoke_fixture_is_strictly_bounded() -> None:

@@ -49,7 +49,9 @@ def test_dr24_live_smoke_is_limited_to_manual_or_dedicated_heavy_branch() -> Non
     assert "startsWith(github.ref, 'refs/heads/ci/heavy/dr24-live-smoke/')" in workflow
 
 
-def test_dr24_live_smoke_branch_does_not_trigger_unrelated_scientific_acquisition() -> (\n    None\n):
+def test_dr24_live_smoke_branch_does_not_trigger_unrelated_scientific_acquisition() -> (
+    None
+):
     workflow = SCIENTIFIC_WORKFLOW.read_text(encoding="utf-8")
     assert "ci/heavy/dr24-live-smoke" not in workflow
     assert "ci/heavy/scientific-validation/" in workflow
