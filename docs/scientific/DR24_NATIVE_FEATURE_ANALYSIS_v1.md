@@ -93,4 +93,4 @@ This work does not establish:
 - Batch-cohort completeness or the Park guided demonstration.
 - Windows clean-machine installation or Preview 6 acceptance.
 
-These remain separate acceptance gates. The feature path is a verified engineering/scientific implementation only after exact-head tests and source-backed runs pass. It is not a Preview 6 release claim.
+These remain separate acceptance gates. For Preview 6, this path is a bounded Phase 1 feature-analysis demonstrator claim only when exact-commit tests and source-backed runs pass. It is not a validated classifier, a validated model-input policy, or evidence of classification accuracy.
