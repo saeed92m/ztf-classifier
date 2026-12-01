@@ -547,6 +547,9 @@ jobs:
             "release-assets/desktop-build-manifest.json" \
             "release-assets/desktop-windows-dependencies.txt" \
             "release-assets/desktop-self-test.json" \
+            "release-assets/desktop-gui-smoke-test-build.json" \
+            "release-assets/desktop-gui-smoke-test-installed.json" \
+            "release-assets/preview6-runtime-evidence-manifest.json" \
             --title "ZTF Classifier Windows Preview 0.1.0-preview.6" \
             --notes-file ".github/release-notes/desktop-v0.1.0-preview.6.md" \
             --prerelease --verify-tag
