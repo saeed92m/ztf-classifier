@@ -1249,6 +1249,83 @@ async function loadDR24Explorer() {
     return ids;
   }
 
+  function renderDr24FeatureReportMarkdown(result) {
+    const features = result && result.features && typeof result.features === "object"
+      ? result.features : {};
+    const cell = value => String(value ?? "Not eligible")
+      .replace(/\\|/g, "\\\\|")
+      .replace(/[\\r\\n]+/g, " ");
+    const valueText = value =>
+      typeof value === "number" && Number.isFinite(value)
+        ? value.toPrecision(10) : "Not eligible";
+    const filterName = ({1: "g", 2: "r", 3: "i"})[result?.filterid] || "unknown";
+    const featureRows = Object.entries(features).map(([name, value]) =>
+      "| " + cell(name) + " | " + cell(valueText(value)) + " |"
+    );
+    const provenance = {
+      diagnostics: result?.diagnostics || {},
+      feature_provenance: result?.feature_provenance || {},
+      observation_provenance: result?.observation_provenance || {}
+    };
+    return [
+      "# ZTF DR24 Feature Analysis Report",
+      "",
+      "- Report schema: ztf-dr24-feature-report-v1",
+      "- Source: " + cell(result?.source || "IRSA ZTF DR24 Lightcurves HATS"),
+      "- Release: " + cell(result?.release || "DR24"),
+      "- Object ID: " + cell(result?.objectid),
+      "- Filter: " + cell(filterName),
+      "- Field ID: " + cell(result?.fieldid),
+      "- RCID: " + cell(result?.rcid),
+      "- Feature schema: " + cell(result?.feature_schema_version),
+      "- Classification status: " + cell(result?.classification_status || "NOT_EVALUATED"),
+      "- Quality policy: " + cell(result?.diagnostics?.quality_policy),
+      "- Raw epochs: " + cell(result?.raw_epoch_count),
+      "- Selected epochs: " + cell(result?.selected_epoch_count),
+      "- Input observation SHA-256: " + cell(result?.feature_provenance?.input_observation_sha256),
+      "- Feature output SHA-256: " + cell(result?.feature_provenance?.feature_output_sha256),
+      "",
+      "## Feature values",
+      "",
+      "| Feature | Value |",
+      "|---|---:|",
+      ...featureRows,
+      "",
+      "## Diagnostics and provenance",
+      "",
+      "```json",
+      JSON.stringify(provenance, null, 2),
+      "```",
+      "",
+      "## Limitations",
+      "",
+      "- Classification status is NOT_EVALUATED. No model was invoked.",
+      "- This report covers one DR24 OID and its native filter only.",
+      "- No cross-OID grouping, color correction, or time conversion was applied.",
+      "- Feature values are experimental and are not validated model predictions.",
+      ""
+    ].join("\\n");
+  }
+
+  function downloadDr24FeatureReport(result) {
+    const objectid = Number(result?.objectid);
+    if (!Number.isSafeInteger(objectid) || objectid <= 0) {
+      throw new Error("A valid DR24 object ID is required for report export.");
+    }
+    const blob = new Blob(
+      [renderDr24FeatureReportMarkdown(result)],
+      { type: "text/markdown;charset=utf-8" }
+    );
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "ztf-dr24-feature-report-" + objectid + ".md";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
   function renderFeatureResult(result) {
     const features = result && result.features && typeof result.features === "object"
       ? result.features : {};
@@ -1281,7 +1358,9 @@ async function loadDR24Explorer() {
         observation_provenance: result?.observation_provenance || {}
       }, null, 2)),
       '</pre></details>',
-      '<p class="muted">Experimental DR24 features only. Null values are not imputed. No model inference or scientific classification was performed.</p>'
+      '<p class="muted">Experimental DR24 features only. Null values are not imputed. No model inference or scientific classification was performed.</p>',
+      '<div class="object-actions"><button class="secondary-button dr24-feature-report-button" type="button" data-objectid="',
+      escapeHtml(result?.objectid ?? ""), '">Export Markdown report</button></div>'
     ].join("");
   }
 
@@ -1428,6 +1507,25 @@ async function loadDR24Explorer() {
     targetSession.resultsHtml = dr24ResultsContainer.innerHTML;
   });
   dr24ResultsContainer.addEventListener("click", async event => {
+    const reportTarget = event.target instanceof Element
+      ? event.target.closest(".dr24-feature-report-button") : null;
+    if (reportTarget) {
+      const objectid = Number(reportTarget.dataset.objectid);
+      const targetSession = desktopDr24Session;
+      const result = targetSession?.featureResults?.[String(objectid)];
+      if (!Number.isSafeInteger(objectid) || objectid <= 0 ||
+          !result || targetSession !== session) {
+        setConnectionState("Feature report is not available in the active workspace", false);
+        return;
+      }
+      try {
+        downloadDr24FeatureReport(result);
+        setConnectionState("Feature report downloaded");
+      } catch (error) {
+        setConnectionState("Feature report export failed", false);
+      }
+      return;
+    }
     const target = event.target instanceof Element
       ? event.target.closest(".dr24-feature-button") : null;
     if (!target) return;
