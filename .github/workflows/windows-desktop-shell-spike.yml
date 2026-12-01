@@ -428,6 +428,7 @@ jobs:
             dist/desktop-gui-smoke-test-installed.json
             dist/User_Manual.pdf
             dist/Quick_Start.pdf
+            dist/Park_Demonstrator_Brief.md
           if-no-files-found: warn
           retention-days: 14
 
@@ -476,6 +477,7 @@ jobs:
           test -s ZTFClassifier-0.1.0-preview.6-Setup.exe
           test -s User_Manual.pdf
           test -s Quick_Start.pdf
+          test -s Park_Demonstrator_Brief.md
           test -s dr24-live-smoke.json
           python - <<'PY'
           import json, os
@@ -529,6 +531,7 @@ jobs:
             "release-assets/ZTFClassifier-0.1.0-preview.6-Setup.exe" \
             "release-assets/User_Manual.pdf" \
             "release-assets/Quick_Start.pdf" \
+            "release-assets/Park_Demonstrator_Brief.md" \
             "release-assets/SHA256SUMS.txt" \
             "release-assets/dr24-live-smoke.json" \
             "release-assets/desktop-build-manifest.json" \
