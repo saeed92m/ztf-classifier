@@ -15,7 +15,8 @@
       "status": "PARTIAL",
       "evidence": [],
       "partial_evidence": [
-        "LEAVES DR1 source hash and bounded positional candidate evidence exist; physical identity, unmatched/ambiguous adjudication and a complete eligible cohort are not established."
+        "LEAVES DR1 source bytes/hash, taxonomy and exclusion audit are recorded. The source has 81 conflicting ASASSN-V labels, 409 unparseable ASASSN-V designations and a 30-row discrepancy between the NADC record total and audited CSV. Gaia-derived rows have separate CC BY-NC terms. A training-ready labelled dataset has not yet been approved.",
+        "The worksheet requires traceable public labelled training data, source IDs, label provenance and processing records. It does not generally require every training record to be cross-matched to a DR24 HATS OID. StarEmbed remains a candidate pending its pinned source audit, feature/time semantics and rights review."
       ]
     },
     "WKS-03": {
