@@ -118,6 +118,25 @@ def test_windows_preview_release_publishes_runtime_evidence_assets() -> None:
         assert asset in workflow
 
 
+
+def test_windows_build_manifest_records_hashes_required_by_runtime_evidence() -> None:
+    workflow = (
+        ROOT / ".github" / "workflows" / "windows-desktop-shell-spike.yml"
+    ).read_text(encoding="utf-8")
+    runtime_builder = (
+        ROOT / "src" / "ztf_classifier" / "validation" / "preview6_release_evidence.py"
+    ).read_text(encoding="utf-8")
+
+    for field in (
+        "desktop_self_test_sha256",
+        "gui_smoke_test_build_sha256",
+        "gui_smoke_test_installed_sha256",
+        "dependency_manifest_sha256",
+    ):
+        assert field in workflow
+        assert field in runtime_builder
+
+
 def _valid_preview6_scope_manifest(scope_file: Path) -> dict:
     from ztf_classifier.validation.preview6_acceptance_manifest import (
         ALLOWED_DEVELOPMENT_PLAN_CLAIMS,
