@@ -8,17 +8,20 @@ import pyarrow.parquet as pq
 from ztf_classifier.validation.star_embed_audit import audit_parquet_files
 
 
-def _row(source_id: str, label: str) -> dict:
-    band = {
-        "target": [15.1 + index / 100 for index in range(20)],
+def _band(offset: float) -> dict:
+    return {
+        "target": [15.1 + offset + index / 100 for index in range(20)],
         "past_feat_dynamic_real": [0.01] * 20,
         "feat_dynamic_real": [float(index) for index in range(20)],
         "mjd": [60000.0 + index for index in range(20)],
         "length": 20,
     }
+
+
+def _row(source_id: str, label: str) -> dict:
     return {
         "sourceid": source_id,
-        "bands_data": {"g": band, "r": band, "i": None},
+        "bands_data": {"g": _band(0.0), "r": _band(0.1), "i": None},
         "period": 0.5,
         "class_str": label,
         "ra": 120.0,
