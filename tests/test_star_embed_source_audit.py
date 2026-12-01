@@ -121,7 +121,7 @@ def test_group_safe_candidate_excludes_duplicate_ids_and_incomplete_gr_curves(
         [_row(f"CSS_OOD_{index}", label) for index, label in enumerate(ood_labels)],
     )
 
-    result = audit_parquet_files(tmp_path, expected_total_rows=33)
+    result = audit_parquet_files(tmp_path, expected_total_rows=34)
     candidate = result["curated_candidate"]
 
     assert result["status"] == "FAIL"
