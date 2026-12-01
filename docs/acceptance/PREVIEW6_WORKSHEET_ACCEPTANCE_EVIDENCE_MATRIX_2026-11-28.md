@@ -1005,3 +1005,21 @@ The committed manifest is now a scope manifest. Exact commit binding is delegate
 The scope validator rejects self-referential `source_revision` fields. The release workflow remains fail-closed until claimed WKS statuses are PASS and the runtime evidence validator succeeds.
 
 **Decision:** implement the scoped Phase 1 release profile. Publication remains NO-GO until the claimed WKS evidence and owner confirmations pass.
+
+
+## WKS-02 separate StarEmbed audit — final update 2026-12-01
+
+The separate source-audit PR #340 completed a revised full-snapshot run [46626979512](https://github.com/saeed92m/ztf-classifier/actions/runs/46626979512), code revision `9c666ad7e8910ab8439d124346d312cdafd00d59`. Artifact ID `15479110079`; archive SHA-256 `c310cdcbe00077187dc49423abf0080d252c0e9f1f867d0aeda4ab53be3a8aa8`.
+
+- Raw snapshot: **42,585 rows / 42,583 unique IDs; FAIL**. One duplicate source ID within Train and one Train/Test leakage remain in the raw snapshot.
+- Group-safe candidate: Train 27,996; Validation 3,967; Test 7,953; separate `anom` 1,039. Supervised total 39,916; all splits total 40,955.
+- g/r presence totals match paper Table 1. The supervised candidate is 10 records below paper totals: Train -5, Validation -1, Test -4. Six exclusions follow quality filtering; four duplicate occurrences are removed for split isolation.
+- Candidate status is `READY_FOR_FEATURE_ADAPTER`, not accepted training data.
+
+The revised `delta_t` diagnostic compared 39,728,378 pairs. Both offset-0 and offset-1 elapsed-from-first-MJD alternatives had zero mismatches. Adjacent signed-gap alternatives mismatched 35,022,377 pairs (offset 0) and 32,796,199 pairs (offset 1). The observed pattern is consistent with elapsed time from a first-epoch reference, but both offsets match, so exact array alignment remains ambiguous. The audit retains `ARRAY_ALIGNMENT_AND_SIGN_CONVENTION_NOT_SPECIFIED`.
+
+No epoch exceeds MJD 59830 (DR14 cutoff) or 60614 (DR23 cutoff). The range is compatible with DR14 coverage but does not prove DR14 origin. The paper claims DR23 while the public builder script points to DR14; exact source-release lineage remains NOT_VERIFIED. Source time scale and heliocentric correction remain unknown. No MJD/HMJD conversion is applied.
+
+CSDR1 labels are catalogue labels, not per-object spectroscopic confirmations. The dataset card declares MIT, but rights review remains open. No model training or evaluation was performed.
+
+**WKS-02 remains DEVELOPMENT_PLAN and is not a Preview 6 release blocker.** The dataset and any model trained from it are excluded from Preview 6. This separate audit does not change the release profile or the frozen v0.2.0 baseline.
