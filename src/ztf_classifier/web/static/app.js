@@ -200,7 +200,11 @@ async function fetchJsonWithProgress(url, options, onProgress) {
     throw error;
   }
   const totalHeader = response.headers.get("Content-Length");
-  const total = totalHeader && /^\d+$/.test(totalHeader) ? Number(totalHeader) : null;
+  const contentEncoding = response.headers.get("Content-Encoding");
+  const byteCountsMatch = !contentEncoding || contentEncoding.toLowerCase() === "identity";
+  const total = byteCountsMatch && totalHeader && /^\d+$/.test(totalHeader)
+    ? Number(totalHeader)
+    : null;
   if (!response.body || typeof response.body.getReader !== "function") {
     const payload = await response.json();
     if (onProgress) onProgress(100, "Response received");
