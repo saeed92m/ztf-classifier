@@ -117,6 +117,8 @@ def test_windows_main_push_runs_bounded_live_dr24_smoke_for_relevant_changes() -
         "'.github/workflows/windows-desktop-shell-spike.yml')"
     ) in workflow
     assert "DR24_LIVE_SMOKE_OUTPUT: \"dist/dr24-live-smoke.json\"" in workflow
+    assert "src/ztf_classifier/api/app.py" in workflow
+    assert "src/ztf_classifier/api/schemas.py" in workflow
 
 
 def test_windows_preview_release_publishes_runtime_evidence_assets() -> None:
