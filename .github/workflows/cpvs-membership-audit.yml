@@ -1,0 +1,134 @@
+name: CPVS Source-Backed Membership Audit
+
+on:
+  push:
+    branches:
+      - "ci/heavy/cpvs-membership-audit/**"
+    paths:
+      - ".github/workflows/cpvs-membership-audit.yml"
+      - "scripts/verify_cpvs_four_field_rule.py"
+      - "docs/scientific_validation/CPVS_SELECTION_RULE_EVIDENCE.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cpvs-membership-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Verify CPVS Table 2 and published Table 4 membership
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11.16"
+
+      - name: Run parser self-test
+        run: python scripts/verify_cpvs_four_field_rule.py --self-test
+
+      - name: Download official VizieR tables
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/cpvs-audit/input dist/cpvs-audit/report
+
+          download_table() {
+            local table="$1"
+            local output="$2"
+            local urls=(
+              "https://vizier.cfa.harvard.edu/ftp/cats/J/ApJS/249/18/${table}.dat.gz"
+              "https://vizier.idia.ac.za/ftp/cats/J/ApJS/249/18/${table}.dat.gz"
+              "https://cdsarc.cds.unistra.fr/ftp/cats/J/ApJS/249/18/${table}.dat.gz"
+            )
+            if [ "$table" = "table4" ]; then
+              urls=(
+                "https://vizier.cfa.harvard.edu/ftp/cats/J/ApJ/932/118/${table}.dat.gz"
+                "https://vizier.idia.ac.za/ftp/cats/J/ApJ/932/118/${table}.dat.gz"
+                "https://cdsarc.cds.unistra.fr/ftp/cats/J/ApJ/932/118/${table}.dat.gz"
+              )
+            fi
+            local ok=0
+            for url in "${urls[@]}"; do
+              echo "Trying ${url}"
+              if curl --fail --location --retry 2 --retry-all-errors \
+                --connect-timeout 30 --max-time 600 "${url}" -o "${output}.gz"; then
+                if gzip -t "${output}.gz"; then
+                  echo "${url}" > "${output}.source-url.txt"
+                  gzip --decompress --stdout "${output}.gz" > "${output}"
+                  ok=1
+                  break
+                fi
+              fi
+              rm -f "${output}.gz"
+            done
+            if [ "$ok" -ne 1 ]; then
+              echo "Unable to download a valid compressed source table: ${table}" >&2
+              return 1
+            fi
+          }
+
+          download_table table2 dist/cpvs-audit/input/table2.dat
+          download_table table4 dist/cpvs-audit/input/table4.dat
+
+          sha256sum dist/cpvs-audit/input/table2.dat* dist/cpvs-audit/input/table4.dat* \
+            > dist/cpvs-audit/report/source-sha256sums.txt
+          wc -l dist/cpvs-audit/input/table2.dat dist/cpvs-audit/input/table4.dat \
+            > dist/cpvs-audit/report/source-row-counts.txt
+
+      - name: Run full fixed-width membership comparison
+        run: |
+          python scripts/verify_cpvs_four_field_rule.py \
+            --table2 dist/cpvs-audit/input/table2.dat \
+            --table4 dist/cpvs-audit/input/table4.dat \
+            --out dist/cpvs-audit/report/cpvs-four-field-report.json \
+            --dump-ids
+
+          mv cpvs_four_field_only_ids.txt dist/cpvs-audit/report/
+          mv cpvs_published_only_ids.txt dist/cpvs-audit/report/
+
+      - name: Record source manifest
+        if: always()
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, pathlib, subprocess
+          root = pathlib.Path("dist/cpvs-audit")
+          files = []
+          for path in sorted((root / "input").glob("*")):
+              if path.is_file():
+                  digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                  files.append({
+                      "name": path.name,
+                      "bytes": path.stat().st_size,
+                      "sha256": digest,
+                      "source_url": (
+                          path.with_suffix(path.suffix + ".source-url.txt").read_text().strip()
+                          if path.name in {"table2.dat", "table4.dat"} else None
+                      ),
+                  })
+          manifest = {
+              "schema_version": "1.0",
+              "source_revision": os.environ.get("GITHUB_SHA"),
+              "workflow_run_id": os.environ.get("GITHUB_RUN_ID"),
+              "files": files,
+              "raw_catalogue_files_in_artifact": False,
+              "raw_catalogue_files_in_repository": False,
+          }
+          (root / "report" / "source-manifest.json").write_text(
+              json.dumps(manifest, indent=2, sort_keys=True) + "\n"
+          )
+          PY
+
+      - name: Upload compact CPVS evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: cpvs-membership-audit-${{ github.sha }}
+          path: dist/cpvs-audit/report/
+          if-no-files-found: warn
+          retention-days: 30
