@@ -603,6 +603,8 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
             assert "Feature output SHA-256" in feature_report
             assert "No model was invoked" in feature_report
             assert "No cross-OID grouping" in feature_report
+            assert "## Feature values" in feature_report
+            assert feature_report.count("\n") > 20
             assert backend.calls == [
                 (101, 202),
                 (303,),
