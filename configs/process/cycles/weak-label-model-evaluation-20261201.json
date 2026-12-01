@@ -32,20 +32,17 @@
   ],
   "measurement": {
     "metrics": {
-      "macro_f1": {
-        "status": "PENDING"
+      "accuracy": {
+        "status": "NOT_MEASURED"
       },
-      "balanced_accuracy": {
-        "status": "PENDING"
+      "correctness": {
+        "status": "NOT_MEASURED"
       },
-      "log_loss": {
-        "status": "PENDING"
+      "reliability": {
+        "status": "NOT_MEASURED"
       },
-      "multiclass_brier": {
-        "status": "PENDING"
-      },
-      "per_class_confusion": {
-        "status": "PENDING"
+      "reproducibility": {
+        "status": "NOT_MEASURED"
       },
       "scientific_validity": {
         "status": "NOT_MEASURED"
