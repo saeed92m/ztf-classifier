@@ -1,8 +1,12 @@
+> **Owner decision — 2026-12-02 (binding for Preview 6):** Preview 6 is the full Windows-installable demonstrator for Park worksheet AP-02-140503, WKS-01–WKS-15. The 11,602-object CPVS discrepancy and all CPVS reconstruction work are explicitly outside Preview 6. They are not release blockers, acceptance criteria, tests, release-note content, installer content, Park-demo content or release evidence. Do not reopen CPVS as a Preview 6 task. Preserve Preview 5 and frozen v0.2.0; do not lower scientific criteria or claim unverified results. WKS-14 is schedule/phase evidence, not a model feature. A skipped check is NOT RUN / NOT VERIFIED, never PASS.
+
+---
+
 # ZTF Classifier — Project Status & Execution Ledger
 
-**Snapshot date:** 2026-11-29  
+**Snapshot date:** 2026-12-02  
 **Reviewed default branch:** `main`  
-**Reviewed main commit:** `833ea6cafdedb30b092cbc26dfa0d3eb7f97ccd4`
+**Reviewed main commit:** `f7e9076593c273b2c93055aba51150384a15ef8e` (last previously verified documentation merge; refresh exact head before merging this update)
 
 ## 1. Executive status
 
