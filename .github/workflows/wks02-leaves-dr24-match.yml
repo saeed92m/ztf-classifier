@@ -112,7 +112,7 @@ jobs:
       - name: Build a fixed class-stratified LEAVES sample and search DR24
         if: steps.audit.outputs.hash_match == 'true'
         run: |
-          python scripts/research/wks02_leaves_dr24_match.py \\
+          python scripts/research/wks02_leaves_dr24_match.py \
             --input-csv "$RUNNER_TEMP/wks02/LEAVES_labels_10classes.csv" \\
             --output-dir reports/wks02_leaves_dr24/stratified \\
             --expected-sha256 "$EXPECTED_LEAVES_SHA256" \\
