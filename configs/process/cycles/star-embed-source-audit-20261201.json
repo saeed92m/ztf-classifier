@@ -1,0 +1,137 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "star-embed-source-audit-20261201",
+  "objective": "Acquire and audit a candidate public labelled ZTF benchmark to support WKS-02 traceable labelled-data provenance and WKS-05 model-training work, without treating StarEmbed as DR24 data.",
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "base_branch": "main",
+    "scientific_baseline": "v0.2.0 immutable",
+    "scope": "Preview 6 worksheet AP-02-140503 only"
+  },
+  "scope_decision": {
+    "basis": "Worksheet AP-02-140503 Section 2-10 requires public labelled training data with version, object identifiers, label provenance and processing history. It does not generally require cross-matching every training record to a DR24 HATS OID.",
+    "worksheet_requirement": "Section 2-10 requires public labelled datasets for model training and records of dataset version, object IDs, label provenance and processing history. WKS-01 separately covers ZTF DR24 ingestion.",
+    "use": "StarEmbed is assessed as a standalone ZTF DR23 labelled light-curve dataset. If its immutable source revision, hashes, taxonomy, split isolation, data semantics and rights pass review, it may support WKS-02 and WKS-05. It is not a DR24 OID catalogue. A cross-match is required only for an explicit claim of identity or overlap with DR24 objects.",
+    "limits": [
+      "This acquisition does not establish DR24 source-ID association or DR24 transfer performance.",
+      "The anom split is a publisher-defined OOD holdout, not universal scientific anomaly ground truth.",
+      "Dataset license metadata does not replace project-level third-party rights review.",
+      "No model training, production model replacement, baseline change or release publication is performed."
+    ]
+  },
+  "expected_improvement": [
+    "immutable source revision and artifact hashes",
+    "audited split and source-ID isolation",
+    "verified class and nested light-curve schemas",
+    "reproducible label and data provenance"
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED"
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED"
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED"
+      }
+    }
+  },
+  "validation": {
+    "status": "PENDING",
+    "evidence": [
+      "Added a streaming Parquet audit for all five StarEmbed source files.",
+      "Added tests for source-ID leakage and label taxonomy errors.",
+      "Workflow uploads compact evidence manifests only; raw dataset files remain outside Git and are not uploaded as workflow artifacts.",
+      "Added a separate run_star_embed opt-in to the existing Scientific Validation workflow; DR24/ALeRCE heavy jobs and DR24 live smoke are restricted to ci/heavy/dr24-api/**.",
+      "Aligned the compact StarEmbed evidence artifact with the release workflow's scientific-validation-heavy artifact contract.",
+      "The StarEmbed audit job produces the compact scientific-validation-heavy artifact consumed by the existing scientific evidence workflow contract.",
+      "The workflow now removes raw Parquet payloads in an always-run cleanup step, including when acquisition or audit fails, before uploading compact evidence.",
+      "The upload-artifact path now explicitly whitelists only the two evidence manifests, acquisition report and audit report; raw Parquet files cannot enter the artifact even if cleanup fails.",
+      "The heavy StarEmbed acquisition job depends on the successful registry-contract job; acquisition cannot start before the source-audit tests pass.",
+      "First bounded acquisition run 46609097751 pinned StarEmbed revision 33046797fb619f93a991aa4e38a9dc36f27e2d24 and verified package acquisition, but the raw source audit failed closed.",
+      "Raw source audit findings: 42,585 rows, 42,583 unique source IDs; one duplicate source ID within train, one source ID shared across train/test, and 1,620 rows without both g and r bands. Raw source split integrity is therefore not accepted.",
+      "Added a derived group-safe g/r-complete candidate cohort report. It excludes every occurrence of duplicate or cross-split IDs and invalid/incomplete two-band records while preserving the original Parquet files and publisher splits. This is a candidate for feature-adapter testing, not an accepted dataset or WKS-02 PASS.",
+      "Artifact 15468920313 shows a group-safe candidate of 40,950 records: train 27,992; validation 3,965; test 7,955; anomaly holdout 1,038. All seven in-distribution classes remain present in train/validation/test, and all ten OOD labels remain in the anomaly split.",
+      "Class-dependent retention is material: LPV retention is 79.44% in train and 76.09% in validation/test; LADS retention in the anomaly holdout is 71.43%. These rates are derived from the source split counts and the candidate-cohort report.",
+      "The candidate status is revised to CANDIDATE_REQUIRES_MISSINGNESS_REVIEW. The cohort is not ready for model training until class-dependent missingness and the MJD/time semantics are assessed.",
+      "Re-read of StarEmbed paper Table 1 confirms the published split totals: train 28,001; validation 3,968; test 7,957. The source audit's g-and-r-presence counts match these totals exactly.",
+      "The earlier group-safe candidate excluded ten additional source rows because it rejected an entire light curve when any single uncertainty value was non-positive. This was stricter than necessary and caused the 14-row difference from Table 1.",
+      "Corrected cohort policy: drop invalid measurement points individually, retain a source when both g/r bands remain and at least 32 valid observations remain in total, then exclude all occurrences of duplicate/cross-split source IDs. This is consistent with the paper's stated minimum-observation and two-band selection logic.",
+      "After point-level uncertainty filtering, the only expected count difference from the paper's Table 1 is four source records removed to eliminate two duplicate source IDs (one within train, one shared across train/test).",
+      "Revised the 32-observation rule to count raw g+r observations, as the paper specifies, while dropping individual invalid measurements during feature extraction. This avoids excluding an entire source because one measurement has a non-positive uncertainty.",
+      "Expected result: the g-and-r-presence rows match Table 1 exactly; the group-safe cohort should differ only by duplicate source records removed to prevent split leakage. The previous stricter valid-point threshold excluded six additional sources and was not retained.",
+      "ZTF DR23 Release Notes, Section 10, state that negative magerr values are meaningless and should be treated as bogus. The notes also distinguish MJD at exposure start from HMJD at exposure midpoint. DR24 documents HMJD as heliocentric-based MJD at the exposure midpoint.",
+      "Final candidate rule retains a source only when both g/r bands are present and at least 32 valid observations remain after point-level rejection of non-finite magnitudes/times and non-positive uncertainties. This is stricter than the published row-count cut and preserves the source's data-quality requirements.",
+      "The paper's Table 1 totals match the raw g-and-r-presence counts exactly. The group-safe candidate is expected to be lower because it additionally removes sources with fewer than 32 valid observations and all duplicate source IDs. These differences are quantified separately in paper_count_comparison.",
+      "IRSA ZTF DR23 Release Notes §10 state that lightcurve mjd is the exposure-start timestamp and hmjd is the exposure-midpoint timestamp; negative magerr values are meaningless and should be treated as bogus. IRSA DR24 Release Notes define hmjd as heliocentric-based MJD at exposure midpoint.",
+      "StarEmbed training input uses the source `mjd` field. The source paper and dataset card do not specify its time scale. DR24 inference uses `hmjd`; no conversion has been applied. The two time fields are not treated as interchangeable, and model transfer to DR24 remains NOT_VERIFIED.",
+      "Cross-check of the StarEmbed paper and its public ZTF dataset-build script found conflicting release lineage: the paper claims DR23, while query_csdr1_from_ztf.py points to the ZTF DR14 HATS source. The released Parquet lineage remains NOT_VERIFIED.",
+      "Extended the source audit to report per-split/per-band MJD ranges, epochs beyond the DR14 and DR23 public cutoffs, and row-level consistency between feat_dynamic_real delta_t and adjacent MJD differences. This diagnostic can disprove a DR14-only origin when post-DR14 epochs are present, but cannot prove DR23 when all epochs fall before the DR14 cutoff.",
+      "Time-gap consistency diagnostics now test preceding/following array offsets, signed/absolute adjacent-MJD differences, and elapsed-time-from-first variants. The dataset card documents feat_dynamic_real as delta_t in days but does not specify the alignment convention."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "Exact-head Ruff lint identified three unnecessary parenthesis groups and one use of zip() for successive pairs; the code was corrected with direct concatenated strings and itertools.pairwise.",
+      "The published StarEmbed files contain a duplicate source ID within train and a source ID repeated across train/test, which violates the source-provided split-isolation contract.",
+      "The source has 1,620 records without both valid g and r bands. A two-band feature workflow cannot use these rows without an explicit missing-band policy.",
+      "Missing g/r data are class-dependent: LPV has approximately 20.6% exclusion in train and 23.9% in validation/test; LADS has 28.6% exclusion in the anomaly holdout. A simple complete-case cohort may introduce selection bias.",
+      "The initial group-safe cohort incorrectly excluded an entire source when any one observation had a non-positive uncertainty. Point-level filtering is more appropriate; a source is retained if at least 32 valid g/r observations remain.",
+      "Using raw observation count alone would retain sources whose photometric uncertainties are invalid. ZTF DR23 documentation says negative magerr values are bogus; the cohort therefore uses 32 valid observations after point-level filtering.",
+      "StarEmbed's MJD and DR24's HMJD have different documented exposure-time references. A model trained on StarEmbed time-derived features cannot be claimed compatible with DR24 until time normalization or transfer validation is completed.",
+      "The paper's DR23 source claim conflicts with the public dataset-build script's DR14 HATS source. The released Parquet revision's actual source lineage has not been reconciled."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Verify actual Hugging Face revision and all five file hashes.",
+      "Verify row counts, class taxonomy, source-ID uniqueness and split isolation.",
+      "Verify nested light-curve array schemas and measurement integrity.",
+      "After source audit, design a source-faithful feature adapter and compare XGBoost/LightGBM using official splits.",
+      "Keep DR24 transfer and cross-release compatibility as separate validation tasks.",
+      "PR checks have not yet produced an exact-head result for this branch.",
+      "The bounded StarEmbed acquisition workflow has not yet run; workflow_dispatch with run_star_embed=true is required.",
+      "Review the source-audit report before treating StarEmbed as an accepted benchmark.",
+      "Review and align the Windows Preview 6 publish job with the same-commit Scientific Validation evidence and explicit third-party rights approval.",
+      "Verify the always-run raw-payload cleanup and compact-artifact behavior in a manual heavy acquisition.",
+      "Confirm the uploaded artifact contains only the four whitelisted compact evidence files.",
+      "Re-run exact-head lint and full CI after the Ruff fixes.",
+      "Verify the derived group-safe cohort report and its class coverage on the next bounded acquisition run.",
+      "Measure class-dependent g/r missingness and verify complete class coverage in the derived train/validation/test cohort.",
+      "Confirm time semantics, feature adapter compatibility and third-party rights before model training.",
+      "Verify that the 32-valid-observation cohort excludes only documented low-quality sources and duplicate IDs, and that paper-count comparison reports each exclusion reason separately.",
+      "Keep StarEmbed MJD and DR24 HMJD time semantics separate. Verify or implement a scientifically justified time conversion before claiming model transfer from StarEmbed to DR24.",
+      "Do not feed StarEmbed MJD-derived features to the DR24 model contract as if they were HMJD. Verify the source time scale and implement/validate a documented conversion or keep separate feature schemas.",
+      "Review MJD-range and delta_t consistency diagnostics on the pinned dataset; use them as supporting evidence only, not as a substitute for source-generation provenance.",
+      "Review all delta_t alignment candidates from the pinned dataset. Do not treat any candidate as verified until the best alignment is stable and scientifically explained."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "No source dataset is accepted until acquisition and audit pass.",
+    "StarEmbed DR23 data are not silently treated as DR24 observations.",
+    "Source labels, reference predictions and model predictions remain separate.",
+    "All raw data remain outside Git.",
+    "A successful source audit does not complete WKS-02 model-data acceptance or WKS-05 through WKS-10.",
+    "The stable Python package release workflow is outside this Preview 6 research PR; Preview 6 Windows publication uses its separate workflow.",
+    "WKS-02 requires a traceable, rights-qualified public labelled dataset. A DR24 cross-match is needed only for a specific cross-release identity/overlap claim, not as a general condition for using a standalone labelled ZTF training dataset."
+  ],
+  "previous_knowledge_consumed": [
+    "The Preview 6 acceptance matrix says StarEmbed is not a named release gate; it is an optional candidate benchmark.",
+    "The source card and paper describe a ZTF DR23 labelled dataset with a separate OOD split.",
+    "CSDR1 source IDs are not DR24 OIDs, so StarEmbed cannot support a DR24 identity claim without a separate cross-match; that is distinct from its use as a standalone labelled ZTF training dataset."
+  ],
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "StarEmbed provides a potentially useful labelled training benchmark, but it is not a DR24 identity catalogue.",
+      "The dataset revision, five source-file hashes, Parquet schemas, split isolation and taxonomy must be checked against the acquired files.",
+      "MJD time scale and heliocentric correction must remain unresolved until independently established.",
+      "The worksheet does not require every labelled training record to be cross-matched to DR24; source provenance, taxonomy, object identifiers, processing and rights are the WKS-02 requirements."
+    ]
+  }
+}
