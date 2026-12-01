@@ -459,7 +459,9 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
             assert page.locator("#dr24Progress").get_attribute("data-state") == "error"
             assert page.locator("#dr24ProgressValue").inner_text() == "Failed"
             assert page.locator("#dr24Progress").get_attribute("aria-busy") == "false"
-            assert "acquisition stopped" in page.locator("#dr24ProgressNote").inner_text()
+            assert (
+                "acquisition stopped" in page.locator("#dr24ProgressNote").inner_text()
+            )
             assert (
                 "Previous successful result for OIDs 404, 505 remains available."
                 in page.locator("#dr24Status").inner_text()
