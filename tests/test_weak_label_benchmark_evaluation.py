@@ -53,7 +53,6 @@ def test_score_fold_rejects_probabilities_that_do_not_sum_to_one() -> None:
         score_fold(y_true, probabilities, n_classes=2)
 
 
-
 def test_score_fold_uses_sampled_predictions_for_uniform_baseline() -> None:
     y_true = np.array([0, 1, 2, 0])
     probabilities = np.full((4, 3), 1.0 / 3.0)
