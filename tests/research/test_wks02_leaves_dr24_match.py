@@ -192,7 +192,7 @@ class SourceAuditTests(unittest.TestCase):
                 sample_strategy="stratified",
                 samples_per_class=2,
             )
-            second = audit_source_csv(
+            audit_source_csv(
                 source,
                 root / "second",
                 sample_size=10,
