@@ -467,6 +467,15 @@ jobs:
             --manifest docs/acceptance/PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json \
             --expected-commit "$EXPECTED_SHA"
 
+      - name: Generate exact-commit runtime evidence manifest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python scripts/build_preview6_runtime_evidence_manifest.py \
+            --repo-root . \
+            --assets-dir release-assets \
+            --output release-assets/preview6-runtime-evidence-manifest.json
+
       - name: Verify release payload
         shell: bash
         run: |
@@ -478,6 +487,7 @@ jobs:
           test -s User_Manual.pdf
           test -s Quick_Start.pdf
           test -s Park_Demonstrator_Brief.md
+          test -s preview6-runtime-evidence-manifest.json
           test -s dr24-live-smoke.json
           python - <<'PY'
           import json, os
