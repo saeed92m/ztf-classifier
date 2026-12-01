@@ -64,25 +64,38 @@ jobs:
               )
             fi
             local ok=0
-            for url in "${urls[@]}"; do
-              echo "Trying ${url}"
-              if curl --fail --location --retry 2 --retry-all-errors \
-                --connect-timeout 30 --max-time 600 "${url}" -o "${output}.gz"; then
-                if gzip -t "${output}.gz"; then
-                  echo "${url}" > "${output}.source-url.txt"
-                  gzip --decompress --stdout "${output}.gz" > "${output}"
-                  ok=1
-                  break
+            for compressed_url in "${urls[@]}"; do
+              local base_url="${compressed_url%.gz}"
+              for suffix in ".gz" ""; do
+                local url="${base_url}${suffix}"
+                local candidate="${output}.download"
+                echo "Trying ${url}"
+                if ! curl --fail --location --retry 1 --retry-all-errors \
+                  --connect-timeout 30 --max-time 600 "${url}" -o "${candidate}"; then
+                  rm -f "${candidate}"
+                  continue
                 fi
-              fi
-              rm -f "${output}.gz"
+                if gzip -t "${candidate}" 2>/dev/null; then
+                  cp "${candidate}" "${output}.gz"
+                  gzip --decompress --stdout "${candidate}" > "${output}"
+                elif [ "$(head -c 3 "${candidate}")" = "ZTF" ]; then
+                  cp "${candidate}" "${output}"
+                else
+                  echo "Downloaded content is neither gzip nor a fixed-width ZTF table."
+                  rm -f "${candidate}"
+                  continue
+                fi
+                echo "${url}" > "${output}.source-url.txt"
+                rm -f "${candidate}"
+                ok=1
+                break 2
+              done
             done
             if [ "$ok" -ne 1 ]; then
-              echo "Unable to download a valid compressed source table: ${table}" >&2
+              echo "Unable to download a valid source table: ${table}" >&2
               return 1
             fi
           }
-
           download_table table2 dist/cpvs-audit/input/table2.dat
           download_table table4 dist/cpvs-audit/input/table4.dat
 
