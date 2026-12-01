@@ -87,7 +87,7 @@ The pipeline is designed around targeted and lazy data access so that the full D
 
 ## Benchmark dataset
 
-Current v0.2 benchmark:
+Frozen v0.2 ALeRCE reference-label feature set:
 
 * Objects: **150**
 * Classes: **15**
@@ -96,6 +96,9 @@ Current v0.2 benchmark:
 * Light curves: **ZTF**
 * Bands: **g and r where available**
 * Labels: weak / reference labels, not independent ground truth
+* Stored `label_probability`: 0.5000–0.5022; no object reaches the configured 0.90 primary threshold because the historical reconstruction uses the 0.50 fallback.
+* The processed 150-object feature table is present, but the raw ALeRCE cache and declared input manifest are absent. Full source-to-feature reconstruction is not reproducible from the repository alone.
+* Use this table only for weak-label development and reference-label agreement experiments. Do not treat its metrics as astrophysical accuracy.
 
 Classes:
 
