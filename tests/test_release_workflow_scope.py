@@ -112,7 +112,10 @@ def test_windows_main_push_runs_bounded_live_dr24_smoke_for_relevant_changes() -
 
     assert "github.event_name == 'push'" in workflow
     assert "github.ref == 'refs/heads/main'" in workflow
-    assert "contains(github.event.head_commit.modified, '.github/workflows/windows-desktop-shell-spike.yml')" in workflow
+    assert (
+        "contains(github.event.head_commit.modified, "
+        "'.github/workflows/windows-desktop-shell-spike.yml')"
+    ) in workflow
     assert "DR24_LIVE_SMOKE_OUTPUT: \"dist/dr24-live-smoke.json\"" in workflow
 
 
