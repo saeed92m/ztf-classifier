@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 SCIENTIFIC_WORKFLOW = ROOT / ".github" / "workflows" / "scientific-validation.yml"
 RELEASE_WORKFLOW = ROOT / ".github" / "workflows" / "release.yml"
@@ -223,3 +225,174 @@ def test_preview6_scope_manifest_requires_full_commit_sha(tmp_path: Path) -> Non
     errors = validate_manifest(payload, "not-a-commit", tmp_path)
 
     assert any("expected_commit must be a full lowercase 40-character Git SHA" in error for error in errors)
+
+
+def test_preview6_runtime_evidence_selects_exact_commit_main_push() -> None:
+    from ztf_classifier.validation.preview6_release_evidence import (
+        select_successful_run,
+    )
+
+    expected = "a" * 40
+    runs = [
+        {
+            "id": 1,
+            "name": "CI",
+            "head_sha": expected,
+            "head_branch": "feature",
+            "event": "pull_request",
+            "status": "completed",
+            "conclusion": "success",
+            "created_at": "2026-12-01T10:00:00Z",
+        },
+        {
+            "id": 2,
+            "name": "CI",
+            "head_sha": expected,
+            "head_branch": "main",
+            "event": "push",
+            "status": "completed",
+            "conclusion": "success",
+            "created_at": "2026-12-01T11:00:00Z",
+        },
+    ]
+
+    assert select_successful_run(runs, "CI", expected)["id"] == 2
+
+
+def test_preview6_runtime_evidence_rejects_skipped_jobs() -> None:
+    from ztf_classifier.validation.preview6_release_evidence import (
+        verify_successful_jobs,
+    )
+
+    jobs = [
+        {"id": 1, "name": "Test Suite", "status": "completed", "conclusion": "success"},
+        {
+            "id": 2,
+            "name": "Scientific Validation",
+            "status": "completed",
+            "conclusion": "skipped",
+        },
+    ]
+
+    with pytest.raises(ValueError, match="not PASS"):
+        verify_successful_jobs(jobs, "CI")
+
+
+def test_preview6_runtime_manifest_binds_claims_and_development_plan() -> None:
+    from ztf_classifier.validation.preview6_release_evidence import (
+        ASSET_FILES,
+        RELEASE_PROFILE,
+        REPOSITORY_FILES,
+        REQUIRED_WORKFLOWS,
+        build_runtime_evidence_manifest,
+    )
+    from ztf_classifier.validation.preview6_acceptance_manifest import (
+        ALLOWED_DEVELOPMENT_PLAN_CLAIMS,
+        EXPECTED_CLAIMS,
+        EXPECTED_RELEASE_CLAIMS,
+    )
+
+    release_commit = "a" * 40
+    scope = {
+        "release_scope": {
+            "profile": RELEASE_PROFILE,
+            "claimed_wks": sorted(EXPECTED_RELEASE_CLAIMS),
+            "development_plan_wks": sorted(ALLOWED_DEVELOPMENT_PLAN_CLAIMS),
+            "limitations": ["No model inference."],
+        },
+        "claims": {},
+    }
+    for claim_id in EXPECTED_CLAIMS:
+        if claim_id in ALLOWED_DEVELOPMENT_PLAN_CLAIMS:
+            scope["claims"][claim_id] = {
+                "status": "DEVELOPMENT_PLAN",
+                "scope_rationale": "Not claimed in Preview 6.",
+            }
+        else:
+            scope["claims"][claim_id] = {"status": "PASS"}
+
+    release_assets = {
+        filename: "c" * 64
+        for filename in ASSET_FILES.values()
+        if filename != ASSET_FILES["checksums"]
+    }
+    repository_files = {key: "b" * 64 for key in REPOSITORY_FILES}
+    workflow_runs = {}
+    for index, name in enumerate(REQUIRED_WORKFLOWS, start=1):
+        run = {
+            "id": index,
+            "name": name,
+            "html_url": f"https://github.com/example/repo/actions/runs/{index}",
+            "head_sha": release_commit,
+            "head_branch": "main",
+            "event": "push",
+            "status": "completed",
+            "conclusion": "success",
+        }
+        workflow_runs[name] = {
+            "run": run,
+            "record": {
+                "run_metadata_sha256": "d" * 64,
+                "artifacts": (
+                    [
+                        {
+                            "id": 100,
+                            "name": "dr24-ui-contract-report",
+                            "digest": "sha256:" + "e" * 64,
+                            "expired": False,
+                        }
+                    ]
+                    if name == "DR24 Batch Workbench UI Contract"
+                    else []
+                ),
+            },
+        }
+
+    build_manifest = {
+        "source_commit": release_commit,
+        "release_scope_profile": RELEASE_PROFILE,
+        "signature_status": "UNSIGNED_CHECKSUMMED",
+        "dr24_live_smoke_status": "PASS",
+        "installer_sha256": release_assets[ASSET_FILES["installer"]],
+        "user_manual_sha256": release_assets[ASSET_FILES["user_manual"]],
+        "quick_start_sha256": release_assets[ASSET_FILES["quick_start"]],
+        "park_demonstrator_brief_sha256": release_assets[ASSET_FILES["park_brief"]],
+        "desktop_self_test_sha256": release_assets[ASSET_FILES["self_test"]],
+        "gui_smoke_test_build_sha256": release_assets[ASSET_FILES["gui_smoke_build"]],
+        "gui_smoke_test_installed_sha256": release_assets[
+            ASSET_FILES["gui_smoke_installed"]
+        ],
+        "dependency_manifest_sha256": release_assets[ASSET_FILES["dependencies"]],
+        "dr24_live_smoke_report_sha256": release_assets[ASSET_FILES["live_smoke"]],
+    }
+    live_smoke = {
+        "status": "PASS",
+        "code_revision": release_commit,
+        "classification_status": "NOT_EVALUATED",
+        "feature_output_sha256": ["f" * 64],
+        "feature_order_sha256": ["e" * 64],
+    }
+    current_run = {
+        "id": 999,
+        "name": "Windows Desktop Preview Build",
+        "head_sha": release_commit,
+        "head_branch": "main",
+        "event": "workflow_dispatch",
+    }
+
+    manifest = build_runtime_evidence_manifest(
+        scope_manifest=scope,
+        release_commit=release_commit,
+        current_run=current_run,
+        workflow_runs=workflow_runs,
+        release_assets=release_assets,
+        repository_files=repository_files,
+        build_manifest=build_manifest,
+        live_smoke_report=live_smoke,
+    )
+
+    assert manifest["release_commit"] == release_commit
+    assert manifest["claims"]["WKS-01"]["status"] == "PASS"
+    assert manifest["claims"]["WKS-13"]["evidence"][1]["artifact_id"] == 100
+    assert manifest["development_plan"]["WKS-05"]["status"] == "DEVELOPMENT_PLAN"
+    assert manifest["scientific_status"]["classification_status"] == "NOT_EVALUATED"
