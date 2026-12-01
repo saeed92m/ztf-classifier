@@ -114,12 +114,12 @@ jobs:
         run: |
           python scripts/research/wks02_leaves_dr24_match.py \
             --input-csv "$RUNNER_TEMP/wks02/LEAVES_labels_10classes.csv" \
-            --output-dir reports/wks02_leaves_dr24/stratified \\
-            --expected-sha256 "$EXPECTED_LEAVES_SHA256" \\
-            --sample-size 100 \\
-            --seed 20261201 \\
-            --sample-strategy stratified \\
-            --samples-per-class 10 \\
+            --output-dir reports/wks02_leaves_dr24/stratified \
+            --expected-sha256 "$EXPECTED_LEAVES_SHA256" \
+            --sample-size 100 \
+            --seed 20261201 \
+            --sample-strategy stratified \
+            --samples-per-class 10 \
             --match-dr24
 
       - name: Validate class-stratified DR24 candidate evidence
