@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import math
 import os
 from collections import Counter
 from datetime import UTC, datetime
@@ -121,6 +123,17 @@ def test_live_dr24_api_matches_verified_hats_payloads(tmp_path: Path) -> None:
         assert feature_payload["diagnostics"]["feature_count"] == 56
         assert feature_payload["diagnostics"]["single_oid_only"] is True
         assert feature_payload["diagnostics"]["color_correction_applied"] is False
+        feature_names = feature_payload["diagnostics"]["feature_names"]
+        assert len(feature_names) == 56
+        assert list(feature_payload["features"]) == feature_names
+        assert (
+            feature_payload["diagnostics"]["feature_order_sha256"]
+            == hashlib.sha256("\\n".join(feature_names).encode("utf-8")).hexdigest()
+        )
+        assert all(
+            value is None or math.isfinite(value)
+            for value in feature_payload["features"].values()
+        )
         assert feature_payload["diagnostics"]["grouping_applied"] is False
         assert feature_payload["diagnostics"]["raw_epochs_mutated"] is False
         feature_input_sha256 = feature_payload["feature_provenance"][
