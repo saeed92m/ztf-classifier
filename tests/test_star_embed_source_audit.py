@@ -72,8 +72,10 @@ def test_star_embed_audit_accepts_disjoint_splits_and_taxonomies(
     assert train_g_time["mjd_min"] == 60000.0
     assert train_g_time["mjd_max"] == 60019.0
     assert train_g_time["epochs_after_dr14_public_cutoff"] == 7 * 20
-    assert train_g_time["delta_t_alignment"]["compared_pairs"] == 7 * 19
-    assert train_g_time["delta_t_alignment"]["mismatch_pairs"] == 0
+    assert train_g_time["mjd_order"]["ascending_rows"] == 7
+    assert train_g_time["delta_t_alignment_candidates"]["offset1_signed"]["compared_pairs"] == 7 * 19
+    assert train_g_time["delta_t_alignment_candidates"]["offset1_signed"]["mismatch_pairs"] == 0
+    assert train_g_time["delta_t_alignment_candidates"]["offset0_signed"]["mismatch_pairs"] == 7
     assert result["time_semantics"]["source_release_status"] == "CONFLICTING_PUBLIC_EVIDENCE"
     assert result["time_semantics"]["dr14_public_cutoff_exceeded_by_any_source_epoch"] is True
 
