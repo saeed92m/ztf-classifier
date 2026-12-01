@@ -1247,6 +1247,7 @@ async function loadDR24Explorer() {
     if (!progress) return;
     progress.hidden = false;
     progress.dataset.state = state;
+    progress.setAttribute("aria-busy", state === "active" ? "true" : "false");
     progressLabel.textContent = label;
     if (percent === null) {
       progressValue.textContent = state === "complete" ? "100%" : "Waiting…";
