@@ -8,19 +8,15 @@ A CPU-first Astronomical Data Analysis & Discovery Platform for Zwicky Transient
 **Release:** `v1.0.1` (immutable)
 **Status:** v1.0.1 software release is published and immutable. Windows Preview 5 remains the latest published desktop pre-release. Preview 6 is under development against the full Park acceptance worksheet AP-02-140503 (WKS-01–WKS-15). It is not a published release. The earlier Phase 1-only demonstrator scope is superseded for final acceptance. Preview 6 must demonstrate the end-to-end scientific workflow in the installed Windows application. No capability is accepted without exact-release evidence. See [the full worksheet acceptance target](docs/acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md).
 
-## Preview 6 scope — 2026-12-01
+## Preview 6 acceptance target — 2026-12-02
 
-Preview 6 is an experimental **DR24 feature-analysis demonstrator**, not a validated classifier.
+Preview 6 is being developed as a full-worksheet Windows laboratory product against AP-02-140503, WKS-01 through WKS-15. The earlier Phase 1-only DR24 feature demonstrator is historical evidence, not the final acceptance target.
 
-- **Release claims:** WKS-01, WKS-03, WKS-04, WKS-11, WKS-12, WKS-13 and WKS-15.
-- **Development plan:** WKS-02, WKS-05–WKS-10 and WKS-14, under AP-02-140503 Section 2-10.
-- The DR24 feature path returns `classification_status=NOT_EVALUATED`. It does not invoke a model.
-- No labelled training cohort or StarEmbed model is included.
-- Calibration, uncertainty, abstention, anomaly detection, SHAP and independent model evaluation are not claimed.
-- The feature path analyses one OID and its native filter at a time. It does not group OIDs or infer physical-source identity.
-- The installer is unsigned and checksummed. Hosted Windows runner tests do not replace target-machine acceptance.
+The final installed application must demonstrate the end-to-end workflow: real DR24 acquisition and provenance; approved labelled data; QC and feature extraction; XGBoost/LightGBM training and inference; calibrated confidence, uncertainty and abstention; separate anomaly detection; SHAP explanations; independent leakage-aware evaluation; GUI, API and batch parity; and reproducible reports and exports.
 
-See the [Preview 6 Release Scope Decision](docs/acceptance/PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-01.md) and [Park Demonstrator Brief](docs/acceptance/PREVIEW6_PARK_DEMONSTRATOR_BRIEF.md).
+No capability is accepted because a UI exists, a test uses fixtures, or an installer builds. Every claim requires exact-release evidence. The current implementation remains incomplete and Preview 6 is not published.
+
+See [the full worksheet acceptance target](docs/acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md). The [2026-12-01 Phase 1 scope decision](docs/acceptance/PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-01.md) is retained as historical context and is superseded for final acceptance.
 
 The v0.2 software contracts and implementation define the following capabilities when the required compatible model artifacts and calibration state are available:
 
@@ -36,23 +32,21 @@ The v0.2 software contracts and implementation define the following capabilities
 
 The current benchmark contains **150 ZTF objects across 15 ALeRCE classes**. ALeRCE classifications are used as benchmark labels and are not treated as independent ground truth.
 
-## Current delivery status — 2026-11-29
+## Current delivery status — 2026-12-02
 
-The active delivery objective is a Windows-installable laboratory prototype for the Science & Technology Park. The Founder-approved scope freeze remains active until the prototype is tested and presented to the Park.
+- Latest published desktop pre-release: Preview 5. Preview 6 is not published.
+- PR #329 is merged. It delivered a bounded DR24-native feature-analysis demonstrator; it does not deliver the full worksheet workflow or a validated DR24 classifier.
+- PR #342 is merged and fixes DR24 export ownership across workspace changes.
+- PR #343 contains CI condition-test corrections. Its current CI and Windows build are still running; source-backed scientific jobs are skipped on this ordinary PR event.
+- The repository does not contain the authenticated frozen `baseline_v0.2` production model artifact. Do not substitute the lab-smoke artifact.
+- The current DR24-native 56-slot feature schema is experimental and is not compatible with the frozen v0.2 42-feature schema.
+- WKS-02 labelled-data rights, source identity and cohort acceptance remain incomplete. The LEAVES audit is not an approved training cohort.
+- Model training on an approved DR24 cohort, calibrated uncertainty, abstention, scientific anomaly detection, SHAP and independent evaluation are not yet demonstrated end-to-end in the installed application.
+- The CPVS membership discrepancy remains a separate unresolved scientific validation issue.
 
-- Main branch snapshot reviewed: 18fa1a822b159463c0e551b337415dfd139009ba.
-- Preview 6 candidate: Draft PR [#329](https://github.com/saeed92m/ztf-classifier/pull/329), head 63ff730da562abd87220198b933f4251b44bc232.
-- Exact-head CI: 815 passed, 14 skipped, 9 warnings. Format, lint, lifecycle, runtime smoke, package build, dependency audit and CI gate passed.
-- CodeQL, Product Scope Audit and DR24 Workbench UI Contract passed.
-- Windows installer, install/launch/uninstall and checksum/artifact steps passed. The temporary Actions artifact is not a GitHub Release and is not Park acceptance.
-- Scientific Validation contract checks passed, but source-backed data/reference/provenance jobs were skipped. No scientific PASS is claimed.
-- The experimental DR24-native feature path reports classification_status=NOT_EVALUATED; it is not a validated classifier.
-- The original frozen baseline_v0.2 production artifact remains unrecovered and unauthenticated in accessible repository evidence (Issue #282). Do not substitute a lab artifact.
-- Written Park evaluation/distribution terms and third-party rights review remain open (Issue #293).
+The frozen scientific baseline v0.2.0 and Windows Preview 5 remain unchanged. A passing engineering workflow does not establish scientific validity or Park acceptance.
 
-The frozen scientific baseline v0.2.0 and Windows Preview 5 remain unchanged. A passing engineering workflow does not establish scientific validity or release acceptance.
-
-See [the current handbook](docs/HANDBOOK_UPDATED_v3.1.md), [status ledger](docs/PROJECT_STATUS_AND_EXECUTION_LEDGER_2026-11-29.md), [Park execution roadmap](docs/roadmap/PLATFORM_EXPANSION_ROADMAP.md), and [documentation index](docs/DOCUMENTATION_INDEX.md).
+See the [full Preview 6 acceptance target](docs/acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md), [current handbook](docs/HANDBOOK_UPDATED_v3.1.md), [status ledger](docs/PROJECT_STATUS_AND_EXECUTION_LEDGER_2026-11-29.md), and [documentation index](docs/DOCUMENTATION_INDEX.md).
 
 ## Product direction
 
