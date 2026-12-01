@@ -78,6 +78,7 @@ For each DR24 record, select a quality policy and choose **Compute experimental 
 - The schema contains 56 fixed feature slots. The absent band remains null.
 - Null values are not imputed.
 - The response includes the source, release, selected epoch counts, parameter manifest, input SHA-256, feature-order SHA-256 and canonical feature-output SHA-256.
+- Select **Export Markdown report** to download a report containing the feature values, diagnostics, provenance hashes and limitations.
 - The action does not perform classification or produce probabilities.
 
 The feature schema is experimental and is not approved for production inference. It is not compatible with the frozen v0.2.0 model.
@@ -121,6 +122,7 @@ For each DR24 record, select a quality policy and choose **Compute experimental 
 - Native magnitude is used. No color correction is applied.
 - The feature request accepts one OID, filter, field and quadrant.
 - Features for an absent band remain null. The application does not impute them.
+- Select **Export Markdown report** to download the feature table, diagnostics, provenance hashes and limitations.
 - The action does not perform classification or produce probabilities.
 
 The feature schema is experimental and is not approved for production inference. See the scientific feature contract in the repository documentation.
