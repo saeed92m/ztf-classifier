@@ -14,7 +14,7 @@ This file is an evidence ledger. A requirement is not accepted because a UI exis
 | ID | Worksheet claim | Source | Minimum evidence required | Current status at audited revision |
 |---|---|---|---|---|
 | WKS-01 | Public ZTF DR24 light-curve ingestion | 2-4, 2-10 | Real DR24 retrieval; source-native identifiers; release/schema/query metadata; payload hashes; explicit missing/empty/failed states | **PARTIAL** — final-head Windows smoke retrieved three pinned OIDs (417 epochs total); all three source-payload SHA-256 values matched pinned expected hashes. A two-OID batch returned both OIDs with no missing IDs. No labelled DR24 cohort is connected. |
-| WKS-02 | Traceable data management and labelled public data | 2-10 | Pinned label source/version; source IDs; taxonomy and label provenance; reproducible association to DR24 records; retained unmatched/ambiguous cases | **PARTIAL** — official LEAVES DR1 CSV hash reconciled; fixed 100-source ASAS-SN sample searched against DR24 Objects Table; 64/100 sources have positional candidates and 36/100 have none within 10 arcsec. All candidate OIDs and ambiguity states are retained. Physical identity and a full labelled DR24 cohort are not established |
+| WKS-02 | Traceable data management and labelled public data | 2-10 | Pinned public label source/version and hashes; source IDs; taxonomy and label provenance; reproducible dataset construction; processing/exclusion records; rights and reuse status | **PARTIAL** — LEAVES DR1 source bytes/hash, taxonomy and exclusion audit are recorded. The source has 81 conflicting ASASSN-V labels, 409 unparseable ASASSN-V designations and a 30-row discrepancy between the NADC record total and audited CSV. Gaia-derived rows have separate CC BY-NC terms. A training-ready labelled dataset has not yet been approved. The bounded DR24 positional pilot is additional diagnostic evidence, not a worksheet requirement to cross-match every training object to DR24. |
 | WKS-03 | Preprocessing and quality control for irregular/noisy light curves | 2-6, 2-10 | Versioned time/photometry semantics; documented QC policy; missingness and exclusion ledger; tests for irregular sampling, bad errors, flags and edge cases | **PARTIAL** — `strict_clean` was exercised in the final-head live HATS smoke; unit, API and browser tests cover both `strict_clean` and `likely_usable`. Both policies remain experimental and are not production-approved. |
 | WKS-04 | Scientific feature engineering | 2-6, 2-10 | Versioned feature schema; reproducible extraction from eligible DR24 curves; numerical tests; feature provenance and output hashes | **PARTIAL — PR #329** — experimental 56-slot `ztf-dr24-native-feature-v1` schema passed unit/API tests and final-head live extraction for three pinned OIDs. The live report records input and canonical output hashes. Independent numerical reference validation remains pending; this schema is not compatible with v0.2. |
 | WKS-05 | XGBoost/LightGBM classification and initial evaluation | 2-6, 2-10 | Train and evaluate XGBoost and LightGBM on a pinned labelled dataset; compare class metrics and confusion matrices; use source-group-aware splits; record model/data/feature hashes | **BLOCKED** — no approved pinned labelled cohort and no DR24-trained XGBoost/LightGBM comparison are evidenced. Recovery of the original v0.2.0 artifact is a separate historical task, not a Preview 6 worksheet gate; any new model must have its own identity and lineage |
@@ -93,7 +93,7 @@ PR #329 adds a source-native DR24 feature-only path and a Preview 6 Windows cand
 These blockers must be resolved with evidence. Do not lower acceptance criteria to make a workflow green.
 
 1. Complete verification of the source-native DR24-to-feature path. PR #329 implements a single-OID feature-only route with explicit HMJD/native-photometry semantics and provenance. Exact-head live HATS evidence, independent numerical reference checks and a production-approved QC policy remain required.
-2. Pin a public labelled dataset and implement an auditable association process. Keep ambiguous and unmatched associations visible.
+2. Qualify at least one public labelled dataset for the claimed training/evaluation use. Pin its version and hashes; record source IDs, taxonomy, label provenance, exclusions, processing and rights. A cross-match to DR24 is required only if a specific product claim asserts that a labelled training record is the same astrophysical source as a DR24 object; do not impose that join as a general WKS-02 gate.
 3. Produce an evaluated classifier using a traceable dataset. Recover and authenticate the original baseline artifact if claiming `baseline_v0.2`; otherwise use a clearly new model version and lineage.
 4. Implement and evaluate calibration, uncertainty and abstention on held-out data.
 5. Implement a distinct scientific anomaly workflow. Do not relabel OOD as anomaly detection.
@@ -838,3 +838,17 @@ The new manifest records the inspected current states. It deliberately marks no 
 The separate historical ALeRCE reference and broader scientific validation work remain preserved as independent project records. They are not deleted or declared invalid. They are simply not additional Preview 6 worksheet gates.
 
 **Validation status:** PENDING exact-head CI and regression checks. No merge, tag, release or distribution is authorized.
+
+
+## Worksheet wording clarification — labelled training data and DR24 association — 2026-12-01
+
+A direct re-read of worksheet Section 2-10 (pages 5–6) shows that the proposal uses public labelled datasets for model training and requires dataset versions, object identifiers, label provenance and processing history to be recorded. It separately identifies ZTF DR24 as the primary observation-data input. The worksheet does **not** explicitly require every labelled training record to be positionally or physically cross-matched to a DR24 HATS OID.
+
+Therefore:
+- WKS-01 remains responsible for real ZTF DR24 ingestion and source provenance.
+- WKS-02 is responsible for a traceable, pinned, rights-qualified public labelled dataset and reproducible dataset construction.
+- A DR24 cross-match is required only when a specific claim asserts identity or overlap between a labelled source record and a DR24 object. Positional candidates alone never prove physical identity.
+- StarEmbed may be assessed as a standalone labelled ZTF light-curve dataset for WKS-02/WKS-05 if its revision, data integrity, taxonomy, split isolation, time semantics and rights are verified. It does not become a DR24 catalogue by doing so.
+- LEAVES remains a candidate source. Its 81 conflicting labels, 409 unparseable ASASSN-V identifiers, 30-row source-record discrepancy and separate Gaia-derived rights terms must remain explicit. No automatic label resolution or rights assumption is allowed.
+
+This correction removes an acceptance condition that was not stated in the worksheet. It does not approve any dataset or change the current WKS-02 status, which remains PARTIAL.
