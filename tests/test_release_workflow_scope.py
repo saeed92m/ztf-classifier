@@ -40,8 +40,7 @@ def test_heavy_scientific_acquisition_requires_explicit_scope() -> None:
     assert "startsWith(github.ref, 'refs/tags/v')" not in workflow
     assert (
         "github.event_name == 'pull_request' && "
-        "startsWith(github.head_ref, 'ci/heavy/')"
-        not in workflow
+        "startsWith(github.head_ref, 'ci/heavy/')" not in workflow
     )
     assert (
         workflow.count(
@@ -52,9 +51,11 @@ def test_heavy_scientific_acquisition_requires_explicit_scope() -> None:
     heavy_push_conditions = [
         line.strip()
         for line in workflow.splitlines()
-        if "startsWith(github.ref, 'refs/heads/ci/heavy/')" in line
+        if "startsWith(github.ref, 'refs/heads/ci/heavy/scientific-validation/')"
+        in line
     ]
     assert len(heavy_push_conditions) == 3
+    assert "startsWith(github.ref, 'refs/heads/ci/heavy/')" not in workflow
     assert all(not line.endswith("||") for line in heavy_push_conditions)
 
 

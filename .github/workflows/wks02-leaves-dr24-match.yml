@@ -1,0 +1,244 @@
+name: WKS-02 LEAVES DR24 Candidate Association
+
+on:
+  push:
+    branches:
+      - "ci/heavy/wks02/**"
+    paths:
+      - .github/workflows/wks02-leaves-dr24-match.yml
+      - scripts/research/wks02_leaves_dr24_match.py
+      - tests/research/test_wks02_leaves_dr24_match.py
+      - scripts/research/wks02_dr24_lightcurve_probe.py
+      - tests/research/test_wks02_dr24_lightcurve_probe.py
+  workflow_dispatch:
+    inputs:
+      run_heavy:
+        description: "Run the bounded 100-source LEAVES-to-DR24 candidate search."
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wks02-leaves-dr24-match-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bounded-wks02-source-and-match:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.run_heavy == true) ||
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/ci/heavy/wks02/'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PYTHONUNBUFFERED: "1"
+      EXPECTED_LEAVES_SHA256: "ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8"
+      SOURCE_URL: "https://nadc.china-vo.org/res/file_upload/download?id=47413"
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install minimal deterministic test dependencies
+        run: |
+          python -m pip install --disable-pip-version-check \
+            "numpy==2.4.6" "pandas==3.0.6" "pytest==9.1.1"
+
+      - name: Run deterministic parser and audit tests
+        run: |
+          python -m pytest -q tests/research/test_wks02_leaves_dr24_match.py
+          python -m pytest -q tests/research/test_wks02_dr24_lightcurve_probe.py
+
+      - name: Download the single LEAVES label CSV
+        id: download
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/wks02"
+          output="$RUNNER_TEMP/wks02/LEAVES_labels_10classes.csv"
+          if ! curl --fail --location --retry 2 --retry-all-errors \
+            --connect-timeout 20 --max-time 300 \
+            --output "$output" "$SOURCE_URL"; then
+            echo "download_status=FAILED" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          size="$(stat -c '%s' "$output")"
+          if [ "$size" -gt 52428800 ]; then
+            echo "download_status=FAILED_SIZE_LIMIT" >> "$GITHUB_OUTPUT"
+            echo "Downloaded file exceeds the 50 MiB safety limit."
+            exit 1
+          fi
+          echo "download_status=DOWNLOADED" >> "$GITHUB_OUTPUT"
+          echo "source_size_bytes=$size" >> "$GITHUB_OUTPUT"
+
+      - name: Audit source bytes and create the fixed ASAS-SN sample
+        id: audit
+        if: steps.download.outputs.download_status == 'DOWNLOADED'
+        run: |
+          mkdir -p reports/wks02_leaves_dr24
+          python scripts/research/wks02_leaves_dr24_match.py \
+            --input-csv "$RUNNER_TEMP/wks02/LEAVES_labels_10classes.csv" \
+            --output-dir reports/wks02_leaves_dr24 \
+            --expected-sha256 "$EXPECTED_LEAVES_SHA256" \
+            --sample-size 100 \
+            --seed 20261130
+          hash_match="$(python -c "import json; print(str(json.load(open('reports/wks02_leaves_dr24/wks02_leaves_source_audit.json'))['source_hash_match']).lower())")"
+          echo "hash_match=$hash_match" >> "$GITHUB_OUTPUT"
+
+      - name: Install bounded DR24 HATS dependencies
+        if: steps.audit.outputs.hash_match == 'true'
+        run: |
+          python -m pip install --disable-pip-version-check \
+            "lsdb==0.10.4" "s3fs>=2026.9.0,<2027.0.0"
+
+      - name: Run the 100-source DR24 OID candidate search
+        if: steps.audit.outputs.hash_match == 'true'
+        run: |
+          python scripts/research/wks02_leaves_dr24_match.py \
+            --input-csv "$RUNNER_TEMP/wks02/LEAVES_labels_10classes.csv" \
+            --output-dir reports/wks02_leaves_dr24 \
+            --expected-sha256 "$EXPECTED_LEAVES_SHA256" \
+            --sample-size 100 \
+            --seed 20261130 \
+            --match-dr24
+
+      - name: Build a fixed class-stratified LEAVES sample and search DR24
+        if: steps.audit.outputs.hash_match == 'true'
+        run: |
+          python scripts/research/wks02_leaves_dr24_match.py \
+            --input-csv "$RUNNER_TEMP/wks02/LEAVES_labels_10classes.csv" \
+            --output-dir reports/wks02_leaves_dr24/stratified \
+            --expected-sha256 "$EXPECTED_LEAVES_SHA256" \
+            --sample-size 100 \
+            --seed 20261201 \
+            --sample-strategy stratified \
+            --samples-per-class 10 \
+            --match-dr24
+
+      - name: Validate class-stratified DR24 candidate evidence
+        if: steps.audit.outputs.hash_match == 'true'
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("reports/wks02_leaves_dr24/stratified")
+          audit = json.loads((root / "wks02_leaves_source_audit.json").read_text())
+          if audit.get("source_hash_match") is not True:
+              raise SystemExit("Stratified sample source hash did not match the pinned LEAVES CSV.")
+          if audit.get("sample_strategy") != "stratified":
+              raise SystemExit("Stratified sample strategy was not recorded.")
+          counts = audit.get("sample_class_counts", {})
+          if not counts or sum(counts.values()) != audit.get("actual_sample_size"):
+              raise SystemExit("Stratified class counts do not match the sample size.")
+          if audit.get("actual_sample_size", 0) > 100 or any(value > 10 for value in counts.values()):
+              raise SystemExit("Stratified sample exceeds its declared per-class or total bound.")
+          match = audit.get("dr24_match", {})
+          if match.get("status") != "CANDIDATE_SEARCH_COMPLETED" or match.get("query_error_count", 0):
+              raise SystemExit("Stratified DR24 candidate search is incomplete or contains query errors.")
+          print(json.dumps({"sample_size": audit["actual_sample_size"], "class_counts": counts, "dr24_candidates": match.get("unique_dr24_oids"), "identity_confirmed": False}, sort_keys=True))
+          PY
+
+      - name: Retrieve a bounded DR24 Lightcurves OID sample
+        if: steps.audit.outputs.hash_match == 'true'
+        run: |
+          python scripts/research/wks02_dr24_lightcurve_probe.py \
+            --candidate-csv reports/wks02_leaves_dr24/wks02_leaves_dr24_oid_candidates.csv \
+            --audit-json reports/wks02_leaves_dr24/wks02_leaves_source_audit.json \
+            --output-dir reports/wks02_leaves_dr24 \
+            --max-oids 10
+
+      - name: Validate bounded Lightcurves probe manifest
+        if: steps.audit.outputs.hash_match == 'true'
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(
+              Path("reports/wks02_leaves_dr24/wks02_leaves_dr24_lightcurve_probe.json").read_text()
+          )
+          if report.get("requested_oid_count", 0) > 10:
+              raise SystemExit("Lightcurves probe exceeded the 10-OID limit.")
+          if report.get("query_error_count") != 0:
+              raise SystemExit("Lightcurves probe reported query errors.")
+          if report.get("returned_oid_count", 0) + report.get("missing_oid_count", 0) != report.get("requested_oid_count"):
+              raise SystemExit("Lightcurves probe returned/missing OID accounting is inconsistent.")
+          if report.get("identity_confirmed") is not False:
+              raise SystemExit("Lightcurves probe must not claim physical identity confirmation.")
+          print("Bounded Lightcurves retrieval manifest is internally consistent.")
+          PY
+
+      - name: Retrieve same-filter OID pairs for grouping diagnostics
+        if: steps.audit.outputs.hash_match == 'true'
+        run: |
+          python scripts/research/wks02_dr24_lightcurve_probe.py \
+            --candidate-csv reports/wks02_leaves_dr24/wks02_leaves_dr24_oid_candidates.csv \
+            --audit-json reports/wks02_leaves_dr24/wks02_leaves_source_audit.json \
+            --output-dir reports/wks02_leaves_dr24 \
+            --max-oids 10 \
+            --selection-mode same_filter_pairs \
+            --output-prefix wks02_leaves_dr24_same_filter_probe
+
+      - name: Validate same-filter OID grouping probe
+        if: steps.audit.outputs.hash_match == 'true'
+        run: |
+          python - <<'PY'
+          import json
+          from collections import defaultdict
+          from pathlib import Path
+
+          report = json.loads(
+              Path("reports/wks02_leaves_dr24/wks02_leaves_dr24_same_filter_probe.json").read_text()
+          )
+          if report.get("status") != "LIGHTCURVES_RETRIEVED":
+              raise SystemExit("Same-filter probe did not retrieve all requested light curves.")
+          if report.get("requested_oid_count") != 10 or report.get("returned_oid_count") != 10:
+              raise SystemExit("Same-filter probe must retrieve exactly ten OIDs.")
+          if report.get("missing_oid_count") != 0 or report.get("query_error_count") != 0:
+              raise SystemExit("Same-filter probe has missing OIDs or query errors.")
+          if report.get("identity_confirmed") is not False:
+              raise SystemExit("Same-filter probe must not claim physical identity confirmation.")
+          by_source = defaultdict(list)
+          for item in report.get("records", []):
+              by_source[item["source_id"]].append(item)
+          if len(by_source) != 5 or any(len(items) != 2 for items in by_source.values()):
+              raise SystemExit("Same-filter probe must contain two OIDs for each of five sources.")
+          if any(len({item["objects_table_filtercode"] for item in items}) != 1 for items in by_source.values()):
+              raise SystemExit("Each source pair must use the same ZTF filter.")
+          print("Five same-filter source pairs were retrieved and validated. Physical identity remains unconfirmed.")
+          PY
+
+      - name: Upload source and candidate-match evidence (no source CSV)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wks02-leaves-dr24-lightcurve-evidence
+          path: reports/wks02_leaves_dr24/
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Fail closed if DR24 candidate queries have errors
+        if: steps.audit.outputs.hash_match == 'true'
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("reports/wks02_leaves_dr24/wks02_leaves_source_audit.json").read_text())
+          result = report.get("dr24_match", {})
+          if result.get("status") != "CANDIDATE_SEARCH_COMPLETED" or result.get("query_error_count", 0):
+              raise SystemExit("DR24 candidate search is incomplete or contains query errors.")
+          print("DR24 candidate search completed. Identity remains unconfirmed.")
+          PY
+
+      - name: Fail closed if the official source differs from the audited file
+        if: steps.download.outputs.download_status == 'DOWNLOADED' && steps.audit.outputs.hash_match != 'true'
+        run: |
+          echo "::error::Official NADC LEAVES CSV does not match the previously audited SHA-256. DR24 matching was not run."
+          exit 1

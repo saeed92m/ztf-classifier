@@ -94,3 +94,76 @@ These blockers must be resolved with evidence. Do not lower acceptance criteria 
 Preview 6 may be published only after all applicable worksheet claims in its release notes have working end-to-end evidence, exact-head CI and Windows checks pass, clean-Windows acceptance is recorded, and the limited Park evaluation/distribution terms are approved in writing.
 
 Preview 5 remains immutable. No Preview 6 tag, release, installer distribution or scientific PASS claim is created by this evidence matrix.
+
+
+## 17. LEAVES DR1 source and g/r-only DR24 association pilot — 2026-11-30
+
+### Official source and provenance
+
+- Official NADC record: https://nadc.china-vo.org/res/r100962/?lang=en
+- DOI: `10.12149/100962`; public sharing; explicit license CC BY 4.0.
+- Citation: Yu, C. (2024), *An Expandable Light Curve Dataset for Automatic Classification of Variable Stars (LEAVES), DR1*, National Astronomical Data Center.
+- Downloaded CSV: 34,523,288 bytes; SHA-256 `ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8`; exact match to the previously audited copy.
+- CSV: 1,112,515 rows; 1,100,564 unique IDs; 13 distinct class strings; zero null cells; zero exact duplicate rows.
+- 81 IDs have multiple labels; all 81 are ASASSN-V and excluded from the fixed sample.
+- 475,303 unique ASASSN-V IDs; 409 unparseable; 474,813 eligible single-label IDs.
+- Fixed sample: 100 IDs, seed `20261130`; classes SR 55, EW 13, EA 12, ROT 7, RRAB 6, M 4, RRC 3; source bands v 57 and g 43. This is not stratified or representative.
+
+### Publisher-count and taxonomy discrepancies
+
+The NADC record reports 977,953 variable-star light curves and 134,592 non-variable light curves (1,112,545 total), across nine variable classes plus non-variable. The label CSV contains 1,112,515 rows, **30 fewer** than the publisher total.
+
+The CSV contains 13 distinct class strings: `CEP, DSCT, EA, EB, EW, LPV, M, Non-var, ROT, RR, RRAB, RRC, SR`. The additional `EB`, `LPV` and `RR` strings are not in the record's stated nine variable classes. No parent/leaf mapping has been applied. Both discrepancies remain unresolved.
+
+### 100-source DR24 candidate association
+
+- Workflow run: [46398497014](https://github.com/saeed92m/ztf-classifier/actions/runs/46398497014).
+- Branch: `ci/heavy/wks02/20261130-leaves-dr24-pilot`.
+- Result: success; zero query errors.
+- 100 source IDs; 64 had one or more DR24 candidates within 10 arcsec; 36 had none.
+- 701 unique DR24 OIDs retained.
+- Objects Table filtercode counts: `zg` 292, `zr` 311, `zi` 98.
+- Per-source status: 1 single candidate within 1 arcsec; 44 multiple candidates within 1 arcsec; 5 with one within 1 arcsec plus other candidates within 10 arcsec; 14 multiple candidates from 1–10 arcsec; 36 none within 10 arcsec.
+- No nearest-only join. Candidate separations and all OIDs were retained. Identity remains unconfirmed.
+
+### g/r-only Lightcurves retrieval
+
+- Artifact: `15368473654`; ZIP SHA-256 `43172f910d55570714dc97bf52c6c1ac88f4e66c888a87f43f15f0c2df40cebc`.
+- Ten requested OIDs; ten returned; zero missing; zero query errors.
+- Selection required `filtercode in {zg, zr}`, separation within 1 arcsec and `ngoodobsrel > 0`.
+- Eligible g/r candidates: 146; eligible i-band candidates excluded from this probe: 16.
+- Selected: 7 g and 3 r; no i-band OIDs.
+- Total raw epochs: 3,668; good epochs under the recorded finite-value, positive-error and `catflags == 0` rule: 3,096.
+- All ten returned epoch counts matched HATS metadata. Per-OID raw-series SHA-256 values are in the artifact.
+- All records explicitly set `identity_confirmed=false`.
+
+### Acceptance interpretation
+
+This is a successful, reproducible, bounded source-integrity and g/r-only candidate/retrieval pilot. It does not resolve the 30-row publisher count difference, the extra class labels, the 81 conflicted IDs, or positional identity ambiguity. The 100-object sample is not a training cohort. No model training, calibration, abstention, anomaly detection or SHAP validation occurred.
+
+**Status:** WKS-02 PARTIAL. The dataset may be used for further investigation only; do not approve it as a production training cohort yet.
+
+
+## 18. Latest WKS-02 stratified association and retrieval evidence — 2026-12-01
+
+### Exact workflow evidence
+
+- Workflow: [WKS-02 LEAVES DR24 Candidate Association](https://github.com/saeed92m/ztf-classifier/actions/runs/46591449169).
+- Branch: `ci/heavy/wks02/stratified-sample-20261201`.
+- Result: workflow completed successfully; evidence artifact: [wks02-evidence.zip](https://github.com/saeed92m/ztf-classifier/actions/runs/46591449169).
+- Artifact ID: `15459359384`; archive SHA-256: `72a3c88c325bd81a46ef9890434ee696ba32a9d4da0f13c6f84cba47c6f26f7a`.
+- LEAVES DR1 source: 1,112,515 CSV rows; 1,100,564 unique IDs; SHA-256 `ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8`; DOI `10.12149/100962`; source record states CC BY 4.0.
+- Stratified sample request: 100; actual sample: 90; 9 eligible ASASSN-V classes × 10 objects. The smaller actual sample reflects source exclusions; it is not a 100-object PASS.
+- Exclusions: 81 conflicting class IDs and 409 unparseable coordinate IDs. These remain excluded; no automatic label or coordinate repair was applied.
+- DR24 Objects Table: 90 sampled sources; 47 with one or more candidates; 470 candidate rows / 470 unique DR24 OIDs; zero query errors.
+- Positional results: 41/90 have a candidate within 1 arcsec; 47/90 within 10 arcsec; 43/90 have no candidate within 10 arcsec. All candidate rows and separations are retained; nearest-only selection is not used.
+- Lightcurve probes: diverse probe returned 10/10 OIDs and 3,668 epochs; same-filter pair probe returned 10/10 OIDs and 3,189 epochs; zero missing OIDs and zero query errors in both probes.
+- These results verify bounded source retrieval and candidate association only. They do not prove physical identity, provide a complete labelled DR24 cohort, or establish training-label validity. The source labels remain catalogue-derived, and the 30-row publisher/CSV count difference and class-taxonomy discrepancies remain unresolved.
+
+### Acceptance decision
+
+**WKS-02 remains PARTIAL — NOT ACCEPTED.** The stratified sample improves class coverage over the earlier non-stratified pilot, but it does not resolve source-level identity, taxonomy, publisher-count discrepancies, or the unmatched population. No model training was performed.
+
+The PR #338 CI and CodeQL workflows passed on head `268074c51d7cea56dda02bc4a7523f692cb0397e`. Its Scientific Validation workflow passed only the lightweight benchmark/lifecycle contract job; the immutable-reference, source-provenance and source-backed DR24/ALeRCE jobs were skipped. The separate WKS-02 evidence workflow above is not a substitute for those jobs or for scientific model validation.
+
+**No acceptance claim is promoted to PASS by this update. Preview 6 remains NO-GO.**

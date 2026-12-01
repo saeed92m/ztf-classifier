@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "wks02-pytest-test-collection-20261130",
+  "objective": "Ensure the WKS-02 heavy workflow actually executes all parser and Lightcurves probe tests, and align the hard-cap fixture with the source-diversity policy.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "PR #338 CI run 46417048048",
+      "status": "VERIFIED",
+      "detail": "Test suite failed with 823 passed, 1 failed, 14 skipped, 9 warnings. The failure was the hard-cap test expecting ten OIDs from one source."
+    },
+    {
+      "source": "WKS-02 workflow run 46417174647",
+      "status": "VERIFIED",
+      "detail": "The workflow used unittest for a module containing plain pytest functions; those functions were not collected."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "research/external-label-source-review-20261129",
+    "previous_test_command": "python -m unittest tests.research.test_wks02_dr24_lightcurve_probe -v"
+  },
+  "expected_improvement": [
+    "Install pinned pytest==9.1.1 in the bounded workflow.",
+    "Run both WKS-02 test modules with explicit python -m pytest -q commands.",
+    "Use 20 distinct source IDs to test the global ten-OID hard cap.",
+    "Preserve the algorithm's one-per-source then second-per-ambiguous-source selection policy."
+  ],
+  "measurement": {
+    "metrics": {
+      "regression_protection_count": {
+        "before": 0,
+        "after": 2,
+        "unit": "WKS-02 test modules explicitly run by pytest"
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "The corrected workflow has not yet completed an exact-head run."
+      },
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The corrected fixture and collection command require CI verification."
+      }
+    },
+    "trade_off": "Pytest is added as a pinned test dependency; no production dependency or scientific algorithm changes."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "evidence": [
+      "The test fixture now uses twenty distinct source IDs with one candidate OID each, so selecting ten validates the global cap without contradicting the source-diversity policy.",
+      "The WKS-02 workflow now installs pytest==9.1.1 and explicitly invokes pytest for both test modules.",
+      "The previous heavy run's data acquisition completed, but its test-preflight step is not accepted because the pytest-style module was not collected by unittest."
+    ],
+    "scientific_gate_affected": false
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "unittest does not collect plain pytest test functions, so the prior command could return success with zero tests from the second module.",
+      "The old fixture placed twenty OIDs under one source, while the implementation intentionally selects at most two OIDs per source."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "A successful test command is not evidence that tests were collected; verify the reported test count.",
+      "A test fixture must reflect the intended selection policy rather than force the implementation to violate its diversity rules.",
+      "The workflow must explicitly use pytest for modules that define plain pytest functions."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Run PR #338 CI on the latest head and verify the corrected hard-cap test passes.",
+      "Run the corrected WKS-02 heavy workflow and verify non-zero pytest collection for both modules.",
+      "Audit the resulting source and DR24 manifests before accepting WKS-02."
+    ],
+    "evidence": []
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Do not count unittest success when pytest-style functions were not collected.",
+    "Do not weaken the candidate-selection algorithm to satisfy an invalid test fixture."
+  ]
+}
