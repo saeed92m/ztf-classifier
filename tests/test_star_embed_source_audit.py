@@ -12,7 +12,7 @@ def _band(offset: float) -> dict:
     return {
         "target": [15.1 + offset + index / 100 for index in range(20)],
         "past_feat_dynamic_real": [0.01] * 20,
-        "feat_dynamic_real": [float(index) for index in range(20)],
+        "feat_dynamic_real": [0.0] + [1.0] * 19,
         "mjd": [60000.0 + index for index in range(20)],
         "length": 20,
     }
