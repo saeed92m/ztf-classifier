@@ -281,7 +281,9 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
             )
             status_text = page.locator("#dr24Status").inner_text()
             assert page.locator("#dr24Progress").is_visible()
-            assert page.locator("#dr24Progress").get_attribute("data-state") == "complete"
+            assert (
+                page.locator("#dr24Progress").get_attribute("data-state") == "complete"
+            )
             assert page.locator("#dr24ProgressValue").inner_text() == "100%"
             assert "Raw DR24 response received" in status_text, (
                 f"DR24 browser request did not complete successfully: {status_text}"
@@ -496,7 +498,10 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
             assert page.locator("#dr24Progress").is_visible()
             assert page.locator("#dr24Progress").get_attribute("data-state") == "active"
             assert page.locator("#dr24ProgressValue").inner_text() == "Waiting…"
-            assert page.locator("#dr24ProgressTrack").get_attribute("aria-valuenow") is None
+            assert (
+                page.locator("#dr24ProgressTrack").get_attribute("aria-valuenow")
+                is None
+            )
 
             page.locator('[data-view="workspaces"]').click()
             page.locator("#workspaceName").fill("Third isolated workspace")
