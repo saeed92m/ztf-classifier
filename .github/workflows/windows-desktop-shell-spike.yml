@@ -140,7 +140,31 @@ jobs:
         run: python -c "import hats, lsdb, s3fs; print('DR24 dependencies import successfully')"
 
       - name: Run bounded live DR24 single- and multi-OID smoke
-        if: github.event_name == 'workflow_dispatch' && inputs.run_heavy == true
+        if: >-
+          (github.event_name == 'workflow_dispatch' && inputs.run_heavy == true) ||
+          (
+            github.event_name == 'push' &&
+            github.ref == 'refs/heads/main' &&
+            (
+              contains(github.event.head_commit.modified, '.github/workflows/windows-desktop-shell-spike.yml') ||
+              contains(github.event.head_commit.modified, 'src/ztf_classifier/io/dr24_lightcurve.py') ||
+              contains(github.event.head_commit.modified, 'src/ztf_classifier/features/dr24_native.py') ||
+              contains(github.event.head_commit.modified, 'src/ztf_classifier/features/basic.py') ||
+              contains(github.event.head_commit.modified, 'src/ztf_classifier/features/periodicity.py') ||
+              contains(github.event.head_commit.modified, 'src/ztf_classifier/api/app.py') ||
+              contains(github.event.head_commit.modified, 'src/ztf_classifier/api/schemas.py') ||
+              contains(github.event.head_commit.modified, 'src/ztf_classifier/application/observations.py') ||
+              contains(github.event.head_commit.modified, 'tests/integration/test_dr24_api_live_smoke.py') ||
+              contains(github.event.head_commit.added, 'src/ztf_classifier/api/app.py') ||
+              contains(github.event.head_commit.added, 'src/ztf_classifier/api/schemas.py') ||
+              contains(github.event.head_commit.added, 'src/ztf_classifier/application/observations.py') ||
+              contains(github.event.head_commit.added, 'src/ztf_classifier/features/basic.py') ||
+              contains(github.event.head_commit.added, 'src/ztf_classifier/features/periodicity.py') ||
+              contains(github.event.head_commit.added, 'src/ztf_classifier/io/dr24_lightcurve.py') ||
+              contains(github.event.head_commit.added, 'src/ztf_classifier/features/dr24_native.py') ||
+              contains(github.event.head_commit.added, 'tests/integration/test_dr24_api_live_smoke.py')
+            )
+          )
         env:
           ZTF_DR24_LIVE_TEST: "1"
           DR24_LIVE_SMOKE_OUTPUT: "dist/dr24-live-smoke.json"

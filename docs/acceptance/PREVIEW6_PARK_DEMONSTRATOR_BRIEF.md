@@ -24,7 +24,7 @@ This is an experimental demonstrator. It is not a validated astronomical classif
 | Exports | Export raw JSON and a Markdown feature-analysis report |
 | Documentation | User Manual, Quick Start, release notes, and this demonstrator brief |
 
-The exact release commit, workflow results, report hashes, installer hash, and document hashes are recorded in the accompanying `preview6-runtime-evidence-manifest.json` and `SHA256SUMS.txt`.
+The candidate build includes `desktop-build-manifest.json` and `SHA256SUMS.txt`. The exact-commit `preview6-runtime-evidence-manifest.json` is generated only by the gated publication workflow after all required evidence and owner confirmations pass. It is not present in an ordinary CI candidate artifact.
 
 ## 3. Scientific limitations
 
@@ -51,7 +51,7 @@ The following capabilities are not claimed as complete in Preview 6:
 - Independent model evaluation (WKS-10)
 - Completion of all four worksheet phases (WKS-14)
 
-The StarEmbed dataset is not included in the installer and is not used to train a Preview 6 model. Its source-release lineage and rights review remain open.
+The StarEmbed dataset is not included in the installer and is not used to train a Preview 6 model. Its source-release lineage and rights review remain open. No alternative labelled cohort has been approved for training. ALeRCE outputs are reference/weak labels, not independent astrophysical ground truth.
 
 ## 5. Installation and security
 
@@ -67,11 +67,11 @@ Preview 6 claims the bounded capabilities mapped to WKS-01, WKS-03, WKS-04, WKS-
 
 WKS-02, WKS-05 through WKS-10, and WKS-14 remain in the development plan. This scope follows AP-02-140503 Section 2-10, which states that capabilities that are not implemented or validated must remain in the development plan.
 
-Preview 6 demonstrates Phase 1 functions. It does not claim that all four planned phases are complete.
+Preview 6 demonstrates only part of Phase 1. It does not complete Phase 1 under worksheet Section 4-1 because the required labelled subset has not been accepted. Phases 2–4 are not complete.
 
 ## 7. Evidence and distribution
 
-The runtime evidence manifest identifies the exact source commit and records the relevant GitHub Actions runs, test results, and SHA-256 hashes. The manifest and checksum file must accompany the installer.
+Before publication, the gated release workflow must generate the runtime evidence manifest. A candidate installer without that manifest is not a complete release evidence package. The final release package must include the manifest and checksum file.
 
 Public distribution requires confirmation of the applicable Park evaluation/distribution terms and the rights for the software and dependencies that are actually shipped. No StarEmbed training data or model is part of this release.
 

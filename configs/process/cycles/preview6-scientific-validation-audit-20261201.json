@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "preview6-scientific-validation-audit-20261201",
+  "objective": "Audit Preview 6 against the submitted Park worksheet AP-02-140503, correct release documentation and ensure a bounded live DR24 smoke runs on relevant exact-main commits.",
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "pull_request": 343,
+    "source_revision": "2a44dda717bd51eea4352f3dc974081a67cc9660",
+    "scientific_baseline": "v0.2.0 immutable",
+    "desktop_candidate": "0.1.0-preview.6"
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The official submitted DOCX uses sections 2-4 through 2-10 and phases 4-1/4-2; WKS-01 through WKS-15 are internal traceability aliases, not worksheet numbering.",
+      "Preview 6 had been described as a Phase 1 demonstrator although Section 4-1 requires a labelled subset, which is not yet accepted.",
+      "The submitted Section 4-2 month-by-month schedule grid is blank.",
+      "The Windows candidate artifact did not include the exact-commit live DR24 smoke report or runtime evidence manifest; its build manifest recorded NOT_RUN.",
+      "The Park Demonstrator Brief stated that the runtime evidence manifest accompanied ordinary candidate artifacts, but the manifest is generated only by the gated publication workflow."
+    ]
+  },
+  "expected_improvement": [
+    "Record a direct section-by-section scientific acceptance audit with explicit evidence gaps.",
+    "Correct the scope language to partial Phase 1 and keep the missing labelled subset visible.",
+    "Correct the candidate/release manifest description.",
+    "Run bounded DR24 single/multi-OID and feature smoke on relevant pushes to main and bind its report to the exact main commit."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED"
+      },
+      "reliability": {
+        "status": "NOT_MEASURED"
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED"
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED"
+      }
+    }
+  },
+  "validation": {
+    "status": "PENDING",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Created direct worksheet-section audit and internal WKS traceability table.",
+      "Added a bounded live DR24 smoke trigger for relevant main-branch changes.",
+      "Corrected Preview 6 scope, Park brief, release notes and README to state partial Phase 1 and NOT_EVALUATED classification."
+    ],
+    "open_blockers": [
+      "Run exact-head PR CI, CodeQL, Product Scope Audit and hosted Windows build.",
+      "After merge, verify the bounded live DR24 smoke on the resulting exact main commit.",
+      "The labelled subset required by Phase 1 remains unaccepted.",
+      "Model training/comparison on DR24, calibration, uncertainty, abstention, anomaly detection, SHAP and independent evaluation remain incomplete.",
+      "Park target-machine acceptance, distribution terms and third-party rights review remain open.",
+      "The CPVS membership discrepancy remains an open, separately tracked scientific-validation topic."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Verify exact-main live smoke trigger and report hashes after merge.",
+      "Do not publish Preview 6 until all in-scope release claims and human release controls pass."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "The official worksheet Phase 1 includes an accepted labelled subset; Preview 6 is only a partial Phase 1 demonstrator.",
+    "The frozen v0.2.0 baseline remains unchanged.",
+    "DR24 classification remains NOT_EVALUATED.",
+    "A successful engineering workflow does not establish scientific validity.",
+    "CPVS remains open until the discrepancy cause is determined."
+  ],
+  "previous_knowledge_consumed": [
+    "Official worksheet AP-02-140503 DOCX.",
+    "Preview 6 scope decision, acceptance evidence matrix and Windows build artifact.",
+    "Exact-main GitHub workflow runs and artifact checksum audit."
+  ],
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "The official worksheet's 4-1 Phase 1 output is not complete without a labelled subset.",
+      "The Section 4-2 month schedule grid in the submitted DOCX is blank.",
+      "Candidate build artifacts and gated release evidence manifests are distinct and must be described accurately.",
+      "A bounded exact-main DR24 smoke is required before the next candidate can claim exact-commit source-backed evidence."
+    ]
+  }
+}

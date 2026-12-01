@@ -1,8 +1,12 @@
-> **Current Park Preview 6 validation status — 2026-11-29**
+> **Current Park Preview 6 validation status — 2026-12-01**
 >
-> The latest candidate engineering checks passed, but the Scientific Validation workflow skipped source-backed data, reference and provenance jobs. This workflow result is not a scientific model-validation pass.
+> The exact-main engineering workflows passed, but the Scientific Validation workflow skipped source-backed DR24/ALeRCE evidence, provenance acquisition and immutable historical-reference jobs. This is not a scientific model-validation pass.
 >
-> The current DR24 Objects Table probe is metadata-only and has no labelled cohort. ALeRCE output is a reference-system result, not independent astrophysical ground truth. StarEmbed and BTS are candidate evaluation sources with separate taxonomies and selection effects; neither is accepted as a unified labelled cohort by this notice.
+> A frozen 150-object v0.2 ALeRCE reference-label feature table exists. Its stored label_probability values are 0.5000–0.5022; no row reaches the configured 0.90 primary threshold. The historical reconstruction uses the 0.50 fallback. The raw ALeRCE cache and declared input manifest are absent, so the source-to-feature build cannot be repeated from the repository alone. These labels are weak reference labels, not independent astrophysical ground truth.
+>
+> An exploratory 5×5 repeated-stratified comparison completed on the 42-feature v0.2 table: LightGBM Macro-F1 0.5310 ± 0.0894 and XGBoost 0.5183 ± 0.0803. These are ALeRCE label-agreement metrics only. They do not validate the 56-slot DR24-native feature engine or a DR24 classifier. No model was integrated or saved.
+>
+> The current DR24 Objects Table probe is metadata-only and has no accepted DR24-native labelled cohort. StarEmbed and BTS remain candidate evaluation sources with separate taxonomies and selection effects; neither is accepted as a unified labelled cohort.
 >
 > A Park scientific claim requires a pinned labelled source, source-to-object association evidence, versioned time/photometry/QC transformations, leakage-aware splits, a separately identified model, independent evaluation and reproducible result manifests. Missing evidence remains BLOCKED or NOT_VERIFIED.
 

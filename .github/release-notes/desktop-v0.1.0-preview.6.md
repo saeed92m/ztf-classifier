@@ -8,7 +8,7 @@ This file prepares the Preview 6 release workflow. It is not an authorization to
 
 Preview 6 is an evaluation candidate for the Windows desktop application. It adds an experimental source-native DR24 feature-analysis action. It does not claim that the Park scientific acceptance worksheet is complete.
 
-**Superseding scope decision (2026-12-01):** Preview 6 is a Phase 1 feature-analysis demonstrator. It claims only WKS-01, WKS-03, WKS-04, WKS-11, WKS-12, WKS-13 and WKS-15. WKS-02, WKS-05–WKS-10 and WKS-14 remain in the development plan under worksheet Section 2-10. This supersedes older wording in this file that required all 15 WKS items to be PASS. It does not mark development-plan items as PASS. See [Preview 6 Release Scope Decision](../../docs/acceptance/PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-01.md).
+**Superseding scope decision (2026-12-01):** Preview 6 is a partial Phase 1 feature-analysis demonstrator. The WKS-01–WKS-15 identifiers are internal traceability aliases; the official DOCX uses worksheet sections 2-4 through 2-10 and phases 4-1/4-2. Preview 6 claims only WKS-01, WKS-03, WKS-04, WKS-11, WKS-12, WKS-13 and WKS-15. WKS-02, WKS-05–WKS-10 and WKS-14 remain in the development plan under worksheet Section 2-10. The full Phase 1 milestone in Section 4-1 is not complete because its required labelled subset has not been accepted. This supersedes older wording in this file that required all 15 internal WKS items to be PASS. It does not mark development-plan items as PASS. See [Preview 6 Release Scope Decision](../../docs/acceptance/PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-01.md).
 
 ## Changes
 
@@ -86,7 +86,7 @@ Limitations of this evidence:
 
 Do not create the `desktop-v0.1.0-preview.6` tag or publish a GitHub pre-release until:
 
-1. All 15 Park worksheet claims have matching, verified evidence.
+1. Every in-scope Preview 6 claim has PASS evidence from the exact release commit. The eight development-plan items remain unclaimed. Full acceptance of the four-phase worksheet is a separate, later milestone.
 2. Independent scientific evaluation and all required model gates pass.
 3. Clean-machine acceptance is recorded.
 4. Park evaluation and distribution terms are confirmed in writing.

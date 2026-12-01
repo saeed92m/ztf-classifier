@@ -129,10 +129,11 @@ def test_live_dr24_source_access_requires_explicit_heavy_opt_in() -> None:
 
     live_step = windows_workflow.split(
         "Run bounded live DR24 single- and multi-OID smoke", maxsplit=1
-    )[1]
+    )[1].split("\n      - name:", maxsplit=1)[0]
+    normalized_live_step = " ".join(live_step.split())
     assert (
-        "if: github.event_name == 'workflow_dispatch' && inputs.run_heavy == true"
-        in live_step
+        "github.event_name == 'workflow_dispatch' && inputs.run_heavy == true"
+        in normalized_live_step
     )
     assert '$dr24SmokeStatus = "NOT_RUN"' in windows_workflow
     assert "$dr24SmokeReport = $null" in windows_workflow
