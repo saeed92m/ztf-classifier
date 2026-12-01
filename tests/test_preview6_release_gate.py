@@ -90,7 +90,7 @@ def test_live_dr24_source_access_requires_explicit_heavy_opt_in() -> None:
     assert "workflow_dispatch:" in api_workflow
     assert "run_heavy:" in api_workflow
     assert "default: false" in api_workflow
-    assert '"ci/heavy/dr24-api/**"' in api_workflow
+    assert '"ci/heavy/dr24-live-smoke/**"' in api_workflow
     assert "feat/dr24-native-feature-analysis-20261128" not in api_workflow
     assert "research/dr24-api-live-smoke-20261105" not in api_workflow
     assert "pull_request:" not in api_workflow
@@ -99,7 +99,7 @@ def test_live_dr24_source_access_requires_explicit_heavy_opt_in() -> None:
         in api_workflow
     )
     assert (
-        "github.event_name == 'push' && startsWith(github.ref, 'refs/heads/ci/heavy/dr24-api/')"
+        "github.event_name == 'push' && startsWith(github.ref, 'refs/heads/ci/heavy/dr24-live-smoke/')"
         in api_workflow
     )
 

@@ -26,7 +26,8 @@
     "Require each PASS claim to include an inspectable evidence reference, SHA-256 digest and source revision equal to the exact release commit.",
     "Retain the bounded live DR24 smoke, manual Park acceptance, written distribution terms and third-party rights confirmations.",
     "Remove unrelated ALeRCE historical-reference and generic source-evidence downloads from the Preview 6 publication job.",
-    "Keep Preview 6 NO-GO while any worksheet claim or human distribution condition remains incomplete."
+    "Keep Preview 6 NO-GO while any worksheet claim or human distribution condition remains incomplete.",
+    "Run bounded DR24 API live smoke on an isolated branch namespace that does not trigger unrelated ALeRCE or historical-reference acquisition."
   ],
   "measurement": {
     "metrics": {
@@ -50,7 +51,8 @@
       "Changed the Windows Preview 6 publish job to validate the worksheet manifest at the exact release commit.",
       "Removed the unrelated ALeRCE source-subset and frozen historical-reference artifact requirements from the Preview 6 publish job.",
       "Added regression tests for all fifteen claims, exact-commit evidence hashes, stale evidence, malformed hashes and the fail-closed current manifest.",
-      "Exact-head Format Check run 46608716628 identified two Ruff formatting changes in the new validator. Both were corrected in commit c0a227c434d7c2f2759fdf5ce99d30c9fe5d04da; the new exact-head workflows are pending."
+      "Exact-head Format Check run 46608716628 identified two Ruff formatting changes in the new validator. Both were corrected in commit c0a227c434d7c2f2759fdf5ce99d30c9fe5d04da; the new exact-head workflows are pending.",
+      "Moved the dedicated DR24 API live-smoke push namespace to ci/heavy/dr24-live-smoke/**; scientific-validation heavy acquisition remains on its separate namespace. Regression tests enforce the separation."
     ],
     "open_blockers": [
       "Run exact-head CI, CodeQL, Product Scope, DR24 UI contract and Windows build checks after these changes.",
@@ -69,7 +71,8 @@
       "Written Park evaluation/distribution terms and third-party rights review must be complete before their confirmation inputs are set true.",
       "Clean target-Windows acceptance remains required.",
       "Preview 6 release notes must remain DRAFT — NO-GO until every worksheet claim and human distribution condition is satisfied.",
-      "No tag or release may be published until all gates pass."
+      "No tag or release may be published until all gates pass.",
+      "Run the bounded DR24 API live-smoke workflow on the isolated ci/heavy/dr24-live-smoke namespace; the exact Windows desktop dispatch remains unavailable through the connected GitHub actions interface."
     ]
   },
   "decision": "REVISE",

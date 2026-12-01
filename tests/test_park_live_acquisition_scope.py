@@ -5,6 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 WINDOWS_WORKFLOW = ROOT / ".github" / "workflows" / "windows-desktop-shell-spike.yml"
 DR24_WORKFLOW = ROOT / ".github" / "workflows" / "dr24-api-live-smoke.yml"
+SCIENTIFIC_WORKFLOW = ROOT / ".github" / "workflows" / "scientific-validation.yml"
 
 
 def test_windows_live_dr24_smoke_requires_explicit_manual_opt_in() -> None:
@@ -22,13 +23,11 @@ def test_windows_live_dr24_smoke_requires_explicit_manual_opt_in() -> None:
     assert "inputs.park_acceptance_confirmed == true" in workflow
     assert "inputs.distribution_terms_confirmed == true" in workflow
     assert "third_party_rights_confirmed:" in workflow
-    assert "scientific_validation_run_id:" in workflow
     assert "inputs.third_party_rights_confirmed == true" in workflow
-    assert "inputs.scientific_validation_run_id != ''" in workflow
-    assert "Verify matching Scientific Validation run" in workflow
-    assert "scientific-validation-external-source-evidence" in workflow
-    assert "frozen-reference-evidence-alerce_reference_frozen_20200609" in workflow
-    assert "external_source_evidence=PASS" in workflow
+    assert "scientific_validation_run_id" not in workflow
+    assert "PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json" in workflow
+    assert "preview6_acceptance_manifest.py" in workflow
+    assert "frozen-reference-evidence" not in workflow
     assert "scientific-validation-heavy" not in workflow
     assert (
         'run.get("path", "").split("@", 1)[0] != ".github/workflows/scientific-validation.yml"'
@@ -36,10 +35,10 @@ def test_windows_live_dr24_smoke_requires_explicit_manual_opt_in() -> None:
     )
 
 
-def test_dr24_live_smoke_is_limited_to_manual_or_heavy_branch_execution() -> None:
+def test_dr24_live_smoke_is_limited_to_manual_or_dedicated_heavy_branch() -> None:
     workflow = DR24_WORKFLOW.read_text(encoding="utf-8")
 
-    assert '      - "ci/heavy/dr24-api/**"' in workflow
+    assert '      - "ci/heavy/dr24-live-smoke/**"' in workflow
     assert "research/dr24-api-live-smoke-20261105" not in workflow
     assert "workflow_dispatch:" in workflow
     assert "default: false" in workflow
@@ -47,4 +46,10 @@ def test_dr24_live_smoke_is_limited_to_manual_or_heavy_branch_execution() -> Non
         "github.event_name == 'workflow_dispatch' && inputs.run_heavy == true"
         in workflow
     )
-    assert "startsWith(github.ref, 'refs/heads/ci/heavy/dr24-api/')" in workflow
+    assert "startsWith(github.ref, 'refs/heads/ci/heavy/dr24-live-smoke/')" in workflow
+
+
+def test_dr24_live_smoke_branch_does_not_trigger_unrelated_scientific_acquisition() -> None:
+    workflow = SCIENTIFIC_WORKFLOW.read_text(encoding="utf-8")
+    assert "ci/heavy/dr24-live-smoke" not in workflow
+    assert "ci/heavy/scientific-validation/" in workflow
