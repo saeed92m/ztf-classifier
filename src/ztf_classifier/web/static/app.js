@@ -1254,7 +1254,7 @@ async function loadDR24Explorer() {
       ? result.features : {};
     const cell = value => String(value ?? "Not eligible")
       .replaceAll("|", "\\|")
-      .replaceAll("\\r", " ").replaceAll("\\n", " ");
+      .replaceAll("\r", " ").replaceAll("\n", " ");
     const valueText = value =>
       typeof value === "number" && Number.isFinite(value)
         ? value.toPrecision(10) : "Not eligible";
