@@ -136,6 +136,32 @@ def test_live_dr24_api_matches_verified_hats_payloads(tmp_path: Path) -> None:
             value is None or math.isfinite(value)
             for value in feature_payload["features"].values()
         )
+        canonical_feature_manifest = {
+            "feature_schema_version": feature_payload["feature_provenance"][
+                "feature_schema_version"
+            ],
+            "input_observation_sha256": feature_payload["feature_provenance"][
+                "input_observation_sha256"
+            ],
+            "feature_order_sha256": feature_payload["diagnostics"][
+                "feature_order_sha256"
+            ],
+            "parameters": feature_payload["feature_provenance"]["parameters"],
+            "features": feature_payload["features"],
+        }
+        expected_feature_hash = hashlib.sha256(
+            json.dumps(
+                canonical_feature_manifest,
+                ensure_ascii=False,
+                sort_keys=True,
+                separators=(",", ":"),
+                allow_nan=False,
+            ).encode("utf-8")
+        ).hexdigest()
+        assert (
+            feature_payload["feature_provenance"]["feature_output_sha256"]
+            == expected_feature_hash
+        )
         assert feature_payload["diagnostics"]["grouping_applied"] is False
         assert feature_payload["diagnostics"]["raw_epochs_mutated"] is False
         feature_input_sha256 = feature_payload["feature_provenance"][
