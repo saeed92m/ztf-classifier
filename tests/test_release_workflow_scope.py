@@ -118,7 +118,6 @@ def test_windows_preview_release_publishes_runtime_evidence_assets() -> None:
         assert asset in workflow
 
 
-
 def test_windows_build_manifest_records_hashes_required_by_runtime_evidence() -> None:
     workflow = (
         ROOT / ".github" / "workflows" / "windows-desktop-shell-spike.yml"
