@@ -144,6 +144,8 @@ def test_group_safe_candidate_excludes_duplicate_ids_and_incomplete_gr_curves(
     assert candidate["missing_ood_classes_in_anom"] == []
     assert candidate["minimum_total_valid_observations"] == 32
     assert result["paper_count_comparison"]["reference"] == "arXiv:2510.06200, Table 1"
+    assert result["time_semantics"]["compatibility"] == "NOT_EQUIVALENT"
+    assert result["time_semantics"]["model_transfer_to_dr24"] == "NOT_VERIFIED"
     assert "quality_exclusions_after_paper_band_presence_by_split" in result[
         "paper_count_comparison"
     ]

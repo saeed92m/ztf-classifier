@@ -361,6 +361,21 @@ def audit_parquet_files(
 
     return {
         "status": "PASS" if not errors else "FAIL",
+        "time_semantics": {
+            "source_release": "ZTF DR23 as described by the StarEmbed paper",
+            "source_time_column": "mjd",
+            "source_time_reference": (
+                "ZTF DR23 documentation describes lightcurve mjd as exposure-start time"
+            ),
+            "source_time_scale": "NOT_SPECIFIED_IN_STAR_EMBED_DATASET_CARD_OR_PAPER",
+            "dr24_time_column": "hmjd",
+            "dr24_time_reference": (
+                "Heliocentric-based MJD at exposure midpoint, derived from HJD - 2400000.5"
+            ),
+            "conversion_applied": False,
+            "compatibility": "NOT_EQUIVALENT",
+            "model_transfer_to_dr24": "NOT_VERIFIED",
+        },
         "total_rows": total_rows,
         "unique_source_ids": len(global_ids),
         "cross_split_duplicate_source_ids": cross_split_duplicates,

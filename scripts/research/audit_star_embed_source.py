@@ -32,6 +32,12 @@ def main() -> int:
         "paper_candidate_delta_by_split": report["data_audit"][
             "paper_count_comparison"
         ]["group_safe_candidate_delta_from_paper_by_split"],
+        "time_semantics_compatibility": report["data_audit"]["time_semantics"][
+            "compatibility"
+        ],
+        "model_transfer_to_dr24": report["data_audit"]["time_semantics"][
+            "model_transfer_to_dr24"
+        ],
         "dataset_revision": report["evidence"]["dataset_revision"],
         "total_rows": report["data_audit"]["total_rows"],
         "unique_source_ids": report["data_audit"]["unique_source_ids"],

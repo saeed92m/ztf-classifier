@@ -64,7 +64,9 @@
       "Expected result: the g-and-r-presence rows match Table 1 exactly; the group-safe cohort should differ only by duplicate source records removed to prevent split leakage. The previous stricter valid-point threshold excluded six additional sources and was not retained.",
       "ZTF DR23 Release Notes, Section 10, state that negative magerr values are meaningless and should be treated as bogus. The notes also distinguish MJD at exposure start from HMJD at exposure midpoint. DR24 documents HMJD as heliocentric-based MJD at the exposure midpoint.",
       "Final candidate rule retains a source only when both g/r bands are present and at least 32 valid observations remain after point-level rejection of non-finite magnitudes/times and non-positive uncertainties. This is stricter than the published row-count cut and preserves the source's data-quality requirements.",
-      "The paper's Table 1 totals match the raw g-and-r-presence counts exactly. The group-safe candidate is expected to be lower because it additionally removes sources with fewer than 32 valid observations and all duplicate source IDs. These differences are quantified separately in paper_count_comparison."
+      "The paper's Table 1 totals match the raw g-and-r-presence counts exactly. The group-safe candidate is expected to be lower because it additionally removes sources with fewer than 32 valid observations and all duplicate source IDs. These differences are quantified separately in paper_count_comparison.",
+      "IRSA ZTF DR23 Release Notes §10 state that lightcurve mjd is the exposure-start timestamp and hmjd is the exposure-midpoint timestamp; negative magerr values are meaningless and should be treated as bogus. IRSA DR24 Release Notes define hmjd as heliocentric-based MJD at exposure midpoint.",
+      "StarEmbed training input uses the source `mjd` field. The source paper and dataset card do not specify its time scale. DR24 inference uses `hmjd`; no conversion has been applied. The two time fields are not treated as interchangeable, and model transfer to DR24 remains NOT_VERIFIED."
     ]
   },
   "failure_analysis": {
@@ -75,7 +77,8 @@
       "The source has 1,620 records without both valid g and r bands. A two-band feature workflow cannot use these rows without an explicit missing-band policy.",
       "Missing g/r data are class-dependent: LPV has approximately 20.6% exclusion in train and 23.9% in validation/test; LADS has 28.6% exclusion in the anomaly holdout. A simple complete-case cohort may introduce selection bias.",
       "The initial group-safe cohort incorrectly excluded an entire source when any one observation had a non-positive uncertainty. Point-level filtering is more appropriate; a source is retained if at least 32 valid g/r observations remain.",
-      "Using raw observation count alone would retain sources whose photometric uncertainties are invalid. ZTF DR23 documentation says negative magerr values are bogus; the cohort therefore uses 32 valid observations after point-level filtering."
+      "Using raw observation count alone would retain sources whose photometric uncertainties are invalid. ZTF DR23 documentation says negative magerr values are bogus; the cohort therefore uses 32 valid observations after point-level filtering.",
+      "StarEmbed's MJD and DR24's HMJD have different documented exposure-time references. A model trained on StarEmbed time-derived features cannot be claimed compatible with DR24 until time normalization or transfer validation is completed."
     ]
   },
   "regression": {
@@ -97,7 +100,8 @@
       "Measure class-dependent g/r missingness and verify complete class coverage in the derived train/validation/test cohort.",
       "Confirm time semantics, feature adapter compatibility and third-party rights before model training.",
       "Verify that the 32-valid-observation cohort excludes only documented low-quality sources and duplicate IDs, and that paper-count comparison reports each exclusion reason separately.",
-      "Keep StarEmbed MJD and DR24 HMJD time semantics separate. Verify or implement a scientifically justified time conversion before claiming model transfer from StarEmbed to DR24."
+      "Keep StarEmbed MJD and DR24 HMJD time semantics separate. Verify or implement a scientifically justified time conversion before claiming model transfer from StarEmbed to DR24.",
+      "Do not feed StarEmbed MJD-derived features to the DR24 model contract as if they were HMJD. Verify the source time scale and implement/validate a documented conversion or keep separate feature schemas."
     ]
   },
   "decision": "REVISE",
