@@ -35,6 +35,12 @@ def main() -> int:
         "time_semantics_compatibility": report["data_audit"]["time_semantics"][
             "compatibility"
         ],
+        "source_time_column": report["data_audit"]["time_semantics"][
+            "source_time_column"
+        ],
+        "dr24_time_column": report["data_audit"]["time_semantics"][
+            "dr24_time_column"
+        ],
         "model_transfer_to_dr24": report["data_audit"]["time_semantics"][
             "model_transfer_to_dr24"
         ],
