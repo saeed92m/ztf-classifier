@@ -231,7 +231,6 @@ def test_workspace_operation_rejects_non_string_operation_id(
     assert response.status_code == 422
 
 
-
 def test_failed_workspace_operation_marks_oid_accounting_unknown(
     tmp_path: Path,
 ) -> None:
@@ -409,4 +408,3 @@ def test_export_is_saved_to_owning_workspace_after_active_workspace_switch(
     active = client.get("/v1/workspaces/active").json()["workspace"]
     assert active["workspace_id"] == second_id
     assert active["last_export"] is None
-
