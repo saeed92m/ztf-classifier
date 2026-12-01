@@ -456,6 +456,10 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
                 timeout=10_000,
             )
             assert page.locator("#dr24ExportButton").is_enabled()
+            assert page.locator("#dr24Progress").get_attribute("data-state") == "error"
+            assert page.locator("#dr24ProgressValue").inner_text() == "Failed"
+            assert page.locator("#dr24Progress").get_attribute("aria-busy") == "false"
+            assert "acquisition stopped" in page.locator("#dr24ProgressNote").inner_text()
             assert (
                 "Previous successful result for OIDs 404, 505 remains available."
                 in page.locator("#dr24Status").inner_text()
@@ -504,6 +508,15 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
                 page.locator("#dr24ProgressTrack").get_attribute("aria-valuenow")
                 is None
             )
+
+            # Rebuilding the DR24 view during an in-flight request must restore
+            # the same workspace session progress and keep the request attached.
+            page.locator('[data-view="desktop-home"]').click()
+            page.locator('[data-view="dr24"]').click()
+            page.locator("#dr24Progress").wait_for(state="visible", timeout=5_000)
+            assert page.locator("#dr24Progress").get_attribute("data-state") == "active"
+            assert page.locator("#dr24Progress").get_attribute("aria-busy") == "true"
+            assert page.locator("#dr24ProgressValue").inner_text() == "Waiting…"
 
             page.locator('[data-view="workspaces"]').click()
             page.locator("#workspaceName").fill("Third isolated workspace")
