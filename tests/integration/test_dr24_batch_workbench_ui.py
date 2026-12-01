@@ -592,6 +592,17 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
                 "Classification was not evaluated"
                 in page.locator("#dr24Status").inner_text()
             )
+            assert page.locator("#dr24FeatureResult-707 .dr24-feature-report-button").is_visible()
+            with page.expect_download(timeout=10_000) as feature_report_info:
+                page.locator("#dr24FeatureResult-707 .dr24-feature-report-button").click()
+            feature_report = Path(feature_report_info.value.path()).read_text(encoding="utf-8")
+            assert "# ZTF DR24 Feature Analysis Report" in feature_report
+            assert "Report schema: ztf-dr24-feature-report-v1" in feature_report
+            assert "Classification status: NOT_EVALUATED" in feature_report
+            assert "Input observation SHA-256" in feature_report
+            assert "Feature output SHA-256" in feature_report
+            assert "No model was invoked" in feature_report
+            assert "No cross-OID grouping" in feature_report
             assert backend.calls == [
                 (101, 202),
                 (303,),
