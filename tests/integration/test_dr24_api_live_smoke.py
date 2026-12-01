@@ -222,5 +222,7 @@ def test_live_smoke_fixture_is_strictly_bounded() -> None:
         278115200026587,
     )
     assert len(EXPECTED) == 3
+    assert len(set(EXPECTED)) == len(EXPECTED)
     assert len(BATCH_OIDS) == 2
+    assert len(set(BATCH_OIDS)) == len(BATCH_OIDS)
     assert set(BATCH_OIDS).issubset(EXPECTED)
