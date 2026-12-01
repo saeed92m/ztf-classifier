@@ -2,11 +2,11 @@
 
 ## Decision
 
-Preview 6 is scoped as a **Phase 1 experimental DR24 feature-analysis demonstrator**.
+Preview 6 is scoped as a **partial Phase 1 experimental DR24 feature-analysis demonstrator**.
 
 It is not a validated classifier release. The product will claim only the implemented and testable functions listed below. Capabilities that are not implemented or validated remain in the development plan. They must not appear as completed product functions.
 
-This interpretation follows the official AP-02-140503 worksheet, Section 2-10. That section states that capabilities that are not implemented or validated must remain in the development plan and must not be presented as validated results.
+This interpretation follows the official AP-02-140503 worksheet, Section 2-10. That section states that capabilities that are not implemented or validated must remain in the development plan and must not be presented as validated results. The WKS-01–WKS-15 identifiers in repository documents are internal traceability aliases; the submitted DOCX does not use those identifiers. This release scope does not claim that the full Phase 1 milestone in Section 4-1 is complete.
 
 ## Review method
 
@@ -45,7 +45,7 @@ The following items remain in the development plan for Preview 6. Their status i
 | WKS-08 | No scientific anomaly/OOD detection capability is claimed. |
 | WKS-09 | No SHAP explanations are claimed for Preview 6. |
 | WKS-10 | No independent model evaluation is claimed. |
-| WKS-14 | The four-phase schedule is not complete. Preview 6 demonstrates Phase 1 functions; later phases remain planned. |
+| WKS-14 | The four-phase schedule is not complete. Preview 6 demonstrates only part of Phase 1. Section 4-1 also requires an accepted labelled subset, which is not available; therefore Phase 1 is not complete. Later phases remain planned. |
 
 The Preview 6 DR24 path must continue to return `NOT_EVALUATED` for classification. The UI, API, report, README, and release notes must not imply that a model prediction was produced.
 
@@ -76,4 +76,4 @@ The committed scope manifest must not contain a self-referential `source_revisio
 
 ## Decision status
 
-**Scoped release profile approved for implementation. Publication remains NO-GO until the release gate passes and the required owner confirmations are supplied.**
+**Scoped partial-Phase-1 release profile approved for implementation. The full Section 4-1 Phase 1 milestone is not complete. Publication remains NO-GO until the release gate passes and the required owner confirmations are supplied.**
