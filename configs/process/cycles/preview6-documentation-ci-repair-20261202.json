@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "preview6-documentation-ci-repair-20261202",
+  "objective": "Record and validate the documentation synchronization for the full Preview 6 worksheet target, correct the documentation index, and satisfy the cumulative lifecycle evidence contract without claiming implementation or scientific acceptance.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Project Owner direction recorded 2026-12-02",
+      "status": "VERIFIED",
+      "detail": "Preview 6 is the full Windows-installable demonstrator for Park worksheet AP-02-140503 WKS-01–WKS-15; preserve Preview 5 and frozen v0.2.0; do not claim skipped checks as PASS."
+    },
+    {
+      "source": "PR #347 head f8eaea2af477d7ccd2117b96dd2258180f1add48 and associated GitHub Actions run 46748921279",
+      "status": "VERIFIED",
+      "detail": "Format and lint passed. The cumulative lifecycle job failed because the pull request changed meaningful documentation but added no cycle record. Downstream test, smoke, package and audit jobs were skipped after the gate failure."
+    },
+    {
+      "source": "src/ztf_classifier/lifecycle.py at PR #347 base",
+      "status": "VERIFIED",
+      "detail": "The lifecycle contract requires the documented fields, supported measurement statuses, a valid decision and a regression status with an explicit blocker list."
+    }
+  ],
+  "baseline": {
+    "revision": "f8eaea2af477d7ccd2117b96dd2258180f1add48",
+    "public_repo": "saeed92m/ztf-classifier",
+    "scientific_baseline": "v0.2.0 unchanged",
+    "branch": "docs/preview6-scope-cpvs-exclusion-20261202"
+  },
+  "expected_improvement": [
+    "correctness",
+    "reliability",
+    "reproducibility"
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED"
+      },
+      "reliability": {
+        "status": "NOT_MEASURED"
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED"
+      }
+    },
+    "trade_off": "This documentation and CI-contract repair does not implement worksheet capabilities and does not establish scientific or product acceptance."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "The PR documentation changes were reviewed against the owner direction and the full worksheet delivery target.",
+      "The failed CI log identifies the missing machine-readable cycle record as the cause of the cumulative lifecycle gate failure.",
+      "The CI workflow shows that the test, runtime smoke, package and dependency audit jobs depend on the lifecycle gate and were skipped after its failure.",
+      "The documentation index correction updates the operational Handbook entry to v3.2 and adds the binding owner-decision record.",
+      "This cycle record documents the repair. Exact-head validation remains pending until GitHub Actions completes."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The pull request changed meaningful documentation but did not include the cumulative lifecycle record required by the CI workflow.",
+      "The test, runtime smoke, package and dependency audit jobs were skipped because their dependency chain was blocked by the failed lifecycle gate.",
+      "The documentation index retained a stale Handbook version label and omitted the binding owner-decision record."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "VERIFIED",
+    "findings": [
+      "A documentation-only change still requires a machine-readable lifecycle record under the current CI policy.",
+      "A skipped downstream job is not evidence of a pass; its dependency chain must be inspected to identify the upstream cause.",
+      "The documentation index must match the current Handbook version and expose the controlling owner decision.",
+      "A lifecycle record can document the actual repair and its unverified status; it must not be used to claim product implementation or scientific acceptance."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Run the cumulative lifecycle validator on all cycle records at the updated pull request head.",
+      "Rerun exact-head CI and confirm the test suite, runtime smoke, package verification and dependency audit execute and report their actual results.",
+      "Review the remaining Preview 6 worksheet evidence and Windows-installed product acceptance; this documentation repair does not satisfy those requirements."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Do not claim exact-head CI success until the new workflow run completes.",
+    "Do not treat skipped tests or audits as passing.",
+    "Documentation synchronization does not establish any worksheet capability as implemented or accepted.",
+    "Preserve Preview 5 and the frozen v0.2.0 scientific baseline."
+  ]
+}
