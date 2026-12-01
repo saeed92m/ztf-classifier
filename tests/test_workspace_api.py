@@ -122,9 +122,7 @@ def test_workspace_operation_and_export_are_persisted_with_hashes(
     assert len(metadata["sha256"]) == 64
     assert metadata["size_bytes"] > 0
 
-    restored_export = client.get(
-        "/v1/workspaces/exports/" + metadata["file_name"]
-    )
+    restored_export = client.get("/v1/workspaces/exports/" + metadata["file_name"])
     assert restored_export.status_code == 200
     assert restored_export.json() == export_payload
 
@@ -193,9 +191,7 @@ def test_workspace_operation_completion_uses_stored_requested_oids(
         "missing_oids": [],
         "payload_sha256_by_oid": {"123456": "a" * 64},
     }
-    rejected = client.post(
-        "/v1/workspaces/operations", json=tampered_completion
-    )
+    rejected = client.post("/v1/workspaces/operations", json=tampered_completion)
     assert rejected.status_code == 422
 
     active = client.get("/v1/workspaces/active").json()["workspace"]
@@ -210,9 +206,7 @@ def test_workspace_operation_completion_uses_stored_requested_oids(
         "payload_sha256_by_oid": {"123456": "a" * 64},
     }
     valid_completion.pop("requested_oids")
-    completed = client.post(
-        "/v1/workspaces/operations", json=valid_completion
-    )
+    completed = client.post("/v1/workspaces/operations", json=valid_completion)
     assert completed.status_code == 200
     assert completed.json()["status"] == "SUCCEEDED"
 
@@ -235,7 +229,6 @@ def test_workspace_operation_rejects_non_string_operation_id(
         },
     )
     assert response.status_code == 422
-
 
 
 def test_failed_workspace_operation_marks_oid_accounting_unknown(
@@ -277,9 +270,7 @@ def test_restarted_workspace_operation_marks_oid_accounting_unknown(
     tmp_path: Path,
 ) -> None:
     client = _client(tmp_path)
-    created = client.post(
-        "/v1/workspaces", json={"name": "Interrupted DR24 query"}
-    )
+    created = client.post("/v1/workspaces", json={"name": "Interrupted DR24 query"})
     assert created.status_code == 200
     workspace_directory = Path(created.json()["directory"])
 
@@ -305,12 +296,13 @@ def test_restarted_workspace_operation_marks_oid_accounting_unknown(
     assert operation["missing_oids"] == []
 
     operation_log = (
-        workspace_directory / "logs" / "operations.jsonl"
-    ).read_text(encoding="utf-8").splitlines()
+        (workspace_directory / "logs" / "operations.jsonl")
+        .read_text(encoding="utf-8")
+        .splitlines()
+    )
     logged_operation = json.loads(operation_log[-1])
     assert logged_operation["status"] == "INTERRUPTED"
     assert logged_operation["oid_accounting_status"] == "UNKNOWN"
-
 
 
 def test_workspace_operation_completion_stays_bound_after_workspace_switch(
@@ -367,3 +359,51 @@ def test_workspace_operation_completion_stays_bound_after_workspace_switch(
     assert operation["status"] == "SUCCEEDED"
     assert operation["requested_oids"] == [707]
     assert operation["returned_oids"] == [707]
+
+
+def test_export_is_saved_to_owning_workspace_after_active_workspace_switch(
+    tmp_path: Path,
+) -> None:
+    client = _client(tmp_path)
+    first = client.post("/v1/workspaces", json={"name": "DR24 owner"})
+    first_id = first.json()["workspace_id"]
+    operation_id = "1" * 32
+    running_payload = {
+        "workspace_id": first_id,
+        "operation_id": operation_id,
+        "operation_type": "DR24_BATCH_QUERY",
+        "source": "ztf_dr24_hats",
+        "status": "RUNNING",
+        "requested_oids": [123456],
+    }
+    running = client.post("/v1/workspaces/operations", json=running_payload)
+    assert running.status_code == 200
+    completed = {
+        **running_payload,
+        "status": "SUCCEEDED",
+        "returned_oids": [123456],
+        "missing_oids": [],
+        "payload_sha256_by_oid": {"123456": "a" * 64},
+    }
+    completion = client.post("/v1/workspaces/operations", json=completed)
+    assert completion.status_code == 200
+
+    second = client.post("/v1/workspaces", json={"name": "Other active workspace"})
+    second_id = second.json()["workspace_id"]
+    payload = {
+        "export_schema_version": "ztf-dr24-raw-export-v0.3",
+        "source_payload": {"provenance": {"requested_oids": [123456]}},
+    }
+    saved = client.post(
+        f"/v1/workspaces/exports?workspace_id={first_id}",
+        json=payload,
+    )
+    assert saved.status_code == 200
+    file_name = saved.json()["file_name"]
+
+    restored = client.get(f"/v1/workspaces/exports/{file_name}?workspace_id={first_id}")
+    assert restored.status_code == 200
+    assert restored.json() == payload
+    active = client.get("/v1/workspaces/active").json()["workspace"]
+    assert active["workspace_id"] == second_id
+    assert active["last_export"] is None

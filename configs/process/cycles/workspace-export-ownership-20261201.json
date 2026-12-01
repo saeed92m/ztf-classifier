@@ -1,0 +1,114 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "workspace-export-ownership-20261201",
+  "objective": "Fix the Preview 6 DR24 raw JSON export failure after workspace changes by binding export persistence and restoration to the workspace that owns the successful acquisition, while preserving the successful-operation requirement and workspace isolation.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "User-reported Preview 6 Windows evaluation and screenshots, 2026-12-01",
+      "status": "VERIFIED",
+      "detail": "The user installed and ran Preview 6, retrieved DR24 records successfully for two OIDs, and then observed Workspace export failed (409). The Reports and Exports page showed the requested and returned OIDs, while the DR24 Explorer reported that the file was not downloaded."
+    },
+    {
+      "source": "Preview 6 workspace and DR24 acquisition implementation on main at b755e9e5d88b875170ae5ffe4950dbfb13706767",
+      "status": "VERIFIED",
+      "detail": "The workspace export store required a successful last_operation in the active workspace. The UI kept the export payload in session state, but the save request did not identify the workspace that owned the acquisition."
+    },
+    {
+      "source": "Preview 6 immutable scientific baseline",
+      "status": "VERIFIED",
+      "detail": "This is a desktop workspace persistence correction. It does not change ZTF retrieval, QC, feature extraction, model artifacts, scientific labels, class order, or acceptance criteria."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "fix/preview6-workspace-export-binding-20261201",
+    "pull_request": 342,
+    "base_revision": "b755e9e5d88b875170ae5ffe4950dbfb13706767",
+    "initial_implementation_revision": "1ba05cdffd4598100f57fabb0fb80fd386b8015f",
+    "current_revision_at_record_creation": "38c98811e085aa7a9792b2cd240954e07eccb417",
+    "scientific_baseline": "v0.2.0 immutable",
+    "desktop_candidate": "0.1.0-preview.6"
+  },
+  "expected_improvement": [
+    "Correctness",
+    "Reliability",
+    "Reproducibility"
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "before": "User observed HTTP 409 during raw JSON export after successful DR24 acquisition. No downloaded export file was produced.",
+        "after": "NOT_MEASURED — exact-head regression and desktop acceptance runs are still in progress.",
+        "status": "NOT_MEASURED"
+      },
+      "reliability": {
+        "before": "An asynchronous export could be saved against whichever workspace was active at save time, rather than the workspace that owned the successful DR24 acquisition.",
+        "after": "NOT_MEASURED — regression coverage has been added; exact-head execution is pending.",
+        "status": "NOT_MEASURED"
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "No final installer or reproducible end-user export result has been verified for this correction yet."
+      }
+    },
+    "trade_off": "The API accepts an explicit workspace identifier for save and restore operations. Existing callers without a workspace identifier retain active-workspace behavior. Export remains blocked unless that specific workspace contains a successful DR24 operation."
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The export persistence API selected the active workspace at save time. It did not receive the workspace identifier associated with the DR24 result.",
+      "If the active workspace changed after acquisition, the export was checked against the new workspace manifest. That workspace had no matching successful DR24 operation, so the existing successful-operation guard returned HTTP 409.",
+      "The UI export flow read mutable module-level workspace and payload state after asynchronous work. It did not capture the owning workspace and session before the save request."
+    ]
+  },
+  "validation": {
+    "status": "PENDING",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "PR #342 adds workspace_id query parameters to raw export save and restore API routes.",
+      "WorkspaceStore.save_export and WorkspaceStore.export_path resolve the explicitly supplied workspace while retaining active-workspace fallback for existing callers.",
+      "The UI captures the export payload, owner workspace identifier and owner session before asynchronous persistence. It downloads the captured payload only after persistence succeeds and reports the API error detail on failure.",
+      "Added test_export_is_saved_to_owning_workspace_after_active_workspace_switch. It creates a successful operation in one workspace, switches to another workspace, saves and restores the export against the original workspace, and verifies that the active workspace remains unchanged.",
+      "Ruff Format Check passed on exact PR head 38c98811e085aa7a9792b2cd240954e07eccb417 in CI run 46680074942.",
+      "Ruff Lint passed on exact PR head 38c98811e085aa7a9792b2cd240954e07eccb417 in CI run 46680074942.",
+      "Product Scope Audit passed on exact PR head 38c98811e085aa7a9792b2cd240954e07eccb417.",
+      "Scientific Validation benchmark and lifecycle contract passed on exact PR head; source-backed scientific acquisition jobs were skipped. This is not scientific validation.",
+      "The first lifecycle check failed because this meaningful PR did not yet include a machine-readable cycle record. This record addresses that process requirement; the rerun is pending."
+    ],
+    "open_blockers": [
+      "Rerun the cumulative lifecycle gate after this record is added.",
+      "Complete exact-head CI test suite, runtime smoke, package build and dependency audit; skipped jobs are not PASS.",
+      "Complete the deterministic DR24 Workbench browser contract.",
+      "Complete the Windows runtime, installer, install/launch/uninstall and GUI smoke checks.",
+      "The bounded live DR24 smoke is skipped in the current pull-request Windows workflow and remains NOT_RUN for this commit.",
+      "Do not merge the PR or publish an installer release until the required engineering checks pass."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Every persisted DR24 export must remain bound to the workspace that owns its successful acquisition, not to whichever workspace happens to be active later.",
+      "Asynchronous UI operations must capture the payload, workspace identity and session before awaiting persistence or network operations.",
+      "A workspace switch must not redirect an in-flight export to another workspace.",
+      "A successful acquisition in one workspace must not authorize an export in a different workspace.",
+      "The successful-operation guard and workspace isolation must remain fail-closed."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Run the new workspace ownership regression test and full applicable CI suite on the final PR head.",
+      "Verify export save and restore in the Windows installer on a clean target machine.",
+      "Verify the user's two-OID DR24 export scenario and confirm that the downloaded JSON is present and matches the owning workspace manifest hash."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "This correction is limited to desktop workspace ownership and raw JSON export persistence.",
+    "The v0.2.0 scientific baseline and all scientific acceptance criteria remain unchanged.",
+    "A successful DR24 retrieval does not by itself verify export persistence.",
+    "A green format or lint check does not establish that the regression test or installer works.",
+    "Preview 6 remains an experimental feature-analysis demonstrator, not a validated classifier.",
+    "No merge, tag, public release or scientific validation claim is authorized by this cycle record."
+  ]
+}

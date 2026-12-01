@@ -798,10 +798,13 @@ def create_app(
         response_class=Response,
         tags=["workspaces"],
     )
-    def get_workspace_export(file_name: str) -> Response:
-        """Read one verified export from the active workspace."""
+    def get_workspace_export(
+        file_name: str,
+        workspace_id: str | None = Query(default=None),
+    ) -> Response:
+        """Read one verified export from the selected workspace."""
         try:
-            export_path = workspace_store.export_path(file_name)
+            export_path = workspace_store.export_path(file_name, workspace_id)
             return Response(
                 content=export_path.read_bytes(),
                 media_type="application/json",
@@ -827,10 +830,13 @@ def create_app(
             ) from exc
 
     @app.post("/v1/workspaces/exports", tags=["workspaces"])
-    def save_workspace_export(payload: dict[str, Any]) -> dict[str, Any]:
-        """Save a reproducible raw DR24 export inside the active workspace."""
+    def save_workspace_export(
+        payload: dict[str, Any],
+        workspace_id: str | None = Query(default=None),
+    ) -> dict[str, Any]:
+        """Save a reproducible raw DR24 export inside its owning workspace."""
         try:
-            return workspace_store.save_export(payload)
+            return workspace_store.save_export(payload, workspace_id)
         except WorkspaceNotFoundError as exc:
             raise ApiContractError(
                 "workspace_not_found",

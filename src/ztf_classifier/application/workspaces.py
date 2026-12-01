@@ -157,9 +157,7 @@ class WorkspaceStore:
 
     def _save_active_directory(self, directory: Path) -> None:
         current = self.settings_store.load()
-        self.settings_store.save(
-            replace(current, workspace_directory=str(directory))
-        )
+        self.settings_store.save(replace(current, workspace_directory=str(directory)))
 
     def _summary(
         self,
@@ -256,9 +254,7 @@ class WorkspaceStore:
             settings = self.settings_store.load()
             if not settings.workspace_directory:
                 return None
-            directory = self._resolve_workspace_directory(
-                settings.workspace_directory
-            )
+            directory = self._resolve_workspace_directory(settings.workspace_directory)
             manifest = self._read_manifest(directory)
             manifest = self._mark_interrupted(directory, manifest)
             return self._summary(directory, manifest, active=True, status="ACTIVE")
@@ -269,14 +265,11 @@ class WorkspaceStore:
                 active_workspace = self.active()
             except (WorkspaceError, WorkspaceNotFoundError):
                 active_workspace = None
-            active_id = (
-                active_workspace["workspace_id"] if active_workspace else None
-            )
+            active_id = active_workspace["workspace_id"] if active_workspace else None
             items: list[dict[str, Any]] = []
             for directory in self.root.iterdir():
-                if (
-                    not directory.is_dir()
-                    or not _WORKSPACE_ID_RE.fullmatch(directory.name)
+                if not directory.is_dir() or not _WORKSPACE_ID_RE.fullmatch(
+                    directory.name
                 ):
                     continue
                 try:
@@ -373,9 +366,8 @@ class WorkspaceStore:
                 operation_id = payload.get("operation_id")
                 if operation_id is None:
                     operation_id = uuid4().hex
-                if (
-                    not isinstance(operation_id, str)
-                    or not _WORKSPACE_ID_RE.fullmatch(operation_id)
+                if not isinstance(operation_id, str) or not _WORKSPACE_ID_RE.fullmatch(
+                    operation_id
                 ):
                     raise WorkspaceError("Operation identifier is invalid.")
                 operation = {
@@ -434,10 +426,9 @@ class WorkspaceStore:
                 ):
                     raise WorkspaceError("Returned or missing OIDs are invalid.")
                 if status == "SUCCEEDED":
-                    if (
-                        set(returned) & set(missing)
-                        or set(returned) | set(missing) != set(requested)
-                    ):
+                    if set(returned) & set(missing) or set(returned) | set(
+                        missing
+                    ) != set(requested):
                         raise WorkspaceError(
                             "Successful operation OID accounting is incomplete."
                         )
@@ -459,7 +450,9 @@ class WorkspaceStore:
                         "completed_at_utc": self._now(),
                         "returned_oids": returned,
                         "missing_oids": missing,
-                        "oid_accounting_status": "COMPLETE" if status == "SUCCEEDED" else "UNKNOWN",
+                        "oid_accounting_status": "COMPLETE"
+                        if status == "SUCCEEDED"
+                        else "UNKNOWN",
                         "payload_sha256_by_oid": hashes,
                         "error_code": payload.get("error_code"),
                         "error_message": payload.get("error_message"),
@@ -473,11 +466,19 @@ class WorkspaceStore:
             self._append_operation_log(directory, operation)
             return operation
 
-    def save_export(self, payload: dict[str, Any]) -> dict[str, Any]:
+    def save_export(
+        self,
+        payload: dict[str, Any],
+        workspace_id: str | None = None,
+    ) -> dict[str, Any]:
         with self._lock:
-            active = self.active()
-            if active is None:
-                raise WorkspaceNotFoundError("Create or open a workspace first.")
+            if workspace_id is None:
+                active = self.active()
+                if active is None:
+                    raise WorkspaceNotFoundError("Create or open a workspace first.")
+                directory = Path(active["directory"])
+            else:
+                directory = self._resolve_workspace_id(workspace_id)
             if not isinstance(payload, dict):
                 raise WorkspaceError("Export payload must be a JSON object.")
             encoded = (
@@ -492,10 +493,12 @@ class WorkspaceStore:
             ).encode("utf-8")
             if len(encoded) > self.max_export_bytes:
                 raise WorkspaceError("Export exceeds the workspace size limit.")
-            directory = Path(active["directory"])
             manifest = self._read_manifest(directory)
             operation = manifest.get("last_operation")
-            if not isinstance(operation, dict) or operation.get("status") != "SUCCEEDED":
+            if (
+                not isinstance(operation, dict)
+                or operation.get("status") != "SUCCEEDED"
+            ):
                 raise WorkspaceConflictError(
                     "A successful DR24 operation is required before export."
                 )
@@ -522,19 +525,25 @@ class WorkspaceStore:
             self._write_json_atomic(directory / "workspace.json", manifest)
             return metadata
 
-    def export_path(self, file_name: str) -> Path:
+    def export_path(
+        self,
+        file_name: str,
+        workspace_id: str | None = None,
+    ) -> Path:
         with self._lock:
             if not _EXPORT_NAME_RE.fullmatch(file_name):
                 raise WorkspaceError("Export filename is invalid.")
-            active = self.active()
-            if active is None:
-                raise WorkspaceNotFoundError("Create or open a workspace first.")
-            manifest = self._read_manifest(Path(active["directory"]))
+            if workspace_id is None:
+                active = self.active()
+                if active is None:
+                    raise WorkspaceNotFoundError("Create or open a workspace first.")
+                directory = Path(active["directory"])
+            else:
+                directory = self._resolve_workspace_id(workspace_id)
+            manifest = self._read_manifest(directory)
             last_export = manifest.get("last_export")
             stored_name = (
-                last_export.get("file_name")
-                if isinstance(last_export, dict)
-                else None
+                last_export.get("file_name") if isinstance(last_export, dict) else None
             )
             if (
                 not isinstance(stored_name, str)
@@ -542,7 +551,7 @@ class WorkspaceStore:
                 or file_name != stored_name
             ):
                 raise WorkspaceNotFoundError("Workspace export was not found.")
-            exports = (Path(active["directory"]) / "exports").resolve(strict=True)
+            exports = (directory / "exports").resolve(strict=True)
             candidate = (exports / stored_name).resolve(strict=True)
             if candidate.parent != exports or not candidate.is_file():
                 raise WorkspaceNotFoundError("Workspace export was not found.")
