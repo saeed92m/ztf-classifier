@@ -367,6 +367,14 @@ jobs:
           "$quickStartHash  Quick_Start.pdf" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
           $parkBriefHash = (Get-FileHash -Path "dist/Park_Demonstrator_Brief.md" -Algorithm SHA256).Hash.ToLowerInvariant()
           "$parkBriefHash  Park_Demonstrator_Brief.md" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
+          $selfTestHash = (Get-FileHash -Path "dist/desktop-self-test.json" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$selfTestHash  desktop-self-test.json" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
+          $guiBuildHash = (Get-FileHash -Path "dist/desktop-gui-smoke-test-build.json" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$guiBuildHash  desktop-gui-smoke-test-build.json" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
+          $guiInstalledHash = (Get-FileHash -Path "dist/desktop-gui-smoke-test-installed.json" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$guiInstalledHash  desktop-gui-smoke-test-installed.json" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
+          $dependenciesHash = (Get-FileHash -Path "dist/desktop-windows-dependencies.txt" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$dependenciesHash  desktop-windows-dependencies.txt" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
           $dr24SmokeStatus = "NOT_RUN"
           $dr24SmokeReport = $null
           $dr24SmokeHash = $null
