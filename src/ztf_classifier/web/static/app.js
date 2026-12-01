@@ -182,6 +182,53 @@ if (params.get("desktop") === "1") {
   window.open = () => null;
 }
 
+async function fetchJsonWithProgress(url, options, onProgress) {
+  const headers = { Accept: "application/json", ...((options && options.headers) || {}) };
+  const token = await getDesktopApiToken();
+  if (token) headers.Authorization = "Bearer " + token;
+  const response = await fetch(url, { ...(options || {}), headers });
+  const requestId = response.headers.get("X-Request-ID");
+  if (!response.ok) {
+    const body = await response.text();
+    let payload = {};
+    try { payload = body ? JSON.parse(body) : {}; } catch { /* Keep the HTTP status. */ }
+    const error = new Error(payload.message || ("HTTP " + response.status));
+    error.status = response.status;
+    error.code = payload.code || "http_error";
+    error.requestId = payload.request_id || requestId;
+    throw error;
+  }
+  const totalHeader = response.headers.get("Content-Length");
+  const total = totalHeader && /^\d+$/.test(totalHeader) ? Number(totalHeader) : null;
+  if (!response.body || typeof response.body.getReader !== "function") {
+    const payload = await response.json();
+    if (onProgress) onProgress(100, "Response received");
+    return payload;
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let received = 0, bodyText = "";
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    received += value.byteLength;
+    bodyText += decoder.decode(value, { stream: true });
+    if (onProgress) {
+      const percent = total && total > 0 ? Math.min(99, Math.floor(received / total * 100)) : null;
+      onProgress(percent, total ? "Downloading response" : "Receiving response · size unknown");
+    }
+  }
+  bodyText += decoder.decode();
+  if (onProgress) onProgress(100, "Response received");
+  try { return bodyText ? JSON.parse(bodyText) : {}; }
+  catch {
+    const error = new Error("The DR24 response was not valid JSON.");
+    error.code = "invalid_response_json";
+    error.requestId = requestId;
+    throw error;
+  }
+}
+
 async function fetchJson(url, options) {
   const headers = {
     Accept: "application/json",
@@ -1177,7 +1224,8 @@ async function loadDR24Explorer() {
     desktopMode ? '<button class="secondary-button" id="dr24SampleButton" type="button">Tested sample OIDs</button><small class="muted">These two sample OIDs are separate records.</small>' : '',
     '<button class="primary-button" id="dr24LoadButton" type="button">Load raw light curves</button>',
     '<button class="secondary-button dr24-export-button" id="dr24ExportButton" type="button" disabled title="Available after a successful DR24 acquisition">Download raw JSON + QC</button>',
-    '</div><p id="dr24Status" class="muted" role="status">No DR24 objects loaded.</p></section>',
+    '</div><p id="dr24Status" class="muted" role="status">No DR24 objects loaded.</p>',
+    '<div id="dr24Progress" class="dr24-progress" data-state="active" hidden aria-live="polite"><div class="dr24-progress-heading"><span id="dr24ProgressLabel">Preparing request…</span><strong id="dr24ProgressValue">Waiting…</strong></div><div id="dr24ProgressTrack" class="dr24-progress-track" role="progressbar" aria-label="DR24 data retrieval progress" aria-valuemin="0" aria-valuemax="100" aria-valuetext="Waiting for the source response"><span id="dr24ProgressFill" class="dr24-progress-fill"></span></div><small id="dr24ProgressNote" class="muted">The percentage appears only when the response size is available.</small></div></section>',
     '<div id="dr24Results"><section class="panel muted">Enter up to 10 OIDs to inspect native DR24 records.</section></div>',
     '<section class="panel"><div class="panel-header"><div><div class="panel-title">Acquisition provenance</div>',
     '<div class="panel-subtitle">Source, schema, query, missing OIDs and payload hashes</div></div></div>',
@@ -1189,6 +1237,41 @@ async function loadDR24Explorer() {
   const loadButton = document.getElementById("dr24LoadButton");
   const exportButton = document.getElementById("dr24ExportButton");
   const sampleButton = document.getElementById("dr24SampleButton");
+  const progress = document.getElementById("dr24Progress");
+  const progressLabel = document.getElementById("dr24ProgressLabel");
+  const progressValue = document.getElementById("dr24ProgressValue");
+  const progressTrack = document.getElementById("dr24ProgressTrack");
+  const progressFill = document.getElementById("dr24ProgressFill");
+  const progressNote = document.getElementById("dr24ProgressNote");
+  function setDr24Progress(label, percent = null, state = "active") {
+    if (!progress) return;
+    progress.hidden = false;
+    progress.dataset.state = state;
+    progressLabel.textContent = label;
+    if (percent === null) {
+      progressValue.textContent = state === "complete" ? "100%" : "Waiting…";
+      progressTrack.removeAttribute("aria-valuenow");
+      progressTrack.setAttribute("aria-valuetext", label + "; percentage unavailable");
+      progressFill.style.width = state === "complete" ? "100%" : "";
+      progressFill.classList.toggle("is-indeterminate", state === "active");
+      progressNote.textContent = "The source does not report a measurable percentage yet.";
+    } else {
+      const safePercent = Math.max(0, Math.min(100, Math.round(percent)));
+      progressValue.textContent = safePercent + "%";
+      progressTrack.setAttribute("aria-valuenow", String(safePercent));
+      progressTrack.setAttribute("aria-valuetext", label + " · " + safePercent + "%");
+      progressFill.style.width = safePercent + "%";
+      progressFill.classList.remove("is-indeterminate");
+      progressNote.textContent = state === "complete"
+        ? "DR24 response received and processed."
+        : "Measured response bytes received.";
+    }
+  }
+  function hideDr24Progress() {
+    if (progress) progress.hidden = true;
+    if (progressFill) progressFill.classList.remove("is-indeterminate");
+  }
+
   // Do not accept edits until the active workspace session has been resolved.
   // Otherwise the asynchronous restore can overwrite a user's newly typed OIDs.
   input.disabled = true;
@@ -1643,6 +1726,7 @@ async function loadDR24Explorer() {
     const requestedInputText = input.value;
     if (targetSession) targetSession.objectIds = requestedInputText;
     loadButton.disabled = true;
+    setDr24Progress("Checking the active workspace…");
     let activeWorkspace;
     try {
       activeWorkspace = await fetchJson("/v1/workspaces/active");
@@ -1655,6 +1739,7 @@ async function loadDR24Explorer() {
         "Unable to verify an active workspace. DR24 request was not sent: " +
         (error.message || "workspace service unavailable");
       setConnectionState("Workspace check unavailable", false);
+      hideDr24Progress();
       loadButton.disabled = false;
       return;
     }
@@ -1666,6 +1751,7 @@ async function loadDR24Explorer() {
       document.getElementById("dr24Status").textContent =
         "Create or open a workspace before requesting DR24 data.";
       setConnectionState("Local API online", true);
+      hideDr24Progress();
       loadButton.disabled = false;
       return;
     }
@@ -1674,6 +1760,7 @@ async function loadDR24Explorer() {
         targetSession !== desktopDr24Sessions.get(targetWorkspaceId)) {
       document.getElementById("dr24Status").textContent =
         "Workspace changed before the DR24 request started. No request was sent; reopen the intended workspace and retry.";
+      hideDr24Progress();
       loadButton.disabled = false;
       return;
     }
@@ -1697,11 +1784,13 @@ async function loadDR24Explorer() {
       document.getElementById("dr24Status").textContent =
         desktopTranslate("Querying indexed DR24 source for ") + objectids.length +
         desktopTranslate(" OID(s)…");
-      const payload = await fetchJson("/v1/dr24/lightcurves", {
+      setDr24Progress("Querying the indexed DR24 source…");
+      const payload = await fetchJsonWithProgress("/v1/dr24/lightcurves", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ objectids })
-      });
+      }, (percent, label) => setDr24Progress(label, percent));
+      setDr24Progress("Validating the DR24 response and provenance…");
       const records = Array.isArray(payload.records) ? payload.records : [];
       const qcByOid = new Map((payload.qc_assessments || []).map(item =>
         [String(item.objectid), item]
@@ -1786,6 +1875,7 @@ async function loadDR24Explorer() {
       setConnectionState(hasReturnedRecords
         ? "DR24 raw data loaded"
         : "DR24 query returned no records", hasReturnedRecords);
+      setDr24Progress(hasReturnedRecords ? "DR24 acquisition complete" : "No DR24 records returned", 100, "complete");
     } catch (error) {
       if (operationId) {
         try {
@@ -1856,6 +1946,7 @@ async function loadDR24Explorer() {
         if (currentExportButton) currentExportButton.disabled = !targetSession?.rawExport;
       }
       setConnectionState("DR24 acquisition failed", false);
+      setDr24Progress("DR24 acquisition failed", null, "error");
     } finally {
       loadButton.disabled = false;
     }
