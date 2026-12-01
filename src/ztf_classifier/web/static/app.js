@@ -32,7 +32,8 @@ function activateDesktopDr24Session(workspaceId) {
       payloadObjectIds: "",
       lastAttemptFailure: null,
       featureResults: {},
-      featurePolicies: {}
+      featurePolicies: {},
+      progress: null
     });
   }
   desktopDr24Session = desktopDr24Sessions.get(id);
@@ -1237,25 +1238,35 @@ async function loadDR24Explorer() {
   const loadButton = document.getElementById("dr24LoadButton");
   const exportButton = document.getElementById("dr24ExportButton");
   const sampleButton = document.getElementById("dr24SampleButton");
-  const progress = document.getElementById("dr24Progress");
-  const progressLabel = document.getElementById("dr24ProgressLabel");
-  const progressValue = document.getElementById("dr24ProgressValue");
-  const progressTrack = document.getElementById("dr24ProgressTrack");
-  const progressFill = document.getElementById("dr24ProgressFill");
-  const progressNote = document.getElementById("dr24ProgressNote");
-  function setDr24Progress(label, percent = null, state = "active") {
+  function setDr24Progress(label, percent = null, state = "active", targetSession = session) {
+    if (targetSession) targetSession.progress = { label, percent, state };
+    // A request may finish after the user switches workspaces. Keep its state
+    // in the owning session, but never paint it over another workspace.
+    if (targetSession && targetSession !== desktopDr24Session) return;
+    const progress = document.getElementById("dr24Progress");
     if (!progress) return;
+    const progressLabel = document.getElementById("dr24ProgressLabel");
+    const progressValue = document.getElementById("dr24ProgressValue");
+    const progressTrack = document.getElementById("dr24ProgressTrack");
+    const progressFill = document.getElementById("dr24ProgressFill");
+    const progressNote = document.getElementById("dr24ProgressNote");
     progress.hidden = false;
     progress.dataset.state = state;
     progress.setAttribute("aria-busy", state === "active" ? "true" : "false");
     progressLabel.textContent = label;
     if (percent === null) {
-      progressValue.textContent = state === "complete" ? "100%" : "Waiting…";
+      progressValue.textContent = state === "complete"
+        ? "100%"
+        : state === "error" ? "Failed" : "Waiting…";
       progressTrack.removeAttribute("aria-valuenow");
-      progressTrack.setAttribute("aria-valuetext", label + "; percentage unavailable");
+      progressTrack.setAttribute("aria-valuetext", state === "error"
+        ? "Acquisition failed"
+        : label + "; percentage unavailable");
       progressFill.style.width = state === "complete" ? "100%" : "";
       progressFill.classList.toggle("is-indeterminate", state === "active");
-      progressNote.textContent = "The source does not report a measurable percentage yet.";
+      progressNote.textContent = state === "error"
+        ? "The acquisition stopped before a complete response was processed."
+        : "The source does not report a measurable percentage yet.";
     } else {
       const safePercent = Math.max(0, Math.min(100, Math.round(percent)));
       progressValue.textContent = safePercent + "%";
@@ -1268,7 +1279,11 @@ async function loadDR24Explorer() {
         : "Measured response bytes received.";
     }
   }
-  function hideDr24Progress() {
+  function hideDr24Progress(targetSession = session) {
+    if (targetSession) targetSession.progress = null;
+    if (targetSession && targetSession !== desktopDr24Session) return;
+    const progress = document.getElementById("dr24Progress");
+    const progressFill = document.getElementById("dr24ProgressFill");
     if (progress) progress.hidden = true;
     if (progressFill) progressFill.classList.remove("is-indeterminate");
   }
@@ -1287,6 +1302,10 @@ async function loadDR24Explorer() {
     activateDesktopDr24Session(null);
   }
   const session = desktopDr24Session;
+  if (session?.progress) {
+    const savedProgress = session.progress;
+    setDr24Progress(savedProgress.label, savedProgress.percent, savedProgress.state, session);
+  }
   let lastRawExport = session?.rawExport || null;
   const initialIds = params.get("objectids") || params.get("objectid") || "";
   input.value = session?.objectIds || initialIds;
@@ -1727,7 +1746,7 @@ async function loadDR24Explorer() {
     const requestedInputText = input.value;
     if (targetSession) targetSession.objectIds = requestedInputText;
     loadButton.disabled = true;
-    setDr24Progress("Checking the active workspace…");
+    setDr24Progress("Checking the active workspace…", null, "active", targetSession);
     let activeWorkspace;
     try {
       activeWorkspace = await fetchJson("/v1/workspaces/active");
@@ -1740,7 +1759,7 @@ async function loadDR24Explorer() {
         "Unable to verify an active workspace. DR24 request was not sent: " +
         (error.message || "workspace service unavailable");
       setConnectionState("Workspace check unavailable", false);
-      hideDr24Progress();
+      hideDr24Progress(targetSession);
       loadButton.disabled = false;
       return;
     }
@@ -1785,13 +1804,13 @@ async function loadDR24Explorer() {
       document.getElementById("dr24Status").textContent =
         desktopTranslate("Querying indexed DR24 source for ") + objectids.length +
         desktopTranslate(" OID(s)…");
-      setDr24Progress("Querying the indexed DR24 source…");
+      setDr24Progress("Querying the indexed DR24 source…", null, "active", targetSession);
       const payload = await fetchJsonWithProgress("/v1/dr24/lightcurves", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ objectids })
-      }, (percent, label) => setDr24Progress(label, percent));
-      setDr24Progress("Validating the DR24 response and provenance…");
+      }, (percent, label) => setDr24Progress(label, percent, "active", targetSession));
+      setDr24Progress("Validating the DR24 response and provenance…", null, "active", targetSession);
       const records = Array.isArray(payload.records) ? payload.records : [];
       const qcByOid = new Map((payload.qc_assessments || []).map(item =>
         [String(item.objectid), item]
@@ -1876,7 +1895,7 @@ async function loadDR24Explorer() {
       setConnectionState(hasReturnedRecords
         ? "DR24 raw data loaded"
         : "DR24 query returned no records", hasReturnedRecords);
-      setDr24Progress(hasReturnedRecords ? "DR24 acquisition complete" : "No DR24 records returned", 100, "complete");
+      setDr24Progress(hasReturnedRecords ? "DR24 acquisition complete" : "No DR24 records returned", 100, "complete", targetSession);
     } catch (error) {
       if (operationId) {
         try {
@@ -1947,7 +1966,7 @@ async function loadDR24Explorer() {
         if (currentExportButton) currentExportButton.disabled = !targetSession?.rawExport;
       }
       setConnectionState("DR24 acquisition failed", false);
-      setDr24Progress("DR24 acquisition failed", null, "error");
+      setDr24Progress("DR24 acquisition failed", null, "error", targetSession);
     } finally {
       loadButton.disabled = false;
     }
