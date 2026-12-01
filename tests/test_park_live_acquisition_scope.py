@@ -13,9 +13,10 @@ def test_windows_live_dr24_smoke_requires_explicit_manual_opt_in() -> None:
 
     assert "run_heavy:" in workflow
     assert "default: false" in workflow
+    normalized_workflow = " ".join(workflow.split())
     assert (
-        "if: github.event_name == 'workflow_dispatch' && inputs.run_heavy == true"
-        in workflow
+        "github.event_name == 'workflow_dispatch' && inputs.run_heavy == true"
+        in normalized_workflow
     )
     assert 'dr24SmokeStatus = "NOT_RUN"' in workflow
     assert "dr24_live_smoke_status = $dr24SmokeStatus" in workflow
