@@ -305,7 +305,6 @@ def test_restarted_workspace_operation_marks_oid_accounting_unknown(
     assert logged_operation["oid_accounting_status"] == "UNKNOWN"
 
 
-
 def test_workspace_operation_completion_stays_bound_after_workspace_switch(
     tmp_path: Path,
 ) -> None:
