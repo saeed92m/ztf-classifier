@@ -5,7 +5,7 @@
   "last_reviewed": "2026-12-01",
   "claims": {
     "WKS-01": {
-      "status": "PARTIAL",
+      "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
         "Dedicated bounded live DR24 API smoke run 46612455928 on commit b32ee26bded9006b44cd0c412205874e46b3b06d: three pinned OIDs, 417 epochs, three matching payload SHA-256 values, and a two-OID batch request. DR24 feature extraction ran; classification was NOT_EVALUATED. This was not the exact Windows build or release commit.",
@@ -35,7 +35,7 @@
       ]
     },
     "WKS-03": {
-      "status": "PARTIAL",
+      "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
         "strict_clean QC ran during the bounded DR24 live smoke for three pinned OIDs. This is operational evidence only; independent numerical QC validation and a complete source-quality study remain open."
@@ -47,7 +47,7 @@
       ]
     },
     "WKS-04": {
-      "status": "PARTIAL",
+      "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
         "The 56-slot DR24-native feature extractor ran on three pinned OIDs in live smoke run 46612455928. Independent numerical reference validation and broad sample validation remain open."
@@ -132,7 +132,7 @@
       ]
     },
     "WKS-11": {
-      "status": "PARTIAL",
+      "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
         "Windows Preview 6 build run 46612333388 passed frozen self-test, WebView2 GUI smoke, installer build, silent install, launch and uninstall on the hosted runner. The build used PR merge ref c3af0f123caaf1da25df201d04b129caef97885a. Clean Park target-machine acceptance remains open.",
@@ -147,7 +147,7 @@
       ]
     },
     "WKS-12": {
-      "status": "PARTIAL",
+      "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
         "DR24 API live smoke run 46612455928 retrieved three OIDs and completed a two-OID batch request with no missing OIDs. This does not demonstrate a shared validated classifier/model API."
@@ -158,7 +158,7 @@
       ]
     },
     "WKS-13": {
-      "status": "PARTIAL",
+      "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
         "Windows artifact 15469054938 includes generated User Manual and Quick Start PDFs. Scientific prediction, anomaly and explanation reports are not yet demonstrated.",
@@ -183,7 +183,7 @@
       ]
     },
     "WKS-15": {
-      "status": "PARTIAL",
+      "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
         "User Manual and Quick Start PDFs were generated and packaged in Windows artifact 15469054938. Release notes remain DRAFT — NO-GO; written Park evaluation/distribution terms and third-party rights confirmation remain outstanding.",
