@@ -105,6 +105,20 @@ def test_release_workflow_never_moves_existing_tags_or_overwrites_releases() -> 
     assert "refusing to overwrite assets or edit release metadata" in workflow
 
 
+
+def test_windows_preview_release_publishes_runtime_evidence_assets() -> None:
+    workflow = (
+        ROOT / ".github" / "workflows" / "windows-desktop-shell-spike.yml"
+    ).read_text(encoding="utf-8")
+
+    for asset in (
+        "release-assets/preview6-runtime-evidence-manifest.json",
+        "release-assets/desktop-gui-smoke-test-build.json",
+        "release-assets/desktop-gui-smoke-test-installed.json",
+    ):
+        assert asset in workflow
+
+
 def _valid_preview6_scope_manifest(scope_file: Path) -> dict:
     from ztf_classifier.validation.preview6_acceptance_manifest import (
         ALLOWED_DEVELOPMENT_PLAN_CLAIMS,
