@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "dr24-acquisition-progress-ui-20261201",
+  "objective": "Add truthful, accessible acquisition progress feedback to the DR24 Explorer and validate it without changing DR24 query semantics, scientific baselines, or acceptance criteria.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Preview 6 main commit b755e9e5d88b875170ae5ffe4950dbfb13706767 and PR #341 implementation",
+      "status": "VERIFIED",
+      "detail": "DR24 Explorer submits a bounded multi-OID request and waits for a completed JSON response; the API does not expose server-side query progress."
+    },
+    {
+      "source": "PR #341 CI run 46657986638, Cumulative Lifecycle Gate job 142681076198",
+      "status": "VERIFIED",
+      "detail": "CI failed because meaningful source changes did not include a machine-readable cumulative cycle record."
+    },
+    {
+      "source": "PR #341 Windows Desktop Preview Build run 46657987282",
+      "status": "VERIFIED",
+      "detail": "Windows runtime, installer, install/uninstall and GUI smoke job passed; artifact upload was skipped because the feature branch name was not included in the workflow upload allowlist."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "commit": "b755e9e5d88b875170ae5ffe4950dbfb13706767",
+    "pull_request": 341,
+    "branch": "feat/dr24-acquisition-progress-20261201"
+  },
+  "expected_improvement": [
+    "Show an indeterminate activity indicator while the DR24 query runs and while response size is unknown.",
+    "Show a numeric percentage only when Content-Length permits measurement of received response bytes.",
+    "Expose progress state to assistive technology and respect reduced-motion preferences.",
+    "Preserve current request, workspace, provenance, QC, and raw-data semantics.",
+    "Ensure the Windows installer and evidence artifact can be uploaded for this dedicated feature branch."
+  ],
+  "measurement": {
+    "metrics": {
+      "source_progress_implementation": {
+        "status": "IMPLEMENTED",
+        "detail": "Progress panel and streamed response-byte accounting added; percentage is not presented as server-side query progress."
+      },
+      "browser_regression": {
+        "status": "NOT_MEASURED",
+        "reason": "The latest opt-in browser contract workflow is still running; no final result is available yet."
+      },
+      "windows_installer": {
+        "status": "VERIFIED",
+        "detail": "Windows installer and installed GUI smoke completed successfully on PR head 3623348d9caf420ca1fa23a99caead51c86f1798; artifact upload was skipped by branch filter."
+      },
+      "ci": {
+        "status": "NOT_VERIFIED",
+        "reason": "One CI run failed at the cumulative lifecycle gate because this cycle record was missing; a successful CI run on the final head is required."
+      }
+    }
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "evidence": [
+      "CodeQL passed on PR head 3623348d9caf420ca1fa23a99caead51c86f1798.",
+      "Product Scope Audit passed on PR head 3623348d9caf420ca1fa23a99caead51c86f1798.",
+      "Scientific Validation workflow completed successfully; this does not establish full project scientific validation.",
+      "Windows build, install/uninstall and GUI smoke job passed; no artifact was uploaded because the branch name was not allowed by the upload condition.",
+      "CI lifecycle gate failed because this cycle record was absent.",
+      "DR24 Batch Workbench UI Contract rerun is still in progress."
+    ],
+    "scientific_gate_affected": false
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The CI cumulative lifecycle gate requires a cycle JSON for meaningful changes; the initial PR did not include one.",
+      "The Windows artifact upload condition did not include feat/dr24-acquisition-progress-* branches, so a successful Windows build produced no downloadable artifact."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "A successful Windows build job is not equivalent to a downloadable artifact; upload conditions must be verified.",
+      "A query API without server-side progress telemetry cannot provide an honest query percentage; use an indeterminate indicator until response transfer is measurable.",
+      "Skipped or in-progress tests must not be reported as passed."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Complete the DR24 Batch Workbench UI Contract workflow on the final PR head.",
+      "Complete CI and confirm the cumulative lifecycle gate passes with this record.",
+      "Confirm the Windows preview artifact is uploaded for the feature branch and verify its checksum.",
+      "Review the built installer and confirm the progress UI is present in the packaged application."
+    ],
+    "evidence": []
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Never display a fabricated percentage for server-side work.",
+    "Report CI, browser tests, Windows packaging, and artifact publication as separate outcomes.",
+    "Do not merge or publish until the final PR head has verified required checks and a downloadable artifact."
+  ]
+}
