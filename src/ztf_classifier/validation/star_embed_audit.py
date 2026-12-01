@@ -323,17 +323,21 @@ def _candidate_band_is_valid(band: Any) -> bool:
         arrays[field] = values
     if any(float(value) <= 0 for value in arrays["past_feat_dynamic_real"]):
         return False
-    if any(
+    return not any(
         right < left
         for left, right in pairwise(float(value) for value in arrays["mjd"])
-    ):
-        return False
-    return True
+    )
 
 
 def audit_group_safe_candidate(data_dir: Path) -> dict[str, Any]:
     """Build a reproducible g/r candidate cohort without changing source files or splits."""
     occurrences: dict[str, list[dict[str, Any]]] = {}
+    original_class_counts: dict[str, Counter[str]] = {
+        split: Counter() for split in EXPECTED_FILES
+    }
+    band_coverage: dict[str, dict[str, Counter[str]]] = {
+        split: {} for split in EXPECTED_FILES
+    }
 
     for split, names in EXPECTED_FILES.items():
         for name in names:
@@ -391,12 +395,6 @@ def audit_group_safe_candidate(data_dir: Path) -> dict[str, Any]:
 
     eligible: dict[str, Counter[str]] = {
         split: Counter() for split in EXPECTED_FILES
-    }
-    original_class_counts: dict[str, Counter[str]] = {
-        split: Counter() for split in EXPECTED_FILES
-    }
-    band_coverage: dict[str, dict[str, Counter[str]]] = {
-        split: {} for split in EXPECTED_FILES
     }
     eligible_ids: dict[str, list[str]] = {split: [] for split in EXPECTED_FILES}
     exclusions: list[dict[str, Any]] = []
