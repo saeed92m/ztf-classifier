@@ -42,12 +42,16 @@ jobs:
             local table="$1"
             local output="$2"
             local urls=(
+              "https://vizier.cfa.harvard.edu/vizier/ftp/cats/J/ApJS/249/18/${table}.dat.gz"
+              "https://vizier.idia.ac.za/vizier/ftp/cats/J/ApJS/249/18/${table}.dat.gz"
               "https://vizier.cfa.harvard.edu/ftp/cats/J/ApJS/249/18/${table}.dat.gz"
               "https://vizier.idia.ac.za/ftp/cats/J/ApJS/249/18/${table}.dat.gz"
               "https://cdsarc.cds.unistra.fr/ftp/cats/J/ApJS/249/18/${table}.dat.gz"
             )
             if [ "$table" = "table4" ]; then
               urls=(
+                "https://vizier.cfa.harvard.edu/vizier/ftp/cats/J/ApJ/932/118/${table}.dat.gz"
+                "https://vizier.idia.ac.za/vizier/ftp/cats/J/ApJ/932/118/${table}.dat.gz"
                 "https://vizier.cfa.harvard.edu/ftp/cats/J/ApJ/932/118/${table}.dat.gz"
                 "https://vizier.idia.ac.za/ftp/cats/J/ApJ/932/118/${table}.dat.gz"
                 "https://cdsarc.cds.unistra.fr/ftp/cats/J/ApJ/932/118/${table}.dat.gz"
