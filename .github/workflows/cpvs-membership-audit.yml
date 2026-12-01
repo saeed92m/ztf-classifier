@@ -46,6 +46,9 @@ jobs:
               "https://vizier.idia.ac.za/vizier/ftp/cats/J/ApJS/249/18/${table}.dat.gz"
               "https://vizier.cfa.harvard.edu/ftp/cats/J/ApJS/249/18/${table}.dat.gz"
               "https://vizier.idia.ac.za/ftp/cats/J/ApJS/249/18/${table}.dat.gz"
+              "https://vizier.cfa.harvard.edu/ftp/J/ApJS/249/18/${table}.dat.gz"
+              "https://cdsarc.cds.unistra.fr/ftp/J/ApJS/249/18/${table}.dat.gz"
+              "https://cdsarc.u-strasbg.fr/ftp/J/ApJS/249/18/${table}.dat.gz"
               "https://cdsarc.cds.unistra.fr/ftp/cats/J/ApJS/249/18/${table}.dat.gz"
             )
             if [ "$table" = "table4" ]; then
@@ -54,6 +57,9 @@ jobs:
                 "https://vizier.idia.ac.za/vizier/ftp/cats/J/ApJ/932/118/${table}.dat.gz"
                 "https://vizier.cfa.harvard.edu/ftp/cats/J/ApJ/932/118/${table}.dat.gz"
                 "https://vizier.idia.ac.za/ftp/cats/J/ApJ/932/118/${table}.dat.gz"
+                "https://vizier.cfa.harvard.edu/ftp/J/ApJ/932/118/${table}.dat.gz"
+                "https://cdsarc.cds.unistra.fr/ftp/J/ApJ/932/118/${table}.dat.gz"
+                "https://cdsarc.u-strasbg.fr/ftp/J/ApJ/932/118/${table}.dat.gz"
                 "https://cdsarc.cds.unistra.fr/ftp/cats/J/ApJ/932/118/${table}.dat.gz"
               )
             fi
