@@ -82,3 +82,6 @@ No production membership rule, threshold, model baseline, acceptance criterion, 
 ## Non-finite SNR guard regression
 
 The derivation must explicitly reject non-finite SNR before comparing it to the per-band threshold. In Python, `NaN < threshold` is false, so a negative-only threshold predicate can admit invalid errors. A focused regression test now covers NaN, positive infinity, zero and negative errors, unparseable error text, and one valid row. This guard fixes a demonstrated predicate defect; it does not by itself establish the root cause or resolve the full CPVS membership discrepancy.
+
+
+The automated downloader now tries both gzip and plain ASCII CDS table variants. A successful run must still verify the exact row counts, authoritative Seq values, hashes, and published membership before it can update this status.
