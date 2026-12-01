@@ -1,4 +1,6 @@
 name: DR24 API Live Smoke
+# This workflow runs only the bounded DR24 API smoke on ci/heavy/dr24-live-smoke/**.
+# It is isolated from ALeRCE and historical-reference acquisition.
 
 on:
   push:
