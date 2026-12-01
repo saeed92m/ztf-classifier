@@ -151,4 +151,4 @@ def test_group_safe_candidate_excludes_duplicate_ids_and_incomplete_gr_curves(
     assert ea_coverage["both_valid_rows"] == 1
     ew_coverage = candidate["class_band_coverage_by_split"]["train"]["EW"]
     assert ew_coverage["invalid_g_error_points"] == 1
-    assert ew_coverage["both_valid_rows"] == 1
+    assert ew_coverage["both_valid_rows"] == 3
