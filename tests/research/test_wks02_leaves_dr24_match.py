@@ -161,7 +161,6 @@ class SourceAuditTests(unittest.TestCase):
             self.assertFalse(result["source_hash_match"])
             self.assertEqual(result["status"], "SOURCE_HASH_MISMATCH")
 
-
     def test_stratified_sample_is_deterministic_and_balanced(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
