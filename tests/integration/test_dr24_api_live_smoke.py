@@ -117,6 +117,9 @@ def test_live_dr24_api_matches_verified_hats_payloads(tmp_path: Path) -> None:
         assert feature_payload["features"][f"{other_band}_n_obs"] is None
         assert feature_payload["diagnostics"]["quality_policy"] == "strict_clean"
         assert feature_payload["diagnostics"]["time_conversion_applied"] is False
+        assert feature_payload["diagnostics"]["time_semantics"].startswith("HMJD")
+        assert feature_payload["diagnostics"]["feature_count"] == 56
+        assert feature_payload["diagnostics"]["single_oid_only"] is True
         assert feature_payload["diagnostics"]["color_correction_applied"] is False
         assert feature_payload["diagnostics"]["grouping_applied"] is False
         assert feature_payload["diagnostics"]["raw_epochs_mutated"] is False
