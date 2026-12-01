@@ -59,7 +59,9 @@ def validate_manifest(payload: Any, expected_commit: str) -> list[str]:
             if not isinstance(reference, str) or not reference.strip():
                 errors.append(f"{prefix}.reference must be a non-empty string")
             if not isinstance(digest, str) or not SHA256_PATTERN.fullmatch(digest):
-                errors.append(f"{prefix}.sha256 must be a lowercase 64-character SHA-256")
+                errors.append(
+                    f"{prefix}.sha256 must be a lowercase 64-character SHA-256"
+                )
             if revision != expected_commit:
                 errors.append(
                     f"{prefix}.source_revision must match release commit {expected_commit}"
@@ -73,7 +75,9 @@ def validate_manifest(payload: Any, expected_commit: str) -> list[str]:
             ):
                 valid_records += 1
         if valid_records == 0:
-            errors.append(f"{claim_id} has no valid evidence record for the release commit")
+            errors.append(
+                f"{claim_id} has no valid evidence record for the release commit"
+            )
 
     return errors
 
