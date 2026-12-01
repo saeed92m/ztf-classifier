@@ -79,3 +79,20 @@ def test_scientific_blocker_is_explicitly_allowed():
     }
     record["decision"] = "BLOCKED"
     assert validate_cycle_record(record) == []
+
+
+
+def test_scientific_multiclass_metrics_are_supported():
+    record = valid_record()
+    record["measurement"]["metrics"] = {
+        name: {"before": 0.4, "after": 0.5, "status": "MEASURED"}
+        for name in (
+            "macro_f1",
+            "balanced_accuracy",
+            "weighted_f1",
+            "log_loss",
+            "multiclass_brier",
+        )
+    }
+
+    assert validate_cycle_record(record) == []
