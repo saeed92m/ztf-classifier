@@ -930,3 +930,38 @@ This update records completed checks after the previous matrix snapshot. It does
 ### Current disposition
 
 Engineering CI and hosted Windows packaging are verified on the latest PR #329 candidate. The bounded live DR24 API smoke remains evidence from a separate commit and is not embedded in this Windows build. WKS-02 remains PARTIAL; WKS-05 remains BLOCKED; WKS-06 through WKS-10 remain unverified/not met; WKS-11 through WKS-15 remain partial or incomplete. No WKS claim is PASS. Keep both PRs OPEN / DRAFT. No merge, tag, publication or distribution is authorized by this evidence update.
+
+
+## WKS-02 think-tank re-review — StarEmbed provenance and rights (2026-12-01)
+
+A role-based review by the 16 project specialist perspectives was performed using the current source-audit artifact and public upstream documentation. This is a simulated charter-based review, not a meeting or sign-off by 16 external specialists.
+
+**Decision:** Continue StarEmbed as a WKS-02 candidate, but do not approve it for training yet.
+
+New finding:
+- StarEmbed paper Section III states ZTF DR23.
+- The public StarEmbed repository's dataset README identifies `query_csdr1_from_ztf.py` as the ZTF/CSDR1 cross-match script.
+- That script sets the input HATS source to `ztf_dr14/ztf_source`.
+- This may be a stale or exploratory script. It does not prove that the released Hugging Face Parquet data came from DR14. The released data's actual source-release lineage is not yet reconciled.
+
+Rights review:
+- The paper describes a permissive reuse licence; the Hugging Face card declares MIT.
+- IRSA terms say most public data have no usage restrictions.
+- CDS terms require compliance with the licence for the specific VizieR catalogue. The exact CSPVS catalogue licence and upstream rights chain still require confirmation.
+- Do not treat the MIT card alone as proof that every upstream component is sublicensed under MIT.
+
+Time semantics:
+- The dataset stores `mjd`; the paper does not specify the time scale or correction.
+- ZTF DR23 documentation distinguishes GUI MJD exposure-start timestamps from HJD/HMJD exposure-midpoint timestamps.
+- DR24 HMJD is heliocentric-based and exposure-midpoint. No conversion was applied; transfer remains NOT_VERIFIED.
+
+**Required next action:** obtain or reconstruct the actual dataset-generation lineage for the released Parquet revision, inspect the CSPVS/VizieR table-specific licence, and record a project-level rights decision. Until then, WKS-02 remains PARTIAL / NOT VERIFIED and WKS-05 remains BLOCKED. No training has started.
+
+References:
+- StarEmbed paper: https://arxiv.org/html/2510.06200
+- StarEmbed dataset card: https://huggingface.co/datasets/StarEmbed/ZTF_40k
+- StarEmbed source README: https://github.com/skai-institute/StarEmbed/blob/master/src/datasets/ZTF/README.md
+- StarEmbed source query script: https://github.com/skai-institute/StarEmbed/blob/master/src/datasets/ZTF/query_csdr1_from_ztf.py
+- ZTF DR23 release notes: https://irsa.ipac.caltech.edu/data/ZTF/docs/releases/dr23/ztf_release_notes_dr23.pdf
+- IRSA data-use terms: https://irsa.ipac.caltech.edu/data_use_terms.html
+- CDS legal terms: https://cds.unistra.fr/legals/
