@@ -16,6 +16,13 @@ on:
       - "tests/integration/test_dr24_api_live_smoke.py"
       - "packaging/windows/**"
       - "docs/desktop/**"
+      - "docs/acceptance/PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-01.md"
+      - "docs/acceptance/PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json"
+      - "docs/acceptance/PREVIEW6_WORKSHEET_ACCEPTANCE_EVIDENCE_MATRIX_2026-11-28.md"
+      - "src/ztf_classifier/validation/preview6_acceptance_manifest.py"
+      - "src/ztf_classifier/validation/preview6_release_evidence.py"
+      - "scripts/build_preview6_runtime_evidence_manifest.py"
+      - "tests/test_release_workflow_scope.py"
       - "scripts/build_desktop_pdfs.py"
       - ".github/release-notes/desktop-v0.1.0-preview.6.md"
       - "docs/PARK_ACCEPTANCE_MATRIX_2026-11-24.md"
@@ -35,6 +42,13 @@ on:
       - "tests/integration/test_dr24_api_live_smoke.py"
       - "packaging/windows/**"
       - "docs/desktop/**"
+      - "docs/acceptance/PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-01.md"
+      - "docs/acceptance/PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json"
+      - "docs/acceptance/PREVIEW6_WORKSHEET_ACCEPTANCE_EVIDENCE_MATRIX_2026-11-28.md"
+      - "src/ztf_classifier/validation/preview6_acceptance_manifest.py"
+      - "src/ztf_classifier/validation/preview6_release_evidence.py"
+      - "scripts/build_preview6_runtime_evidence_manifest.py"
+      - "tests/test_release_workflow_scope.py"
       - "docs/PARK_ACCEPTANCE_MATRIX_2026-11-24.md"
       - "scripts/build_desktop_pdfs.py"
       - "packaging/windows/**"
@@ -51,7 +65,7 @@ on:
         default: false
         type: boolean
       park_acceptance_confirmed:
-        description: "Confirm all 15 Park worksheet claims have verified evidence."
+        description: "Confirm the Preview 6 claim scope and evidence ledger have been reviewed. DEVELOPMENT_PLAN items are not claimed as complete."
         required: true
         default: false
         type: boolean
@@ -61,7 +75,7 @@ on:
         default: false
         type: boolean
       third_party_rights_confirmed:
-        description: "Confirm third-party code, data, model and dependency rights review is complete."
+        description: "Confirm rights review is complete for the software and dependencies actually shipped. No StarEmbed dataset or trained model is included."
         required: true
         default: false
         type: boolean
@@ -423,7 +437,7 @@ jobs:
           name: ztf-classifier-windows-preview-${{ github.sha }}
           path: release-assets
 
-      - name: Verify all worksheet claims have hashed evidence for this exact commit
+      - name: Validate Preview 6 worksheet release scope
         env:
           EXPECTED_SHA: ${{ github.sha }}
         run: |
