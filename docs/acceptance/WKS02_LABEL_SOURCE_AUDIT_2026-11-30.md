@@ -153,3 +153,20 @@ For a standalone labelled ZTF training dataset, WKS-02 must instead establish:
 - applicable licence and third-party rights.
 
 This clarification prevents an unnecessary cross-match gate. It does not waive the unresolved StarEmbed DR23-versus-DR14 source-lineage discrepancy or the rights review. StarEmbed remains a candidate, not an accepted training cohort.
+
+
+## Pinned-source MJD range check — preliminary result (run 46625056659)
+
+The first full-dataset time-range pass on the pinned Parquet revision found:
+
+| Band | Minimum MJD | Maximum MJD | Span |
+|---|---:|---:|---:|
+| g | 58202.2578125 | 59829.49609375 | 4.46 years |
+| r | 58197.125 | 59829.515625 | 4.47 years |
+| i | 58214.359375 | 59341.40234375 | 3.09 years |
+
+No source epoch exceeded MJD 59830, the documented DR14 public-data cutoff used by this diagnostic. The g/r data range is therefore **compatible with DR14 coverage**. It does not prove DR14 origin, but it does not independently substantiate the paper's DR23 source claim either. The public builder script's DR14 HATS reference and the pinned data's MJD ceiling remain unresolved evidence.
+
+The first implementation tested one assumed `feat_dynamic_real` alignment. That assumption is not accepted. The audit code has been revised to test preceding/following offsets, signed/absolute adjacent-MJD differences, and elapsed-time-from-first alternatives. Do not interpret the preliminary delta_t mismatch counters from run 46625056659. Review the revised report before using this field.
+
+**Disposition remains unchanged:** source release lineage NOT VERIFIED; WKS-02 PARTIAL; StarEmbed not approved for model training.
