@@ -965,3 +965,10 @@ References:
 - ZTF DR23 release notes: https://irsa.ipac.caltech.edu/data/ZTF/docs/releases/dr23/ztf_release_notes_dr23.pdf
 - IRSA data-use terms: https://irsa.ipac.caltech.edu/data_use_terms.html
 - CDS legal terms: https://cds.unistra.fr/legals/
+
+
+## StarEmbed MJD range evidence — 2026-12-01
+
+Run [46625056659](https://github.com/saeed92m/ztf-classifier/actions/runs/46625056659) on the pinned dataset revision reports g MJD 58202.2578125–59829.49609375, r MJD 58197.125–59829.515625, and i MJD 58214.359375–59341.40234375. No epoch exceeds MJD 59830, the DR14 public cutoff used by the diagnostic. This is compatible with DR14 coverage, but it does not prove DR14 origin or independently support the paper's DR23 claim. The public builder script also points to DR14. Source lineage remains NOT_VERIFIED.
+
+The first delta_t check used one assumed array offset and is superseded. The audit now tests both offsets, signed/absolute MJD differences, and elapsed-time-from-first alternatives. Do not rely on the preliminary mismatch counts from run 46625056659; review the new report before interpretation. WKS-02 remains PARTIAL; no model training is authorized from this candidate yet.
