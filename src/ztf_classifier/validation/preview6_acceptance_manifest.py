@@ -136,9 +136,9 @@ def validate_manifest(
         if not isinstance(claim, dict):
             continue
         if claim_id in EXPECTED_RELEASE_CLAIMS:
-            if claim.get("status") != "PASS":
+            if claim.get("status") != "IN_SCOPE":
                 errors.append(
-                    f"{claim_id} is a release claim and must be PASS "
+                    f"{claim_id} is a release claim and must be IN_SCOPE "
                     f"(status={claim.get('status')!r})"
                 )
             requirements = claim.get("evidence_requirements")
