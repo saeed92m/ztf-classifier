@@ -394,6 +394,10 @@ jobs:
             user_manual_sha256 = $manualHash
             quick_start_sha256 = $quickStartHash
             park_demonstrator_brief_sha256 = $parkBriefHash
+            desktop_self_test_sha256 = $selfTestHash
+            gui_smoke_test_build_sha256 = $guiBuildHash
+            gui_smoke_test_installed_sha256 = $guiInstalledHash
+            dependency_manifest_sha256 = $dependenciesHash
             nsis_version = "3.13"
             webview2_bootstrapper_sha256 = $env:WEBVIEW2_BOOTSTRAPPER_SHA256
             build_utc = [DateTime]::UtcNow.ToString("o")
