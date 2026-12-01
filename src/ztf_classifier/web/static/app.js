@@ -1253,8 +1253,8 @@ async function loadDR24Explorer() {
     const features = result && result.features && typeof result.features === "object"
       ? result.features : {};
     const cell = value => String(value ?? "Not eligible")
-      .replace(/\\|/g, "\\\\|")
-      .replace(/[\\r\\n]+/g, " ");
+      .replaceAll("|", "\\|")
+      .replaceAll("\\r", " ").replaceAll("\\n", " ");
     const valueText = value =>
       typeof value === "number" && Number.isFinite(value)
         ? value.toPrecision(10) : "Not eligible";
@@ -1304,7 +1304,7 @@ async function loadDR24Explorer() {
       "- No cross-OID grouping, color correction, or time conversion was applied.",
       "- Feature values are experimental and are not validated model predictions.",
       ""
-    ].join("\\n");
+    ].join("\n");
   }
 
   function downloadDr24FeatureReport(result) {
