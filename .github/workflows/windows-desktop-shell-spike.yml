@@ -417,7 +417,7 @@ jobs:
           "$manifestHash  desktop-build-manifest.json" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
 
       - name: Upload Windows preview installer and evidence
-        if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (startsWith(github.head_ref, 'feat/park-') || startsWith(github.head_ref, 'fix/windows-') || startsWith(github.head_ref, 'feat/desktop-') || startsWith(github.head_ref, 'feat/dr24-native-feature-analysis-'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (startsWith(github.head_ref, 'feat/park-') || startsWith(github.head_ref, 'fix/windows-') || startsWith(github.head_ref, 'feat/desktop-') || startsWith(github.head_ref, 'feat/dr24-native-feature-analysis-') || startsWith(github.head_ref, 'feat/dr24-acquisition-progress-'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'push' && github.ref == 'refs/heads/main')
         uses: actions/upload-artifact@v6
         with:
           name: ztf-classifier-windows-preview-${{ github.sha }}
