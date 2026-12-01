@@ -388,7 +388,9 @@ def build_runtime_evidence_manifest(
     for claim_id, claim in scope_manifest["claims"].items():
         if claim_id in claims:
             if claim.get("status") != "PASS":
-                raise ValueError(f"{claim_id} is not PASS in the committed scope manifest")
+                raise ValueError(
+                    f"{claim_id} is not PASS in the committed scope manifest"
+                )
             continue
         if claim.get("status") != "DEVELOPMENT_PLAN":
             raise ValueError(f"{claim_id} is not marked DEVELOPMENT_PLAN")
@@ -488,7 +490,9 @@ def build_from_environment(
         or current_run.get("head_branch") != "main"
         or current_run.get("event") != "workflow_dispatch"
     ):
-        raise ValueError("current Windows publish workflow is not bound to main release commit")
+        raise ValueError(
+            "current Windows publish workflow is not bound to main release commit"
+        )
 
     scope_path = repo_root / REPOSITORY_FILES["scope_manifest"]
     scope_manifest = _load_json(scope_path)
@@ -525,7 +529,10 @@ def build_from_environment(
         key: sha256_file(repo_root / relative_path)
         for key, relative_path in REPOSITORY_FILES.items()
     }
-    if build_manifest.get("dependency_lock_sha256") != repository_files["dependency_lock"]:
+    if (
+        build_manifest.get("dependency_lock_sha256")
+        != repository_files["dependency_lock"]
+    ):
         raise ValueError("dependency lock hash does not match repository source")
     workflow_runs = _collect_workflow_evidence(repository, expected_commit)
     manifest = build_runtime_evidence_manifest(
@@ -576,7 +583,12 @@ def main() -> int:
             args.run_id or "",
             args.repository or "",
         )
-    except (OSError, ValueError, subprocess.CalledProcessError, json.JSONDecodeError) as exc:
+    except (
+        OSError,
+        ValueError,
+        subprocess.CalledProcessError,
+        json.JSONDecodeError,
+    ) as exc:
         raise SystemExit(f"Preview 6 runtime evidence blocked: {exc}") from exc
 
     print(
