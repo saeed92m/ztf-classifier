@@ -6,7 +6,7 @@ import hashlib
 import json
 import os
 import subprocess
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -148,7 +148,7 @@ def verify_checksum_file(assets_dir: Path) -> dict[str, str]:
 def _load_json(path: Path) -> dict[str, Any]:
     value = json.loads(path.read_text(encoding="utf-8-sig"))
     if not isinstance(value, dict):
-        raise ValueError(f"{path.name} must contain a JSON object")
+        raise TypeError(f"{path.name} must contain a JSON object")
     return value
 
 
@@ -387,9 +387,9 @@ def build_runtime_evidence_manifest(
     development_plan = {}
     for claim_id, claim in scope_manifest["claims"].items():
         if claim_id in claims:
-            if claim.get("status") != "PASS":
+            if claim.get("status") != "IN_SCOPE":
                 raise ValueError(
-                    f"{claim_id} is not PASS in the committed scope manifest"
+                    f"{claim_id} is not IN_SCOPE in the committed scope manifest"
                 )
             continue
         if claim.get("status") != "DEVELOPMENT_PLAN":
@@ -415,7 +415,7 @@ def build_runtime_evidence_manifest(
         "release_commit": release_commit,
         "source_revision": release_commit,
         "release_profile": RELEASE_PROFILE,
-        "created_utc": datetime.now(timezone.utc).isoformat(),
+        "created_utc": datetime.now(UTC).isoformat(),
         "current_windows_workflow_run": {
             "run_id": current_run["id"],
             "name": current_run["name"],
