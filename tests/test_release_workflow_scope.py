@@ -101,3 +101,125 @@ def test_release_workflow_never_moves_existing_tags_or_overwrites_releases() -> 
     assert "Repair existing mutable release in place" not in workflow
     assert "Refusing to delete or move an existing tag" in workflow
     assert "refusing to overwrite assets or edit release metadata" in workflow
+
+
+def _valid_preview6_scope_manifest(scope_file: Path) -> dict:
+    from ztf_classifier.validation.preview6_acceptance_manifest import (
+        ALLOWED_DEVELOPMENT_PLAN_CLAIMS,
+        EXPECTED_CLAIMS,
+        EXPECTED_RELEASE_CLAIMS,
+    )
+
+    scope_file.write_text("Preview 6 scope evidence", encoding="utf-8")
+    claims = {}
+    for claim_id in EXPECTED_CLAIMS:
+        if claim_id in ALLOWED_DEVELOPMENT_PLAN_CLAIMS:
+            claims[claim_id] = {
+                "status": "DEVELOPMENT_PLAN",
+                "scope_rationale": "Not claimed in this Phase 1 demonstrator.",
+                "scope_evidence": [scope_file.name],
+                "evidence": [],
+            }
+        else:
+            claims[claim_id] = {
+                "status": "PASS",
+                "evidence_requirements": ["release artifact"],
+                "evidence": [],
+            }
+
+    return {
+        "schema_version": "2.0",
+        "worksheet_id": "AP-02-140503",
+        "release_scope": {
+            "profile": "PHASE_1_FEATURE_ANALYSIS_DEMONSTRATOR",
+            "worksheet_basis": {
+                "section": "2-10",
+                "rationale": "Unimplemented capabilities remain in the development plan.",
+            },
+            "claimed_wks": sorted(EXPECTED_RELEASE_CLAIMS),
+            "development_plan_wks": sorted(ALLOWED_DEVELOPMENT_PLAN_CLAIMS),
+            "commit_binding": "Runtime build manifest and same-commit DR24 smoke report.",
+            "limitations": ["No model inference."],
+        },
+        "claims": claims,
+    }
+
+
+def test_preview6_scope_manifest_accepts_explicit_development_plan(tmp_path: Path) -> None:
+    from ztf_classifier.validation.preview6_acceptance_manifest import (
+        validate_manifest,
+    )
+
+    payload = _valid_preview6_scope_manifest(tmp_path / "scope.md")
+    errors = validate_manifest(payload, "a" * 40, tmp_path)
+
+    assert errors == []
+
+
+def test_preview6_scope_manifest_rejects_unverified_release_claim(tmp_path: Path) -> None:
+    from ztf_classifier.validation.preview6_acceptance_manifest import (
+        validate_manifest,
+    )
+
+    payload = _valid_preview6_scope_manifest(tmp_path / "scope.md")
+    payload["claims"]["WKS-04"]["status"] = "PARTIAL"
+    errors = validate_manifest(payload, "a" * 40, tmp_path)
+
+    assert any("WKS-04 is a release claim and must be PASS" in error for error in errors)
+
+
+def test_preview6_scope_manifest_rejects_unapproved_development_plan_item(
+    tmp_path: Path,
+) -> None:
+    from ztf_classifier.validation.preview6_acceptance_manifest import (
+        validate_manifest,
+    )
+
+    payload = _valid_preview6_scope_manifest(tmp_path / "scope.md")
+    payload["release_scope"]["development_plan_wks"].append("WKS-03")
+    errors = validate_manifest(payload, "a" * 40, tmp_path)
+
+    assert any("development_plan_wks does not match" in error for error in errors)
+
+
+def test_preview6_scope_manifest_rejects_missing_scope_evidence(tmp_path: Path) -> None:
+    from ztf_classifier.validation.preview6_acceptance_manifest import (
+        validate_manifest,
+    )
+
+    payload = _valid_preview6_scope_manifest(tmp_path / "scope.md")
+    payload["claims"]["WKS-05"]["scope_evidence"] = ["missing.md"]
+    errors = validate_manifest(payload, "a" * 40, tmp_path)
+
+    assert any("scope_evidence path is missing or unsafe" in error for error in errors)
+
+
+def test_preview6_scope_manifest_rejects_self_referential_source_revision(
+    tmp_path: Path,
+) -> None:
+    from ztf_classifier.validation.preview6_acceptance_manifest import (
+        validate_manifest,
+    )
+
+    payload = _valid_preview6_scope_manifest(tmp_path / "scope.md")
+    payload["claims"]["WKS-01"]["evidence"] = [
+        {
+            "reference": "runtime-report.json",
+            "sha256": "b" * 64,
+            "source_revision": "a" * 40,
+        }
+    ]
+    errors = validate_manifest(payload, "a" * 40, tmp_path)
+
+    assert any("must not contain source_revision" in error for error in errors)
+
+
+def test_preview6_scope_manifest_requires_full_commit_sha(tmp_path: Path) -> None:
+    from ztf_classifier.validation.preview6_acceptance_manifest import (
+        validate_manifest,
+    )
+
+    payload = _valid_preview6_scope_manifest(tmp_path / "scope.md")
+    errors = validate_manifest(payload, "not-a-commit", tmp_path)
+
+    assert any("expected_commit must be a full lowercase 40-character Git SHA" in error for error in errors)
