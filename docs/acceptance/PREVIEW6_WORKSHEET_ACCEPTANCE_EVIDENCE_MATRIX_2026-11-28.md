@@ -895,3 +895,38 @@ This proves bounded live acquisition, provenance hashing, two-OID batch retrieva
 The PR remains OPEN / DRAFT. The ordinary CI test suite still fails because one regression assertion refers to the previous Windows workflow's Scientific Validation artifact-download step, which the worksheet-only release-gate correction removed. The assertion is removed in this commit. Exact-head CI and Windows build must run again.
 
 WKS-01, WKS-03, WKS-04, WKS-11, WKS-12, WKS-13 and WKS-15 remain PARTIAL. No model classification, calibration, abstention, anomaly detection, SHAP or independent model evaluation has been demonstrated. No WKS claim is marked PASS. Preview 6 remains NO-GO.
+
+
+## Exact-head verification and source audit refresh — 2026-12-01
+
+This update records completed checks after the previous matrix snapshot. It does not mark any worksheet claim PASS.
+
+### PR #329 — exact candidate build and engineering checks
+
+- PR head: `543d20906f38e8b7a9645a1b197def2bfb6afa0a`; PR remains OPEN / DRAFT.
+- CI run [46614692211](https://github.com/saeed92m/ztf-classifier/actions/runs/46614692211): all 8 jobs passed. Test Suite: 831 passed, 14 skipped, 9 warnings; coverage 83%. The skips remain NOT RUN / NOT VERIFIED.
+- CodeQL [46614691991](https://github.com/saeed92m/ztf-classifier/actions/runs/46614691991): passed.
+- Product Scope Audit [46614691879](https://github.com/saeed92m/ztf-classifier/actions/runs/46614691879): passed.
+- DR24 Batch Workbench UI Contract [46614691875](https://github.com/saeed92m/ztf-classifier/actions/runs/46614691875): passed.
+- Scientific Validation [46614691868](https://github.com/saeed92m/ztf-classifier/actions/runs/46614691868): workflow conclusion success; source-backed validation jobs were skipped. This is not a scientific model-validation PASS.
+- Windows Desktop Preview Build [46614691926](https://github.com/saeed92m/ztf-classifier/actions/runs/46614691926): passed on PR merge commit `7fc0900809fac35cb1a1314055e5a0de949a9641`, built from PR head `543d209...`.
+- Verified Windows artifact: ID `15470772813`; archive SHA-256 `e02f8c3ea11aff53bed89c2b9ec96e77cf1f19780846511224cb5d03a0797a87`; temporary artifact expires 2026-12-15 09:25 UTC.
+- Installer: `ZTFClassifier-0.1.0-preview.6-Setup.exe`; SHA-256 `e750dedf105506caa65d6a0a2cd035b0df7a42183395f502f07c8a9e24c80420`.
+- Desktop version `0.1.0-preview.6`; Python package `1.0.1`. Frozen self-test and installed WebView2 GUI smoke both report PASS. Silent install, launch and uninstall passed.
+- Build manifest records `dr24_live_smoke_status=NOT_RUN` and `signature_status=UNSIGNED_CHECKSUMMED`. The Windows publication job was skipped. This is not a GitHub Release and not target-machine acceptance.
+
+### PR #340 — pinned StarEmbed source audit
+
+- PR head: `50154c5cd0c97376c6eb6732d470058269e1c5eb`; PR remains OPEN / DRAFT.
+- Dedicated source audit [46615079358](https://github.com/saeed92m/ztf-classifier/actions/runs/46615079358) completed successfully on this exact PR head.
+- Dataset revision: `33046797fb619f93a991aa4e38a9dc36f27e2d24`; acquisition evidence verified all five Parquet hashes. Evidence artifact ID `15471555527`; archive SHA-256 `088a7192788b09b7614e71fc0cb0b93fba8f4afccb067c51f57b83b2de47de85`.
+- Raw source snapshot: 42,585 rows, 42,583 unique source IDs; audit status FAIL because one duplicate source ID occurs within Train and one source ID leaks between Train and Test.
+- The derived group-safe candidate excludes duplicate occurrences and applies the declared 32-valid-observation rule. Candidate rows: Train 27,996; Validation 3,967; Test 7,953; OOD/anom 1,039. All seven ID classes remain in each supervised split and all ten OOD labels remain in anom.
+- Compared with the paper's Table 1 ID counts, candidate deltas are Train -5, Validation -1, Test -4. The audit attributes six exclusions to point-level quality after the paper's g/r-presence counts and four duplicate occurrences to group isolation. Original Parquet and publisher splits remain unchanged.
+- Candidate status is `READY_FOR_FEATURE_ADAPTER`, not an accepted training dataset. Overall source status is `CANDIDATE_WITH_EXCLUSIONS`; raw source status remains FAIL.
+- Time semantics: StarEmbed uses `mjd`; the audit records DR23 light-curve MJD as exposure-start time, while DR24 `hmjd` is heliocentric-based MJD at exposure midpoint. The source time scale is not specified in the StarEmbed card/paper. No conversion was applied; compatibility is NOT_EQUIVALENT and model transfer to DR24 is NOT_VERIFIED.
+- The dataset card declares MIT, but third-party rights review remains open. No model training, calibration, abstention, anomaly evaluation, SHAP or independent model evaluation was performed.
+
+### Current disposition
+
+Engineering CI and hosted Windows packaging are verified on the latest PR #329 candidate. The bounded live DR24 API smoke remains evidence from a separate commit and is not embedded in this Windows build. WKS-02 remains PARTIAL; WKS-05 remains BLOCKED; WKS-06 through WKS-10 remain unverified/not met; WKS-11 through WKS-15 remain partial or incomplete. No WKS claim is PASS. Keep both PRs OPEN / DRAFT. No merge, tag, publication or distribution is authorized by this evidence update.
