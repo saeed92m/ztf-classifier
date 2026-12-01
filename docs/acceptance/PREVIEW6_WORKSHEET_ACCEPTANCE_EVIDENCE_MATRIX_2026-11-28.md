@@ -972,3 +972,36 @@ References:
 Run [46625056659](https://github.com/saeed92m/ztf-classifier/actions/runs/46625056659) on the pinned dataset revision reports g MJD 58202.2578125–59829.49609375, r MJD 58197.125–59829.515625, and i MJD 58214.359375–59341.40234375. No epoch exceeds MJD 59830, the DR14 public cutoff used by the diagnostic. This is compatible with DR14 coverage, but it does not prove DR14 origin or independently support the paper's DR23 claim. The public builder script also points to DR14. Source lineage remains NOT_VERIFIED.
 
 The first delta_t check used one assumed array offset and is superseded. The audit now tests both offsets, signed/absolute MJD differences, and elapsed-time-from-first alternatives. Do not rely on the preliminary mismatch counts from run 46625056659; review the new report before interpretation. WKS-02 remains PARTIAL; no model training is authorized from this candidate yet.
+
+
+## Session 17 — Preview 6 release-scope review — 2026-12-01
+
+**Review method:** simulated 16-seat, role-based review using the ZTF Classifier Think Tank charter and current repository evidence. This was not a live meeting and is not external expert sign-off.
+
+**Question:** Must all 15 mapped WKS items be PASS before an interim Preview 6 release?
+
+**Finding:** No. AP-02-140503 Section 2-10 states that capabilities not implemented or validated must remain in the development plan. The four-phase schedule describes staged development; it does not make every later-phase capability a claim of this Phase 1 demonstrator. The current DR24 UI/API explicitly report `NOT_EVALUATED` and do not invoke a classifier.
+
+**Release profile:** `PHASE_1_FEATURE_ANALYSIS_DEMONSTRATOR`.
+
+**Preview 6 claims requiring PASS evidence:** WKS-01, WKS-03, WKS-04, WKS-11, WKS-12, WKS-13, WKS-15.
+
+**Development-plan items, not PASS:** WKS-02, WKS-05, WKS-06, WKS-07, WKS-08, WKS-09, WKS-10, WKS-14.
+
+The model-related items remain development plan because this release does not include a labelled training cohort or classifier. The StarEmbed source audit remains a separate candidate investigation. No StarEmbed data or trained model is packaged.
+
+**Do not weaken the acceptance criteria** for any claimed capability. Every claimed item must have exact-release-commit evidence. The UI, API, report, README and release notes must not imply classification, calibrated probabilities, abstention, anomaly detection, SHAP or independent model validation.
+
+### Release-gate engineering correction
+
+The previous committed-manifest validator required each evidence record's `source_revision` to equal the SHA of the commit containing that same manifest. That condition is self-referential: changing the manifest changes the commit SHA. It cannot be satisfied reliably.
+
+The committed manifest is now a scope manifest. Exact commit binding is delegated to a runtime evidence manifest generated after the Windows build. The runtime manifest must bind:
+- `desktop-build-manifest.json` source commit;
+- `dr24-live-smoke.json` code revision and PASS status;
+- same-commit successful CI, CodeQL, Product Scope Audit and DR24 UI Contract runs;
+- SHA-256 hashes of the installer, documentation, smoke report and runtime manifest assets.
+
+The scope validator rejects self-referential `source_revision` fields. The release workflow remains fail-closed until claimed WKS statuses are PASS and the runtime evidence validator succeeds.
+
+**Decision:** implement the scoped Phase 1 release profile. Publication remains NO-GO until the claimed WKS evidence and owner confirmations pass.
