@@ -142,3 +142,28 @@ The CSV contains 13 distinct class strings: `CEP, DSCT, EA, EB, EW, LPV, M, Non-
 This is a successful, reproducible, bounded source-integrity and g/r-only candidate/retrieval pilot. It does not resolve the 30-row publisher count difference, the extra class labels, the 81 conflicted IDs, or positional identity ambiguity. The 100-object sample is not a training cohort. No model training, calibration, abstention, anomaly detection or SHAP validation occurred.
 
 **Status:** WKS-02 PARTIAL. The dataset may be used for further investigation only; do not approve it as a production training cohort yet.
+
+
+## 18. Latest WKS-02 stratified association and retrieval evidence — 2026-12-01
+
+### Exact workflow evidence
+
+- Workflow: [WKS-02 LEAVES DR24 Candidate Association](https://github.com/saeed92m/ztf-classifier/actions/runs/46591449169).
+- Branch: `ci/heavy/wks02/stratified-sample-20261201`.
+- Result: workflow completed successfully; evidence artifact: [wks02-evidence.zip](https://github.com/saeed92m/ztf-classifier/actions/runs/46591449169).
+- Artifact ID: `15459359384`; archive SHA-256: `72a3c88c325bd81a46ef9890434ee696ba32a9d4da0f13c6f84cba47c6f26f7a`.
+- LEAVES DR1 source: 1,112,515 CSV rows; 1,100,564 unique IDs; SHA-256 `ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8`; DOI `10.12149/100962`; source record states CC BY 4.0.
+- Stratified sample request: 100; actual sample: 90; 9 eligible ASASSN-V classes × 10 objects. The smaller actual sample reflects source exclusions; it is not a 100-object PASS.
+- Exclusions: 81 conflicting class IDs and 409 unparseable coordinate IDs. These remain excluded; no automatic label or coordinate repair was applied.
+- DR24 Objects Table: 90 sampled sources; 47 with one or more candidates; 470 candidate rows / 470 unique DR24 OIDs; zero query errors.
+- Positional results: 41/90 have a candidate within 1 arcsec; 47/90 within 10 arcsec; 43/90 have no candidate within 10 arcsec. All candidate rows and separations are retained; nearest-only selection is not used.
+- Lightcurve probes: diverse probe returned 10/10 OIDs and 3,668 epochs; same-filter pair probe returned 10/10 OIDs and 3,189 epochs; zero missing OIDs and zero query errors in both probes.
+- These results verify bounded source retrieval and candidate association only. They do not prove physical identity, provide a complete labelled DR24 cohort, or establish training-label validity. The source labels remain catalogue-derived, and the 30-row publisher/CSV count difference and class-taxonomy discrepancies remain unresolved.
+
+### Acceptance decision
+
+**WKS-02 remains PARTIAL — NOT ACCEPTED.** The stratified sample improves class coverage over the earlier non-stratified pilot, but it does not resolve source-level identity, taxonomy, publisher-count discrepancies, or the unmatched population. No model training was performed.
+
+The PR #338 CI and CodeQL workflows passed on head `268074c51d7cea56dda02bc4a7523f692cb0397e`. Its Scientific Validation workflow passed only the lightweight benchmark/lifecycle contract job; the immutable-reference, source-provenance and source-backed DR24/ALeRCE jobs were skipped. The separate WKS-02 evidence workflow above is not a substitute for those jobs or for scientific model validation.
+
+**No acceptance claim is promoted to PASS by this update. Preview 6 remains NO-GO.**
