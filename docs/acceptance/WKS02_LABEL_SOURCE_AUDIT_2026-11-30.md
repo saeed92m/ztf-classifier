@@ -101,3 +101,38 @@ Heavy external acquisition must remain disabled until resource bounds, query lim
 - ZTF Open Data Registry and product DOIs: https://registry.opendata.aws/ztf/
 - ALeRCE TAP access guide: https://science.alerce.online/services/accessing-data-tap/
 - ALeRCE TAP service metadata: https://tap.alerce.online/tap
+
+
+## Addendum — StarEmbed candidate re-assessment and provenance discrepancy (2026-12-01)
+
+This addendum supersedes the earlier sentence in Section 2.4 that described StarEmbed as deferred until after the Park presentation. Under the current Preview 6-only scope, StarEmbed is now being actively assessed as a **candidate** for WKS-02 and WKS-05. It is not approved as a training cohort.
+
+### Published dataset and source-audit evidence
+
+- The StarEmbed paper states that its labelled light curves use ZTF DR23 and the Catalina Surveys Periodic Variable Star Catalog (CSPVS). It reports filters for bad DR23 epochs, curves with fewer than 32 observations, curves without both g and r, and classes with fewer than 350 examples. It describes the released dataset as having a permissive reuse licence.
+- The Hugging Face dataset card declares MIT and describes 42,585 rows with the seven ID classes and ten OOD classes.
+- The pinned audit run [46615079358](https://github.com/saeed92m/ztf-classifier/actions/runs/46615079358) resolved dataset revision `33046797fb619f93a991aa4e38a9dc36f27e2d24` and verified all five Parquet file hashes. Its artifact is recorded in the acceptance matrix.
+- Raw snapshot: 42,585 rows and 42,583 unique source IDs. Raw audit FAIL: one duplicate ID within Train and one ID shared between Train and Test.
+- The group-safe derived candidate excludes every duplicate occurrence and applies at least 32 valid observations after point-level rejection. Counts: Train 27,996; Validation 3,967; Test 7,953; OOD/anom 1,039. All seven ID classes remain in each supervised split and all ten OOD classes remain in anom.
+- The candidate differs from the paper's Table 1 by -5 Train, -1 Validation and -4 Test. The audit decomposes this as six quality exclusions after the paper's g/r-presence counts and four duplicate occurrences removed for split isolation. The publisher's Parquet files and split assignments remain unchanged.
+- Candidate status: `READY_FOR_FEATURE_ADAPTER`. This is not an accepted training cohort. No model training or evaluation has been performed.
+
+### New source-release provenance discrepancy
+
+A cross-check of the public reproducibility repository found a material inconsistency:
+
+- The StarEmbed paper Section III identifies ZTF DR23 as the observation source.
+- The public repository's `src/datasets/ZTF/README.md` points to `query_csdr1_from_ztf.py` as the script used to cross-match ZTF and CSDR1 stars.
+- That script sets `ZTF_SOURCES = "https://data.lsdb.io/hats/ztf_dr14/ztf_source"`.
+
+This may be an older or exploratory script. It does not prove that the released Hugging Face Parquet files were generated from DR14. However, the current evidence does not reconcile the difference. Do not silently label the released files as DR23-derived until the authors' actual data-preparation lineage is established.
+
+### Time and rights limits
+
+- The released schema contains `mjd`; the paper describes time as MJD but does not state the time scale or correction. ZTF DR23 documentation distinguishes GUI `mjd` exposure-start timestamps from `hjd`/`hmjd` exposure-midpoint timestamps. DR24 `hmjd` is heliocentric-based and exposure-midpoint. No conversion was applied; DR23-to-DR24 feature transfer remains NOT_VERIFIED.
+- The paper says the released dataset has a permissive reuse licence and the Hugging Face card declares MIT. IRSA states most public hosted data have no usage restrictions. CDS terms still require compliance with the licence attached to the specific VizieR catalogue. This review is not a legal opinion and does not establish that the dataset publisher can relicense every upstream component under MIT.
+- Before WKS-02 can pass, reconcile the actual ZTF release lineage, inspect the CSPVS/VizieR table-specific licence and source acknowledgements, and record a project-level rights decision for model training and any redistribution.
+
+### Disposition
+
+**WKS-02 remains NOT VERIFIED.** StarEmbed remains the strongest current candidate, but it is not approved for model training until the source-release discrepancy and rights review are resolved. Preserve the raw-source FAIL and group-safe candidate as separate states. Do not change the 32-observation rule or the publisher's splits to force a match.
