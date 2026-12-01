@@ -68,6 +68,14 @@ def test_star_embed_audit_accepts_disjoint_splits_and_taxonomies(
     assert result["in_distribution_classes"] == sorted(id_labels)
     assert result["anomaly_classes"] == sorted(ood_labels)
     assert result["cross_split_duplicate_source_ids"] == 0
+    train_g_time = result["time_range_by_split_band"]["train"]["g"]
+    assert train_g_time["mjd_min"] == 60000.0
+    assert train_g_time["mjd_max"] == 60019.0
+    assert train_g_time["epochs_after_dr14_public_cutoff"] == 7 * 20
+    assert train_g_time["delta_t_alignment"]["compared_pairs"] == 7 * 19
+    assert train_g_time["delta_t_alignment"]["mismatch_pairs"] == 0
+    assert result["time_semantics"]["source_release_status"] == "CONFLICTING_PUBLIC_EVIDENCE"
+    assert result["time_semantics"]["dr14_public_cutoff_exceeded_by_any_source_epoch"] is True
 
 
 def test_star_embed_audit_fails_on_source_id_leakage(tmp_path: Path) -> None:
