@@ -25,6 +25,7 @@ def main() -> int:
         "status": report["status"],
         "source_snapshot_status": report["source_snapshot_status"],
         "candidate_cohort_status": report["curated_candidate"]["status"],
+        "minimum_total_raw_observations": report["curated_candidate"]["minimum_total_raw_observations"],
         "paper_source_presence_matches_table_1": report["data_audit"][
             "paper_count_comparison"
         ]["source_presence_matches_paper_totals"],
