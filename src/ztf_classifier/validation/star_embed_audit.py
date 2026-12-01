@@ -242,7 +242,9 @@ def _audit_band(
             for sign_name in ("signed", "absolute"):
                 alignment_name = f"{offset_name}_{sign_name}"
                 expected_values = [
-                    value if sign_name == "signed" else abs(value)
+                    None if value is None
+                    else value if sign_name == "signed"
+                    else abs(value)
                     for value in mjd_diffs
                 ]
                 _record_delta_t_alignment(
@@ -256,15 +258,17 @@ def _audit_band(
             for sign_name in ("signed", "absolute"):
                 alignment_name = f"{offset_name}_{sign_name}"
                 expected_values = [
-                    value if sign_name == "signed" else abs(value)
+                    None if value is None
+                    else value if sign_name == "signed"
+                    else abs(value)
                     for value in elapsed_from_first[:-1]
-                    if value is not None
                 ]
                 if offset_name == "offset1_elapsed":
                     expected_values = [
-                        value if sign_name == "signed" else abs(value)
+                        None if value is None
+                        else value if sign_name == "signed"
+                        else abs(value)
                         for value in elapsed_from_first[1:]
-                        if value is not None
                     ]
                 _record_delta_t_alignment(
                     counters,
