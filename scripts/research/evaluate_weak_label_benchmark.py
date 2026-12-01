@@ -10,10 +10,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import platform
 import subprocess
 import sys
-from collections import Counter
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import Any
@@ -132,6 +132,16 @@ def load_benchmark(project_root: Path) -> tuple[pd.DataFrame, list[str], list[st
     frame = frame.copy()
     frame.loc[:, feature_columns] = features
 
+    label_probability = pd.to_numeric(frame["label_probability"], errors="coerce")
+    label_probability_summary = None
+    if label_probability.notna().any():
+        label_probability_summary = {
+            "min": float(label_probability.min()),
+            "median": float(label_probability.median()),
+            "max": float(label_probability.max()),
+            "missing": int(label_probability.isna().sum()),
+        }
+
     source_summary = {
         "label_source_counts": {
             str(key): int(value)
@@ -145,11 +155,7 @@ def load_benchmark(project_root: Path) -> tuple[pd.DataFrame, list[str], list[st
             str(key): int(value)
             for key, value in frame["classifier_version"].value_counts(dropna=False).items()
         },
-        "label_probability": {
-            "min": float(pd.to_numeric(frame["label_probability"]).min()),
-            "median": float(pd.to_numeric(frame["label_probability"]).median()),
-            "max": float(pd.to_numeric(frame["label_probability"]).max()),
-        },
+        "label_probability": label_probability_summary,
         "feature_missing_values": int(features.isna().sum().sum()),
         "feature_missing_by_column": {
             str(key): int(value)
@@ -286,7 +292,7 @@ def evaluate_models(
         for split_index, (train_index, test_index) in enumerate(splitter.split(X, y)):
             repeat_index = split_index // N_SPLITS
             fold_index = split_index % N_SPLITS
-            estimator = build_estimators(n_classes, SEED)[model_name]
+            estimator = build_estimators(n_classes, SEED + split_index)[model_name]
             estimator.fit(X.iloc[train_index], y[train_index])
             probabilities = estimator.predict_proba(X.iloc[test_index])
             fold_scores = score_fold(y[test_index], probabilities, n_classes)
@@ -363,8 +369,8 @@ def run(project_root: Path, output_dir: Path) -> dict[str, Any]:
         "experiment_id": "alerce_weak_label_reference_5x5_cv_20261201",
         "status": "EXPLORATORY_ONLY",
         "source_revision": current_revision(),
-        "github_sha": __import__("os").environ.get("GITHUB_SHA"),
-        "github_run_id": __import__("os").environ.get("GITHUB_RUN_ID"),
+        "github_sha": os.environ.get("GITHUB_SHA"),
+        "github_run_id": os.environ.get("GITHUB_RUN_ID"),
         "runtime": {
             "python": sys.version,
             "platform": platform.platform(),
