@@ -350,11 +350,20 @@ def audit_group_safe_candidate(data_dir: Path) -> dict[str, Any]:
                     label = row.get("class_str")
                     label = label.strip() if isinstance(label, str) else ""
                     bands = row.get("bands_data")
-                    g_r_valid = (
-                        isinstance(bands, dict)
-                        and _candidate_band_is_valid(bands.get("g"))
-                        and _candidate_band_is_valid(bands.get("r"))
+                    g_valid = isinstance(bands, dict) and _candidate_band_is_valid(
+                        bands.get("g")
                     )
+                    r_valid = isinstance(bands, dict) and _candidate_band_is_valid(
+                        bands.get("r")
+                    )
+                    g_r_valid = g_valid and r_valid
+                    if label:
+                        original_class_counts[split][label] += 1
+                        coverage = band_coverage[split].setdefault(label, Counter())
+                        coverage["source_rows"] += 1
+                        coverage["g_valid_rows"] += int(g_valid)
+                        coverage["r_valid_rows"] += int(r_valid)
+                        coverage["both_valid_rows"] += int(g_r_valid)
                     period = row.get("period")
                     period_valid = _finite(period) and float(period) > 0
                     ra, dec = row.get("ra"), row.get("dec")
@@ -371,6 +380,8 @@ def audit_group_safe_candidate(data_dir: Path) -> dict[str, Any]:
                         {
                             "split": split,
                             "label": label,
+                            "g_valid": g_valid,
+                            "r_valid": r_valid,
                             "g_r_valid": g_r_valid,
                             "period_valid": period_valid,
                             "coordinates_valid": coordinates_valid,
@@ -380,6 +391,12 @@ def audit_group_safe_candidate(data_dir: Path) -> dict[str, Any]:
 
     eligible: dict[str, Counter[str]] = {
         split: Counter() for split in EXPECTED_FILES
+    }
+    original_class_counts: dict[str, Counter[str]] = {
+        split: Counter() for split in EXPECTED_FILES
+    }
+    band_coverage: dict[str, dict[str, Counter[str]]] = {
+        split: {} for split in EXPECTED_FILES
     }
     eligible_ids: dict[str, list[str]] = {split: [] for split in EXPECTED_FILES}
     exclusions: list[dict[str, Any]] = []
@@ -433,9 +450,40 @@ def audit_group_safe_candidate(data_dir: Path) -> dict[str, Any]:
     }
     missing_ood_classes = sorted(OOD_CLASSES - set(eligible["anom"]))
     class_coverage_complete = all(not values for values in missing_id_classes.values())
-    candidate_status = (
-        "READY_FOR_FEATURE_ADAPTER" if class_coverage_complete else "PARTIAL_CLASS_COVERAGE"
+    missing_band_rows = sum(
+        counts["source_rows"] - counts["both_valid_rows"]
+        for split_counts in band_coverage.values()
+        for counts in split_counts.values()
     )
+    if not class_coverage_complete:
+        candidate_status = "PARTIAL_CLASS_COVERAGE"
+    elif missing_band_rows:
+        candidate_status = "CANDIDATE_REQUIRES_MISSINGNESS_REVIEW"
+    else:
+        candidate_status = "READY_FOR_FEATURE_ADAPTER"
+    class_band_coverage = {
+        split: {
+            label: {
+                "source_rows": int(counts["source_rows"]),
+                "g_valid_rows": int(counts["g_valid_rows"]),
+                "r_valid_rows": int(counts["r_valid_rows"]),
+                "both_valid_rows": int(counts["both_valid_rows"]),
+                "excluded_rows": int(
+                    original_class_counts[split][label] - eligible[split][label]
+                ),
+                "retained_fraction": (
+                    round(
+                        eligible[split][label] / original_class_counts[split][label],
+                        6,
+                    )
+                    if original_class_counts[split][label]
+                    else 0.0
+                ),
+            }
+            for label, counts in sorted(split_counts.items())
+        }
+        for split, split_counts in band_coverage.items()
+    }
     split_hashes = {
         split: hashlib.sha256(
             ("\n".join(sorted(ids)) + ("\n" if ids else "")).encode("utf-8")
@@ -459,6 +507,7 @@ def audit_group_safe_candidate(data_dir: Path) -> dict[str, Any]:
         "eligible_class_counts_by_split": {
             split: dict(sorted(counts.items())) for split, counts in eligible.items()
         },
+        "class_band_coverage_by_split": class_band_coverage,
         "eligible_source_id_sha256_by_split": split_hashes,
         "excluded_unique_source_ids": len(exclusions),
         "exclusion_counts": {
@@ -565,7 +614,10 @@ def audit_star_embed_dataset(
     data = audit_parquet_files(data_dir, expected_total_rows=expected_total_rows)
     errors = evidence["errors"] + data["errors"]
     candidate_status = data["curated_candidate"]["status"]
-    if not evidence["errors"] and candidate_status == "READY_FOR_FEATURE_ADAPTER":
+    if not evidence["errors"] and candidate_status in {
+        "READY_FOR_FEATURE_ADAPTER",
+        "CANDIDATE_REQUIRES_MISSINGNESS_REVIEW",
+    }:
         status = "CANDIDATE_WITH_EXCLUSIONS" if data["errors"] else "PASS"
     else:
         status = "FAIL"

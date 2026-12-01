@@ -125,7 +125,7 @@ def test_group_safe_candidate_excludes_duplicate_ids_and_incomplete_gr_curves(
     candidate = result["curated_candidate"]
 
     assert result["status"] == "FAIL"
-    assert candidate["status"] == "READY_FOR_FEATURE_ADAPTER"
+    assert candidate["status"] == "CANDIDATE_REQUIRES_MISSINGNESS_REVIEW"
     assert candidate["eligible_rows_by_split"]["train"] == 7
     assert candidate["eligible_rows_by_split"]["validation"] == 7
     assert candidate["eligible_rows_by_split"]["test"] == 7
@@ -138,3 +138,8 @@ def test_group_safe_candidate_excludes_duplicate_ids_and_incomplete_gr_curves(
         "test": [],
     }
     assert candidate["missing_ood_classes_in_anom"] == []
+    ea_coverage = candidate["class_band_coverage_by_split"]["train"]["EA"]
+    assert ea_coverage["source_rows"] == 2
+    assert ea_coverage["g_valid_rows"] == 2
+    assert ea_coverage["r_valid_rows"] == 1
+    assert ea_coverage["both_valid_rows"] == 1

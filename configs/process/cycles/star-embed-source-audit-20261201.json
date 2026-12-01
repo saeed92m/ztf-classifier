@@ -52,7 +52,10 @@
       "The heavy StarEmbed acquisition job depends on the successful registry-contract job; acquisition cannot start before the source-audit tests pass.",
       "First bounded acquisition run 46609097751 pinned StarEmbed revision 33046797fb619f93a991aa4e38a9dc36f27e2d24 and verified package acquisition, but the raw source audit failed closed.",
       "Raw source audit findings: 42,585 rows, 42,583 unique source IDs; one duplicate source ID within train, one source ID shared across train/test, and 1,620 rows without both g and r bands. Raw source split integrity is therefore not accepted.",
-      "Added a derived group-safe g/r-complete candidate cohort report. It excludes every occurrence of duplicate or cross-split IDs and invalid/incomplete two-band records while preserving the original Parquet files and publisher splits. This is a candidate for feature-adapter testing, not an accepted dataset or WKS-02 PASS."
+      "Added a derived group-safe g/r-complete candidate cohort report. It excludes every occurrence of duplicate or cross-split IDs and invalid/incomplete two-band records while preserving the original Parquet files and publisher splits. This is a candidate for feature-adapter testing, not an accepted dataset or WKS-02 PASS.",
+      "Artifact 15468920313 shows a group-safe candidate of 40,950 records: train 27,992; validation 3,965; test 7,955; anomaly holdout 1,038. All seven in-distribution classes remain present in train/validation/test, and all ten OOD labels remain in the anomaly split.",
+      "Class-dependent retention is material: LPV retention is 79.44% in train and 76.09% in validation/test; LADS retention in the anomaly holdout is 71.43%. These rates are derived from the source split counts and the candidate-cohort report.",
+      "The candidate status is revised to CANDIDATE_REQUIRES_MISSINGNESS_REVIEW. The cohort is not ready for model training until class-dependent missingness and the MJD/time semantics are assessed."
     ]
   },
   "failure_analysis": {
@@ -60,7 +63,8 @@
     "root_causes": [
       "Exact-head Ruff lint identified three unnecessary parenthesis groups and one use of zip() for successive pairs; the code was corrected with direct concatenated strings and itertools.pairwise.",
       "The published StarEmbed files contain a duplicate source ID within train and a source ID repeated across train/test, which violates the source-provided split-isolation contract.",
-      "The source has 1,620 records without both valid g and r bands. A two-band feature workflow cannot use these rows without an explicit missing-band policy."
+      "The source has 1,620 records without both valid g and r bands. A two-band feature workflow cannot use these rows without an explicit missing-band policy.",
+      "Missing g/r data are class-dependent: LPV has approximately 20.6% exclusion in train and 23.9% in validation/test; LADS has 28.6% exclusion in the anomaly holdout. A simple complete-case cohort may introduce selection bias."
     ]
   },
   "regression": {
@@ -80,7 +84,8 @@
       "Re-run exact-head lint and full CI after the Ruff fixes.",
       "Verify the derived group-safe cohort report and its class coverage on the next bounded acquisition run.",
       "Measure class-dependent g/r missingness and verify complete class coverage in the derived train/validation/test cohort.",
-      "Confirm time semantics, feature adapter compatibility and third-party rights before model training."
+      "Confirm time semantics, feature adapter compatibility and third-party rights before model training.",
+      "Review class-dependent band missingness and decide, with evidence, whether to use a missing-band-aware feature pipeline or the complete-case cohort. Do not select one solely to improve metrics."
     ]
   },
   "decision": "REVISE",
