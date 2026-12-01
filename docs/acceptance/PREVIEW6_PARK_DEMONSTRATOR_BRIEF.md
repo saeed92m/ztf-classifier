@@ -24,7 +24,7 @@ This is an experimental demonstrator. It is not a validated astronomical classif
 | Exports | Export raw JSON and a Markdown feature-analysis report |
 | Documentation | User Manual, Quick Start, release notes, and this demonstrator brief |
 
-The exact release commit, workflow results, report hashes, installer hash, and document hashes are recorded in the accompanying `preview6-runtime-evidence-manifest.json` and `SHA256SUMS.txt`.
+The candidate build includes `desktop-build-manifest.json` and `SHA256SUMS.txt`. The exact-commit `preview6-runtime-evidence-manifest.json` is generated only by the gated publication workflow after all required evidence and owner confirmations pass. It is not present in an ordinary CI candidate artifact.
 
 ## 3. Scientific limitations
 
@@ -71,7 +71,7 @@ Preview 6 demonstrates Phase 1 functions. It does not claim that all four planne
 
 ## 7. Evidence and distribution
 
-The runtime evidence manifest identifies the exact source commit and records the relevant GitHub Actions runs, test results, and SHA-256 hashes. The manifest and checksum file must accompany the installer.
+Before publication, the gated release workflow must generate the runtime evidence manifest. A candidate installer without that manifest is not a complete release evidence package. The final release package must include the manifest and checksum file.
 
 Public distribution requires confirmation of the applicable Park evaluation/distribution terms and the rights for the software and dependencies that are actually shipped. No StarEmbed training data or model is part of this release.
 
