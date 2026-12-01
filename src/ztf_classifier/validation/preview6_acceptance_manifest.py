@@ -65,13 +65,18 @@ def validate_manifest(
     else:
         if basis.get("section") != "2-10":
             errors.append("release_scope.worksheet_basis.section must be '2-10'")
-        if not isinstance(basis.get("rationale"), str) or not basis["rationale"].strip():
+        if (
+            not isinstance(basis.get("rationale"), str)
+            or not basis["rationale"].strip()
+        ):
             errors.append("release_scope.worksheet_basis.rationale must be non-empty")
 
     if not isinstance(release_scope.get("commit_binding"), str) or "runtime" not in (
         release_scope.get("commit_binding", "").lower()
     ):
-        errors.append("release_scope.commit_binding must describe runtime exact-commit binding")
+        errors.append(
+            "release_scope.commit_binding must describe runtime exact-commit binding"
+        )
 
     claimed = release_scope.get("claimed_wks")
     development_plan = release_scope.get("development_plan_wks")
@@ -93,15 +98,23 @@ def validate_manifest(
     if set(claimed) & set(development_plan):
         errors.append("claimed_wks and development_plan_wks must be disjoint")
     if set(claimed) | set(development_plan) != set(EXPECTED_CLAIMS):
-        errors.append("claimed_wks and development_plan_wks must cover WKS-01 through WKS-15")
+        errors.append(
+            "claimed_wks and development_plan_wks must cover WKS-01 through WKS-15"
+        )
     if set(development_plan) != ALLOWED_DEVELOPMENT_PLAN_CLAIMS:
-        errors.append("development_plan_wks does not match the approved Preview 6 scope")
+        errors.append(
+            "development_plan_wks does not match the approved Preview 6 scope"
+        )
     if set(claimed) != EXPECTED_RELEASE_CLAIMS:
-        errors.append("claimed_wks does not match the approved Preview 6 release claims")
+        errors.append(
+            "claimed_wks does not match the approved Preview 6 release claims"
+        )
 
     limitations = release_scope.get("limitations")
-    if not isinstance(limitations, list) or not limitations or not all(
-        isinstance(item, str) and item.strip() for item in limitations
+    if (
+        not isinstance(limitations, list)
+        or not limitations
+        or not all(isinstance(item, str) and item.strip() for item in limitations)
     ):
         errors.append("release_scope.limitations must be a non-empty list of strings")
 
@@ -129,10 +142,16 @@ def validate_manifest(
                     f"(status={claim.get('status')!r})"
                 )
             requirements = claim.get("evidence_requirements")
-            if not isinstance(requirements, list) or not requirements or not all(
-                isinstance(item, str) and item.strip() for item in requirements
+            if (
+                not isinstance(requirements, list)
+                or not requirements
+                or not all(
+                    isinstance(item, str) and item.strip() for item in requirements
+                )
             ):
-                errors.append(f"{claim_id}.evidence_requirements must be a non-empty list")
+                errors.append(
+                    f"{claim_id}.evidence_requirements must be a non-empty list"
+                )
         else:
             if claim.get("status") != "DEVELOPMENT_PLAN":
                 errors.append(
@@ -143,10 +162,16 @@ def validate_manifest(
             if not isinstance(rationale, str) or not rationale.strip():
                 errors.append(f"{claim_id}.scope_rationale must be non-empty")
             scope_evidence = claim.get("scope_evidence")
-            if not isinstance(scope_evidence, list) or not scope_evidence or not all(
-                isinstance(item, str) and item.strip() for item in scope_evidence
+            if (
+                not isinstance(scope_evidence, list)
+                or not scope_evidence
+                or not all(
+                    isinstance(item, str) and item.strip() for item in scope_evidence
+                )
             ):
-                errors.append(f"{claim_id}.scope_evidence must be a non-empty path list")
+                errors.append(
+                    f"{claim_id}.scope_evidence must be a non-empty path list"
+                )
             elif repo_root is not None:
                 for relative_path in scope_evidence:
                     if not _safe_repo_file(repo_root, relative_path):
