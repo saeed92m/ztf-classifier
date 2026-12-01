@@ -24,7 +24,7 @@ OOD_CLASSES = {
     "LADS", "ELL", "Hump", "PCEB", "EA_UP",
 }
 EXPECTED_TOTAL_ROWS = 42585
-MIN_TOTAL_OBSERVATIONS = 32
+MIN_TOTAL_RAW_OBSERVATIONS = 32
 PAPER_TABLE_COUNTS = {
     "train": {
         "EW": 18998, "EA": 2889, "RRab": 1386, "RRc": 3233,
@@ -375,6 +375,7 @@ def _candidate_band_stats(band: Any) -> dict[str, Any]:
             "present": False,
             "structurally_valid": False,
             "valid_points": 0,
+            "raw_observations": 0,
             "invalid_error_points": 0,
         }
     length = band.get("length")
@@ -383,6 +384,7 @@ def _candidate_band_stats(band: Any) -> dict[str, Any]:
             "present": True,
             "structurally_valid": False,
             "valid_points": 0,
+            "raw_observations": 0,
             "invalid_error_points": 0,
         }
 
@@ -415,6 +417,7 @@ def _candidate_band_stats(band: Any) -> dict[str, Any]:
         "present": True,
         "structurally_valid": True,
         "valid_points": valid_points,
+        "raw_observations": length,
         "invalid_error_points": invalid_error_points,
     }
 
@@ -459,10 +462,13 @@ def audit_group_safe_candidate(data_dir: Path) -> dict[str, Any]:
                     total_valid_observations = (
                         g_stats["valid_points"] + r_stats["valid_points"]
                     )
+                    total_raw_observations = (
+                        g_stats["raw_observations"] + r_stats["raw_observations"]
+                    )
                     g_r_valid = (
                         g_valid
                         and r_valid
-                        and total_valid_observations >= MIN_TOTAL_OBSERVATIONS
+                        and total_raw_observations >= MIN_TOTAL_RAW_OBSERVATIONS
                     )
                     if label:
                         original_class_counts[split][label] += 1
@@ -476,6 +482,8 @@ def audit_group_safe_candidate(data_dir: Path) -> dict[str, Any]:
                         coverage["both_valid_rows"] += int(g_r_valid)
                         coverage["g_valid_points"] += g_stats["valid_points"]
                         coverage["r_valid_points"] += r_stats["valid_points"]
+                        coverage["raw_observations"] += total_raw_observations
+                        coverage["valid_observations"] += total_valid_observations
                         coverage["invalid_g_error_points"] += g_stats[
                             "invalid_error_points"
                         ]
@@ -502,6 +510,7 @@ def audit_group_safe_candidate(data_dir: Path) -> dict[str, Any]:
                             "r_valid": r_valid,
                             "g_r_valid": g_r_valid,
                             "total_valid_observations": total_valid_observations,
+                            "total_raw_observations": total_raw_observations,
                             "period_valid": period_valid,
                             "coordinates_valid": coordinates_valid,
                             "allowed_label": allowed_label,
@@ -528,11 +537,13 @@ def audit_group_safe_candidate(data_dir: Path) -> dict[str, Any]:
         if len(splits) > 1:
             cross_split_ids += 1
             reasons.append("sourceid_cross_split_leakage")
-        if any(not record["g_valid"] for record in records):
+        missing_g = any(not record["g_valid"] for record in records)
+        missing_r = any(not record["r_valid"] for record in records)
+        if missing_g or missing_r:
             missing_band_ids += 1
+        if missing_g:
             reasons.append("missing_or_invalid_g_band")
-        if any(not record["r_valid"] for record in records):
-            missing_band_ids += 1
+        if missing_r:
             reasons.append("missing_or_invalid_r_band")
         if any(
             record["g_valid"]
@@ -540,7 +551,7 @@ def audit_group_safe_candidate(data_dir: Path) -> dict[str, Any]:
             and not record["g_r_valid"]
             for record in records
         ):
-            reasons.append("fewer_than_32_valid_observations")
+            reasons.append("fewer_than_32_raw_observations")
         if any(
             not record["period_valid"] or not record["coordinates_valid"]
             for record in records
@@ -589,6 +600,8 @@ def audit_group_safe_candidate(data_dir: Path) -> dict[str, Any]:
                 "both_valid_rows": int(counts["both_valid_rows"]),
                 "g_valid_points": int(counts["g_valid_points"]),
                 "r_valid_points": int(counts["r_valid_points"]),
+                "raw_observations": int(counts["raw_observations"]),
+                "valid_observations": int(counts["valid_observations"]),
                 "invalid_g_error_points": int(counts["invalid_g_error_points"]),
                 "invalid_r_error_points": int(counts["invalid_r_error_points"]),
                 "excluded_rows": int(
@@ -616,12 +629,13 @@ def audit_group_safe_candidate(data_dir: Path) -> dict[str, Any]:
 
     return {
         "status": candidate_status,
-        "minimum_total_valid_observations": MIN_TOTAL_OBSERVATIONS,
+        "minimum_total_raw_observations": MIN_TOTAL_RAW_OBSERVATIONS,
         "cohort_definition": (
             "Preserve the publisher's train/validation/test/anom split. Retain one "
             "record per sourceid only when both g and r bands are present, at least "
-            "32 total valid observations remain after dropping individual points "
-            "with non-finite magnitude, non-finite MJD or non-positive uncertainty, "
+            "32 raw observations remain across both bands. Drop individual points "
+            "with non-finite magnitude, non-finite MJD or non-positive uncertainty "
+            "during feature extraction; do not reject a source because of one bad point. "
             "and period, coordinates and taxonomy are valid. Exclude every occurrence "
             "of duplicate or cross-split source IDs. Do not transform timestamps "
             "or feature values."
