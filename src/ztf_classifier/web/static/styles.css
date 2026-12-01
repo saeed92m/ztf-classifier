@@ -1063,3 +1063,11 @@ h1 { margin: 5px 0 4px; font-size: 22px; letter-spacing: -.02em; }
   from { transform: translateX(-8%); opacity: .65; }
   to { transform: translateX(205%); opacity: 1; }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-desktop-preview="true"] .dr24-progress-fill,
+  :root[data-desktop-preview="true"] .dr24-progress-fill.is-indeterminate {
+    animation: none;
+    transition: none;
+  }
+}
