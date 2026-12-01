@@ -15,6 +15,22 @@ Section 2-10 of the worksheet also says that capabilities which are not implemen
 
 Do not describe Preview 6 as a scientifically validated classifier.
 
+### Direct reading of the official worksheet
+
+The controlling DOCX does not number its requirements WKS-01 through WKS-15. Those IDs are internal project traceability aliases used by the repository evidence matrix. The official acceptance basis is the actual worksheet sections below.
+
+| Official section | Required product outcome | Current evidence-based status |
+|---|---|---|
+| 2-4 — Idea summary | ZTF light-curve analysis and classification; candidate prioritization; rare/anomalous candidate detection; confidence and uncertainty; abstention when evidence is insufficient; CPU-oriented delivery | **NOT MET as a complete product claim.** Preview 6 provides bounded raw-data analysis and experimental features only. It does not classify, prioritize candidates, validate anomalies, calibrate confidence or abstain. |
+| 2-5 — Final product applications | Automated analysis, observing-candidate prioritization, rare-object discovery support, research reports, specialist services, installable software and dashboard | **PARTIAL.** Data exploration, raw exports and a Windows workbench exist. Scientific ranking, classification and anomaly claims are not validated. |
+| 2-6 — R&D complexity | QC/features for irregular and gapped light curves; imbalance/leakage-aware classifiers; calibration and uncertainty; abstention; anomaly detection and SHAP; independent generalization; maintainable software | **PARTIAL.** DR24 QC and feature engineering are experimental. Model, calibration, abstention, anomaly, SHAP and independent generalization evidence is absent. |
+| 2-7 — Innovation | Demonstrable advantage from calibrated confidence, uncertainty management and abstention; comparative evidence against existing tools | **NOT VERIFIED.** No controlled comparison establishes a technical advantage. |
+| 2-10 — Build and execution method | Public labelled data; preprocessing/features; XGBoost/LightGBM; Macro-F1/confusion matrix; calibration/conformal prediction; abstention; anomaly/SHAP; independent and temporal evaluation; versioned provenance; API, batch and reports | **PARTIAL.** DR24 acquisition and experimental features exist. The labelled training cohort and all model-level validation outputs remain open. CPVS is explicitly an open validation issue until its cause is determined. |
+| 4-1 — Four phases / six months | Phase 1: environment, DR24 access, labelled subset, features. Phase 2: baseline and main model. Phase 3: calibrated confidence, abstention, anomaly score and transferability report. Phase 4: live dashboard, documentation and software-registration preparation | **PHASE 1 NOT COMPLETE; PHASES 2–4 NOT COMPLETE.** Phase 1 lacks an accepted labelled subset. Preview 6 covers only part of Phase 1. |
+| 4-2 — Schedule | Assign the four phases to months within the six-month plan | **INCOMPLETE IN THE SUBMITTED DOCX.** The duration row states six months, but the month-by-month schedule grid is blank. |
+
+The worksheet's Phase 1 output explicitly includes a labelled subset. Therefore, describing Preview 6 as a completed Phase 1 would be inaccurate while WKS-02 remains unresolved. Use “partial Phase 1 demonstrator” only.
+
 ## 2. Exact-revision engineering evidence
 
 All six workflows below completed on the audited main commit:
@@ -58,10 +74,10 @@ The installer is unsigned and checksummed. The Windows install, launch, GUI smok
 
 | WKS | Requirement | Audit status | Evidence gap |
 |---|---|---|---|
-| WKS-01 | Public ZTF DR24 ingestion and provenance | PARTIAL | The current exact-commit live smoke did not run. User-supplied screenshots show a bounded two-OID retrieval, but the raw JSON was not part of this repository audit. |
-| WKS-02 | Traceable public labelled data | BLOCKED | No labelled cohort is approved for training/evaluation. LEAVES DR1 remains conditional; source composition, conflicting labels, upstream rights and identity association need resolution. ALeRCE labels remain reference/weak labels, not independent truth. |
+| WKS-01 | Public ZTF DR24 ingestion and provenance | PARTIAL | A prior PR #329 head live smoke passed for three pinned OIDs (417 epochs) with matching payload hashes. The current audited main commit has no exact-commit live smoke report. User-supplied screenshots show a two-OID retrieval, but the raw JSON was not part of this repository audit. |
+| WKS-02 | Traceable public labelled data | PARTIAL — TRAINING BLOCKED | A source audit exists, but no labelled cohort is approved for training/evaluation. LEAVES DR1 remains conditional; source composition, conflicting labels, upstream rights and identity association need resolution. ALeRCE labels remain reference/weak labels, not independent truth. |
 | WKS-03 | Preprocessing and quality control | PARTIAL | The two QC policies have tests and explicit definitions, but remain experimental and are not model-approved. |
-| WKS-04 | Scientific feature engineering | PARTIAL | The 56-slot DR24-native schema has synthetic numerical-reference tests. Exact-commit live feature evidence and broader real-data validation are missing. It is not the frozen 42-feature v0.2 schema. |
+| WKS-04 | Scientific feature engineering | PARTIAL | The 56-slot DR24-native schema has synthetic numerical-reference tests. A prior PR #329 head live feature smoke passed for three pinned OIDs, but exact-commit evidence on the audited main SHA and broader real-data validation are missing. It is not the frozen 42-feature v0.2 schema. |
 | WKS-05 | XGBoost/LightGBM classifier | NOT MET | No approved cohort and no reproducible DR24 model comparison. No Preview 6 classifier is invoked. |
 | WKS-06 | Calibrated confidence and uncertainty | NOT VERIFIED | No DR24 model calibration report or held-out reliability results. |
 | WKS-07 | Abstention | NOT VERIFIED | No end-to-end DR24 abstention policy or coverage-risk evaluation. |
@@ -119,8 +135,8 @@ The CPVS membership discrepancy remains unresolved. The official worksheet says 
 
 **Preview 6: NOT READY for scientific-classifier acceptance.**
 
-**Preview 6 Phase 1 demonstrator: useful, but only partially evidenced.**
+**Preview 6 partial Phase 1 demonstrator: useful, but not Phase 1 complete under worksheet Section 4-1.**
 
-The engineering workflows and installer are real. The DR24 data and feature path is experimental. The classifier, calibration, abstention, anomaly detection, explainability and independent evaluation claims are not validated.
+The engineering workflows and installer are real. The DR24 data and feature path is experimental. The accepted Phase 1 labelled subset is missing. The classifier, calibration, abstention, anomaly detection, explainability and independent evaluation claims are not validated. The Section 4-2 month-by-month schedule in the submitted worksheet is also blank.
 
 No model prediction or scientific discovery claim is supported by this audit.
