@@ -6,15 +6,16 @@ A CPU-first Astronomical Data Analysis & Discovery Platform for Zwicky Transient
 
 **Version:** v1.0.1
 **Release:** `v1.0.1` (immutable)
-**Status:** v1.0.1 software release is published and immutable. Windows Preview 5 remains the latest published desktop pre-release. Preview 6 is an open Draft candidate (PR #329), not a published release. Preview 6 is scoped as a Phase 1 DR24 feature-analysis demonstrator; it does not claim model classification or scientific model validation. Exact-head release evidence and owner confirmations remain pending.
+**Status:** v1.0.1 software release is published and immutable. Windows Preview 5 remains the latest published desktop pre-release. Preview 6 implementation PR #329 is merged into `main`, but Preview 6 is not published. Preview 6 is a **partial Phase 1** DR24 feature-analysis demonstrator; it does not claim model classification or scientific model validation. The accepted labelled subset required by worksheet Phase 1 is not yet available.
 
 ## Preview 6 scope — 2026-12-01
 
-Preview 6 is an experimental **DR24 feature-analysis demonstrator**, not a validated classifier.
+Preview 6 is an experimental **partial Phase 1 DR24 feature-analysis demonstrator**, not a validated classifier. WKS-01–WKS-15 are internal traceability aliases; the official worksheet uses sections 2-4 through 2-10 and phases 4-1/4-2.
 
 - **Release claims:** WKS-01, WKS-03, WKS-04, WKS-11, WKS-12, WKS-13 and WKS-15.
 - **Development plan:** WKS-02, WKS-05–WKS-10 and WKS-14, under AP-02-140503 Section 2-10.
 - The DR24 feature path returns `classification_status=NOT_EVALUATED`. It does not invoke a model.
+- Worksheet Phase 1 is not complete because its required labelled subset has not been accepted.
 - No labelled training cohort or StarEmbed model is included.
 - Calibration, uncertainty, abstention, anomaly detection, SHAP and independent model evaluation are not claimed.
 - The feature path analyses one OID and its native filter at a time. It does not group OIDs or infer physical-source identity.
@@ -36,23 +37,25 @@ The v0.2 software contracts and implementation define the following capabilities
 
 The current benchmark contains **150 ZTF objects across 15 ALeRCE classes**. ALeRCE classifications are used as benchmark labels and are not treated as independent ground truth.
 
-## Current delivery status — 2026-11-29
+## Current delivery status — 2026-12-01
 
-The active delivery objective is a Windows-installable laboratory prototype for the Science & Technology Park. The Founder-approved scope freeze remains active until the prototype is tested and presented to the Park.
+The active delivery objective is a Windows-installable laboratory demonstrator for the Science & Technology Park. Preview 6 is a candidate, not a published release or Park acceptance.
 
-- Main branch snapshot reviewed: 18fa1a822b159463c0e551b337415dfd139009ba.
-- Preview 6 candidate: Draft PR [#329](https://github.com/saeed92m/ztf-classifier/pull/329), head 63ff730da562abd87220198b933f4251b44bc232.
-- Exact-head CI: 815 passed, 14 skipped, 9 warnings. Format, lint, lifecycle, runtime smoke, package build, dependency audit and CI gate passed.
-- CodeQL, Product Scope Audit and DR24 Workbench UI Contract passed.
-- Windows installer, install/launch/uninstall and checksum/artifact steps passed. The temporary Actions artifact is not a GitHub Release and is not Park acceptance.
-- Scientific Validation contract checks passed, but source-backed data/reference/provenance jobs were skipped. No scientific PASS is claimed.
-- The experimental DR24-native feature path reports classification_status=NOT_EVALUATED; it is not a validated classifier.
-- The original frozen baseline_v0.2 production artifact remains unrecovered and unauthenticated in accessible repository evidence (Issue #282). Do not substitute a lab artifact.
-- Written Park evaluation/distribution terms and third-party rights review remain open (Issue #293).
+- Current audited main commit: `2a44dda717bd51eea4352f3dc974081a67cc9660`.
+- Preview 6 implementation PR [#329](https://github.com/saeed92m/ztf-classifier/pull/329) is merged. Documentation and bounded-live-smoke workflow hardening are under review in [PR #343](https://github.com/saeed92m/ztf-classifier/pull/343).
+- Exact-main CI: 843 passed, 14 skipped, 9 warnings; 82% coverage. CodeQL, Product Scope Audit and DR24 Workbench UI Contract passed.
+- Scientific Validation parent workflow passed, but source-backed DR24/ALeRCE evidence, source-provenance acquisition and immutable historical-reference jobs were skipped. No scientific PASS is claimed.
+- Windows candidate build and hosted install/launch/GUI/uninstall checks passed. The exact-main live DR24 smoke was not run in that build. The candidate artifact has valid checksums but no runtime evidence manifest.
+- The DR24 feature path returns `classification_status=NOT_EVALUATED`; it does not invoke a classifier.
+- The labelled cohort is not accepted. Model training, calibration, abstention, anomaly detection, SHAP and independent model evaluation remain incomplete.
+- The original frozen v0.2.0 model artifact remains unavailable for independent authentication in accessible repository evidence (Issue #282). Do not substitute a lab artifact.
+- The installer is unsigned. Park target-machine acceptance, distribution terms and third-party rights review remain open.
+
+The full Phase 1 milestone in worksheet Section 4-1 is not complete because the accepted labelled subset is missing. Phases 2 and 3 are not complete. Phase 4 is partial: a workbench and documents exist, but the full accepted scientific workflow and software-registration preparation are not evidenced.
 
 The frozen scientific baseline v0.2.0 and Windows Preview 5 remain unchanged. A passing engineering workflow does not establish scientific validity or release acceptance.
 
-See [the current handbook](docs/HANDBOOK_UPDATED_v3.1.md), [status ledger](docs/PROJECT_STATUS_AND_EXECUTION_LEDGER_2026-11-29.md), [Park execution roadmap](docs/roadmap/PLATFORM_EXPANSION_ROADMAP.md), and [documentation index](docs/DOCUMENTATION_INDEX.md).
+See [the current handbook](docs/HANDBOOK_UPDATED_v3.1.md), [status ledger](docs/PROJECT_STATUS_AND_EXECUTION_LEDGER_2026-11-29.md), [Park execution roadmap](docs/roadmap/PLATFORM_EXPANSION_ROADMAP.md), and [scientific validation audit](docs/acceptance/PREVIEW6_SCIENTIFIC_VALIDATION_AUDIT_2026-12-01.md).
 
 ## Product direction
 
@@ -161,7 +164,7 @@ The software defines JSON and batch Parquet output contracts for conformal diagn
 
 ## Out-of-distribution detection
 
-The production OOD pipeline uses:
+The v0.2 software contract defines an OOD pipeline using:
 
 * median imputation;
 * robust scaling;
@@ -177,7 +180,7 @@ The OOD contract contains:
 * anomaly rank;
 * top 1%, 5%, and 10% anomaly flags.
 
-The OOD feature contract contains **42 features**, matching the frozen model feature definition.
+The OOD feature contract contains **42 features**, matching the frozen model feature definition. This contract does not establish scientific anomaly-detection performance, and it is not part of the Preview 6 DR24 feature workflow.
 
 ## Production inference
 
@@ -303,7 +306,7 @@ The repository contains reproducibility, provenance, checksum validation, ingest
 
 The software's production-inference and batch-output contracts are covered by focused automated tests. These contract tests do not authenticate the original frozen model artifact or establish scientific validity on the Park cohort.
 
-Current validated areas include:
+Current software-contract test coverage includes:
 
 * model artifact loading and schema compatibility;
 * calibration;
