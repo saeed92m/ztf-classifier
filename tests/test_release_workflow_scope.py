@@ -105,6 +105,17 @@ def test_release_workflow_never_moves_existing_tags_or_overwrites_releases() -> 
     assert "refusing to overwrite assets or edit release metadata" in workflow
 
 
+def test_windows_main_push_runs_bounded_live_dr24_smoke_for_relevant_changes() -> None:
+    workflow = (
+        ROOT / ".github" / "workflows" / "windows-desktop-shell-spike.yml"
+    ).read_text(encoding="utf-8")
+
+    assert "github.event_name == 'push'" in workflow
+    assert "github.ref == 'refs/heads/main'" in workflow
+    assert "contains(github.event.head_commit.modified, '.github/workflows/windows-desktop-shell-spike.yml')" in workflow
+    assert "DR24_LIVE_SMOKE_OUTPUT: \"dist/dr24-live-smoke.json\"" in workflow
+
+
 def test_windows_preview_release_publishes_runtime_evidence_assets() -> None:
     workflow = (
         ROOT / ".github" / "workflows" / "windows-desktop-shell-spike.yml"
