@@ -55,6 +55,17 @@ The current main implementation of _source_ids_from_catalog counts ZTF-named row
 
 The isolated branch fix/cpvs-seq-authoritative-ids-20261024 reads bytes 24–29 as the authoritative Seq, preserves gaps, and fails closed on malformed, truncated, out-of-range, or duplicate identifiers. Regression tests cover valid fixed-width rows, a legitimate Seq gap, an out-of-range value, a duplicate Seq, a malformed Seq, and a truncated row. This branch is not merged; CI and a source-backed run must confirm behavior against the full official parent file before adoption.
 
+## Source acquisition attempt — 2026-12-01
+
+The official CDS ReadMe for `J/ApJS/249/18` confirms:
+- `table2.dat`: 781,602 records, fixed record length 228.
+- `ztf2g.dat` and `ztf2r.dat`: 89,697,393 single-exposure records per band.
+- Table 2's authoritative identifier is `Seq`, at bytes 24–29; the documented range is [1/781604].
+
+A bounded GitHub Actions acquisition attempt (run [46715052972](https://github.com/saeed92m/ztf-classifier/actions/runs/46715052972)) failed to retrieve the first candidate table2 URLs. Two VizieR mirror paths returned HTTP 404; the CDS host could not resolve from the runner. The job did not parse either table and produced no membership result. This is a source-access failure, not a failed scientific hypothesis.
+
+The next workflow revision tests the original CDS path variants. Until both official tables are downloaded, hashed and parsed, the historical membership counts remain previously reported values, not newly reverified results.
+
 ## Next scientific checks
 
 1. Run the new parser tests and normal CI on the isolated branch.
