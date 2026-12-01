@@ -420,7 +420,7 @@ def _candidate_band_stats(band: Any) -> dict[str, Any]:
 
 
 def audit_group_safe_candidate(data_dir: Path) -> dict[str, Any]:
-    """Build a reproducible g/r candidate cohort without changing source files or splits."""
+    """Build a group-safe g/r cohort; filter invalid photometry points, not whole sources."""
     occurrences: dict[str, list[dict[str, Any]]] = {}
     original_class_counts: dict[str, Counter[str]] = {
         split: Counter() for split in EXPECTED_FILES
