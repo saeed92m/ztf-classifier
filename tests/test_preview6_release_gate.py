@@ -1,6 +1,35 @@
+from __future__ import annotations
+
+import json
 from pathlib import Path
 
+from ztf_classifier.validation.preview6_acceptance_manifest import (
+    EXPECTED_CLAIMS,
+    validate_manifest,
+)
+
 ROOT = Path(__file__).resolve().parents[1]
+MANIFEST_PATH = ROOT / "docs/acceptance/PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json"
+
+
+def _passing_manifest(commit: str) -> dict:
+    return {
+        "schema_version": "1.0",
+        "worksheet_id": "AP-02-140503",
+        "claims": {
+            claim_id: {
+                "status": "PASS",
+                "evidence": [
+                    {
+                        "reference": f"artifact://{claim_id.lower()}",
+                        "sha256": "a" * 64,
+                        "source_revision": commit,
+                    }
+                ],
+            }
+            for claim_id in EXPECTED_CLAIMS
+        },
+    }
 
 
 def test_preview6_installer_and_release_assets_have_distinct_version() -> None:
@@ -25,15 +54,13 @@ def test_preview6_installer_and_release_assets_have_distinct_version() -> None:
     assert "DRAFT — NO-GO" in preview6_notes
 
 
-def test_preview6_publication_requires_all_acceptance_and_terms_gates() -> None:
+def test_preview6_publication_requires_claim_evidence_and_human_terms_gates() -> None:
     workflow = (ROOT / ".github/workflows/windows-desktop-shell-spike.yml").read_text(
         encoding="utf-8"
     )
     publish_job = workflow.split("publish-preview:", maxsplit=1)[1]
 
     assert "default: false" in workflow
-    assert "park_acceptance_confirmed" in workflow
-    assert "distribution_terms_confirmed" in workflow
     for required_gate in (
         "github.event_name == 'workflow_dispatch'",
         "inputs.run_heavy == true",
@@ -41,9 +68,13 @@ def test_preview6_publication_requires_all_acceptance_and_terms_gates() -> None:
         "inputs.park_acceptance_confirmed == true",
         "inputs.distribution_terms_confirmed == true",
         "inputs.third_party_rights_confirmed == true",
-        "inputs.scientific_validation_run_id != ''",
     ):
         assert required_gate in publish_job
+    assert "scientific_validation_run_id" not in workflow
+    assert "alerce_reference" not in publish_job
+    assert "frozen-reference-evidence" not in publish_job
+    assert "PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json" in publish_job
+    assert "preview6_acceptance_manifest.py" in publish_job
     assert "github.event_name == 'push'" not in publish_job
     assert 'grep -q "DRAFT — NO-GO"' in publish_job
 
@@ -90,28 +121,29 @@ def test_live_dr24_source_access_requires_explicit_heavy_opt_in() -> None:
     )
 
 
-def test_frozen_reference_release_gate_matches_acquisition_manifest() -> None:
-    workflow = (ROOT / ".github/workflows/windows-desktop-shell-spike.yml").read_text(
-        encoding="utf-8"
-    )
-    acquisition = (ROOT / "scripts/acquire_frozen_reference_evidence.py").read_text(
-        encoding="utf-8"
-    )
-    publish_job = workflow.split("publish-preview:", maxsplit=1)[1]
+def test_current_worksheet_manifest_is_fail_closed() -> None:
+    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    assert set(manifest["claims"]) == set(EXPECTED_CLAIMS)
+    assert any(claim["status"] != "PASS" for claim in manifest["claims"].values())
+    assert all(not claim["evidence"] for claim in manifest["claims"].values())
+    errors = validate_manifest(manifest, "b" * 40)
+    assert len(errors) >= len(EXPECTED_CLAIMS)
 
-    assert '"benchmark_id": benchmark_id' in acquisition
-    assert '"md5": actual_md5' in acquisition
-    assert '"sha256": _sha256(archive)' in acquisition
-    assert (
-        'frozen.get("benchmark_id") != "alerce_reference_frozen_20200609"'
-        in publish_job
-    )
-    assert 'frozen.get("md5") != "f0c8c47fb530613718a3cf0c4678a3e4"' in publish_job
-    assert 're.fullmatch(r"[0-9a-f]{64}", frozen.get("sha256", ""))' in publish_job
-    assert 'payload.get("immutable") is not True' in publish_job
-    assert (
-        '"frozen_reference/evidence_manifest.json"'
-        not in publish_job.split("for relative in (", maxsplit=1)[1].split(
-            "):", maxsplit=1
-        )[0]
-    )
+
+def test_manifest_accepts_all_fifteen_claims_only_with_exact_commit_hashes() -> None:
+    commit = "b" * 40
+    errors = validate_manifest(_passing_manifest(commit), commit)
+    assert errors == []
+
+
+def test_manifest_rejects_missing_claims_and_stale_or_malformed_evidence() -> None:
+    commit = "b" * 40
+    manifest = _passing_manifest(commit)
+    del manifest["claims"]["WKS-15"]
+    manifest["claims"]["WKS-01"]["evidence"][0]["source_revision"] = "c" * 40
+    manifest["claims"]["WKS-02"]["evidence"][0]["sha256"] = "not-a-hash"
+
+    errors = validate_manifest(manifest, commit)
+    assert any("missing worksheet claims: WKS-15" in error for error in errors)
+    assert any("WKS-01.evidence[0].source_revision" in error for error in errors)
+    assert any("WKS-02.evidence[0].sha256" in error for error in errors)
