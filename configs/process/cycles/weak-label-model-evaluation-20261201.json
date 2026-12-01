@@ -18,7 +18,8 @@
       "The available 150-object benchmark uses ALeRCE classifier reference labels, not independent astrophysical ground truth.",
       "The benchmark is balanced at 10 objects per class and is too small to establish population-level performance or robust class-imbalance handling.",
       "The processed feature Parquet and manifests are present, but the raw ALeRCE cache and declared input manifest are not present in the repository; full source-to-feature reconstruction cannot be repeated from the repository alone.",
-      "The frozen 42-feature v0.2 schema is not compatible with the experimental 56-slot DR24-native feature schema."
+      "The frozen 42-feature v0.2 schema is not compatible with the experimental 56-slot DR24-native feature schema.",
+      "The first uniform-chance baseline implementation used argmax on equal-probability vectors, which deterministically selected the first class. This was identified during artifact review; the evaluator was corrected to use the classifier's sampled predictions and a regression test was added."
     ]
   },
   "expected_improvement": [
@@ -26,7 +27,8 @@
     "Record exact dataset, manifest, feature-order, code and runtime hashes.",
     "Report class-wise and aggregate reference-label agreement with uncertainty across folds.",
     "Keep calibration, abstention, anomaly detection, SHAP, independent evaluation and DR24 transfer explicitly NOT_EVALUATED.",
-    "Save no model artifact and do not modify the v0.2.0 baseline."
+    "Save no model artifact and do not modify the v0.2.0 baseline.",
+    "Use sampled predictions for the uniform-chance baseline while retaining uniform probabilities for log-loss and Brier score."
   ],
   "measurement": {
     "metrics": {
@@ -59,7 +61,8 @@
       "Treat all metrics as agreement with ALeRCE reference labels only.",
       "Do not claim independent ground truth, DR24 transfer, temporal generalization, calibrated confidence, abstention, anomaly detection or SHAP.",
       "Do not integrate or publish a model from this experiment.",
-      "Resolve the missing raw-cache/input-manifest provenance before claiming full dataset reconstruction."
+      "Resolve the missing raw-cache/input-manifest provenance before claiming full dataset reconstruction.",
+      "Repeat the experiment after the uniform-baseline scoring correction; discard the first artifact's chance-baseline classification metrics."
     ]
   },
   "regression": {
@@ -73,7 +76,8 @@
     "The frozen v0.2.0 baseline, 42-feature order and 150-object dataset definition remain unchanged.",
     "ALeRCE labels are weak/reference labels, not independent ground truth.",
     "The DR24-native 56-slot feature schema is not compatible with the v0.2 model input.",
-    "No model prediction is added to Preview 6; classification remains NOT_EVALUATED."
+    "No model prediction is added to Preview 6; classification remains NOT_EVALUATED.",
+    "Uniform probability vectors must not be converted to class predictions with argmax for a random-chance baseline; use the estimator's predict method."
   ],
   "previous_knowledge_consumed": [
     "Official acceptance worksheet AP-02-140503 sections 2-10 and 4-1.",
@@ -85,7 +89,8 @@
     "findings": [
       "A small weak-label experiment can provide an initial model-comparison diagnostic, but cannot establish scientific accuracy.",
       "Object-level stratification does not establish physical-source grouping or temporal independence.",
-      "The missing raw cache and input manifest are provenance gaps that must remain visible."
+      "The missing raw cache and input manifest are provenance gaps that must remain visible.",
+      "Artifact review identified and corrected a chance-baseline tie-breaking error before accepting the model comparison."
     ]
   }
 }
