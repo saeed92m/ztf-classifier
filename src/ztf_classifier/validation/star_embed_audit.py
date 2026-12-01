@@ -24,6 +24,7 @@ OOD_CLASSES = {
     "LADS", "ELL", "Hump", "PCEB", "EA_UP",
 }
 EXPECTED_TOTAL_ROWS = 42585
+# Published StarEmbed selection uses at least 32 raw observations across g and r.
 MIN_TOTAL_RAW_OBSERVATIONS = 32
 PAPER_TABLE_COUNTS = {
     "train": {
@@ -396,6 +397,7 @@ def _candidate_band_stats(band: Any) -> dict[str, Any]:
                 "present": True,
                 "structurally_valid": False,
                 "valid_points": 0,
+                "raw_observations": 0,
                 "invalid_error_points": 0,
             }
         arrays[field] = values
