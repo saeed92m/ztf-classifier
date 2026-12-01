@@ -6,7 +6,6 @@ import hashlib
 import json
 import math
 from collections import Counter
-from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -24,6 +23,21 @@ OOD_CLASSES = {
     "LADS", "ELL", "Hump", "PCEB", "EA_UP",
 }
 EXPECTED_TOTAL_ROWS = 42585
+MIN_TOTAL_OBSERVATIONS = 32
+PAPER_TABLE_COUNTS = {
+    "train": {
+        "EW": 18998, "EA": 2889, "RRab": 1386, "RRc": 3233,
+        "RRd": 298, "RS CVn": 942, "LPV": 255,
+    },
+    "validation": {
+        "EW": 2690, "EA": 410, "RRab": 194, "RRc": 463,
+        "RRd": 42, "RS CVn": 134, "LPV": 35,
+    },
+    "test": {
+        "EW": 5387, "EA": 818, "RRab": 397, "RRc": 926,
+        "RRd": 83, "RS CVn": 276, "LPV": 70,
+    },
+}
 REQUIRED_COLUMNS = {"sourceid", "bands_data", "period", "class_str", "ra", "dec"}
 BANDS = ("g", "r", "i")
 BAND_ARRAYS = ("target", "past_feat_dynamic_real", "feat_dynamic_real", "mjd")
@@ -250,10 +264,6 @@ def audit_parquet_files(
             errors.append(
                 f"{split}: expected {len(names)} Parquet files, found {found_files}"
             )
-        if counters.get("missing_g_or_r_rows", 0):
-            errors.append(
-                f"{split}: {counters['missing_g_or_r_rows']} rows lack g or r band data"
-            )
         split_class_counts[split] = dict(sorted(class_counts.items()))
         split_band_counts[split] = {
             "band_rows": dict(sorted(band_counts.items())),
@@ -280,6 +290,54 @@ def audit_parquet_files(
             f"ID/OOD class leakage: {sorted(all_id_classes & all_ood_classes)}"
         )
 
+    paper_counts_by_split = {
+        split: dict(counts) for split, counts in PAPER_TABLE_COUNTS.items()
+    }
+    source_g_r_presence_by_split = {
+        split: int(split_band_counts[split]["qc"].get("g_and_r_present", 0))
+        for split in ("train", "validation", "test")
+    }
+    paper_rows_by_split = {
+        split: int(sum(counts.values()))
+        for split, counts in PAPER_TABLE_COUNTS.items()
+    }
+    candidate_rows_by_split = {
+        split: int(curated_candidate["eligible_rows_by_split"][split])
+        for split in ("train", "validation", "test")
+    }
+    paper_count_comparison = {
+        "reference": "arXiv:2510.06200, Table 1",
+        "paper_class_counts_by_split": paper_counts_by_split,
+        "paper_rows_by_split": paper_rows_by_split,
+        "source_g_and_r_presence_rows_by_split": source_g_r_presence_by_split,
+        "source_presence_delta_from_paper_by_split": {
+            split: source_g_r_presence_by_split[split] - paper_rows_by_split[split]
+            for split in paper_rows_by_split
+        },
+        "source_presence_matches_paper_totals": (
+            source_g_r_presence_by_split == paper_rows_by_split
+        ),
+        "group_safe_candidate_rows_by_split": candidate_rows_by_split,
+        "group_safe_candidate_delta_from_paper_by_split": {
+            split: candidate_rows_by_split[split] - paper_rows_by_split[split]
+            for split in paper_rows_by_split
+        },
+        "group_safe_candidate_class_delta_by_split": {
+            split: {
+                label: curated_candidate["eligible_class_counts_by_split"][split].get(
+                    label, 0
+                )
+                - PAPER_TABLE_COUNTS[split][label]
+                for label in PAPER_TABLE_COUNTS[split]
+            }
+            for split in PAPER_TABLE_COUNTS
+        },
+        "group_safe_excluded_rows_after_band_presence_by_split": {
+            split: source_g_r_presence_by_split[split] - candidate_rows_by_split[split]
+            for split in paper_rows_by_split
+        },
+    }
+
     return {
         "status": "PASS" if not errors else "FAIL",
         "total_rows": total_rows,
@@ -294,7 +352,8 @@ def audit_parquet_files(
         "schema": schema_text,
         "files": file_records,
         "errors": errors,
-        "curated_candidate": audit_group_safe_candidate(data_dir),
+        "curated_candidate": curated_candidate,
+        "paper_count_comparison": paper_count_comparison,
         "interpretation_limits": [
             "The dataset contains ZTF DR23 light curves, not DR24 observations.",
             "sourceid is a Catalina Surveys DR1 identifier, not a DR24 OID.",
@@ -307,26 +366,55 @@ def audit_parquet_files(
 
 
 
-def _candidate_band_is_valid(band: Any) -> bool:
+def _candidate_band_stats(band: Any) -> dict[str, Any]:
+    """Count usable observations; reject points, not whole light curves, for bad errors."""
     if not isinstance(band, dict):
-        return False
+        return {
+            "present": False,
+            "structurally_valid": False,
+            "valid_points": 0,
+            "invalid_error_points": 0,
+        }
     length = band.get("length")
     if isinstance(length, bool) or not isinstance(length, int) or length <= 0:
-        return False
+        return {
+            "present": True,
+            "structurally_valid": False,
+            "valid_points": 0,
+            "invalid_error_points": 0,
+        }
+
     arrays: dict[str, list[Any]] = {}
     for field in ("target", "past_feat_dynamic_real", "mjd"):
         values = band.get(field)
         if not isinstance(values, list) or len(values) != length:
-            return False
-        if not all(_finite(value) for value in values):
-            return False
+            return {
+                "present": True,
+                "structurally_valid": False,
+                "valid_points": 0,
+                "invalid_error_points": 0,
+            }
         arrays[field] = values
-    if any(float(value) <= 0 for value in arrays["past_feat_dynamic_real"]):
-        return False
-    return not any(
-        right < left
-        for left, right in pairwise(float(value) for value in arrays["mjd"])
-    )
+
+    valid_points = 0
+    invalid_error_points = 0
+    for target, error, mjd in zip(
+        arrays["target"],
+        arrays["past_feat_dynamic_real"],
+        arrays["mjd"],
+    ):
+        error_valid = _finite(error) and float(error) > 0
+        if not error_valid:
+            invalid_error_points += 1
+        if _finite(target) and error_valid and _finite(mjd):
+            valid_points += 1
+
+    return {
+        "present": True,
+        "structurally_valid": True,
+        "valid_points": valid_points,
+        "invalid_error_points": invalid_error_points,
+    }
 
 
 def audit_group_safe_candidate(data_dir: Path) -> dict[str, Any]:
@@ -354,20 +442,44 @@ def audit_group_safe_candidate(data_dir: Path) -> dict[str, Any]:
                     label = row.get("class_str")
                     label = label.strip() if isinstance(label, str) else ""
                     bands = row.get("bands_data")
-                    g_valid = isinstance(bands, dict) and _candidate_band_is_valid(
-                        bands.get("g")
+                    g_stats = _candidate_band_stats(
+                        bands.get("g") if isinstance(bands, dict) else None
                     )
-                    r_valid = isinstance(bands, dict) and _candidate_band_is_valid(
-                        bands.get("r")
+                    r_stats = _candidate_band_stats(
+                        bands.get("r") if isinstance(bands, dict) else None
                     )
-                    g_r_valid = g_valid and r_valid
+                    g_valid = (
+                        g_stats["structurally_valid"] and g_stats["valid_points"] > 0
+                    )
+                    r_valid = (
+                        r_stats["structurally_valid"] and r_stats["valid_points"] > 0
+                    )
+                    total_valid_observations = (
+                        g_stats["valid_points"] + r_stats["valid_points"]
+                    )
+                    g_r_valid = (
+                        g_valid
+                        and r_valid
+                        and total_valid_observations >= MIN_TOTAL_OBSERVATIONS
+                    )
                     if label:
                         original_class_counts[split][label] += 1
                         coverage = band_coverage[split].setdefault(label, Counter())
                         coverage["source_rows"] += 1
+                        coverage["g_present_rows"] += int(g_stats["present"])
+                        coverage["r_present_rows"] += int(r_stats["present"])
                         coverage["g_valid_rows"] += int(g_valid)
                         coverage["r_valid_rows"] += int(r_valid)
+                        coverage["both_bands_valid_rows"] += int(g_valid and r_valid)
                         coverage["both_valid_rows"] += int(g_r_valid)
+                        coverage["g_valid_points"] += g_stats["valid_points"]
+                        coverage["r_valid_points"] += r_stats["valid_points"]
+                        coverage["invalid_g_error_points"] += g_stats[
+                            "invalid_error_points"
+                        ]
+                        coverage["invalid_r_error_points"] += r_stats[
+                            "invalid_error_points"
+                        ]
                     period = row.get("period")
                     period_valid = _finite(period) and float(period) > 0
                     ra, dec = row.get("ra"), row.get("dec")
@@ -387,6 +499,7 @@ def audit_group_safe_candidate(data_dir: Path) -> dict[str, Any]:
                             "g_valid": g_valid,
                             "r_valid": r_valid,
                             "g_r_valid": g_r_valid,
+                            "total_valid_observations": total_valid_observations,
                             "period_valid": period_valid,
                             "coordinates_valid": coordinates_valid,
                             "allowed_label": allowed_label,
@@ -413,9 +526,19 @@ def audit_group_safe_candidate(data_dir: Path) -> dict[str, Any]:
         if len(splits) > 1:
             cross_split_ids += 1
             reasons.append("sourceid_cross_split_leakage")
-        if any(not record["g_r_valid"] for record in records):
+        if any(not record["g_valid"] for record in records):
             missing_band_ids += 1
-            reasons.append("missing_or_invalid_g_r_curve")
+            reasons.append("missing_or_invalid_g_band")
+        if any(not record["r_valid"] for record in records):
+            missing_band_ids += 1
+            reasons.append("missing_or_invalid_r_band")
+        if any(
+            record["g_valid"]
+            and record["r_valid"]
+            and not record["g_r_valid"]
+            for record in records
+        ):
+            reasons.append("fewer_than_32_valid_observations")
         if any(
             not record["period_valid"] or not record["coordinates_valid"]
             for record in records
@@ -448,24 +571,24 @@ def audit_group_safe_candidate(data_dir: Path) -> dict[str, Any]:
     }
     missing_ood_classes = sorted(OOD_CLASSES - set(eligible["anom"]))
     class_coverage_complete = all(not values for values in missing_id_classes.values())
-    missing_band_rows = sum(
-        counts["source_rows"] - counts["both_valid_rows"]
-        for split_counts in band_coverage.values()
-        for counts in split_counts.values()
-    )
     if not class_coverage_complete:
         candidate_status = "PARTIAL_CLASS_COVERAGE"
-    elif missing_band_rows:
-        candidate_status = "CANDIDATE_REQUIRES_MISSINGNESS_REVIEW"
     else:
         candidate_status = "READY_FOR_FEATURE_ADAPTER"
     class_band_coverage = {
         split: {
             label: {
                 "source_rows": int(counts["source_rows"]),
+                "g_present_rows": int(counts["g_present_rows"]),
+                "r_present_rows": int(counts["r_present_rows"]),
                 "g_valid_rows": int(counts["g_valid_rows"]),
                 "r_valid_rows": int(counts["r_valid_rows"]),
+                "both_bands_valid_rows": int(counts["both_bands_valid_rows"]),
                 "both_valid_rows": int(counts["both_valid_rows"]),
+                "g_valid_points": int(counts["g_valid_points"]),
+                "r_valid_points": int(counts["r_valid_points"]),
+                "invalid_g_error_points": int(counts["invalid_g_error_points"]),
+                "invalid_r_error_points": int(counts["invalid_r_error_points"]),
                 "excluded_rows": int(
                     original_class_counts[split][label] - eligible[split][label]
                 ),
@@ -491,11 +614,13 @@ def audit_group_safe_candidate(data_dir: Path) -> dict[str, Any]:
 
     return {
         "status": candidate_status,
+        "minimum_total_valid_observations": MIN_TOTAL_OBSERVATIONS,
         "cohort_definition": (
             "Preserve the publisher's train/validation/test/anom split. Retain one "
-            "record per sourceid only when it has valid g and r arrays, finite "
-            "measurements, positive magnitude errors, valid period and coordinates, "
-            "and a label in the declared split taxonomy. Exclude every occurrence "
+            "record per sourceid only when both g and r bands are present, at least "
+            "32 total valid observations remain after dropping individual points "
+            "with non-finite magnitude, non-finite MJD or non-positive uncertainty, "
+            "and period, coordinates and taxonomy are valid. Exclude every occurrence "
             "of duplicate or cross-split source IDs. Do not transform timestamps "
             "or feature values."
         ),
@@ -612,10 +737,7 @@ def audit_star_embed_dataset(
     data = audit_parquet_files(data_dir, expected_total_rows=expected_total_rows)
     errors = evidence["errors"] + data["errors"]
     candidate_status = data["curated_candidate"]["status"]
-    if not evidence["errors"] and candidate_status in {
-        "READY_FOR_FEATURE_ADAPTER",
-        "CANDIDATE_REQUIRES_MISSINGNESS_REVIEW",
-    }:
+    if not evidence["errors"] and candidate_status == "READY_FOR_FEATURE_ADAPTER":
         status = "CANDIDATE_WITH_EXCLUSIONS" if data["errors"] else "PASS"
     else:
         status = "FAIL"

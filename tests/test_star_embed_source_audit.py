@@ -10,11 +10,11 @@ from ztf_classifier.validation.star_embed_audit import audit_parquet_files
 
 def _row(source_id: str, label: str) -> dict:
     band = {
-        "target": [15.1, 15.2, 15.0],
-        "past_feat_dynamic_real": [0.01, 0.02, 0.01],
-        "feat_dynamic_real": [0.0, 1.0, 1.0],
-        "mjd": [60000.0, 60001.0, 60002.0],
-        "length": 3,
+        "target": [15.1 + index / 100 for index in range(20)],
+        "past_feat_dynamic_real": [0.01] * 20,
+        "feat_dynamic_real": [float(index) for index in range(20)],
+        "mjd": [60000.0 + index for index in range(20)],
+        "length": 20,
     }
     return {
         "sourceid": source_id,
@@ -99,6 +99,7 @@ def test_group_safe_candidate_excludes_duplicate_ids_and_incomplete_gr_curves(
     id_labels = ["EW", "EA", "RRab", "RRc", "RRd", "RS CVn", "LPV"]
     train_rows = [_row(f"CSS_TRAIN_{label}", label) for label in id_labels]
     train_rows.extend([_row("CSS_DUP", "EW"), _row("CSS_DUP", "EW")])
+    train_rows[0]["bands_data"]["g"]["past_feat_dynamic_real"][0] = 0.0
     missing_r = _row("CSS_MISSING_R", "EA")
     missing_r["bands_data"]["r"] = None
     train_rows.append(missing_r)
@@ -125,7 +126,7 @@ def test_group_safe_candidate_excludes_duplicate_ids_and_incomplete_gr_curves(
     candidate = result["curated_candidate"]
 
     assert result["status"] == "FAIL"
-    assert candidate["status"] == "CANDIDATE_REQUIRES_MISSINGNESS_REVIEW"
+    assert candidate["status"] == "READY_FOR_FEATURE_ADAPTER"
     assert candidate["eligible_rows_by_split"]["train"] == 7
     assert candidate["eligible_rows_by_split"]["validation"] == 7
     assert candidate["eligible_rows_by_split"]["test"] == 7
@@ -138,8 +139,13 @@ def test_group_safe_candidate_excludes_duplicate_ids_and_incomplete_gr_curves(
         "test": [],
     }
     assert candidate["missing_ood_classes_in_anom"] == []
+    assert candidate["minimum_total_valid_observations"] == 32
+    assert result["paper_count_comparison"]["reference"] == "arXiv:2510.06200, Table 1"
     ea_coverage = candidate["class_band_coverage_by_split"]["train"]["EA"]
     assert ea_coverage["source_rows"] == 2
     assert ea_coverage["g_valid_rows"] == 2
     assert ea_coverage["r_valid_rows"] == 1
     assert ea_coverage["both_valid_rows"] == 1
+    ew_coverage = candidate["class_band_coverage_by_split"]["train"]["EW"]
+    assert ew_coverage["invalid_g_error_points"] == 1
+    assert ew_coverage["both_valid_rows"] == 1

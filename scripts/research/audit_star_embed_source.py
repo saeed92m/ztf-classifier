@@ -25,6 +25,12 @@ def main() -> int:
         "status": report["status"],
         "source_snapshot_status": report["source_snapshot_status"],
         "candidate_cohort_status": report["curated_candidate"]["status"],
+        "paper_source_presence_matches_table_1": report["data_audit"][
+            "paper_count_comparison"
+        ]["source_presence_matches_paper_totals"],
+        "paper_candidate_delta_by_split": report["data_audit"][
+            "paper_count_comparison"
+        ]["group_safe_candidate_delta_from_paper_by_split"],
         "dataset_revision": report["evidence"]["dataset_revision"],
         "total_rows": report["data_audit"]["total_rows"],
         "unique_source_ids": report["data_audit"]["unique_source_ids"],

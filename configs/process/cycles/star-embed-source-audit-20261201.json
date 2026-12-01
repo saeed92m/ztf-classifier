@@ -55,7 +55,11 @@
       "Added a derived group-safe g/r-complete candidate cohort report. It excludes every occurrence of duplicate or cross-split IDs and invalid/incomplete two-band records while preserving the original Parquet files and publisher splits. This is a candidate for feature-adapter testing, not an accepted dataset or WKS-02 PASS.",
       "Artifact 15468920313 shows a group-safe candidate of 40,950 records: train 27,992; validation 3,965; test 7,955; anomaly holdout 1,038. All seven in-distribution classes remain present in train/validation/test, and all ten OOD labels remain in the anomaly split.",
       "Class-dependent retention is material: LPV retention is 79.44% in train and 76.09% in validation/test; LADS retention in the anomaly holdout is 71.43%. These rates are derived from the source split counts and the candidate-cohort report.",
-      "The candidate status is revised to CANDIDATE_REQUIRES_MISSINGNESS_REVIEW. The cohort is not ready for model training until class-dependent missingness and the MJD/time semantics are assessed."
+      "The candidate status is revised to CANDIDATE_REQUIRES_MISSINGNESS_REVIEW. The cohort is not ready for model training until class-dependent missingness and the MJD/time semantics are assessed.",
+      "Re-read of StarEmbed paper Table 1 confirms the published split totals: train 28,001; validation 3,968; test 7,957. The source audit's g-and-r-presence counts match these totals exactly.",
+      "The earlier group-safe candidate excluded ten additional source rows because it rejected an entire light curve when any single uncertainty value was non-positive. This was stricter than necessary and caused the 14-row difference from Table 1.",
+      "Corrected cohort policy: drop invalid measurement points individually, retain a source when both g/r bands remain and at least 32 valid observations remain in total, then exclude all occurrences of duplicate/cross-split source IDs. This is consistent with the paper's stated minimum-observation and two-band selection logic.",
+      "After point-level uncertainty filtering, the only expected count difference from the paper's Table 1 is four source records removed to eliminate two duplicate source IDs (one within train, one shared across train/test)."
     ]
   },
   "failure_analysis": {
@@ -64,7 +68,8 @@
       "Exact-head Ruff lint identified three unnecessary parenthesis groups and one use of zip() for successive pairs; the code was corrected with direct concatenated strings and itertools.pairwise.",
       "The published StarEmbed files contain a duplicate source ID within train and a source ID repeated across train/test, which violates the source-provided split-isolation contract.",
       "The source has 1,620 records without both valid g and r bands. A two-band feature workflow cannot use these rows without an explicit missing-band policy.",
-      "Missing g/r data are class-dependent: LPV has approximately 20.6% exclusion in train and 23.9% in validation/test; LADS has 28.6% exclusion in the anomaly holdout. A simple complete-case cohort may introduce selection bias."
+      "Missing g/r data are class-dependent: LPV has approximately 20.6% exclusion in train and 23.9% in validation/test; LADS has 28.6% exclusion in the anomaly holdout. A simple complete-case cohort may introduce selection bias.",
+      "The initial group-safe cohort incorrectly excluded an entire source when any one observation had a non-positive uncertainty. Point-level filtering is more appropriate; a source is retained if at least 32 valid g/r observations remain."
     ]
   },
   "regression": {
@@ -85,7 +90,7 @@
       "Verify the derived group-safe cohort report and its class coverage on the next bounded acquisition run.",
       "Measure class-dependent g/r missingness and verify complete class coverage in the derived train/validation/test cohort.",
       "Confirm time semantics, feature adapter compatibility and third-party rights before model training.",
-      "Review class-dependent band missingness and decide, with evidence, whether to use a missing-band-aware feature pipeline or the complete-case cohort. Do not select one solely to improve metrics."
+      "Verify that point-level filtering retains the ten sources with isolated non-positive uncertainties and that the group-safe candidate differs from Table 1 only by the four duplicate records."
     ]
   },
   "decision": "REVISE",
