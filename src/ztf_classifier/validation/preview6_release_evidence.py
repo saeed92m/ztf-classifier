@@ -43,6 +43,7 @@ REPOSITORY_FILES = {
     "user_manual_source": "docs/desktop/User_Manual.md",
     "quick_start_source": "docs/desktop/Quick_Start.md",
     "park_brief_source": "docs/acceptance/PREVIEW6_PARK_DEMONSTRATOR_BRIEF.md",
+    "dependency_lock": "requirements-windows-desktop.lock",
 }
 
 
@@ -230,6 +231,21 @@ def build_runtime_evidence_manifest(
     if live_smoke_report.get("code_revision") != release_commit:
         raise ValueError("live DR24 smoke report commit does not match release commit")
 
+    build_hash_fields = {
+        "installer_sha256": ASSET_FILES["installer"],
+        "user_manual_sha256": ASSET_FILES["user_manual"],
+        "quick_start_sha256": ASSET_FILES["quick_start"],
+        "park_demonstrator_brief_sha256": ASSET_FILES["park_brief"],
+        "desktop_self_test_sha256": ASSET_FILES["self_test"],
+        "gui_smoke_test_build_sha256": ASSET_FILES["gui_smoke_build"],
+        "gui_smoke_test_installed_sha256": ASSET_FILES["gui_smoke_installed"],
+        "dependency_manifest_sha256": ASSET_FILES["dependencies"],
+        "dr24_live_smoke_report_sha256": ASSET_FILES["live_smoke"],
+    }
+    for field_name, filename in build_hash_fields.items():
+        if build_manifest.get(field_name) != release_assets.get(filename):
+            raise ValueError(f"build manifest hash mismatch for {filename}")
+
     classification_statuses = _walk_values(live_smoke_report, "classification_status")
     if not classification_statuses or any(
         status != "NOT_EVALUATED" for status in classification_statuses
@@ -253,7 +269,7 @@ def build_runtime_evidence_manifest(
                 f"{workflow_name} does not have a successful exact-commit main run"
             )
 
-    required_assets = set(ASSET_FILES.values())
+    required_assets = set(ASSET_FILES.values()) - {ASSET_FILES["checksums"]}
     if not required_assets.issubset(release_assets):
         missing = sorted(required_assets - set(release_assets))
         raise ValueError(f"release assets are missing: {', '.join(missing)}")
@@ -264,22 +280,50 @@ def build_runtime_evidence_manifest(
     ):
         raise ValueError("StarEmbed or Parquet data must not be included in Preview 6")
 
-    asset_record = lambda filename: {
-        "reference": f"release-assets/{filename}",
-        "sha256": release_assets[filename],
-        "source_revision": release_commit,
-    }
-    repo_record = lambda key: {
-        "reference": REPOSITORY_FILES[key],
-        "sha256": repository_files[key],
-        "source_revision": release_commit,
-    }
-    workflow_record = lambda name: {
-        "reference": workflow_runs[name]["run"]["html_url"],
-        "sha256": workflow_runs[name]["record"]["run_metadata_sha256"],
-        "source_revision": release_commit,
-        "run_id": workflow_runs[name]["run"]["id"],
-    }
+    def asset_record(filename: str) -> dict[str, str]:
+        return {
+            "reference": f"release-assets/{filename}",
+            "sha256": release_assets[filename],
+            "source_revision": release_commit,
+        }
+
+    def repo_record(key: str) -> dict[str, str]:
+        return {
+            "reference": REPOSITORY_FILES[key],
+            "sha256": repository_files[key],
+            "source_revision": release_commit,
+        }
+
+    def workflow_record(name: str) -> dict[str, Any]:
+        return {
+            "reference": workflow_runs[name]["run"]["html_url"],
+            "sha256": workflow_runs[name]["record"]["run_metadata_sha256"],
+            "source_revision": release_commit,
+            "run_id": workflow_runs[name]["run"]["id"],
+        }
+
+    ui_artifacts = workflow_runs["DR24 Batch Workbench UI Contract"]["record"][
+        "artifacts"
+    ]
+    ui_artifact = next(
+        (
+            artifact
+            for artifact in ui_artifacts
+            if not artifact.get("expired") and artifact.get("digest")
+        ),
+        None,
+    )
+    if ui_artifact is None:
+        raise ValueError("DR24 UI Contract run has no hashed evidence artifact")
+
+    def ui_artifact_record() -> dict[str, Any]:
+        return {
+            "reference": ui_artifact["name"],
+            "sha256": ui_artifact["digest"].removeprefix("sha256:"),
+            "source_revision": release_commit,
+            "run_id": workflow_runs["DR24 Batch Workbench UI Contract"]["run"]["id"],
+            "artifact_id": ui_artifact["id"],
+        }
 
     claims = {
         "WKS-01": {
@@ -325,6 +369,7 @@ def build_runtime_evidence_manifest(
             "status": "PASS",
             "evidence": [
                 workflow_record("DR24 Batch Workbench UI Contract"),
+                ui_artifact_record(),
                 asset_record(ASSET_FILES["park_brief"]),
             ],
         },
@@ -480,6 +525,8 @@ def build_from_environment(
         key: sha256_file(repo_root / relative_path)
         for key, relative_path in REPOSITORY_FILES.items()
     }
+    if build_manifest.get("dependency_lock_sha256") != repository_files["dependency_lock"]:
+        raise ValueError("dependency lock hash does not match repository source")
     workflow_runs = _collect_workflow_evidence(repository, expected_commit)
     manifest = build_runtime_evidence_manifest(
         scope_manifest=scope_manifest,
