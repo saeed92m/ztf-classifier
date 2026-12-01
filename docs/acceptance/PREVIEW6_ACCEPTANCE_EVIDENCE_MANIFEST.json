@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.0",
+  "worksheet_id": "AP-02-140503",
+  "description": "Fail-closed evidence ledger for Preview 6. PARTIAL and blocked claims are intentionally not release-acceptable. A PASS requires at least one inspectable evidence reference with SHA-256 and source_revision equal to the exact release commit.",
+  "last_reviewed": "2026-12-01",
+  "claims": {
+    "WKS-01": {
+      "status": "PARTIAL",
+      "evidence": [],
+      "partial_evidence": [
+        "Three pinned DR24 OIDs and a two-OID batch were retrieved in earlier live evidence; the latest exact-head Windows run skipped live smoke."
+      ]
+    },
+    "WKS-02": {
+      "status": "PARTIAL",
+      "evidence": [],
+      "partial_evidence": [
+        "LEAVES DR1 source hash and bounded positional candidate evidence exist; physical identity, unmatched/ambiguous adjudication and a complete eligible cohort are not established."
+      ]
+    },
+    "WKS-03": {
+      "status": "PARTIAL",
+      "evidence": [],
+      "partial_evidence": [
+        "Two QC policies have test coverage and limited live use; neither is approved as the production QC policy."
+      ]
+    },
+    "WKS-04": {
+      "status": "PARTIAL",
+      "evidence": [],
+      "partial_evidence": [
+        "The 56-slot DR24-native feature schema has tests and limited live hashes; independent numerical reference validation remains open."
+      ]
+    },
+    "WKS-05": {
+      "status": "BLOCKED",
+      "evidence": [],
+      "partial_evidence": [
+        "No approved labelled cohort and no reproducible XGBoost/LightGBM comparison on the accepted cohort."
+      ]
+    },
+    "WKS-06": {
+      "status": "PARTIAL",
+      "evidence": [],
+      "partial_evidence": [
+        "Existing v0.2 calibration components do not establish calibration for a Preview 6 DR24 model."
+      ]
+    },
+    "WKS-07": {
+      "status": "NOT_VERIFIED",
+      "evidence": [],
+      "partial_evidence": [
+        "No end-to-end measurable abstention evaluation for a Preview 6 model."
+      ]
+    },
+    "WKS-08": {
+      "status": "NOT_MET",
+      "evidence": [],
+      "partial_evidence": [
+        "No distinct anomaly method with evaluation evidence."
+      ]
+    },
+    "WKS-09": {
+      "status": "NOT_VERIFIED",
+      "evidence": [],
+      "partial_evidence": [
+        "No model-bound SHAP evidence and stability checks."
+      ]
+    },
+    "WKS-10": {
+      "status": "NOT_VERIFIED",
+      "evidence": [],
+      "partial_evidence": [
+        "No independent leakage-aware evaluation on the accepted cohort."
+      ]
+    },
+    "WKS-11": {
+      "status": "PARTIAL",
+      "evidence": [],
+      "partial_evidence": [
+        "Hosted Windows installer and GUI smoke passed; clean Park target-machine acceptance and full scientific workflow integration remain open."
+      ]
+    },
+    "WKS-12": {
+      "status": "PARTIAL",
+      "evidence": [],
+      "partial_evidence": [
+        "API and raw batch smoke evidence exists; a shared validated model pipeline is not integrated."
+      ]
+    },
+    "WKS-13": {
+      "status": "PARTIAL",
+      "evidence": [],
+      "partial_evidence": [
+        "Report/export infrastructure exists; accepted model, anomaly and explanation outputs are not demonstrated."
+      ]
+    },
+    "WKS-14": {
+      "status": "NOT_COMPLETE",
+      "evidence": [],
+      "partial_evidence": [
+        "The four worksheet phases are defined; their required outputs are not all evidenced as complete."
+      ]
+    },
+    "WKS-15": {
+      "status": "PARTIAL",
+      "evidence": [],
+      "partial_evidence": [
+        "Quick Start, User Manual and draft release notes exist; complete acceptance evidence and legal distribution terms remain open."
+      ]
+    }
+  }
+}
