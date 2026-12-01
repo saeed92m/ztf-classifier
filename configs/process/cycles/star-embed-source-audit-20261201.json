@@ -49,13 +49,18 @@
       "The StarEmbed audit job produces the compact scientific-validation-heavy artifact consumed by the existing scientific evidence workflow contract.",
       "The workflow now removes raw Parquet payloads in an always-run cleanup step, including when acquisition or audit fails, before uploading compact evidence.",
       "The upload-artifact path now explicitly whitelists only the two evidence manifests, acquisition report and audit report; raw Parquet files cannot enter the artifact even if cleanup fails.",
-      "The heavy StarEmbed acquisition job depends on the successful registry-contract job; acquisition cannot start before the source-audit tests pass."
+      "The heavy StarEmbed acquisition job depends on the successful registry-contract job; acquisition cannot start before the source-audit tests pass.",
+      "First bounded acquisition run 46609097751 pinned StarEmbed revision 33046797fb619f93a991aa4e38a9dc36f27e2d24 and verified package acquisition, but the raw source audit failed closed.",
+      "Raw source audit findings: 42,585 rows, 42,583 unique source IDs; one duplicate source ID within train, one source ID shared across train/test, and 1,620 rows without both g and r bands. Raw source split integrity is therefore not accepted.",
+      "Added a derived group-safe g/r-complete candidate cohort report. It excludes every occurrence of duplicate or cross-split IDs and invalid/incomplete two-band records while preserving the original Parquet files and publisher splits. This is a candidate for feature-adapter testing, not an accepted dataset or WKS-02 PASS."
     ]
   },
   "failure_analysis": {
     "status": "SUPPORTED",
     "root_causes": [
-      "Exact-head Ruff lint identified three unnecessary parenthesis groups and one use of zip() for successive pairs; the code was corrected with direct concatenated strings and itertools.pairwise."
+      "Exact-head Ruff lint identified three unnecessary parenthesis groups and one use of zip() for successive pairs; the code was corrected with direct concatenated strings and itertools.pairwise.",
+      "The published StarEmbed files contain a duplicate source ID within train and a source ID repeated across train/test, which violates the source-provided split-isolation contract.",
+      "The source has 1,620 records without both valid g and r bands. A two-band feature workflow cannot use these rows without an explicit missing-band policy."
     ]
   },
   "regression": {
@@ -72,7 +77,10 @@
       "Review and align the Windows Preview 6 publish job with the same-commit Scientific Validation evidence and explicit third-party rights approval.",
       "Verify the always-run raw-payload cleanup and compact-artifact behavior in a manual heavy acquisition.",
       "Confirm the uploaded artifact contains only the four whitelisted compact evidence files.",
-      "Re-run exact-head lint and full CI after the Ruff fixes."
+      "Re-run exact-head lint and full CI after the Ruff fixes.",
+      "Verify the derived group-safe cohort report and its class coverage on the next bounded acquisition run.",
+      "Measure class-dependent g/r missingness and verify complete class coverage in the derived train/validation/test cohort.",
+      "Confirm time semantics, feature adapter compatibility and third-party rights before model training."
     ]
   },
   "decision": "REVISE",

@@ -23,13 +23,15 @@ def main() -> int:
     )
     print(json.dumps({
         "status": report["status"],
+        "source_snapshot_status": report["source_snapshot_status"],
+        "candidate_cohort_status": report["curated_candidate"]["status"],
         "dataset_revision": report["evidence"]["dataset_revision"],
         "total_rows": report["data_audit"]["total_rows"],
         "unique_source_ids": report["data_audit"]["unique_source_ids"],
         "errors": report["errors"],
         "report": str(args.output),
     }, indent=2, sort_keys=True))
-    return 0 if report["status"] == "PASS" else 2
+    return 0 if report["status"] in {"PASS", "CANDIDATE_WITH_EXCLUSIONS"} else 2
 
 
 if __name__ == "__main__":

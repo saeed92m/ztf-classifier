@@ -294,12 +294,190 @@ def audit_parquet_files(
         "schema": schema_text,
         "files": file_records,
         "errors": errors,
+        "curated_candidate": audit_group_safe_candidate(data_dir),
         "interpretation_limits": [
             "The dataset contains ZTF DR23 light curves, not DR24 observations.",
             "sourceid is a Catalina Surveys DR1 identifier, not a DR24 OID.",
             "The source-provided train/validation/test/anom splits are audited, not regenerated.",
             "A passing source audit does not establish DR24 transfer performance or model accuracy.",
             "The anomaly split is an OOD-labelled holdout; it is not by itself a general scientific anomaly ground truth.",
+        ],
+    }
+
+
+
+
+def _candidate_band_is_valid(band: Any) -> bool:
+    if not isinstance(band, dict):
+        return False
+    length = band.get("length")
+    if isinstance(length, bool) or not isinstance(length, int) or length <= 0:
+        return False
+    arrays: dict[str, list[Any]] = {}
+    for field in ("target", "past_feat_dynamic_real", "mjd"):
+        values = band.get(field)
+        if not isinstance(values, list) or len(values) != length:
+            return False
+        if not all(_finite(value) for value in values):
+            return False
+        arrays[field] = values
+    if any(float(value) <= 0 for value in arrays["past_feat_dynamic_real"]):
+        return False
+    if any(
+        right < left
+        for left, right in pairwise(float(value) for value in arrays["mjd"])
+    ):
+        return False
+    return True
+
+
+def audit_group_safe_candidate(data_dir: Path) -> dict[str, Any]:
+    """Build a reproducible g/r candidate cohort without changing source files or splits."""
+    occurrences: dict[str, list[dict[str, Any]]] = {}
+
+    for split, names in EXPECTED_FILES.items():
+        for name in names:
+            path = data_dir / name
+            if not path.is_file():
+                continue
+            parquet = pq.ParquetFile(path)
+            for batch in parquet.iter_batches(batch_size=512):
+                for row in batch.to_pylist():
+                    source_id = row.get("sourceid")
+                    if not isinstance(source_id, str) or not source_id.strip():
+                        continue
+                    source_id = source_id.strip()
+                    label = row.get("class_str")
+                    label = label.strip() if isinstance(label, str) else ""
+                    bands = row.get("bands_data")
+                    g_r_valid = (
+                        isinstance(bands, dict)
+                        and _candidate_band_is_valid(bands.get("g"))
+                        and _candidate_band_is_valid(bands.get("r"))
+                    )
+                    period = row.get("period")
+                    period_valid = _finite(period) and float(period) > 0
+                    ra, dec = row.get("ra"), row.get("dec")
+                    coordinates_valid = (
+                        _finite(ra)
+                        and _finite(dec)
+                        and 0 <= float(ra) < 360
+                        and -90 <= float(dec) <= 90
+                    )
+                    allowed_label = (
+                        label in OOD_CLASSES if split == "anom" else label in ID_CLASSES
+                    )
+                    occurrences.setdefault(source_id, []).append(
+                        {
+                            "split": split,
+                            "label": label,
+                            "g_r_valid": g_r_valid,
+                            "period_valid": period_valid,
+                            "coordinates_valid": coordinates_valid,
+                            "allowed_label": allowed_label,
+                        }
+                    )
+
+    eligible: dict[str, Counter[str]] = {
+        split: Counter() for split in EXPECTED_FILES
+    }
+    eligible_ids: dict[str, list[str]] = {split: [] for split in EXPECTED_FILES}
+    exclusions: list[dict[str, Any]] = []
+    duplicate_ids = 0
+    cross_split_ids = 0
+    missing_band_ids = 0
+    invalid_curve_ids = 0
+    invalid_label_ids = 0
+
+    for source_id, records in sorted(occurrences.items()):
+        reasons: list[str] = []
+        splits = {record["split"] for record in records}
+        if len(records) > 1:
+            duplicate_ids += 1
+            reasons.append("duplicate_sourceid")
+        if len(splits) > 1:
+            cross_split_ids += 1
+            reasons.append("sourceid_cross_split_leakage")
+        if any(not record["g_r_valid"] for record in records):
+            missing_band_ids += 1
+            reasons.append("missing_or_invalid_g_r_curve")
+        if any(
+            not record["period_valid"] or not record["coordinates_valid"]
+            for record in records
+        ):
+            invalid_curve_ids += 1
+            reasons.append("invalid_period_or_coordinates")
+        if any(not record["allowed_label"] for record in records):
+            invalid_label_ids += 1
+            reasons.append("label_outside_declared_taxonomy")
+
+        if reasons:
+            exclusions.append(
+                {
+                    "sourceid": source_id,
+                    "splits": sorted(splits),
+                    "labels": sorted({record["label"] for record in records}),
+                    "reasons": sorted(set(reasons)),
+                }
+            )
+            continue
+
+        record = records[0]
+        split = record["split"]
+        eligible[split][record["label"]] += 1
+        eligible_ids[split].append(source_id)
+
+    missing_id_classes = {
+        split: sorted(ID_CLASSES - set(eligible[split]))
+        for split in ("train", "validation", "test")
+    }
+    missing_ood_classes = sorted(OOD_CLASSES - set(eligible["anom"]))
+    class_coverage_complete = all(not values for values in missing_id_classes.values())
+    candidate_status = (
+        "READY_FOR_FEATURE_ADAPTER" if class_coverage_complete else "PARTIAL_CLASS_COVERAGE"
+    )
+    split_hashes = {
+        split: hashlib.sha256(
+            ("\n".join(sorted(ids)) + ("\n" if ids else "")).encode("utf-8")
+        ).hexdigest()
+        for split, ids in eligible_ids.items()
+    }
+
+    return {
+        "status": candidate_status,
+        "cohort_definition": (
+            "Preserve the publisher's train/validation/test/anom split. Retain one "
+            "record per sourceid only when it has valid g and r arrays, finite "
+            "measurements, positive magnitude errors, valid period and coordinates, "
+            "and a label in the declared split taxonomy. Exclude every occurrence "
+            "of duplicate or cross-split source IDs. Do not transform timestamps "
+            "or feature values."
+        ),
+        "eligible_rows_by_split": {
+            split: int(sum(counts.values())) for split, counts in eligible.items()
+        },
+        "eligible_class_counts_by_split": {
+            split: dict(sorted(counts.items())) for split, counts in eligible.items()
+        },
+        "eligible_source_id_sha256_by_split": split_hashes,
+        "excluded_unique_source_ids": len(exclusions),
+        "exclusion_counts": {
+            "duplicate_source_ids": duplicate_ids,
+            "cross_split_source_ids": cross_split_ids,
+            "missing_or_invalid_g_r_source_ids": missing_band_ids,
+            "invalid_period_or_coordinate_source_ids": invalid_curve_ids,
+            "invalid_taxonomy_source_ids": invalid_label_ids,
+        },
+        "excluded_source_ids": exclusions,
+        "missing_in_distribution_classes_by_split": missing_id_classes,
+        "missing_ood_classes_in_anom": missing_ood_classes,
+        "limitations": [
+            "This is a candidate cohort manifest, not an accepted training dataset.",
+            "The original Parquet files and publisher splits remain unchanged.",
+            "Source-ID isolation does not prove astrophysical identity across external catalogues.",
+            "The MJD time scale and heliocentric correction remain unverified.",
+            "No feature extraction, model training, calibration or evaluation is performed.",
+            "Third-party rights review is still required before model training or redistribution.",
         ],
     }
 
@@ -386,6 +564,11 @@ def audit_star_embed_dataset(
     evidence = audit_acquisition_evidence(data_dir)
     data = audit_parquet_files(data_dir, expected_total_rows=expected_total_rows)
     errors = evidence["errors"] + data["errors"]
+    candidate_status = data["curated_candidate"]["status"]
+    if not evidence["errors"] and candidate_status == "READY_FOR_FEATURE_ADAPTER":
+        status = "CANDIDATE_WITH_EXCLUSIONS" if data["errors"] else "PASS"
+    else:
+        status = "FAIL"
     return {
         "schema_version": "star-embed-source-audit-v1",
         "benchmark_id": "star_embed_ztf_40k",
@@ -413,6 +596,8 @@ def audit_star_embed_dataset(
         },
         "evidence": evidence,
         "data_audit": data,
-        "status": "PASS" if not errors else "FAIL",
+        "source_snapshot_status": data["status"],
+        "curated_candidate": data["curated_candidate"],
+        "status": status,
         "errors": errors,
     }

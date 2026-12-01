@@ -91,3 +91,50 @@ def test_star_embed_audit_fails_on_unknown_label(tmp_path: Path) -> None:
 
     assert result["status"] == "FAIL"
     assert any("unexpected in-distribution label" in item for item in result["errors"])
+
+
+def test_group_safe_candidate_excludes_duplicate_ids_and_incomplete_gr_curves(
+    tmp_path: Path,
+) -> None:
+    id_labels = ["EW", "EA", "RRab", "RRc", "RRd", "RS CVn", "LPV"]
+    train_rows = [_row(f"CSS_TRAIN_{label}", label) for label in id_labels]
+    train_rows.extend([_row("CSS_DUP", "EW"), _row("CSS_DUP", "EW")])
+    missing_r = _row("CSS_MISSING_R", "EA")
+    missing_r["bands_data"]["r"] = None
+    train_rows.append(missing_r)
+    _write(tmp_path / "train-00000-of-00002.parquet", train_rows[:5])
+    _write(tmp_path / "train-00001-of-00002.parquet", train_rows[5:])
+    _write(
+        tmp_path / "validation-00000-of-00001.parquet",
+        [_row(f"CSS_VAL_{label}", label) for label in id_labels],
+    )
+    _write(
+        tmp_path / "test-00000-of-00001.parquet",
+        [_row(f"CSS_TEST_{label}", label) for label in id_labels],
+    )
+    ood_labels = [
+        "Beta_Lyrae", "Blazhko", "ACEP", "Cep-II", "HADS",
+        "LADS", "ELL", "Hump", "PCEB", "EA_UP",
+    ]
+    _write(
+        tmp_path / "anom-00000-of-00001.parquet",
+        [_row(f"CSS_OOD_{index}", label) for index, label in enumerate(ood_labels)],
+    )
+
+    result = audit_parquet_files(tmp_path, expected_total_rows=33)
+    candidate = result["curated_candidate"]
+
+    assert result["status"] == "FAIL"
+    assert candidate["status"] == "READY_FOR_FEATURE_ADAPTER"
+    assert candidate["eligible_rows_by_split"]["train"] == 7
+    assert candidate["eligible_rows_by_split"]["validation"] == 7
+    assert candidate["eligible_rows_by_split"]["test"] == 7
+    assert candidate["eligible_rows_by_split"]["anom"] == 10
+    assert candidate["exclusion_counts"]["duplicate_source_ids"] == 1
+    assert candidate["exclusion_counts"]["missing_or_invalid_g_r_source_ids"] == 1
+    assert candidate["missing_in_distribution_classes_by_split"] == {
+        "train": [],
+        "validation": [],
+        "test": [],
+    }
+    assert candidate["missing_ood_classes_in_anom"] == []
