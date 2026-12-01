@@ -65,11 +65,6 @@ on:
         required: true
         default: false
         type: boolean
-      scientific_validation_run_id:
-        description: "Optional for build-only runs; required by the publish-preview gate. Use a successful Scientific Validation run ID on main for this exact commit."
-        required: false
-        default: ""
-        type: string
 
 permissions:
   contents: read
@@ -410,8 +405,7 @@ jobs:
       inputs.publish_preview == true &&
       inputs.park_acceptance_confirmed == true &&
       inputs.distribution_terms_confirmed == true &&
-      inputs.third_party_rights_confirmed == true &&
-      inputs.scientific_validation_run_id != ''
+      inputs.third_party_rights_confirmed == true
     needs: windows-build
     runs-on: ubuntu-latest
     permissions:
@@ -429,98 +423,13 @@ jobs:
           name: ztf-classifier-windows-preview-${{ github.sha }}
           path: release-assets
 
-      - name: Verify matching Scientific Validation run
+      - name: Verify all worksheet claims have hashed evidence for this exact commit
         env:
-          VALIDATION_RUN_ID: ${{ inputs.scientific_validation_run_id }}
           EXPECTED_SHA: ${{ github.sha }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python - <<'PY'
-          import json
-          import os
-          import subprocess
-
-          run_id = os.environ["VALIDATION_RUN_ID"]
-          if not run_id.isdigit():
-              raise SystemExit("scientific_validation_run_id must be numeric")
-          run = json.loads(subprocess.check_output([
-              "gh", "api",
-              f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{run_id}",
-          ], text=True))
-          expected = {
-              "name": "Scientific Validation",
-              "status": "completed",
-              "conclusion": "success",
-              "head_branch": "main",
-              "head_sha": os.environ["EXPECTED_SHA"],
-          }
-          mismatches = {
-              key: (run.get(key), value)
-              for key, value in expected.items()
-              if run.get(key) != value
-          }
-          if mismatches:
-              raise SystemExit(
-                  f"Scientific Validation run does not match release SHA: {mismatches}"
-              )
-          if run.get("event") != "workflow_dispatch":
-              raise SystemExit("Scientific Validation must be an explicit heavy workflow_dispatch run")
-          if run.get("path", "").split("@", 1)[0] != ".github/workflows/scientific-validation.yml":
-              raise SystemExit("Validation run did not use the Scientific Validation workflow")
-          print(f"scientific_validation_run={run_id} exact_sha=PASS")
-          PY
-
-      - name: Download DR24 and ALeRCE source evidence
-        uses: actions/download-artifact@v8
-        with:
-          name: scientific-validation-external-source-evidence
-          path: scientific-evidence/external_source_evidence
-          run-id: ${{ inputs.scientific_validation_run_id }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Download frozen ALeRCE reference evidence
-        uses: actions/download-artifact@v8
-        with:
-          name: frozen-reference-evidence-alerce_reference_frozen_20200609
-          path: scientific-evidence/frozen_reference
-          run-id: ${{ inputs.scientific_validation_run_id }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Verify external source evidence
-        shell: bash
-        run: |
-          set -euo pipefail
-          test -s scientific-evidence/external_source_evidence/ztf_dr24_source_subset/response.tsv.evidence.json
-          test -s scientific-evidence/external_source_evidence/alerce_reference/response.tsv.evidence.json
-          test -s scientific-evidence/frozen_reference/evidence_manifest.json
-          python - <<'PY'
-          import json
-          from pathlib import Path
-
-          root = Path("scientific-evidence")
-          for relative in (
-              "external_source_evidence/ztf_dr24_source_subset/response.tsv.evidence.json",
-              "external_source_evidence/alerce_reference/response.tsv.evidence.json",
-          ):
-              payload = json.loads((root / relative).read_text(encoding="utf-8"))
-              if payload.get("immutable") is not True:
-                  raise SystemExit(f"External source evidence is not immutable: {relative}")
-
-          frozen = json.loads(
-              (root / "frozen_reference/evidence_manifest.json").read_text(encoding="utf-8")
-          )
-          if frozen.get("benchmark_id") != "alerce_reference_frozen_20200609":
-              raise SystemExit("Frozen ALeRCE benchmark identity mismatch")
-          if frozen.get("archive") != "files_for_lc_classifier_SanchezSaez2020.tar.gz":
-              raise SystemExit("Frozen ALeRCE archive name mismatch")
-          if frozen.get("md5") != "f0c8c47fb530613718a3cf0c4678a3e4":
-              raise SystemExit("Frozen ALeRCE archive MD5 mismatch")
-          import re
-          if not re.fullmatch(r"[0-9a-f]{64}", frozen.get("sha256", "")):
-              raise SystemExit("Frozen ALeRCE SHA-256 is missing or malformed")
-          print("external_source_evidence=PASS")
-          print("frozen_reference_identity=PASS")
-          PY
+          python src/ztf_classifier/validation/preview6_acceptance_manifest.py \
+            --manifest docs/acceptance/PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json \
+            --expected-commit "$EXPECTED_SHA"
 
       - name: Verify release payload
         shell: bash
