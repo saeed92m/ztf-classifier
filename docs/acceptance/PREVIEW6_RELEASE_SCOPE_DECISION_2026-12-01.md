@@ -77,3 +77,6 @@ The committed scope manifest must not contain a self-referential `source_revisio
 ## Decision status
 
 **Scoped release profile approved for implementation. Publication remains NO-GO until the release gate passes and the required owner confirmations are supplied.**
+
+
+> **Superseded for final acceptance on 2026-12-02:** The Project Owner has directed that Preview 6 must demonstrate the complete functional and technical claims of AP-02-140503 in the installed Windows product. The Phase 1-only profile below is retained as historical decision context and is not the final acceptance target. See [Preview 6 — Full Park Worksheet Acceptance Target](PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md). Publication remains NO-GO until all applicable worksheet claims pass with exact-release evidence.
