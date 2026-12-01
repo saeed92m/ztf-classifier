@@ -233,7 +233,10 @@ def build_estimators(n_classes: int, seed: int) -> dict[str, Any]:
 
 
 def score_fold(
-    y_true: np.ndarray, probabilities: np.ndarray, n_classes: int
+    y_true: np.ndarray,
+    probabilities: np.ndarray,
+    n_classes: int,
+    predictions: np.ndarray | None = None,
 ) -> dict[str, float]:
     expected_shape = (len(y_true), n_classes)
     if probabilities.shape != expected_shape:
@@ -245,7 +248,14 @@ def score_fold(
     if not np.allclose(probabilities.sum(axis=1), 1.0, atol=1e-6):
         raise ValueError("Model probabilities do not sum to one.")
 
-    predictions = probabilities.argmax(axis=1)
+    if predictions is None:
+        predictions = probabilities.argmax(axis=1)
+    else:
+        predictions = np.asarray(predictions, dtype=int)
+        if predictions.shape != y_true.shape:
+            raise ValueError("Prediction vector shape does not match labels.")
+        if ((predictions < 0) | (predictions >= n_classes)).any():
+            raise ValueError("Predictions contain an unknown class index.")
     one_hot = np.eye(n_classes, dtype=float)[y_true]
     return {
         "accuracy": float(accuracy_score(y_true, predictions)),
@@ -295,8 +305,16 @@ def evaluate_models(
             estimator = build_estimators(n_classes, SEED + split_index)[model_name]
             estimator.fit(X.iloc[train_index], y[train_index])
             probabilities = estimator.predict_proba(X.iloc[test_index])
-            fold_scores = score_fold(y[test_index], probabilities, n_classes)
-            predictions = probabilities.argmax(axis=1)
+            predictions = estimator.predict(X.iloc[test_index]).astype(int)
+            if model_name != "uniform_chance" and not np.array_equal(
+                predictions, probabilities.argmax(axis=1)
+            ):
+                raise ValueError(
+                    f"{model_name} predict and predict_proba class orders differ."
+                )
+            fold_scores = score_fold(
+                y[test_index], probabilities, n_classes, predictions=predictions
+            )
             confusion += confusion_matrix(
                 y[test_index], predictions, labels=np.arange(n_classes)
             )
