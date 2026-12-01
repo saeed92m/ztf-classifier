@@ -592,7 +592,9 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
                 "Classification was not evaluated"
                 in page.locator("#dr24Status").inner_text()
             )
-            assert page.locator("#dr24FeatureResult-707 .dr24-feature-report-button").is_visible()
+            assert page.locator(
+                "#dr24FeatureResult-707 .dr24-feature-report-button"
+            ).is_visible()
             with page.expect_download(timeout=10_000) as feature_report_info:
                 page.locator("#dr24FeatureResult-707 .dr24-feature-report-button").click()
             feature_report = Path(feature_report_info.value.path()).read_text(encoding="utf-8")
