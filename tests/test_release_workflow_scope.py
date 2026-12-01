@@ -147,7 +147,9 @@ def _valid_preview6_scope_manifest(scope_file: Path) -> dict:
     }
 
 
-def test_preview6_scope_manifest_accepts_explicit_development_plan(tmp_path: Path) -> None:
+def test_preview6_scope_manifest_accepts_explicit_development_plan(
+    tmp_path: Path,
+) -> None:
     from ztf_classifier.validation.preview6_acceptance_manifest import (
         validate_manifest,
     )
@@ -158,7 +160,9 @@ def test_preview6_scope_manifest_accepts_explicit_development_plan(tmp_path: Pat
     assert errors == []
 
 
-def test_preview6_scope_manifest_rejects_unverified_release_claim(tmp_path: Path) -> None:
+def test_preview6_scope_manifest_rejects_unverified_release_claim(
+    tmp_path: Path,
+) -> None:
     from ztf_classifier.validation.preview6_acceptance_manifest import (
         validate_manifest,
     )
@@ -167,7 +171,9 @@ def test_preview6_scope_manifest_rejects_unverified_release_claim(tmp_path: Path
     payload["claims"]["WKS-04"]["status"] = "PARTIAL"
     errors = validate_manifest(payload, "a" * 40, tmp_path)
 
-    assert any("WKS-04 is a release claim and must be PASS" in error for error in errors)
+    assert any(
+        "WKS-04 is a release claim and must be PASS" in error for error in errors
+    )
 
 
 def test_preview6_scope_manifest_rejects_unapproved_development_plan_item(
@@ -224,7 +230,10 @@ def test_preview6_scope_manifest_requires_full_commit_sha(tmp_path: Path) -> Non
     payload = _valid_preview6_scope_manifest(tmp_path / "scope.md")
     errors = validate_manifest(payload, "not-a-commit", tmp_path)
 
-    assert any("expected_commit must be a full lowercase 40-character Git SHA" in error for error in errors)
+    assert any(
+        "expected_commit must be a full lowercase 40-character Git SHA" in error
+        for error in errors
+    )
 
 
 def test_preview6_runtime_evidence_selects_exact_commit_main_push() -> None:
