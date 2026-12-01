@@ -172,7 +172,10 @@ class SourceAuditTests(unittest.TestCase):
                     source_num = class_index * 10 + index
                     rows.append(
                         (
-                            f"ASASSN-V J1234{source_num:02d}.00+1234{source_num:02d}.0",
+                            (
+                                f"ASASSN-V J1234{source_num:02d}.00"
+                                f"+1234{source_num:02d}.0"
+                            ),
                             "g",
                             label,
                         )
