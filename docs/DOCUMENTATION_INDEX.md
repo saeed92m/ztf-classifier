@@ -10,7 +10,8 @@
 ## Current operational documents
 
 - [README](../README.md) — product summary, current status and usage.
-- [Handbook v3.1](HANDBOOK_UPDATED_v3.1.md) — operating rules, baseline, current blockers and release policy.
+- [Handbook v3.2](HANDBOOK_UPDATED_v3.1.md) — operating rules, baseline, current blockers and release policy.
+- [Preview 6 owner decision (2026-12-02)](acceptance/PREVIEW6_CPVS_EXCLUSION_DECISION_2026-12-02.md) — binding scope and release boundary.
 - [Project Status & Execution Ledger](PROJECT_STATUS_AND_EXECUTION_LEDGER_2026-11-29.md) — exact evidence, PR state and next actions.
 - [Park Preview 6 Roadmap](roadmap/PLATFORM_EXPANSION_ROADMAP.md) — active acceptance path and deferred strategic work.
 - [Think Tank Session 14](THINK_TANK_SESSION_2026-11-29_DOCUMENTATION_AND_SCOPE_REVIEW.md) — simulated 16-seat review and Red Team findings.
