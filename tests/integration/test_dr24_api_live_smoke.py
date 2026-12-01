@@ -44,6 +44,9 @@ EXPECTED = {
 }
 
 
+BATCH_OIDS = (264114400013085, 264214400000912)
+
+
 @pytest.mark.skipif(
     os.getenv("ZTF_DR24_LIVE_TEST") != "1",
     reason="Set ZTF_DR24_LIVE_TEST=1 to run the bounded live HATS integration test.",
@@ -158,7 +161,7 @@ def test_live_dr24_api_matches_verified_hats_payloads(tmp_path: Path) -> None:
             }
         )
 
-    batch_oids = [264114400013085, 264214400000912]
+    batch_oids = list(BATCH_OIDS)
     batch_response = client.post(
         "/v1/dr24/lightcurves",
         json={"objectids": batch_oids},
@@ -208,3 +211,14 @@ def test_live_dr24_api_matches_verified_hats_payloads(tmp_path: Path) -> None:
         output_path = Path(output)
         output_path.parent.mkdir(parents=True, exist_ok=True)
         output_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+
+def test_live_smoke_fixture_is_strictly_bounded() -> None:
+    assert tuple(EXPECTED) == (
+        264114400013085,
+        264214400000912,
+        278115200026587,
+    )
+    assert len(EXPECTED) == 3
+    assert len(BATCH_OIDS) == 2
+    assert set(BATCH_OIDS).issubset(EXPECTED)
