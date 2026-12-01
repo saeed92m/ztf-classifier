@@ -1,3 +1,7 @@
+> **Owner decision — 2026-12-02 (binding for Preview 6):** Preview 6 is the full Windows-installable demonstrator for Park worksheet AP-02-140503, WKS-01–WKS-15. The 11,602-object CPVS discrepancy and all CPVS reconstruction work are explicitly outside Preview 6. They are not release blockers, acceptance criteria, tests, release-note content, installer content, Park-demo content or release evidence. Do not reopen CPVS as a Preview 6 task. Preserve Preview 5 and frozen v0.2.0; do not lower scientific criteria or claim unverified results. WKS-14 is schedule/phase evidence, not a model feature. A skipped check is NOT RUN / NOT VERIFIED, never PASS.
+
+---
+
 # Preview 6 — Full Park Worksheet Acceptance Target
 
 - Date: 2026-12-02
@@ -62,7 +66,7 @@ No synthetic prediction, fabricated confidence, mock anomaly score or fixture-on
 - Do not use OOD score as a substitute for scientific anomaly detection.
 - Do not report calibrated probabilities until calibration has been fitted and evaluated on an appropriate held-out set.
 - Do not claim model performance from fixture tests, synthetic data, or source retrieval success.
-- Preserve the CPVS discrepancy as an explicit unresolved scientific issue. It is not silently resolved by Preview 6 and must not be hidden in reports.
+- CPVS reconstruction is explicitly outside Preview 6. It is not a Preview 6 requirement, blocker, acceptance criterion, test, report item, release-note item or Park demonstration item. Do not reopen it as Preview 6 work.
 - Do not expand this release into unrelated CIN, cross-platform packaging or other roadmap work unless a worksheet claim requires it.
 
 ## 5. Release gates
