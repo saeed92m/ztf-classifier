@@ -27,19 +27,16 @@
   ],
   "measurement": {
     "metrics": {
-      "ci_format": {
-        "status": "PENDING"
+      "correctness": {
+        "status": "NOT_MEASURED"
       },
-      "ci_tests": {
-        "status": "PENDING"
+      "reliability": {
+        "status": "NOT_MEASURED"
       },
-      "windows_build": {
-        "status": "PENDING"
+      "scientific_validity": {
+        "status": "NOT_MEASURED"
       },
-      "exact_main_dr24_smoke": {
-        "status": "PENDING"
-      },
-      "scientific_classifier_validity": {
+      "reproducibility": {
         "status": "NOT_MEASURED"
       }
     }
