@@ -69,7 +69,9 @@ def current_revision() -> str | None:
         return None
 
 
-def load_benchmark(project_root: Path) -> tuple[pd.DataFrame, list[str], list[str], dict[str, Any]]:
+def load_benchmark(
+    project_root: Path,
+) -> tuple[pd.DataFrame, list[str], list[str], dict[str, Any]]:
     dataset_path = project_root / "data/processed/benchmark_v0.2/features.parquet"
     manifest_path = project_root / "data/processed/benchmark_v0.2/dataset_manifest.json"
     config_path = project_root / "configs/datasets/benchmark_v0.2.json"
@@ -115,8 +117,7 @@ def load_benchmark(project_root: Path) -> tuple[pd.DataFrame, list[str], list[st
         for key, value in frame["class"].value_counts().to_dict().items()
     }
     expected_counts = {
-        str(key): int(value)
-        for key, value in manifest["class_counts"].items()
+        str(key): int(value) for key, value in manifest["class_counts"].items()
     }
     if observed_counts != expected_counts:
         raise ValueError("Observed class counts do not match the dataset manifest.")
@@ -153,7 +154,9 @@ def load_benchmark(project_root: Path) -> tuple[pd.DataFrame, list[str], list[st
         },
         "classifier_version_counts": {
             str(key): int(value)
-            for key, value in frame["classifier_version"].value_counts(dropna=False).items()
+            for key, value in frame["classifier_version"]
+            .value_counts(dropna=False)
+            .items()
         },
         "label_probability": label_probability_summary,
         "feature_missing_values": int(features.isna().sum().sum()),
