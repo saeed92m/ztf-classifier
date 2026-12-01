@@ -1,5 +1,7 @@
 # ZTF Classifier — Preview 6 Park Demonstrator Brief
 
+> **Status update — 2026-12-02:** This brief describes the historical Phase 1 DR24 feature-analysis demonstrator. It is not the final Park acceptance brief. The Project Owner now requires Preview 6 to demonstrate the full worksheet AP-02-140503 (WKS-01–WKS-15) in the installed Windows application. This document must be replaced by a complete end-to-end demonstrator brief after the full workflow is implemented and verified. See [the full worksheet acceptance target](PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md).
+
 **Date:** 2026-12-01  
 **Release profile:** Phase 1 experimental DR24 feature-analysis demonstrator  
 **Product version:** Windows Desktop Preview 0.1.0-preview.6  

@@ -1,5 +1,7 @@
 # Preview 6 Release Scope Decision — 2026-12-01
 
+> **Current owner direction — 2026-12-02:** The Phase 1-only release profile below is superseded as the final Preview 6 acceptance target. Preview 6 must demonstrate the full functional and technical claims in worksheet AP-02-140503 (WKS-01–WKS-15) in the installed Windows application. See [the full worksheet acceptance target](PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md). This historical decision and its exact evidence are retained for traceability; they must not be used to claim that the full worksheet has been met. Publication remains NO-GO until the new target passes.
+
 ## Decision
 
 Preview 6 is scoped as a **Phase 1 experimental DR24 feature-analysis demonstrator**.
@@ -77,3 +79,6 @@ The committed scope manifest must not contain a self-referential `source_revisio
 ## Decision status
 
 **Scoped release profile approved for implementation. Publication remains NO-GO until the release gate passes and the required owner confirmations are supplied.**
+
+
+> **Superseded for final acceptance on 2026-12-02:** The Project Owner has directed that Preview 6 must demonstrate the complete functional and technical claims of AP-02-140503 in the installed Windows product. The Phase 1-only profile below is retained as historical decision context and is not the final acceptance target. See [Preview 6 — Full Park Worksheet Acceptance Target](PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md). Publication remains NO-GO until all applicable worksheet claims pass with exact-release evidence.
