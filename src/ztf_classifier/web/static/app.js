@@ -834,7 +834,9 @@ async function downloadDesktopRawExport() {
       ? "Export saved to owning workspace · SHA-256 " + metadata.sha256.slice(0, 12)
       : "Restored workspace export downloaded");
     const status = document.getElementById("dr24Status");
-    if (status) status.textContent = "Raw JSON export saved and download started.";
+    if (status) status.textContent = metadata
+      ? "Raw JSON export saved and download started."
+      : "Restored workspace export download started.";
   } catch (error) {
     const detail = error.message || "The export could not be saved.";
     setConnectionState("Workspace export failed (" + (error.status || "storage") + ")", false);
