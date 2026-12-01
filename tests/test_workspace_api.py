@@ -383,7 +383,8 @@ def test_export_is_saved_to_owning_workspace_after_active_workspace_switch(
         "status": "RUNNING",
         "requested_oids": [123456],
     }
-    assert client.post("/v1/workspaces/operations", json=running_payload).status_code == 200
+    running = client.post("/v1/workspaces/operations", json=running_payload)
+    assert running.status_code == 200
     completed = {
         **running_payload,
         "status": "SUCCEEDED",
@@ -391,7 +392,8 @@ def test_export_is_saved_to_owning_workspace_after_active_workspace_switch(
         "missing_oids": [],
         "payload_sha256_by_oid": {"123456": "a" * 64},
     }
-    assert client.post("/v1/workspaces/operations", json=completed).status_code == 200
+    completion = client.post("/v1/workspaces/operations", json=completed)
+    assert completion.status_code == 200
 
     second = client.post("/v1/workspaces", json={"name": "Other active workspace"})
     second_id = second.json()["workspace_id"]
