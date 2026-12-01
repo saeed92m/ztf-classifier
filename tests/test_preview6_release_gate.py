@@ -4,7 +4,9 @@ import json
 from pathlib import Path
 
 from ztf_classifier.validation.preview6_acceptance_manifest import (
+    ALLOWED_DEVELOPMENT_PLAN_CLAIMS,
     EXPECTED_CLAIMS,
+    EXPECTED_RELEASE_CLAIMS,
     validate_manifest,
 )
 
@@ -13,22 +15,44 @@ MANIFEST_PATH = ROOT / "docs/acceptance/PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.js
 
 
 def _passing_manifest(commit: str) -> dict:
-    return {
-        "schema_version": "1.0",
-        "worksheet_id": "AP-02-140503",
-        "claims": {
-            claim_id: {
-                "status": "PASS",
-                "evidence": [
-                    {
-                        "reference": f"artifact://{claim_id.lower()}",
-                        "sha256": "a" * 64,
-                        "source_revision": commit,
-                    }
+    claims = {}
+    for claim_id in EXPECTED_CLAIMS:
+        if claim_id in ALLOWED_DEVELOPMENT_PLAN_CLAIMS:
+            claims[claim_id] = {
+                "status": "DEVELOPMENT_PLAN",
+                "scope_rationale": "Not claimed in this Phase 1 demonstrator.",
+                "scope_evidence": [
+                    "docs/acceptance/PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-01.md"
                 ],
+                "evidence": [],
             }
-            for claim_id in EXPECTED_CLAIMS
+        else:
+            claims[claim_id] = {
+                "status": "IN_SCOPE",
+                "evidence_requirements": ["exact-release runtime evidence"],
+                "evidence": [],
+            }
+
+    return {
+        "schema_version": "2.0",
+        "worksheet_id": "AP-02-140503",
+        "release_scope": {
+            "profile": "PHASE_1_FEATURE_ANALYSIS_DEMONSTRATOR",
+            "worksheet_basis": {
+                "section": "2-10",
+                "rationale": (
+                    "Unimplemented or unvalidated capabilities remain in the "
+                    "development plan."
+                ),
+            },
+            "claimed_wks": sorted(EXPECTED_RELEASE_CLAIMS),
+            "development_plan_wks": sorted(ALLOWED_DEVELOPMENT_PLAN_CLAIMS),
+            "commit_binding": (
+                "Exact commit binding is checked by runtime build and smoke evidence."
+            ),
+            "limitations": ["No model inference or scientific model validation."],
         },
+        "claims": claims,
     }
 
 
@@ -121,29 +145,39 @@ def test_live_dr24_source_access_requires_explicit_heavy_opt_in() -> None:
     )
 
 
-def test_current_worksheet_manifest_is_fail_closed() -> None:
+def test_current_worksheet_manifest_is_a_scope_manifest_not_runtime_pass() -> None:
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     assert set(manifest["claims"]) == set(EXPECTED_CLAIMS)
-    assert any(claim["status"] != "PASS" for claim in manifest["claims"].values())
-    assert all(not claim["evidence"] for claim in manifest["claims"].values())
-    errors = validate_manifest(manifest, "b" * 40)
-    assert len(errors) >= len(EXPECTED_CLAIMS)
+    assert set(manifest["release_scope"]["claimed_wks"]) == EXPECTED_RELEASE_CLAIMS
+    assert (
+        set(manifest["release_scope"]["development_plan_wks"])
+        == ALLOWED_DEVELOPMENT_PLAN_CLAIMS
+    )
+    for claim_id, claim in manifest["claims"].items():
+        expected_status = (
+            "DEVELOPMENT_PLAN"
+            if claim_id in ALLOWED_DEVELOPMENT_PLAN_CLAIMS
+            else "IN_SCOPE"
+        )
+        assert claim["status"] == expected_status
+        assert claim["evidence"] == []
+    assert validate_manifest(manifest, "b" * 40, ROOT) == []
 
 
-def test_manifest_accepts_all_fifteen_claims_only_with_exact_commit_hashes() -> None:
+def test_manifest_accepts_the_approved_phase_one_scope() -> None:
     commit = "b" * 40
-    errors = validate_manifest(_passing_manifest(commit), commit)
+    errors = validate_manifest(_passing_manifest(commit), commit, ROOT)
     assert errors == []
 
 
-def test_manifest_rejects_missing_claims_and_stale_or_malformed_evidence() -> None:
+def test_manifest_rejects_missing_claims_and_invalid_scope_assignments() -> None:
     commit = "b" * 40
     manifest = _passing_manifest(commit)
     del manifest["claims"]["WKS-15"]
-    manifest["claims"]["WKS-01"]["evidence"][0]["source_revision"] = "c" * 40
-    manifest["claims"]["WKS-02"]["evidence"][0]["sha256"] = "not-a-hash"
+    manifest["claims"]["WKS-01"]["status"] = "PASS"
+    manifest["release_scope"]["development_plan_wks"].append("WKS-03")
 
-    errors = validate_manifest(manifest, commit)
+    errors = validate_manifest(manifest, commit, ROOT)
     assert any("missing worksheet claims: WKS-15" in error for error in errors)
-    assert any("WKS-01.evidence[0].source_revision" in error for error in errors)
-    assert any("WKS-02.evidence[0].sha256" in error for error in errors)
+    assert any("WKS-01 is a release claim and must be IN_SCOPE" in error for error in errors)
+    assert any("development_plan_wks does not match" in error for error in errors)
