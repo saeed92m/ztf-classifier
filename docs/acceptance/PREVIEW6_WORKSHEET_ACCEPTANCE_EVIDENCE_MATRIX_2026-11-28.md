@@ -819,3 +819,22 @@ This addendum records the latest inspected GitHub Actions evidence for PR #329. 
 - Windows artifact ID: `15464409524`; size 174,445,603 bytes; archive SHA-256 `f9c5d2cfa14d3dbc04b00b907cadbe99762deec4891ef91f5ddbe73eed9b5837`; expires 2026-12-15 08:13 UTC. This is a temporary workflow artifact, not a GitHub Release.
 - Current disposition remains **NO-GO**. The latest run does not close WKS-02, WKS-05–WKS-10, full end-to-end WKS-11–WKS-13, or the four phase outputs in WKS-14. WKS-01/WKS-03/WKS-04 still require the bounded live source evidence and/or independent numerical validation identified above. Park clean-machine acceptance and written evaluation/distribution terms remain outstanding.
 
+## Worksheet-only release-gate correction — 2026-12-01
+
+The Preview 6 Windows publication workflow previously required a successful same-commit Scientific Validation run and downloaded generic DR24/ALeRCE source evidence plus the frozen historical ALeRCE reference. The controlling worksheet AP-02-140503 does not identify the frozen historical ALeRCE reference as a Preview 6 acceptance claim. Requiring it in the Windows publish job imported an unrelated historical-validation requirement into the worksheet release path.
+
+The release job now validates `docs/acceptance/PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json` directly. The validator requires:
+- exactly WKS-01 through WKS-15;
+- every claim status to be `PASS`;
+- at least one evidence record per claim;
+- a non-empty evidence reference;
+- a lowercase 64-character SHA-256 digest; and
+- an evidence source revision equal to the exact release commit.
+
+The bounded live DR24 smoke remains required for WKS-01. Manual Park acceptance, written distribution terms and third-party rights confirmation remain explicit publication conditions. The Preview 6 release notes remain `DRAFT — NO-GO`.
+
+The new manifest records the inspected current states. It deliberately marks no WKS claim as `PASS`. Therefore the release gate remains closed. This change corrects the release criteria; it does not complete the scientific or product work.
+
+The separate historical ALeRCE reference and broader scientific validation work remain preserved as independent project records. They are not deleted or declared invalid. They are simply not additional Preview 6 worksheet gates.
+
+**Validation status:** PENDING exact-head CI and regression checks. No merge, tag, release or distribution is authorized.
