@@ -16,7 +16,7 @@ from ztf_classifier.api.config import ApiSettings
 from ztf_classifier.application.observations import ObservationService
 from ztf_classifier.io.dr24_lightcurve import DR24LightcurveBackend
 
-EXPECTED = {
+# Pinned OIDs and a two-OID batch keep the live source request count deterministic.\nEXPECTED = {
     264114400013085: {
         "filterid": 1,
         "fieldid": 264,
