@@ -136,3 +136,20 @@ This may be an older or exploratory script. It does not prove that the released 
 ### Disposition
 
 **WKS-02 remains NOT VERIFIED.** StarEmbed remains the strongest current candidate, but it is not approved for model training until the source-release discrepancy and rights review are resolved. Preserve the raw-source FAIL and group-safe candidate as separate states. Do not change the 32-observation rule or the publisher's splits to force a match.
+
+
+## Acceptance-scope clarification — 2026-12-01
+
+The earlier wording in Section 1 that could be read as requiring every training record to be associated with a DR24 OID is superseded.
+
+Worksheet AP-02-140503 Section 2-10 requires public labelled training data with a pinned version, object identifiers, label provenance and processing history. It does **not** generally require a DR24 cross-match for every training record. WKS-01 separately covers DR24 ingestion. A DR24 association is required only when the product makes a specific identity, overlap or transfer claim.
+
+For a standalone labelled ZTF training dataset, WKS-02 must instead establish:
+- exact source revision and file hashes;
+- source identifiers and label provenance;
+- taxonomy and split definitions;
+- source data release and time semantics;
+- data-quality exclusions and duplicate/split isolation;
+- applicable licence and third-party rights.
+
+This clarification prevents an unnecessary cross-match gate. It does not waive the unresolved StarEmbed DR23-versus-DR14 source-lineage discrepancy or the rights review. StarEmbed remains a candidate, not an accepted training cohort.
