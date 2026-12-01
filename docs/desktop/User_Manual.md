@@ -1,6 +1,6 @@
 # ZTF Classifier Windows Preview - User Manual
 
-**Version:** 0.1.0-preview.1
+**Version:** 0.1.0-preview.6
 
 ## Purpose
 
@@ -11,15 +11,16 @@ Supported functions:
 - Retrieve 1 to 10 positive, unique ZTF object IDs per request.
 - Display source-native HMJD and magnitude light curves.
 - Inspect raw epoch records, diagnostic QC, descriptive statistics, and provenance.
+- Compute experimental source-native DR24 features for one OID and filter.
 - Save and restore raw JSON exports with QC and provenance.
 
 This is a data-inspection prototype. It is not a scientifically accepted classifier for the Park target population.
 
 ## Install
 
-1. Download the installer and SHA256SUMS.txt from the GitHub Pre-release.
-2. In PowerShell, run: Get-FileHash .\ZTFClassifier-0.1.0-preview.1-Setup.exe -Algorithm SHA256
-3. Compare the hash with SHA256SUMS.txt.
+1. Download the Preview 6 installer and SHA256SUMS.txt from the verified `Windows Desktop Preview Build` workflow artifact named `ztf-classifier-windows-preview-<commit>`.
+2. In PowerShell, run: `Get-FileHash .\ZTFClassifier-0.1.0-preview.6-Setup.exe -Algorithm SHA256`.
+3. Compare the hash with SHA256SUMS.txt. No public pre-release is approved at this stage.
 4. Run the installer.
 5. Start ZTF Classifier from the Desktop shortcut or Start Menu.
 
@@ -54,7 +55,7 @@ The plot uses source-native HMJD and magnitude values. It shows reported magnitu
 
 The plot omits rows without finite numeric HMJD/magnitude pairs. Those rows remain in the raw payload and export. Descriptive statistics include all finite HMJD/magnitude pairs regardless of catalogue flags. No epoch filtering is applied.
 
-Descriptive statistics are not model features. Diagnostic QC is not a production-approved quality mask.
+Descriptive statistics are not model features. The separate DR24 feature action returns experimental features only. Diagnostic QC is not a production-approved quality mask.
 
 ## Provenance and export
 
@@ -64,15 +65,35 @@ After a successful retrieval, select Download raw JSON + QC. The application sav
 
 To restore the latest export, open Workspaces and select Restore export. Then open Reports and exports and download the restored JSON.
 
+## Experimental DR24 feature analysis
+
+For each DR24 record, select a quality policy and choose **Compute experimental features**.
+
+- `strict_clean` uses `catflags == 0`.
+- `likely_usable` uses `catflags < 32768`.
+- The endpoint requires finite HMJD, magnitude and positive magnitude error.
+- HMJD is used directly. No time conversion is applied.
+- Native magnitude is used. No color correction is applied.
+- The feature request accepts one OID, filter, field and quadrant.
+- The schema contains 56 fixed feature slots. The absent band remains null.
+- Null values are not imputed.
+- The response includes the source, release, selected epoch counts, parameter manifest, input SHA-256, feature-order SHA-256 and canonical feature-output SHA-256.
+- Select **Export Markdown report** to download a report containing the feature values, diagnostics, provenance hashes and limitations.
+- The action does not perform classification or produce probabilities.
+
+The feature schema is experimental and is not approved for production inference. It is not compatible with the frozen v0.2.0 model.
+
 ## Limitations
 
 - Internet access is required for live DR24 retrieval.
 - Each request is limited to 1–10 OIDs.
-- No HMJD-to-MJD conversion, magnitude conversion, epoch filtering, production quality mask, frozen model feature generation, or cross-OID source grouping is performed.
+- The raw-data view does not convert HMJD to MJD or apply magnitude correction.
+- The experimental feature action filters a copy of the epochs under the selected QC policy. It does not change the raw payload.
+- The experimental feature schema is not compatible with the frozen v0.2.0 model. No model inference is performed.
+- Cross-OID grouping is not performed. The feature action rejects mixed OIDs, filters, fields, or quadrants.
 - Classification, calibrated probabilities, abstention, anomaly detection, and transferability are not accepted for the Park target population.
 - Do not present raw summaries as model predictions.
 - A ZTF OID is a catalogue identifier. It does not prove physical-source identity.
-- CPVS candidate-membership discrepancy remains an open scientific validation blocker.
 - A successful desktop build is not scientific validation.
 
 ## Troubleshooting
@@ -88,4 +109,21 @@ To restore the latest export, open Workspaces and select Restore export. Then op
 
 ## Scientific status
 
-This preview demonstrates desktop packaging, local workspace handling, bounded DR24 raw-data retrieval, diagnostic QC, descriptive summaries, and provenance-aware export. It does not complete the four-phase Park scientific acceptance plan. Model authentication, DR24-to-feature compatibility, labelled cohort verification, calibrated classification, abstention, anomaly detection, explainability, and independent/temporal validation remain separate acceptance requirements.
+This preview demonstrates desktop packaging, local workspace handling, bounded DR24 raw-data retrieval, diagnostic QC, descriptive summaries, and provenance-aware export. It adds experimental source-native DR24 feature extraction for one OID and one filter. The feature path preserves HMJD and native magnitudes. It does not apply color correction, combine OIDs, or invoke a model. The feature schema is not compatible with the frozen v0.2.0 model. The four-phase Park scientific acceptance plan remains incomplete. Labelled cohort verification, a separately versioned DR24 model, calibrated classification, abstention, anomaly detection, explainability, and independent/temporal validation remain separate acceptance requirements.
+
+## Experimental DR24 feature analysis
+
+For each DR24 record, select a quality policy and choose **Compute experimental features**.
+
+- `strict_clean` uses `catflags == 0`.
+- `likely_usable` uses `catflags < 32768`.
+- The endpoint requires finite HMJD, magnitude and positive magnitude error.
+- HMJD is used directly. No time conversion is applied.
+- Native magnitude is used. No color correction is applied.
+- The feature request accepts one OID, filter, field and quadrant.
+- Features for an absent band remain null. The application does not impute them.
+- Select **Export Markdown report** to download the feature table, diagnostics, provenance hashes and limitations.
+- The action does not perform classification or produce probabilities.
+
+The feature schema is experimental and is not approved for production inference. See the scientific feature contract in the repository documentation.
+

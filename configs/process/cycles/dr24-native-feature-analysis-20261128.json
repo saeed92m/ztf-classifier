@@ -1,0 +1,162 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "dr24-native-feature-analysis-20261128",
+  "objective": "Connect indexed DR24 HATS source-native observations to a separate, versioned single-OID feature-analysis path and prepare a distinct Preview 6 Windows candidate installer without publishing a release.",
+  "previous_knowledge_consumed": [
+    "Main contains bounded DR24 HATS raw retrieval and descriptive diagnostics, but the normal analysis executor remains ALeRCE-backed.",
+    "The frozen v0.2 feature extractor expects MJD, fid, mag and magerr and must not receive DR24 HMJD through a silent rename.",
+    "DR24 HMJD is HJD minus 2400000.5; native mag assumes AB g-r=0 and clrcoeff requires a known source color.",
+    "A DR24 OID is scoped by filter, field and quadrant. Different OIDs must not be grouped without confirmed source identity.",
+    "The frozen baseline_v0.2 production artifact remains unavailable in the current repository and cannot be substituted by the lab-smoke artifact.",
+    "The active Windows desktop workflow and installer still used Preview 5 version strings, filenames, release tag and notes; Preview 5 assets must remain unchanged.",
+    "The Park worksheet has 15 claims. Preview 6 publication also requires written Park evaluation and distribution terms.",
+    "PRs #332, #333, #335 and #336 are merged to main; the current Preview 6 candidate remains PR #329 Draft.",
+    "The worksheet contains 15 mapped claims WKS-01–WKS-15. These 15 claims alone determine Preview 6 worksheet acceptance. Clean Windows target testing and written distribution terms are separate product/publication controls, not additional worksheet claims.",
+    "Worksheet AP-02-140503 requires a traceable labelled public dataset but does not set a fixed 100,000-light-curve minimum. The worksheet is the sole acceptance basis for Preview 6.",
+    "Project Owner scope reset 2026-11-30: the separate 100,000-light-curve target is deferred until after Preview 6 and is not an acceptance gate. WKS-02 still requires a lawful, pinned, traceable labelled public dataset and reproducible association to DR24."
+  ],
+  "baseline": {
+    "revision": "main@fe1b7d910b9d09f96322fe7b334b1a61c0ea7bbe",
+    "scientific_baseline": "v0.2.0 immutable",
+    "feature_count": 42,
+    "model_version": "baseline_v0.2",
+    "description": "DR24 HATS retrieval is source-native and separate from the ALeRCE observation-to-feature-to-inference path. No approved DR24 production QC, feature schema or model exists."
+  },
+  "expected_improvement": [
+    "correctness",
+    "reproducibility",
+    "maintainability",
+    "Ensure every live DR24 source-access workflow requires explicit manual run_heavy=true or a dedicated ci/heavy/** push; keep ordinary Windows installer builds offline."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "Engineering correctness is supported by final code head 9d1214e451170c59eed8400bb8eac3be3d8b03ed: exact-head CI, 813 passing tests, the DR24 browser contract, and the bounded live Windows HATS smoke. The full scientific workflow remains unvalidated."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "The final-head live smoke matched all three pinned source payload SHA-256 values and recorded input and canonical feature-output hashes. This is bounded evidence, not repeated-cohort or independent numerical-reference validation."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "NOT MEASURED: no labelled DR24 cohort, approved production QC, accepted DR24 model, independent evaluation, calibration, abstention, anomaly validation or SHAP evidence."
+      }
+    },
+    "trade_off": "The new endpoint deliberately returns features only. It does not call baseline_v0.2, combine OIDs, convert HMJD, apply color correction or claim classification."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": true,
+    "evidence": [
+      "A separate DR24-native feature backend, explicit quality-policy parameters, provenance hashes and API response contract are implemented.",
+      "Final code head 9d1214e451170c59eed8400bb8eac3be3d8b03ed passed CI run 46182862082: Format, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and CI Gate.",
+      "The full Pytest suite reported 813 passed, 14 skipped, 9 warnings and 82% coverage. The JUnit artifact identifies three dataset/cache-dependent module skips, seven legacy model-inference skips because the production artifact/shared inputs are unavailable, three opt-in DR24/browser skips in this general suite, and one opt-in Zubercal live-adapter skip. Dedicated DR24 browser and Windows live-source workflows ran separately.",
+      "Final code head passed DR24 Batch Workbench UI Contract run 46182862136. The test verifies that the selected likely_usable policy is sent to the API, appears in result metadata and remains selected after workspace navigation.",
+      "Final code head passed Product Scope Audit run 46182862074 and CodeQL run 46182862069.",
+      "Final code head passed Windows Desktop Preview Build run 46182862146. Live HATS retrieval, desktop runtime tests, JavaScript syntax, Ruff, one-folder build, frozen-app self-test, real WebView2 GUI smoke, PDF generation, NSIS installer build, silent install/launch/uninstall, manifest/checksum generation and artifact upload all passed.",
+      "The final live DR24 report records three pinned OIDs and 417 epochs. All three returned payload hashes match their independently pinned expected hashes. The two-OID batch request returned both OIDs with no missing OIDs.",
+      "The three source-backed feature outputs record the experimental schema ztf-dr24-native-feature-v1, input hashes, canonical feature_output_sha256 values and classification_status NOT_EVALUATED. No model inference is claimed.",
+      "Windows artifact 15278452616 is 174436032 bytes. Installer SHA-256 4f65c2f67c8f452208b278b819d1f3935621271dee59d2e027d22d581320d9b4 and DR24 smoke report SHA-256 612435cae91d50436c06819164bf0212cf4bc862347090f80a914f864fa2615c were independently recomputed from the downloaded artifact and match its manifest and SHA256SUMS.txt.",
+      "The Windows artifact manifest identifies Preview 6 version 0.1.0-preview.6, Python package 1.0.1, NSIS 3.13 and signature_status UNSIGNED_CHECKSUMMED. Its source_commit is merge ref e93766ee97d3594ee664b952fafa9f56997a30ea, whose message identifies code head 9d1214e451170c59eed8400bb8eac3be3d8b03ed merged into base 18fa1a822b159463c0e551b337415dfd139009ba.",
+      "The Windows publish job was skipped. No Preview 6 tag, GitHub release or public distribution was created.",
+      "Current PR head fbd2403153cb92b2a9f16e21d9c46350cf309851: CI run 46183798481 passed; CodeQL 46183798483 passed; Product Scope Audit 46183798494 passed; DR24 Batch Workbench UI Contract 46183798585 passed; Windows Desktop Preview Build 46183798492 passed.",
+      "Current-head Scientific Validation workflow 46183798512 completed successfully, but the immutable historical-reference, source-provenance, independent benchmark and DR24/ALeRCE source-backed jobs were skipped. These are not scientific passes.",
+      "Current-head Windows artifact 15279600251 is 174459392 bytes; archive SHA-256 4dde81a17172f510faf3671aa949378b20b980ad5868405d8c9f5e8f626d1ef6; expires 2026-12-12T20:10:08Z. It is a workflow artifact, not a GitHub Release.",
+      "A scope audit found two automatic DR24 acquisition paths in the Preview 6 candidate workflows: the API smoke workflow ran on pushes to the feature branch, and the Windows installer workflow ran the live smoke during pull_request builds. Both paths have now been gated behind explicit run_heavy=true; the standalone API workflow also accepts ci/heavy/** push only.",
+      "The Windows build now records dr24_live_smoke_status=NOT_RUN when no explicit live run occurs, and includes the report/hash only when the live smoke actually runs. The release job requires run_heavy=true and continues to require a PASS report.",
+      "The first current-head DR24 Batch Workbench UI Contract run 46246294655 failed: after selecting likely_usable, the API request used strict_clean. The failing test is tests/integration/test_dr24_batch_workbench_ui.py::test_workbench_loads_and_exports_multiple_dr24_oids.",
+      "The first rerun after the UI policy persistence change failed before reaching the feature request: the expanded test attempted to reopen the already-active workspace. GitHub's log showed the Active workspace button was intentionally disabled. The test was corrected to navigate to the Workspaces view and back to DR24 without reopening the active workspace.",
+      "Corrected exact-head DR24 Batch Workbench UI Contract run 46247186925 passed. The expanded browser test selected likely_usable, navigated away from the DR24 view and back, verified the policy remained selected, and confirmed the feature API request used that policy.",
+      "Current PR #329 head 10aec8f79aa18855f03f8f6bbcb7738259456d6e is based on main 8fe9c47c78b2eb8a2c19025ea012680f10f1af2d, which includes merged PRs #332, #333, #335 and #336.",
+      "Exact-head CI run 46277853378 passed all eight jobs. Test Suite: 822 passed, 14 skipped, 9 warnings.",
+      "Exact-head CodeQL run 46277853331, Product Scope Audit run 46277853342 and DR24 Batch Workbench UI Contract run 46277853368 passed.",
+      "Scientific Validation run 46277853428 passed benchmark/lifecycle contract checks; source provenance, DR24/ALeRCE source-backed evidence and historical ALeRCE reference jobs were skipped. No scientific model validation is established.",
+      "Windows Desktop Preview Build run 46277853468 passed frozen-app self-test, real WebView2 GUI smoke, installer build, silent install, installed-app self-test, GUI smoke, launch, uninstall and user-data preservation.",
+      "The Windows live DR24 smoke was skipped because run_heavy=true was not supplied; build manifest records dr24_live_smoke_status=NOT_RUN. The publish job was skipped.",
+      "Temporary Windows artifact 15316079760: 174472771 bytes; archive SHA-256 81ae6ef9497cd8d66a5762837a5345ef3b8c789e3575f6c45dccf625a065fbad. It is not a GitHub Release.",
+      "The current DR24 feature path still reports classification_status=NOT_EVALUATED and does not invoke a classifier.",
+      "PRs #332, #333, #335 and #336 are merged. PR #329 remains open and Draft.",
+      "The pre-sync PR head 1577d7a01d62c216f80091d6eecca63c75b1b68e was synchronized with main by merge commit 50c58f016ecc52ae7395d537898f887cf815a65b. The synchronized head passed all six exact-head workflows; source-backed Scientific Validation jobs were skipped.",
+      "Exact-head CI run 46316592621 on synchronized code head 50c58f016ecc52ae7395d537898f887cf815a65b passed all eight jobs. Pytest reported 824 passed, 14 skipped and 9 warnings.",
+      "Exact-head CodeQL 46316592592, Product Scope Audit 46316592677 and DR24 Batch Workbench UI Contract 46316592648 passed.",
+      "Exact-head Scientific Validation 46316592710 passed benchmark/lifecycle contract checks; source provenance, immutable historical ALeRCE and DR24/ALeRCE source-backed jobs were skipped. No scientific model validation is established.",
+      "Exact-head Windows Desktop Preview Build 46316592601 passed build, frozen self-test, WebView2 GUI smoke, installer build, silent install/launch/uninstall and artifact upload.",
+      "Windows artifact 15332985438: 174457255 bytes; archive SHA-256 f2bf0ef1dece441f46099c81cd9126b04219adea5ab41a88eeabe8916961e570. Installer SHA-256 a6d14bd7602f60f822f30834f74c251c3870952408965a4ae4824eeec558a76c independently matches manifest and SHA256SUMS.",
+      "Windows manifest source_commit c497911c936463c2a3939df2fad3d7970f8ed6bd is the signature-verified GitHub PR test merge commit whose parents are main fe1b7d910b9d09f96322fe7b334b1a61c0ea7bbe and PR code head 50c58f016ecc52ae7395d537898f887cf815a65b.",
+      "Windows manifest records dr24_live_smoke_status=NOT_RUN and signature_status=UNSIGNED_CHECKSUMMED. Publish job skipped; artifact is temporary, not a GitHub Release.",
+      "Latest PR head 3e020966feb9aa236f6bb3796eaa2c6d6b034fb7: all six exact-head workflows passed (CI 46318892347; Windows Desktop Preview Build 46318892367; DR24 UI Contract 46318892412; Product Scope Audit 46318892461; CodeQL 46318892533; Scientific Validation 46318892524).",
+      "Latest exact-head CI: 824 passed, 14 skipped, 9 warnings. Skips are not passes; warnings include numerical edge cases and a confusion-matrix single-label warning.",
+      "Latest exact-head Scientific Validation: benchmark/lifecycle contract passed; source provenance, DR24/ALeRCE source-backed evidence and immutable historical ALeRCE jobs were skipped. No scientific model validation is established.",
+      "Latest exact-head Windows build passed hosted install/launch/uninstall smoke. Live DR24 single-/multi-OID smoke was skipped; manifest says NOT_RUN and UNSIGNED_CHECKSUMMED; publish job was skipped.",
+      "Latest Windows artifact 15333501710: 174446473 bytes; ZIP SHA-256 6a3bcc76fa5301b4a6a3a2d3b9856b0374d30012add5f8edd503470954d072e5; expires 2026-12-13."
+    ],
+    "blocker": "Scientific and Park acceptance remain incomplete. No pinned labelled public dataset and reproducible source-to-DR24 association are yet evidenced against worksheet claim WKS-02. The 100,000-light-curve target is deferred and is not a Preview 6 gate. The current feature action is single-OID/single-filter and classification_status=NOT_EVALUATED. Production QC, independent numerical feature validation, an accepted XGBoost/LightGBM model, held-out calibration, abstention, distinct anomaly evaluation, SHAP, independent/temporal evaluation, full desktop/API/batch/report/export integration, Park target-machine acceptance and written Park evaluation/distribution terms remain unverified. Heavy source acquisition was not run."
+  },
+  "failure_analysis": {
+    "status": "ROOT_CAUSE_IDENTIFIED",
+    "root_causes": [
+      "The existing DR24 raw endpoint stopped at source-native retrieval and did not enter a versioned feature backend.",
+      "The existing v0.2 feature backend expects a different time and observation contract; silently renaming HMJD to MJD would hide a scientific incompatibility.",
+      "The new DR24 API live-smoke workflow triggered on normal feature-branch pushes, and the Windows Preview 6 build ran the live HATS test on pull_request events. Both violated the active source-acquisition scope gate.",
+      "The DR24 feature quality-policy selection was not serialized into the workspace session on change. A workspace rerender could restore the default strict_clean selection after the user selected likely_usable.",
+      "The first expanded workspace-navigation regression test used an invalid test action: it attempted to click the disabled button for the already-active workspace. This was a test setup error, not evidence of a production workspace failure."
+    ],
+    "unresolved": [
+      "The current DR24 feature endpoint is single-OID and single-filter. Cross-OID and cross-band analysis requires confirmed identity evidence.",
+      "The current DR24 quality policies remain experimental and are not approved production model-input masks.",
+      "The 56-slot DR24 feature schema is not compatible with baseline_v0.2. No DR24 model is trained or registered.",
+      "The ordinary SourceBackedAnalysisExecutor still obtains normalized observations through the ALeRCE-backed ObservationService. Generic analysis and job routes explicitly reject dr24_native rather than silently falling back.",
+      "The hosted Windows runner passed install, launch and uninstall. The Park target machine has not been tested.",
+      "Park evaluation and distribution terms are not confirmed in writing."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Source-native time semantics can be preserved by passing an explicit time-column name to shared numerical feature functions.",
+      "A separate DR24 feature schema can coexist with v0.2 without changing its feature order or model artifact contract.",
+      "One-OID feature extraction must reject mixed object IDs, filters, fields and quadrants.",
+      "A feature-only endpoint can report diagnostics and provenance without claiming model inference.",
+      "Preview 5 and Preview 6 require separate immutable tags, filenames, release notes and installer versions.",
+      "The public publish path must require explicit confirmation of all 15 worksheet claims and written distribution terms; a NO-GO release note must block publication.",
+      "A live-source smoke test is still an external data acquisition. It must not run automatically inside an otherwise offline installer build.",
+      "A selected UI control must be written into the workspace session and serialized HTML before navigation. Reading the current select value only at button-click time does not protect against an intervening rerender.",
+      "The Preview 6 acceptance basis is the worksheet's 15 claims WKS-01–WKS-15 only. Clean Windows target testing and written distribution terms remain separate product/publication controls.",
+      "Worksheet AP-02-140503 requires traceable labelled public data but does not specify a fixed 100,000-light-curve minimum."
+    ]
+  },
+  "regression": {
+    "status": "PASS",
+    "open_blockers": [],
+    "evidence": [
+      "Final code head CI run 46182862082 passed all jobs, including the complete test suite, runtime smoke, package verification and dependency audit.",
+      "The complete test suite reported 813 passed; 14 skipped are separately classified in validation evidence and do not count as passes.",
+      "Final code head DR24 Batch Workbench UI Contract run 46182862136 passed the selected-quality-policy request and workspace-restoration regression.",
+      "Final code head Windows Desktop Preview Build run 46182862146 passed live DR24 smoke, desktop tests, installer build, silent install, launch, uninstall, manifest and checksum generation.",
+      "DR24 Batch Workbench UI Contract run 46247186925 passed after the workspace policy persistence change. The test verifies selected policy survives view navigation and is sent to the API.",
+      "Current exact-head PR #329 run 46277853378 passed all eight CI jobs; 822 passed, 14 skipped, 9 warnings.",
+      "Current exact-head CodeQL 46277853331, Product Scope Audit 46277853342 and DR24 Batch Workbench UI Contract 46277853368 passed.",
+      "Current exact-head Windows run 46277853468 passed build, self-test, WebView2 GUI smoke, install, launch, uninstall and user-data preservation. Live DR24 acquisition was skipped by policy; no source-backed scientific claim is made.",
+      "Exact-head CI 46316592621 passed 8/8 jobs (824 passed, 14 skipped, 9 warnings).",
+      "Exact-head CodeQL 46316592592, Product Scope Audit 46316592677 and DR24 Batch Workbench UI Contract 46316592648 passed.",
+      "Exact-head Windows build 46316592601 passed installer and hosted install/launch/uninstall smoke; live DR24 was not run and publication was skipped.",
+      "Latest PR head 3e020966feb9aa236f6bb3796eaa2c6d6b034fb7 passed exact-head CI 46318892347 (824 passed, 14 skipped, 9 warnings), CodeQL 46318892533, Product Scope Audit 46318892461, DR24 UI Contract 46318892412, Scientific Validation contract 46318892524 and Windows build 46318892367."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Do not route DR24-native features into baseline_v0.2.",
+    "Do not merge different DR24 OIDs to synthesize a multi-band object without confirmed physical-source identity.",
+    "Do not present null/ineligible features as zero or impute them.",
+    "The API response must keep classification_status=NOT_EVALUATED until a separately versioned DR24 model passes independent validation.",
+    "Do not publish Preview 6 while its release notes contain DRAFT — NO-GO.",
+    "Do not create desktop-v0.1.0-preview.6 until all 15 acceptance claims and written Park distribution terms are confirmed.",
+    "A Windows-hosted CI installer test does not replace acceptance on the Park target machine.",
+    "Windows run 46172029506 proves the Preview 6 candidate installer and live DR24 feature path on a clean hosted Windows runner for PR head 84867ce / merge ref c22167c; it does not prove Park machine acceptance or scientific model validity.",
+    "Artifact 15274945702 is a candidate build artifact, not a public release. Verify its checksum before use.",
+    "Keep PR #329 Draft. Engineering CI and hosted Windows install checks are green, but source-backed scientific validation and the live DR24 smoke were skipped on current head.",
+    "Do not trigger heavy source acquisition without explicit run_heavy=true and a bounded resource review.",
+    "Do not publish Preview 6 before the scientific gates, clean target-Windows acceptance and written Park evaluation/distribution terms pass."
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "ci-format-fetch-depth-20261130",
+  "objective": "Make Python format and lint checks inspect changed research scripts and fail closed when Git cannot determine the merge base.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "CI run 46369097724 Format Check log",
+      "status": "VERIFIED",
+      "detail": "The job ran git fetch origin main --depth=1. git diff origin/main...HEAD failed with 'no merge base'. Because the command was inside process substitution, the shell continued with an empty file list and exited 0."
+    },
+    {
+      "source": "CI workflow .github/workflows/ci.yml on main",
+      "status": "VERIFIED",
+      "detail": "The format job used default checkout depth 1 and shallow-fetched the base branch. The Ruff lint command covered src and tests but not scripts/research."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "base_commit": "fe1b7d910b9d09f96322fe7b334b1a61c0ea7bbe",
+    "affected_branches": [
+      "research/external-label-source-review-20261129",
+      "feat/dr24-native-feature-analysis-20261128"
+    ]
+  },
+  "expected_improvement": [
+    "Use full Git history in the format job.",
+    "Compute and require an explicit merge base before diffing.",
+    "Include scripts/research/**/*.py in Ruff format validation.",
+    "Include scripts/research in Ruff lint.",
+    "Add regression tests for the CI workflow contract.",
+    "Do not interpret an empty changed-file list after a Git error as a successful format check."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The change corrects CI workflow validation only; it does not change scientific code or outputs."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "Scientific reproducibility was not measured by this CI-workflow repair."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "Reliability improvement is pending a complete exact-head CI pass."
+      },
+      "regression_protection_count": {
+        "before": 0,
+        "after": 2,
+        "unit": "new regression test functions"
+      }
+    },
+    "trade_off": "Full history increases checkout time and storage slightly. It avoids false-green formatting checks."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "evidence": [
+      "The CI Format Check log on the WKS-02 PR reported fatal: origin/main...HEAD: no merge base, then printed 'No changed Python source/test files require formatting validation.' and exited 0.",
+      "The format job was changed to fetch-depth 0, fetch the base branch without depth truncation, compute git merge-base explicitly, and include scripts/research/**/*.py.",
+      "The Ruff lint scope was expanded to include scripts/research.",
+      "A regression test file tests/test_ci_format_scope.py was added.",
+      "An intermediate changed-file selection edit produced a truncated workflow block; immediate file inspection detected it and the full format job was replaced before relying on any new CI result. No scientific data acquisition was triggered by this edit.",
+      "After the merge-base fix, the first real PR #329 format run 46369458490 discovered five unformatted files: src/ztf_classifier/api/app.py, src/ztf_classifier/api/schemas.py, src/ztf_classifier/features/dr24_native.py, tests/integration/test_dr24_api_live_smoke.py, and tests/integration/test_dr24_batch_workbench_ui.py.",
+      "Ruff's exact formatting changes were applied to those five files on PR #329. These are formatting-only edits; the next exact-head run must verify them.",
+      "The lint path is conditional: scripts/research is included when that directory exists. This supports PR #338 without breaking PR #329, where the research script is not present.",
+      "The first full-history/regex format workflow edit left a stale fragment at the end of ci.yml. GitHub rejected the workflow before creating jobs on PR #338 run 46370207216 and PR #329 run 46370212271.",
+      "The stale fragment was removed from both branches. The regression test now requires ci.yml to end at the CI Gate success line. The repaired workflow still requires a new successful run before validation can be claimed.",
+      "Lifecycle validation of this record failed because it omitted knowledge_extraction and used metric names outside the lifecycle schema. This record is being corrected to match src/ztf_classifier/lifecycle.py; the next exact-head run must verify it."
+    ],
+    "scientific_gate_affected": false
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "A shallow base fetch did not include the merge-base commit.",
+      "The process-substitution pipeline did not propagate the git diff failure under set -e, so the empty array was treated as no files.",
+      "Research scripts were outside the Ruff lint and format scopes.",
+      "An intermediate scripted block replacement did not remove the old trailing format-step fragment, leaving invalid YAML after the CI Gate job."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Run PR CI after the workflow and regression-test changes.",
+      "Verify the format job discovers changed Python files and runs Ruff format.",
+      "Verify Ruff lint includes the WKS-02 research script.",
+      "Confirm the latest exact-head format log lists every changed Python file under src, tests and scripts/research.",
+      "Verify the latest exact-head format check passes after the five Ruff formatting repairs.",
+      "Verify GitHub accepts the repaired ci.yml and starts Format Check, Lint, Test Suite, Runtime Smoke, Build and Dependency Audit jobs."
+    ],
+    "evidence": []
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "A green format job is not evidence if the diff command failed.",
+    "Full history or an explicit merge-base fetch is required for PR diff validation.",
+    "Research scripts that support acceptance evidence must be included in lint and format checks."
+  ],
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "A shallow Git fetch caused a missing merge-base error that was hidden by process substitution; the format gate falsely passed without checking files.",
+      "The corrected format job uses full history, explicit merge-base resolution, and a fail-closed changed-file selection.",
+      "Ruff format and lint now include scripts/research when that directory exists.",
+      "The new regression test contains two test functions for full-history merge-base handling and research-script coverage.",
+      "The exact-head run confirmed that the format job now detects real unformatted files. The first corrected run then passed format on PR #329; its lifecycle stage exposed this record-schema omission."
+    ]
+  }
+}

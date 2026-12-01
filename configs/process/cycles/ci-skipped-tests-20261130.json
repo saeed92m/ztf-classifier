@@ -1,0 +1,100 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "ci-skipped-tests-20261130",
+  "objective": "Audit the skipped tests and warnings in the latest completed PR #329 CI run so that unexecuted scientific and integration checks are not counted as passes.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "PR #329 CI run 46400882563 test job 141788401803",
+      "status": "VERIFIED",
+      "detail": "826 passed, 14 skipped, 9 warnings; 83% total coverage; test duration 126.07 seconds."
+    },
+    {
+      "source": "CI test report artifact 15371025434",
+      "status": "VERIFIED",
+      "detail": "pytest-report.xml identifies all 14 skipped test cases and their skip reasons."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "commit": "f708b83751644dce915ef296619f8d87f6774a2c",
+    "workflow_run": 46400882563,
+    "artifact_id": 15371025434
+  },
+  "expected_improvement": [
+    "Preserve exact skip reasons and test names in a machine-readable record.",
+    "Distinguish unavailable data/model artifacts from opt-in live integrations.",
+    "Investigate warnings without suppressing numerical edge cases.",
+    "Do not interpret skipped tests as passes or claim model validation from this CI run."
+  ],
+  "measurement": {
+    "metrics": {
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "The reported 83% is line coverage, not worksheet acceptance coverage."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "This CI run does not provide independent scientific model validation."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "Skipped tests leave explicit execution gaps."
+      },
+      "regression_protection_count": {
+        "before": 0,
+        "after": 14,
+        "unit": "skipped test cases explicitly catalogued"
+      }
+    },
+    "summary": {
+      "passed": 826,
+      "skipped": 14,
+      "warnings": 9,
+      "coverage_percent": 83,
+      "test_duration_seconds": 126.07
+    }
+  },
+  "validation": {
+    "status": "VERIFIED",
+    "evidence": [
+      "3 benchmark/data-dependent collection skips: frozen feature/benchmark artifact or raw detection cache unavailable.",
+      "7 legacy production inference tests skipped: legacy v1.0 artifact or shared model inputs unavailable.",
+      "4 opt-in integrations skipped: DR24 HATS API smoke, browser batch UI, batch HATS parity and live Zubercal parity not enabled.",
+      "Warnings: one Starlette/httpx deprecation; two NumPy small-sample warnings; four Astropy Lomb–Scargle warnings; two scikit-learn single-label confusion-matrix warnings."
+    ],
+    "scientific_gate_affected": false
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "Benchmark tests require artifacts or raw detection cache that are not present in the hosted CI workspace.",
+      "Legacy production inference tests require a legacy v1.0 artifact or shared model inputs that are unavailable.",
+      "Live DR24 and browser integration tests are opt-in and were not enabled on this PR event.",
+      "Numerical and metric warnings remain visible but did not fail CI."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Skipped tests are not passes; each skip reason must be tracked separately.",
+      "Missing legacy v1.0 artifacts must not be silently substituted with the v0.2.0 scientific baseline.",
+      "Ordinary PR CI does not establish live DR24 parity or browser batch integration.",
+      "NumPy, Astropy and scikit-learn warnings require scientific edge-case review; the Starlette warning is technical debt."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Restore or provide the correct pinned benchmark/model artifacts in an approved test environment if those tests are required for Preview 6.",
+      "Run the opt-in DR24 API and browser tests in a controlled environment.",
+      "Review and disposition the numerical and confusion-matrix warnings without suppressing them."
+    ],
+    "evidence": []
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Report executed tests, skipped tests and warnings separately.",
+    "Do not infer production model inference from tests skipped for missing artifacts.",
+    "Do not infer live API correctness from offline contract tests."
+  ]
+}

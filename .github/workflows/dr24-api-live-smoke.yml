@@ -3,12 +3,16 @@ name: DR24 API Live Smoke
 on:
   push:
     branches:
-      - "ci/heavy/**"
+      - "ci/heavy/dr24-live-smoke/**"
     paths:
       - .github/workflows/dr24-api-live-smoke.yml
       - src/ztf_classifier/api/app.py
+      - src/ztf_classifier/api/schemas.py
       - src/ztf_classifier/application/observations.py
       - src/ztf_classifier/io/dr24_lightcurve.py
+      - src/ztf_classifier/features/dr24_native.py
+      - src/ztf_classifier/features/basic.py
+      - src/ztf_classifier/features/periodicity.py
       - tests/integration/test_dr24_api_live_smoke.py
   workflow_dispatch:
     inputs:
@@ -29,7 +33,7 @@ jobs:
   live-api-smoke:
     if: >-
       (github.event_name == 'workflow_dispatch' && inputs.run_heavy == true) ||
-      (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/ci/heavy/'))
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/ci/heavy/dr24-live-smoke/'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:

@@ -6,7 +6,21 @@ A CPU-first Astronomical Data Analysis & Discovery Platform for Zwicky Transient
 
 **Version:** v1.0.1
 **Release:** `v1.0.1` (immutable)
-**Status:** v1.0.1 software release is published and immutable. Windows Preview 5 remains the latest published desktop pre-release. Preview 6 is an open Draft candidate (PR #329), not a published release. Supporting safety and DR24 contract fixes (PRs #332 and #333) and the Phase 0 architecture design (PR #335) are merged. Documentation synchronization PR #336 is undergoing its final exact-head checks. Engineering CI and Windows installer checks passed on the recorded Preview 6 candidate; source-backed scientific validation and Park acceptance remain incomplete.
+**Status:** v1.0.1 software release is published and immutable. Windows Preview 5 remains the latest published desktop pre-release. Preview 6 is an open Draft candidate (PR #329), not a published release. Preview 6 is scoped as a Phase 1 DR24 feature-analysis demonstrator; it does not claim model classification or scientific model validation. Exact-head release evidence and owner confirmations remain pending.
+
+## Preview 6 scope — 2026-12-01
+
+Preview 6 is an experimental **DR24 feature-analysis demonstrator**, not a validated classifier.
+
+- **Release claims:** WKS-01, WKS-03, WKS-04, WKS-11, WKS-12, WKS-13 and WKS-15.
+- **Development plan:** WKS-02, WKS-05–WKS-10 and WKS-14, under AP-02-140503 Section 2-10.
+- The DR24 feature path returns `classification_status=NOT_EVALUATED`. It does not invoke a model.
+- No labelled training cohort or StarEmbed model is included.
+- Calibration, uncertainty, abstention, anomaly detection, SHAP and independent model evaluation are not claimed.
+- The feature path analyses one OID and its native filter at a time. It does not group OIDs or infer physical-source identity.
+- The installer is unsigned and checksummed. Hosted Windows runner tests do not replace target-machine acceptance.
+
+See the [Preview 6 Release Scope Decision](docs/acceptance/PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-01.md) and [Park Demonstrator Brief](docs/acceptance/PREVIEW6_PARK_DEMONSTRATOR_BRIEF.md).
 
 The v0.2 software contracts and implementation define the following capabilities when the required compatible model artifacts and calibration state are available:
 

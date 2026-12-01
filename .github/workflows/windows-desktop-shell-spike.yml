@@ -16,15 +16,22 @@ on:
       - "tests/integration/test_dr24_api_live_smoke.py"
       - "packaging/windows/**"
       - "docs/desktop/**"
+      - "docs/acceptance/PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-01.md"
+      - "docs/acceptance/PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json"
+      - "docs/acceptance/PREVIEW6_WORKSHEET_ACCEPTANCE_EVIDENCE_MATRIX_2026-11-28.md"
+      - "src/ztf_classifier/validation/preview6_acceptance_manifest.py"
+      - "src/ztf_classifier/validation/preview6_release_evidence.py"
+      - "scripts/build_preview6_runtime_evidence_manifest.py"
+      - "tests/test_release_workflow_scope.py"
       - "scripts/build_desktop_pdfs.py"
-      - ".github/release-notes/desktop-v0.1.0-preview.5.md"
+      - ".github/release-notes/desktop-v0.1.0-preview.6.md"
       - "docs/PARK_ACCEPTANCE_MATRIX_2026-11-24.md"
   push:
     branches:
       - main
     paths:
       - ".github/workflows/windows-desktop-shell-spike.yml"
-      - ".github/release-notes/desktop-v0.1.0-preview.5.md"
+      - ".github/release-notes/desktop-v0.1.0-preview.6.md"
       - "src/ztf_classifier/desktop/**"
       - "src/ztf_classifier/application/**"
       - "src/ztf_classifier/api/**"
@@ -35,28 +42,40 @@ on:
       - "tests/integration/test_dr24_api_live_smoke.py"
       - "packaging/windows/**"
       - "docs/desktop/**"
+      - "docs/acceptance/PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-01.md"
+      - "docs/acceptance/PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json"
+      - "docs/acceptance/PREVIEW6_WORKSHEET_ACCEPTANCE_EVIDENCE_MATRIX_2026-11-28.md"
+      - "src/ztf_classifier/validation/preview6_acceptance_manifest.py"
+      - "src/ztf_classifier/validation/preview6_release_evidence.py"
+      - "scripts/build_preview6_runtime_evidence_manifest.py"
+      - "tests/test_release_workflow_scope.py"
       - "docs/PARK_ACCEPTANCE_MATRIX_2026-11-24.md"
       - "scripts/build_desktop_pdfs.py"
       - "packaging/windows/**"
   workflow_dispatch:
     inputs:
       run_heavy:
-        description: "Run the bounded live DR24 HATS smoke test. Default Windows builds remain offline."
+        description: "Run the bounded live DR24 HATS smoke test. Default installer builds remain offline."
         required: true
         default: false
         type: boolean
       publish_preview:
-        description: "Create the public Windows evaluation pre-release after the exact main-branch build passes"
+        description: "Publish the Preview 6 pre-release. Requires both acceptance confirmations below."
         required: true
         default: false
         type: boolean
       park_acceptance_confirmed:
-        description: "Confirm all Park acceptance claims have verified evidence."
+        description: "Confirm the Preview 6 claim scope and evidence ledger have been reviewed. DEVELOPMENT_PLAN items are not claimed as complete."
         required: true
         default: false
         type: boolean
       distribution_terms_confirmed:
         description: "Confirm written Park evaluation and distribution terms."
+        required: true
+        default: false
+        type: boolean
+      third_party_rights_confirmed:
+        description: "Confirm rights review is complete for the software and dependencies actually shipped. No StarEmbed dataset or trained model is included."
         required: true
         default: false
         type: boolean
@@ -270,13 +289,13 @@ jobs:
             Pop-Location
           }
           if ($nsisExitCode -ne 0) { throw "NSIS installer build failed with exit code $nsisExitCode." }
-          $setup = "dist/ZTFClassifier-0.1.0-preview.5-Setup.exe"
+          $setup = "dist/ZTFClassifier-0.1.0-preview.6-Setup.exe"
           if (-not (Test-Path $setup)) { throw "The Windows installer was not created." }
 
       - name: Test silent install, launch and uninstall
         shell: pwsh
         run: |
-          $setup = (Resolve-Path "dist/ZTFClassifier-0.1.0-preview.5-Setup.exe").Path
+          $setup = (Resolve-Path "dist/ZTFClassifier-0.1.0-preview.6-Setup.exe").Path
           $install = Start-Process -FilePath $setup -ArgumentList "/S" -Wait -PassThru
           if ($install.ExitCode -ne 0) { throw "Silent install failed: $($install.ExitCode)" }
           $installDir = Join-Path $env:LOCALAPPDATA "Programs\\ZTFClassifier"
@@ -337,10 +356,25 @@ jobs:
       - name: Create build manifest and SHA-256 checksum
         shell: pwsh
         run: |
+          Copy-Item -LiteralPath "docs/acceptance/PREVIEW6_PARK_DEMONSTRATOR_BRIEF.md" -Destination "dist/Park_Demonstrator_Brief.md" -Force
           $packageVersion = python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])"
-          $setup = "dist/ZTFClassifier-0.1.0-preview.5-Setup.exe"
+          $setup = "dist/ZTFClassifier-0.1.0-preview.6-Setup.exe"
           $hash = (Get-FileHash -Path $setup -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  ZTFClassifier-0.1.0-preview.5-Setup.exe" | Set-Content -Encoding ascii "dist/SHA256SUMS.txt"
+          "$hash  ZTFClassifier-0.1.0-preview.6-Setup.exe" | Set-Content -Encoding ascii "dist/SHA256SUMS.txt"
+          $manualHash = (Get-FileHash -Path "dist/User_Manual.pdf" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$manualHash  User_Manual.pdf" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
+          $quickStartHash = (Get-FileHash -Path "dist/Quick_Start.pdf" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$quickStartHash  Quick_Start.pdf" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
+          $parkBriefHash = (Get-FileHash -Path "dist/Park_Demonstrator_Brief.md" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$parkBriefHash  Park_Demonstrator_Brief.md" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
+          $selfTestHash = (Get-FileHash -Path "dist/desktop-self-test.json" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$selfTestHash  desktop-self-test.json" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
+          $guiBuildHash = (Get-FileHash -Path "dist/desktop-gui-smoke-test-build.json" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$guiBuildHash  desktop-gui-smoke-test-build.json" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
+          $guiInstalledHash = (Get-FileHash -Path "dist/desktop-gui-smoke-test-installed.json" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$guiInstalledHash  desktop-gui-smoke-test-installed.json" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
+          $dependenciesHash = (Get-FileHash -Path "dist/desktop-windows-dependencies.txt" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$dependenciesHash  desktop-windows-dependencies.txt" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
           $dr24SmokeStatus = "NOT_RUN"
           $dr24SmokeReport = $null
           $dr24SmokeHash = $null
@@ -352,10 +386,18 @@ jobs:
           }
           $manifest = [ordered]@{
             schema_version = "ztf-windows-desktop-build-v1"
-            desktop_version = "0.1.0-preview.5"
+            desktop_version = "0.1.0-preview.6"
+            release_scope_profile = "PHASE_1_FEATURE_ANALYSIS_DEMONSTRATOR"
             python_package_version = $packageVersion
             source_commit = "${{ github.sha }}"
             installer_sha256 = $hash
+            user_manual_sha256 = $manualHash
+            quick_start_sha256 = $quickStartHash
+            park_demonstrator_brief_sha256 = $parkBriefHash
+            desktop_self_test_sha256 = $selfTestHash
+            gui_smoke_test_build_sha256 = $guiBuildHash
+            gui_smoke_test_installed_sha256 = $guiInstalledHash
+            dependency_manifest_sha256 = $dependenciesHash
             nsis_version = "3.13"
             webview2_bootstrapper_sha256 = $env:WEBVIEW2_BOOTSTRAPPER_SHA256
             build_utc = [DateTime]::UtcNow.ToString("o")
@@ -371,14 +413,16 @@ jobs:
             signature_status = "UNSIGNED_CHECKSUMMED"
           }
           $manifest | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 "dist/desktop-build-manifest.json"
+          $manifestHash = (Get-FileHash -Path "dist/desktop-build-manifest.json" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$manifestHash  desktop-build-manifest.json" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
 
       - name: Upload Windows preview installer and evidence
-        if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (startsWith(github.head_ref, 'feat/park-') || startsWith(github.head_ref, 'fix/windows-') || startsWith(github.head_ref, 'feat/desktop-'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (startsWith(github.head_ref, 'feat/park-') || startsWith(github.head_ref, 'fix/windows-') || startsWith(github.head_ref, 'feat/desktop-') || startsWith(github.head_ref, 'feat/dr24-native-feature-analysis-'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'push' && github.ref == 'refs/heads/main')
         uses: actions/upload-artifact@v6
         with:
           name: ztf-classifier-windows-preview-${{ github.sha }}
           path: |
-            dist/ZTFClassifier-0.1.0-preview.5-Setup.exe
+            dist/ZTFClassifier-0.1.0-preview.6-Setup.exe
             dist/SHA256SUMS.txt
             dist/desktop-build-manifest.json
             dist/dr24-live-smoke.json
@@ -388,17 +432,25 @@ jobs:
             dist/desktop-gui-smoke-test-installed.json
             dist/User_Manual.pdf
             dist/Quick_Start.pdf
+            dist/Park_Demonstrator_Brief.md
           if-no-files-found: warn
           retention-days: 14
 
 
   publish-preview:
     name: Publish GitHub Windows preview pre-release
-    if: github.event_name == 'workflow_dispatch' && inputs.run_heavy == true && inputs.publish_preview == true && inputs.park_acceptance_confirmed == true && inputs.distribution_terms_confirmed == true
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.run_heavy == true &&
+      inputs.publish_preview == true &&
+      inputs.park_acceptance_confirmed == true &&
+      inputs.distribution_terms_confirmed == true &&
+      inputs.third_party_rights_confirmed == true
     needs: windows-build
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     steps:
       - name: Check out tagged release notes
         uses: actions/checkout@v7
@@ -411,6 +463,23 @@ jobs:
           name: ztf-classifier-windows-preview-${{ github.sha }}
           path: release-assets
 
+      - name: Validate Preview 6 worksheet release scope
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          python src/ztf_classifier/validation/preview6_acceptance_manifest.py \
+            --manifest docs/acceptance/PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json \
+            --expected-commit "$EXPECTED_SHA"
+
+      - name: Generate exact-commit runtime evidence manifest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python scripts/build_preview6_runtime_evidence_manifest.py \
+            --repo-root . \
+            --assets-dir release-assets \
+            --output release-assets/preview6-runtime-evidence-manifest.json
+
       - name: Verify release payload
         shell: bash
         run: |
@@ -418,9 +487,11 @@ jobs:
           test "$GITHUB_REF" = "refs/heads/main"
           cd release-assets
           sha256sum --check SHA256SUMS.txt
-          test -s ZTFClassifier-0.1.0-preview.5-Setup.exe
+          test -s ZTFClassifier-0.1.0-preview.6-Setup.exe
           test -s User_Manual.pdf
           test -s Quick_Start.pdf
+          test -s Park_Demonstrator_Brief.md
+          test -s preview6-runtime-evidence-manifest.json
           test -s dr24-live-smoke.json
           python - <<'PY'
           import json, os
@@ -437,12 +508,21 @@ jobs:
               raise SystemExit("Unexpected installer signature status.")
           PY
 
+      - name: Verify Preview 6 release gate is open
+        shell: bash
+        run: |
+          if grep -q "DRAFT — NO-GO" .github/release-notes/desktop-v0.1.0-preview.6.md; then
+            echo "Preview 6 release notes are marked DRAFT — NO-GO."
+            exit 1
+          fi
+          echo "Release notes no longer carry the NO-GO marker."
+
       - name: Create GitHub pre-release with installer and documentation
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          TAG="desktop-v0.1.0-preview.5"
+          TAG="desktop-v0.1.0-preview.6"
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "A release already exists for $TAG. Refusing to overwrite it."
             exit 1
@@ -462,14 +542,18 @@ jobs:
             gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$TAG" -f "sha=$GITHUB_SHA"
           fi
           gh release create "$TAG" \
-            "release-assets/ZTFClassifier-0.1.0-preview.5-Setup.exe" \
+            "release-assets/ZTFClassifier-0.1.0-preview.6-Setup.exe" \
             "release-assets/User_Manual.pdf" \
             "release-assets/Quick_Start.pdf" \
+            "release-assets/Park_Demonstrator_Brief.md" \
             "release-assets/SHA256SUMS.txt" \
             "release-assets/dr24-live-smoke.json" \
             "release-assets/desktop-build-manifest.json" \
             "release-assets/desktop-windows-dependencies.txt" \
             "release-assets/desktop-self-test.json" \
-            --title "ZTF Classifier Windows Preview 0.1.0-preview.5" \
-            --notes-file ".github/release-notes/desktop-v0.1.0-preview.5.md" \
+            "release-assets/desktop-gui-smoke-test-build.json" \
+            "release-assets/desktop-gui-smoke-test-installed.json" \
+            "release-assets/preview6-runtime-evidence-manifest.json" \
+            --title "ZTF Classifier Windows Preview 0.1.0-preview.6" \
+            --notes-file ".github/release-notes/desktop-v0.1.0-preview.6.md" \
             --prerelease --verify-tag

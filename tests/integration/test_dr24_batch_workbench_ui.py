@@ -8,6 +8,7 @@ import urllib.request
 from pathlib import Path
 from urllib.error import URLError
 
+import numpy as np
 import pytest
 import uvicorn
 
@@ -43,16 +44,21 @@ class FakeDR24Backend:
             if self.mode == "partial"
             else objectids
         )
-        records = tuple(
-            DR24LightcurveRecord(
-                objectid=objectid,
-                filterid=1 if objectid == 101 else 2,
-                fieldid=100,
-                rcid=4,
-                objra=120.0 + objectid / 1000,
-                objdec=-20.0,
-                catalog_nepochs=3,
-                epochs=(
+        records_list = []
+        for objectid in record_objectids:
+            if self.mode == "features":
+                epochs = tuple(
+                    {
+                        "hmjd": 60000.0 + index * 0.1,
+                        "mag": 19.0 + 0.2 * np.sin(2.0 * np.pi * index / 10.0),
+                        "magerr": 0.05,
+                        "clrcoeff": 0.1,
+                        "catflags": 0,
+                    }
+                    for index in range(40)
+                )
+            else:
+                epochs = (
                     {
                         "hmjd": 60000.1,
                         "mag": 18.2,
@@ -74,11 +80,21 @@ class FakeDR24Backend:
                         "clrcoeff": 0.1,
                         "catflags": 0,
                     },
-                ),
-                payload_sha256=f"{objectid:064x}",
+                )
+            records_list.append(
+                DR24LightcurveRecord(
+                    objectid=objectid,
+                    filterid=1 if objectid == 101 else 2,
+                    fieldid=100,
+                    rcid=4,
+                    objra=120.0 + objectid / 1000,
+                    objdec=-20.0,
+                    catalog_nepochs=len(epochs),
+                    epochs=epochs,
+                    payload_sha256=f"{objectid:064x}",
+                )
             )
-            for objectid in record_objectids
-        )
+        records = tuple(records_list)
         returned_oids = [record.objectid for record in records]
         return DR24LightcurveResult(
             records=records,
@@ -127,7 +143,9 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
         ready = False
         for _ in range(120):
             try:
-                with urllib.request.urlopen("http://127.0.0.1:8766/health", timeout=1) as response:
+                with urllib.request.urlopen(
+                    "http://127.0.0.1:8766/health", timeout=1
+                ) as response:
                     ready = response.status == 200
                 if ready:
                     break
@@ -151,9 +169,11 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
             analysis_requests: list[str] = []
             analysis_page.on(
                 "request",
-                lambda request: analysis_requests.append(request.url)
-                if "/analysis" in request.url
-                else None,
+                lambda request: (
+                    analysis_requests.append(request.url)
+                    if "/analysis" in request.url
+                    else None
+                ),
             )
             analysis_page.goto(
                 "http://127.0.0.1:8766/workbench/",
@@ -162,9 +182,10 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
             analysis_page.locator("#runAnalysisButton").wait_for(state="visible")
             analysis_page.locator("#runAnalysisButton").click()
             assert analysis_requests == []
-            assert "Enter an object ID before analysis" in analysis_page.locator(
-                ".connection-state"
-            ).inner_text()
+            assert (
+                "Enter an object ID before analysis"
+                in analysis_page.locator(".connection-state").inner_text()
+            )
             analysis_page.close()
 
             page.goto(
@@ -182,11 +203,15 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
             assert page.locator(".mission-metrics .mission-metric").count() == 4
             assert page.locator("#missionStatusRows .mission-status-row").count() == 5
             assert page.locator("#missionHealthRows .mission-health-row").count() == 4
-            assert page.locator("#missionValidationStatus").inner_text() not in {"", "CHECKING"}
+            assert page.locator("#missionValidationStatus").inner_text() not in {
+                "",
+                "CHECKING",
+            }
             assert page.locator("#missionResultCount").inner_text() == "0"
-            assert "No saved scientific results are available yet." in page.locator(
-                "#missionReviewQueue"
-            ).inner_text()
+            assert (
+                "No saved scientific results are available yet."
+                in page.locator("#missionReviewQueue").inner_text()
+            )
             assert page.get_by_text("SCIENTIFIC GATE:", exact=False).is_visible()
             artifact_dir = Path("test-artifacts")
             artifact_dir.mkdir(parents=True, exist_ok=True)
@@ -201,11 +226,18 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
                 "() => document.querySelector('#dr24Status')?.textContent.includes('Create or open a workspace')",
                 timeout=5_000,
             )
-            assert "Create or open a workspace before requesting DR24 data." in page.locator(
-                "#dr24Status"
-            ).inner_text()
-            assert "No acquisition was attempted" in page.locator("#dr24Results").inner_text()
-            assert "Create or open a workspace" in page.locator("#dr24Results").inner_text()
+            assert (
+                "Create or open a workspace before requesting DR24 data."
+                in page.locator("#dr24Status").inner_text()
+            )
+            assert (
+                "No acquisition was attempted"
+                in page.locator("#dr24Results").inner_text()
+            )
+            assert (
+                "Create or open a workspace"
+                in page.locator("#dr24Results").inner_text()
+            )
             assert "NOT RUN" in page.locator("#dr24Provenance").inner_text()
             assert page.locator("#dr24ExportButton").is_disabled()
             assert backend.calls == []
@@ -261,12 +293,14 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
             assert page.locator("#dr24Results .report-content").count() == 2
             assert page.get_by_text("Descriptive time-series summary").count() == 2
             assert page.get_by_text("Median sampling interval (days)").count() == 2
-            assert "DIAGNOSTIC_NOT_PRODUCTION_APPROVED" in page.locator(
-                "#dr24Results"
-            ).inner_text()
-            assert '"invalid_photometry_epochs": 1' in page.locator(
-                "#dr24Results .report-content"
-            ).first.inner_text()
+            assert (
+                "DIAGNOSTIC_NOT_PRODUCTION_APPROVED"
+                in page.locator("#dr24Results").inner_text()
+            )
+            assert (
+                '"invalid_photometry_epochs": 1'
+                in page.locator("#dr24Results .report-content").first.inner_text()
+            )
             assert page.locator("#dr24Results tbody tr").count() == 6
             provenance = json.loads(page.locator("#dr24Provenance").inner_text())
             assert provenance["requested_oids"] == [101, 202]
@@ -332,14 +366,15 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
             exported = json.loads(Path(download.path()).read_text(encoding="utf-8"))
             assert exported["export_schema_version"] == "ztf-dr24-raw-export-v0.3"
             assert [
-                record["objectid"]
-                for record in exported["source_payload"]["records"]
+                record["objectid"] for record in exported["source_payload"]["records"]
             ] == [101, 202]
             assert len(exported["source_payload"]["qc_assessments"]) == 2
             assert exported["source_payload"]["records"][0]["epochs"][2]["hmjd"] is None
 
             page.locator('[data-view="desktop-provenance"]').click()
-            assert "requested_oids" in page.locator("#desktopProvenanceJson").inner_text()
+            assert (
+                "requested_oids" in page.locator("#desktopProvenanceJson").inner_text()
+            )
             page.locator('[data-view="desktop-export"]').click()
             assert page.locator("#desktopDownloadJson").is_enabled()
 
@@ -415,9 +450,10 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
                 timeout=10_000,
             )
             assert page.locator("#dr24ExportButton").is_enabled()
-            assert "Previous successful result for OIDs 404, 505 remains available." in page.locator(
-                "#dr24Status"
-            ).inner_text()
+            assert (
+                "Previous successful result for OIDs 404, 505 remains available."
+                in page.locator("#dr24Status").inner_text()
+            )
             retained_provenance = json.loads(
                 page.locator("#dr24Provenance").inner_text()
             )
@@ -428,14 +464,20 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
             page.locator('[data-view="dr24"]').click()
             page.locator("#dr24ObjectIds").fill("101,101")
             page.locator("#dr24LoadButton").click()
-            assert "Duplicate object IDs are not allowed" in page.locator("#dr24Status").inner_text()
+            assert (
+                "Duplicate object IDs are not allowed"
+                in page.locator("#dr24Status").inner_text()
+            )
             assert backend.calls == [(101, 202), (303,), (404, 505), (606,)]
 
             page.locator("#dr24ObjectIds").fill(
                 ",".join(str(value) for value in range(1, 12))
             )
             page.locator("#dr24LoadButton").click()
-            assert "Enter between 1 and 10 object IDs." in page.locator("#dr24Status").inner_text()
+            assert (
+                "Enter between 1 and 10 object IDs."
+                in page.locator("#dr24Status").inner_text()
+            )
             assert backend.calls == [(101, 202), (303,), (404, 505), (606,)]
 
             # A delayed response must remain attached to its originating workspace.
@@ -445,7 +487,9 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
             page.locator('[data-view="dr24"]').click()
             page.locator("#dr24ObjectIds").fill("707")
             page.locator("#dr24LoadButton").click()
-            assert backend.started.wait(timeout=5), "DR24 request did not reach the delayed backend"
+            assert backend.started.wait(timeout=5), (
+                "DR24 request did not reach the delayed backend"
+            )
 
             page.locator('[data-view="workspaces"]').click()
             page.locator("#workspaceName").fill("Third isolated workspace")
@@ -487,6 +531,112 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
             )
             assert page.locator("#dr24Results .panel").count() == 1
             assert backend.calls == [(101, 202), (303,), (404, 505), (606,), (707,)]
+            # The source-native feature action must run on the DR24 OID,
+            # remain separate from the ALeRCE executor, and restore with the workspace.
+            backend.mode = "features"
+            page.locator("#dr24LoadButton").click()
+            page.wait_for_function(
+                "() => document.querySelector('#dr24Status')?.textContent.includes('Raw DR24 response received')",
+                timeout=10_000,
+            )
+            assert page.locator("#dr24Results .dr24-feature-button").count() == 1
+            assert (
+                page.locator(".dr24-feature-button").evaluate(
+                    "(button) => button.parentElement.querySelector('.dr24-feature-policy')?.id"
+                )
+                == "dr24FeaturePolicy-707"
+            )
+            feature_requests: list[str] = []
+            page.on(
+                "request",
+                lambda request: (
+                    feature_requests.append(request.url)
+                    if "/features" in request.url
+                    else None
+                ),
+            )
+            page.locator("#dr24FeaturePolicy-707").select_option("likely_usable")
+            assert (
+                page.locator("#dr24FeaturePolicy-707").input_value() == "likely_usable"
+            )
+            page.locator('[data-view="workspaces"]').click()
+            page.locator('[data-view="dr24"]').click()
+            page.wait_for_function(
+                "() => document.querySelector('#dr24FeaturePolicy-707')?.value === 'likely_usable'",
+                timeout=5_000,
+            )
+            assert (
+                page.locator(".dr24-feature-button").evaluate(
+                    "(button) => button.parentElement.querySelector('.dr24-feature-policy')?.value"
+                )
+                == "likely_usable"
+            )
+            page.locator(".dr24-feature-button").click()
+            page.wait_for_function(
+                "() => document.querySelector('#dr24FeatureResult-707')?.textContent.includes('ztf-dr24-native-feature-v1')",
+                timeout=10_000,
+            )
+            feature_text = page.locator("#dr24FeatureResult-707").inner_text()
+            assert any(
+                "quality_policy=likely_usable" in url for url in feature_requests
+            ), feature_requests
+            assert "NOT EVALUATED" in feature_text
+            assert "Input SHA-256" in feature_text
+            assert "Quality policy" in feature_text
+            assert "likely_usable" in feature_text
+            assert "g_n_obs" in feature_text
+            assert "r_n_obs" in feature_text
+            assert "Not eligible" in feature_text
+            assert "No model inference" in feature_text
+            assert (
+                "Classification was not evaluated"
+                in page.locator("#dr24Status").inner_text()
+            )
+            assert page.locator(
+                "#dr24FeatureResult-707 .dr24-feature-report-button"
+            ).is_visible()
+            with page.expect_download(timeout=10_000) as feature_report_info:
+                page.locator(
+                    "#dr24FeatureResult-707 .dr24-feature-report-button"
+                ).click()
+            feature_report = Path(feature_report_info.value.path()).read_text(
+                encoding="utf-8"
+            )
+            assert "# ZTF DR24 Feature Analysis Report" in feature_report
+            assert "Report schema: ztf-dr24-feature-report-v1" in feature_report
+            assert "Classification status: NOT_EVALUATED" in feature_report
+            assert "Input observation SHA-256" in feature_report
+            assert "Feature output SHA-256" in feature_report
+            assert "No model was invoked" in feature_report
+            assert "No cross-OID grouping" in feature_report
+            assert "## Feature values" in feature_report
+            assert feature_report.count("\n") > 20
+            assert backend.calls == [
+                (101, 202),
+                (303,),
+                (404, 505),
+                (606,),
+                (707,),
+                (707,),
+                (707,),
+            ]
+
+            page.locator('[data-view="desktop-home"]').click()
+            page.locator('[data-view="dr24"]').click()
+            page.wait_for_function(
+                "() => document.querySelector('#dr24FeatureResult-707')?.textContent.includes('ztf-dr24-native-feature-v1')",
+                timeout=5_000,
+            )
+            assert (
+                "NOT EVALUATED" in page.locator("#dr24FeatureResult-707").inner_text()
+            )
+            assert (
+                "likely_usable" in page.locator("#dr24FeatureResult-707").inner_text()
+            )
+            assert (
+                page.locator("#dr24FeaturePolicy-707").input_value() == "likely_usable"
+            )
+            assert backend.calls[-1] == (707,)
             browser.close()
     finally:
         server.should_exit = True

@@ -253,3 +253,14 @@ The endpoint is an acquisition convenience only. It does not change the scientif
 The raw DR24 lightcurve response includes a separate `qc_assessments` collection. Each assessment is keyed by OID and contains per-epoch diagnostic flags and counts under `ztf-dr24-raw-qc-diagnostic-v1`.
 
 The assessment does not alter the `records[].epochs` raw payload. Its status is `DIAGNOSTIC_NOT_PRODUCTION_APPROVED`. It must not be used as an approved model-input mask or as evidence of scientific validation. See `docs/scientific/DR24_RAW_QC_ASSESSMENT_v1.md`.
+
+## DR24 native feature analysis
+
+`POST /v1/dr24/objects/{objectid}/features?quality_policy=strict_clean` runs the versioned `dr24_native` feature backend on one source-native DR24 OID.
+
+Supported quality policies:
+- `strict_clean`: `catflags == 0`.
+- `likely_usable`: `catflags < 32768`.
+
+The endpoint uses HMJD directly and native DR24 magnitudes. It does not convert HMJD, apply color correction, group OIDs, or fall back to ALeRCE. It returns `classification_status=NOT_EVALUATED`; it does not call a model. See [DR24 Native Feature Analysis v1](../scientific/DR24_NATIVE_FEATURE_ANALYSIS_v1.md).
+

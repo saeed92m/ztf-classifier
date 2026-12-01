@@ -240,3 +240,24 @@ class FeatureBackendListResponse(BaseModel):
 
     schema_version: str = "1.0"
     backends: list[FeatureBackendResponse]
+
+
+class DR24FeatureAnalysisResponse(BaseModel):
+    """Experimental source-native DR24 feature analysis; no classification."""
+
+    schema_version: str
+    source: str
+    release: str
+    objectid: int
+    filterid: int
+    fieldid: int
+    rcid: int
+    raw_epoch_count: int
+    selected_epoch_count: int
+    feature_schema_version: str
+    features: dict[str, float | None]
+    feature_provenance: dict[str, Any]
+    diagnostics: dict[str, Any]
+    observation_provenance: dict[str, Any]
+    classification_status: str = "NOT_EVALUATED"
+    warnings: list[str] = Field(default_factory=list)

@@ -12,6 +12,7 @@ def lomb_scargle_features(
     band: str,
     min_period: float = 0.05,
     samples_per_peak: int = 5,
+    time_column: str = "mjd",
 ) -> dict[str, float]:
     """Extract dominant periodicity features from one light curve.
 
@@ -19,18 +20,19 @@ def lomb_scargle_features(
     implementation used by the v0.2 scientific baseline.
 
     Required columns:
-        mjd, mag, magerr
+        the selected time_column, mag, magerr
 
     Invalid observations are removed using the historical validity
-    criteria. At least 10 valid observations are required.
+    criteria. At least 10 valid observations are required. The time column
+    is explicit so source-native time scales are not silently relabelled.
     """
-    required = {"mjd", "mag", "magerr"}
+    required = {time_column, "mag", "magerr"}
     missing = required - set(lc.columns)
 
     if missing:
         raise ValueError(f"Missing required columns: {sorted(missing)}")
 
-    t = lc["mjd"].to_numpy(dtype=float)
+    t = lc[time_column].to_numpy(dtype=float)
     y = lc["mag"].to_numpy(dtype=float)
     dy = lc["magerr"].to_numpy(dtype=float)
 

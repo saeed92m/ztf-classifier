@@ -1,12 +1,12 @@
 # ZTF Classifier Windows Preview - Quick Start
 
-**Version:** 0.1.0-preview.1
+**Version:** 0.1.0-preview.6
 
 ## Install
 
-1. Download ZTFClassifier-0.1.0-preview.1-Setup.exe and SHA256SUMS.txt from the GitHub Pre-release.
-2. Verify the installer in PowerShell: Get-FileHash .\ZTFClassifier-0.1.0-preview.1-Setup.exe -Algorithm SHA256
-3. Compare the hash with SHA256SUMS.txt.
+1. Download the Preview 6 installer and SHA256SUMS.txt from the verified `Windows Desktop Preview Build` workflow artifact named `ztf-classifier-windows-preview-<commit>`.
+2. Verify the installer in PowerShell: `Get-FileHash .\ZTFClassifier-0.1.0-preview.6-Setup.exe -Algorithm SHA256`.
+3. Compare the hash with SHA256SUMS.txt. No public pre-release is approved at this stage.
 4. Run the installer.
 5. Launch ZTF Classifier from the Desktop shortcut or Start Menu.
 
@@ -31,8 +31,22 @@ Built-in sample OIDs:
 
 The preview displays source-native DR24 data. It preserves HMJD, magnitude, magnitude error, colour coefficient, and catalogue flags. HMJD is not MJD.
 
-Descriptive statistics are not machine-learning features. Diagnostic QC is not a production-approved mask.
+Descriptive statistics are not machine-learning features. The separate feature action returns experimental features only. Diagnostic QC is not a production-approved mask.
 
 This preview does not provide validated classification, calibrated probabilities, abstention, or anomaly detection for the Park population. Do not present raw-data summaries as model predictions.
 
-See User_Manual.pdf in the release assets for full instructions and troubleshooting.
+See User_Manual.pdf in the verified Windows Desktop Preview workflow artifact for full instructions and troubleshooting.
+
+## Experimental DR24 feature analysis
+
+The DR24 Explorer provides a separate feature action for each returned OID.
+
+1. Choose `strict_clean` or `likely_usable`.
+2. Select **Compute experimental features**.
+3. Review the feature values, selected epoch counts, input hash, feature-output hash and QC diagnostics.
+4. Select **Export Markdown report** to download a report with the feature table, diagnostics, provenance hashes and explicit limitations.
+
+The action uses one OID and one filter. It preserves HMJD and native magnitudes. It does not convert HMJD to MJD, apply color correction, or combine OIDs. It does not run a classifier. Null feature values are not imputed.
+
+The feature schema is experimental. It is not compatible with the frozen v0.2.0 model and is not approved for scientific classification.
+

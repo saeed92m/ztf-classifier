@@ -30,7 +30,9 @@ function activateDesktopDr24Session(workspaceId) {
       provenanceText: "",
       statusText: "No DR24 objects loaded.",
       payloadObjectIds: "",
-      lastAttemptFailure: null
+      lastAttemptFailure: null,
+      featureResults: {},
+      featurePolicies: {}
     });
   }
   desktopDr24Session = desktopDr24Sessions.get(id);
@@ -1166,7 +1168,7 @@ async function loadDR24Explorer() {
   mainCanvas.innerHTML = [
     '<div class="canvas-header"><div><div class="eyebrow">SOURCE EXPLORER · EXPERIMENTAL</div>',
     '<h1 id="viewTitle">DR24 Explorer</h1>',
-    '<p id="viewSubtitle">Native DR24 data only. No feature normalization or model inference.</p></div></div>',
+    '<p id="viewSubtitle">Native DR24 data and experimental source-native features. No model inference.</p></div></div>',
     '<section class="panel"><div class="panel-header"><div><div class="panel-title">Indexed multi-OID lookup</div>',
     '<div class="panel-subtitle">Enter 1–10 positive ZTF DR24 object IDs. Separate OIDs remain separate records; no broad catalog scan is performed.</div></div></div>',
     '<div style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;padding:12px 0">',
@@ -1247,8 +1249,127 @@ async function loadDR24Explorer() {
     return ids;
   }
 
-  function renderRecord(record, qc, summaryEntry) {
+  function renderDr24FeatureReportMarkdown(result) {
+    const features = result && result.features && typeof result.features === "object"
+      ? result.features : {};
+    const cell = value => String(value ?? "Not eligible")
+      .replaceAll("|", "\\|")
+      .replaceAll("\r", " ").replaceAll("\n", " ");
+    const valueText = value =>
+      typeof value === "number" && Number.isFinite(value)
+        ? value.toPrecision(10) : "Not eligible";
+    const filterName = ({1: "g", 2: "r", 3: "i"})[result?.filterid] || "unknown";
+    const featureRows = Object.entries(features).map(([name, value]) =>
+      "| " + cell(name) + " | " + cell(valueText(value)) + " |"
+    );
+    const provenance = {
+      diagnostics: result?.diagnostics || {},
+      feature_provenance: result?.feature_provenance || {},
+      observation_provenance: result?.observation_provenance || {}
+    };
+    return [
+      "# ZTF DR24 Feature Analysis Report",
+      "",
+      "- Report schema: ztf-dr24-feature-report-v1",
+      "- Source: " + cell(result?.source || "IRSA ZTF DR24 Lightcurves HATS"),
+      "- Release: " + cell(result?.release || "DR24"),
+      "- Object ID: " + cell(result?.objectid),
+      "- Filter: " + cell(filterName),
+      "- Field ID: " + cell(result?.fieldid),
+      "- RCID: " + cell(result?.rcid),
+      "- Feature schema: " + cell(result?.feature_schema_version),
+      "- Classification status: " + cell(result?.classification_status || "NOT_EVALUATED"),
+      "- Quality policy: " + cell(result?.diagnostics?.quality_policy),
+      "- Raw epochs: " + cell(result?.raw_epoch_count),
+      "- Selected epochs: " + cell(result?.selected_epoch_count),
+      "- Input observation SHA-256: " + cell(result?.feature_provenance?.input_observation_sha256),
+      "- Feature output SHA-256: " + cell(result?.feature_provenance?.feature_output_sha256),
+      "",
+      "## Feature values",
+      "",
+      "| Feature | Value |",
+      "|---|---:|",
+      ...featureRows,
+      "",
+      "## Diagnostics and provenance",
+      "",
+      "```json",
+      JSON.stringify(provenance, null, 2),
+      "```",
+      "",
+      "## Limitations",
+      "",
+      "- Classification status is NOT_EVALUATED. No model was invoked.",
+      "- This report covers one DR24 OID and its native filter only.",
+      "- No cross-OID grouping, color correction, or time conversion was applied.",
+      "- Feature values are experimental and are not validated model predictions.",
+      ""
+    ].join("\n");
+  }
+
+  function downloadDr24FeatureReport(result) {
+    const objectid = Number(result?.objectid);
+    if (!Number.isSafeInteger(objectid) || objectid <= 0) {
+      throw new Error("A valid DR24 object ID is required for report export.");
+    }
+    const blob = new Blob(
+      [renderDr24FeatureReportMarkdown(result)],
+      { type: "text/markdown;charset=utf-8" }
+    );
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "ztf-dr24-feature-report-" + objectid + ".md";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function renderFeatureResult(result) {
+    const features = result && result.features && typeof result.features === "object"
+      ? result.features : {};
+    const rows = Object.entries(features).map(([name, value]) => {
+      const display = typeof value === "number" && Number.isFinite(value)
+        ? value.toPrecision(6) : "Not eligible";
+      return "<tr><td>" + escapeHtml(name) + "</td><td>" +
+        escapeHtml(display) + "</td></tr>";
+    }).join("");
+    const hash = result?.feature_provenance?.input_observation_sha256 || "unavailable";
+    const outputHash = result?.feature_provenance?.feature_output_sha256 || "unavailable";
+    const warnings = Array.isArray(result?.warnings) ? result.warnings : [];
+    return [
+      '<div class="metadata-grid">',
+      '<div><span>Feature schema</span><strong>', escapeHtml(result?.feature_schema_version || "—"), '</strong></div>',
+      '<div><span>Classification</span><strong>NOT EVALUATED</strong></div>',
+      '<div><span>Quality policy</span><strong>', escapeHtml(result?.diagnostics?.quality_policy || "—"), '</strong></div>',
+      '<div><span>Selected epochs</span><strong>', escapeHtml(result?.selected_epoch_count ?? "—"), '</strong></div>',
+      '<div><span>Input SHA-256</span><strong class="hash-value">', escapeHtml(hash), '</strong></div>',
+      '<div><span>Feature output SHA-256</span><strong class="hash-value">', escapeHtml(outputHash), '</strong></div>',
+      '</div>',
+      warnings.length ? '<p class="muted">' + escapeHtml(warnings.join(" ")) + '</p>' : '',
+      '<div class="catalog-table-wrap"><table class="metadata"><thead><tr><th>Feature</th><th>Value</th></tr></thead><tbody>',
+      rows || '<tr><td colspan="2">No features returned.</td></tr>',
+      '</tbody></table></div>',
+      '<details><summary>Feature QC and provenance diagnostics</summary><pre class="report-content">',
+      escapeHtml(JSON.stringify({
+        diagnostics: result?.diagnostics || {},
+        feature_provenance: result?.feature_provenance || {},
+        observation_provenance: result?.observation_provenance || {}
+      }, null, 2)),
+      '</pre></details>',
+      '<p class="muted">Experimental DR24 features only. Null values are not imputed. No model inference or scientific classification was performed.</p>',
+      '<div class="object-actions"><button class="secondary-button dr24-feature-report-button" type="button" data-objectid="',
+      escapeHtml(result?.objectid ?? ""), '">Export Markdown report</button></div>'
+    ].join("");
+  }
+
+  function renderRecord(record, qc, summaryEntry, savedFeatureResult) {
     const oid = Number(record.objectid);
+    const savedFeaturePolicy =
+      savedFeatureResult?.diagnostics?.quality_policy ||
+      desktopDr24Session?.featurePolicies?.[String(oid)] ||
+      "strict_clean";
     const summary = summaryEntry && summaryEntry.summary ? summaryEntry.summary : {};
     const stat = (value, digits = 3) =>
       typeof value === "number" && Number.isFinite(value) ? value.toFixed(digits) : "—";
@@ -1263,7 +1384,7 @@ async function loadDR24Explorer() {
       '<div><span>Magnitude P05–P95 range</span><strong>', escapeHtml(stat(summary.mag_p05, 3)), ' – ', escapeHtml(stat(summary.mag_p95, 3)), '</strong></div>',
       '<div><span>Median non-negative magerr</span><strong>', escapeHtml(stat(summary.magerr_median, 4)), '</strong></div>',
       '</div>',
-      '<p class="muted">All finite HMJD/magnitude pairs are included, regardless of catflags. No epoch filtering, time conversion, photometry conversion, OID grouping, feature generation, or inference was performed.</p>'
+      '<p class="muted">All finite HMJD/magnitude pairs are included, regardless of catflags. This descriptive summary does not filter epochs, convert time or photometry, group OIDs, or perform inference. Use the separate feature action below to calculate experimental features.</p>'
     ].join("");
     const filterName = ({1:"g",2:"r",3:"i"})[record.filterid] || "unknown";
     const epochs = Array.isArray(record.epochs) ? record.epochs : [];
@@ -1350,9 +1471,162 @@ async function loadDR24Explorer() {
       tableRows || '<tr><td colspan="5">No epochs in payload.</td></tr>',
       '</tbody></table></div>',
       '<div class="panel-title" style="margin-top:18px">Raw-preserving QC assessment</div>',
-      '<pre class="report-content">', escapeHtml(qcText), '</pre></section>'
+      '<pre class="report-content">', escapeHtml(qcText), '</pre>',
+      '<div class="panel-title" style="margin-top:18px">Experimental DR24 feature analysis</div>',
+      '<div class="panel-subtitle">Single OID and filter only · source-native HMJD and magnitude · no v0.2 model compatibility</div>',
+      '<div style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;padding:10px 0">',
+      '<label for="dr24FeaturePolicy-', oid, '">Quality policy</label>',
+      '<select id="dr24FeaturePolicy-', oid, '" class="dr24-feature-policy">', 
+       '<option value="strict_clean"', savedFeaturePolicy === "strict_clean" ? " selected" : "", '>Strict clean (catflags = 0)</option>',
+       '<option value="likely_usable"', savedFeaturePolicy === "likely_usable" ? " selected" : "", '>Likely usable (catflags < 32768)</option>',
+       '</select>',
+      '<button class="secondary-button dr24-feature-button" type="button" data-objectid="', oid, '">Compute experimental features</button>',
+      '</div>',
+      '<div id="dr24FeatureResult-', oid, '" class="dr24-feature-result">',
+      savedFeatureResult ? renderFeatureResult(savedFeatureResult) : '<p class="muted">Not computed. Classification is not evaluated by this action.</p>',
+      '</div></section>'
     ].join("");
   }
+
+  const dr24ResultsContainer = document.getElementById("dr24Results");
+  dr24ResultsContainer.addEventListener("change", event => {
+    const select = event.target instanceof HTMLSelectElement
+      ? event.target.closest(".dr24-feature-policy") : null;
+    if (!select) return;
+    const recordPanel = select.closest(".panel");
+    const featureButton = recordPanel?.querySelector(".dr24-feature-button");
+    const objectid = Number(featureButton?.dataset.objectid);
+    const targetSession = desktopDr24Session;
+    if (!Number.isSafeInteger(objectid) || objectid <= 0 || !targetSession) return;
+    targetSession.featurePolicies = targetSession.featurePolicies || {};
+    targetSession.featurePolicies[String(objectid)] = select.value;
+    for (const option of select.options) {
+      if (option.value === select.value) option.setAttribute("selected", "");
+      else option.removeAttribute("selected");
+    }
+    targetSession.resultsHtml = dr24ResultsContainer.innerHTML;
+  });
+  dr24ResultsContainer.addEventListener("click", async event => {
+    const reportTarget = event.target instanceof Element
+      ? event.target.closest(".dr24-feature-report-button") : null;
+    if (reportTarget) {
+      const objectid = Number(reportTarget.dataset.objectid);
+      const targetSession = desktopDr24Session;
+      const result = targetSession?.featureResults?.[String(objectid)];
+      if (!Number.isSafeInteger(objectid) || objectid <= 0 ||
+          !result || targetSession !== session) {
+        setConnectionState("Feature report is not available in the active workspace", false);
+        return;
+      }
+      try {
+        downloadDr24FeatureReport(result);
+        setConnectionState("Feature report downloaded");
+      } catch (error) {
+        setConnectionState("Feature report export failed", false);
+      }
+      return;
+    }
+    const target = event.target instanceof Element
+      ? event.target.closest(".dr24-feature-button") : null;
+    if (!target) return;
+    const objectid = Number(target.dataset.objectid);
+    const controlRow = target.parentElement;
+    const policySelect = controlRow?.querySelector(".dr24-feature-policy");
+    const recordPanel = target.closest(".panel");
+    const resultBox = recordPanel?.querySelector(".dr24-feature-result");
+    const targetWorkspaceId = desktopActiveWorkspaceId;
+    const targetSession = session;
+    if (!Number.isSafeInteger(objectid) || objectid <= 0 || !resultBox) return;
+    if (!targetWorkspaceId || !targetSession ||
+        targetSession !== desktopDr24Session) {
+      resultBox.textContent = "Open a workspace before running DR24 feature analysis.";
+      return;
+    }
+    const qualityPolicy =
+      policySelect?.value ||
+      targetSession.featurePolicies?.[String(objectid)] ||
+      "strict_clean";
+    targetSession.featurePolicies = targetSession.featurePolicies || {};
+    targetSession.featurePolicies[String(objectid)] = qualityPolicy;
+    if (policySelect) {
+      for (const option of policySelect.options) {
+        if (option.value === qualityPolicy) option.setAttribute("selected", "");
+        else option.removeAttribute("selected");
+      }
+      targetSession.resultsHtml = dr24ResultsContainer.innerHTML;
+    }
+    target.disabled = true;
+    target.textContent = "Computing…";
+    try {
+      const activeWorkspace = await fetchJson("/v1/workspaces/active");
+      if (!activeWorkspace.workspace ||
+          activeWorkspace.workspace.workspace_id !== targetWorkspaceId ||
+          desktopActiveWorkspaceId !== targetWorkspaceId ||
+          desktopDr24Session !== targetSession) {
+        throw new Error("Workspace changed. No DR24 feature request was sent.");
+      }
+      const result = await fetchJson(
+        "/v1/dr24/objects/" + encodeURIComponent(objectid) +
+        "/features?quality_policy=" + encodeURIComponent(qualityPolicy),
+        { method: "POST" }
+      );
+      targetSession.featureResults = targetSession.featureResults || {};
+      targetSession.featureResults[String(objectid)] = result;
+      const renderedFeature = renderFeatureResult(result);
+      const cachedResults = document.createElement("div");
+      cachedResults.innerHTML = targetSession.resultsHtml || "";
+      const cachedResultBox = cachedResults.querySelector(
+        "#dr24FeatureResult-" + objectid
+      );
+      if (cachedResultBox) {
+        cachedResultBox.innerHTML = renderedFeature;
+        targetSession.resultsHtml = cachedResults.innerHTML;
+      }
+      const completedStatus =
+        "Experimental DR24 features computed for OID " + objectid +
+        ". Classification was not evaluated.";
+      targetSession.statusText = completedStatus;
+      if (desktopActiveWorkspaceId === targetWorkspaceId &&
+          desktopDr24Session === targetSession &&
+          resultBox.isConnected) {
+        resultBox.innerHTML = renderedFeature;
+        targetSession.resultsHtml = dr24ResultsContainer.innerHTML;
+        const currentStatus = document.getElementById("dr24Status");
+        if (currentStatus) currentStatus.textContent = completedStatus;
+      }
+    } catch (error) {
+      const failureText =
+        "DR24 feature analysis failed. No alternate source was used: " +
+        (error.message || "DR24 feature analysis failed.");
+      targetSession.statusText = failureText;
+      const cachedResults = document.createElement("div");
+      cachedResults.innerHTML = targetSession.resultsHtml || "";
+      const cachedResultBox = cachedResults.querySelector(
+        "#dr24FeatureResult-" + objectid
+      );
+      if (cachedResultBox) {
+        cachedResultBox.innerHTML = '<p class="muted">' +
+          escapeHtml(failureText) + '</p>';
+        targetSession.resultsHtml = cachedResults.innerHTML;
+      }
+      if (desktopActiveWorkspaceId === targetWorkspaceId &&
+          desktopDr24Session === targetSession &&
+          resultBox.isConnected) {
+        resultBox.innerHTML = '<p class="muted">' +
+          escapeHtml(failureText) + '</p>';
+        targetSession.resultsHtml = dr24ResultsContainer.innerHTML;
+      }
+    } finally {
+      if (target.isConnected) {
+        target.disabled = false;
+        target.textContent = "Compute experimental features";
+        if (desktopActiveWorkspaceId === targetWorkspaceId &&
+            desktopDr24Session === targetSession) {
+          targetSession.resultsHtml = dr24ResultsContainer.innerHTML;
+        }
+      }
+    }
+  });
 
   async function loadRaw() {
     let objectids;
@@ -1452,11 +1726,13 @@ async function loadDR24Explorer() {
           payload_sha256_by_oid: provenance.payload_sha256 || {}
         })
       });
+      if (targetSession) targetSession.featureResults = {};
       const rendered = records.map(record =>
         renderRecord(
           record,
           qcByOid.get(String(record.objectid)),
-          summaryByOid.get(String(record.objectid))
+          summaryByOid.get(String(record.objectid)),
+          targetSession?.featureResults?.[String(record.objectid)] || null
         )
       );
       const resultsHtml = rendered.join("") ||

@@ -62,13 +62,13 @@ def test_feature_engine_supports_explicit_backend_registration() -> None:
     engine = ScientificFeatureEngine()
     engine.register_backend(_TestBackend())
 
-    assert engine.list_backends() == ("native", "test")
+    assert engine.list_backends() == ("dr24_native", "native", "test")
     assert engine.backend_metadata("test") == {
         "name": "test",
         "software_version": "test-1.0",
         "feature_schema_version": "test.v1",
     }
-    assert engine.all_backend_metadata()[1]["name"] == "test"
+    assert engine.all_backend_metadata()[-1]["name"] == "test"
 
 
 def test_feature_engine_rejects_backend_collision() -> None:

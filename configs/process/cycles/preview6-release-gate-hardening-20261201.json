@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "preview6-release-gate-hardening-20261201",
+  "objective": "Align the Windows Preview 6 publication path with the sole controlling worksheet AP-02-140503 and enforce a fail-closed, exact-commit evidence manifest for all 15 mapped claims.",
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "pull_request": 329,
+    "scientific_baseline": "v0.2.0 immutable",
+    "desktop_candidate": "0.1.0-preview.6"
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The previous publish-preview condition required a live DR24 smoke, publish_preview=true, Park acceptance and written distribution terms, but it did not require a successful same-commit Scientific Validation run.",
+      "The previous publish-preview condition did not require explicit confirmation that third-party code, data, model and dependency rights had been reviewed.",
+      "Exact-head Ruff format check flagged two long assertions in tests/test_park_live_acquisition_scope.py; both assertions were wrapped in formatter-compliant multiline form.",
+      "The publish validator required an immutable=true field from the frozen-reference manifest, but the acquisition script emits a pinned benchmark_id, archive, MD5, SHA-256 and member inventory instead; the validator and producer schemas did not match.",
+      "The release-gate regression test asserted the previous, weaker condition string instead of checking each required gate independently.",
+      "The Windows Preview 6 publish job required unrelated ALeRCE source-subset and frozen historical-reference artifacts, although the controlling worksheet does not name those historical artifacts as acceptance gates. This imported a non-worksheet requirement into the Preview 6 release path.",
+      "The first exact-head Ruff format check found two line-wrapping differences in the new acceptance-manifest validator; no logic or test failure was reported by that format job. The source was reformatted and committed in c0a227c.",
+      "The regression test retained an assertion for the removed Scientific Validation artifact-download step. The current worksheet-only release gate validates the acceptance manifest directly, so the old assertion was stale."
+    ]
+  },
+  "expected_improvement": [
+    "Require the machine-readable AP-02-140503 manifest to contain exactly WKS-01 through WKS-15, each marked PASS.",
+    "Require each PASS claim to include an inspectable evidence reference, SHA-256 digest and source revision equal to the exact release commit.",
+    "Retain the bounded live DR24 smoke, manual Park acceptance, written distribution terms and third-party rights confirmations.",
+    "Remove unrelated ALeRCE historical-reference and generic source-evidence downloads from the Preview 6 publication job.",
+    "Keep Preview 6 NO-GO while any worksheet claim or human distribution condition remains incomplete.",
+    "Run bounded DR24 API live smoke on an isolated branch namespace that does not trigger unrelated ALeRCE or historical-reference acquisition."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED"
+      },
+      "reliability": {
+        "status": "NOT_MEASURED"
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED"
+      }
+    }
+  },
+  "validation": {
+    "status": "PENDING",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Added docs/acceptance/PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json with current verified claim states; no incomplete claim is marked PASS.",
+      "Added src/ztf_classifier/validation/preview6_acceptance_manifest.py to reject missing/extra claims, non-PASS states, missing evidence, malformed SHA-256 values and evidence from a different source revision.",
+      "Changed the Windows Preview 6 publish job to validate the worksheet manifest at the exact release commit.",
+      "Removed the unrelated ALeRCE source-subset and frozen historical-reference artifact requirements from the Preview 6 publish job.",
+      "Added regression tests for all fifteen claims, exact-commit evidence hashes, stale evidence, malformed hashes and the fail-closed current manifest.",
+      "Exact-head Format Check run 46608716628 identified two Ruff formatting changes in the new validator. Both were corrected in commit c0a227c434d7c2f2759fdf5ce99d30c9fe5d04da; the new exact-head workflows are pending.",
+      "Moved the dedicated DR24 API live-smoke push namespace to ci/heavy/dr24-live-smoke/**; scientific-validation heavy acquisition remains on its separate namespace. Regression tests enforce the separation.",
+      "DR24 API Live Smoke run 46612455928 passed on isolated branch commit b32ee26bded9006b44cd0c412205874e46b3b06d: three pinned OIDs, 417 epochs, matching payload hashes, successful two-OID batch and strict_clean feature extraction. Classification remained NOT_EVALUATED. Artifact ID 15468479344; archive SHA-256 e1803eb4f1ff31ba0db20cecc289801cfb76405acf65a028e9100213882569fb; report SHA-256 6bb2f70d2829b90c96a2aef59b6ee2b37d0e9542e7e0e3ae54dfc4a888590b07.",
+      "Windows Desktop Preview Build run 46612333388 passed on PR merge ref c3af0f123caaf1da25df201d04b129caef97885a: runtime self-test, WebView2 GUI smoke, installer build, silent install, launch and uninstall. Installer SHA-256 89bbdbda2f3185ccfcd2cc00bbd849bd983bf19068a4596f60e6195918e53fd0; artifact ID 15469054938; archive SHA-256 393b7defc6abde463ba9bfc95941ecdd512eff6bf767e6e0de41780d26368771. Signature status UNSIGNED_CHECKSUMMED. Embedded DR24 smoke remained NOT_RUN."
+    ],
+    "open_blockers": [
+      "Run exact-head CI, CodeQL, Product Scope, DR24 UI contract and Windows build checks after these changes.",
+      "All fifteen worksheet claims must have complete, hashed evidence tied to the exact release commit.",
+      "Written Park evaluation/distribution terms and third-party rights review must be complete before their confirmation inputs are set true.",
+      "Clean target-Windows acceptance remains required.",
+      "Preview 6 release notes must remain DRAFT — NO-GO until every worksheet claim and human distribution condition is satisfied.",
+      "No tag or release may be published until all gates pass.",
+      "Repeat the bounded DR24 live smoke on the final Preview 6 candidate/release commit; current API smoke was on a separate execution branch and is not same-commit release evidence."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Run exact-head CI, CodeQL, Product Scope, DR24 UI contract and Windows build checks after these changes.",
+      "All fifteen worksheet claims must have complete, hashed evidence tied to the exact release commit.",
+      "Written Park evaluation/distribution terms and third-party rights review must be complete before their confirmation inputs are set true.",
+      "Clean target-Windows acceptance remains required.",
+      "Preview 6 release notes must remain DRAFT — NO-GO until every worksheet claim and human distribution condition is satisfied.",
+      "No tag or release may be published until all gates pass.",
+      "Repeat bounded DR24 live smoke on the final Preview 6 candidate/release commit; current run 46612455928 is separate-branch evidence."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "A Windows installer and live DR24 smoke are not substitutes for complete scientific validation.",
+    "The v0.2.0 baseline remains unchanged.",
+    "No release is authorized by this workflow change.",
+    "StarEmbed ZTF DR23/CSDR1 data are a candidate training benchmark only; they are not DR24 OIDs and do not complete WKS-02 by themselves.",
+    "The Windows publication job validates the exact-commit AP-02-140503 evidence manifest; the manifest must show all 15 claims PASS with hashed evidence before publication."
+  ],
+  "previous_knowledge_consumed": [
+    "The official Preview 6 worksheet and acceptance matrix are the only release scope.",
+    "The previous Windows build and DR24 live smoke are not same-commit release evidence.",
+    "Issue #293 remains open: written Park evaluation terms and third-party rights review are not yet approved.",
+    "scripts/acquire_frozen_reference_evidence.py emits benchmark_id, archive, md5, sha256 and member inventory; it does not emit immutable."
+  ],
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "A public Preview 6 release must require a successful Scientific Validation run on main at the exact release SHA.",
+      "A successful installer build and live DR24 smoke do not replace all 15 worksheet claims.",
+      "Park acceptance, written distribution terms and third-party rights approval remain explicit human release conditions.",
+      "The frozen-reference acquisition manifest has no immutable boolean; release validation must check the manifest's actual pinned identity fields rather than assume a field that the producer does not emit.",
+      "The Preview 6 release workflow must enforce the worksheet's fifteen claims directly and must not require unrelated historical ALeRCE artifacts.",
+      "The dedicated DR24 API live-smoke workflow is isolated on ci/heavy/dr24-live-smoke/** and no longer triggers unrelated historical-reference acquisition."
+    ]
+  }
+}

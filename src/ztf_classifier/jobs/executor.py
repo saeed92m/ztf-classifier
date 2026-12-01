@@ -82,6 +82,11 @@ class SourceBackedAnalysisExecutor:
         feature_backend: str = "native",
         feature_parameters: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
+        if feature_backend == "dr24_native":
+            raise AnalysisJobExecutionError(
+                "The DR24 native backend requires the DR24 source route; "
+                "this executor uses the ALeRCE observation source."
+            )
         records, observation_provenance = self.observation_service.get_observations(
             oid,
             survey=survey,

@@ -99,7 +99,7 @@ def build_pdf(source: Path, destination: Path) -> None:
         canvas.saveState()
         canvas.setFont("Helvetica", 8)
         canvas.setFillColor(colors.HexColor("#666666"))
-        canvas.drawString(18 * mm, 10 * mm, "ZTF Classifier Windows Preview 0.1.0-preview.1")
+        canvas.drawString(18 * mm, 10 * mm, "ZTF Classifier Windows Preview 0.1.0-preview.6")
         canvas.drawRightString(A4[0] - 18 * mm, 10 * mm, f"Page {doc.page}")
         canvas.restoreState()
 

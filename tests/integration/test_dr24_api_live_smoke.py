@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import math
 import os
 from collections import Counter
 from datetime import UTC, datetime
@@ -16,23 +18,36 @@ from ztf_classifier.api.config import ApiSettings
 from ztf_classifier.application.observations import ObservationService
 from ztf_classifier.io.dr24_lightcurve import DR24LightcurveBackend
 
+# Pinned OIDs and a two-OID batch keep the live source request count deterministic.
 EXPECTED = {
     264114400013085: {
-        "filterid": 1, "fieldid": 264, "rcid": 55, "epochs": 78,
+        "filterid": 1,
+        "fieldid": 264,
+        "rcid": 55,
+        "epochs": 78,
         "payload_sha256": "735ee15135670a1a28b03b76edfb394e9c0c193d528f3da56ebb593468baf2a0",
         "catflags": {"0": 71, "32768": 7},
     },
     264214400000912: {
-        "filterid": 2, "fieldid": 264, "rcid": 55, "epochs": 123,
+        "filterid": 2,
+        "fieldid": 264,
+        "rcid": 55,
+        "epochs": 123,
         "payload_sha256": "a37f6fa2ee91009805b6fab3a5563b793cba9e84f6a82ec333bae507442c70ae",
         "catflags": {"0": 115, "32768": 8},
     },
     278115200026587: {
-        "filterid": 1, "fieldid": 278, "rcid": 57, "epochs": 216,
+        "filterid": 1,
+        "fieldid": 278,
+        "rcid": 57,
+        "epochs": 216,
         "payload_sha256": "03d865e1ce0dc76c721eb09534f0441370c45d4fbb1fffb715e5433899d2ed5f",
         "catflags": {"0": 191, "32768": 25},
     },
 }
+
+
+BATCH_OIDS = (264114400013085, 264214400000912)
 
 
 @pytest.mark.skipif(
@@ -54,6 +69,7 @@ def test_live_dr24_api_matches_verified_hats_payloads(tmp_path: Path) -> None:
     client = TestClient(create_app(settings, observation_service=service))
 
     objects: list[dict[str, object]] = []
+    feature_objects: list[dict[str, object]] = []
     for objectid, expected in EXPECTED.items():
         response = client.get(f"/v1/dr24/objects/{objectid}/lightcurve")
         assert response.status_code == 200, response.text
@@ -78,10 +94,101 @@ def test_live_dr24_api_matches_verified_hats_payloads(tmp_path: Path) -> None:
         assert len(epochs) == expected["epochs"]
         assert record["payload_sha256"] == expected["payload_sha256"]
         assert set(epochs[0]) == {"hmjd", "mag", "magerr", "clrcoeff", "catflags"}
-        assert dict(Counter(str(row["catflags"]) for row in epochs)) == expected["catflags"]
+        assert (
+            dict(Counter(str(row["catflags"]) for row in epochs))
+            == expected["catflags"]
+        )
         assert all(row["hmjd"] is not None for row in epochs)
         assert all(row["mag"] is not None for row in epochs)
         assert all(row["magerr"] is not None and row["magerr"] > 0 for row in epochs)
+
+        feature_response = client.post(
+            f"/v1/dr24/objects/{objectid}/features",
+            params={"quality_policy": "strict_clean"},
+        )
+        assert feature_response.status_code == 200, feature_response.text
+        feature_payload = feature_response.json()
+        band = "g" if expected["filterid"] == 1 else "r"
+        other_band = "r" if band == "g" else "g"
+        clean_epoch_count = expected["catflags"]["0"]
+        assert feature_payload["feature_schema_version"] == "ztf-dr24-native-feature-v1"
+        assert feature_payload["objectid"] == objectid
+        assert feature_payload["classification_status"] == "NOT_EVALUATED"
+        assert feature_payload["selected_epoch_count"] == clean_epoch_count
+        assert feature_payload["features"][f"{band}_n_obs"] == float(clean_epoch_count)
+        assert feature_payload["features"][f"{other_band}_n_obs"] is None
+        assert feature_payload["diagnostics"]["quality_policy"] == "strict_clean"
+        assert feature_payload["diagnostics"]["time_conversion_applied"] is False
+        assert feature_payload["diagnostics"]["time_semantics"] == (
+            "HMJD = HJD - 2400000.5; heliocentric-based exposure-midpoint time."
+        )
+        assert feature_payload["diagnostics"]["feature_count"] == 56
+        assert feature_payload["diagnostics"]["single_oid_only"] is True
+        assert feature_payload["diagnostics"]["color_correction_applied"] is False
+        feature_names = feature_payload["diagnostics"]["feature_names"]
+        assert len(feature_names) == 56
+        assert list(feature_payload["features"]) == feature_names
+        assert (
+            feature_payload["diagnostics"]["feature_order_sha256"]
+            == hashlib.sha256("\\n".join(feature_names).encode("utf-8")).hexdigest()
+        )
+        assert all(
+            value is None or math.isfinite(value)
+            for value in feature_payload["features"].values()
+        )
+        canonical_feature_manifest = {
+            "feature_schema_version": feature_payload["feature_provenance"][
+                "feature_schema_version"
+            ],
+            "input_observation_sha256": feature_payload["feature_provenance"][
+                "input_observation_sha256"
+            ],
+            "feature_order_sha256": feature_payload["diagnostics"][
+                "feature_order_sha256"
+            ],
+            "parameters": feature_payload["feature_provenance"]["parameters"],
+            "features": feature_payload["features"],
+        }
+        expected_feature_hash = hashlib.sha256(
+            json.dumps(
+                canonical_feature_manifest,
+                ensure_ascii=False,
+                sort_keys=True,
+                separators=(",", ":"),
+                allow_nan=False,
+            ).encode("utf-8")
+        ).hexdigest()
+        assert (
+            feature_payload["feature_provenance"]["feature_output_sha256"]
+            == expected_feature_hash
+        )
+        assert feature_payload["diagnostics"]["grouping_applied"] is False
+        assert feature_payload["diagnostics"]["raw_epochs_mutated"] is False
+        feature_input_sha256 = feature_payload["feature_provenance"][
+            "input_observation_sha256"
+        ]
+        feature_output_sha256 = feature_payload["feature_provenance"][
+            "feature_output_sha256"
+        ]
+        assert len(feature_input_sha256) == 64
+        assert len(feature_output_sha256) == 64
+        assert (
+            feature_payload["observation_provenance"]["payload_sha256"][str(objectid)]
+            == expected["payload_sha256"]
+        )
+        feature_objects.append(
+            {
+                "objectid": objectid,
+                "filterid": expected["filterid"],
+                "quality_policy": "strict_clean",
+                "selected_epoch_count": feature_payload["selected_epoch_count"],
+                "feature_schema_version": feature_payload["feature_schema_version"],
+                "feature_input_sha256": feature_input_sha256,
+                "feature_output_sha256": feature_output_sha256,
+                "source_payload_sha256": expected["payload_sha256"],
+                "classification_status": feature_payload["classification_status"],
+            }
+        )
 
         objects.append(
             {
@@ -99,7 +206,7 @@ def test_live_dr24_api_matches_verified_hats_payloads(tmp_path: Path) -> None:
             }
         )
 
-    batch_oids = [264114400013085, 264214400000912]
+    batch_oids = list(BATCH_OIDS)
     batch_response = client.post(
         "/v1/dr24/lightcurves",
         json={"objectids": batch_oids},
@@ -127,6 +234,7 @@ def test_live_dr24_api_matches_verified_hats_payloads(tmp_path: Path) -> None:
         "index": "objectid",
         "retrieved_at_utc": datetime.now(UTC).isoformat(),
         "objects": objects,
+        "feature_analysis": feature_objects,
         "batch_request": {
             "requested_oids": batch_oids,
             "returned_oids": sorted(batch_records),
@@ -139,8 +247,8 @@ def test_live_dr24_api_matches_verified_hats_payloads(tmp_path: Path) -> None:
         "total_epochs": sum(int(item["returned_epochs"]) for item in objects),
         "limitations": [
             "This verifies the single-object API route for three OIDs and the batch API route for two OIDs only.",
-            "No photometry normalization, color correction, HMJD conversion, or catflags filtering is applied.",
-            "No OID grouping, feature generation, model inference, or scientific performance is evaluated.",
+            "The source-native feature endpoint is tested with strict_clean and preserves HMJD/native photometry without conversion.",
+            "Feature analysis does not group OIDs, apply color correction, invoke a model, or establish scientific performance.",
         ],
     }
     output = os.getenv("DR24_LIVE_SMOKE_OUTPUT")
@@ -148,3 +256,14 @@ def test_live_dr24_api_matches_verified_hats_payloads(tmp_path: Path) -> None:
         output_path = Path(output)
         output_path.parent.mkdir(parents=True, exist_ok=True)
         output_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+
+def test_live_smoke_fixture_is_strictly_bounded() -> None:
+    assert tuple(EXPECTED) == (
+        264114400013085,
+        264214400000912,
+        278115200026587,
+    )
+    assert len(EXPECTED) == 3
+    assert len(BATCH_OIDS) == 2
+    assert set(BATCH_OIDS).issubset(EXPECTED)
