@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1",
   "stage_id": "star-embed-source-audit-20261201",
-  "objective": "Acquire and audit a candidate public labelled ZTF benchmark to support WKS-05 model-training research and WKS-02 provenance review, without claiming that it establishes DR24 object identity or completes WKS-02.",
+  "objective": "Acquire and audit a candidate public labelled ZTF benchmark to support WKS-02 traceable labelled-data provenance and WKS-05 model-training work, without treating StarEmbed as DR24 data.",
   "baseline": {
     "repository": "saeed92m/ztf-classifier",
     "base_branch": "main",
@@ -9,13 +9,13 @@
     "scope": "Preview 6 worksheet AP-02-140503 only"
   },
   "scope_decision": {
-    "basis": "Founder direction recorded in Issue #158: StarEmbed is deferred unless a worksheet claim requires it.",
-    "worksheet_requirement": "Section 2-10 requires public labelled datasets for model training, with version, object IDs, label provenance and processing history.",
-    "use": "StarEmbed is treated only as a separate ZTF DR23 labelled benchmark. It may support later model-training research, but it is not a DR24 OID catalogue and does not by itself complete WKS-02. It is not a worksheet-specific mandatory release gate.",
+    "basis": "Worksheet AP-02-140503 Section 2-10 requires public labelled training data with version, object identifiers, label provenance and processing history. It does not generally require cross-matching every training record to a DR24 HATS OID.",
+    "worksheet_requirement": "Section 2-10 requires public labelled datasets for model training and records of dataset version, object IDs, label provenance and processing history. WKS-01 separately covers ZTF DR24 ingestion.",
+    "use": "StarEmbed is assessed as a standalone ZTF DR23 labelled light-curve dataset. If its immutable source revision, hashes, taxonomy, split isolation, data semantics and rights pass review, it may support WKS-02 and WKS-05. It is not a DR24 OID catalogue. A cross-match is required only for an explicit claim of identity or overlap with DR24 objects.",
     "limits": [
-      "This acquisition does not establish a DR24 source-ID association.",
-      "This acquisition does not validate DR24 transfer performance.",
-      "The anom split is an OOD-labelled holdout, not universal scientific anomaly ground truth.",
+      "This acquisition does not establish DR24 source-ID association or DR24 transfer performance.",
+      "The anom split is a publisher-defined OOD holdout, not universal scientific anomaly ground truth.",
+      "Dataset license metadata does not replace project-level third-party rights review.",
       "No model training, production model replacement, baseline change or release publication is performed."
     ]
   },
@@ -83,19 +83,20 @@
     "All raw data remain outside Git.",
     "A successful source audit does not complete WKS-02 model-data acceptance or WKS-05 through WKS-10.",
     "The stable Python package release workflow is outside this Preview 6 research PR; Preview 6 Windows publication uses its separate workflow.",
-    "WKS-02 remains partial until a selected labelled cohort has reproducible, adjudicated association to DR24 OIDs; StarEmbed CSDR1 source IDs are not interchangeable with DR24 OIDs."
+    "WKS-02 requires a traceable, rights-qualified public labelled dataset. A DR24 cross-match is needed only for a specific cross-release identity/overlap claim, not as a general condition for using a standalone labelled ZTF training dataset."
   ],
   "previous_knowledge_consumed": [
     "The Preview 6 acceptance matrix says StarEmbed is not a named release gate; it is an optional candidate benchmark.",
-    "CSDR1 source IDs are not DR24 OIDs; source audit alone cannot complete WKS-02.",
-    "The source card and paper describe a ZTF DR23 labelled dataset with a separate OOD split."
+    "The source card and paper describe a ZTF DR23 labelled dataset with a separate OOD split.",
+    "CSDR1 source IDs are not DR24 OIDs, so StarEmbed cannot support a DR24 identity claim without a separate cross-match; that is distinct from its use as a standalone labelled ZTF training dataset."
   ],
   "knowledge_extraction": {
     "status": "SUPPORTED",
     "findings": [
       "StarEmbed provides a potentially useful labelled training benchmark, but it is not a DR24 identity catalogue.",
       "The dataset revision, five source-file hashes, Parquet schemas, split isolation and taxonomy must be checked against the acquired files.",
-      "MJD time scale and heliocentric correction must remain unresolved until independently established."
+      "MJD time scale and heliocentric correction must remain unresolved until independently established.",
+      "The worksheet does not require every labelled training record to be cross-matched to DR24; source provenance, taxonomy, object identifiers, processing and rights are the WKS-02 requirements."
     ]
   }
 }
