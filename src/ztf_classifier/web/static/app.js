@@ -792,44 +792,55 @@ async function downloadDesktopRawExport() {
     setConnectionState("No DR24 export available", false);
     return;
   }
+  const exportPayload = desktopRawExport;
+  const ownerWorkspaceId = desktopActiveWorkspaceId;
+  const ownerSession = desktopDr24Session;
+  const alreadyPersisted = ownerSession?.rawExportPersisted ?? desktopRawExportPersisted;
   const button = document.getElementById("desktopDownloadJson") ||
     document.getElementById("dr24ExportButton");
   if (button) button.disabled = true;
   try {
     let metadata = null;
-    if (!desktopRawExportPersisted) {
-      if (!desktopActiveWorkspaceId || !desktopDr24Session) {
+    if (!alreadyPersisted) {
+      if (!ownerWorkspaceId || !ownerSession) {
         throw new Error("Open the workspace that owns this DR24 result before exporting.");
       }
+      const status = document.getElementById("dr24Status");
+      if (status) status.textContent = "Saving the raw JSON export to its workspace…";
       metadata = await fetchJson(
-        "/v1/workspaces/exports?workspace_id=" + encodeURIComponent(desktopActiveWorkspaceId),
+        "/v1/workspaces/exports?workspace_id=" + encodeURIComponent(ownerWorkspaceId),
         {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(desktopRawExport)
-      });
-      desktopRawExportPersisted = true;
-      if (desktopDr24Session) desktopDr24Session.rawExportPersisted = true;
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(exportPayload)
+        }
+      );
+      ownerSession.rawExportPersisted = true;
+      if (desktopDr24Session === ownerSession) desktopRawExportPersisted = true;
     }
-    const blob = new Blob([JSON.stringify(desktopRawExport, null, 2)], {
+    const blob = new Blob([JSON.stringify(exportPayload, null, 2)], {
       type: "application/json"
     });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    const ids = desktopRawExport.source_payload?.provenance?.requested_oids || [];
+    const ids = exportPayload.source_payload?.provenance?.requested_oids || [];
     link.download = "ztf-dr24-batch-" + ids.join("_") + "-raw-export.json";
     document.body.appendChild(link);
     link.click();
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     setConnectionState(metadata
-      ? "Export saved to active workspace · SHA-256 " + metadata.sha256.slice(0, 12)
+      ? "Export saved to owning workspace · SHA-256 " + metadata.sha256.slice(0, 12)
       : "Restored workspace export downloaded");
+    const status = document.getElementById("dr24Status");
+    if (status) status.textContent = "Raw JSON export saved and download started.";
   } catch (error) {
+    const detail = error.message || "The export could not be saved.";
     setConnectionState("Workspace export failed (" + (error.status || "storage") + ")", false);
     const status = document.getElementById("dr24Status");
-    if (status) status.textContent = "Could not save the export to the active workspace. The file was not downloaded.";
+    if (status) status.textContent = "Export failed: " + detail +
+      (error.requestId ? " · Diagnostic ID: " + error.requestId : "");
   } finally {
     if (button) button.disabled = false;
   }
