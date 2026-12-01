@@ -24,6 +24,9 @@ OOD_CLASSES = {
     "LADS", "ELL", "Hump", "PCEB", "EA_UP",
 }
 EXPECTED_TOTAL_ROWS = 42585
+DR14_PUBLIC_MAX_MJD = 59830.0
+DR23_PUBLIC_MAX_MJD = 60614.0
+DELTA_T_MJD_TOLERANCE_DAYS = 1e-6
 # Published StarEmbed selection uses at least 32 raw observations across g and r.
 MIN_TOTAL_VALID_OBSERVATIONS = 32
 PAPER_TABLE_COUNTS = {
@@ -116,9 +119,53 @@ def _audit_band(
         for value in arrays.get("past_feat_dynamic_real", [])
     )
 
-    times = [float(value) for value in arrays.get("mjd", []) if _finite(value)]
+    mjd_raw = arrays.get("mjd", [])
+    times = [float(value) for value in mjd_raw if _finite(value)]
     if any(right < left for left, right in pairwise(times)):
         counters[f"{band_name}_nonmonotonic_mjd_sources"] += 1
+    if times:
+        mjd_min_key = f"{band_name}_mjd_min"
+        mjd_max_key = f"{band_name}_mjd_max"
+        current_min = counters.get(mjd_min_key)
+        current_max = counters.get(mjd_max_key)
+        counters[mjd_min_key] = min(float(current_min), min(times)) if current_min is not None else min(times)
+        counters[mjd_max_key] = max(float(current_max), max(times)) if current_max is not None else max(times)
+        counters[f"{band_name}_epochs_after_dr14_public_cutoff"] += sum(
+            value > DR14_PUBLIC_MAX_MJD for value in times
+        )
+        counters[f"{band_name}_epochs_after_dr23_public_cutoff"] += sum(
+            value > DR23_PUBLIC_MAX_MJD for value in times
+        )
+
+    delta_values = arrays.get("feat_dynamic_real", [])
+    if len(delta_values) == len(mjd_raw):
+        counters[f"{band_name}_delta_t_length_n_rows"] += 1
+        delta_pairs = zip(delta_values[1:], mjd_raw[:-1], mjd_raw[1:])
+    elif len(delta_values) == max(0, len(mjd_raw) - 1):
+        counters[f"{band_name}_delta_t_length_n_minus_1_rows"] += 1
+        delta_pairs = zip(delta_values, mjd_raw[:-1], mjd_raw[1:])
+    else:
+        counters[f"{band_name}_delta_t_unaligned_rows"] += 1
+        delta_pairs = ()
+
+    for delta_t, left_mjd, right_mjd in delta_pairs:
+        if not _finite(delta_t):
+            counters[f"{band_name}_delta_t_nonfinite_values"] += 1
+            continue
+        if float(delta_t) <= 0:
+            counters[f"{band_name}_delta_t_nonpositive_values"] += 1
+        if not _finite(left_mjd) or not _finite(right_mjd):
+            continue
+        residual = abs(float(delta_t) - (float(right_mjd) - float(left_mjd)))
+        counters[f"{band_name}_delta_t_compared_pairs"] += 1
+        if residual > DELTA_T_MJD_TOLERANCE_DAYS:
+            counters[f"{band_name}_delta_t_mismatch_pairs"] += 1
+        current_residual = counters.get(f"{band_name}_delta_t_max_abs_residual_days")
+        counters[f"{band_name}_delta_t_max_abs_residual_days"] = (
+            max(float(current_residual), residual)
+            if current_residual is not None
+            else residual
+        )
 
 
 def audit_parquet_files(
@@ -292,6 +339,55 @@ def audit_parquet_files(
             f"ID/OOD class leakage: {sorted(all_id_classes & all_ood_classes)}"
         )
 
+    time_range_by_split_band: dict[str, dict[str, Any]] = {}
+    for split in EXPECTED_FILES:
+        time_range_by_split_band[split] = {}
+        qc = split_band_counts[split]["qc"]
+        for band_name in BANDS:
+            time_range_by_split_band[split][band_name] = {
+                "mjd_min": qc.get(f"{band_name}_mjd_min"),
+                "mjd_max": qc.get(f"{band_name}_mjd_max"),
+                "epochs_after_dr14_public_cutoff": int(
+                    qc.get(f"{band_name}_epochs_after_dr14_public_cutoff", 0)
+                ),
+                "epochs_after_dr23_public_cutoff": int(
+                    qc.get(f"{band_name}_epochs_after_dr23_public_cutoff", 0)
+                ),
+                "delta_t_alignment": {
+                    "rows_with_length_n": int(
+                        qc.get(f"{band_name}_delta_t_length_n_rows", 0)
+                    ),
+                    "rows_with_length_n_minus_1": int(
+                        qc.get(f"{band_name}_delta_t_length_n_minus_1_rows", 0)
+                    ),
+                    "unaligned_rows": int(
+                        qc.get(f"{band_name}_delta_t_unaligned_rows", 0)
+                    ),
+                    "compared_pairs": int(
+                        qc.get(f"{band_name}_delta_t_compared_pairs", 0)
+                    ),
+                    "mismatch_pairs": int(
+                        qc.get(f"{band_name}_delta_t_mismatch_pairs", 0)
+                    ),
+                    "nonfinite_values": int(
+                        qc.get(f"{band_name}_delta_t_nonfinite_values", 0)
+                    ),
+                    "nonpositive_values": int(
+                        qc.get(f"{band_name}_delta_t_nonpositive_values", 0)
+                    ),
+                    "max_abs_residual_days": qc.get(
+                        f"{band_name}_delta_t_max_abs_residual_days"
+                    ),
+                    "tolerance_days": DELTA_T_MJD_TOLERANCE_DAYS,
+                },
+            }
+
+    dr14_cutoff_exceeded = any(
+        item["epochs_after_dr14_public_cutoff"] > 0
+        for split in time_range_by_split_band.values()
+        for item in split.values()
+    )
+
     curated_candidate = audit_group_safe_candidate(data_dir)
     paper_counts_by_split = {
         split: dict(counts) for split, counts in PAPER_TABLE_COUNTS.items()
@@ -362,10 +458,17 @@ def audit_parquet_files(
     return {
         "status": "PASS" if not errors else "FAIL",
         "time_semantics": {
-            "source_release": "ZTF DR23 as described by the StarEmbed paper",
+            "source_release_status": "CONFLICTING_PUBLIC_EVIDENCE",
+            "paper_source_release_claim": "ZTF DR23",
+            "public_builder_script_source": "ZTF DR14 HATS ztf_source",
+            "source_release_reconciliation": "NOT_VERIFIED",
+            "dr14_public_max_mjd": DR14_PUBLIC_MAX_MJD,
+            "dr23_public_max_mjd": DR23_PUBLIC_MAX_MJD,
+            "dr14_public_cutoff_exceeded_by_any_source_epoch": dr14_cutoff_exceeded,
             "source_time_column": "mjd",
             "source_time_reference": (
-                "ZTF DR23 documentation describes lightcurve mjd as exposure-start time"
+                "NOT_VERIFIED; if the released data came from the DR23 GUI lightcurve query, "
+                "IRSA documents mjd as exposure-start. The exact source lineage is unresolved."
             ),
             "source_time_scale": "NOT_SPECIFIED_IN_STAR_EMBED_DATASET_CARD_OR_PAPER",
             "dr24_time_column": "hmjd",
@@ -376,6 +479,7 @@ def audit_parquet_files(
             "compatibility": "NOT_EQUIVALENT",
             "model_transfer_to_dr24": "NOT_VERIFIED",
         },
+        "time_range_by_split_band": time_range_by_split_band,
         "total_rows": total_rows,
         "unique_source_ids": len(global_ids),
         "cross_split_duplicate_source_ids": cross_split_duplicates,
@@ -391,7 +495,8 @@ def audit_parquet_files(
         "curated_candidate": curated_candidate,
         "paper_count_comparison": paper_count_comparison,
         "interpretation_limits": [
-            "The dataset contains ZTF DR23 light curves, not DR24 observations.",
+            "The paper claims ZTF DR23, while the public dataset-build query script points to ZTF DR14; the released Parquet source-release lineage is not reconciled.",
+            "A timestamp later than the DR14 public cutoff would exclude a DR14-only origin for that epoch, but an earlier timestamp does not distinguish DR14 from DR23.",
             "sourceid is a Catalina Surveys DR1 identifier, not a DR24 OID.",
             "The source-provided train/validation/test/anom splits are audited, not regenerated.",
             "A passing source audit does not establish DR24 transfer performance or model accuracy.",
@@ -798,7 +903,7 @@ def audit_star_embed_dataset(
         "source_url": "https://huggingface.co/datasets/StarEmbed/ZTF_40k",
         "doi": "10.48550/arXiv.2510.06200",
         "declared_license": "MIT",
-        "source_data_release": "ZTF DR23",
+        "source_data_release": "Paper claims ZTF DR23; public build script points to ZTF DR14; exact release lineage NOT_VERIFIED",
         "source_identifier": "Catalina Surveys DR1 sourceid",
         "label_provenance": {
             "catalog": "Catalina Surveys Periodic Variable Star Catalog (CSDR1)",
@@ -811,6 +916,7 @@ def audit_star_embed_dataset(
         "time_basis": {
             "column": "mjd",
             "time_scale": "not established by this source audit",
+            "release_lineage": "paper claims DR23; public build script points to DR14; unresolved",
             "heliocentric_correction": "not established by this source audit",
             "compatibility_limit": (
                 "Do not map MJD directly to DR24 HMJD or the frozen v0.2 feature contract "
