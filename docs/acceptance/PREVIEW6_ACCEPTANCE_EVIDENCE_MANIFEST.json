@@ -17,7 +17,8 @@
       "evidence": [],
       "partial_evidence": [
         "LEAVES DR1 source bytes/hash, taxonomy and exclusion audit are recorded. The source has 81 conflicting ASASSN-V labels, 409 unparseable ASASSN-V designations and a 30-row discrepancy between the NADC record total and audited CSV. Gaia-derived rows have separate CC BY-NC terms. A training-ready labelled dataset has not yet been approved.",
-        "The worksheet requires traceable public labelled training data, source IDs, label provenance and processing records. It does not generally require every training record to be cross-matched to a DR24 HATS OID. StarEmbed remains a candidate pending its pinned source audit, feature/time semantics and rights review."
+        "The worksheet requires traceable public labelled training data, source IDs, label provenance and processing records. It does not generally require every training record to be cross-matched to a DR24 HATS OID. StarEmbed remains a candidate pending its pinned source audit, feature/time semantics and rights review.",
+        "Dedicated StarEmbed source audit run 46615079358 on PR #340 head 50154c5cd0c97376c6eb6732d470058269e1c5eb; dataset revision 33046797fb619f93a991aa4e38a9dc36f27e2d24; five Parquet hashes verified; artifact 15471555527 SHA-256 088a7192788b09b7614e71fc0cb0b93fba8f4afccb067c51f57b83b2de47de85. Raw source FAIL (42,585 rows, 42,583 unique IDs, one within-split duplicate and one train/test leakage). Group-safe candidate is READY_FOR_FEATURE_ADAPTER with Train 27,996, Validation 3,967, Test 7,953, anom 1,039; all 7 ID and 10 OOD classes retained. Six point-quality and four duplicate-occurrence exclusions explain the -5/-1/-4 ID split deltas. Candidate not accepted; rights review and source time semantics remain open."
       ]
     },
     "WKS-03": {
@@ -80,7 +81,8 @@
       "status": "PARTIAL",
       "evidence": [],
       "partial_evidence": [
-        "Windows Preview 6 build run 46612333388 passed frozen self-test, WebView2 GUI smoke, installer build, silent install, launch and uninstall on the hosted runner. The build used PR merge ref c3af0f123caaf1da25df201d04b129caef97885a. Clean Park target-machine acceptance remains open."
+        "Windows Preview 6 build run 46612333388 passed frozen self-test, WebView2 GUI smoke, installer build, silent install, launch and uninstall on the hosted runner. The build used PR merge ref c3af0f123caaf1da25df201d04b129caef97885a. Clean Park target-machine acceptance remains open.",
+        "Latest hosted Windows Preview 6 build run 46614691926 on merge commit 7fc0900809fac35cb1a1314055e5a0de949a9641, from PR #329 head 543d20906f38e8b7a9645a1b197def2bfb6afa0a. Installer SHA-256 e750dedf105506caa65d6a0a2cd035b0df7a42183395f502f07c8a9e24c80420; artifact 15470772813 archive SHA-256 e02f8c3ea11aff53bed89c2b9ec96e77cf1f19780846511224cb5d03a0797a87. Frozen self-test, installed GUI smoke, silent install/launch/uninstall PASS. Hosted runner only; target-machine acceptance open. Embedded DR24 smoke NOT_RUN; unsigned checksummed; no publication."
       ]
     },
     "WKS-12": {
@@ -94,7 +96,8 @@
       "status": "PARTIAL",
       "evidence": [],
       "partial_evidence": [
-        "Windows artifact 15469054938 includes generated User Manual and Quick Start PDFs. Scientific prediction, anomaly and explanation reports are not yet demonstrated."
+        "Windows artifact 15469054938 includes generated User Manual and Quick Start PDFs. Scientific prediction, anomaly and explanation reports are not yet demonstrated.",
+        "Windows artifact 15470772813 includes User_Manual.pdf and Quick_Start.pdf. No scientific classification, anomaly or explanation report is evidenced."
       ]
     },
     "WKS-14": {
@@ -108,7 +111,8 @@
       "status": "PARTIAL",
       "evidence": [],
       "partial_evidence": [
-        "User Manual and Quick Start PDFs were generated and packaged in Windows artifact 15469054938. Release notes remain DRAFT — NO-GO; written Park evaluation/distribution terms and third-party rights confirmation remain outstanding."
+        "User Manual and Quick Start PDFs were generated and packaged in Windows artifact 15469054938. Release notes remain DRAFT — NO-GO; written Park evaluation/distribution terms and third-party rights confirmation remain outstanding.",
+        "Latest candidate packaging verified in run 46614691926. Build manifest records UNSIGNED_CHECKSUMMED; publication job skipped. Written Park evaluation/distribution terms and third-party rights confirmation remain outstanding."
       ]
     }
   }
