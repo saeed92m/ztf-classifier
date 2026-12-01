@@ -288,17 +288,17 @@ def test_preview6_runtime_evidence_rejects_skipped_jobs() -> None:
 
 
 def test_preview6_runtime_manifest_binds_claims_and_development_plan() -> None:
+    from ztf_classifier.validation.preview6_acceptance_manifest import (
+        ALLOWED_DEVELOPMENT_PLAN_CLAIMS,
+        EXPECTED_CLAIMS,
+        EXPECTED_RELEASE_CLAIMS,
+    )
     from ztf_classifier.validation.preview6_release_evidence import (
         ASSET_FILES,
         RELEASE_PROFILE,
         REPOSITORY_FILES,
         REQUIRED_WORKFLOWS,
         build_runtime_evidence_manifest,
-    )
-    from ztf_classifier.validation.preview6_acceptance_manifest import (
-        ALLOWED_DEVELOPMENT_PLAN_CLAIMS,
-        EXPECTED_CLAIMS,
-        EXPECTED_RELEASE_CLAIMS,
     )
 
     release_commit = "a" * 40
