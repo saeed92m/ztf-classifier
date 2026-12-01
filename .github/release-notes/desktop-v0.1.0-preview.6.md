@@ -184,3 +184,29 @@ WKS-02 remains PARTIAL. The sample is not stratified, and the other three source
 The following worksheet evidence remains unproven: accepted XGBoost/LightGBM training and comparison, calibrated probabilities, uncertainty/abstention, separate anomaly evaluation, SHAP, independent object/time validation, stability, and the complete installed end-to-end workflow. Park target-machine acceptance and written evaluation/distribution terms are also outstanding.
 
 **Release decision remains NO-GO.** No tag or release is authorized.
+
+
+## Latest verified Preview 6 candidate status — 2026-12-01
+
+### Exact PR head and build evidence
+
+- PR: [#329](https://github.com/saeed92m/ztf-classifier/pull/329), still OPEN and Draft.
+- Branch head: `5df7572f1058fb2216e14ebed6a994652a166492`.
+- Latest exact-head CI: [46527843991](https://github.com/saeed92m/ztf-classifier/actions/runs/46527843991), success.
+- CodeQL: [46527843972](https://github.com/saeed92m/ztf-classifier/actions/runs/46527843972), success.
+- Product Scope Audit: [46527843953](https://github.com/saeed92m/ztf-classifier/actions/runs/46527843953), success.
+- DR24 Batch Workbench UI Contract: [46527843987](https://github.com/saeed92m/ztf-classifier/actions/runs/46527843987), success.
+- Windows Desktop Preview Build: [46527844251](https://github.com/saeed92m/ztf-classifier/actions/runs/46527844251), success. Hosted Windows runtime, WebView2 GUI smoke, installer creation, silent install/launch/uninstall and checksum generation passed.
+- Windows artifact ID: `15431220551`; size 174,467,595 bytes; archive SHA-256 `2aff7b3067e9f109eb6020766e9a178acba42ef109373d0b623ba9b8eb411c9d`. It is a temporary Actions artifact, not a GitHub Release.
+- The installer is unsigned and checksum-verified. A clean Park target-machine acceptance run has not been recorded.
+
+### Scientific evidence boundary
+
+- Scientific Validation run [46527844003](https://github.com/saeed92m/ztf-classifier/actions/runs/46527844003) completed successfully, but only the benchmark/lifecycle contract job ran. The immutable historical reference, source provenance and source-backed DR24/ALeRCE jobs were skipped. This is **not** scientific model validation.
+- The Windows build did not opt into the live DR24 smoke. Its manifest must be interpreted as `dr24_live_smoke_status=NOT_RUN`.
+- Separate WKS-02 stratified source/match evidence is recorded in the acceptance matrix under Section 18. It remains a bounded candidate-association pilot, not an accepted training cohort.
+- The current DR24 feature action remains feature-only and reports classification as `NOT_EVALUATED`. It does not establish accepted model training, calibration, abstention, anomaly detection, SHAP, or independent evaluation.
+
+### Release decision
+
+**DRAFT — NO-GO.** No Preview 6 tag or public pre-release has been created. Do not publish this candidate or distribute the installer until all applicable WKS-01–WKS-15 claims have working, reproducible product evidence; the installed end-to-end workflow and clean Windows acceptance pass; and the required written evaluation/distribution and third-party rights confirmations are available. Preview 5 remains unchanged.
