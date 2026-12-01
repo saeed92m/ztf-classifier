@@ -741,3 +741,65 @@ Sources:
 - IRSA ZTF DR24 Lightcurves HATS tutorial: `https://caltech-ipac.github.io/irsa-tutorials/ztf-lightcurves/`
 - ZTF DR24 release notes: `https://irsa.ipac.caltech.edu/data/ZTF/docs/releases/dr24/ztf_release_notes_dr24.pdf`
 
+
+
+## Think Tank Session 16 — claim-specific validation decision — 2026-12-01
+
+**Decision:** Preview 6 requires claim-specific scientific and product validation for WKS-01–WKS-15. It does not require completion of all scientific research in the wider project. This decision follows the official worksheet AP-02-140503, especially Section 2-10, which states that capabilities not yet implemented or validated remain development-plan items and must not be presented as confirmed capabilities before successful testing.
+
+**Governance:** The 16-seat review was conducted as simulated specialist perspectives using the project Think Tank charter. It is not a meeting or sign-off by 16 external experts. The Project Owner retains final authority.
+
+### Review conclusions
+
+1. A successful CI workflow, UI control, fixture test, data retrieval or installer build does not by itself prove scientific behavior.
+2. Each worksheet claim requires evidence that matches the claim, from the working product, with reproducible tests and provenance.
+3. Preserve v0.2.0, Preview 5, the frozen 42-feature contract and existing class order. Any new Preview 6 model requires separate model identity and lineage.
+4. Positional source association and light-curve retrieval do not prove physical identity.
+5. The current DR24 feature-only action reports NOT_EVALUATED; it is not a classifier.
+6. Skipped scientific jobs are NOT RUN / NOT VERIFIED, never PASS.
+7. Do not add acceptance gates from the separate technical dossier or future roadmap unless they directly map to the worksheet or are strictly required for secure, reproducible, installable and usable Windows delivery.
+8. No Preview 6 release based on CI alone. End-to-end installed workflow, clean Windows acceptance, release materials and written Park evaluation/distribution terms remain required.
+
+### Sixteen specialist perspectives
+
+- Chief Scientist: scientific claims must match demonstrated results; no discovery or accuracy overclaims.
+- ZTF data specialist: pin release/query metadata, source-native identifiers, hashes and explicit retrieval failure states.
+- Variable/transient astrophysicist: catalogue labels are not automatically physical truth; preserve ambiguous cases.
+- Astrostatistics/time-series specialist: validate irregular sampling, flags, errors and time semantics.
+- Astroinformatics/data engineer: preserve source versions, schemas, hashes, row/object grain and exclusion ledgers.
+- Cross-match specialist: positional matches are candidates, not confirmed identities.
+- ML scientist: WKS-05 requires actual XGBoost and LightGBM training/evaluation, not feature extraction alone.
+- Scientific validation specialist: use source-group-aware splits and independent evaluation; preserve v0.2.0.
+- Software architect: keep DR24-native experimental features separate from the frozen v0.2 contract.
+- Backend engineer: API and batch must use the same validated pipeline and deterministic provenance.
+- MLOps/security specialist: CI is engineering evidence; skipped scientific jobs are not passes.
+- QA/reliability specialist: hosted Windows smoke does not replace target-machine acceptance.
+- Scientific UX specialist: dashboard must expose scientific results, uncertainty and failure states.
+- Product specialist: describe Preview 6 as experimental; do not imply production proof.
+- Documentation specialist: synchronize manuals, model/data lineage, limitations and release notes.
+- Independent Red Team: challenge each PASS with artifact, test, exact revision and reproducible command.
+
+### Claim-level execution order
+
+| Work package | Claims | Required work |
+|---|---|---|
+| A — source/data foundation | WKS-01, WKS-02 | Complete eligible label-source qualification and source-to-DR24 association; preserve exclusions and unmatched/ambiguous records. |
+| B — preprocessing/features | WKS-03, WKS-04 | Approve QC policy; test edge cases; independently validate DR24 feature numerics and provenance. |
+| C — model | WKS-05 | Train and compare XGBoost and LightGBM on a pinned eligible labelled cohort; record model/data/feature/split hashes and class-wise metrics. |
+| D — model behavior | WKS-06–WKS-10 | Validate calibration, uncertainty, abstention, distinct anomaly detection, SHAP and independent leakage-aware evaluation. |
+| E — product integration | WKS-11–WKS-13 | Integrate the accepted pipeline into the Windows app/dashboard, API/batch and reproducible reports/exports. |
+| F — delivery | WKS-14, WKS-15 | Map four phase outputs to evidence; synchronize documentation, release materials and commercialization preparation. |
+
+Work packages may run in parallel only where upstream interfaces and data contracts are stable. WKS-03/04 numerical and QC test preparation can proceed while WKS-02 is being completed. Do not claim downstream scientific acceptance before upstream evidence exists.
+
+### Updated exact-head evidence snapshot — 2026-12-01
+
+- PR #329 head: `6c78c5b42ff847eaf20d4b06af293505b6a9fb67`, open and Draft.
+- PR #329 CI, CodeQL, Product Scope Audit, DR24 UI contract and hosted Windows build succeeded on that head.
+- Windows runtime, installer build, silent install, launch and uninstall passed on the hosted runner. Artifact SHA-256: `5a71972091f851000ff83d7438516583f77db8997109eb7b47c1f125bbcf7a68`.
+- PR #329 Scientific Validation ran only benchmark/lifecycle contract tests. Historical-reference, source-provenance and source-backed DR24/ALeRCE jobs were skipped. This is not scientific model validation.
+- PR #338 head: `09c38a7c4f0d465a975da5035b6e229ff8ed7231`, open and Draft; its CI and CodeQL succeeded.
+- Latest WKS-02 stratified pilot: 90 sources; 47 with DR24 positional candidates; 470 candidate OIDs; 41 sources have a candidate within 1 arcsec; 47 within 10 arcsec; 43 have no candidate within 10 arcsec. This remains a bounded association pilot, not accepted physical identity or a complete training cohort.
+- No Preview 6 tag or release exists. Preview 5 remains the latest published preview.
+
+**Disposition:** NO-GO. Continue only the WKS-mapped work above. Do not merge or publish until the acceptance evidence and distribution requirements are met.
