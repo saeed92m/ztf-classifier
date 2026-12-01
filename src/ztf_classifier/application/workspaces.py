@@ -473,11 +473,19 @@ class WorkspaceStore:
             self._append_operation_log(directory, operation)
             return operation
 
-    def save_export(self, payload: dict[str, Any]) -> dict[str, Any]:
+    def save_export(
+        self,
+        payload: dict[str, Any],
+        workspace_id: str | None = None,
+    ) -> dict[str, Any]:
         with self._lock:
-            active = self.active()
-            if active is None:
-                raise WorkspaceNotFoundError("Create or open a workspace first.")
+            if workspace_id is None:
+                active = self.active()
+                if active is None:
+                    raise WorkspaceNotFoundError("Create or open a workspace first.")
+                directory = Path(active["directory"])
+            else:
+                directory = self._resolve_workspace_id(workspace_id)
             if not isinstance(payload, dict):
                 raise WorkspaceError("Export payload must be a JSON object.")
             encoded = (
@@ -492,7 +500,6 @@ class WorkspaceStore:
             ).encode("utf-8")
             if len(encoded) > self.max_export_bytes:
                 raise WorkspaceError("Export exceeds the workspace size limit.")
-            directory = Path(active["directory"])
             manifest = self._read_manifest(directory)
             operation = manifest.get("last_operation")
             if not isinstance(operation, dict) or operation.get("status") != "SUCCEEDED":
@@ -522,14 +529,22 @@ class WorkspaceStore:
             self._write_json_atomic(directory / "workspace.json", manifest)
             return metadata
 
-    def export_path(self, file_name: str) -> Path:
+    def export_path(
+        self,
+        file_name: str,
+        workspace_id: str | None = None,
+    ) -> Path:
         with self._lock:
             if not _EXPORT_NAME_RE.fullmatch(file_name):
                 raise WorkspaceError("Export filename is invalid.")
-            active = self.active()
-            if active is None:
-                raise WorkspaceNotFoundError("Create or open a workspace first.")
-            manifest = self._read_manifest(Path(active["directory"]))
+            if workspace_id is None:
+                active = self.active()
+                if active is None:
+                    raise WorkspaceNotFoundError("Create or open a workspace first.")
+                directory = Path(active["directory"])
+            else:
+                directory = self._resolve_workspace_id(workspace_id)
+            manifest = self._read_manifest(directory)
             last_export = manifest.get("last_export")
             stored_name = (
                 last_export.get("file_name")
@@ -542,7 +557,7 @@ class WorkspaceStore:
                 or file_name != stored_name
             ):
                 raise WorkspaceNotFoundError("Workspace export was not found.")
-            exports = (Path(active["directory"]) / "exports").resolve(strict=True)
+            exports = (directory / "exports").resolve(strict=True)
             candidate = (exports / stored_name).resolve(strict=True)
             if candidate.parent != exports or not candidate.is_file():
                 raise WorkspaceNotFoundError("Workspace export was not found.")

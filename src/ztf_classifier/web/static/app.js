@@ -708,7 +708,8 @@ async function renderDesktopWorkspaces() {
             }
             await syncDesktopDr24Session();
             const restored = await fetchJson(
-              "/v1/workspaces/exports/" + encodeURIComponent(button.dataset.exportFile)
+              "/v1/workspaces/exports/" + encodeURIComponent(button.dataset.exportFile) +
+              "?workspace_id=" + encodeURIComponent(workspaceId)
             );
             desktopRawExport = restored;
             desktopDr24Payload = restored.source_payload || null;
@@ -797,7 +798,12 @@ async function downloadDesktopRawExport() {
   try {
     let metadata = null;
     if (!desktopRawExportPersisted) {
-      metadata = await fetchJson("/v1/workspaces/exports", {
+      if (!desktopActiveWorkspaceId || !desktopDr24Session) {
+        throw new Error("Open the workspace that owns this DR24 result before exporting.");
+      }
+      metadata = await fetchJson(
+        "/v1/workspaces/exports?workspace_id=" + encodeURIComponent(desktopActiveWorkspaceId),
+        {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(desktopRawExport)
