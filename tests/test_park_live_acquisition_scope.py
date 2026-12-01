@@ -29,10 +29,6 @@ def test_windows_live_dr24_smoke_requires_explicit_manual_opt_in() -> None:
     assert "preview6_acceptance_manifest.py" in workflow
     assert "frozen-reference-evidence" not in workflow
     assert "scientific-validation-heavy" not in workflow
-    assert (
-        'run.get("path", "").split("@", 1)[0] != ".github/workflows/scientific-validation.yml"'
-        in workflow
-    )
 
 
 def test_dr24_live_smoke_is_limited_to_manual_or_dedicated_heavy_branch() -> None:

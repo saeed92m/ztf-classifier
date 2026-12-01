@@ -852,3 +852,46 @@ Therefore:
 - LEAVES remains a candidate source. Its 81 conflicting labels, 409 unparseable ASASSN-V identifiers, 30-row source-record discrepancy and separate Gaia-derived rights terms must remain explicit. No automatic label resolution or rights assumption is allowed.
 
 This correction removes an acceptance condition that was not stated in the worksheet. It does not approve any dataset or change the current WKS-02 status, which remains PARTIAL.
+
+
+## Additional Preview 6 execution evidence — 2026-12-01
+
+This addendum corrects earlier wording that described the DR24 smoke as a final-head Windows smoke. The two successful runs below are separate. Neither is a public release or a same-commit release acceptance.
+
+### WKS-01, WKS-03, WKS-04 and WKS-12 — bounded live DR24 API smoke
+
+- Workflow: [DR24 API Live Smoke run 46612455928](https://github.com/saeed92m/ztf-classifier/actions/runs/46612455928)
+- Event/branch: push on `ci/heavy/dr24-live-smoke/preview6-wks01-20261201`
+- Tested source commit: `b32ee26bded9006b44cd0c412205874e46b3b06d`
+- Result: PASS for this bounded API smoke.
+- Three pinned OIDs were retrieved.
+- Total returned epochs: 417.
+- Two-OID batch request returned both OIDs.
+- All three raw payload SHA-256 values matched the pinned expected values.
+- DR24-native feature extraction ran with `strict_clean`.
+- Classification status for all three OIDs: `NOT_EVALUATED`.
+- Artifact ID: `15468479344`; archive SHA-256: `e1803eb4f1ff31ba0db20cecc289801cfb76405acf65a028e9100213882569fb`.
+- Report SHA-256: `6bb2f70d2829b90c96a2aef59b6ee2b37d0e9542e7e0e3ae54dfc4a888590b07`.
+
+This proves bounded live acquisition, provenance hashing, two-OID batch retrieval and feature extraction. It does not prove full-catalogue ingestion, model classification or scientific accuracy. The tested commit is not the Windows build commit or a release commit.
+
+### WKS-11, WKS-13 and WKS-15 — Windows Preview 6 packaging
+
+- Workflow: [Windows Desktop Preview Build run 46612333388](https://github.com/saeed92m/ztf-classifier/actions/runs/46612333388)
+- PR head: `51f3459a02eb1e2f3316eecccafb6a4f0385a17f`
+- Checked-out PR merge ref in the build manifest: `c3af0f123caaf1da25df201d04b129caef97885a`
+- Result: Windows runtime, frozen self-test, WebView2 GUI smoke, installer build, silent install, launch and uninstall all PASS.
+- Desktop version: `0.1.0-preview.6`; Python package version: `1.0.1`.
+- Installer: `ZTFClassifier-0.1.0-preview.6-Setup.exe`.
+- Installer SHA-256: `89bbdbda2f3185ccfcd2cc00bbd849bd983bf19068a4596f60e6195918e53fd0`.
+- Artifact ID: `15469054938`; size: 174,463,117 bytes; archive SHA-256: `393b7defc6abde463ba9bfc95941ecdd512eff6bf767e6e0de41780d26368771`.
+- Signature status: `UNSIGNED_CHECKSUMMED`.
+- User Manual and Quick Start PDFs are included.
+- The Windows build's embedded live DR24 smoke is `NOT_RUN`; the separate API smoke above does not change that field.
+- This is a temporary workflow artifact, not a GitHub Release. It expires 2026-12-15 09:12 UTC.
+
+### Current gate disposition
+
+The PR remains OPEN / DRAFT. The ordinary CI test suite still fails because one regression assertion refers to the previous Windows workflow's Scientific Validation artifact-download step, which the worksheet-only release-gate correction removed. The assertion is removed in this commit. Exact-head CI and Windows build must run again.
+
+WKS-01, WKS-03, WKS-04, WKS-11, WKS-12, WKS-13 and WKS-15 remain PARTIAL. No model classification, calibration, abstention, anomaly detection, SHAP or independent model evaluation has been demonstrated. No WKS claim is marked PASS. Preview 6 remains NO-GO.
