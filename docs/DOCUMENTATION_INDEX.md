@@ -1,7 +1,11 @@
+> **Owner decision — 2026-12-02 (binding for Preview 6):** Preview 6 is the full Windows-installable demonstrator for Park worksheet AP-02-140503, WKS-01–WKS-15. The 11,602-object CPVS discrepancy and all CPVS reconstruction work are explicitly outside Preview 6. They are not release blockers, acceptance criteria, tests, release-note content, installer content, Park-demo content or release evidence. Do not reopen CPVS as a Preview 6 task. Preserve Preview 5 and frozen v0.2.0; do not lower scientific criteria or claim unverified results. WKS-14 is schedule/phase evidence, not a model feature. A skipped check is NOT RUN / NOT VERIFIED, never PASS.
+
+---
+
 # ZTF Classifier — Documentation Index
 
-**Updated:** 2026-11-29  
-**Current handbook:** [Handbook v3.1](HANDBOOK_UPDATED_v3.1.md)
+**Updated:** 2026-12-02  
+**Current handbook:** [Handbook v3.2](HANDBOOK_UPDATED_v3.1.md)
 
 ## Current operational documents
 
