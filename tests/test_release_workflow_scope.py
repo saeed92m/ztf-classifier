@@ -105,7 +105,6 @@ def test_release_workflow_never_moves_existing_tags_or_overwrites_releases() -> 
     assert "refusing to overwrite assets or edit release metadata" in workflow
 
 
-
 def test_windows_preview_release_publishes_runtime_evidence_assets() -> None:
     workflow = (
         ROOT / ".github" / "workflows" / "windows-desktop-shell-spike.yml"
