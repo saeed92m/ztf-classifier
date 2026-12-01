@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "star-embed-heavy-acquisition-trigger-20261201",
+  "objective": "Run the bounded, explicitly scoped StarEmbed source acquisition and audit for Preview 6 WKS-02/WKS-05 evidence.",
+  "source_branch": "ci/heavy/star-embed/preview6-source-audit-20261201",
+  "source_commit": "fc85867387c99254416b14f5455cf4136a8f72f9",
+  "execution_scope": "StarEmbed source acquisition and audit only. DR24/ALeRCE heavy acquisition, frozen historical ALeRCE verification, model training and release publication are not requested by this trigger.",
+  "safety": "Raw Parquet payloads must be removed before artifact upload and must not be committed to Git.",
+  "status": "TRIGGER_ONLY_NOT_EVIDENCE"
+}
