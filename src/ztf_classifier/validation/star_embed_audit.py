@@ -63,6 +63,35 @@ def _finite(value: Any) -> bool:
         return False
 
 
+def _record_delta_t_alignment(
+    counters: Counter[str],
+    band_name: str,
+    alignment_name: str,
+    delta_values: list[Any],
+    expected_values: list[float | None],
+) -> None:
+    compared = 0
+    mismatches = 0
+    max_residual = 0.0
+    for delta_t, expected in zip(delta_values, expected_values):
+        if not _finite(delta_t) or expected is None:
+            continue
+        residual = abs(float(delta_t) - float(expected))
+        compared += 1
+        if residual > DELTA_T_MJD_TOLERANCE_DAYS:
+            mismatches += 1
+        max_residual = max(max_residual, residual)
+    counters[f"{band_name}_delta_t_{alignment_name}_compared_pairs"] += compared
+    counters[f"{band_name}_delta_t_{alignment_name}_mismatch_pairs"] += mismatches
+    max_key = f"{band_name}_delta_t_{alignment_name}_max_abs_residual_days"
+    current_max = counters.get(max_key)
+    counters[max_key] = (
+        max(float(current_max), max_residual)
+        if current_max is not None
+        else max_residual
+    )
+
+
 def _audit_band(
     band_data: Any,
     *,
@@ -138,34 +167,115 @@ def _audit_band(
         )
 
     delta_values = arrays.get("feat_dynamic_real", [])
-    if len(delta_values) == len(mjd_raw):
-        counters[f"{band_name}_delta_t_length_n_rows"] += 1
-        delta_pairs = zip(delta_values[1:], mjd_raw[:-1], mjd_raw[1:])
-    elif len(delta_values) == max(0, len(mjd_raw) - 1):
-        counters[f"{band_name}_delta_t_length_n_minus_1_rows"] += 1
-        delta_pairs = zip(delta_values, mjd_raw[:-1], mjd_raw[1:])
+    finite_delta_values = [float(value) for value in delta_values if _finite(value)]
+    if finite_delta_values:
+        delta_min_key = f"{band_name}_delta_t_min"
+        delta_max_key = f"{band_name}_delta_t_max"
+        current_min = counters.get(delta_min_key)
+        current_max = counters.get(delta_max_key)
+        counters[delta_min_key] = (
+            min(float(current_min), min(finite_delta_values))
+            if current_min is not None
+            else min(finite_delta_values)
+        )
+        counters[delta_max_key] = (
+            max(float(current_max), max(finite_delta_values))
+            if current_max is not None
+            else max(finite_delta_values)
+        )
+    counters[f"{band_name}_delta_t_negative_values"] += sum(
+        _finite(value) and float(value) < 0 for value in delta_values
+    )
+    counters[f"{band_name}_delta_t_zero_values"] += sum(
+        _finite(value) and float(value) == 0 for value in delta_values
+    )
+    counters[f"{band_name}_delta_t_positive_values"] += sum(
+        _finite(value) and float(value) > 0 for value in delta_values
+    )
+    counters[f"{band_name}_delta_t_nonfinite_values"] += sum(
+        not _finite(value) for value in delta_values
+    )
+
+    if len(mjd_raw) > 1:
+        mjd_diffs = [
+            float(right) - float(left)
+            if _finite(left) and _finite(right)
+            else None
+            for left, right in zip(mjd_raw[:-1], mjd_raw[1:])
+        ]
+        finite_diffs = [value for value in mjd_diffs if value is not None]
+        if finite_diffs and all(value > 0 for value in finite_diffs):
+            counters[f"{band_name}_mjd_ascending_sources"] += 1
+        elif finite_diffs and all(value < 0 for value in finite_diffs):
+            counters[f"{band_name}_mjd_descending_sources"] += 1
+        elif finite_diffs:
+            counters[f"{band_name}_mjd_mixed_order_sources"] += 1
+
+        if len(delta_values) == len(mjd_raw):
+            counters[f"{band_name}_delta_t_length_n_rows"] += 1
+            offsets = {
+                "offset0": delta_values[:-1],
+                "offset1": delta_values[1:],
+            }
+        elif len(delta_values) == len(mjd_raw) - 1:
+            counters[f"{band_name}_delta_t_length_n_minus_1_rows"] += 1
+            offsets = {"offset0": delta_values}
+        else:
+            counters[f"{band_name}_delta_t_unaligned_rows"] += 1
+            offsets = {}
+
+        elapsed_from_first = [
+            float(value) - float(mjd_raw[0])
+            if _finite(value) and _finite(mjd_raw[0])
+            else None
+            for value in mjd_raw
+        ]
+        elapsed_offsets = {
+            "offset0_elapsed": elapsed_from_first[:-1],
+            "offset1_elapsed": elapsed_from_first[1:],
+        }
+
+        # The dataset card describes feat_dynamic_real as delta_t in days,
+        # but does not state its index alignment. Test preceding/following
+        # offsets, signed/absolute gaps, and elapsed-time-from-first variants.
+        for offset_name, offset_values in offsets.items():
+            for sign_name in ("signed", "absolute"):
+                alignment_name = f"{offset_name}_{sign_name}"
+                expected_values = [
+                    value if sign_name == "signed" else abs(value)
+                    for value in mjd_diffs
+                ]
+                _record_delta_t_alignment(
+                    counters,
+                    band_name,
+                    alignment_name,
+                    offset_values,
+                    expected_values,
+                )
+        for offset_name, offset_values in elapsed_offsets.items():
+            for sign_name in ("signed", "absolute"):
+                alignment_name = f"{offset_name}_{sign_name}"
+                expected_values = [
+                    value if sign_name == "signed" else abs(value)
+                    for value in elapsed_from_first[:-1]
+                    if value is not None
+                ]
+                if offset_name == "offset1_elapsed":
+                    expected_values = [
+                        value if sign_name == "signed" else abs(value)
+                        for value in elapsed_from_first[1:]
+                        if value is not None
+                    ]
+                _record_delta_t_alignment(
+                    counters,
+                    band_name,
+                    alignment_name,
+                    offset_values,
+                    expected_values,
+                )
     else:
         counters[f"{band_name}_delta_t_unaligned_rows"] += 1
-        delta_pairs = ()
 
-    for delta_t, left_mjd, right_mjd in delta_pairs:
-        if not _finite(delta_t):
-            counters[f"{band_name}_delta_t_nonfinite_values"] += 1
-            continue
-        if float(delta_t) <= 0:
-            counters[f"{band_name}_delta_t_nonpositive_values"] += 1
-        if not _finite(left_mjd) or not _finite(right_mjd):
-            continue
-        residual = abs(float(delta_t) - (float(right_mjd) - float(left_mjd)))
-        counters[f"{band_name}_delta_t_compared_pairs"] += 1
-        if residual > DELTA_T_MJD_TOLERANCE_DAYS:
-            counters[f"{band_name}_delta_t_mismatch_pairs"] += 1
-        current_residual = counters.get(f"{band_name}_delta_t_max_abs_residual_days")
-        counters[f"{band_name}_delta_t_max_abs_residual_days"] = (
-            max(float(current_residual), residual)
-            if current_residual is not None
-            else residual
-        )
 
 
 def audit_parquet_files(
@@ -353,32 +463,56 @@ def audit_parquet_files(
                 "epochs_after_dr23_public_cutoff": int(
                     qc.get(f"{band_name}_epochs_after_dr23_public_cutoff", 0)
                 ),
-                "delta_t_alignment": {
-                    "rows_with_length_n": int(
-                        qc.get(f"{band_name}_delta_t_length_n_rows", 0)
+                "mjd_order": {
+                    "ascending_rows": int(
+                        qc.get(f"{band_name}_mjd_ascending_sources", 0)
                     ),
-                    "rows_with_length_n_minus_1": int(
-                        qc.get(f"{band_name}_delta_t_length_n_minus_1_rows", 0)
+                    "descending_rows": int(
+                        qc.get(f"{band_name}_mjd_descending_sources", 0)
                     ),
-                    "unaligned_rows": int(
-                        qc.get(f"{band_name}_delta_t_unaligned_rows", 0)
+                    "mixed_order_rows": int(
+                        qc.get(f"{band_name}_mjd_mixed_order_sources", 0)
                     ),
-                    "compared_pairs": int(
-                        qc.get(f"{band_name}_delta_t_compared_pairs", 0)
+                },
+                "delta_t_values": {
+                    "min": qc.get(f"{band_name}_delta_t_min"),
+                    "max": qc.get(f"{band_name}_delta_t_max"),
+                    "negative_values": int(
+                        qc.get(f"{band_name}_delta_t_negative_values", 0)
                     ),
-                    "mismatch_pairs": int(
-                        qc.get(f"{band_name}_delta_t_mismatch_pairs", 0)
+                    "zero_values": int(
+                        qc.get(f"{band_name}_delta_t_zero_values", 0)
+                    ),
+                    "positive_values": int(
+                        qc.get(f"{band_name}_delta_t_positive_values", 0)
                     ),
                     "nonfinite_values": int(
                         qc.get(f"{band_name}_delta_t_nonfinite_values", 0)
                     ),
-                    "nonpositive_values": int(
-                        qc.get(f"{band_name}_delta_t_nonpositive_values", 0)
-                    ),
-                    "max_abs_residual_days": qc.get(
-                        f"{band_name}_delta_t_max_abs_residual_days"
-                    ),
-                    "tolerance_days": DELTA_T_MJD_TOLERANCE_DAYS,
+                },
+                "delta_t_alignment_candidates": {
+                    alignment: {
+                        "compared_pairs": int(
+                            qc.get(f"{band_name}_delta_t_{alignment}_compared_pairs", 0)
+                        ),
+                        "mismatch_pairs": int(
+                            qc.get(f"{band_name}_delta_t_{alignment}_mismatch_pairs", 0)
+                        ),
+                        "max_abs_residual_days": qc.get(
+                            f"{band_name}_delta_t_{alignment}_max_abs_residual_days"
+                        ),
+                        "tolerance_days": DELTA_T_MJD_TOLERANCE_DAYS,
+                    }
+                    for alignment in (
+                        "offset0_signed",
+                        "offset1_signed",
+                        "offset0_absolute",
+                        "offset1_absolute",
+                        "offset0_elapsed_signed",
+                        "offset1_elapsed_signed",
+                        "offset0_elapsed_absolute",
+                        "offset1_elapsed_absolute",
+                    )
                 },
             }
 
@@ -471,6 +605,7 @@ def audit_parquet_files(
                 "IRSA documents mjd as exposure-start. The exact source lineage is unresolved."
             ),
             "source_time_scale": "NOT_SPECIFIED_IN_STAR_EMBED_DATASET_CARD_OR_PAPER",
+            "delta_t_semantics": "DOCUMENTED_AS_TIME_GAP_DAYS; ARRAY_ALIGNMENT_AND_SIGN_CONVENTION_NOT_SPECIFIED",
             "dr24_time_column": "hmjd",
             "dr24_time_reference": (
                 "Heliocentric-based MJD at exposure midpoint, derived from HJD - 2400000.5"
