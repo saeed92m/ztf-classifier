@@ -6,6 +6,7 @@ import hashlib
 import json
 import math
 from collections import Counter
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -290,6 +291,7 @@ def audit_parquet_files(
             f"ID/OOD class leakage: {sorted(all_id_classes & all_ood_classes)}"
         )
 
+    curated_candidate = audit_group_safe_candidate(data_dir)
     paper_counts_by_split = {
         split: dict(counts) for split, counts in PAPER_TABLE_COUNTS.items()
     }
