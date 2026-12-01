@@ -17,7 +17,8 @@
       "The publish validator required an immutable=true field from the frozen-reference manifest, but the acquisition script emits a pinned benchmark_id, archive, MD5, SHA-256 and member inventory instead; the validator and producer schemas did not match.",
       "The DR24 live-smoke workflow used the broad ci/heavy/** branch prefix, so unrelated WKS-02 and research branches could trigger the DR24 live workflow.",
       "The release-gate regression test asserted the previous, weaker condition string instead of checking each required gate independently.",
-      "The Windows Preview 6 publish job required unrelated ALeRCE source-subset and frozen historical-reference artifacts, although the controlling worksheet does not name those historical artifacts as acceptance gates. This imported a non-worksheet requirement into the Preview 6 release path."
+      "The Windows Preview 6 publish job required unrelated ALeRCE source-subset and frozen historical-reference artifacts, although the controlling worksheet does not name those historical artifacts as acceptance gates. This imported a non-worksheet requirement into the Preview 6 release path.",
+      "The first exact-head Ruff format check found two line-wrapping differences in the new acceptance-manifest validator; no logic or test failure was reported by that format job. The source was reformatted and committed in c0a227c."
     ]
   },
   "expected_improvement": [
@@ -48,7 +49,8 @@
       "Added src/ztf_classifier/validation/preview6_acceptance_manifest.py to reject missing/extra claims, non-PASS states, missing evidence, malformed SHA-256 values and evidence from a different source revision.",
       "Changed the Windows Preview 6 publish job to validate the worksheet manifest at the exact release commit.",
       "Removed the unrelated ALeRCE source-subset and frozen historical-reference artifact requirements from the Preview 6 publish job.",
-      "Added regression tests for all fifteen claims, exact-commit evidence hashes, stale evidence, malformed hashes and the fail-closed current manifest."
+      "Added regression tests for all fifteen claims, exact-commit evidence hashes, stale evidence, malformed hashes and the fail-closed current manifest.",
+      "Exact-head Format Check run 46608716628 identified two Ruff formatting changes in the new validator. Both were corrected in commit c0a227c434d7c2f2759fdf5ce99d30c9fe5d04da; the new exact-head workflows are pending."
     ],
     "open_blockers": [
       "Run exact-head CI, CodeQL, Product Scope, DR24 UI contract and Windows build checks after these changes.",
