@@ -803,3 +803,19 @@ Work packages may run in parallel only where upstream interfaces and data contra
 - No Preview 6 tag or release exists. Preview 5 remains the latest published preview.
 
 **Disposition:** NO-GO. Continue only the WKS-mapped work above. Do not merge or publish until the acceptance evidence and distribution requirements are met.
+
+
+## Exact-head verification — 2026-12-01
+
+This addendum records the latest inspected GitHub Actions evidence for PR #329. It does not change any worksheet acceptance criterion or claim a scientific PASS.
+
+- PR #329 head: `7f8e1190d85c267c8fde028becc7aba591b50212`; PR remains OPEN / DRAFT.
+- CI run [46603263832](https://github.com/saeed92m/ztf-classifier/actions/runs/46603263832): all 8 jobs passed — Format Check, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and CI Gate.
+- CodeQL run [46603263863](https://github.com/saeed92m/ztf-classifier/actions/runs/46603263863): passed.
+- Product Scope Audit run [46603263897](https://github.com/saeed92m/ztf-classifier/actions/runs/46603263897): passed.
+- DR24 Batch Workbench UI Contract run [46603264023](https://github.com/saeed92m/ztf-classifier/actions/runs/46603264023): passed.
+- Scientific Validation run [46603263821](https://github.com/saeed92m/ztf-classifier/actions/runs/46603263821): benchmark and cumulative lifecycle contract job passed. The following jobs were skipped: immutable historical ALeRCE reference, source provenance acquisition/scientific gate readiness, and DR24/ALeRCE source-backed evidence. These skipped jobs are NOT RUN / NOT VERIFIED. This workflow is not a scientific model-validation PASS.
+- Windows Desktop Preview Build run [46603263910](https://github.com/saeed92m/ztf-classifier/actions/runs/46603263910): Windows runtime, installer, frozen application self-test, WebView2 GUI smoke, silent install/launch/uninstall, checksum and artifact upload passed. The bounded live DR24 single-/multi-OID smoke and GitHub pre-release publication jobs were skipped.
+- Windows artifact ID: `15464409524`; size 174,445,603 bytes; archive SHA-256 `f9c5d2cfa14d3dbc04b00b907cadbe99762deec4891ef91f5ddbe73eed9b5837`; expires 2026-12-15 08:13 UTC. This is a temporary workflow artifact, not a GitHub Release.
+- Current disposition remains **NO-GO**. The latest run does not close WKS-02, WKS-05–WKS-10, full end-to-end WKS-11–WKS-13, or the four phase outputs in WKS-14. WKS-01/WKS-03/WKS-04 still require the bounded live source evidence and/or independent numerical validation identified above. Park clean-machine acceptance and written evaluation/distribution terms remain outstanding.
+
