@@ -34,21 +34,18 @@
   ],
   "measurement": {
     "metrics": {
-      "source_progress_implementation": {
-        "status": "IMPLEMENTED",
-        "detail": "Progress panel and streamed response-byte accounting added; percentage is not presented as server-side query progress."
-      },
-      "browser_regression": {
+      "reliability": {
         "status": "NOT_MEASURED",
-        "reason": "The latest opt-in browser contract workflow is still running; no final result is available yet."
+        "reason": "The final CI, Windows installer, and browser validation cycle is still running; no overall reliability metric is available."
       },
-      "windows_installer": {
-        "status": "VERIFIED",
-        "detail": "Windows installer and installed GUI smoke completed successfully on PR head 3623348d9caf420ca1fa23a99caead51c86f1798; artifact upload was skipped by branch filter."
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "The final build artifact and its checksums have not yet been verified."
       },
-      "ci": {
-        "status": "NOT_VERIFIED",
-        "reason": "One CI run failed at the cumulative lifecycle gate because this cycle record was missing; a successful CI run on the final head is required."
+      "regression_protection_count": {
+        "before": 0,
+        "after": 2,
+        "unit": "additional regression scenarios covering progress restoration after navigation and explicit failure-state display"
       }
     }
   },
@@ -60,7 +57,8 @@
       "Scientific Validation workflow completed successfully; this does not establish full project scientific validation.",
       "Windows build, install/uninstall and GUI smoke job passed; no artifact was uploaded because the branch name was not allowed by the upload condition.",
       "CI lifecycle gate failed because this cycle record was absent.",
-      "DR24 Batch Workbench UI Contract rerun is still in progress."
+      "DR24 Batch Workbench UI Contract rerun is still in progress.",
+      "A subsequent lifecycle validation rejected unsupported metric names in this record; the metric schema is being corrected without changing CI criteria."
     ],
     "scientific_gate_affected": false
   },
@@ -68,7 +66,8 @@
     "status": "SUPPORTED",
     "root_causes": [
       "The CI cumulative lifecycle gate requires a cycle JSON for meaningful changes; the initial PR did not include one.",
-      "The Windows artifact upload condition did not include feat/dr24-acquisition-progress-* branches, so a successful Windows build produced no downloadable artifact."
+      "The Windows artifact upload condition did not include feat/dr24-acquisition-progress-* branches, so a successful Windows build produced no downloadable artifact.",
+      "The initial lifecycle record used metric names outside the repository's strict METRIC_NAMES allowlist; the CI validator correctly rejected the record."
     ]
   },
   "knowledge_extraction": {
