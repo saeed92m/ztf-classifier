@@ -75,10 +75,10 @@ The installer is unsigned and checksummed. The Windows install, launch, GUI smok
 | WKS | Requirement | Audit status | Evidence gap |
 |---|---|---|---|
 | WKS-01 | Public ZTF DR24 ingestion and provenance | PARTIAL | A prior PR #329 head live smoke passed for three pinned OIDs (417 epochs) with matching payload hashes. The current audited main commit has no exact-commit live smoke report. User-supplied screenshots show a two-OID retrieval, but the raw JSON was not part of this repository audit. |
-| WKS-02 | Traceable public labelled data | PARTIAL — TRAINING BLOCKED | A source audit exists, but no labelled cohort is approved for training/evaluation. LEAVES DR1 remains conditional; source composition, conflicting labels, upstream rights and identity association need resolution. ALeRCE labels remain reference/weak labels, not independent truth. |
+| WKS-02 | Traceable public labelled data | PARTIAL — NOT ACCEPTED | The frozen 150-object v0.2 ALeRCE benchmark exists, but its stored label_probability is only 0.5000–0.5022; no row reaches the configured 0.90 primary threshold. The raw ALeRCE cache and declared input manifest are absent. It is not an accepted high-confidence cohort. LEAVES DR1 remains conditional; source composition, conflicting labels, upstream rights and identity association need resolution. |
 | WKS-03 | Preprocessing and quality control | PARTIAL | The two QC policies have tests and explicit definitions, but remain experimental and are not model-approved. |
 | WKS-04 | Scientific feature engineering | PARTIAL | The 56-slot DR24-native schema has synthetic numerical-reference tests. A prior PR #329 head live feature smoke passed for three pinned OIDs, but exact-commit evidence on the audited main SHA and broader real-data validation are missing. It is not the frozen 42-feature v0.2 schema. |
-| WKS-05 | XGBoost/LightGBM classifier | NOT MET | No approved cohort and no reproducible DR24 model comparison. No Preview 6 classifier is invoked. |
+| WKS-05 | XGBoost/LightGBM classifier | PARTIAL — EXPLORATORY ONLY | A separate 5×5 repeated-stratified comparison ran on the 150-object v0.2 ALeRCE reference-label table. LightGBM Macro-F1 was 0.5310 ± 0.0894 and XGBoost 0.5183 ± 0.0803. These are low-confidence reference-label agreement scores, not astrophysical accuracy. The experiment uses 42 v0.2 features, not the 56-slot DR24 schema, and is not integrated into Preview 6. |
 | WKS-06 | Calibrated confidence and uncertainty | NOT VERIFIED | No DR24 model calibration report or held-out reliability results. |
 | WKS-07 | Abstention | NOT VERIFIED | No end-to-end DR24 abstention policy or coverage-risk evaluation. |
 | WKS-08 | Scientific anomaly detection | NOT MET | No distinct anomaly method with independent evaluation. OOD is not a substitute. |
@@ -89,6 +89,29 @@ The installer is unsigned and checksummed. The Windows install, launch, GUI smok
 | WKS-13 | Reports and exports | PARTIAL | Raw JSON and feature-report infrastructure exist. Prediction, anomaly and explanation reports are not evidenced. |
 | WKS-14 | Four-phase delivery plan | NOT COMPLETE | Required outputs for all four worksheet phases are not evidenced. |
 | WKS-15 | Documentation and commercialization preparation | PARTIAL | Manuals and demonstrator brief exist. Publication remains NO-GO; distribution terms, shipped dependency rights and target-machine acceptance remain open. |
+
+### Preliminary v0.2 model experiment — not acceptance evidence
+
+A separate exploratory workflow completed:
+- Run: [46713799796](https://github.com/saeed92m/ztf-classifier/actions/runs/46713799796)
+- Artifact: `15522433496`
+- Experiment commit: `264d4019b33876b413f7ec169ffe2c1eff65ffb1`
+- Dataset SHA-256: `53bbe20bf18bbf955d80563200b06dcc20f9aab94edc5553259a54e1ff7e00f5`
+- 5 folds × 5 repeats; 25 splits per model; no hyperparameter search.
+
+| Model | Accuracy | Macro-F1 | Log loss | Multiclass Brier |
+|---|---:|---:|---:|---:|
+| Uniform chance | 0.0667 ± 0.0385 | 0.0572 ± 0.0366 | 2.7081 | 0.9333 |
+| XGBoost | 0.5547 ± 0.0827 | 0.5183 ± 0.0803 | 1.5277 ± 0.1374 | 0.6358 ± 0.0491 |
+| LightGBM | 0.5667 ± 0.0903 | 0.5310 ± 0.0894 | 1.4011 ± 0.2018 | 0.5883 ± 0.0737 |
+
+The 150 labels have `label_probability` from 0.5000 to 0.5022 (median 0.500004). The dataset config uses `probability_min=0.90`, `fallback_probability=0.50` and `selection_strategy=historical_full_requery`; the historical strategy checks the primary threshold, then performs its final acquisition at the 0.50 fallback threshold. The resulting cohort is not high-confidence.
+
+The table contains 1,612 missing feature cells out of 6,300 (25.6%). The raw ALeRCE cache and declared input manifest are absent. The experiment measures agreement with ALeRCE reference labels only. It does not establish independent accuracy, DR24 transfer, physical-source separation, temporal generalization, calibration, abstention, anomaly detection or SHAP. No model artifact was saved.
+
+The first experiment artifact used `argmax` on uniform probability vectors for the chance baseline. That tie-breaker was incorrect. It was discarded. Run 46713799796 is the corrected experiment; it uses sampled predictions for the uniform-chance classifier.
+
+This experiment does not complete worksheet Phase 2. It is not a DR24-native model and must not be integrated into Preview 6.
 
 ## 5. DR24 scientific contract review
 
