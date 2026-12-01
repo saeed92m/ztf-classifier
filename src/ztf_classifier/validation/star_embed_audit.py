@@ -201,7 +201,7 @@ def _audit_band(
             float(right) - float(left)
             if _finite(left) and _finite(right)
             else None
-            for left, right in zip(mjd_raw[:-1], mjd_raw[1:])
+            for left, right in pairwise(mjd_raw)
         ]
         finite_diffs = [value for value in mjd_diffs if value is not None]
         if finite_diffs and all(value > 0 for value in finite_diffs):
