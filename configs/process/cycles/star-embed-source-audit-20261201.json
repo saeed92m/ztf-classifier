@@ -61,7 +61,10 @@
       "Corrected cohort policy: drop invalid measurement points individually, retain a source when both g/r bands remain and at least 32 valid observations remain in total, then exclude all occurrences of duplicate/cross-split source IDs. This is consistent with the paper's stated minimum-observation and two-band selection logic.",
       "After point-level uncertainty filtering, the only expected count difference from the paper's Table 1 is four source records removed to eliminate two duplicate source IDs (one within train, one shared across train/test).",
       "Revised the 32-observation rule to count raw g+r observations, as the paper specifies, while dropping individual invalid measurements during feature extraction. This avoids excluding an entire source because one measurement has a non-positive uncertainty.",
-      "Expected result: the g-and-r-presence rows match Table 1 exactly; the group-safe cohort should differ only by duplicate source records removed to prevent split leakage. The previous stricter valid-point threshold excluded six additional sources and was not retained."
+      "Expected result: the g-and-r-presence rows match Table 1 exactly; the group-safe cohort should differ only by duplicate source records removed to prevent split leakage. The previous stricter valid-point threshold excluded six additional sources and was not retained.",
+      "ZTF DR23 Release Notes, Section 10, state that negative magerr values are meaningless and should be treated as bogus. The notes also distinguish MJD at exposure start from HMJD at exposure midpoint. DR24 documents HMJD as heliocentric-based MJD at the exposure midpoint.",
+      "Final candidate rule retains a source only when both g/r bands are present and at least 32 valid observations remain after point-level rejection of non-finite magnitudes/times and non-positive uncertainties. This is stricter than the published row-count cut and preserves the source's data-quality requirements.",
+      "The paper's Table 1 totals match the raw g-and-r-presence counts exactly. The group-safe candidate is expected to be lower because it additionally removes sources with fewer than 32 valid observations and all duplicate source IDs. These differences are quantified separately in paper_count_comparison."
     ]
   },
   "failure_analysis": {
@@ -71,7 +74,8 @@
       "The published StarEmbed files contain a duplicate source ID within train and a source ID repeated across train/test, which violates the source-provided split-isolation contract.",
       "The source has 1,620 records without both valid g and r bands. A two-band feature workflow cannot use these rows without an explicit missing-band policy.",
       "Missing g/r data are class-dependent: LPV has approximately 20.6% exclusion in train and 23.9% in validation/test; LADS has 28.6% exclusion in the anomaly holdout. A simple complete-case cohort may introduce selection bias.",
-      "The initial group-safe cohort incorrectly excluded an entire source when any one observation had a non-positive uncertainty. Point-level filtering is more appropriate; a source is retained if at least 32 valid g/r observations remain."
+      "The initial group-safe cohort incorrectly excluded an entire source when any one observation had a non-positive uncertainty. Point-level filtering is more appropriate; a source is retained if at least 32 valid g/r observations remain.",
+      "Using raw observation count alone would retain sources whose photometric uncertainties are invalid. ZTF DR23 documentation says negative magerr values are bogus; the cohort therefore uses 32 valid observations after point-level filtering."
     ]
   },
   "regression": {
@@ -92,7 +96,8 @@
       "Verify the derived group-safe cohort report and its class coverage on the next bounded acquisition run.",
       "Measure class-dependent g/r missingness and verify complete class coverage in the derived train/validation/test cohort.",
       "Confirm time semantics, feature adapter compatibility and third-party rights before model training.",
-      "Verify that group-safe candidate counts differ from the published Table 1 only by the four duplicate source records, after applying the raw 32-observation rule."
+      "Verify that the 32-valid-observation cohort excludes only documented low-quality sources and duplicate IDs, and that paper-count comparison reports each exclusion reason separately.",
+      "Keep StarEmbed MJD and DR24 HMJD time semantics separate. Verify or implement a scientifically justified time conversion before claiming model transfer from StarEmbed to DR24."
     ]
   },
   "decision": "REVISE",

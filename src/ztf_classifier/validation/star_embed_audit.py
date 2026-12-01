@@ -25,7 +25,7 @@ OOD_CLASSES = {
 }
 EXPECTED_TOTAL_ROWS = 42585
 # Published StarEmbed selection uses at least 32 raw observations across g and r.
-MIN_TOTAL_RAW_OBSERVATIONS = 32
+MIN_TOTAL_VALID_OBSERVATIONS = 32
 PAPER_TABLE_COUNTS = {
     "train": {
         "EW": 18998, "EA": 2889, "RRab": 1386, "RRc": 3233,
@@ -308,6 +308,15 @@ def audit_parquet_files(
         split: int(curated_candidate["eligible_rows_by_split"][split])
         for split in ("train", "validation", "test")
     }
+    valid_two_band_rows_by_split = {
+        split: int(
+            sum(
+                counts["both_valid_rows"]
+                for counts in curated_candidate["class_band_coverage_by_split"][split].values()
+            )
+        )
+        for split in ("train", "validation", "test")
+    }
     paper_count_comparison = {
         "reference": "arXiv:2510.06200, Table 1",
         "paper_class_counts_by_split": paper_counts_by_split,
@@ -320,6 +329,15 @@ def audit_parquet_files(
         "source_presence_matches_paper_totals": (
             source_g_r_presence_by_split == paper_rows_by_split
         ),
+        "two_band_valid_rows_before_group_dedup_by_split": valid_two_band_rows_by_split,
+        "quality_exclusions_after_paper_band_presence_by_split": {
+            split: source_g_r_presence_by_split[split] - valid_two_band_rows_by_split[split]
+            for split in paper_rows_by_split
+        },
+        "duplicate_rows_excluded_after_quality_by_split": {
+            split: valid_two_band_rows_by_split[split] - candidate_rows_by_split[split]
+            for split in paper_rows_by_split
+        },
         "group_safe_candidate_rows_by_split": candidate_rows_by_split,
         "group_safe_candidate_delta_from_paper_by_split": {
             split: candidate_rows_by_split[split] - paper_rows_by_split[split]
@@ -470,7 +488,7 @@ def audit_group_safe_candidate(data_dir: Path) -> dict[str, Any]:
                     g_r_valid = (
                         g_valid
                         and r_valid
-                        and total_raw_observations >= MIN_TOTAL_RAW_OBSERVATIONS
+                        and total_valid_observations >= MIN_TOTAL_VALID_OBSERVATIONS
                     )
                     if label:
                         original_class_counts[split][label] += 1
@@ -553,7 +571,7 @@ def audit_group_safe_candidate(data_dir: Path) -> dict[str, Any]:
             and not record["g_r_valid"]
             for record in records
         ):
-            reasons.append("fewer_than_32_raw_observations")
+            reasons.append("fewer_than_32_valid_observations")
         if any(
             not record["period_valid"] or not record["coordinates_valid"]
             for record in records
@@ -631,13 +649,13 @@ def audit_group_safe_candidate(data_dir: Path) -> dict[str, Any]:
 
     return {
         "status": candidate_status,
-        "minimum_total_raw_observations": MIN_TOTAL_RAW_OBSERVATIONS,
+        "minimum_total_valid_observations": MIN_TOTAL_VALID_OBSERVATIONS,
         "cohort_definition": (
             "Preserve the publisher's train/validation/test/anom split. Retain one "
             "record per sourceid only when both g and r bands are present, at least "
-            "32 raw observations remain across both bands. Drop individual points "
-            "with non-finite magnitude, non-finite MJD or non-positive uncertainty "
-            "during feature extraction; do not reject a source because of one bad point. "
+            "32 valid observations remain across both bands after dropping individual "
+            "points with non-finite magnitude, non-finite MJD or non-positive uncertainty. "
+            "A source is not rejected because of one bad point if at least 32 valid points remain. "
             "and period, coordinates and taxonomy are valid. Exclude every occurrence "
             "of duplicate or cross-split source IDs. Do not transform timestamps "
             "or feature values."
