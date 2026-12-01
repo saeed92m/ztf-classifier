@@ -124,7 +124,7 @@ def _valid_preview6_scope_manifest(scope_file: Path) -> dict:
             }
         else:
             claims[claim_id] = {
-                "status": "PASS",
+                "status": "IN_SCOPE",
                 "evidence_requirements": ["release artifact"],
                 "evidence": [],
             }
@@ -172,7 +172,7 @@ def test_preview6_scope_manifest_rejects_unverified_release_claim(
     errors = validate_manifest(payload, "a" * 40, tmp_path)
 
     assert any(
-        "WKS-04 is a release claim and must be PASS" in error for error in errors
+        "WKS-04 is a release claim and must be IN_SCOPE" in error for error in errors
     )
 
 
@@ -318,7 +318,7 @@ def test_preview6_runtime_manifest_binds_claims_and_development_plan() -> None:
                 "scope_rationale": "Not claimed in Preview 6.",
             }
         else:
-            scope["claims"][claim_id] = {"status": "PASS"}
+            scope["claims"][claim_id] = {"status": "IN_SCOPE"}
 
     release_assets = {
         filename: "c" * 64
