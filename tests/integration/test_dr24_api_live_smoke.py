@@ -222,3 +222,11 @@ def test_live_smoke_fixture_is_strictly_bounded() -> None:
     assert len(EXPECTED) == 3
     assert len(BATCH_OIDS) == 2
     assert set(BATCH_OIDS).issubset(EXPECTED)
+
+
+def test_live_smoke_expected_hashes_and_epoch_counts_are_valid() -> None:
+    for expected in EXPECTED.values():
+        digest = expected["payload_sha256"]
+        assert len(digest) == 64
+        assert all(character in "0123456789abcdef" for character in digest)
+        assert expected["epochs"] > 0
