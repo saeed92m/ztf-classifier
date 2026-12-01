@@ -51,7 +51,7 @@ The following capabilities are not claimed as complete in Preview 6:
 - Independent model evaluation (WKS-10)
 - Completion of all four worksheet phases (WKS-14)
 
-The StarEmbed dataset is not included in the installer and is not used to train a Preview 6 model. Its source-release lineage and rights review remain open.
+The StarEmbed dataset is not included in the installer and is not used to train a Preview 6 model. Its source-release lineage and rights review remain open. No alternative labelled cohort has been approved for training. ALeRCE outputs are reference/weak labels, not independent astrophysical ground truth.
 
 ## 5. Installation and security
 
@@ -67,7 +67,7 @@ Preview 6 claims the bounded capabilities mapped to WKS-01, WKS-03, WKS-04, WKS-
 
 WKS-02, WKS-05 through WKS-10, and WKS-14 remain in the development plan. This scope follows AP-02-140503 Section 2-10, which states that capabilities that are not implemented or validated must remain in the development plan.
 
-Preview 6 demonstrates Phase 1 functions. It does not claim that all four planned phases are complete.
+Preview 6 demonstrates only part of Phase 1. It does not complete Phase 1 under worksheet Section 4-1 because the required labelled subset has not been accepted. Phases 2–4 are not complete.
 
 ## 7. Evidence and distribution
 
