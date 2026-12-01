@@ -50,7 +50,9 @@ The revised `feat_dynamic_real` diagnostic compared both candidate array offsets
 - The source dataset documentation describes `delta_t` as time-gap days.
 - Both elapsed-time offsets match, so the exact array alignment is still ambiguous. Do not claim that the field's semantics or index alignment are resolved.
 
-The report therefore retains `ARRAY_ALIGNMENT_AND_SIGN_CONVENTION_NOT_SPECIFIED`. This observed pattern is consistent with elapsed time from a first-epoch reference, but it is not sufficient to redefine the source field. The source time scale and heliocentric correction are also not established. Do not map source MJD or `delta_t` directly to DR24 HMJD.
+Offset-0 adjacent signed-gap comparison mismatched 35,022,377 of 39,728,378 pairs. Offset-1 adjacent signed-gap comparison mismatched 32,796,199 pairs. The recorded `delta_t` values contain no negative or non-finite values.
+
+The report therefore retains `ARRAY_ALIGNMENT_AND_SIGN_CONVENTION_NOT_SPECIFIED`. The observed values are strongly consistent with elapsed time from a first-epoch reference, not adjacent gaps. However, both tested offsets match exactly. This is not sufficient to redefine the source field or its array alignment. The source time scale and heliocentric correction are also not established. Do not map source MJD or `delta_t` directly to DR24 HMJD.
 
 ## Label and rights limitations
 
