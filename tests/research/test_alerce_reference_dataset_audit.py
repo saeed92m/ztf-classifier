@@ -195,7 +195,12 @@ def test_reconstructs_published_model_features_from_pinned_selection_rules():
         "training_approval": "NOT_GRANTED",
         "algorithm": "BalancedRandomForestClassifier",
         "estimators_per_hierarchical_component": 500,
-        "hierarchical_model_components": ["root", "Periodic", "Stochastic", "Transient"],
+        "hierarchical_model_components": [
+            "root",
+            "Periodic",
+            "Stochastic",
+            "Transient",
+        ],
         "label_order": ["A", "B"],
         "split_policy": {"test_size": 0.2, "random_state": None},
         "feature_grouping": {
