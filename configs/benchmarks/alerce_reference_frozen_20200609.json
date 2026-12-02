@@ -133,6 +133,24 @@
     ],
     "baseline_feature_manifest": "data/processed/benchmark_v0.2/dataset_manifest.json",
     "notebook_execution_reproduced": false,
-    "training_approval": "NOT_GRANTED"
+    "training_approval": "NOT_GRANTED",
+    "feature_grouping": {
+      "published_ztf_feature_count": 142,
+      "inferred_external_or_metadata_feature_names": [
+        "gal_b",
+        "gal_l",
+        "rb",
+        "sgscore1",
+        "W1-W2",
+        "W2-W3",
+        "r-W3",
+        "r-W2",
+        "g-W3",
+        "g-W2"
+      ],
+      "inferred_external_or_metadata_feature_count": 10,
+      "basis": "The paper reports 142 ZTF-derived features and 10 other features. The 10 names are inferred from the reconstructed input schema and paper descriptions; verify each upstream field's provenance before reuse.",
+      "validation_status": "SOURCE_NAME_INFERRED_NOT_INDEPENDENTLY_VALIDATED"
+    }
   }
 }
