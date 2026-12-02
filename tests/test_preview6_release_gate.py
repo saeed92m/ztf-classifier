@@ -189,6 +189,20 @@ def test_full_worksheet_release_gate_blocks_until_all_claim_adapters_exist() -> 
             {claim_id: {} for claim_id in implemented_claims}
         )
 
-    require_full_worksheet_claims(
-        {claim_id: {} for claim_id in EXPECTED_CLAIMS}
-    )
+    passing_claims = {
+        claim_id: {
+            "status": "PASS",
+            "evidence": [
+                {
+                    "reference": f"evidence/{claim_id}.json",
+                    "sha256": "a" * 64,
+                }
+            ],
+        }
+        for claim_id in EXPECTED_CLAIMS
+    }
+    require_full_worksheet_claims(passing_claims)
+
+    passing_claims["WKS-14"]["status"] = "IN_SCOPE"
+    with pytest.raises(ValueError, match="claims without PASS evidence: WKS-14"):
+        require_full_worksheet_claims(passing_claims)
