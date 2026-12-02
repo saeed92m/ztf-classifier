@@ -365,10 +365,162 @@ def _id_crosswalk(left_name: str, right_name: str, left: set[str], right: set[st
     }
 
 
-def audit_archive(archive_path: Path) -> dict:
+def reconstruct_model_input_features(
+    fieldnames: list[str],
+    training_code: dict,
+    baseline_feature_columns: list[str] | None = None,
+) -> dict:
+    """Reconstruct the published ALeRCE model input list from its pinned notebook rules."""
+    excluded = list(training_code.get("excluded_columns", []))
+    additional_dropped = list(training_code.get("additional_dropped_columns", []))
+    required = {OBJECT_ID_COLUMN, *excluded, *additional_dropped}
+    missing = sorted(required.difference(fieldnames))
+    duplicate_columns = sorted(
+        name for name, count in Counter(fieldnames).items() if count > 1
+    )
+    if missing or duplicate_columns:
+        return {
+            "status": "NOT_POSSIBLE",
+            "reason": "Feature CSV columns do not satisfy the pinned training-code contract.",
+            "missing_columns": missing,
+            "duplicate_columns": duplicate_columns,
+            "source_notebook": {
+                "repository": training_code.get("repository"),
+                "repository_commit_sha": training_code.get("repository_commit_sha"),
+                "notebook_path": training_code.get("notebook_path"),
+                "notebook_git_blob_sha": training_code.get("notebook_git_blob_sha"),
+            },
+            "training_approval": "NOT_GRANTED",
+        }
+
+    excluded_set = set(excluded)
+    additional_dropped_set = set(additional_dropped)
+    model_features = [
+        name
+        for name in fieldnames
+        if name != OBJECT_ID_COLUMN
+        and name not in excluded_set
+        and name not in additional_dropped_set
+    ]
+    feature_payload = json.dumps(
+        model_features, ensure_ascii=False, separators=(",", ":")
+    ).encode("utf-8")
+    baseline = list(baseline_feature_columns or [])
+    overlap = sorted(set(model_features).intersection(baseline))
+    expected_count = int(training_code.get("paper_feature_count", 0))
+    feature_count = len(model_features)
+    return {
+        "status": (
+            "RECONSTRUCTED_SOURCE_LEVEL"
+            if feature_count == expected_count
+            else "FEATURE_COUNT_MISMATCH"
+        ),
+        "source_csv_column_count": len(fieldnames),
+        "source_non_oid_column_count": sum(name != OBJECT_ID_COLUMN for name in fieldnames),
+        "excluded_columns": excluded,
+        "excluded_column_count": len(excluded),
+        "additional_dropped_columns": additional_dropped,
+        "model_input_feature_count": feature_count,
+        "paper_reported_feature_count": expected_count,
+        "feature_count_matches_paper": feature_count == expected_count,
+        "model_input_feature_columns": model_features,
+        "model_input_feature_order": "source CSV column order after exclusions",
+        "model_input_feature_list_sha256": hashlib.sha256(feature_payload).hexdigest(),
+        "baseline_feature_schema": training_code.get("baseline_feature_manifest"),
+        "baseline_feature_count": len(baseline),
+        "exact_name_overlap_with_v0_2": overlap,
+        "exact_name_overlap_count": len(overlap),
+        "exact_name_comparison_note": (
+            "Exact string comparison only; zero overlap does not prove scientific "
+            "non-equivalence or establish a valid feature mapping."
+        ),
+        "source_notebook": {
+            "repository": training_code.get("repository"),
+            "repository_commit_sha": training_code.get("repository_commit_sha"),
+            "notebook_path": training_code.get("notebook_path"),
+            "notebook_git_blob_sha": training_code.get("notebook_git_blob_sha"),
+            "license": training_code.get("license"),
+            "paper_reference": training_code.get("paper_reference"),
+        },
+        "notebook_execution_reproduced": bool(
+            training_code.get("notebook_execution_reproduced", False)
+        ),
+        "training_approval": training_code.get("training_approval", "NOT_GRANTED"),
+    }
+
+
+def _load_default_benchmark_config() -> dict:
+    config_path = (
+        Path(__file__).resolve().parents[1]
+        / "configs/benchmarks/alerce_reference_frozen_20200609.json"
+    )
+    return json.loads(config_path.read_text(encoding="utf-8"))
+
+
+def _load_baseline_feature_columns(training_code: dict) -> list[str]:
+    relative_path = training_code.get("baseline_feature_manifest")
+    if not relative_path:
+        return []
+    manifest_path = Path(__file__).resolve().parents[1] / relative_path
+    if not manifest_path.is_file():
+        return []
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    columns = manifest.get("feature_columns", [])
+    return list(columns) if isinstance(columns, list) else []
+
+
+def _population_overlap_interpretation(
+    crosswalks: dict,
+    other_member_audits: dict,
+) -> dict:
+    features = crosswalks["labelled_to_features"]
+    outputs = crosswalks["labelled_to_unlabeled_outputs"]
+    full_coverage = (
+        features.get("status") == "MEASURED"
+        and outputs.get("status") == "MEASURED"
+        and features.get("left_coverage_in_right") == 1.0
+        and outputs.get("left_coverage_in_right") == 1.0
+    )
+    return {
+        "status": (
+            "FULL_LABELLED_ID_COVERAGE_IN_BOTH_COMPANION_TABLES"
+            if full_coverage
+            else "PARTIAL_OR_UNAVAILABLE_CROSSWALK"
+        ),
+        "labelled_unique_oids": features.get("left_unique_ids"),
+        "feature_table_rows": other_member_audits.get(
+            "features_for_lc_classifier_20200609.csv", {}
+        ).get("row_count"),
+        "classifier_output_rows": other_member_audits.get(
+            "ALeRCE_lc_classifier_outputs_ZTF_unlabeled_set_20200609.csv", {}
+        ).get("row_count"),
+        "labelled_coverage_in_feature_table": features.get("left_coverage_in_right"),
+        "labelled_coverage_in_classifier_output": outputs.get("left_coverage_in_right"),
+        "interpretation": (
+            "All labelled-set OIDs occur in both companion tables. This is consistent "
+            "with the paper's larger ZTF classification population and must not be "
+            "interpreted as a contradiction or as proof of independent labels."
+            if full_coverage
+            else "The available crosswalk does not establish full labelled-set coverage."
+        ),
+    }
+
+
+def audit_archive(
+    archive_path: Path,
+    benchmark_config: dict | None = None,
+    baseline_feature_columns: list[str] | None = None,
+) -> dict:
     if not archive_path.is_file():
         raise FileNotFoundError(archive_path)
 
+    config = benchmark_config or _load_default_benchmark_config()
+    training_code = config.get("training_code", {})
+    baseline_columns = (
+        list(baseline_feature_columns)
+        if baseline_feature_columns is not None
+        else _load_baseline_feature_columns(training_code)
+    )
     actual_md5 = _digest(archive_path, "md5")
     actual_sha256 = _digest(archive_path, "sha256")
     with tarfile.open(archive_path, mode="r:gz") as archive:
@@ -423,8 +575,18 @@ def audit_archive(archive_path: Path) -> dict:
             ),
         }
 
+    feature_schema = reconstruct_model_input_features(
+        other_member_audits.get(features_name, {}).get("columns", []),
+        training_code,
+        baseline_columns,
+    )
+    population_overlap = _population_overlap_interpretation(
+        crosswalks,
+        other_member_audits,
+    )
+
     return {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "benchmark_id": "alerce_reference_frozen_20200609",
         "source": "Zenodo 4279623",
         "doi": "10.5281/zenodo.4279623",
@@ -455,13 +617,18 @@ def audit_archive(archive_path: Path) -> dict:
         "labelled_set": row_audit,
         "other_archive_csvs": other_member_audits,
         "identifier_crosswalks": crosswalks,
+        "population_overlap_interpretation": population_overlap,
+        "published_model_feature_schema": feature_schema,
         "scientific_interpretation": {
             "label_status": "weak_reference_labels_not_independent_ground_truth",
             "training_approval": "NOT_GRANTED",
             "notes": [
                 "ALeRCE labels are catalogue-derived and inherit source-catalogue limitations.",
                 "This audit checks archive-member schemas, row/identifier integrity and labelled-set structure, not astrophysical truth.",
-                "Identifier overlap is a data-table crosswalk only; it does not confirm physical-source identity.",
+                "The labelled-set OIDs are fully represented in both companion tables; the published paper describes the broader 868,371-source ZTF classification population.",
+                "This population overlap is not a contradiction and does not turn classifier outputs into ground-truth labels.",
+                "The 152-feature list is reconstructed from a pinned public training notebook and archive column header; the notebook was not executed in this audit.",
+                "Exact-name feature overlap with v0.2 is a schema comparison only; no automatic feature mapping is implied.",
                 "Object-ID uniqueness does not establish independence from other benchmark sources.",
                 "The frozen 2020-06-09 snapshot is not a live DR24 dataset.",
             ],
@@ -493,6 +660,12 @@ def main() -> int:
         "other_csv_rows": {
             name: audit["row_count"] for name, audit in report["other_archive_csvs"].items()
         },
+        "published_model_feature_count": report["published_model_feature_schema"][
+            "model_input_feature_count"
+        ],
+        "exact_name_overlap_with_v0_2": report["published_model_feature_schema"][
+            "exact_name_overlap_count"
+        ],
         "output": str(args.output),
     }, indent=2))
     return 0 if report["archive"]["md5_match"] else 2
