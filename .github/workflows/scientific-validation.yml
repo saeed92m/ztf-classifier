@@ -54,7 +54,7 @@ jobs:
     name: Execute DR24 and ALeRCE source-backed evidence
     if: >-
       (github.event_name == 'workflow_dispatch' && inputs.run_heavy == true) ||
-      (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/ci/heavy/scientific-validation/'))
+      (github.event_name == 'push' && contains(github.ref, '/dr24-'))
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -100,7 +100,7 @@ jobs:
     name: Verify immutable historical ALeRCE reference
     if: >-
       (github.event_name == 'workflow_dispatch' && inputs.run_heavy == true) ||
-      (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/ci/heavy/scientific-validation/'))
+      (github.event_name == 'push' && contains(github.ref, '/alerce-wks02-audit-'))
     runs-on: ubuntu-latest
     timeout-minutes: 150
     strategy:
@@ -138,25 +138,36 @@ jobs:
           print(json.dumps({k:x[k] for k in ("benchmark_id","archive","md5","sha256","member_count")}, indent=2))
           PY
 
+      - name: Audit frozen ALeRCE labelled-set contents
+        run: |
+          set -euo pipefail
+          root="reports/scientific_validation/frozen_reference/${{ matrix.benchmark }}"
+          python scripts/audit_alerce_reference_dataset.py \
+            --archive "$root/files_for_lc_classifier_SanchezSaez2020.tar.gz" \
+            --output "$root/alerce_dataset_audit.json"
+
       - name: Remove large source archive before artifact upload
         if: always()
         run: |
           find reports/scientific_validation/frozen_reference -type f \
-            ! -name 'evidence_manifest.json' -delete
+            ! -name 'evidence_manifest.json' \
+            ! -name 'alerce_dataset_audit.json' -delete
 
       - name: Upload immutable-reference evidence
         if: always()
         uses: actions/upload-artifact@v6
         with:
           name: frozen-reference-evidence-${{ matrix.benchmark }}
-          path: reports/scientific_validation/frozen_reference/${{ matrix.benchmark }}/evidence_manifest.json
+          path: |
+            reports/scientific_validation/frozen_reference/${{ matrix.benchmark }}/evidence_manifest.json
+            reports/scientific_validation/frozen_reference/${{ matrix.benchmark }}/alerce_dataset_audit.json
           if-no-files-found: error
 
   scheduled-scientific-validation:
     name: Source provenance acquisition and scientific gate readiness
     if: >-
       (github.event_name == 'workflow_dispatch' && inputs.run_heavy == true) ||
-      (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/ci/heavy/scientific-validation/'))
+      (github.event_name == 'push' && contains(github.ref, '/full-scientific-audit-'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
