@@ -193,6 +193,12 @@ def test_reconstructs_published_model_features_from_pinned_selection_rules():
         "baseline_feature_manifest": "baseline.json",
         "notebook_execution_reproduced": False,
         "training_approval": "NOT_GRANTED",
+        "feature_grouping": {
+            "published_ztf_feature_count": 1,
+            "inferred_external_or_metadata_feature_names": ["keep_b"],
+            "basis": "test fixture",
+            "validation_status": "SOURCE_NAME_INFERRED_NOT_INDEPENDENTLY_VALIDATED",
+        },
     }
     result = reconstruct_model_input_features(
         ["oid", "drop_a", "Mean_1", "Mean_2", "keep_a", "keep_b"],
@@ -204,6 +210,8 @@ def test_reconstructs_published_model_features_from_pinned_selection_rules():
     assert result["model_input_feature_count"] == 2
     assert result["model_input_feature_columns"] == ["keep_a", "keep_b"]
     assert result["exact_name_overlap_with_v0_2"] == ["keep_a"]
+    assert result["feature_grouping"]["inferred_external_features_present"] is True
+    assert result["feature_grouping"]["inferred_external_or_metadata_feature_count"] == 1
     assert result["notebook_execution_reproduced"] is False
     assert result["training_approval"] == "NOT_GRANTED"
 
