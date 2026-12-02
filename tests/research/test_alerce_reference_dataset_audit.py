@@ -12,6 +12,7 @@ from scripts.audit_alerce_reference_dataset import (
     _build_identity_sample,
     audit_archive,
     audit_rows,
+    reconstruct_model_input_features,
 )
 
 
@@ -178,6 +179,49 @@ def _write_member(archive: tarfile.TarFile, name: str, payload: bytes) -> None:
     archive.addfile(info, io.BytesIO(payload))
 
 
+def test_reconstructs_published_model_features_from_pinned_selection_rules():
+    training_code = {
+        "repository": "https://github.com/alercebroker/light_curve_classifier_SanchezSaez_2020",
+        "repository_commit_sha": "a" * 40,
+        "notebook_path": "training.ipynb",
+        "notebook_git_blob_sha": "b" * 40,
+        "license": "MIT",
+        "paper_reference": "arXiv:2008.03311",
+        "paper_feature_count": 2,
+        "excluded_columns": ["drop_a"],
+        "additional_dropped_columns": ["Mean_1", "Mean_2"],
+        "baseline_feature_manifest": "baseline.json",
+        "notebook_execution_reproduced": False,
+        "training_approval": "NOT_GRANTED",
+    }
+    result = reconstruct_model_input_features(
+        ["oid", "drop_a", "Mean_1", "Mean_2", "keep_a", "keep_b"],
+        training_code,
+        ["keep_a", "baseline_only"],
+    )
+
+    assert result["status"] == "RECONSTRUCTED_SOURCE_LEVEL"
+    assert result["model_input_feature_count"] == 2
+    assert result["model_input_feature_columns"] == ["keep_a", "keep_b"]
+    assert result["exact_name_overlap_with_v0_2"] == ["keep_a"]
+    assert result["notebook_execution_reproduced"] is False
+    assert result["training_approval"] == "NOT_GRANTED"
+
+
+def test_model_feature_reconstruction_fails_closed_when_exclusion_columns_are_missing():
+    result = reconstruct_model_input_features(
+        ["oid", "keep"],
+        {
+            "paper_feature_count": 1,
+            "excluded_columns": ["required_but_missing"],
+            "additional_dropped_columns": [],
+        },
+    )
+
+    assert result["status"] == "NOT_POSSIBLE"
+    assert result["missing_columns"] == ["required_but_missing"]
+
+
 def test_audit_archive_streams_labelled_csv_and_records_hash(tmp_path: Path):
     archive_path = tmp_path / "fixture.tar.gz"
     labelled = b"oid,class,catalog\n123,AGN,SIMBAD\n456,SNIa,TNS\n"
@@ -229,6 +273,8 @@ def test_audit_archive_streams_labelled_csv_and_records_hash(tmp_path: Path):
     assert result["archive"]["md5_match"] is False
     assert result["disposition"] == "FAIL_ARCHIVE_HASH"
     assert result["scientific_interpretation"]["training_approval"] == "NOT_GRANTED"
+    assert result["published_model_feature_schema"]["status"] == "NOT_POSSIBLE"
+    assert result["population_overlap_interpretation"]["status"] == "PARTIAL_OR_UNAVAILABLE_CROSSWALK"
     assert result["license"] == "CC BY 4.0"
     assert result["license_url"] == "https://creativecommons.org/licenses/by/4.0/"
     assert result["license_evidence"]["record_version"] == "v1"
