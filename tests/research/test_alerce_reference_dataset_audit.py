@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import io
 import tarfile
 from pathlib import Path
@@ -8,6 +9,7 @@ import pytest
 
 from scripts.audit_alerce_reference_dataset import (
     EXPECTED_MEMBERS,
+    _build_identity_sample,
     audit_archive,
     audit_rows,
 )
@@ -54,6 +56,69 @@ def test_audit_rows_reads_published_alerce_label_column():
 
     assert result["label_column"] == "classALeRCE"
     assert result["class_counts"] == {"AGN": 1, "SNIa": 1}
+
+
+
+def test_identity_sample_is_deterministic_and_stratified():
+    candidates = {}
+    for class_index in range(15):
+        class_name = f"CLASS_{class_index:02d}"
+        candidates[class_name] = []
+        for object_index in range(8):
+            oid = f"ZTFJ{class_index:02d}{object_index:03d}"
+            candidates[class_name].append(
+                {
+                    "oid": oid,
+                    "classALeRCE": class_name,
+                    "ra": float(class_index * 10 + object_index),
+                    "dec": float(object_index),
+                    "source": "TEST",
+                    "id_source": f"source-{class_index}",
+                    "selection_hash": hashlib.sha256(
+                        f"20261202|{oid}".encode("utf-8")
+                    ).hexdigest(),
+                }
+            )
+
+    kwargs = {
+        "valid_coordinate_rows": 120,
+        "invalid_coordinate_rows": 0,
+        "invalid_coordinates_by_class": {},
+    }
+    first = _build_identity_sample(candidates, **kwargs)
+    second = _build_identity_sample(candidates, **kwargs)
+
+    assert first["status"] == "READY"
+    assert first["sample_size"] == 100
+    assert first["sample_sha256"] == second["sample_sha256"]
+    assert len({item["oid"] for item in first["objects"]}) == 100
+    assert sorted(first["sample_class_counts"].values()) == [6] * 5 + [7] * 10
+    assert all(item["source"] and item["id_source"] for item in first["objects"])
+
+
+def test_identity_sample_fails_closed_when_a_class_has_too_few_valid_rows():
+    candidates = {
+        "CLASS_A": [
+            {
+                "oid": f"A{index}",
+                "classALeRCE": "CLASS_A",
+                "ra": 1.0,
+                "dec": 1.0,
+                "source": "TEST",
+                "id_source": "TEST",
+                "selection_hash": f"{index:064x}",
+            }
+            for index in range(5)
+        ]
+    }
+    result = _build_identity_sample(
+        candidates,
+        valid_coordinate_rows=5,
+        invalid_coordinate_rows=0,
+        invalid_coordinates_by_class={},
+    )
+    assert result["status"] == "NOT_POSSIBLE"
+    assert result["insufficient_valid_rows_by_class"] == {"CLASS_A": 5}
 
 
 def test_audit_rows_fails_closed_when_required_columns_are_missing():
