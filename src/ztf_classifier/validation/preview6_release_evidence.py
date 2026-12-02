@@ -50,6 +50,9 @@ ASSET_FILES = {
     "user_manual": "User_Manual.pdf",
     "quick_start": "Quick_Start.pdf",
     "park_brief": "Park_Demonstrator_Brief.md",
+    "end_to_end_acceptance_script": "Park_End_to_End_Acceptance_Script.md",
+    "target_windows_acceptance_report": "target-windows-clean-install-report.json",
+    "gui_demo_recording": "park-demo-recording.mp4",
     "live_smoke": "dr24-live-smoke.json",
     "build_manifest": "desktop-build-manifest.json",
     "self_test": "desktop-self-test.json",
@@ -60,8 +63,18 @@ ASSET_FILES = {
     "dataset_audit": "training-dataset-audit-report.json",
     "identity_association": "dr24-identity-association-report.json",
     "wks02_evidence_validation": "wks02-evidence-validation-report.json",
+    "api_contract_test": "api-contract-test-report.json",
+    "batch_parity_test": "batch-gui-parity-report.json",
+    "api_batch_log": "api-batch-provenance-log.json",
+    "report_export_examples": "report-export-examples.zip",
     "model_bundle": "preview6-model-bundle.zip",
     "model_card": "Model_Card.md",
+    "data_card": "Data_Card.md",
+    "api_developer_guide": "API_Developer_Guide.md",
+    "developer_guide": "Developer_Guide.md",
+    "rights_licensing_record": "Rights_Licensing_Record.md",
+    "commercialization_checklist": "Commercialization_Readiness_Checklist.md",
+    "support_upgrade_instructions": "Support_Upgrade_Instructions.md",
     "model_comparison": "model-comparison-report.json",
     "calibration_report": "calibration-report.json",
     "abstention_report": "abstention-report.json",
@@ -85,6 +98,15 @@ REPOSITORY_FILES = {
     "user_manual_source": "docs/desktop/User_Manual.md",
     "quick_start_source": "docs/desktop/Quick_Start.md",
     "park_brief_source": "docs/acceptance/PREVIEW6_PARK_DEMONSTRATOR_BRIEF.md",
+    "end_to_end_acceptance_script_source": "docs/acceptance/PREVIEW6_END_TO_END_ACCEPTANCE_SCRIPT.md",
+    "phase_schedule_source": "docs/acceptance/PREVIEW6_PHASE_SCHEDULE.md",
+    "api_developer_guide_source": "docs/developer/API_DEVELOPER_GUIDE.md",
+    "developer_guide_source": "docs/developer/DEVELOPER_GUIDE.md",
+    "model_card_source": "docs/models/MODEL_CARD.md",
+    "data_card_source": "docs/data/DATA_CARD.md",
+    "rights_licensing_record_source": "docs/acceptance/PREVIEW6_RIGHTS_LICENSING_RECORD.md",
+    "commercialization_checklist_source": "docs/acceptance/PREVIEW6_COMMERCIALIZATION_CHECKLIST.md",
+    "support_upgrade_source": "docs/acceptance/PREVIEW6_SUPPORT_UPGRADE_INSTRUCTIONS.md",
     "dependency_lock": "requirements-windows-desktop.lock",
 }
 
@@ -340,6 +362,13 @@ def build_runtime_evidence_manifest(
         "user_manual_sha256": ASSET_FILES["user_manual"],
         "quick_start_sha256": ASSET_FILES["quick_start"],
         "park_demonstrator_brief_sha256": ASSET_FILES["park_brief"],
+        "end_to_end_acceptance_script_sha256": ASSET_FILES[
+            "end_to_end_acceptance_script"
+        ],
+        "target_windows_acceptance_report_sha256": ASSET_FILES[
+            "target_windows_acceptance_report"
+        ],
+        "gui_demo_recording_sha256": ASSET_FILES["gui_demo_recording"],
         "desktop_self_test_sha256": ASSET_FILES["self_test"],
         "gui_smoke_test_build_sha256": ASSET_FILES["gui_smoke_build"],
         "gui_smoke_test_installed_sha256": ASSET_FILES["gui_smoke_installed"],
@@ -351,8 +380,22 @@ def build_runtime_evidence_manifest(
         "wks02_evidence_validation_report_sha256": ASSET_FILES[
             "wks02_evidence_validation"
         ],
+        "api_contract_test_report_sha256": ASSET_FILES["api_contract_test"],
+        "batch_gui_parity_report_sha256": ASSET_FILES["batch_parity_test"],
+        "api_batch_provenance_log_sha256": ASSET_FILES["api_batch_log"],
+        "report_export_examples_sha256": ASSET_FILES["report_export_examples"],
         "model_bundle_sha256": ASSET_FILES["model_bundle"],
         "model_card_sha256": ASSET_FILES["model_card"],
+        "data_card_sha256": ASSET_FILES["data_card"],
+        "api_developer_guide_sha256": ASSET_FILES["api_developer_guide"],
+        "developer_guide_sha256": ASSET_FILES["developer_guide"],
+        "rights_licensing_record_sha256": ASSET_FILES["rights_licensing_record"],
+        "commercialization_checklist_sha256": ASSET_FILES[
+            "commercialization_checklist"
+        ],
+        "support_upgrade_instructions_sha256": ASSET_FILES[
+            "support_upgrade_instructions"
+        ],
         "model_comparison_report_sha256": ASSET_FILES["model_comparison"],
         "calibration_report_sha256": ASSET_FILES["calibration_report"],
         "abstention_report_sha256": ASSET_FILES["abstention_report"],
