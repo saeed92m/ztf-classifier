@@ -373,15 +373,16 @@ def build_runtime_evidence_manifest(
         None,
     )
     if ui_artifact is None:
-        raise ValueError("DR24 UI Contract run has no hashed evidence artifact")
+        raise ValueError("CI Test Suite run has no hashed test-report artifact")
 
     def ui_artifact_record() -> dict[str, Any]:
         return {
             "reference": ui_artifact["name"],
             "sha256": ui_artifact["digest"].removeprefix("sha256:"),
             "source_revision": release_commit,
-            "run_id": workflow_runs["DR24 Batch Workbench UI Contract"]["run"]["id"],
+            "run_id": workflow_runs["CI"]["run"]["id"],
             "artifact_id": ui_artifact["id"],
+            "job_name": "Test Suite",
         }
 
     claims = {
