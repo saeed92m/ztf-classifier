@@ -86,7 +86,9 @@ def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
         else:
             class_counts[label] += 1
 
-    observed_classes = set(class_counts)\n\n    conflicting_ids = sorted(
+    observed_classes = set(class_counts)
+
+    conflicting_ids = sorted(
         oid for oid, labels in labels_by_id.items()
         if oid and len({label for label in labels if label}) > 1
     )
@@ -114,7 +116,8 @@ def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
         "class_entropy_nats": round(entropy, 6),
         "effective_number_of_classes": round(effective_classes, 6),
         "column_null_counts": dict(sorted(column_nulls.items())),
-        "label_column": label_column,\n        "columns": fieldnames,
+        "label_column": label_column,
+        "columns": fieldnames,
     }
 
 
