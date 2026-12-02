@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "preview6-publication-interlock-20261202",
+  "objective": "Prevent the Phase 1-only Preview 6 scope manifest from satisfying the full-worksheet publication profile, and pin that safety interlock with a regression test.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Project Owner direction recorded 2026-12-02",
+      "status": "VERIFIED",
+      "detail": "Preview 6 targets the complete AP-02-140503 worksheet. Publication must remain blocked until the full WKS-01–WKS-15 evidence builder and installed workflow are implemented."
+    },
+    {
+      "source": "PR #346 CI run 46747178339",
+      "status": "VERIFIED",
+      "detail": "Format and lint passed. The cumulative lifecycle validator passed all existing records. The PR-change gate failed because this meaningful source change had no cycle record. Downstream tests and package checks were skipped."
+    },
+    {
+      "source": "PR #346 review comment 7326050382",
+      "status": "VERIFIED",
+      "detail": "Review identified that the release-profile interlock was not pinned by a regression test; existing fixtures derive the profile from the constant itself."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "fix/preview6-block-phase1-publication-20261202",
+    "revision": "2ff4894754f5728e3b4235807a489ba21594733f",
+    "target_main": "f7e9076593c273b2c93055aba51150384a15ef8e",
+    "scientific_baseline": "v0.2.0 unchanged",
+    "desktop_baseline": "Preview 5 unchanged"
+  },
+  "expected_improvement": [
+    "correctness",
+    "reliability",
+    "reproducibility"
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED"
+      },
+      "reliability": {
+        "status": "NOT_MEASURED"
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED"
+      }
+    },
+    "trade_off": "This change only hardens release safety. It does not implement worksheet capabilities or establish product/scientific acceptance."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "PR #346 changes the required release profile to FULL_WORKSHEET_DEMONSTRATOR while the committed scope manifest remains Phase 1-only.",
+      "The prior exact-head CI run failed only at the meaningful-change cycle-record requirement; all existing cumulative cycle records passed.",
+      "A regression test is being added to assert the full-worksheet profile and the mismatch with the committed Phase 1-only scope manifest.",
+      "Exact-head CI must run after the cycle record and regression test are committed."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The previous release profile permitted a Phase 1-only scope definition to match the publication builder.",
+      "The interlock changed the required profile but lacked a regression test that would fail if the constant or committed manifest were reverted to Phase 1.",
+      "The first PR CI run failed because meaningful source changes require a cycle record in configs/process/cycles/."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "VERIFIED",
+    "findings": [
+      "Release-safety constants must be pinned against the committed scope manifest, not only used to generate test fixtures.",
+      "A publication interlock is a safety control and must not be reported as implementation of the underlying worksheet capabilities.",
+      "Skipped downstream jobs remain NOT RUN and must not be counted as passing."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Run exact-head format, lint, cumulative lifecycle validation, full test suite, runtime smoke, package verification and dependency audit.",
+      "Inspect the new regression test result on the exact updated PR head.",
+      "Do not merge or publish until full WKS-01–WKS-15 product evidence is complete."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Keep the FULL_WORKSHEET_DEMONSTRATOR interlock in place.",
+    "Do not alter the committed Phase 1 scope manifest to make the interlock pass.",
+    "Preserve Preview 5 and the frozen v0.2.0 baseline.",
+    "No WKS item is marked PASS by this change."
+  ]
+}

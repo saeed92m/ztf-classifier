@@ -10,7 +10,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-RELEASE_PROFILE = "PHASE_1_FEATURE_ANALYSIS_DEMONSTRATOR"
+# Full-worksheet target supersedes the old Phase 1-only publication profile.
+# The committed manifest is still Phase 1, so build_from_environment fails closed
+# until the full WKS-01..WKS-15 evidence builder and report are implemented.
+RELEASE_PROFILE = "FULL_WORKSHEET_DEMONSTRATOR"
 REQUIRED_WORKFLOWS = (
     "CI",
     "CodeQL",

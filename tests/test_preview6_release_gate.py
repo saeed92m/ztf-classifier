@@ -183,3 +183,17 @@ def test_manifest_rejects_missing_claims_and_invalid_scope_assignments() -> None
         "WKS-01 is a release claim and must be IN_SCOPE" in error for error in errors
     )
     assert any("development_plan_wks does not match" in error for error in errors)
+
+
+def test_preview6_publication_blocked_for_phase_one_manifest() -> None:
+    from ztf_classifier.validation.preview6_release_evidence import (
+        RELEASE_PROFILE,
+        REPOSITORY_FILES,
+    )
+
+    root = Path(__file__).resolve().parents[1]
+    scope = json.loads(
+        (root / REPOSITORY_FILES["scope_manifest"]).read_text(encoding="utf-8")
+    )
+    assert RELEASE_PROFILE == "FULL_WORKSHEET_DEMONSTRATOR"
+    assert scope["release_scope"]["profile"] != RELEASE_PROFILE
