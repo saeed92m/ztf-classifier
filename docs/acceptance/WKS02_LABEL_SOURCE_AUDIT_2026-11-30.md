@@ -263,6 +263,8 @@ No model training or baseline change is authorized by this audit.
 
 The ALeRCE API documentation specifies right ascension and declination in degrees, and its published cross-match interface accepts RA/Dec columns with an angular search radius. The pilot therefore interprets the labelled CSV's `ra` and `dec` fields as degrees. The frozen labelled CSV does not declare a coordinate reference frame or epoch. The pilot does not apply proper-motion or epoch propagation. Any DR24 match remains a positional candidate until `source` and `id_source` provenance and coordinate epoch are reviewed.
 
+The fixed sample uses seed `20261202`, six objects per observed class, then deterministic extras to reach 100. It is an internal diagnostic pilot only. It is not a numerical minimum in the Park acceptance worksheet and is not an approved training cohort.
+
 References:
 - ALeRCE API coordinate units: https://alerce.readthedocs.io/en/latest/apis.html
 - ALeRCE cross-match service description: https://iopscience.iop.org/article/10.3847/1538-3881/abe9bc/pdf#page=14
