@@ -210,7 +210,9 @@ def test_preview6_scope_manifest_rejects_unapproved_development_plan_item(
     assert any("development_plan_wks must be empty" in error for error in errors)
 
 
-def test_preview6_scope_manifest_rejects_missing_scope_evidence(tmp_path: Path) -> None:
+def test_preview6_scope_manifest_rejects_missing_evidence_requirements(
+    tmp_path: Path,
+) -> None:
     from ztf_classifier.validation.preview6_acceptance_manifest import (
         validate_manifest,
     )
