@@ -364,9 +364,13 @@ def build_runtime_evidence_manifest(
     if not classification_statuses or any(
         status != "PASS" for status in classification_statuses
     ):
-        raise ValueError("full Preview 6 live smoke requires classification_status PASS")
+        raise ValueError(
+            "full Preview 6 live smoke requires classification_status PASS"
+        )
     if live_smoke_report.get("model_inference_status") != "PASS":
-        raise ValueError("full Preview 6 live smoke requires model_inference_status PASS")
+        raise ValueError(
+            "full Preview 6 live smoke requires model_inference_status PASS"
+        )
     if live_smoke_report.get("scientific_model_validation_status") != "PASS":
         raise ValueError(
             "full Preview 6 live smoke requires scientific_model_validation_status PASS"
@@ -616,8 +620,7 @@ def build_from_environment(
     scope_errors = validate_manifest(scope_manifest, expected_commit, repo_root)
     if scope_errors:
         raise ValueError(
-            "committed Preview 6 scope manifest is invalid: "
-            + "; ".join(scope_errors)
+            "committed Preview 6 scope manifest is invalid: " + "; ".join(scope_errors)
         )
     release_scope = scope_manifest.get("release_scope", {})
     if release_scope.get("profile") != RELEASE_PROFILE:
