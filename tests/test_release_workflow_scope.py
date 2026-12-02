@@ -65,11 +65,14 @@ def test_heavy_scientific_acquisition_requires_explicit_scope() -> None:
     assert workflow.count("!contains(github.ref, '/alerce-wks02-audit-')") == 2
 
     external_evidence_block = workflow[
-        workflow.index("name: Execute DR24 and ALeRCE source-backed evidence") :
-        workflow.index("name: Verify immutable historical ALeRCE reference")
+        workflow.index(
+            "name: Execute DR24 and ALeRCE source-backed evidence"
+        ) : workflow.index("name: Verify immutable historical ALeRCE reference")
     ]
     provenance_block = workflow[
-        workflow.index("name: Source provenance acquisition and scientific gate readiness") :
+        workflow.index(
+            "name: Source provenance acquisition and scientific gate readiness"
+        ) :
     ]
     assert "!contains(github.ref, '/alerce-wks02-audit-')" in external_evidence_block
     assert "!contains(github.ref, '/alerce-wks02-audit-')" in provenance_block
