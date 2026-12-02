@@ -151,6 +151,18 @@ def test_audit_rows_builds_fixed_stratified_identity_sample():
     assert sorted(sample["sample_class_counts"].values()) == [6] * 5 + [7] * 10
     assert len({item["oid"] for item in sample["objects"]}) == 100
 
+
+def test_source_native_string_oid_is_preserved_not_rejected():
+    result = audit_rows(
+        [{"oid": "ZTFJ123456", "classALeRCE": "AGN"}],
+        ["oid", "classALeRCE"],
+    )
+
+    assert result["unique_nonempty_object_ids"] == 1
+    assert result["non_numeric_object_id_rows"] == 1
+    assert result["class_counts"] == {"AGN": 1}
+
+
 def test_audit_rows_fails_closed_when_required_columns_are_missing():
     with pytest.raises(ValueError, match="Required columns missing"):
         audit_rows([{"source_id": "1", "label": "AGN"}], ["source_id", "label"])
