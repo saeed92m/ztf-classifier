@@ -137,48 +137,36 @@ def test_windows_build_manifest_records_hashes_required_by_runtime_evidence() ->
 
 
 def _valid_preview6_scope_manifest(scope_file: Path) -> dict:
-    from ztf_classifier.validation.preview6_acceptance_manifest import (
-        ALLOWED_DEVELOPMENT_PLAN_CLAIMS,
-        EXPECTED_CLAIMS,
-        EXPECTED_RELEASE_CLAIMS,
-    )
+    from ztf_classifier.validation.preview6_acceptance_manifest import EXPECTED_CLAIMS
 
-    scope_file.write_text("Preview 6 scope evidence", encoding="utf-8")
-    claims = {}
-    for claim_id in EXPECTED_CLAIMS:
-        if claim_id in ALLOWED_DEVELOPMENT_PLAN_CLAIMS:
-            claims[claim_id] = {
-                "status": "DEVELOPMENT_PLAN",
-                "scope_rationale": "Not claimed in this Phase 1 demonstrator.",
-                "scope_evidence": [scope_file.name],
-                "evidence": [],
-            }
-        else:
-            claims[claim_id] = {
-                "status": "IN_SCOPE",
-                "evidence_requirements": ["release artifact"],
-                "evidence": [],
-            }
+    scope_file.write_text("Preview 6 full worksheet scope", encoding="utf-8")
+    claims = {
+        claim_id: {
+            "status": "IN_SCOPE",
+            "evidence_requirements": ["exact-release evidence"],
+            "evidence": [],
+        }
+        for claim_id in EXPECTED_CLAIMS
+    }
 
     return {
         "schema_version": "2.0",
         "worksheet_id": "AP-02-140503",
         "release_scope": {
-            "profile": "PHASE_1_FEATURE_ANALYSIS_DEMONSTRATOR",
+            "profile": "FULL_WORKSHEET_DEMONSTRATOR",
             "worksheet_basis": {
                 "section": "2-10",
-                "rationale": "Unimplemented capabilities remain in the development plan.",
+                "rationale": "All 15 worksheet claims are required for Preview 6.",
             },
-            "claimed_wks": sorted(EXPECTED_RELEASE_CLAIMS),
-            "development_plan_wks": sorted(ALLOWED_DEVELOPMENT_PLAN_CLAIMS),
-            "commit_binding": "Runtime build manifest and same-commit DR24 smoke report.",
-            "limitations": ["No model inference."],
+            "claimed_wks": sorted(EXPECTED_CLAIMS),
+            "development_plan_wks": [],
+            "commit_binding": "Exact commit binding is checked at runtime.",
+            "limitations": ["IN_SCOPE does not mean implemented or accepted."],
         },
         "claims": claims,
     }
 
-
-def test_preview6_scope_manifest_accepts_explicit_development_plan(
+def test_preview6_scope_manifest_accepts_full_worksheet_scope(
     tmp_path: Path,
 ) -> None:
     from ztf_classifier.validation.preview6_acceptance_manifest import (
@@ -203,7 +191,8 @@ def test_preview6_scope_manifest_rejects_unverified_release_claim(
     errors = validate_manifest(payload, "a" * 40, tmp_path)
 
     assert any(
-        "WKS-04 is a release claim and must be IN_SCOPE" in error for error in errors
+        "WKS-04 is in the full worksheet scope and must be IN_SCOPE" in error
+        for error in errors
     )
 
 
@@ -218,7 +207,7 @@ def test_preview6_scope_manifest_rejects_unapproved_development_plan_item(
     payload["release_scope"]["development_plan_wks"].append("WKS-03")
     errors = validate_manifest(payload, "a" * 40, tmp_path)
 
-    assert any("development_plan_wks does not match" in error for error in errors)
+    assert any("development_plan_wks must be empty" in error for error in errors)
 
 
 def test_preview6_scope_manifest_rejects_missing_scope_evidence(tmp_path: Path) -> None:
@@ -227,10 +216,13 @@ def test_preview6_scope_manifest_rejects_missing_scope_evidence(tmp_path: Path) 
     )
 
     payload = _valid_preview6_scope_manifest(tmp_path / "scope.md")
-    payload["claims"]["WKS-05"]["scope_evidence"] = ["missing.md"]
+    payload["claims"]["WKS-05"]["evidence_requirements"] = []
     errors = validate_manifest(payload, "a" * 40, tmp_path)
 
-    assert any("scope_evidence path is missing or unsafe" in error for error in errors)
+    assert any(
+        "WKS-05.evidence_requirements must be a non-empty list" in error
+        for error in errors
+    )
 
 
 def test_preview6_scope_manifest_rejects_self_referential_source_revision(
@@ -315,124 +307,56 @@ def test_preview6_runtime_evidence_rejects_skipped_jobs() -> None:
     ]
 
     with pytest.raises(ValueError, match="not PASS"):
-        verify_successful_jobs(jobs, "CI")
+        verify_successful_jobs(jobs, "CI", ("Test Suite", "Scientific Validation"))
 
 
-def test_preview6_runtime_manifest_binds_claims_and_development_plan() -> None:
-    from ztf_classifier.validation.preview6_acceptance_manifest import (
-        ALLOWED_DEVELOPMENT_PLAN_CLAIMS,
-        EXPECTED_CLAIMS,
-        EXPECTED_RELEASE_CLAIMS,
-    )
+def test_preview6_runtime_evidence_blocks_until_all_15_claims_have_pass_evidence() -> None:
+    from ztf_classifier.validation.preview6_acceptance_manifest import EXPECTED_CLAIMS
     from ztf_classifier.validation.preview6_release_evidence import (
-        ASSET_FILES,
-        RELEASE_PROFILE,
-        REPOSITORY_FILES,
-        REQUIRED_WORKFLOWS,
-        build_runtime_evidence_manifest,
+        require_full_worksheet_claims,
     )
 
     release_commit = "a" * 40
-    scope = {
-        "release_scope": {
-            "profile": RELEASE_PROFILE,
-            "claimed_wks": sorted(EXPECTED_RELEASE_CLAIMS),
-            "development_plan_wks": sorted(ALLOWED_DEVELOPMENT_PLAN_CLAIMS),
-            "limitations": ["No model inference."],
-        },
-        "claims": {},
+    implemented_claims = {
+        "WKS-01",
+        "WKS-03",
+        "WKS-04",
+        "WKS-11",
+        "WKS-12",
+        "WKS-13",
+        "WKS-15",
     }
-    for claim_id in EXPECTED_CLAIMS:
-        if claim_id in ALLOWED_DEVELOPMENT_PLAN_CLAIMS:
-            scope["claims"][claim_id] = {
-                "status": "DEVELOPMENT_PLAN",
-                "scope_rationale": "Not claimed in Preview 6.",
-            }
-        else:
-            scope["claims"][claim_id] = {"status": "IN_SCOPE"}
-
-    release_assets = {
-        filename: "c" * 64
-        for filename in ASSET_FILES.values()
-        if filename != ASSET_FILES["checksums"]
-    }
-    repository_files = {key: "b" * 64 for key in REPOSITORY_FILES}
-    workflow_runs = {}
-    for index, name in enumerate(REQUIRED_WORKFLOWS, start=1):
-        run = {
-            "id": index,
-            "name": name,
-            "html_url": f"https://github.com/example/repo/actions/runs/{index}",
-            "head_sha": release_commit,
-            "head_branch": "main",
-            "event": "push",
-            "status": "completed",
-            "conclusion": "success",
+    claims = {
+        claim_id: {
+            "status": "PASS",
+            "evidence": [
+                {
+                    "reference": f"evidence/{claim_id}.json",
+                    "sha256": "b" * 64,
+                    "source_revision": release_commit,
+                }
+            ],
         }
-        workflow_runs[name] = {
-            "run": run,
-            "record": {
-                "run_metadata_sha256": "d" * 64,
-                "artifacts": (
-                    [
-                        {
-                            "id": 100,
-                            "name": "dr24-ui-contract-report",
-                            "digest": "sha256:" + "e" * 64,
-                            "expired": False,
-                        }
-                    ]
-                    if name == "DR24 Batch Workbench UI Contract"
-                    else []
-                ),
-            },
+        for claim_id in implemented_claims
+    }
+
+    with pytest.raises(ValueError, match="missing evidence adapters"):
+        require_full_worksheet_claims(claims, release_commit=release_commit)
+
+    for claim_id in set(EXPECTED_CLAIMS) - implemented_claims:
+        claims[claim_id] = {
+            "status": "PASS",
+            "evidence": [
+                {
+                    "reference": f"evidence/{claim_id}.json",
+                    "sha256": "c" * 64,
+                    "source_revision": release_commit,
+                }
+            ],
         }
+    require_full_worksheet_claims(claims, release_commit=release_commit)
 
-    build_manifest = {
-        "source_commit": release_commit,
-        "release_scope_profile": RELEASE_PROFILE,
-        "signature_status": "UNSIGNED_CHECKSUMMED",
-        "dr24_live_smoke_status": "PASS",
-        "installer_sha256": release_assets[ASSET_FILES["installer"]],
-        "user_manual_sha256": release_assets[ASSET_FILES["user_manual"]],
-        "quick_start_sha256": release_assets[ASSET_FILES["quick_start"]],
-        "park_demonstrator_brief_sha256": release_assets[ASSET_FILES["park_brief"]],
-        "desktop_self_test_sha256": release_assets[ASSET_FILES["self_test"]],
-        "gui_smoke_test_build_sha256": release_assets[ASSET_FILES["gui_smoke_build"]],
-        "gui_smoke_test_installed_sha256": release_assets[
-            ASSET_FILES["gui_smoke_installed"]
-        ],
-        "dependency_manifest_sha256": release_assets[ASSET_FILES["dependencies"]],
-        "dr24_live_smoke_report_sha256": release_assets[ASSET_FILES["live_smoke"]],
-    }
-    live_smoke = {
-        "status": "PASS",
-        "code_revision": release_commit,
-        "classification_status": "NOT_EVALUATED",
-        "feature_output_sha256": ["f" * 64],
-        "feature_order_sha256": ["e" * 64],
-    }
-    current_run = {
-        "id": 999,
-        "name": "Windows Desktop Preview Build",
-        "head_sha": release_commit,
-        "head_branch": "main",
-        "event": "workflow_dispatch",
-    }
+    claims["WKS-14"]["evidence"][0]["source_revision"] = "d" * 40
+    with pytest.raises(ValueError, match="claims without PASS evidence: WKS-14"):
+        require_full_worksheet_claims(claims, release_commit=release_commit)
 
-    manifest = build_runtime_evidence_manifest(
-        scope_manifest=scope,
-        release_commit=release_commit,
-        current_run=current_run,
-        workflow_runs=workflow_runs,
-        release_assets=release_assets,
-        repository_files=repository_files,
-        build_manifest=build_manifest,
-        live_smoke_report=live_smoke,
-    )
-
-    assert manifest["release_commit"] == release_commit
-    assert manifest["claims"]["WKS-01"]["status"] == "PASS"
-    assert manifest["claims"]["WKS-13"]["evidence"][1]["artifact_id"] == 100
-    assert manifest["development_plan"]["WKS-05"]["status"] == "DEVELOPMENT_PLAN"
-    assert manifest["scientific_status"]["classification_status"] == "NOT_EVALUATED"
