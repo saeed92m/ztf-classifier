@@ -33,15 +33,14 @@ def test_audit_rows_counts_unique_ids_and_duplicate_label_conflicts():
     assert result["class_counts"] == {"AGN": 2, "SNIa": 1, "SNII": 1}
 
 
-def test_audit_rows_reports_missing_and_unexpected_classes():
+def test_audit_rows_preserves_source_native_taxonomy_without_mapping():
     result = audit_rows(
-        [{"oid": "123", "class": "NOT_A_CLASS"}],
+        [{"oid": "123", "class": "SOURCE_NATIVE_LABEL"}],
         ["oid", "class"],
     )
 
     assert result["observed_class_count"] == 1
-    assert result["unexpected_classes"] == ["NOT_A_CLASS"]
-    assert len(result["missing_expected_classes"]) == 15
+    assert result["class_counts"] == {"SOURCE_NATIVE_LABEL": 1}
 
 
 def test_audit_rows_fails_closed_when_required_columns_are_missing():
