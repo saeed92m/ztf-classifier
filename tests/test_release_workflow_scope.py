@@ -46,7 +46,7 @@ def test_heavy_scientific_acquisition_requires_explicit_scope() -> None:
     )
     assert (
         workflow.count(
-            "(github.event_name == 'workflow_dispatch' && inputs.run_heavy == true) ||"
+            "(github.event_name == 'workflow_dispatch' && inputs.run_heavy == true)"
         )
         == 3
     )
