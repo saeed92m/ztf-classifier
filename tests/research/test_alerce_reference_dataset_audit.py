@@ -151,6 +151,8 @@ def test_audit_rows_builds_fixed_stratified_identity_sample():
     assert sorted(sample["sample_class_counts"].values()) == [6] * 5 + [7] * 10
     assert len({item["oid"] for item in sample["objects"]}) == 100
     assert result["source_counts"] == {"TEST": 120}
+    assert result["blank_source_rows"] == 0
+    assert result["blank_id_source_rows"] == 0
     assert result["id_source_counts"] == {
         f"CAT-{class_index:02d}": 8 for class_index in range(15)
     }
