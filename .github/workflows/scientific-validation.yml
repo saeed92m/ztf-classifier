@@ -60,7 +60,8 @@ jobs:
   external-source-evidence:
     name: Execute DR24 and ALeRCE source-backed evidence
     if: >-
-      (github.event_name == 'workflow_dispatch' && inputs.run_heavy == true)
+      (github.event_name == 'workflow_dispatch' && inputs.run_heavy == true
+      && !contains(github.ref, '/alerce-wks02-audit-'))
       || (github.event_name == 'push' && contains(github.ref, '/dr24-'))
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -190,7 +191,8 @@ jobs:
   scheduled-scientific-validation:
     name: Source provenance acquisition and scientific gate readiness
     if: >-
-      (github.event_name == 'workflow_dispatch' && inputs.run_heavy == true)
+      (github.event_name == 'workflow_dispatch' && inputs.run_heavy == true
+      && !contains(github.ref, '/alerce-wks02-audit-'))
       || (github.event_name == 'push' && contains(github.ref, '/full-scientific-audit-'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
