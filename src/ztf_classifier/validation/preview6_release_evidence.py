@@ -164,7 +164,7 @@ def select_successful_run(
     ]
     if not candidates:
         raise ValueError(
-            f"no successful {workflow_name!r} push run exists for {expected_commit}"
+            f"no successful exact-commit main push/dispatch run exists for {workflow_name!r} at {expected_commit}"
         )
     return max(candidates, key=lambda item: item.get("created_at", ""))
 
@@ -365,7 +365,7 @@ def build_runtime_evidence_manifest(
         if (
             run.get("head_sha") != release_commit
             or run.get("head_branch") != "main"
-            or run.get("event") != "push"
+            or run.get("event") not in {"push", "workflow_dispatch"}
             or run.get("status") != "completed"
             or run.get("conclusion") != "success"
         ):
@@ -411,7 +411,9 @@ def build_runtime_evidence_manifest(
         (
             artifact
             for artifact in ui_artifacts
-            if not artifact.get("expired") and artifact.get("digest")
+            if not artifact.get("expired")
+            and artifact.get("name", "").startswith("ci-test-reports-")
+            and artifact.get("digest")
         ),
         None,
     )
