@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "alerce-wks02-license-evidence-20261202",
+  "objective": "Record the publisher-declared license for the frozen ALeRCE v1 dataset and correct its source metadata without granting model-training approval.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Zenodo record 4279623, version v1, Rights section",
+      "status": "VERIFIED",
+      "detail": "The published record identifies Creative Commons Attribution 4.0 International as the dataset license."
+    },
+    {
+      "source": "Scientific Validation run 46867842325 and artifact 15593629182",
+      "status": "VERIFIED",
+      "detail": "The immutable archive MD5 matched f0c8c47fb530613718a3cf0c4678a3e4; the labelled CSV contained 123,496 rows, 123,496 unique non-empty OIDs and 15 observed classes."
+    },
+    {
+      "source": "Project acceptance target AP-02-140503 WKS-02",
+      "status": "VERIFIED",
+      "detail": "WKS-02 requires an immutable source version, hashes, license/rights record, label provenance, ambiguity accounting and leakage-safe cohort construction."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "research/alerce-wks02-license-evidence-20261202",
+    "revision": "6517edb708db814007102c1e53062c427ce655f8",
+    "target_main": "0b48c00d291923f1314ef99e3e304cc7d75a550c",
+    "scientific_baseline": "v0.2.0 unchanged",
+    "desktop_baseline": "Preview 5 unchanged"
+  },
+  "expected_improvement": [
+    "correctness",
+    "traceability",
+    "reproducibility"
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED"
+      },
+      "traceability": {
+        "status": "IMPROVED_METADATA_ONLY"
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED"
+      }
+    },
+    "trade_off": "This change records the publisher's explicit CC BY 4.0 declaration and archive size. It does not approve the labelled cohort or authorize training."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Zenodo record version v1 shows Creative Commons Attribution 4.0 International in its Rights section.",
+      "The audit report and benchmark registry now record CC BY 4.0 and the canonical license URL.",
+      "The benchmark registry archive size was aligned with the exact acquired archive size, 1,121,636,335 bytes.",
+      "The audit report explicitly states that source-native string OIDs are not invalid because they are non-numeric.",
+      "Training approval remains NOT_GRANTED."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The benchmark registry and audit report used a generic license placeholder even though the versioned Zenodo record declares CC BY 4.0.",
+      "The registry archive size differed from the exact acquired archive size.",
+      "The non-numeric OID diagnostic could be misread without an explicit statement that source IDs are strings."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "VERIFIED",
+    "findings": [
+      "The record-level license must be read from the exact published Zenodo version; Zenodo defaults must not be assumed.",
+      "CC BY 4.0 resolves the record's declared reuse license but does not independently establish upstream label authority or astrophysical truth.",
+      "A license pass is only one WKS-02 requirement; source identity, label provenance, cohort selection and leakage-safe splits remain open."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Run Ruff format, lint, research audit tests, cumulative lifecycle validation and the complete CI suite on the exact branch head.",
+      "Re-run the immutable archive audit after the report metadata change.",
+      "Complete a fixed object-level sample of ALeRCE OIDs against DR24 using a documented identity policy before admitting any cohort.",
+      "Do not train until WKS-02 source and cohort approval is complete."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "ALeRCE v1 is CC BY 4.0 according to the versioned Zenodo Rights metadata.",
+    "ALeRCE labels remain weak catalogue-reference labels, not independent astrophysical ground truth.",
+    "The frozen v0.2.0 baseline and Preview 5 remain unchanged.",
+    "No training approval or WKS-02 PASS is granted."
+  ]
+}
