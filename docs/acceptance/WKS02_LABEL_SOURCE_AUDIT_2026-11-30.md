@@ -197,7 +197,14 @@ is still **NOT APPROVED as the Preview 6 training cohort**. ALeRCE labels remain
 weak catalogue-reference labels, not independent astrophysical ground truth.
 The current audit verifies archive integrity and the labelled CSV only; it checks
 that the feature and unlabeled-output CSV members exist, but does not audit their
-internal schemas or contents. A reproducible labelled cohort, source identity
+internal schemas or contents.
+
+The publisher's record also defines the roles of these files:
+- `labeled_set_lc_classifier_SanchezSaez_2020.csv`: labelled set described in Section 2.2 of the associated paper.
+- `features_for_lc_classifier_20200609.csv`: features computed for the **unlabeled** ZTF set through 2020-06-09.
+- `ALeRCE_lc_classifier_outputs_ZTF_unlabeled_set_20200609.csv`: model probabilities and predictions for the **unlabeled** ZTF set.
+
+Therefore, the companion feature table must not be assumed to contain feature rows for the labelled cohort. The updated audit will calculate exact source-native OID intersections and report coverage. A table-level OID overlap does not establish astrophysical source identity. A reproducible labelled cohort, source identity
 association, ambiguity accounting, leakage-safe splits, and separate independent
 evaluation remain open. Training approval remains `NOT_GRANTED`.
 
