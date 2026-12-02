@@ -159,7 +159,17 @@ def audit_archive(archive_path: Path) -> dict:
         "published_version": "v1",
         "published_at": "2020-11-18",
         "data_cutoff": "2020-06-09",
-        "license": "source dataset terms; verify against the versioned Zenodo record metadata",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "license_evidence": {
+            "source": "Zenodo record rights metadata",
+            "record_url": "https://zenodo.org/records/4279623",
+            "record_version": "v1",
+            "verified_at": "2026-12-02",
+        },
+        "object_id_format_note": (
+            "Object IDs are source-native strings; non-numeric values are not invalid."
+        ),
         "archive": {
             "filename": archive_path.name,
             "size_bytes": archive_path.stat().st_size,
