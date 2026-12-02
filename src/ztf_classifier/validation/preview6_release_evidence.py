@@ -100,17 +100,36 @@ def sha256_json(value: Any) -> str:
 
 
 def require_full_worksheet_claims(claims: dict[str, Any]) -> None:
-    """Fail closed unless runtime evidence covers every worksheet claim."""
+    """Fail closed unless every worksheet claim has PASS status and evidence."""
     expected = set(EXPECTED_CLAIMS)
     actual = set(claims)
     missing = sorted(expected - actual)
     unexpected = sorted(actual - expected)
-    if missing or unexpected:
+    invalid = []
+    for claim_id in sorted(expected & actual):
+        record = claims[claim_id]
+        evidence = record.get("evidence") if isinstance(record, dict) else None
+        if (
+            not isinstance(record, dict)
+            or record.get("status") != "PASS"
+            or not isinstance(evidence, list)
+            or not evidence
+            or any(
+                not isinstance(item, dict)
+                or not item.get("reference")
+                or not item.get("sha256")
+                for item in evidence
+            )
+        ):
+            invalid.append(claim_id)
+    if missing or unexpected or invalid:
         details = []
         if missing:
             details.append("missing evidence adapters: " + ", ".join(missing))
         if unexpected:
             details.append("unexpected claims: " + ", ".join(unexpected))
+        if invalid:
+            details.append("claims without PASS evidence: " + ", ".join(invalid))
         raise ValueError(
             "full worksheet runtime evidence is incomplete; " + "; ".join(details)
         )
