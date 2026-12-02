@@ -189,7 +189,6 @@ def test_manifest_rejects_missing_claims_and_invalid_scope_assignments() -> None
     assert any("development_plan_wks must be empty" in error for error in errors)
 
 
-
 def test_release_evidence_uses_real_workflow_and_job_names() -> None:
     assert REQUIRED_WORKFLOWS == (
         "CI",
