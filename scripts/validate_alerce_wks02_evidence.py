@@ -84,6 +84,13 @@ def validate_reports(
         "labelled set contains null labels",
     )
     require(
+        isinstance(labelled.get("source_counts"), dict)
+        and isinstance(labelled.get("id_source_counts"), dict)
+        and "blank_source_rows" in labelled
+        and "blank_id_source_rows" in labelled,
+        "source/id_source provenance distributions or blank counts are missing",
+    )
+    require(
         population.get("status")
         == "FULL_LABELLED_ID_COVERAGE_IN_BOTH_COMPANION_TABLES",
         "labelled OID crosswalk is not complete in both companion tables",
@@ -321,6 +328,8 @@ def validate_reports(
         "reconstructed_model_features": EXPECTED_FEATURE_COUNT,
         "exact_name_overlap_with_v0_2": 0,
         "identity_sample_objects": 100,
+        "source_blank_rows": labelled.get("blank_source_rows"),
+        "id_source_blank_rows": labelled.get("blank_id_source_rows"),
         "dr24_candidate_rows_within_10arcsec": len(candidate_rows),
         "dr24_matched_objects_within_1arcsec": summary.get(
             "objects_with_candidates_within_1arcsec"
