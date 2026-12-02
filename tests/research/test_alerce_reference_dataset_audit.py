@@ -30,6 +30,7 @@ def test_audit_rows_counts_unique_ids_and_duplicate_label_conflicts():
     assert result["conflicting_label_object_ids"] == 1
     assert result["null_label_rows"] == 0
     assert result["class_counts"] == {"AGN": 2, "SNIa": 1, "SNII": 1}
+    assert result["non_numeric_object_id_rows"] == 0
 
 
 def test_audit_rows_preserves_source_native_taxonomy_without_mapping():
@@ -96,3 +97,7 @@ def test_audit_archive_streams_labelled_csv_and_records_hash(tmp_path: Path):
     assert result["archive"]["md5_match"] is False
     assert result["disposition"] == "FAIL_ARCHIVE_HASH"
     assert result["scientific_interpretation"]["training_approval"] == "NOT_GRANTED"
+    assert result["license"] == "CC BY 4.0"
+    assert result["license_url"] == "https://creativecommons.org/licenses/by/4.0/"
+    assert result["license_evidence"]["record_version"] == "v1"
+    assert "not invalid" in result["object_id_format_note"]
