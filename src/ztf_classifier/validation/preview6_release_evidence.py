@@ -21,7 +21,9 @@ REQUIRED_WORKFLOWS = (
     "CodeQL",
     "Product Scope Audit",
     "Scientific Validation",
-    "Windows Desktop Preview Build",
+)
+CURRENT_WINDOWS_REQUIRED_JOBS = (
+    "Windows runtime, installer and install/uninstall smoke",
 )
 REQUIRED_JOBS = {
     "CI": (
@@ -41,9 +43,6 @@ REQUIRED_JOBS = {
         "Source provenance acquisition and scientific gate readiness",
         "Execute DR24 and ALeRCE source-backed evidence",
         "Verify immutable historical ALeRCE reference",
-    ),
-    "Windows Desktop Preview Build": (
-        "Windows runtime, installer and install/uninstall smoke",
     ),
 }
 ASSET_FILES = {
@@ -295,6 +294,7 @@ def build_runtime_evidence_manifest(
     scope_manifest: dict[str, Any],
     release_commit: str,
     current_run: dict[str, Any],
+    current_windows_jobs: list[dict[str, Any]],
     workflow_runs: dict[str, dict[str, Any]],
     release_assets: dict[str, str],
     repository_files: dict[str, str],
@@ -503,6 +503,7 @@ def build_runtime_evidence_manifest(
             "head_branch": current_run.get("head_branch"),
             "event": current_run.get("event"),
             "run_metadata_sha256": sha256_json(current_run),
+            "jobs": current_windows_jobs,
         },
         "scope_manifest_sha256": repository_files["scope_manifest"],
         "scope_decision_sha256": repository_files["scope_decision"],
@@ -583,6 +584,15 @@ def build_from_environment(
             "current Windows publish workflow is not bound to main release commit"
         )
 
+    current_jobs_payload = _gh_api(
+        f"repos/{repository}/actions/runs/{run_id}/jobs?per_page=100"
+    )
+    current_windows_jobs = verify_successful_jobs(
+        current_jobs_payload.get("jobs", []),
+        "Windows Desktop Preview Build",
+        CURRENT_WINDOWS_REQUIRED_JOBS,
+    )
+
     scope_path = repo_root / REPOSITORY_FILES["scope_manifest"]
     scope_manifest = _load_json(scope_path)
     release_scope = scope_manifest.get("release_scope", {})
@@ -628,6 +638,7 @@ def build_from_environment(
         scope_manifest=scope_manifest,
         release_commit=expected_commit,
         current_run=current_run,
+        current_windows_jobs=current_windows_jobs,
         workflow_runs=workflow_runs,
         release_assets=release_assets,
         repository_files=repository_files,
