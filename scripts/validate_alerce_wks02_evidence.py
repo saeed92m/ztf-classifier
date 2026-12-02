@@ -128,7 +128,10 @@ def validate_reports(
     require(
         grouping.get("published_ztf_feature_count") == 142
         and grouping.get("inferred_external_or_metadata_feature_count") == 10
-        and grouping.get("inferred_external_features_present") is True,
+        and grouping.get("inferred_external_features_present") is True
+        and grouping.get("published_ztf_feature_count")
+        + grouping.get("inferred_external_or_metadata_feature_count")
+        == EXPECTED_FEATURE_COUNT,
         "published 142+10 feature grouping is incomplete or inconsistent",
     )
     require(
