@@ -364,3 +364,11 @@ def test_preview6_runtime_evidence_blocks_until_all_15_claims_have_pass_evidence
     claims["WKS-14"]["evidence"][0]["source_revision"] = "d" * 40
     with pytest.raises(ValueError, match="claims without PASS evidence: WKS-14"):
         require_full_worksheet_claims(claims, release_commit=release_commit)
+
+def test_windows_preview_upload_allows_same_repo_acceptance_branches() -> None:
+    workflow = (
+        ROOT / ".github" / "workflows" / "windows-desktop-shell-spike.yml"
+    ).read_text(encoding="utf-8")
+
+    assert "github.event.pull_request.head.repo.full_name == github.repository" in workflow
+    assert "startsWith(github.head_ref, 'docs/acceptance/')" in workflow
