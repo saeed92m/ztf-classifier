@@ -62,7 +62,9 @@
       "CI run 46872971401 identified a formatting-only failure in the newly added archive-crosswalk assertions; no test failure was observed because the test stage was skipped.",
       "The test assertions were reformatted in commit 02edad08b9895537f11a1e559d4890e433afe71b; exact-head CI rerun is pending.",
       "CI run 46873200644 identified one remaining Ruff formatting mismatch in the archive-crosswalk test assertion; all downstream CI stages were skipped.",
-      "The assertion was adjusted to Ruff's canonical layout in commit 6535aed48d7e1ced06662d4a5c40a39be15d25b2; exact-head checks are pending."
+      "The assertion was adjusted to Ruff's canonical layout in commit 6535aed48d7e1ced06662d4a5c40a39be15d25b2; exact-head checks are pending.",
+      "CI run 46873469067 again stopped at Format Check on the same assertion's canonical wrapping; no test stage ran.",
+      "The assertion now matches the Ruff-reported canonical form in commit e388ac230d9ffccc8a5be86bf62fe9ff67c74ce4; a fresh exact-head check is pending."
     ]
   },
   "failure_analysis": {
@@ -72,7 +74,8 @@
       "The registry archive size differed from the exact acquired archive size.",
       "The non-numeric OID diagnostic could be misread without an explicit statement that source IDs are strings.",
       "The first all-member audit extension passed through code editing but its new test assertions were not Ruff-formatted, so the Format Check stopped downstream CI before tests ran.",
-      "The first formatting correction split one short assertion in a way Ruff 0.16.9 reformats back to a single line; exact-head Format Check caught this second formatting-only issue."
+      "The first formatting correction split one short assertion in a way Ruff 0.16.9 reformats back to a single line; exact-head Format Check caught this second formatting-only issue.",
+      "Ruff's canonical wrapping for the crosswalk assertion requires a parenthesized assertion with the full comparison on one line; the second attempted layout was still non-canonical."
     ]
   },
   "knowledge_extraction": {
@@ -86,6 +89,7 @@
   "regression": {
     "status": "NOT_VERIFIED",
     "open_blockers": [
+      "Confirm the final exact-head Ruff format check passes after commit e388ac230d9ffccc8a5be86bf62fe9ff67c74ce4.",
       "Confirm the final Ruff format check passes after commit 6535aed48d7e1ced06662d4a5c40a39be15d25b2.",
       "Confirm Ruff format, lint, lifecycle validation and the archive audit tests pass on the updated PR head.",
       "Run exact-head format, lint, lifecycle validation, research audit tests and the complete CI suite.",
