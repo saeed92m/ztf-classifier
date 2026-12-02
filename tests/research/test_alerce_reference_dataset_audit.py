@@ -193,6 +193,11 @@ def test_reconstructs_published_model_features_from_pinned_selection_rules():
         "baseline_feature_manifest": "baseline.json",
         "notebook_execution_reproduced": False,
         "training_approval": "NOT_GRANTED",
+        "algorithm": "BalancedRandomForestClassifier",
+        "estimators_per_hierarchical_component": 500,
+        "hierarchical_model_components": ["root", "Periodic", "Stochastic", "Transient"],
+        "label_order": ["A", "B"],
+        "split_policy": {"test_size": 0.2, "random_state": None},
         "feature_grouping": {
             "published_ztf_feature_count": 1,
             "inferred_external_or_metadata_feature_names": ["keep_b"],
@@ -216,6 +221,9 @@ def test_reconstructs_published_model_features_from_pinned_selection_rules():
     )
     assert result["notebook_execution_reproduced"] is False
     assert result["training_approval"] == "NOT_GRANTED"
+    assert result["training_algorithm"] == "BalancedRandomForestClassifier"
+    assert result["split_policy"]["random_state"] is None
+    assert result["source_label_order"] == ["A", "B"]
 
 
 def test_model_feature_reconstruction_fails_closed_when_exclusion_columns_are_missing():
