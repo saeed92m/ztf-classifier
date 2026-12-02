@@ -627,6 +627,7 @@ def audit_archive(
                 "This audit checks archive-member schemas, row/identifier integrity and labelled-set structure, not astrophysical truth.",
                 "The labelled-set OIDs are fully represented in both companion tables; the published paper describes the broader 868,371-source ZTF classification population.",
                 "This population overlap is not a contradiction and does not turn classifier outputs into ground-truth labels.",
+                "The crosswalk is exact ZTF OID equality in the archive tables; it is not an independent astrometric confirmation of astrophysical identity.",
                 "The 152-feature list is reconstructed from a pinned public training notebook and archive column header; the notebook was not executed in this audit.",
                 "Exact-name feature overlap with v0.2 is a schema comparison only; no automatic feature mapping is implied.",
                 "Object-ID uniqueness does not establish independence from other benchmark sources.",
