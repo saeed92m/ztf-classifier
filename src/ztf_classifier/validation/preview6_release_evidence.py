@@ -10,7 +10,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from .preview6_acceptance_manifest import EXPECTED_CLAIMS
+from .preview6_acceptance_manifest import EXPECTED_CLAIMS, validate_manifest
 
 # The committed scope includes WKS-01..WKS-15. Runtime evidence adapters for all
 # claims are not implemented yet; require_full_worksheet_claims blocks publication
@@ -613,6 +613,12 @@ def build_from_environment(
 
     scope_path = repo_root / REPOSITORY_FILES["scope_manifest"]
     scope_manifest = _load_json(scope_path)
+    scope_errors = validate_manifest(scope_manifest, expected_commit, repo_root)
+    if scope_errors:
+        raise ValueError(
+            "committed Preview 6 scope manifest is invalid: "
+            + "; ".join(scope_errors)
+        )
     release_scope = scope_manifest.get("release_scope", {})
     if release_scope.get("profile") != RELEASE_PROFILE:
         raise ValueError("committed scope manifest has the wrong release profile")
