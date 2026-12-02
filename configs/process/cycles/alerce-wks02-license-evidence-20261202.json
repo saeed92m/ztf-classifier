@@ -29,7 +29,6 @@
   },
   "expected_improvement": [
     "correctness",
-    "traceability",
     "reproducibility"
   ],
   "measurement": {
@@ -37,14 +36,11 @@
       "correctness": {
         "status": "NOT_MEASURED"
       },
-      "traceability": {
-        "status": "IMPROVED_METADATA_ONLY"
-      },
       "reproducibility": {
         "status": "NOT_MEASURED"
       }
     },
-    "trade_off": "This change records the publisher's explicit CC BY 4.0 declaration and archive size. It does not approve the labelled cohort or authorize training."
+    "trade_off": "This change records the publisher's explicit CC BY 4.0 declaration and archive size. It does not approve the labelled cohort or authorize training. Traceability improved as a qualitative metadata correction; no quantitative traceability metric was measured."
   },
   "validation": {
     "status": "NOT_VERIFIED",
@@ -54,7 +50,8 @@
       "The audit report and benchmark registry now record CC BY 4.0 and the canonical license URL.",
       "The benchmark registry archive size was aligned with the exact acquired archive size, 1,121,636,335 bytes.",
       "The audit report explicitly states that source-native string OIDs are not invalid because they are non-numeric.",
-      "Training approval remains NOT_GRANTED."
+      "Training approval remains NOT_GRANTED.",
+      "Traceability improvement is documented qualitatively; no before/after traceability metric was collected, so it is not represented as a measured metric."
     ]
   },
   "failure_analysis": {
@@ -76,7 +73,7 @@
   "regression": {
     "status": "NOT_VERIFIED",
     "open_blockers": [
-      "Run Ruff format, lint, research audit tests, cumulative lifecycle validation and the complete CI suite on the exact branch head.",
+      "Run Ruff format, lint, cumulative lifecycle validation, research audit tests and the complete CI suite on the exact branch head.",
       "Re-run the immutable archive audit after the report metadata change.",
       "Complete a fixed object-level sample of ALeRCE OIDs against DR24 using a documented identity policy before admitting any cohort.",
       "Do not train until WKS-02 source and cohort approval is complete."
