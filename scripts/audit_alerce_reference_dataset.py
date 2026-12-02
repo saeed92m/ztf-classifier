@@ -461,7 +461,12 @@ def reconstruct_model_input_features(
         "hierarchical_model_components": training_code.get(
             "hierarchical_model_components", []
         ),
-        "source_label_order": training_code.get("label_order", []),
+        "notebook_reporting_label_order": training_code.get(
+            "notebook_reporting_label_order", []
+        ),
+        "model_probability_order_source": training_code.get(
+            "model_probability_order_source"
+        ),
         "split_policy": training_code.get("split_policy", {}),
         "source_notebook": {
             "repository": training_code.get("repository"),
