@@ -180,20 +180,20 @@ def run_crossmatch(
                 "identity_interpretation": "POSITIONAL_CANDIDATE_ONLY",
             }
         )
-        for candidate in ordered.itertuples(index=False):
+        for _, candidate in ordered.iterrows():
             candidate_rows.append(
                 {
                     "alerce_oid": alerce_oid,
                     "classALeRCE": str(row.classALeRCE),
                     "source": str(row.source),
                     "id_source": str(row.id_source),
-                    "dr24_oid": _normalise_oid(candidate.oid_dr24),
-                    "separation_arcsec": float(candidate._dist_arcsec),
-                    "dr24_ra": float(candidate.ra_dr24),
-                    "dr24_dec": float(candidate.dec_dr24),
+                    "dr24_oid": _normalise_oid(candidate["oid_dr24"]),
+                    "separation_arcsec": float(candidate["_dist_arcsec"]),
+                    "dr24_ra": float(candidate["ra_dr24"]),
+                    "dr24_dec": float(candidate["dec_dr24"]),
                     "ngoodobsrel": (
-                        int(candidate.ngoodobsrel)
-                        if pd.notna(candidate.ngoodobsrel)
+                        int(candidate["ngoodobsrel"])
+                        if pd.notna(candidate["ngoodobsrel"])
                         else None
                     ),
                 }
@@ -202,14 +202,15 @@ def run_crossmatch(
     if len(per_object) != len(sample):
         raise CrossmatchAuditError("Crossmatch did not produce one summary per sample object.")
 
-    status_counts = dict(
-        sorted(
+    status_counts = {
+        str(name): int(count)
+        for name, count in sorted(
             pd.Series([item["association_status"] for item in per_object])
             .value_counts()
             .to_dict()
             .items()
         )
-    )
+    }
     result = {
         "schema_version": "1.0",
         "status": "REVIEW_REQUIRED",
