@@ -182,9 +182,7 @@ def _write_member(archive: tarfile.TarFile, name: str, payload: bytes) -> None:
 
 def test_alerce_training_source_config_is_pinned_and_not_approved_for_training():
     root = Path(__file__).resolve().parents[2]
-    config_path = (
-        root / "configs/benchmarks/alerce_reference_frozen_20200609.json"
-    )
+    config_path = root / "configs/benchmarks/alerce_reference_frozen_20200609.json"
     config = json.loads(config_path.read_text(encoding="utf-8"))
     training_code = config["training_code"]
 
@@ -197,7 +195,9 @@ def test_alerce_training_source_config_is_pinned_and_not_approved_for_training()
     assert len(training_code["excluded_columns"]) == 29
     assert training_code["additional_dropped_columns"] == ["Mean_1", "Mean_2"]
     assert training_code["paper_feature_count"] == 152
-    assert training_code["algorithm"] == "imbalanced-learn BalancedRandomForestClassifier"
+    assert (
+        training_code["algorithm"] == "imbalanced-learn BalancedRandomForestClassifier"
+    )
     assert training_code["split_policy"]["random_state"] is None
     assert training_code["training_approval"] == "NOT_GRANTED"
 
