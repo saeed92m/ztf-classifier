@@ -55,8 +55,7 @@ def _valid_reports() -> tuple[dict, dict, str]:
             "blank_source_rows": 0,
             "blank_id_source_rows": 0,
             "class_counts": {
-                name: 8234 if index == 0 else 8233
-                for index, name in enumerate(classes)
+                name: 8234 if index == 0 else 8233 for index, name in enumerate(classes)
             },
             "identity_sample": {
                 "status": "READY",
@@ -91,12 +90,8 @@ def _valid_reports() -> tuple[dict, dict, str]:
             "split_policy": {"random_state": None},
             "training_approval": "NOT_GRANTED",
             "source_notebook": {
-                "repository_commit_sha": (
-                    "6142723aeb886d3adfeccf132c62e9c23ac75bdf"
-                ),
-                "notebook_git_blob_sha": (
-                    "defeae12ab7094c343894714222f67b51c0c8385"
-                ),
+                "repository_commit_sha": ("6142723aeb886d3adfeccf132c62e9c23ac75bdf"),
+                "notebook_git_blob_sha": ("defeae12ab7094c343894714222f67b51c0c8385"),
             },
         },
         "scientific_interpretation": {"training_approval": "NOT_GRANTED"},
