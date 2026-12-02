@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Crossmatch a fixed ALeRCE label sample against the ZTF DR24 Objects HATS catalogue.
+"""Audit a fixed ALeRCE sample against the ZTF DR24 Objects HATS catalogue.
 
-Every match is a positional candidate only. This script does not confirm
+Every result is a positional candidate only. This script does not confirm
 astrophysical source identity and does not approve a training cohort.
 """
 
@@ -12,6 +12,7 @@ from datetime import UTC, datetime
 import hashlib
 from importlib.metadata import PackageNotFoundError, version
 import json
+import math
 from pathlib import Path
 
 import pandas as pd
@@ -19,10 +20,11 @@ import pandas as pd
 DR24_COLUMNS = ["oid", "ra", "dec", "ngoodobsrel"]
 PRIMARY_RADIUS_ARCSEC = 1.0
 SENSITIVITY_RADIUS_ARCSEC = 10.0
+ARCSEC_PER_RADIAN = 206264.80624709636
 
 
 class CrossmatchAuditError(RuntimeError):
-    """Raised when the DR24 positional crossmatch cannot be validated."""
+    """Raised when the DR24 positional audit cannot be validated."""
 
 
 def _sha256_json(value: object) -> str:
@@ -75,6 +77,66 @@ def _normalise_oid(value: object) -> str | None:
     return str(value)
 
 
+def _angular_separation_arcsec(
+    ra1_deg: float,
+    dec1_deg: float,
+    ra2_deg: float,
+    dec2_deg: float,
+) -> float:
+    """Stable haversine angular separation in arcseconds."""
+    ra1 = math.radians(ra1_deg)
+    dec1 = math.radians(dec1_deg)
+    ra2 = math.radians(ra2_deg)
+    dec2 = math.radians(dec2_deg)
+    delta_ra = ra2 - ra1
+    delta_dec = dec2 - dec1
+    haversine = (
+        math.sin(delta_dec / 2.0) ** 2
+        + math.cos(dec1) * math.cos(dec2) * math.sin(delta_ra / 2.0) ** 2
+    )
+    haversine = min(1.0, max(0.0, haversine))
+    return 2.0 * math.asin(math.sqrt(haversine)) * ARCSEC_PER_RADIAN
+
+
+def _candidate_record(sample_row, dr24_row) -> dict | None:
+    dr24_oid = _normalise_oid(dr24_row.get("oid"))
+    if dr24_oid is None:
+        return None
+    try:
+        dr24_ra = float(dr24_row["ra"])
+        dr24_dec = float(dr24_row["dec"])
+    except (TypeError, ValueError, KeyError):
+        raise CrossmatchAuditError("DR24 candidate has invalid RA/Dec values.")
+    if (
+        not math.isfinite(dr24_ra)
+        or not math.isfinite(dr24_dec)
+        or not 0.0 <= dr24_ra < 360.0
+        or not -90.0 <= dr24_dec <= 90.0
+    ):
+        raise CrossmatchAuditError("DR24 candidate has out-of-range RA/Dec values.")
+
+    separation = _angular_separation_arcsec(
+        float(sample_row.ra),
+        float(sample_row.dec),
+        dr24_ra,
+        dr24_dec,
+    )
+    if separation > SENSITIVITY_RADIUS_ARCSEC + 1e-8:
+        return None
+    ngoodobsrel = dr24_row.get("ngoodobsrel")
+    return {
+        "alerce_oid": str(sample_row.oid),
+        "classALeRCE": str(sample_row.classALeRCE),
+        "source": str(sample_row.source),
+        "id_source": str(sample_row.id_source),
+        "dr24_oid": dr24_oid,
+        "separation_arcsec": separation,
+        "dr24_ra": dr24_ra,
+        "dr24_dec": dr24_dec,
+        "ngoodobsrel": int(ngoodobsrel) if pd.notna(ngoodobsrel) else None,
+    }
+
+
 def run_crossmatch(
     audit_path: Path,
     output_path: Path,
@@ -92,7 +154,7 @@ def run_crossmatch(
     try:
         import lsdb
     except ImportError as exc:
-        raise CrossmatchAuditError("LSDB is required for the DR24 HATS crossmatch.") from exc
+        raise CrossmatchAuditError("LSDB is required for the DR24 HATS positional audit.") from exc
 
     try:
         lsdb_version = version("lsdb")
@@ -107,97 +169,65 @@ def run_crossmatch(
             "client_kwargs": {"region_name": "us-east-1"},
         },
     )
-    matched = lsdb.crossmatch(
-        sample,
-        catalog,
-        ra_column="ra",
-        dec_column="dec",
-        n_neighbors=None,
-        radius_arcsec=SENSITIVITY_RADIUS_ARCSEC,
-        how="left",
-        suffixes=("_alerce", "_dr24"),
-        suffix_method="overlapping_columns",
-        log_changes=False,
-    )
-    frame = matched.compute(progress_bar=True)
-    required_columns = {
-        "oid_alerce",
-        "classALeRCE",
-        "ra_alerce",
-        "dec_alerce",
-        "source",
-        "id_source",
-        "oid_dr24",
-        "ra_dr24",
-        "dec_dr24",
-        "ngoodobsrel",
-        "_dist_arcsec",
-    }
-    missing = sorted(required_columns.difference(frame.columns))
-    if missing:
-        raise CrossmatchAuditError(
-            "DR24 crossmatch response is missing columns: " + ", ".join(missing)
-        )
-
-    frame = frame.copy()
-    frame["oid_alerce"] = frame["oid_alerce"].astype(str)
-    frame["_dist_arcsec"] = pd.to_numeric(frame["_dist_arcsec"], errors="coerce")
-    candidate_mask = frame["oid_dr24"].notna()
-    candidates = frame.loc[candidate_mask].copy()
-    if candidates["_dist_arcsec"].isna().any():
-        raise CrossmatchAuditError("Matched DR24 rows contain invalid angular separations.")
-    if (candidates["_dist_arcsec"] < 0.0).any() or (
-        candidates["_dist_arcsec"] > SENSITIVITY_RADIUS_ARCSEC
-    ).any():
-        raise CrossmatchAuditError("Crossmatch returned a candidate outside the 10 arcsec radius.")
-
-    per_object: list[dict] = []
     candidate_rows: list[dict] = []
-    for row in sample.itertuples(index=False):
-        alerce_oid = str(row.oid)
-        group = candidates.loc[candidates["oid_alerce"] == alerce_oid].copy()
-        distances = group["_dist_arcsec"].astype(float).tolist()
-        within_primary = sum(value <= PRIMARY_RADIUS_ARCSEC for value in distances)
-        within_sensitivity = sum(value <= SENSITIVITY_RADIUS_ARCSEC for value in distances)
-        ordered = group.sort_values(
-            ["_dist_arcsec", "oid_dr24"],
-            kind="mergesort",
+    per_object: list[dict] = []
+    for sample_row in sample.itertuples(index=False):
+        cone = catalog.cone_search(
+            float(sample_row.ra),
+            float(sample_row.dec),
+            radius_arcsec=SENSITIVITY_RADIUS_ARCSEC,
+            fine=True,
         )
-        nearest = ordered.iloc[0] if not ordered.empty else None
+        dr24_rows = cone.compute(progress_bar=False)
+        missing = sorted(set(DR24_COLUMNS).difference(dr24_rows.columns))
+        if missing:
+            raise CrossmatchAuditError(
+                "DR24 cone-search response is missing columns: " + ", ".join(missing)
+            )
+
+        candidates = []
+        for _, dr24_row in dr24_rows.iterrows():
+            record = _candidate_record(sample_row, dr24_row)
+            if record is not None:
+                candidates.append(record)
+        candidates.sort(
+            key=lambda item: (item["separation_arcsec"], item["dr24_oid"])
+        )
+        distinct_oids = {item["dr24_oid"] for item in candidates}
+        within_primary = {
+            item["dr24_oid"]
+            for item in candidates
+            if item["separation_arcsec"] <= PRIMARY_RADIUS_ARCSEC
+        }
+        within_sensitivity = {item["dr24_oid"] for item in candidates}
+        distances_by_oid: dict[str, float] = {}
+        for item in candidates:
+            previous = distances_by_oid.get(item["dr24_oid"])
+            if previous is None or item["separation_arcsec"] < previous:
+                distances_by_oid[item["dr24_oid"]] = item["separation_arcsec"]
+
         per_object.append(
             {
-                "alerce_oid": alerce_oid,
-                "classALeRCE": str(row.classALeRCE),
-                "ra": float(row.ra),
-                "dec": float(row.dec),
-                "source": str(row.source),
-                "id_source": str(row.id_source),
-                "candidate_count_within_1arcsec": within_primary,
-                "candidate_count_within_10arcsec": within_sensitivity,
-                "nearest_dr24_oid": _normalise_oid(nearest["oid_dr24"]) if nearest is not None else None,
-                "nearest_separation_arcsec": float(nearest["_dist_arcsec"]) if nearest is not None else None,
-                "association_status": _classify_candidate_distances(distances),
+                "alerce_oid": str(sample_row.oid),
+                "classALeRCE": str(sample_row.classALeRCE),
+                "ra": float(sample_row.ra),
+                "dec": float(sample_row.dec),
+                "source": str(sample_row.source),
+                "id_source": str(sample_row.id_source),
+                "candidate_count_within_1arcsec": len(within_primary),
+                "candidate_count_within_10arcsec": len(within_sensitivity),
+                "nearest_dr24_oid": candidates[0]["dr24_oid"] if candidates else None,
+                "nearest_separation_arcsec": (
+                    candidates[0]["separation_arcsec"] if candidates else None
+                ),
+                "association_status": _classify_candidate_distances(
+                    list(distances_by_oid.values())
+                ),
                 "identity_interpretation": "POSITIONAL_CANDIDATE_ONLY",
+                "duplicate_candidate_rows": len(candidates) - len(distinct_oids),
             }
         )
-        for _, candidate in ordered.iterrows():
-            candidate_rows.append(
-                {
-                    "alerce_oid": alerce_oid,
-                    "classALeRCE": str(row.classALeRCE),
-                    "source": str(row.source),
-                    "id_source": str(row.id_source),
-                    "dr24_oid": _normalise_oid(candidate["oid_dr24"]),
-                    "separation_arcsec": float(candidate["_dist_arcsec"]),
-                    "dr24_ra": float(candidate["ra_dr24"]),
-                    "dr24_dec": float(candidate["dec_dr24"]),
-                    "ngoodobsrel": (
-                        int(candidate["ngoodobsrel"])
-                        if pd.notna(candidate["ngoodobsrel"])
-                        else None
-                    ),
-                }
-            )
+        candidate_rows.extend(candidates)
 
     if len(per_object) != len(sample):
         raise CrossmatchAuditError("Crossmatch did not produce one summary per sample object.")
@@ -226,10 +256,11 @@ def run_crossmatch(
         "lsdb_version": lsdb_version,
         "query_timestamp": datetime.now(UTC).isoformat(),
         "matching": {
+            "method": "one HATS cone_search per labelled sample object",
             "primary_review_radius_arcsec": PRIMARY_RADIUS_ARCSEC,
             "sensitivity_radius_arcsec": SENSITIVITY_RADIUS_ARCSEC,
-            "neighbor_policy": "retain_all_candidates_within_10_arcsec",
-            "unmatched_policy": "retain_each_unmatched_sample_object",
+            "neighbor_policy": "retain all candidates within 10 arcsec",
+            "unmatched_policy": "retain each unmatched sample object",
             "identity_policy": "positional candidates only; no physical identity confirmation",
         },
         "summary": {
@@ -241,6 +272,9 @@ def run_crossmatch(
                 item["candidate_count_within_10arcsec"] > 0 for item in per_object
             ),
             "candidate_rows_within_10arcsec": len(candidate_rows),
+            "duplicate_candidate_rows": sum(
+                item["duplicate_candidate_rows"] for item in per_object
+            ),
             "association_status_counts": status_counts,
         },
         "per_object": per_object,
