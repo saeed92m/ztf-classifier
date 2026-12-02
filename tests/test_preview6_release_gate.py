@@ -6,14 +6,18 @@ from pathlib import Path
 import pytest
 
 from ztf_classifier.validation.preview6_acceptance_manifest import (
-    ALLOWED_DEVELOPMENT_PLAN_CLAIMS,
     EXPECTED_CLAIMS,
     EXPECTED_RELEASE_CLAIMS,
     validate_manifest,
 )
 from ztf_classifier.validation.preview6_release_evidence import (
+    CURRENT_WINDOWS_REQUIRED_JOBS,
     RELEASE_PROFILE,
+    REQUIRED_JOBS,
+    REQUIRED_WORKFLOWS,
     require_full_worksheet_claims,
+    select_successful_run,
+    verify_successful_jobs,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -165,10 +169,65 @@ def test_manifest_rejects_missing_claims_and_invalid_scope_assignments() -> None
     errors = validate_manifest(manifest, commit, ROOT)
     assert any("missing worksheet claims: WKS-15" in error for error in errors)
     assert any(
-        "WKS-01 is a release claim and must be IN_SCOPE" in error for error in errors
+        "WKS-01 is in the full worksheet scope and must be IN_SCOPE" in error for error in errors
     )
     assert any("development_plan_wks must be empty" in error for error in errors)
 
+
+
+def test_release_evidence_uses_real_workflow_and_job_names() -> None:
+    assert REQUIRED_WORKFLOWS == (
+        "CI",
+        "CodeQL",
+        "Product Scope Audit",
+        "Scientific Validation",
+    )
+    assert "Verify immutable historical ALeRCE reference" in REQUIRED_JOBS[
+        "Scientific Validation"
+    ]
+    assert CURRENT_WINDOWS_REQUIRED_JOBS == (
+        "Windows runtime, installer and install/uninstall smoke",
+    )
+
+
+def test_successful_workflow_dispatch_is_accepted_for_exact_commit_evidence() -> None:
+    commit = "c" * 40
+    runs = [
+        {
+            "name": "Scientific Validation",
+            "head_sha": commit,
+            "head_branch": "main",
+            "event": "workflow_dispatch",
+            "status": "completed",
+            "conclusion": "success",
+            "created_at": "2026-12-02T12:00:00Z",
+        }
+    ]
+    assert select_successful_run(runs, "Scientific Validation", commit) == runs[0]
+
+
+def test_required_jobs_pass_even_when_non_release_publish_job_is_skipped() -> None:
+    jobs = [
+        {
+            "name": "Windows runtime, installer and install/uninstall smoke",
+            "status": "completed",
+            "conclusion": "success",
+            "id": 1,
+        },
+        {
+            "name": "Publish GitHub Windows preview pre-release",
+            "status": "completed",
+            "conclusion": "skipped",
+            "id": 2,
+        },
+    ]
+    verified = verify_successful_jobs(
+        jobs,
+        "Windows Desktop Preview Build",
+        CURRENT_WINDOWS_REQUIRED_JOBS,
+    )
+    assert len(verified) == 1
+    assert verified[0]["conclusion"] == "success"
 
 def test_full_worksheet_release_gate_blocks_until_all_claim_adapters_exist() -> None:
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
