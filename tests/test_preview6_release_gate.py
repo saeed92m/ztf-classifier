@@ -200,6 +200,26 @@ def test_wks02_identity_reports_are_mandatory_release_assets() -> None:
     )
 
 
+def test_all_worksheet_delivery_artifacts_are_mandatory_release_assets() -> None:
+    required = {
+        "Park_End_to_End_Acceptance_Script.md",
+        "target-windows-clean-install-report.json",
+        "park-demo-recording.mp4",
+        "api-contract-test-report.json",
+        "batch-gui-parity-report.json",
+        "api-batch-provenance-log.json",
+        "report-export-examples.zip",
+        "Data_Card.md",
+        "API_Developer_Guide.md",
+        "Developer_Guide.md",
+        "Rights_Licensing_Record.md",
+        "Commercialization_Readiness_Checklist.md",
+        "Support_Upgrade_Instructions.md",
+    }
+
+    assert required.issubset(set(ASSET_FILES.values()))
+
+
 def test_release_evidence_uses_real_workflow_and_job_names() -> None:
     assert REQUIRED_WORKFLOWS == (
         "CI",
