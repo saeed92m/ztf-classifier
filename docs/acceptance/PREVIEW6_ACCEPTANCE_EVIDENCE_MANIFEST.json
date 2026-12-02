@@ -39,7 +39,7 @@
       "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
-        "strict_clean QC ran during the bounded DR24 live smoke for three pinned OIDs. This is operational evidence only; independent numerical QC validation and a complete source-quality study remain open."
+        "Raw-preserving diagnostic policy ztf-dr24-raw-qc-diagnostic-v1 separates strict_clean (catflags == 0), likely_usable (catflags < 32768), and photometry validity; it preserves raw epochs. Its status remains DIAGNOSTIC_NOT_PRODUCTION_APPROVED. Independent validation of flag thresholds and their impact on model features is still required."
       ],
       "evidence_requirements": [
         "Versioned preprocessing and QC policy for irregular/noisy light curves",
@@ -50,7 +50,7 @@
       "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
-        "The 56-slot DR24-native feature extractor ran on three pinned OIDs in live smoke run 46612455928. Independent numerical reference validation and broad sample validation remain open."
+        "Experimental schema ztf-dr24-native-feature-v1 defines 56 ordered feature slots and a deterministic feature-order hash. It preserves HMJD and native DR24 magnitude semantics, requires one OID/filter/field/quadrant per run, and does not merge cross-band OIDs or infer physical-source identity. Numerical reference tests exist, but the schema remains EXPERIMENTAL_NOT_MODEL_APPROVED and has not been validated on an approved labelled cohort."
       ],
       "evidence_requirements": [
         "Versioned feature schema/order and extraction implementation used by the installed product",
