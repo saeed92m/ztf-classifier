@@ -50,6 +50,9 @@ jobs:
       - name: Run local scientific artifact audit regression tests
         run: python -m pytest -q tests/test_scientific_artifact_audit.py
 
+      - name: Run frozen ALeRCE dataset audit tests
+        run: python -m pytest -q tests/research/test_alerce_reference_dataset_audit.py
+
   external-source-evidence:
     name: Execute DR24 and ALeRCE source-backed evidence
     if: >-
