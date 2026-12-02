@@ -160,7 +160,13 @@
       "Stochastic subclass model",
       "Transient subclass model"
     ],
-    "label_order": [
+    "split_policy": {
+      "test_size": 0.2,
+      "stratified_by": "original 15-class label",
+      "random_state": null,
+      "reproducibility_note": "The public notebook does not specify random_state in train_test_split; the exact historical split cannot be reconstructed from the notebook alone."
+    },
+    "notebook_reporting_label_order": [
       "SNIa",
       "SNIbc",
       "SNII",
@@ -177,11 +183,6 @@
       "CEP",
       "Periodic-Other"
     ],
-    "split_policy": {
-      "test_size": 0.2,
-      "stratified_by": "original 15-class label",
-      "random_state": null,
-      "reproducibility_note": "The public notebook does not specify random_state in train_test_split; the exact historical split cannot be reconstructed from the notebook alone."
-    }
+    "model_probability_order_source": "Each hierarchical estimator's classes_ attribute; do not assume the notebook reporting order is the probability-column order."
   }
 }
