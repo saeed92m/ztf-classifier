@@ -3,11 +3,17 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from ztf_classifier.validation.preview6_acceptance_manifest import (
     ALLOWED_DEVELOPMENT_PLAN_CLAIMS,
     EXPECTED_CLAIMS,
     EXPECTED_RELEASE_CLAIMS,
     validate_manifest,
+)
+from ztf_classifier.validation.preview6_release_evidence import (
+    RELEASE_PROFILE,
+    require_full_worksheet_claims,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,46 +21,32 @@ MANIFEST_PATH = ROOT / "docs/acceptance/PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.js
 
 
 def _passing_manifest(commit: str) -> dict:
-    claims = {}
-    for claim_id in EXPECTED_CLAIMS:
-        if claim_id in ALLOWED_DEVELOPMENT_PLAN_CLAIMS:
-            claims[claim_id] = {
-                "status": "DEVELOPMENT_PLAN",
-                "scope_rationale": "Not claimed in this Phase 1 demonstrator.",
-                "scope_evidence": [
-                    "docs/acceptance/PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-01.md"
-                ],
-                "evidence": [],
-            }
-        else:
-            claims[claim_id] = {
-                "status": "IN_SCOPE",
-                "evidence_requirements": ["exact-release runtime evidence"],
-                "evidence": [],
-            }
-
+    claims = {
+        claim_id: {
+            "status": "IN_SCOPE",
+            "evidence_requirements": ["exact-release runtime evidence"],
+            "evidence": [],
+        }
+        for claim_id in EXPECTED_CLAIMS
+    }
     return {
         "schema_version": "2.0",
         "worksheet_id": "AP-02-140503",
         "release_scope": {
-            "profile": "PHASE_1_FEATURE_ANALYSIS_DEMONSTRATOR",
+            "profile": "FULL_WORKSHEET_DEMONSTRATOR",
             "worksheet_basis": {
                 "section": "2-10",
-                "rationale": (
-                    "Unimplemented or unvalidated capabilities remain in the "
-                    "development plan."
-                ),
+                "rationale": "All 15 worksheet claims must pass before publication.",
             },
             "claimed_wks": sorted(EXPECTED_RELEASE_CLAIMS),
-            "development_plan_wks": sorted(ALLOWED_DEVELOPMENT_PLAN_CLAIMS),
+            "development_plan_wks": [],
             "commit_binding": (
                 "Exact commit binding is checked by runtime build and smoke evidence."
             ),
-            "limitations": ["No model inference or scientific model validation."],
+            "limitations": ["IN_SCOPE does not mean implemented or accepted."],
         },
         "claims": claims,
     }
-
 
 def test_preview6_installer_and_release_assets_have_distinct_version() -> None:
     installer = (ROOT / "packaging/windows/installer.nsi").read_text(encoding="utf-8")
@@ -95,8 +87,8 @@ def test_preview6_publication_requires_claim_evidence_and_human_terms_gates() ->
     ):
         assert required_gate in publish_job
     assert "scientific_validation_run_id" not in workflow
-    assert "alerce_reference" not in publish_job
-    assert "frozen-reference-evidence" not in publish_job
+    assert "build_preview6_runtime_evidence_manifest.py" in publish_job
+    assert "preview6-runtime-evidence-manifest.json" in publish_job
     assert "PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json" in publish_job
     assert "preview6_acceptance_manifest.py" in publish_job
     assert "github.event_name == 'push'" not in publish_job
@@ -145,26 +137,19 @@ def test_live_dr24_source_access_requires_explicit_heavy_opt_in() -> None:
     )
 
 
-def test_current_worksheet_manifest_is_a_scope_manifest_not_runtime_pass() -> None:
+def test_current_worksheet_manifest_is_full_scope_not_runtime_pass() -> None:
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     assert set(manifest["claims"]) == set(EXPECTED_CLAIMS)
-    assert set(manifest["release_scope"]["claimed_wks"]) == EXPECTED_RELEASE_CLAIMS
-    assert (
-        set(manifest["release_scope"]["development_plan_wks"])
-        == ALLOWED_DEVELOPMENT_PLAN_CLAIMS
-    )
-    for claim_id, claim in manifest["claims"].items():
-        expected_status = (
-            "DEVELOPMENT_PLAN"
-            if claim_id in ALLOWED_DEVELOPMENT_PLAN_CLAIMS
-            else "IN_SCOPE"
-        )
-        assert claim["status"] == expected_status
+    assert set(manifest["release_scope"]["claimed_wks"]) == set(EXPECTED_CLAIMS)
+    assert manifest["release_scope"]["development_plan_wks"] == []
+    assert manifest["release_scope"]["profile"] == RELEASE_PROFILE
+    for claim in manifest["claims"].values():
+        assert claim["status"] == "IN_SCOPE"
         assert claim["evidence"] == []
     assert validate_manifest(manifest, "b" * 40, ROOT) == []
 
 
-def test_manifest_accepts_the_approved_phase_one_scope() -> None:
+def test_manifest_accepts_full_worksheet_scope() -> None:
     commit = "b" * 40
     errors = validate_manifest(_passing_manifest(commit), commit, ROOT)
     assert errors == []
@@ -182,18 +167,28 @@ def test_manifest_rejects_missing_claims_and_invalid_scope_assignments() -> None
     assert any(
         "WKS-01 is a release claim and must be IN_SCOPE" in error for error in errors
     )
-    assert any("development_plan_wks does not match" in error for error in errors)
+    assert any("development_plan_wks must be empty" in error for error in errors)
 
 
-def test_preview6_publication_blocked_for_phase_one_manifest() -> None:
-    from ztf_classifier.validation.preview6_release_evidence import (
-        RELEASE_PROFILE,
-        REPOSITORY_FILES,
+def test_full_worksheet_release_gate_blocks_until_all_claim_adapters_exist() -> None:
+    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    assert manifest["release_scope"]["profile"] == RELEASE_PROFILE
+    assert set(manifest["release_scope"]["claimed_wks"]) == set(EXPECTED_CLAIMS)
+
+    implemented_claims = {
+        "WKS-01",
+        "WKS-03",
+        "WKS-04",
+        "WKS-11",
+        "WKS-12",
+        "WKS-13",
+        "WKS-15",
+    }
+    with pytest.raises(ValueError, match="missing evidence adapters"):
+        require_full_worksheet_claims(
+            {claim_id: {} for claim_id in implemented_claims}
+        )
+
+    require_full_worksheet_claims(
+        {claim_id: {} for claim_id in EXPECTED_CLAIMS}
     )
-
-    root = Path(__file__).resolve().parents[1]
-    scope = json.loads(
-        (root / REPOSITORY_FILES["scope_manifest"]).read_text(encoding="utf-8")
-    )
-    assert RELEASE_PROFILE == "FULL_WORKSHEET_DEMONSTRATOR"
-    assert scope["release_scope"]["profile"] != RELEASE_PROFILE
