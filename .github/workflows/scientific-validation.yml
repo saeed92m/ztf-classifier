@@ -173,10 +173,10 @@ jobs:
         run: |
           set -euo pipefail
           root="reports/scientific_validation/frozen_reference/${{ matrix.benchmark }}"
-          python scripts/validate_alerce_wks02_evidence.py \\
-            --audit "$root/alerce_dataset_audit.json" \\
-            --crossmatch "$root/dr24_identity_crossmatch.json" \\
-            --code-version "$GITHUB_SHA" \\
+          python scripts/validate_alerce_wks02_evidence.py \
+            --audit "$root/alerce_dataset_audit.json" \
+            --crossmatch "$root/dr24_identity_crossmatch.json" \
+            --code-version "$GITHUB_SHA" \
             --output "$root/wks02_evidence_validation.json"
 
       - name: Remove large source archive before artifact upload
@@ -185,7 +185,7 @@ jobs:
           find reports/scientific_validation/frozen_reference -type f \
             ! -name 'evidence_manifest.json' \
             ! -name 'alerce_dataset_audit.json' \
-            ! -name 'dr24_identity_crossmatch.json' \\
+            ! -name 'dr24_identity_crossmatch.json' \
             ! -name 'wks02_evidence_validation.json' -delete
 
       - name: Upload immutable-reference evidence
