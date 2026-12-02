@@ -48,7 +48,7 @@ def validate_reports(
         "frozen archive actual MD5 differs from the pinned v1 archive",
     )
     require(
-        archive.get("actual_sha256") == EXPECTED_ARCHIVE_SHA256,
+        archive.get("sha256") == EXPECTED_ARCHIVE_SHA256,
         "frozen archive actual SHA-256 differs from the pinned v1 archive",
     )
     require(
