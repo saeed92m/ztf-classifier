@@ -50,15 +50,15 @@ def test_heavy_scientific_acquisition_requires_explicit_scope() -> None:
         )
         == 3
     )
-    heavy_push_conditions = [
-        line.strip()
-        for line in workflow.splitlines()
-        if "startsWith(github.ref, 'refs/heads/ci/heavy/scientific-validation/')"
-        in line
-    ]
-    assert len(heavy_push_conditions) == 3
+    isolated_push_scopes = (
+        "contains(github.ref, '/dr24-')",
+        "contains(github.ref, '/alerce-wks02-audit-')",
+        "contains(github.ref, '/full-scientific-audit-')",
+    )
+    for scope in isolated_push_scopes:
+        assert workflow.count(scope) == 1
     assert "startsWith(github.ref, 'refs/heads/ci/heavy/')" not in workflow
-    assert all(not line.endswith("||") for line in heavy_push_conditions)
+    assert all(not line.strip().endswith("||") for line in workflow.splitlines())
 
 
 def test_release_workflow_requires_product_evidence_without_cpvs() -> None:
