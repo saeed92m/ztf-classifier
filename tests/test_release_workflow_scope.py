@@ -61,9 +61,12 @@ def test_heavy_scientific_acquisition_requires_explicit_scope() -> None:
     # Keep each OR operator attached to the next condition. This avoids a
     # dangling operator at the end of a YAML folded-scalar line.
     assert all(not line.strip().endswith("||") for line in workflow.splitlines())
-    assert workflow.count(
-        "(github.event_name == 'workflow_dispatch' && inputs.run_heavy == true)"
-    ) == 3
+    assert (
+        workflow.count(
+            "(github.event_name == 'workflow_dispatch' && inputs.run_heavy == true)"
+        )
+        == 3
+    )
 
 
 def test_release_workflow_requires_product_evidence_without_cpvs() -> None:
