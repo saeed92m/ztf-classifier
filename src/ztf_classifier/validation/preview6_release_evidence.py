@@ -58,6 +58,8 @@ ASSET_FILES = {
     "dependencies": "desktop-windows-dependencies.txt",
     "dataset_manifest": "training-dataset-manifest.json",
     "dataset_audit": "training-dataset-audit-report.json",
+    "identity_association": "dr24-identity-association-report.json",
+    "wks02_evidence_validation": "wks02-evidence-validation-report.json",
     "model_bundle": "preview6-model-bundle.zip",
     "model_card": "Model_Card.md",
     "model_comparison": "model-comparison-report.json",
@@ -345,6 +347,10 @@ def build_runtime_evidence_manifest(
         "dr24_live_smoke_report_sha256": ASSET_FILES["live_smoke"],
         "training_dataset_manifest_sha256": ASSET_FILES["dataset_manifest"],
         "training_dataset_audit_report_sha256": ASSET_FILES["dataset_audit"],
+        "dr24_identity_association_report_sha256": ASSET_FILES["identity_association"],
+        "wks02_evidence_validation_report_sha256": ASSET_FILES[
+            "wks02_evidence_validation"
+        ],
         "model_bundle_sha256": ASSET_FILES["model_bundle"],
         "model_card_sha256": ASSET_FILES["model_card"],
         "model_comparison_report_sha256": ASSET_FILES["model_comparison"],
