@@ -153,6 +153,19 @@ def test_current_worksheet_manifest_is_full_scope_not_runtime_pass() -> None:
     assert validate_manifest(manifest, "b" * 40, ROOT) == []
 
 
+
+def test_full_scope_decision_supersedes_phase_one_only_decision() -> None:
+    current = (
+        ROOT / "docs/acceptance/PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-02.md"
+    ).read_text(encoding="utf-8")
+    historical = (
+        ROOT / "docs/acceptance/PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-01.md"
+    ).read_text(encoding="utf-8")
+
+    assert "WKS-01 through WKS-15" in current
+    assert "FULL SCOPE APPROVED" in current
+    assert "Superseded for Preview 6 scope on 2026-12-02" in historical
+
 def test_manifest_accepts_full_worksheet_scope() -> None:
     commit = "b" * 40
     errors = validate_manifest(_passing_manifest(commit), commit, ROOT)
