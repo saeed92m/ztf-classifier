@@ -22,6 +22,11 @@
       "source": "ALeRCE archive-member audit extension, commits 5a8525eecc9a8bce6475980b46dcfbe1615cde9b and 764f3b73ccb6fc935f23eaa9218d2da8f63284e7",
       "status": "VERIFIED",
       "detail": "The audit now streams all three published CSV members, records each schema/row count/null and duplicate identifier summary, and calculates source-table OID set overlaps without treating positional or table overlap as physical identity. Exact-source rerun is pending."
+    },
+    {
+      "source": "Zenodo record 4279623, publisher file-description section",
+      "status": "VERIFIED",
+      "detail": "The publisher states that the labelled CSV is the Section 2.2 labelled set, while the companion feature CSV and model-output CSV refer to the unlabeled ZTF set through 2020-06-09."
     }
   ],
   "baseline": {
@@ -64,7 +69,8 @@
       "CI run 46873200644 identified one remaining Ruff formatting mismatch in the archive-crosswalk test assertion; all downstream CI stages were skipped.",
       "The assertion was adjusted to Ruff's canonical layout in commit 6535aed48d7e1ced06662d4a5c40a39be15d25b2; exact-head checks are pending.",
       "CI run 46873469067 again stopped at Format Check on the same assertion's canonical wrapping; no test stage ran.",
-      "The assertion now matches the Ruff-reported canonical form in commit e388ac230d9ffccc8a5be86bf62fe9ff67c74ce4; a fresh exact-head check is pending."
+      "The assertion now matches the Ruff-reported canonical form in commit e388ac230d9ffccc8a5be86bf62fe9ff67c74ce4; a fresh exact-head check is pending.",
+      "The benchmark registry and WKS-02 audit note now preserve the publisher-declared role of each of the three archive CSV members and the dataset citation."
     ]
   },
   "failure_analysis": {
@@ -83,7 +89,8 @@
     "findings": [
       "The record-level license must be read from the exact published Zenodo version; Zenodo defaults must not be assumed.",
       "CC BY 4.0 resolves the record's declared reuse license but does not independently establish upstream label authority or astrophysical truth.",
-      "A license pass is only one WKS-02 requirement; source identity, label provenance, cohort selection and leakage-safe splits remain open."
+      "A license pass is only one WKS-02 requirement; source identity, label provenance, cohort selection and leakage-safe splits remain open.",
+      "The frozen ALeRCE archive's feature table is explicitly described by the publisher as belonging to the unlabeled ZTF set; it must not be treated as the labelled cohort's feature table without an exact OID crosswalk."
     ]
   },
   "regression": {
@@ -96,7 +103,8 @@
       "Re-run the frozen ALeRCE archive acquisition and all-three-CSV audit on the updated code; review the feature and unlabeled table schemas, row counts, ID uniqueness and crosswalk results.",
       "Determine whether the published feature table contains a complete, label-joinable feature cohort and whether its feature definitions match any product feature contract; do not assume compatibility.",
       "Complete label-source limitations, object-level grouping, duplicate/conflict handling and leakage-safe split review before WKS-02 approval.",
-      "Do not train until WKS-02 source and cohort approval is complete."
+      "Do not train until WKS-02 source and cohort approval is complete.",
+      "Review measured OID intersections against the publisher-declared roles; do not use unlabeled-set features or predictions as training features/labels for the labelled cohort."
     ]
   },
   "decision": "REVISE",
