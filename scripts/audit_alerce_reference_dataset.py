@@ -171,6 +171,8 @@ def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
     class_counts: Counter[str] = Counter()
     source_counts: Counter[str] = Counter()
     id_source_counts: Counter[str] = Counter()
+    blank_source_rows = 0
+    blank_id_source_rows = 0
     column_nulls: Counter[str] = Counter()
     malformed_ids = 0
     identity_candidates: dict[str, list[dict]] = {}
@@ -208,8 +210,12 @@ def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
         id_source_value = str(row.get("id_source", "") or "").strip()
         if source_value:
             source_counts[source_value] += 1
+        else:
+            blank_source_rows += 1
         if id_source_value:
             id_source_counts[id_source_value] += 1
+        else:
+            blank_id_source_rows += 1
 
         if oid and label and not missing_sample_columns:
             try:
@@ -275,6 +281,8 @@ def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
         "class_counts": dict(sorted(class_counts.items())),
         "source_counts": dict(sorted(source_counts.items())),
         "id_source_counts": dict(sorted(id_source_counts.items())),
+        "blank_source_rows": blank_source_rows,
+        "blank_id_source_rows": blank_id_source_rows,
         "observed_class_count": len(observed_classes),
         "class_entropy_nats": round(entropy, 6),
         "effective_number_of_classes": round(effective_classes, 6),
