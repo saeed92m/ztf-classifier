@@ -23,7 +23,7 @@ EXPECTED_MEMBERS = {
 }
 ARCHIVE_MD5 = "f0c8c47fb530613718a3cf0c4678a3e4"
 OBJECT_ID_COLUMN = "oid"
-LABEL_COLUMN = "class"
+LABEL_COLUMN_CANDIDATES = ("classALeRCE", "class")
 
 
 def _digest(path: Path, algorithm: str) -> str:
@@ -42,10 +42,14 @@ def _open_csv_member(archive: tarfile.TarFile, member: tarfile.TarInfo) -> Binar
 
 
 def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
-    if OBJECT_ID_COLUMN not in fieldnames or LABEL_COLUMN not in fieldnames:
+    label_column = next(
+        (name for name in LABEL_COLUMN_CANDIDATES if name in fieldnames),
+        None,
+    )
+    if OBJECT_ID_COLUMN not in fieldnames or label_column is None:
         raise ValueError(
-            f"Required columns missing: {OBJECT_ID_COLUMN!r}, {LABEL_COLUMN!r}; "
-            f"found {fieldnames}"
+            f"Required columns missing: {OBJECT_ID_COLUMN!r} and one of "
+            f"{LABEL_COLUMN_CANDIDATES!r}; found {fieldnames}"
         )
 
     row_count = 0
@@ -65,7 +69,7 @@ def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
                 column_nulls[name] += 1
 
         oid = str(row.get(OBJECT_ID_COLUMN, "") or "").strip()
-        label = str(row.get(LABEL_COLUMN, "") or "").strip()
+        label = str(row.get(label_column, "") or "").strip()
         if not oid:
             null_ids += 1
         else:
@@ -82,7 +86,7 @@ def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
         else:
             class_counts[label] += 1
 
-    conflicting_ids = sorted(
+    observed_classes = set(class_counts)\n\n    conflicting_ids = sorted(
         oid for oid, labels in labels_by_id.items()
         if oid and len({label for label in labels if label}) > 1
     )
@@ -110,7 +114,7 @@ def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
         "class_entropy_nats": round(entropy, 6),
         "effective_number_of_classes": round(effective_classes, 6),
         "column_null_counts": dict(sorted(column_nulls.items())),
-        "columns": fieldnames,
+        "label_column": label_column,\n        "columns": fieldnames,
     }
 
 
