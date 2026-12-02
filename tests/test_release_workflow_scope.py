@@ -312,7 +312,9 @@ def test_preview6_runtime_evidence_rejects_skipped_jobs() -> None:
         verify_successful_jobs(jobs, "CI", ("Test Suite", "Scientific Validation"))
 
 
-def test_preview6_runtime_evidence_blocks_until_all_15_claims_have_pass_evidence() -> None:
+def test_preview6_runtime_evidence_blocks_until_all_15_claims_have_pass_evidence() -> (
+    None
+):
     from ztf_classifier.validation.preview6_acceptance_manifest import EXPECTED_CLAIMS
     from ztf_classifier.validation.preview6_release_evidence import (
         require_full_worksheet_claims,
@@ -361,4 +363,3 @@ def test_preview6_runtime_evidence_blocks_until_all_15_claims_have_pass_evidence
     claims["WKS-14"]["evidence"][0]["source_revision"] = "d" * 40
     with pytest.raises(ValueError, match="claims without PASS evidence: WKS-14"):
         require_full_worksheet_claims(claims, release_commit=release_commit)
-
