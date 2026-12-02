@@ -17,6 +17,11 @@
       "source": "Project acceptance target AP-02-140503 WKS-02",
       "status": "VERIFIED",
       "detail": "WKS-02 requires an immutable source version, hashes, license/rights record, label provenance, ambiguity accounting and leakage-safe cohort construction."
+    },
+    {
+      "source": "ALeRCE archive-member audit extension, commits 5a8525eecc9a8bce6475980b46dcfbe1615cde9b and 764f3b73ccb6fc935f23eaa9218d2da8f63284e7",
+      "status": "VERIFIED",
+      "detail": "The audit now streams all three published CSV members, records each schema/row count/null and duplicate identifier summary, and calculates source-table OID set overlaps without treating positional or table overlap as physical identity. Exact-source rerun is pending."
     }
   ],
   "baseline": {
@@ -51,7 +56,9 @@
       "The benchmark registry archive size was aligned with the exact acquired archive size, 1,121,636,335 bytes.",
       "The audit report explicitly states that source-native string OIDs are not invalid because they are non-numeric.",
       "Training approval remains NOT_GRANTED.",
-      "Traceability improvement is documented qualitatively; no before/after traceability metric was collected, so it is not represented as a measured metric."
+      "Traceability improvement is documented qualitatively; no before/after traceability metric was collected, so it is not represented as a measured metric.",
+      "The labelled CSV audit is extended to inspect the feature CSV and unlabeled-output CSV, including OID set crosswalks and hashes; unit fixtures were extended to cover overlaps and non-overlaps.",
+      "The updated all-member audit has not yet been executed against the 1.12 GB published archive; no new archive-member counts or crosswalk results are claimed."
     ]
   },
   "failure_analysis": {
@@ -73,9 +80,10 @@
   "regression": {
     "status": "NOT_VERIFIED",
     "open_blockers": [
-      "Run Ruff format, lint, cumulative lifecycle validation, research audit tests and the complete CI suite on the exact branch head.",
-      "Re-run the immutable archive audit after the report metadata change.",
-      "Complete a fixed object-level sample of ALeRCE OIDs against DR24 using a documented identity policy before admitting any cohort.",
+      "Run exact-head format, lint, lifecycle validation, research audit tests and the complete CI suite.",
+      "Re-run the frozen ALeRCE archive acquisition and all-three-CSV audit on the updated code; review the feature and unlabeled table schemas, row counts, ID uniqueness and crosswalk results.",
+      "Determine whether the published feature table contains a complete, label-joinable feature cohort and whether its feature definitions match any product feature contract; do not assume compatibility.",
+      "Complete label-source limitations, object-level grouping, duplicate/conflict handling and leakage-safe split review before WKS-02 approval.",
       "Do not train until WKS-02 source and cohort approval is complete."
     ]
   },
