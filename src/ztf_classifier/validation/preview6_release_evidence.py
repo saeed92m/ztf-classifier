@@ -10,6 +10,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from .preview6_acceptance_manifest import EXPECTED_CLAIMS
+
 # Full-worksheet target supersedes the old Phase 1-only publication profile.
 # The committed manifest is still Phase 1, so build_from_environment fails closed
 # until the full WKS-01..WKS-15 evidence builder and report are implemented.
@@ -71,6 +73,23 @@ def sha256_json(value: Any) -> str:
         allow_nan=False,
     ).encode("utf-8")
     return sha256_bytes(encoded)
+
+
+def require_full_worksheet_claims(claims: dict[str, Any]) -> None:
+    """Fail closed unless runtime evidence covers every worksheet claim."""
+    expected = set(EXPECTED_CLAIMS)
+    actual = set(claims)
+    missing = sorted(expected - actual)
+    unexpected = sorted(actual - expected)
+    if missing or unexpected:
+        details = []
+        if missing:
+            details.append("missing evidence adapters: " + ", ".join(missing))
+        if unexpected:
+            details.append("unexpected claims: " + ", ".join(unexpected))
+        raise ValueError(
+            "full worksheet runtime evidence is incomplete; " + "; ".join(details)
+        )
 
 
 def select_successful_run(
@@ -251,9 +270,15 @@ def build_runtime_evidence_manifest(
 
     classification_statuses = _walk_values(live_smoke_report, "classification_status")
     if not classification_statuses or any(
-        status != "NOT_EVALUATED" for status in classification_statuses
+        status != "PASS" for status in classification_statuses
     ):
-        raise ValueError("Preview 6 live smoke must explicitly report NOT_EVALUATED")
+        raise ValueError("full Preview 6 live smoke requires classification_status PASS")
+    if live_smoke_report.get("model_inference_status") != "PASS":
+        raise ValueError("full Preview 6 live smoke requires model_inference_status PASS")
+    if live_smoke_report.get("scientific_model_validation_status") != "PASS":
+        raise ValueError(
+            "full Preview 6 live smoke requires scientific_model_validation_status PASS"
+        )
 
     required_workflows = set(REQUIRED_WORKFLOWS)
     if set(workflow_runs) != required_workflows:
@@ -387,31 +412,8 @@ def build_runtime_evidence_manifest(
         },
     }
 
-    development_plan = {}
-    for claim_id, claim in scope_manifest["claims"].items():
-        if claim_id in claims:
-            if claim.get("status") != "IN_SCOPE":
-                raise ValueError(
-                    f"{claim_id} is not IN_SCOPE in the committed scope manifest"
-                )
-            continue
-        if claim.get("status") != "DEVELOPMENT_PLAN":
-            raise ValueError(f"{claim_id} is not marked DEVELOPMENT_PLAN")
-        evidence_keys = {
-            "WKS-02": ("scope_decision", "release_notes", "api"),
-            "WKS-05": ("scope_decision", "release_notes", "feature_ui"),
-            "WKS-06": ("scope_decision", "feature_ui"),
-            "WKS-07": ("scope_decision", "feature_ui"),
-            "WKS-08": ("scope_decision", "feature_ui"),
-            "WKS-09": ("scope_decision", "feature_ui"),
-            "WKS-10": ("scope_decision", "live_smoke_test"),
-            "WKS-14": ("scope_decision", "acceptance_matrix"),
-        }[claim_id]
-        development_plan[claim_id] = {
-            "status": "DEVELOPMENT_PLAN",
-            "rationale": claim["scope_rationale"],
-            "evidence": [repo_record(key) for key in evidence_keys],
-        }
+    require_full_worksheet_claims(claims)
+    development_plan: dict[str, Any] = {}
 
     return {
         "schema_version": "preview6-runtime-evidence-v1",
@@ -437,9 +439,9 @@ def build_runtime_evidence_manifest(
         "claims": claims,
         "development_plan": development_plan,
         "scientific_status": {
-            "classification_status": "NOT_EVALUATED",
-            "model_inference": "NOT_PERFORMED",
-            "scientific_model_validation": "NOT_CLAIMED",
+            "classification_status": "PASS",
+            "model_inference": "PERFORMED",
+            "scientific_model_validation": "PASS",
             "star_embed_data_included": False,
         },
         "limitations": scope.get("limitations", []),
