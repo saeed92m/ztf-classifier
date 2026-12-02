@@ -50,7 +50,10 @@ def _valid_reports() -> tuple[dict, dict, str]:
             "conflicting_label_object_ids": 0,
             "null_object_id_rows": 0,
             "null_label_rows": 0,
-            "class_counts": {name: 1 for name in classes},
+            "class_counts": {
+                name: 8234 if index == 0 else 8233
+                for index, name in enumerate(classes)
+            },
             "identity_sample": {
                 "status": "READY",
                 "sample_size": 100,
@@ -67,6 +70,15 @@ def _valid_reports() -> tuple[dict, dict, str]:
         "published_model_feature_schema": {
             "status": "RECONSTRUCTED_SOURCE_LEVEL",
             "model_input_feature_count": 152,
+            "source_csv_column_count": 184,
+            "source_non_oid_column_count": 183,
+            "excluded_column_count": 29,
+            "model_input_feature_list_sha256": "c" * 64,
+            "feature_grouping": {
+                "published_ztf_feature_count": 142,
+                "inferred_external_or_metadata_feature_count": 10,
+                "inferred_external_features_present": True,
+            },
             "exact_name_overlap_count": 0,
             "notebook_execution_reproduced": False,
             "notebook_reporting_label_order": classes,
