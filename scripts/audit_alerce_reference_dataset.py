@@ -454,6 +454,15 @@ def reconstruct_model_input_features(
             "Exact string comparison only; zero overlap does not prove scientific "
             "non-equivalence or establish a valid feature mapping."
         ),
+        "training_algorithm": training_code.get("algorithm"),
+        "estimators_per_hierarchical_component": training_code.get(
+            "estimators_per_hierarchical_component"
+        ),
+        "hierarchical_model_components": training_code.get(
+            "hierarchical_model_components", []
+        ),
+        "source_label_order": training_code.get("label_order", []),
+        "split_policy": training_code.get("split_policy", {}),
         "source_notebook": {
             "repository": training_code.get("repository"),
             "repository_commit_sha": training_code.get("repository_commit_sha"),
@@ -650,6 +659,8 @@ def audit_archive(
                 "The crosswalk is exact ZTF OID equality in the archive tables; it is not an independent astrometric confirmation of astrophysical identity.",
                 "The 152-feature list is reconstructed from a pinned public training notebook and archive column header; the notebook was not executed in this audit.",
                 "The paper reports 142 ZTF-derived features plus 10 other features; names for the 10 external/metadata inputs are source-name inferences and are not independently validated here.",
+                "The pinned notebook trains a hierarchical BalancedRandomForest, not XGBoost or LightGBM.",
+                "The notebook's stratified 80/20 train-test split does not set random_state, so the exact historical split is not reproducible from this notebook alone.",
                 "Exact-name feature overlap with v0.2 is a schema comparison only; no automatic feature mapping is implied.",
                 "Object-ID uniqueness does not establish independence from other benchmark sources.",
                 "The frozen 2020-06-09 snapshot is not a live DR24 dataset.",
