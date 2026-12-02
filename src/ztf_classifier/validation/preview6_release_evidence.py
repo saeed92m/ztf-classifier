@@ -110,8 +110,12 @@ def sha256_json(value: Any) -> str:
     return sha256_bytes(encoded)
 
 
-def require_full_worksheet_claims(claims: dict[str, Any]) -> None:
-    """Fail closed unless every worksheet claim has PASS status and evidence."""
+def require_full_worksheet_claims(
+    claims: dict[str, Any],
+    *,
+    release_commit: str | None = None,
+) -> None:
+    """Fail closed unless every worksheet claim has PASS, hashed exact-commit evidence."""
     expected = set(EXPECTED_CLAIMS)
     actual = set(claims)
     missing = sorted(expected - actual)
@@ -129,6 +133,11 @@ def require_full_worksheet_claims(claims: dict[str, Any]) -> None:
                 not isinstance(item, dict)
                 or not item.get("reference")
                 or not item.get("sha256")
+                or not item.get("source_revision")
+                or (
+                    release_commit is not None
+                    and item.get("source_revision") != release_commit
+                )
                 for item in evidence
             )
         ):
@@ -489,7 +498,7 @@ def build_runtime_evidence_manifest(
         },
     }
 
-    require_full_worksheet_claims(claims)
+    require_full_worksheet_claims(claims, release_commit=release_commit)
     development_plan: dict[str, Any] = {}
 
     return {
