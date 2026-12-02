@@ -1,3 +1,5 @@
+> **Superseded for Preview 6 scope on 2026-12-02:** the controlling owner decision is [PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-02.md](PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-02.md). This 2026-12-01 record is retained as historical decision evidence only.
+
 # Preview 6 Release Scope Decision — 2026-12-01
 
 > **Current owner direction — 2026-12-02:** The Phase 1-only release profile below is superseded as the final Preview 6 acceptance target. Preview 6 must demonstrate the full functional and technical claims in worksheet AP-02-140503 (WKS-01–WKS-15) in the installed Windows application. See [the full worksheet acceptance target](PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md). This historical decision and its exact evidence are retained for traceability; they must not be used to claim that the full worksheet has been met. Publication remains NO-GO until the new target passes.
