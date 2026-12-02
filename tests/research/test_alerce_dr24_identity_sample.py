@@ -64,13 +64,16 @@ def test_sample_from_audit_checks_hash_and_preserves_provenance_fields():
     assert len(frame) == 100
     assert frame["oid"].is_unique
     assert {"classALeRCE", "ra", "dec", "source", "id_source"}.issubset(frame.columns)
-    assert digest == hashlib.sha256(
-        json.dumps(
-            _sample_payload()["labelled_set"]["identity_sample"]["objects"],
-            sort_keys=True,
-            separators=(",", ":"),
-        ).encode()
-    ).hexdigest()
+    assert (
+        digest
+        == hashlib.sha256(
+            json.dumps(
+                _sample_payload()["labelled_set"]["identity_sample"]["objects"],
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode()
+        ).hexdigest()
+    )
 
 
 def test_sample_from_audit_rejects_hash_mismatch():
