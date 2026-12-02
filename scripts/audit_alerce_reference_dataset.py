@@ -226,6 +226,8 @@ def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
                 invalid_coordinates_by_class[label] += 1
 
     observed_classes = set(class_counts)
+    for class_name in observed_classes:
+        identity_candidates.setdefault(class_name, [])
     identity_sample = _build_identity_sample(
         identity_candidates,
         valid_coordinate_rows=valid_coordinate_rows,
