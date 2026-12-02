@@ -64,6 +64,10 @@ def validate_reports(
         "labelled-set class count differs from the frozen 15-class reference",
     )
     require(
+        sum(labelled.get("class_counts", {}).values()) == EXPECTED_LABELLED_ROWS,
+        "labelled-set class counts do not sum to the frozen row count",
+    )
+    require(
         labelled.get("duplicate_object_id_groups") == 0,
         "labelled set contains duplicate OID groups",
     )
@@ -100,6 +104,25 @@ def validate_reports(
     require(
         feature_schema.get("exact_name_overlap_count") == 0,
         "unexpected exact-name overlap with the frozen v0.2 feature schema",
+    )
+    require(
+        feature_schema.get("source_csv_column_count") == 184
+        and feature_schema.get("source_non_oid_column_count") == 183
+        and feature_schema.get("excluded_column_count") == 29,
+        "ALeRCE feature CSV column/exclusion counts differ from the pinned schema",
+    )
+    feature_hash = feature_schema.get("model_input_feature_list_sha256", "")
+    require(
+        len(feature_hash) == 64
+        and all(character in "0123456789abcdef" for character in feature_hash),
+        "reconstructed model feature list hash is missing or malformed",
+    )
+    grouping = feature_schema.get("feature_grouping", {})
+    require(
+        grouping.get("published_ztf_feature_count") == 142
+        and grouping.get("inferred_external_or_metadata_feature_count") == 10
+        and grouping.get("inferred_external_features_present") is True,
+        "published 142+10 feature grouping is incomplete or inconsistent",
     )
     require(
         feature_schema.get("notebook_execution_reproduced") is False,
