@@ -86,7 +86,9 @@
       "Exact OID crosswalk: all 123,496 labelled OIDs appear in both companion tables. This is not treated as proof of physical identity or independent validation.",
       "Feature schema comparison: 0 of the frozen 42 v0.2 feature names occur in the 184-column ALeRCE feature table.",
       "A deterministic 100-object sample builder and a DR24 HATS positional crossmatch audit script have been added with regression tests.",
-      "The dedicated source-backed workflow now installs the pinned LSDB extra, runs the fixed-sample DR24 crossmatch, and retains its JSON evidence artifact. This new source-backed execution has not yet run."
+      "The dedicated source-backed workflow now installs the pinned LSDB extra, runs the fixed-sample DR24 crossmatch, and retains its JSON evidence artifact. This new source-backed execution has not yet run.",
+      "CI run 46874646231 reported formatting-only failures in two research test files; lint, lifecycle validation and tests were skipped.",
+      "Both formatting findings were corrected in commits 69d9fac548ccb53f2b94ff038068c009207ec5bc and 1a14ae26c64da7fe5288ad9c7f893b984079146a; exact-head rerun is pending."
     ]
   },
   "failure_analysis": {
@@ -97,7 +99,8 @@
       "The non-numeric OID diagnostic could be misread without an explicit statement that source IDs are strings.",
       "The first all-member audit extension passed through code editing but its new test assertions were not Ruff-formatted, so the Format Check stopped downstream CI before tests ran.",
       "The first formatting correction split one short assertion in a way Ruff 0.16.9 reformats back to a single line; exact-head Format Check caught this second formatting-only issue.",
-      "Ruff's canonical wrapping for the crosswalk assertion requires a parenthesized assertion with the full comparison on one line; the second attempted layout was still non-canonical."
+      "Ruff's canonical wrapping for the crosswalk assertion requires a parenthesized assertion with the full comparison on one line; the second attempted layout was still non-canonical.",
+      "The first CI run after adding the 100-object sample and DR24 cone-search audit stopped at Ruff format: one digest assertion needed canonical parenthesized wrapping and one test file had an extra blank line."
     ]
   },
   "knowledge_extraction": {
@@ -118,6 +121,7 @@
   "regression": {
     "status": "NOT_VERIFIED",
     "open_blockers": [
+      "Confirm Ruff formatting and the complete test suite pass after the two latest test-format commits.",
       "Run exact-head format, lint, lifecycle, research tests and complete CI after the latest sample/crossmatch changes.",
       "Run the updated heavy ALeRCE audit workflow and verify the 100-object sample is READY, has 15 classes represented, valid coordinates and a stable hash.",
       "Run the DR24 HATS crossmatch and review all candidate rows, 1 arcsec and 10 arcsec counts, ambiguous cases and unmatched cases.",
