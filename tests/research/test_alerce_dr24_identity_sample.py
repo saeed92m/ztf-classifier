@@ -27,11 +27,11 @@ def test_candidate_distance_classification(distances, expected):
     assert _classify_candidate_distances(distances) == expected
 
 
-
 def test_angular_separation_handles_ra_wrap_and_small_angles():
     assert _angular_separation_arcsec(0.0, 0.0, 0.0, 0.0) == 0.0
     separation = _angular_separation_arcsec(359.999, 0.0, 0.001, 0.0)
     assert separation == pytest.approx(7.2, abs=1e-6)
+
 
 def _sample_payload():
     objects = [
