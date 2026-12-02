@@ -166,6 +166,7 @@ def _valid_preview6_scope_manifest(scope_file: Path) -> dict:
         "claims": claims,
     }
 
+
 def test_preview6_scope_manifest_accepts_full_worksheet_scope(
     tmp_path: Path,
 ) -> None:
