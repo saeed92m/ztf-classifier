@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import io
 import json
 import math
 import tarfile
@@ -118,6 +119,78 @@ def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
         "column_null_counts": dict(sorted(column_nulls.items())),
         "label_column": label_column,
         "columns": fieldnames,
+        "_object_ids": ids,
+    }
+
+
+def _id_set_digest(values: set[str]) -> str:
+    payload = "\n".join(sorted(values)).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def audit_csv_member(archive: tarfile.TarFile, member: tarfile.TarInfo) -> tuple[dict, set[str]]:
+    """Stream-audit a CSV member and retain only its source identifier set."""
+    with _open_csv_member(archive, member) as raw:
+        text = io.TextIOWrapper(raw, encoding="utf-8-sig", newline="")
+        reader = csv.DictReader(text)
+        if reader.fieldnames is None:
+            raise ValueError(f"CSV member has no header: {member.name}")
+        fieldnames = list(reader.fieldnames)
+        id_column = OBJECT_ID_COLUMN if OBJECT_ID_COLUMN in fieldnames else None
+        ids: set[str] = set()
+        duplicate_ids: Counter[str] = Counter()
+        column_nulls: Counter[str] = Counter()
+        row_count = 0
+        null_id_rows = 0
+        for row in reader:
+            row_count += 1
+            for name in fieldnames:
+                if row.get(name) is None or not str(row.get(name, "")).strip():
+                    column_nulls[name] += 1
+            if id_column is not None:
+                value = str(row.get(id_column, "") or "").strip()
+                if not value:
+                    null_id_rows += 1
+                elif value in ids:
+                    duplicate_ids[value] += 1
+                else:
+                    ids.add(value)
+
+    summary = {
+        "row_count": row_count,
+        "columns": fieldnames,
+        "column_count": len(fieldnames),
+        "object_id_column": id_column,
+        "unique_nonempty_object_ids": len(ids),
+        "null_object_id_rows": null_id_rows if id_column else None,
+        "duplicate_object_id_groups": len(duplicate_ids) if id_column else None,
+        "duplicate_object_id_excess_rows": sum(duplicate_ids.values()) if id_column else None,
+        "object_id_set_sha256": _id_set_digest(ids) if id_column else None,
+        "column_null_counts": dict(sorted(column_nulls.items())),
+    }
+    return summary, ids
+
+
+def _id_crosswalk(left_name: str, right_name: str, left: set[str], right: set[str]) -> dict:
+    if not left or not right:
+        return {
+            "status": "NOT_POSSIBLE",
+            "left_member": left_name,
+            "right_member": right_name,
+            "reason": "A source-native oid column or non-empty identifier set is unavailable.",
+        }
+    intersection = left & right
+    return {
+        "status": "MEASURED",
+        "left_member": left_name,
+        "right_member": right_name,
+        "left_unique_ids": len(left),
+        "right_unique_ids": len(right),
+        "intersection_ids": len(intersection),
+        "left_ids_missing_from_right": len(left - right),
+        "right_ids_not_in_left": len(right - left),
+        "left_coverage_in_right": round(len(intersection) / len(left), 8),
+        "intersection_id_set_sha256": _id_set_digest(intersection),
     }
 
 
@@ -144,12 +217,40 @@ def audit_archive(archive_path: Path) -> dict:
             raise ValueError(f"Expected one labelled-set CSV, found {len(labelled_members)}")
 
         with _open_csv_member(archive, labelled_members[0]) as raw:
-            import io
             text = io.TextIOWrapper(raw, encoding="utf-8-sig", newline="")
             reader = csv.DictReader(text)
             if reader.fieldnames is None:
                 raise ValueError("Labelled-set CSV has no header")
             row_audit = audit_rows(reader, list(reader.fieldnames))
+        labelled_ids = row_audit.pop("_object_ids")
+
+        other_member_audits: dict[str, dict] = {}
+        other_member_ids: dict[str, set[str]] = {}
+        for member in members:
+            basename = Path(member.name).name
+            if basename == "labeled_set_lc_classifier_SanchezSaez_2020.csv":
+                continue
+            if basename in EXPECTED_MEMBERS:
+                summary, identifiers = audit_csv_member(archive, member)
+                other_member_audits[basename] = summary
+                other_member_ids[basename] = identifiers
+
+        features_name = "features_for_lc_classifier_20200609.csv"
+        unlabeled_name = "ALeRCE_lc_classifier_outputs_ZTF_unlabeled_set_20200609.csv"
+        crosswalks = {
+            "labelled_to_features": _id_crosswalk(
+                "labeled_set_lc_classifier_SanchezSaez_2020.csv",
+                features_name,
+                labelled_ids,
+                other_member_ids.get(features_name, set()),
+            ),
+            "labelled_to_unlabeled_outputs": _id_crosswalk(
+                "labeled_set_lc_classifier_SanchezSaez_2020.csv",
+                unlabeled_name,
+                labelled_ids,
+                other_member_ids.get(unlabeled_name, set()),
+            ),
+        }
 
     return {
         "schema_version": "1.0",
@@ -181,12 +282,15 @@ def audit_archive(archive_path: Path) -> dict:
         "archive_member_count": len(members),
         "archive_members": sorted(basenames),
         "labelled_set": row_audit,
+        "other_archive_csvs": other_member_audits,
+        "identifier_crosswalks": crosswalks,
         "scientific_interpretation": {
             "label_status": "weak_reference_labels_not_independent_ground_truth",
             "training_approval": "NOT_GRANTED",
             "notes": [
                 "ALeRCE labels are catalogue-derived and inherit source-catalogue limitations.",
-                "This audit checks structural integrity and label distribution, not astrophysical truth.",
+                "This audit checks archive-member schemas, row/identifier integrity and labelled-set structure, not astrophysical truth.",
+                "Identifier overlap is a data-table crosswalk only; it does not confirm physical-source identity.",
                 "Object-ID uniqueness does not establish independence from other benchmark sources.",
                 "The frozen 2020-06-09 snapshot is not a live DR24 dataset.",
             ],
@@ -215,6 +319,9 @@ def main() -> int:
         "labelled_rows": report["labelled_set"]["row_count"],
         "unique_oids": report["labelled_set"]["unique_nonempty_object_ids"],
         "observed_classes": report["labelled_set"]["observed_class_count"],
+        "other_csv_rows": {
+            name: audit["row_count"] for name, audit in report["other_archive_csvs"].items()
+        },
         "output": str(args.output),
     }, indent=2))
     return 0 if report["archive"]["md5_match"] else 2
