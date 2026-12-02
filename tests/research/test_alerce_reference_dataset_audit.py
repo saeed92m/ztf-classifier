@@ -121,6 +121,36 @@ def test_identity_sample_fails_closed_when_a_class_has_too_few_valid_rows():
     assert result["insufficient_valid_rows_by_class"] == {"CLASS_A": 5}
 
 
+
+def test_audit_rows_builds_fixed_stratified_identity_sample():
+    rows = []
+    for class_index in range(15):
+        for object_index in range(8):
+            oid = f"ZTFJ{class_index:02d}{object_index:03d}"
+            rows.append(
+                {
+                    "oid": oid,
+                    "classALeRCE": f"CLASS_{class_index:02d}",
+                    "ra": str(class_index * 10 + object_index),
+                    "dec": str(object_index),
+                    "source": "TEST",
+                    "id_source": f"CAT-{class_index}",
+                }
+            )
+
+    result = audit_rows(
+        rows,
+        ["oid", "classALeRCE", "ra", "dec", "source", "id_source"],
+    )
+    sample = result["identity_sample"]
+
+    assert sample["status"] == "READY"
+    assert sample["sample_size"] == 100
+    assert sample["coordinate_unit"] == "degrees"
+    assert sample["sample_role"].startswith("diagnostic positional-association pilot")
+    assert sorted(sample["sample_class_counts"].values()) == [6] * 5 + [7] * 10
+    assert len({item["oid"] for item in sample["objects"]}) == 100
+
 def test_audit_rows_fails_closed_when_required_columns_are_missing():
     with pytest.raises(ValueError, match="Required columns missing"):
         audit_rows([{"source_id": "1", "label": "AGN"}], ["source_id", "label"])
