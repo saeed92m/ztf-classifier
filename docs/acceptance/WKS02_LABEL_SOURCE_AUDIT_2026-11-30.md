@@ -266,3 +266,5 @@ The ALeRCE API documentation specifies right ascension and declination in degree
 References:
 - ALeRCE API coordinate units: https://alerce.readthedocs.io/en/latest/apis.html
 - ALeRCE cross-match service description: https://iopscience.iop.org/article/10.3847/1538-3881/abe9bc/pdf#page=14
+
+The 100-object sample is an internal diagnostic pilot for source association. It is not a numerical minimum stated in the Park acceptance worksheet and it is not an approved training cohort.
