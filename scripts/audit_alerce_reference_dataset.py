@@ -122,6 +122,7 @@ def _build_identity_sample(
         ),
         "sample_size": len(objects),
         "sample_size_target": IDENTITY_SAMPLE_SIZE,
+        "sample_role": "diagnostic positional-association pilot only; not a training cohort or Park minimum",
         "base_objects_per_class": IDENTITY_SAMPLE_PER_CLASS,
         "coordinate_unit": "degrees",
         "coordinate_frame": "NOT_DECLARED_IN_LABELLED_CSV",
