@@ -11,6 +11,7 @@ from ztf_classifier.validation.preview6_acceptance_manifest import (
     validate_manifest,
 )
 from ztf_classifier.validation.preview6_release_evidence import (
+    ASSET_FILES,
     CURRENT_WINDOWS_REQUIRED_JOBS,
     RELEASE_PROFILE,
     REQUIRED_JOBS,
@@ -187,6 +188,17 @@ def test_manifest_rejects_missing_claims_and_invalid_scope_assignments() -> None
         for error in errors
     )
     assert any("development_plan_wks must be empty" in error for error in errors)
+
+
+def test_wks02_identity_reports_are_mandatory_release_assets() -> None:
+    assert (
+        ASSET_FILES["identity_association"]
+        == "dr24-identity-association-report.json"
+    )
+    assert (
+        ASSET_FILES["wks02_evidence_validation"]
+        == "wks02-evidence-validation-report.json"
+    )
 
 
 def test_release_evidence_uses_real_workflow_and_job_names() -> None:
