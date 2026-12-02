@@ -111,7 +111,9 @@ def _build_identity_sample(
         for item in selected[name]
     ]
     objects.sort(key=lambda item: (item["classALeRCE"], item["selection_hash"]))
-    canonical = json.dumps(objects, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    canonical = json.dumps(
+        objects, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    ).encode("utf-8")
     return {
         "status": "READY",
         "selection_seed": IDENTITY_SAMPLE_SEED,
