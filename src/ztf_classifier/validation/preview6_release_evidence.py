@@ -506,9 +506,14 @@ def _collect_workflow_evidence(
             "run": run,
             "record": _workflow_record(run, jobs, artifacts),
         }
-    ui_artifacts = result["DR24 Batch Workbench UI Contract"]["record"]["artifacts"]
-    if not any(not artifact.get("expired") for artifact in ui_artifacts):
-        raise ValueError("DR24 UI Contract run has no retained evidence artifact")
+    ci_artifacts = result["CI"]["record"]["artifacts"]
+    if not any(
+        not artifact.get("expired")
+        and artifact.get("name", "").startswith("ci-test-reports-")
+        and artifact.get("digest")
+        for artifact in ci_artifacts
+    ):
+        raise ValueError("CI run has no retained, hashed test-report artifact")
     return result
 
 
