@@ -201,7 +201,8 @@ def test_reconstructs_published_model_features_from_pinned_selection_rules():
             "Stochastic",
             "Transient",
         ],
-        "label_order": ["A", "B"],
+        "notebook_reporting_label_order": ["A", "B"],
+        "model_probability_order_source": "estimator.classes_",
         "split_policy": {"test_size": 0.2, "random_state": None},
         "feature_grouping": {
             "published_ztf_feature_count": 1,
@@ -228,7 +229,8 @@ def test_reconstructs_published_model_features_from_pinned_selection_rules():
     assert result["training_approval"] == "NOT_GRANTED"
     assert result["training_algorithm"] == "BalancedRandomForestClassifier"
     assert result["split_policy"]["random_state"] is None
-    assert result["source_label_order"] == ["A", "B"]
+    assert result["notebook_reporting_label_order"] == ["A", "B"]
+    assert result["model_probability_order_source"] == "estimator.classes_"
 
 
 def test_model_feature_reconstruction_fails_closed_when_exclusion_columns_are_missing():
