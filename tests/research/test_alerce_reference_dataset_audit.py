@@ -79,12 +79,12 @@ def test_audit_archive_streams_labelled_csv_and_records_hash(tmp_path: Path):
         _write_member(
             archive,
             "dataset/features_for_lc_classifier_20200609.csv",
-            b"oid,feature\n",
+            b"oid,feature\n123,0.1\n789,0.2\n",
         )
         _write_member(
             archive,
             "dataset/ALeRCE_lc_classifier_outputs_ZTF_unlabeled_set_20200609.csv",
-            b"oid,prediction\n",
+            b"oid,prediction\n999,AGN\n",
         )
 
     result = audit_archive(archive_path)
@@ -92,6 +92,10 @@ def test_audit_archive_streams_labelled_csv_and_records_hash(tmp_path: Path):
     assert set(result["archive_members"]) == EXPECTED_MEMBERS
     assert result["labelled_set"]["row_count"] == 2
     assert result["labelled_set"]["unique_nonempty_object_ids"] == 2
+    assert result["other_archive_csvs"]["features_for_lc_classifier_20200609.csv"]["row_count"] == 2
+    assert result["identifier_crosswalks"]["labelled_to_features"]["intersection_ids"] == 1
+    assert result["identifier_crosswalks"]["labelled_to_features"]["left_ids_missing_from_right"] == 1
+    assert result["identifier_crosswalks"]["labelled_to_unlabeled_outputs"]["intersection_ids"] == 0
     assert result["archive"]["actual_md5"]
     assert result["archive"]["sha256"]
     assert result["archive"]["md5_match"] is False
