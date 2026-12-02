@@ -58,7 +58,9 @@
       "Training approval remains NOT_GRANTED.",
       "Traceability improvement is documented qualitatively; no before/after traceability metric was collected, so it is not represented as a measured metric.",
       "The labelled CSV audit is extended to inspect the feature CSV and unlabeled-output CSV, including OID set crosswalks and hashes; unit fixtures were extended to cover overlaps and non-overlaps.",
-      "The updated all-member audit has not yet been executed against the 1.12 GB published archive; no new archive-member counts or crosswalk results are claimed."
+      "The updated all-member audit has not yet been executed against the 1.12 GB published archive; no new archive-member counts or crosswalk results are claimed.",
+      "CI run 46872971401 identified a formatting-only failure in the newly added archive-crosswalk assertions; no test failure was observed because the test stage was skipped.",
+      "The test assertions were reformatted in commit 02edad08b9895537f11a1e559d4890e433afe71b; exact-head CI rerun is pending."
     ]
   },
   "failure_analysis": {
@@ -66,7 +68,8 @@
     "root_causes": [
       "The benchmark registry and audit report used a generic license placeholder even though the versioned Zenodo record declares CC BY 4.0.",
       "The registry archive size differed from the exact acquired archive size.",
-      "The non-numeric OID diagnostic could be misread without an explicit statement that source IDs are strings."
+      "The non-numeric OID diagnostic could be misread without an explicit statement that source IDs are strings.",
+      "The first all-member audit extension passed through code editing but its new test assertions were not Ruff-formatted, so the Format Check stopped downstream CI before tests ran."
     ]
   },
   "knowledge_extraction": {
@@ -80,6 +83,7 @@
   "regression": {
     "status": "NOT_VERIFIED",
     "open_blockers": [
+      "Confirm Ruff format, lint, lifecycle validation and the archive audit tests pass on the updated PR head.",
       "Run exact-head format, lint, lifecycle validation, research audit tests and the complete CI suite.",
       "Re-run the frozen ALeRCE archive acquisition and all-three-CSV audit on the updated code; review the feature and unlabeled table schemas, row counts, ID uniqueness and crosswalk results.",
       "Determine whether the published feature table contains a complete, label-joinable feature cohort and whether its feature definitions match any product feature contract; do not assume compatibility.",
