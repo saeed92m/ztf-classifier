@@ -98,10 +98,7 @@ def test_audit_archive_streams_labelled_csv_and_records_hash(tmp_path: Path):
         ]
         == 2
     )
-    assert (
-        result["identifier_crosswalks"]["labelled_to_features"]["intersection_ids"]
-        == 1
-    )
+    assert result["identifier_crosswalks"]["labelled_to_features"]["intersection_ids"] == 1
     assert (
         result["identifier_crosswalks"]["labelled_to_features"][
             "left_ids_missing_from_right"
