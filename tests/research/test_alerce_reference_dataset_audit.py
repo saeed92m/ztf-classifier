@@ -58,7 +58,6 @@ def test_audit_rows_reads_published_alerce_label_column():
     assert result["class_counts"] == {"AGN": 1, "SNIa": 1}
 
 
-
 def test_identity_sample_is_deterministic_and_stratified():
     candidates = {}
     for class_index in range(15):
@@ -119,7 +118,6 @@ def test_identity_sample_fails_closed_when_a_class_has_too_few_valid_rows():
     )
     assert result["status"] == "NOT_POSSIBLE"
     assert result["insufficient_valid_rows_by_class"] == {"CLASS_A": 5}
-
 
 
 def test_audit_rows_builds_fixed_stratified_identity_sample():
