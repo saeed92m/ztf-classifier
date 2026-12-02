@@ -30,7 +30,7 @@
   "ground_truth_provenance": {
     "kind": "external labels/reference dataset",
     "is_model_agreement": false,
-    "note": "ALeRCE predictions are not ground truth; use this snapshot to reproduce the historical reference pipeline and to compare feature/classifier parity."
+    "note": "ALeRCE labels are catalogue-derived reference labels, not independent astrophysical ground truth. The publisher identifies the labelled set as the Section 2.2 labelled sample; the companion feature and model-output files are for the unlabeled ZTF set and must not be joined to labelled records without an exact identifier crosswalk."
   },
   "input_contract": {
     "adapter": "alerce_reference_frozen_20200609",
@@ -72,5 +72,17 @@
     "kind": "independent historical reference evidence",
     "is_ground_truth": false
   },
-  "benchmark_code_version": "benchmark-registry-v1"
+  "benchmark_code_version": "benchmark-registry-v1",
+  "source_citation": {
+    "title": "The ALeRCE Light Curve Classifier: labeled set, features, and classifications",
+    "authors": "Sánchez-Sáez et al.",
+    "year": 2020,
+    "doi": "10.5281/zenodo.4279623",
+    "url": "https://zenodo.org/records/4279623"
+  },
+  "archive_member_roles": {
+    "labeled_set_lc_classifier_SanchezSaez_2020.csv": "Publisher describes this as the labelled set in Section 2.2 of the associated paper.",
+    "features_for_lc_classifier_20200609.csv": "Publisher describes this as features computed for the unlabeled ZTF set through 2020-06-09; do not assume these rows/features belong to the labelled set.",
+    "ALeRCE_lc_classifier_outputs_ZTF_unlabeled_set_20200609.csv": "Publisher describes this as model probabilities and predictions for the unlabeled ZTF set through 2020-06-09; not ground-truth labels."
+  }
 }
