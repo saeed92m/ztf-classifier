@@ -153,12 +153,28 @@ jobs:
             --archive "$root/files_for_lc_classifier_SanchezSaez2020.tar.gz" \
             --output "$root/alerce_dataset_audit.json"
 
+      - name: Install DR24 HATS crossmatch dependencies
+        run: |
+          python -m pip install --disable-pip-version-check \
+            "lsdb==0.10.4" \
+            "s3fs>=2026.9.0,<2027.0.0"
+
+      - name: Crossmatch fixed ALeRCE identity sample against DR24
+        run: |
+          set -euo pipefail
+          root="reports/scientific_validation/frozen_reference/${{ matrix.benchmark }}"
+          python scripts/audit_alerce_dr24_identity_sample.py \
+            --audit "$root/alerce_dataset_audit.json" \
+            --output "$root/dr24_identity_crossmatch.json" \
+            --code-version "$GITHUB_SHA"
+
       - name: Remove large source archive before artifact upload
         if: always()
         run: |
           find reports/scientific_validation/frozen_reference -type f \
             ! -name 'evidence_manifest.json' \
-            ! -name 'alerce_dataset_audit.json' -delete
+            ! -name 'alerce_dataset_audit.json' \
+            ! -name 'dr24_identity_crossmatch.json' -delete
 
       - name: Upload immutable-reference evidence
         if: always()
@@ -168,6 +184,7 @@ jobs:
           path: |
             reports/scientific_validation/frozen_reference/${{ matrix.benchmark }}/evidence_manifest.json
             reports/scientific_validation/frozen_reference/${{ matrix.benchmark }}/alerce_dataset_audit.json
+            reports/scientific_validation/frozen_reference/${{ matrix.benchmark }}/dr24_identity_crossmatch.json
           if-no-files-found: error
 
   scheduled-scientific-validation:
