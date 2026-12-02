@@ -261,6 +261,10 @@ def run_crossmatch(
             "sensitivity_radius_arcsec": SENSITIVITY_RADIUS_ARCSEC,
             "neighbor_policy": "retain all candidates within 10 arcsec",
             "unmatched_policy": "retain each unmatched sample object",
+            "coordinate_unit": "degrees",
+            "coordinate_frame": "NOT_DECLARED_IN_LABELLED_CSV",
+            "coordinate_epoch": "NOT_DECLARED_IN_LABELLED_CSV",
+            "epoch_propagation": "not applied; source-catalogue epoch and proper motion are not established",
             "identity_policy": "positional candidates only; no physical identity confirmation",
         },
         "summary": {
