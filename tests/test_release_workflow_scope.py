@@ -371,5 +371,7 @@ def test_windows_preview_upload_allows_same_repo_acceptance_branches() -> None:
         ROOT / ".github" / "workflows" / "windows-desktop-shell-spike.yml"
     ).read_text(encoding="utf-8")
 
-    assert "github.event.pull_request.head.repo.full_name == github.repository" in workflow
+    assert (
+        "github.event.pull_request.head.repo.full_name == github.repository" in workflow
+    )
     assert "startsWith(github.head_ref, 'docs/acceptance/')" in workflow
