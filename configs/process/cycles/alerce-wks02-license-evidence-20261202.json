@@ -27,6 +27,11 @@
       "source": "Zenodo record 4279623, publisher file-description section",
       "status": "VERIFIED",
       "detail": "The publisher states that the labelled CSV is the Section 2.2 labelled set, while the companion feature CSV and model-output CSV refer to the unlabeled ZTF set through 2020-06-09."
+    },
+    {
+      "source": "GitHub Actions run 46872971435, artifact 15597459896",
+      "status": "VERIFIED",
+      "detail": "The updated audit reacquired the pinned 1,121,636,335-byte Zenodo archive, verified MD5 and SHA-256, and streamed all three CSV members."
     }
   ],
   "baseline": {
@@ -70,7 +75,11 @@
       "The assertion was adjusted to Ruff's canonical layout in commit 6535aed48d7e1ced06662d4a5c40a39be15d25b2; exact-head checks are pending.",
       "CI run 46873469067 again stopped at Format Check on the same assertion's canonical wrapping; no test stage ran.",
       "The assertion now matches the Ruff-reported canonical form in commit e388ac230d9ffccc8a5be86bf62fe9ff67c74ce4; a fresh exact-head check is pending.",
-      "The benchmark registry and WKS-02 audit note now preserve the publisher-declared role of each of the three archive CSV members and the dataset citation."
+      "The benchmark registry and WKS-02 audit note now preserve the publisher-declared role of each of the three archive CSV members and the dataset citation.",
+      "All-member audit completed successfully in workflow 46872971435; archive MD5/SHA-256 matched the pinned Zenodo v1 source.",
+      "The labelled set, feature table and output table have 123,496 / 868,371 / 868,371 rows and unique OIDs respectively; no duplicate OID groups were found.",
+      "Exact OID crosswalk: all 123,496 labelled OIDs appear in both companion tables. This is not treated as proof of physical identity or independent validation.",
+      "Feature schema comparison: 0 of the frozen 42 v0.2 feature names occur in the 184-column ALeRCE feature table."
     ]
   },
   "failure_analysis": {
@@ -90,21 +99,23 @@
       "The record-level license must be read from the exact published Zenodo version; Zenodo defaults must not be assumed.",
       "CC BY 4.0 resolves the record's declared reuse license but does not independently establish upstream label authority or astrophysical truth.",
       "A license pass is only one WKS-02 requirement; source identity, label provenance, cohort selection and leakage-safe splits remain open.",
-      "The frozen ALeRCE archive's feature table is explicitly described by the publisher as belonging to the unlabeled ZTF set; it must not be treated as the labelled cohort's feature table without an exact OID crosswalk."
+      "The frozen ALeRCE archive's feature table is explicitly described by the publisher as belonging to the unlabeled ZTF set; it must not be treated as the labelled cohort's feature table without an exact OID crosswalk.",
+      "The labelled set contains 123,496 unique OIDs and all 15 reference classes; its OID set is a complete subset of the 868,371 OIDs in both the feature table and the unlabeled-output table.",
+      "The feature and unlabeled-output tables have identical OID-set hashes. This table-level overlap is surprising relative to the publisher's 'unlabeled set' description and requires scientific interpretation.",
+      "The 184-column ALeRCE feature table has zero exact-name overlap with the frozen 42-feature V02_FEATURES schema; it is not directly compatible with the v0.2 model.",
+      "The labelled set contains RA, Dec, source and id_source fields, enabling a deterministic positional-association pilot against DR24."
     ]
   },
   "regression": {
     "status": "NOT_VERIFIED",
     "open_blockers": [
-      "Confirm the final exact-head Ruff format check passes after commit e388ac230d9ffccc8a5be86bf62fe9ff67c74ce4.",
-      "Confirm the final Ruff format check passes after commit 6535aed48d7e1ced06662d4a5c40a39be15d25b2.",
-      "Confirm Ruff format, lint, lifecycle validation and the archive audit tests pass on the updated PR head.",
-      "Run exact-head format, lint, lifecycle validation, research audit tests and the complete CI suite.",
-      "Re-run the frozen ALeRCE archive acquisition and all-three-CSV audit on the updated code; review the feature and unlabeled table schemas, row counts, ID uniqueness and crosswalk results.",
-      "Determine whether the published feature table contains a complete, label-joinable feature cohort and whether its feature definitions match any product feature contract; do not assume compatibility.",
-      "Complete label-source limitations, object-level grouping, duplicate/conflict handling and leakage-safe split review before WKS-02 approval.",
-      "Do not train until WKS-02 source and cohort approval is complete.",
-      "Review measured OID intersections against the publisher-declared roles; do not use unlabeled-set features or predictions as training features/labels for the labelled cohort."
+      "Run the final exact-head CI suite after the latest documentation and cycle-record commits.",
+      "Build a deterministic 100-object stratified sample from the frozen labelled CSV, preserving OID, class, RA, Dec, source and id_source.",
+      "Crossmatch the fixed sample against DR24 Objects HATS at 1 arcsec, with a 10 arcsec sensitivity pass; retain all candidate matches and separations.",
+      "Explain the full labelled-OID overlap with the publisher-described unlabeled feature/output tables before any use of those companion rows.",
+      "Do not use the 184-column ALeRCE features as v0.2 model inputs; exact feature-name overlap with the frozen 42-feature schema is zero.",
+      "Review label-source provenance, coordinate provenance, association ambiguity, object grouping and leakage-safe splits before WKS-02 approval.",
+      "Do not train until WKS-02 source and cohort approval is complete."
     ]
   },
   "decision": "REVISE",
