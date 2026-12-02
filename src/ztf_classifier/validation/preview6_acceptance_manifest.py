@@ -49,7 +49,9 @@ def validate_manifest(
     if not isinstance(release_scope, dict):
         return errors + ["release_scope must be a JSON object"]
     if release_scope.get("profile") != "FULL_WORKSHEET_DEMONSTRATOR":
-        errors.append("release_scope.profile must identify the full worksheet demonstrator")
+        errors.append(
+            "release_scope.profile must identify the full worksheet demonstrator"
+        )
     basis = release_scope.get("worksheet_basis")
     if not isinstance(basis, dict):
         errors.append("release_scope.worksheet_basis must be a JSON object")
@@ -133,13 +135,9 @@ def validate_manifest(
         if (
             not isinstance(requirements, list)
             or not requirements
-            or not all(
-                isinstance(item, str) and item.strip() for item in requirements
-            )
+            or not all(isinstance(item, str) and item.strip() for item in requirements)
         ):
-            errors.append(
-                f"{claim_id}.evidence_requirements must be a non-empty list"
-            )
+            errors.append(f"{claim_id}.evidence_requirements must be a non-empty list")
 
         evidence = claim.get("evidence", [])
         if not isinstance(evidence, list):
