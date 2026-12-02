@@ -42,6 +42,19 @@ def test_audit_rows_preserves_source_native_taxonomy_without_mapping():
     assert result["class_counts"] == {"SOURCE_NATIVE_LABEL": 1}
 
 
+def test_audit_rows_reads_published_alerce_label_column():
+    result = audit_rows(
+        [
+            {"oid": "123", "classALeRCE": "AGN"},
+            {"oid": "456", "classALeRCE": "SNIa"},
+        ],
+        ["oid", "classALeRCE"],
+    )
+
+    assert result["label_column"] == "classALeRCE"
+    assert result["class_counts"] == {"AGN": 1, "SNIa": 1}
+
+
 def test_audit_rows_fails_closed_when_required_columns_are_missing():
     with pytest.raises(ValueError, match="Required columns missing"):
         audit_rows([{"source_id": "1", "label": "AGN"}], ["source_id", "label"])
