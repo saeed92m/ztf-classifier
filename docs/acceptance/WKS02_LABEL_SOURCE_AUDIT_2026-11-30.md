@@ -170,3 +170,36 @@ No source epoch exceeded MJD 59830, the documented DR14 public-data cutoff used 
 The first implementation tested one assumed `feat_dynamic_real` alignment. That assumption is not accepted. The audit code has been revised to test preceding/following offsets, signed/absolute adjacent-MJD differences, and elapsed-time-from-first alternatives. Do not interpret the preliminary delta_t mismatch counters from run 46625056659. Review the revised report before using this field.
 
 **Disposition remains unchanged:** source release lineage NOT VERIFIED; WKS-02 PARTIAL; StarEmbed not approved for model training.
+
+
+## Addendum — ALeRCE frozen-reference license verified (2026-12-02)
+
+The versioned Zenodo record for **v1** explicitly lists **Creative Commons Attribution 4.0 International (CC BY 4.0)** in its Rights section:
+
+- Record: https://zenodo.org/records/4279623
+- DOI: `10.5281/zenodo.4279623`
+- Published version: `v1`, 2020-11-18
+- License: CC BY 4.0
+- License text: https://creativecommons.org/licenses/by/4.0/
+
+The acquired archive was independently checked against the publisher's MD5:
+`f0c8c47fb530613718a3cf0c4678a3e4` (match). Its SHA-256 is
+`427c258d7c53d8709845818add42af71968887f81271b39e568ba7e384952878`;
+its exact size is 1,121,636,335 bytes.
+
+The labelled CSV audit found 123,496 rows, 123,496 unique non-empty string OIDs,
+15 observed source-native classes, no duplicate OID groups, no conflicting labels,
+and no null OIDs or labels. Non-numeric OIDs are expected source-native strings;
+they are not treated as invalid identifiers.
+
+**Revised disposition:** the publisher-declared license is VERIFIED. The dataset
+is still **NOT APPROVED as the Preview 6 training cohort**. ALeRCE labels remain
+weak catalogue-reference labels, not independent astrophysical ground truth.
+The current audit verifies archive integrity and the labelled CSV only; it checks
+that the feature and unlabeled-output CSV members exist, but does not audit their
+internal schemas or contents. A reproducible labelled cohort, source identity
+association, ambiguity accounting, leakage-safe splits, and separate independent
+evaluation remain open. Training approval remains `NOT_GRANTED`.
+
+This addendum does not change the v0.2.0 baseline, Preview 5, model artifacts,
+class order, or scientific acceptance criteria.
