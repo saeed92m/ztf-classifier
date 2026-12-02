@@ -52,6 +52,7 @@ def _passing_manifest(commit: str) -> dict:
         "claims": claims,
     }
 
+
 def test_preview6_installer_and_release_assets_have_distinct_version() -> None:
     installer = (ROOT / "packaging/windows/installer.nsi").read_text(encoding="utf-8")
     workflow = (ROOT / ".github/workflows/windows-desktop-shell-spike.yml").read_text(
@@ -153,7 +154,6 @@ def test_current_worksheet_manifest_is_full_scope_not_runtime_pass() -> None:
     assert validate_manifest(manifest, "b" * 40, ROOT) == []
 
 
-
 def test_full_scope_decision_supersedes_phase_one_only_decision() -> None:
     current = (
         ROOT / "docs/acceptance/PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-02.md"
@@ -165,6 +165,7 @@ def test_full_scope_decision_supersedes_phase_one_only_decision() -> None:
     assert "WKS-01 through WKS-15" in current
     assert "FULL SCOPE APPROVED" in current
     assert "Superseded for Preview 6 scope on 2026-12-02" in historical
+
 
 def test_manifest_accepts_full_worksheet_scope() -> None:
     commit = "b" * 40
@@ -182,7 +183,8 @@ def test_manifest_rejects_missing_claims_and_invalid_scope_assignments() -> None
     errors = validate_manifest(manifest, commit, ROOT)
     assert any("missing worksheet claims: WKS-15" in error for error in errors)
     assert any(
-        "WKS-01 is in the full worksheet scope and must be IN_SCOPE" in error for error in errors
+        "WKS-01 is in the full worksheet scope and must be IN_SCOPE" in error
+        for error in errors
     )
     assert any("development_plan_wks must be empty" in error for error in errors)
 
@@ -195,9 +197,10 @@ def test_release_evidence_uses_real_workflow_and_job_names() -> None:
         "Product Scope Audit",
         "Scientific Validation",
     )
-    assert "Verify immutable historical ALeRCE reference" in REQUIRED_JOBS[
-        "Scientific Validation"
-    ]
+    assert (
+        "Verify immutable historical ALeRCE reference"
+        in REQUIRED_JOBS["Scientific Validation"]
+    )
     assert CURRENT_WINDOWS_REQUIRED_JOBS == (
         "Windows runtime, installer and install/uninstall smoke",
     )
@@ -242,6 +245,7 @@ def test_required_jobs_pass_even_when_non_release_publish_job_is_skipped() -> No
     assert len(verified) == 1
     assert verified[0]["conclusion"] == "success"
 
+
 def test_full_worksheet_release_gate_blocks_until_all_claim_adapters_exist() -> None:
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     assert manifest["release_scope"]["profile"] == RELEASE_PROFILE
@@ -257,9 +261,7 @@ def test_full_worksheet_release_gate_blocks_until_all_claim_adapters_exist() -> 
         "WKS-15",
     }
     with pytest.raises(ValueError, match="missing evidence adapters"):
-        require_full_worksheet_claims(
-            {claim_id: {} for claim_id in implemented_claims}
-        )
+        require_full_worksheet_claims({claim_id: {} for claim_id in implemented_claims})
 
     passing_claims = {
         claim_id: {
