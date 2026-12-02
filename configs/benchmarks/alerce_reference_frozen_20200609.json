@@ -151,6 +151,37 @@
       "inferred_external_or_metadata_feature_count": 10,
       "basis": "The paper reports 142 ZTF-derived features and 10 other features. The 10 names are inferred from the reconstructed input schema and paper descriptions; verify each upstream field's provenance before reuse.",
       "validation_status": "SOURCE_NAME_INFERRED_NOT_INDEPENDENTLY_VALIDATED"
+    },
+    "algorithm": "imbalanced-learn BalancedRandomForestClassifier",
+    "estimators_per_hierarchical_component": 500,
+    "hierarchical_model_components": [
+      "root: Periodic/Stochastic/Transient",
+      "Periodic subclass model",
+      "Stochastic subclass model",
+      "Transient subclass model"
+    ],
+    "label_order": [
+      "SNIa",
+      "SNIbc",
+      "SNII",
+      "SLSN",
+      "QSO",
+      "AGN",
+      "Blazar",
+      "YSO",
+      "CV/Nova",
+      "LPV",
+      "E",
+      "DSCT",
+      "RRL",
+      "CEP",
+      "Periodic-Other"
+    ],
+    "split_policy": {
+      "test_size": 0.2,
+      "stratified_by": "original 15-class label",
+      "random_state": null,
+      "reproducibility_note": "The public notebook does not specify random_state in train_test_split; the exact historical split cannot be reconstructed from the notebook alone."
     }
   }
 }
