@@ -50,6 +50,10 @@ def _valid_reports() -> tuple[dict, dict, str]:
             "conflicting_label_object_ids": 0,
             "null_object_id_rows": 0,
             "null_label_rows": 0,
+            "source_counts": {"TEST": 100},
+            "id_source_counts": {"CAT": 100},
+            "blank_source_rows": 0,
+            "blank_id_source_rows": 0,
             "class_counts": {
                 name: 8234 if index == 0 else 8233
                 for index, name in enumerate(classes)
