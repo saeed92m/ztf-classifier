@@ -25,6 +25,111 @@ EXPECTED_MEMBERS = {
 ARCHIVE_MD5 = "f0c8c47fb530613718a3cf0c4678a3e4"
 OBJECT_ID_COLUMN = "oid"
 LABEL_COLUMN_CANDIDATES = ("classALeRCE", "class")
+IDENTITY_SAMPLE_SEED = "20261202"
+IDENTITY_SAMPLE_SIZE = 100
+IDENTITY_SAMPLE_PER_CLASS = 6
+
+
+def _build_identity_sample(
+    candidates_by_class: dict[str, list[dict]],
+    *,
+    valid_coordinate_rows: int,
+    invalid_coordinate_rows: int,
+    invalid_coordinates_by_class: dict[str, int],
+    missing_columns: list[str] | None = None,
+) -> dict:
+    """Build a deterministic, class-stratified sample for positional review."""
+    missing = sorted(missing_columns or [])
+    if missing:
+        return {
+            "status": "NOT_POSSIBLE",
+            "reason": "Required source-coordinate/provenance columns are missing.",
+            "missing_columns": missing,
+        }
+
+    classes = sorted(candidates_by_class)
+    minimum_required = IDENTITY_SAMPLE_PER_CLASS * len(classes)
+    if not classes or minimum_required > IDENTITY_SAMPLE_SIZE:
+        return {
+            "status": "NOT_POSSIBLE",
+            "reason": "Observed class count exceeds the fixed sample capacity.",
+            "observed_class_count": len(classes),
+            "sample_size_target": IDENTITY_SAMPLE_SIZE,
+        }
+
+    insufficient = {
+        name: len(candidates_by_class[name])
+        for name in classes
+        if len(candidates_by_class[name]) < IDENTITY_SAMPLE_PER_CLASS
+    }
+    if insufficient:
+        return {
+            "status": "NOT_POSSIBLE",
+            "reason": "At least one class has fewer than six valid-coordinate candidates.",
+            "insufficient_valid_rows_by_class": insufficient,
+            "valid_coordinate_rows": valid_coordinate_rows,
+            "invalid_coordinate_rows": invalid_coordinate_rows,
+        }
+
+    ordered = {
+        name: sorted(
+            candidates_by_class[name],
+            key=lambda item: item["selection_hash"],
+        )
+        for name in classes
+    }
+    selected = {
+        name: list(ordered[name][:IDENTITY_SAMPLE_PER_CLASS])
+        for name in classes
+    }
+    remaining = IDENTITY_SAMPLE_SIZE - sum(len(rows) for rows in selected.values())
+    allocation_order = sorted(
+        classes,
+        key=lambda name: (-len(ordered[name]), name),
+    )
+    while remaining:
+        made_progress = False
+        for name in allocation_order:
+            next_index = len(selected[name])
+            if next_index < len(ordered[name]):
+                selected[name].append(ordered[name][next_index])
+                remaining -= 1
+                made_progress = True
+                if remaining == 0:
+                    break
+        if not made_progress:
+            return {
+                "status": "NOT_POSSIBLE",
+                "reason": "The valid-coordinate population cannot fill the fixed sample.",
+                "valid_coordinate_rows": valid_coordinate_rows,
+                "invalid_coordinate_rows": invalid_coordinate_rows,
+            }
+
+    objects = [
+        item
+        for name in classes
+        for item in selected[name]
+    ]
+    objects.sort(key=lambda item: (item["classALeRCE"], item["selection_hash"]))
+    canonical = json.dumps(objects, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return {
+        "status": "READY",
+        "selection_seed": IDENTITY_SAMPLE_SEED,
+        "selection_method": (
+            "SHA-256 rank of seed|oid; six valid-coordinate objects per observed class, "
+            "then deterministic round-robin extras ordered by descending class population "
+            "and class name."
+        ),
+        "sample_size": len(objects),
+        "sample_size_target": IDENTITY_SAMPLE_SIZE,
+        "base_objects_per_class": IDENTITY_SAMPLE_PER_CLASS,
+        "valid_coordinate_rows": valid_coordinate_rows,
+        "invalid_coordinate_rows": invalid_coordinate_rows,
+        "invalid_coordinates_by_class": dict(sorted(invalid_coordinates_by_class.items())),
+        "sample_class_counts": dict(sorted(Counter(item["classALeRCE"] for item in objects).items())),
+        "sample_sha256": hashlib.sha256(canonical).hexdigest(),
+        "objects": objects,
+    }
 
 
 def _digest(path: Path, algorithm: str) -> str:
@@ -62,6 +167,12 @@ def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
     class_counts: Counter[str] = Counter()
     column_nulls: Counter[str] = Counter()
     malformed_ids = 0
+    identity_candidates: dict[str, list[dict]] = {}
+    valid_coordinate_rows = 0
+    invalid_coordinate_rows = 0
+    invalid_coordinates_by_class: Counter[str] = Counter()
+    sample_columns = {"ra", "dec", "source", "id_source"}
+    missing_sample_columns = sorted(sample_columns.difference(fieldnames))
 
     for row in rows:
         row_count += 1
@@ -87,7 +198,41 @@ def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
         else:
             class_counts[label] += 1
 
+        if oid and label and not missing_sample_columns:
+            try:
+                ra = float(row.get("ra", ""))
+                dec = float(row.get("dec", ""))
+            except (TypeError, ValueError):
+                ra = float("nan")
+                dec = float("nan")
+            if math.isfinite(ra) and math.isfinite(dec) and 0.0 <= ra < 360.0 and -90.0 <= dec <= 90.0:
+                valid_coordinate_rows += 1
+                selection_hash = hashlib.sha256(
+                    f"{IDENTITY_SAMPLE_SEED}|{oid}".encode("utf-8")
+                ).hexdigest()
+                identity_candidates.setdefault(label, []).append(
+                    {
+                        "oid": oid,
+                        "classALeRCE": label,
+                        "ra": ra,
+                        "dec": dec,
+                        "source": str(row.get("source", "") or "").strip(),
+                        "id_source": str(row.get("id_source", "") or "").strip(),
+                        "selection_hash": selection_hash,
+                    }
+                )
+            else:
+                invalid_coordinate_rows += 1
+                invalid_coordinates_by_class[label] += 1
+
     observed_classes = set(class_counts)
+    identity_sample = _build_identity_sample(
+        identity_candidates,
+        valid_coordinate_rows=valid_coordinate_rows,
+        invalid_coordinate_rows=invalid_coordinate_rows,
+        invalid_coordinates_by_class=dict(invalid_coordinates_by_class),
+        missing_columns=missing_sample_columns,
+    )
 
     conflicting_ids = sorted(
         oid for oid, labels in labels_by_id.items()
@@ -119,6 +264,7 @@ def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
         "column_null_counts": dict(sorted(column_nulls.items())),
         "label_column": label_column,
         "columns": fieldnames,
+        "identity_sample": identity_sample,
         "_object_ids": ids,
     }
 
