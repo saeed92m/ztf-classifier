@@ -409,6 +409,10 @@ def reconstruct_model_input_features(
     overlap = sorted(set(model_features).intersection(baseline))
     expected_count = int(training_code.get("paper_feature_count", 0))
     feature_count = len(model_features)
+    feature_grouping = training_code.get("feature_grouping", {})
+    inferred_external_features = list(
+        feature_grouping.get("inferred_external_or_metadata_feature_names", [])
+    )
     return {
         "status": (
             "RECONSTRUCTED_SOURCE_LEVEL"
@@ -430,6 +434,22 @@ def reconstruct_model_input_features(
         "baseline_feature_count": len(baseline),
         "exact_name_overlap_with_v0_2": overlap,
         "exact_name_overlap_count": len(overlap),
+        "feature_grouping": {
+            "published_ztf_feature_count": feature_grouping.get(
+                "published_ztf_feature_count"
+            ),
+            "inferred_external_or_metadata_feature_names": inferred_external_features,
+            "inferred_external_or_metadata_feature_count": len(
+                inferred_external_features
+            ),
+            "inferred_external_features_present": all(
+                name in model_features for name in inferred_external_features
+            ),
+            "basis": feature_grouping.get("basis"),
+            "validation_status": feature_grouping.get(
+                "validation_status", "NOT_PROVIDED"
+            ),
+        },
         "exact_name_comparison_note": (
             "Exact string comparison only; zero overlap does not prove scientific "
             "non-equivalence or establish a valid feature mapping."
@@ -629,6 +649,7 @@ def audit_archive(
                 "This population overlap is not a contradiction and does not turn classifier outputs into ground-truth labels.",
                 "The crosswalk is exact ZTF OID equality in the archive tables; it is not an independent astrometric confirmation of astrophysical identity.",
                 "The 152-feature list is reconstructed from a pinned public training notebook and archive column header; the notebook was not executed in this audit.",
+                "The paper reports 142 ZTF-derived features plus 10 other features; names for the 10 external/metadata inputs are source-name inferences and are not independently validated here.",
                 "Exact-name feature overlap with v0.2 is a schema comparison only; no automatic feature mapping is implied.",
                 "Object-ID uniqueness does not establish independence from other benchmark sources.",
                 "The frozen 2020-06-09 snapshot is not a live DR24 dataset.",
