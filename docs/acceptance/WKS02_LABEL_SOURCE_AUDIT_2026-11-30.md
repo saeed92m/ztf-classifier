@@ -37,14 +37,17 @@ A dataset is not accepted because it is public, because it contains a column cal
 - The NADC CSV direct download is `https://nadc.china-vo.org/res/file_upload/download?id=47413`. A direct download attempt in this session failed; the prior audit file is therefore not independently revalidated against the official download.
 - **Disposition:** strongest current WKS-02 candidate, but **NOT APPROVED**. Required gates: exact NADC file/hash reconciliation, source-level component filtering, Gaia commercial-rights clarification, resolution/exclusion of the 81 conflicts, taxonomy crosswalk, and bounded DR24 identity association.
 
-### 2.3 ALeRCE
+### 2.3 ALeRCE — frozen reference snapshot
 
-- The official ALeRCE TAP documentation describes public TAP access to object, detection, feature and probability tables, including the ZTF schema. It recommends TAP for programmatic queries.
-- The repository's frozen v0.2 benchmark contains 150 objects, 15 classes and 10 objects per class. Its labels are explicitly ALeRCE reference/weak labels, not independent astrophysical ground truth.
-- The current `alerce_reference` manifest declares `evaluation_role=reference_system`, a reference-system taxonomy, and `is_ground_truth=false`.
-- The official TAP access material inspected for this audit does not establish a clear data-file license or redistribution permission for a pinned classification-label export. Public query access alone is not treated as a redistribution license.
-- ALeRCE outputs may be useful for a clearly named reference-agreement or weak-label experiment. They must not be reported as independent scientific truth. Any use as a training-label source requires explicit label semantics, a pinned query/retrieval snapshot, a rights review, and a separately held-out independent evaluation design.
-- **Disposition:** conditional reference/weak-label candidate only; not approved as the WKS-02 cohort.
+- Official frozen record: [Zenodo 4279623](https://zenodo.org/records/4279623), v1, published 2020-11-18, data cutoff 2020-06-09. The record's Rights metadata confirms **CC BY 4.0**. This resolves the licence uncertainty for this frozen archive only; it does not automatically establish rights for live TAP data or other exports.
+- The archive hash is MD5 `f0c8c47fb530613718a3cf0c4678a3e4` (matched) and SHA-256 `427c258d7c53d8709845818add42af71968887f81271b39e568ba7e384952878`. The archive size is 1,121,636,335 bytes. All three published CSV members are present.
+- The labelled CSV contains 123,496 rows and 123,496 unique non-empty OIDs, 15 observed classes, zero duplicate OID groups, zero conflicting-label OIDs, zero null OIDs and zero null labels. These remain catalogue-derived reference labels, not independent astrophysical ground truth.
+- The companion feature and classifier-output tables each contain 868,371 rows. The exact OID crosswalk finds all 123,496 labelled OIDs in both tables, with zero labelled IDs missing. This is a measured table-level subset relation. It is consistent with the paper's description of a broader 868,371-source ZTF classification population with at least six g- or r-band detections; it is not evidence that the labelled and prediction populations are disjoint, and predictions are not ground-truth labels.
+- The feature CSV has 184 columns including the OID column. The public training notebook is pinned to repository commit `6142723aeb886d3adfeccf132c62e9c23ac75bdf`, notebook Git blob `defeae12ab7094c343894714222f67b51c0c8385`. Its 29-column exclusion list plus removal of `Mean_1` and `Mean_2` reconstructs 152 model-input features, matching the 152 features reported in [Sánchez-Sáez et al.](https://arxiv.org/abs/2008.03311). The reconstructed ordered 152-feature list has zero exact-name overlap with the frozen v0.2 42-feature schema. This is an exact-name comparison only; it does not prove scientific non-equivalence or provide a feature mapping.
+- The training notebook was inspected at source level but was **not executed** against the archive in this audit. The 152-feature reconstruction is not evidence that the original training run or model artifact has been reproduced.
+- The frozen archive licence is CC BY 4.0 and the public training-code repository declares MIT. Preserve attribution to the dataset authors and cite the paper. Do not assume these rights approve a new training cohort or redistribution of other upstream catalogues.
+- The fixed 100-object, class-stratified identity sample and DR24 positional-association pilot are implemented in the research branch. The source-backed heavy run has not yet completed. Positional candidates must remain distinct from confirmed physical-source identities.
+- **Disposition:** frozen archive rights and archive integrity are verified; the source-level 152-feature schema is reconstructed; **WKS-02 remains NOT APPROVED**. Training approval remains `NOT_GRANTED` pending source identity association, label suitability review, leakage-safe cohort definition and independent evaluation design.
 
 ### 2.4 Excluded candidate families
 
@@ -270,3 +273,24 @@ References:
 - ALeRCE cross-match service description: https://iopscience.iop.org/article/10.3847/1538-3881/abe9bc/pdf#page=14
 
 The 100-object sample is an internal diagnostic pilot for source association. It is not a numerical minimum stated in the Park acceptance worksheet and it is not an approved training cohort.
+
+
+## Addendum — ALeRCE archive, licence and feature-schema verification (2026-12-02)
+
+This addendum supersedes the earlier Section 2.3 statements that the frozen Zenodo archive licence was unresolved and that the companion tables could not be cross-walked to the labelled set.
+
+### Verified evidence
+
+1. Zenodo record 4279623 v1 identifies the three archive members and the CC BY 4.0 licence.
+2. The downloaded archive's MD5 matches the publisher's checksum. SHA-256 and archive size are recorded in the audit report.
+3. The labelled set contains 123,496 unique OIDs and 15 source-native classes. No duplicate OID groups or conflicting labels were found in the labelled CSV.
+4. All labelled OIDs are present in both the 868,371-row feature table and the 868,371-row classifier-output table. The paper describes the larger population as ZTF sources with at least six g- or r-band detections. This overlap is consistent with the labelled catalogue sample being drawn from the ZTF classification population; it must not be reported as a dataset integrity failure.
+5. The pinned public training notebook and feature CSV header reconstruct the published 152-feature input list. The feature list hash and exact v0.2 name-overlap result are recorded in the generated audit report.
+
+### Remaining limits
+
+- The notebook source was not executed. No historical training run or model artifact has been reproduced.
+- The OID crosswalk is a table-level identifier match. It is not a new astrometric identity adjudication against DR24.
+- The 100-object DR24 association pilot has not yet produced a verified result.
+- ALeRCE labels remain catalogue-derived reference labels, not independent astrophysical truth.
+- **Training remains prohibited until WKS-02 cohort approval is explicitly granted.** No baseline model or feature schema is changed by this audit.
