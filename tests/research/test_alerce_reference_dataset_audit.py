@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import io
 import tarfile
 from pathlib import Path
@@ -177,6 +178,28 @@ def _write_member(archive: tarfile.TarFile, name: str, payload: bytes) -> None:
     info = tarfile.TarInfo(name)
     info.size = len(payload)
     archive.addfile(info, io.BytesIO(payload))
+
+
+def test_alerce_training_source_config_is_pinned_and_not_approved_for_training():
+    root = Path(__file__).resolve().parents[2]
+    config_path = (
+        root / "configs/benchmarks/alerce_reference_frozen_20200609.json"
+    )
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    training_code = config["training_code"]
+
+    assert training_code["repository_commit_sha"] == (
+        "6142723aeb886d3adfeccf132c62e9c23ac75bdf"
+    )
+    assert training_code["notebook_git_blob_sha"] == (
+        "defeae12ab7094c343894714222f67b51c0c8385"
+    )
+    assert len(training_code["excluded_columns"]) == 29
+    assert training_code["additional_dropped_columns"] == ["Mean_1", "Mean_2"]
+    assert training_code["paper_feature_count"] == 152
+    assert training_code["algorithm"] == "imbalanced-learn BalancedRandomForestClassifier"
+    assert training_code["split_policy"]["random_state"] is None
+    assert training_code["training_approval"] == "NOT_GRANTED"
 
 
 def test_reconstructs_published_model_features_from_pinned_selection_rules():
