@@ -210,3 +210,51 @@ evaluation remain open. Training approval remains `NOT_GRANTED`.
 
 This addendum does not change the v0.2.0 baseline, Preview 5, model artifacts,
 class order, or scientific acceptance criteria.
+
+
+## Expanded all-member audit — 2026-12-02
+
+**Workflow:** [46872971435](https://github.com/saeed92m/ztf-classifier/actions/runs/46872971435)  
+**Artifact:** `15597459896` — `frozen-reference-evidence-alerce_reference_frozen_20200609`  
+**Disposition:** `AUDIT_REVIEW_REQUIRED`  
+**Training approval:** `NOT_GRANTED`
+
+The pinned publisher archive was reacquired. Both the expected MD5 and the recorded SHA-256 matched:
+- Archive size: 1,121,636,335 bytes
+- MD5: `f0c8c47fb530613718a3cf0c4678a3e4`
+- SHA-256: `427c258d7c53d8709845818add42af71968887f81271b39e568ba7e384952878`
+
+All three CSV members were streamed and audited:
+
+| Member | Rows | Unique OIDs | Columns | Duplicate OID groups |
+|---|---:|---:|---:|---:|
+| Labelled set | 123,496 | 123,496 | 6 | 0 |
+| Feature table | 868,371 | 868,371 | 184 | 0 |
+| Unlabeled model outputs | 868,371 | 868,371 | 38 | 0 |
+
+The labelled table has 15 classes, no null OIDs, no null labels, no duplicate OID groups and no conflicting labels. It includes `ra`, `dec`, `source` and `id_source`, which makes a controlled positional-association pilot possible.
+
+### Identifier crosswalk finding
+
+Exact string OID comparison found:
+- Labelled set → feature table: 123,496 / 123,496 IDs (100% coverage).
+- Labelled set → unlabeled model outputs: 123,496 / 123,496 IDs (100% coverage).
+- The feature table and output table have the same 868,371-ID set hash.
+
+This is a surprising result because the publisher describes the companion feature and output tables as belonging to the unlabeled ZTF set. The result is an exact table-level identifier overlap only. It does not establish physical-source identity, explain the publisher's "unlabeled" terminology, or prove that the feature values are appropriate for supervised training.
+
+### Feature-schema incompatibility
+
+The ALeRCE feature table has 184 columns. Exact-name comparison with the frozen project `V02_FEATURES` list found **0 of 42** matching names. It is therefore not a direct input table for the frozen v0.2 model. No feature renaming or inferred mapping is permitted.
+
+The ALeRCE predictions and probabilities are outputs of the reference classifier. They are not independent labels and must not be used as ground truth or as an independent evaluation set.
+
+### Next scientific action
+
+1. Build a deterministic 100-object stratified sample from the labelled set, retaining OID, class, coordinates, `source` and `id_source`.
+2. Crossmatch this sample against the DR24 Objects HATS catalogue at 1 arcsec, with a 10 arcsec sensitivity pass.
+3. Preserve every candidate, separation, ambiguity and unmatched result. Treat every positional result as a candidate association, not a confirmed physical identity.
+4. Review source-catalogue semantics and coordinate provenance before approving any cohort.
+5. Re-extract the project's own feature schema from DR24 light curves. Do not train on the 184-column ALeRCE table as if it were the v0.2 feature schema.
+
+No model training or baseline change is authorized by this audit.
