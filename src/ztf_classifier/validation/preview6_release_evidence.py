@@ -131,9 +131,16 @@ def require_full_worksheet_claims(
             or not evidence
             or any(
                 not isinstance(item, dict)
-                or not item.get("reference")
-                or not item.get("sha256")
-                or not item.get("source_revision")
+                or not isinstance(item.get("reference"), str)
+                or not item["reference"].strip()
+                or not isinstance(item.get("sha256"), str)
+                or len(item["sha256"]) != 64
+                or any(
+                    character not in "0123456789abcdef"
+                    for character in item["sha256"].lower()
+                )
+                or not isinstance(item.get("source_revision"), str)
+                or not item["source_revision"].strip()
                 or (
                     release_commit is not None
                     and item.get("source_revision") != release_commit
