@@ -258,3 +258,11 @@ The ALeRCE predictions and probabilities are outputs of the reference classifier
 5. Re-extract the project's own feature schema from DR24 light curves. Do not train on the 184-column ALeRCE table as if it were the v0.2 feature schema.
 
 No model training or baseline change is authorized by this audit.
+
+### Coordinate interpretation
+
+The ALeRCE API documentation specifies right ascension and declination in degrees, and its published cross-match interface accepts RA/Dec columns with an angular search radius. The pilot therefore interprets the labelled CSV's `ra` and `dec` fields as degrees. The frozen labelled CSV does not declare a coordinate reference frame or epoch. The pilot does not apply proper-motion or epoch propagation. Any DR24 match remains a positional candidate until `source` and `id_source` provenance and coordinate epoch are reviewed.
+
+References:
+- ALeRCE API coordinate units: https://alerce.readthedocs.io/en/latest/apis.html
+- ALeRCE cross-match service description: https://iopscience.iop.org/article/10.3847/1538-3881/abe9bc/pdf#page=14
