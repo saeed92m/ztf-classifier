@@ -52,11 +52,17 @@ def test_heavy_scientific_acquisition_requires_explicit_scope() -> None:
     )
     isolated_push_scopes = (
         "contains(github.ref, '/dr24-')",
-        "contains(github.ref, '/alerce-wks02-audit-')",
         "contains(github.ref, '/full-scientific-audit-')",
     )
     for scope in isolated_push_scopes:
         assert workflow.count(scope) == 1
+    assert (
+        workflow.count(
+            "github.event_name == 'push' && contains(github.ref, '/alerce-wks02-audit-')"
+        )
+        == 1
+    )
+    assert workflow.count("!contains(github.ref, '/alerce-wks02-audit-')") == 2
 
     external_evidence_block = workflow[
         workflow.index("name: Execute DR24 and ALeRCE source-backed evidence") :
