@@ -211,7 +211,9 @@ def test_reconstructs_published_model_features_from_pinned_selection_rules():
     assert result["model_input_feature_columns"] == ["keep_a", "keep_b"]
     assert result["exact_name_overlap_with_v0_2"] == ["keep_a"]
     assert result["feature_grouping"]["inferred_external_features_present"] is True
-    assert result["feature_grouping"]["inferred_external_or_metadata_feature_count"] == 1
+    assert (
+        result["feature_grouping"]["inferred_external_or_metadata_feature_count"] == 1
+    )
     assert result["notebook_execution_reproduced"] is False
     assert result["training_approval"] == "NOT_GRANTED"
 
@@ -282,7 +284,10 @@ def test_audit_archive_streams_labelled_csv_and_records_hash(tmp_path: Path):
     assert result["disposition"] == "FAIL_ARCHIVE_HASH"
     assert result["scientific_interpretation"]["training_approval"] == "NOT_GRANTED"
     assert result["published_model_feature_schema"]["status"] == "NOT_POSSIBLE"
-    assert result["population_overlap_interpretation"]["status"] == "PARTIAL_OR_UNAVAILABLE_CROSSWALK"
+    assert (
+        result["population_overlap_interpretation"]["status"]
+        == "PARTIAL_OR_UNAVAILABLE_CROSSWALK"
+    )
     assert result["license"] == "CC BY 4.0"
     assert result["license_url"] == "https://creativecommons.org/licenses/by/4.0/"
     assert result["license_evidence"]["record_version"] == "v1"
