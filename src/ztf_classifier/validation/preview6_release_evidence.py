@@ -57,6 +57,18 @@ ASSET_FILES = {
     "gui_smoke_build": "desktop-gui-smoke-test-build.json",
     "gui_smoke_installed": "desktop-gui-smoke-test-installed.json",
     "dependencies": "desktop-windows-dependencies.txt",
+    "dataset_manifest": "training-dataset-manifest.json",
+    "dataset_audit": "training-dataset-audit-report.json",
+    "model_bundle": "preview6-model-bundle.zip",
+    "model_card": "Model_Card.md",
+    "model_comparison": "model-comparison-report.json",
+    "calibration_report": "calibration-report.json",
+    "abstention_report": "abstention-report.json",
+    "anomaly_report": "anomaly-detection-report.json",
+    "shap_report": "shap-explainability-report.json",
+    "independent_evaluation": "independent-evaluation-report.json",
+    "scientific_provenance": "scientific-provenance-manifest.json",
+    "phase_schedule": "PREVIEW6_PHASE_SCHEDULE.md",
     "checksums": "SHA256SUMS.txt",
 }
 REPOSITORY_FILES = {
@@ -315,6 +327,18 @@ def build_runtime_evidence_manifest(
         "gui_smoke_test_installed_sha256": ASSET_FILES["gui_smoke_installed"],
         "dependency_manifest_sha256": ASSET_FILES["dependencies"],
         "dr24_live_smoke_report_sha256": ASSET_FILES["live_smoke"],
+        "training_dataset_manifest_sha256": ASSET_FILES["dataset_manifest"],
+        "training_dataset_audit_report_sha256": ASSET_FILES["dataset_audit"],
+        "model_bundle_sha256": ASSET_FILES["model_bundle"],
+        "model_card_sha256": ASSET_FILES["model_card"],
+        "model_comparison_report_sha256": ASSET_FILES["model_comparison"],
+        "calibration_report_sha256": ASSET_FILES["calibration_report"],
+        "abstention_report_sha256": ASSET_FILES["abstention_report"],
+        "anomaly_detection_report_sha256": ASSET_FILES["anomaly_report"],
+        "shap_explainability_report_sha256": ASSET_FILES["shap_report"],
+        "independent_evaluation_report_sha256": ASSET_FILES["independent_evaluation"],
+        "scientific_provenance_manifest_sha256": ASSET_FILES["scientific_provenance"],
+        "phase_schedule_sha256": ASSET_FILES["phase_schedule"],
     }
     for field_name, filename in build_hash_fields.items():
         if build_manifest.get(field_name) != release_assets.get(filename):
