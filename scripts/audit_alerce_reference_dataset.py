@@ -661,12 +661,12 @@ def main() -> int:
         "other_csv_rows": {
             name: audit["row_count"] for name, audit in report["other_archive_csvs"].items()
         },
-        "published_model_feature_count": report["published_model_feature_schema"][
+        "published_model_feature_count": report["published_model_feature_schema"].get(
             "model_input_feature_count"
-        ],
-        "exact_name_overlap_with_v0_2": report["published_model_feature_schema"][
+        ),
+        "exact_name_overlap_with_v0_2": report["published_model_feature_schema"].get(
             "exact_name_overlap_count"
-        ],
+        ),
         "output": str(args.output),
     }, indent=2))
     return 0 if report["archive"]["md5_match"] else 2
