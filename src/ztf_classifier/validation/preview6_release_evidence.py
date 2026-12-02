@@ -20,8 +20,32 @@ REQUIRED_WORKFLOWS = (
     "CI",
     "CodeQL",
     "Product Scope Audit",
-    "DR24 Batch Workbench UI Contract",
+    "Scientific Validation",
+    "Windows Desktop Preview Build",
 )
+REQUIRED_JOBS = {
+    "CI": (
+        "Format Check",
+        "Lint",
+        "Cumulative Lifecycle Gate",
+        "Test Suite",
+        "Runtime Smoke Tests",
+        "Build & Verify Package",
+        "Dependency Audit",
+        "CI Gate",
+    ),
+    "CodeQL": ("CodeQL Python",),
+    "Product Scope Audit": ("P1-P6 Product Scope Audit",),
+    "Scientific Validation": (
+        "Validate benchmark and cumulative lifecycle contracts",
+        "Source provenance acquisition and scientific gate readiness",
+        "Execute DR24 and ALeRCE source-backed evidence",
+        "Verify immutable historical ALeRCE reference",
+    ),
+    "Windows Desktop Preview Build": (
+        "Windows runtime, installer and install/uninstall smoke",
+    ),
+}
 ASSET_FILES = {
     "installer": "ZTFClassifier-0.1.0-preview.6-Setup.exe",
     "user_manual": "User_Manual.pdf",
@@ -37,8 +61,8 @@ ASSET_FILES = {
 }
 REPOSITORY_FILES = {
     "scope_manifest": "docs/acceptance/PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json",
-    "scope_decision": "docs/acceptance/PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-01.md",
-    "acceptance_matrix": "docs/acceptance/PREVIEW6_WORKSHEET_ACCEPTANCE_EVIDENCE_MATRIX_2026-11-28.md",
+    "scope_decision": "docs/acceptance/PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-02.md",
+    "acceptance_matrix": "docs/acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md",
     "release_notes": ".github/release-notes/desktop-v0.1.0-preview.6.md",
     "readme": "README.md",
     "feature_ui": "src/ztf_classifier/web/static/app.js",
@@ -97,14 +121,14 @@ def select_successful_run(
     workflow_name: str,
     expected_commit: str,
 ) -> dict[str, Any]:
-    """Select a successful push run on main for the exact release commit."""
+    """Select a successful exact-commit main run, including explicit heavy dispatches."""
     candidates = [
         run
         for run in runs
         if run.get("name") == workflow_name
         and run.get("head_sha") == expected_commit
         and run.get("head_branch") == "main"
-        and run.get("event") == "push"
+        and run.get("event") in {"push", "workflow_dispatch"}
         and run.get("status") == "completed"
         and run.get("conclusion") == "success"
     ]
@@ -116,12 +140,21 @@ def select_successful_run(
 
 
 def verify_successful_jobs(
-    jobs: list[dict[str, Any]], workflow_name: str
+    jobs: list[dict[str, Any]],
+    workflow_name: str,
+    required_job_names: tuple[str, ...],
 ) -> list[dict[str, Any]]:
     if not jobs:
         raise ValueError(f"{workflow_name} has no recorded jobs")
+    by_name = {job.get("name"): job for job in jobs}
+    missing = sorted(set(required_job_names) - set(by_name))
+    if missing:
+        raise ValueError(
+            f"{workflow_name} is missing required jobs: {', '.join(missing)}"
+        )
     summaries = []
-    for job in jobs:
+    for job_name in required_job_names:
+        job = by_name[job_name]
         summary = {
             "id": job.get("id"),
             "name": job.get("name"),
@@ -131,7 +164,7 @@ def verify_successful_jobs(
         summaries.append(summary)
         if job.get("status") != "completed" or job.get("conclusion") != "success":
             raise ValueError(
-                f"{workflow_name} job {job.get('name')!r} is not PASS "
+                f"{workflow_name} job {job_name!r} is not PASS "
                 f"(status={job.get('status')!r}, "
                 f"conclusion={job.get('conclusion')!r})"
             )
@@ -330,9 +363,7 @@ def build_runtime_evidence_manifest(
             "run_id": workflow_runs[name]["run"]["id"],
         }
 
-    ui_artifacts = workflow_runs["DR24 Batch Workbench UI Contract"]["record"][
-        "artifacts"
-    ]
+    ui_artifacts = workflow_runs["CI"]["record"]["artifacts"]
     ui_artifact = next(
         (
             artifact
@@ -396,7 +427,7 @@ def build_runtime_evidence_manifest(
         "WKS-13": {
             "status": "PASS",
             "evidence": [
-                workflow_record("DR24 Batch Workbench UI Contract"),
+                workflow_record("CI"),
                 ui_artifact_record(),
                 asset_record(ASSET_FILES["park_brief"]),
             ],
@@ -461,7 +492,11 @@ def _collect_workflow_evidence(
         jobs_payload = _gh_api(
             f"repos/{repository}/actions/runs/{run['id']}/jobs?per_page=100"
         )
-        jobs = verify_successful_jobs(jobs_payload.get("jobs", []), workflow_name)
+        jobs = verify_successful_jobs(
+            jobs_payload.get("jobs", []),
+            workflow_name,
+            REQUIRED_JOBS[workflow_name],
+        )
         artifacts_payload = _gh_api(
             f"repos/{repository}/actions/runs/{run['id']}/artifacts?per_page=100"
         )
