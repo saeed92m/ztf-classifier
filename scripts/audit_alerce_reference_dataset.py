@@ -21,10 +21,6 @@ EXPECTED_MEMBERS = {
     "features_for_lc_classifier_20200609.csv",
     "ALeRCE_lc_classifier_outputs_ZTF_unlabeled_set_20200609.csv",
 }
-EXPECTED_CLASSES = {
-    "SNIa", "SNIbc", "SNII", "SLSN", "OSO", "AGN", "Blazar", "YSO",
-    "CV/Nova", "LPV", "E", "DSCT", "RRL", "CEP", "Periodic-Other",
-}
 ARCHIVE_MD5 = "f0c8c47fb530613718a3cf0c4678a3e4"
 OBJECT_ID_COLUMN = "oid"
 LABEL_COLUMN = "class"
@@ -99,7 +95,6 @@ def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
         entropy = 0.0
         effective_classes = 0.0
 
-    observed_classes = set(class_counts)
     return {
         "row_count": row_count,
         "unique_nonempty_object_ids": len(ids),
@@ -112,9 +107,6 @@ def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
         "null_label_rows": null_labels,
         "class_counts": dict(sorted(class_counts.items())),
         "observed_class_count": len(observed_classes),
-        "expected_class_count": len(EXPECTED_CLASSES),
-        "missing_expected_classes": sorted(EXPECTED_CLASSES - observed_classes),
-        "unexpected_classes": sorted(observed_classes - EXPECTED_CLASSES),
         "class_entropy_nats": round(entropy, 6),
         "effective_number_of_classes": round(effective_classes, 6),
         "column_null_counts": dict(sorted(column_nulls.items())),
@@ -160,7 +152,7 @@ def audit_archive(archive_path: Path) -> dict:
         "published_version": "v1",
         "published_at": "2020-11-18",
         "data_cutoff": "2020-06-09",
-        "license": "CC BY 4.0 (Zenodo record metadata)",
+        "license": "source dataset terms; verify against the versioned Zenodo record metadata",
         "archive": {
             "filename": archive_path.name,
             "size_bytes": archive_path.stat().st_size,
