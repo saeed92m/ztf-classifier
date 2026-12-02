@@ -191,7 +191,9 @@ def test_manifest_rejects_missing_claims_and_invalid_scope_assignments() -> None
 
 
 def test_wks02_identity_reports_are_mandatory_release_assets() -> None:
-    assert ASSET_FILES["identity_association"] == "dr24-identity-association-report.json"
+    assert (
+        ASSET_FILES["identity_association"] == "dr24-identity-association-report.json"
+    )
     assert (
         ASSET_FILES["wks02_evidence_validation"]
         == "wks02-evidence-validation-report.json"
