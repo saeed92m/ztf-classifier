@@ -169,13 +169,24 @@ jobs:
             --output "$root/dr24_identity_crossmatch.json" \
             --code-version "$GITHUB_SHA"
 
+      - name: Validate ALeRCE and DR24 evidence bundle
+        run: |
+          set -euo pipefail
+          root="reports/scientific_validation/frozen_reference/${{ matrix.benchmark }}"
+          python scripts/validate_alerce_wks02_evidence.py \\
+            --audit "$root/alerce_dataset_audit.json" \\
+            --crossmatch "$root/dr24_identity_crossmatch.json" \\
+            --code-version "$GITHUB_SHA" \\
+            --output "$root/wks02_evidence_validation.json"
+
       - name: Remove large source archive before artifact upload
         if: always()
         run: |
           find reports/scientific_validation/frozen_reference -type f \
             ! -name 'evidence_manifest.json' \
             ! -name 'alerce_dataset_audit.json' \
-            ! -name 'dr24_identity_crossmatch.json' -delete
+            ! -name 'dr24_identity_crossmatch.json' \\
+            ! -name 'wks02_evidence_validation.json' -delete
 
       - name: Upload immutable-reference evidence
         if: always()
@@ -186,6 +197,7 @@ jobs:
             reports/scientific_validation/frozen_reference/${{ matrix.benchmark }}/evidence_manifest.json
             reports/scientific_validation/frozen_reference/${{ matrix.benchmark }}/alerce_dataset_audit.json
             reports/scientific_validation/frozen_reference/${{ matrix.benchmark }}/dr24_identity_crossmatch.json
+            reports/scientific_validation/frozen_reference/${{ matrix.benchmark }}/wks02_evidence_validation.json
           if-no-files-found: error
 
   scheduled-scientific-validation:
