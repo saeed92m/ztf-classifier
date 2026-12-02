@@ -74,7 +74,7 @@ def test_identity_sample_is_deterministic_and_stratified():
                     "source": "TEST",
                     "id_source": f"source-{class_index}",
                     "selection_hash": hashlib.sha256(
-                        f"20261202|{oid}".encode("utf-8")
+                        f"20261202|{oid}".encode()
                     ).hexdigest(),
                 }
             )
