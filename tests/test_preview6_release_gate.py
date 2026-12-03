@@ -184,7 +184,8 @@ def test_manifest_rejects_missing_claims_and_invalid_scope_assignments() -> None
     errors = validate_manifest(manifest, commit, ROOT)
     assert any("missing worksheet claims: WKS-15" in error for error in errors)
     assert any(
-        "WKS-01 is a mandatory worksheet claim and must be IN_SCOPE" in error for error in errors
+        "WKS-01 is a mandatory worksheet claim and must be IN_SCOPE" in error
+        for error in errors
     )
     assert any("development_plan_wks must be empty" in error for error in errors)
 
