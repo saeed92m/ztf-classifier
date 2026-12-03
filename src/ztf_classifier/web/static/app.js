@@ -492,11 +492,20 @@ function renderSystemCore(payload) {
   ].join("");
 }
 function startSystemCorePolling() {
-  if (systemCoreRefreshTimer !== null) window.clearInterval(systemCoreRefreshTimer);
-  const refresh = () => fetchJson("/v1/system-core")
-    .then(renderSystemCore)
-    .catch(() => renderSystemCore(null));
-  systemCoreRefreshTimer = window.setInterval(refresh, 5000);
+  if (systemCoreRefreshTimer !== null) window.clearTimeout(systemCoreRefreshTimer);
+  const refresh = async () => {
+    try {
+      renderSystemCore(await fetchJson("/v1/system-core"));
+    } catch {
+      renderSystemCore(null);
+    }
+    if (document.getElementById("systemCoreMetrics")) {
+      systemCoreRefreshTimer = window.setTimeout(refresh, 5000);
+    } else {
+      systemCoreRefreshTimer = null;
+    }
+  };
+  void refresh();
 }
 
 async function renderDesktopHome() {
@@ -565,8 +574,7 @@ async function renderDesktopHome() {
     fetchJson("/v1/model"),
     fetchJson("/v1/scientific-validation"),
     fetchJson("/v1/jobs?limit=5"),
-    fetchJson("/v1/catalog/results?limit=8"),
-    fetchJson("/v1/system-core")
+    fetchJson("/v1/catalog/results?limit=8")
   ]);
   const valueAt = index => requests[index].status === "fulfilled" ? requests[index].value : null;
   const health = valueAt(0);
@@ -576,7 +584,6 @@ async function renderDesktopHome() {
   const gate = valueAt(4);
   const jobsPage = valueAt(5);
   const catalog = valueAt(6);
-  renderSystemCore(valueAt(7));
   startSystemCorePolling();
   const activeWorkspace = activeResponse?.workspace || null;
   const lastOperation = activeWorkspace?.last_operation || null;
