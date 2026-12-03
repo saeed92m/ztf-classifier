@@ -127,8 +127,10 @@ def test_star_embed_rejects_floating_revision_without_network_access(tmp_path: P
             source_id="star_embed_ztf_40k",
             destination=tmp_path / "star_embed",
             urls=(
-                "https://huggingface.co/datasets/StarEmbed/ZTF_40k/"
-                "resolve/resolve_at_acquisition/data/train-00000-of-00002.parquet",
+                (
+                    "https://huggingface.co/datasets/StarEmbed/ZTF_40k/"
+                    "resolve/resolve_at_acquisition/data/train-00000-of-00002.parquet"
+                ),
             ),
             query_manifest={"revision": "resolve_at_acquisition"},
         ),
