@@ -315,7 +315,7 @@ def temperature_transform(probabilities: np.ndarray, temperature: float) -> np.n
     return softmax(np.log(np.clip(probabilities, 1e-12, 1.0)) / temperature, axis=1)
 
 
-def calibration_metrics(labels: np.ndarray, probabilities: np.ndarray) -> tuple[dict[str, float], list[dict[str, Any]]]:
+def calibration_metrics(labels: np.ndarray, probabilities: np.ndarray, class_names: list[str]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     confidence = np.max(probabilities, axis=1)
     prediction = np.argmax(probabilities, axis=1)
     correct = (prediction == labels).astype(float)
@@ -334,10 +334,25 @@ def calibration_metrics(labels: np.ndarray, probabilities: np.ndarray) -> tuple[
         reliability.append({"lower": float(lower), "upper": float(upper), "count": count,
                             "mean_confidence": mean_conf, "accuracy": accuracy})
     one_hot = np.eye(probabilities.shape[1])[labels]
+    classwise = {}
+    for class_index, class_name in enumerate(class_names):
+        class_confidence = probabilities[:, class_index]
+        class_truth = one_hot[:, class_index]
+        class_ece = 0.0
+        for lower, upper in zip(bins[:-1], bins[1:]):
+            mask = (class_confidence >= lower) & (class_confidence < upper if upper < 1 else class_confidence <= upper)
+            count = int(mask.sum())
+            if count:
+                class_ece += count / len(labels) * abs(float(np.mean(class_confidence[mask])) - float(np.mean(class_truth[mask])))
+        classwise[class_name] = {
+            "one_vs_rest_brier": float(np.mean(np.square(class_confidence - class_truth))),
+            "one_vs_rest_ece": float(class_ece),
+        }
     metrics = {
         "log_loss": float(log_loss(labels, probabilities, labels=np.arange(probabilities.shape[1]))),
         "multiclass_brier": float(np.mean(np.sum(np.square(probabilities - one_hot), axis=1))),
         "top_label_ece": float(ece),
+        "classwise_calibration": classwise,
     }
     return metrics, reliability
 
@@ -381,7 +396,6 @@ def split_conformal(labels: np.ndarray, calibration_probabilities: np.ndarray,
     rank = int(math.ceil((len(scores) + 1) * (1.0 - alpha)))
     q = float(np.sort(scores)[min(max(rank - 1, 0), len(scores) - 1)])
     prediction_sets = test_probabilities >= (1.0 - q)
-    covered = prediction_sets[np.arange(prediction_sets.shape[0]), np.argmax(test_probabilities * 0 + np.eye(test_probabilities.shape[1])[0], axis=1)] if False else None
     # The true labels are supplied by the caller for coverage calculation.
     return {"alpha": alpha, "calibration_n": len(labels), "quantile": q,
             "threshold": 1.0 - q, "prediction_sets": prediction_sets}
@@ -391,7 +405,7 @@ def evaluate_model(model: Any, X: pd.DataFrame, y: np.ndarray,
                    class_names: list[str]) -> tuple[dict[str, Any], list[dict[str, Any]], np.ndarray]:
     probabilities = model.predict_proba(X)
     predictions = np.argmax(probabilities, axis=1)
-    calibration, reliability = calibration_metrics(y, probabilities)
+    calibration, reliability = calibration_metrics(y, probabilities, class_names)
     metrics = {
         "n": len(y),
         "accuracy": float(accuracy_score(y, predictions)),
@@ -588,7 +602,7 @@ def main() -> None:
             n_estimators=400, num_leaves=15, learning_rate=0.05,
             max_depth=-1, subsample=0.85, colsample_bytree=0.85,
             min_child_samples=20, reg_lambda=1.0, objective="multiclass",
-            n_jobs=4, random_state=RANDOM_STATE, verbosity=-1,
+            subsample_freq=1, n_jobs=4, random_state=RANDOM_STATE, verbosity=-1,
         ),
     }
 
@@ -626,6 +640,9 @@ def main() -> None:
         anom_prob = temperature_transform(model.predict_proba(X_anom), temperature)
 
         test_pred = np.argmax(test_prob, axis=1)
+        raw_test_metrics, _, _ = evaluate_model(
+            _ProbabilityModel(test_prob_raw), X_test, y_test, CLASSES
+        )
         test_metrics, reliability, _ = evaluate_model(
             _ProbabilityModel(test_prob), X_test, y_test, CLASSES
         )
@@ -670,6 +687,8 @@ def main() -> None:
             "model_sha256": model_hash,
             "temperature": temperature,
             "validation_metrics": val_metrics,
+            "raw_test_metrics": raw_test_metrics,
+            "calibrated_test_metrics": test_metrics,
             "test_metrics": test_metrics,
             "test_macro_f1_bootstrap_95": bootstrap_macro_f1(y_test, test_pred),
             "abstention_policy": policy_result,
