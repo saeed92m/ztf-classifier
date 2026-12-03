@@ -156,3 +156,11 @@ The earlier execution plan proposes 5–10 objects for an engineering end-to-end
 - [PR #332 — workflow scope guard](https://github.com/saeed92m/ztf-classifier/pull/332)
 - [PR #333 — metadata probe correction](https://github.com/saeed92m/ztf-classifier/pull/333)
 - [PR #335 — architecture Phase 0](https://github.com/saeed92m/ztf-classifier/pull/335)
+
+## Current status addendum — 2026-12-03
+
+Reviewed main: `565dd1eaab0791ac2f0dc5659773d61bc32e9524`. At this snapshot, 5 Issues and 10 Pull Requests were open. Preview 5.5 was owner-tested and its UI/UX accepted. PR #355 records the binding owner decision; PR #356 contains the accepted UI A/B/C work plus a follow-up progress correctness fix. Both remain unmerged until exact-head checks complete.
+
+PR #351 must not merge as-is because it packages a later internal six-month schedule that the owner withdrew. PRs #353 and #354 are stacked on #351 and remain research-only. PR #341 overlaps with #356 and should close after #356 merges. No WKS claim is fully PASS. Preview 6 remains NO-GO.
+
+The current WKS status, all open Issues/PRs, 15+1 boundaries and next actions are recorded in [Preview 6 Status Review — 2026-12-03](acceptance/PREVIEW6_STATUS_REVIEW_2026-12-03.md).
