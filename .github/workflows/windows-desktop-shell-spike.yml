@@ -17,6 +17,9 @@ on:
       - "packaging/windows/**"
       - "docs/desktop/**"
       - "docs/acceptance/PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-01.md"
+      - "docs/acceptance/PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-02.md"
+      - "docs/acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md"
+      - "docs/acceptance/PREVIEW6_WKS14_SIX_MONTH_SCHEDULE_2026-12-03.md"
       - "docs/acceptance/PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json"
       - "docs/acceptance/PREVIEW6_WORKSHEET_ACCEPTANCE_EVIDENCE_MATRIX_2026-11-28.md"
       - "src/ztf_classifier/validation/preview6_acceptance_manifest.py"
@@ -43,6 +46,9 @@ on:
       - "packaging/windows/**"
       - "docs/desktop/**"
       - "docs/acceptance/PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-01.md"
+      - "docs/acceptance/PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-02.md"
+      - "docs/acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md"
+      - "docs/acceptance/PREVIEW6_WKS14_SIX_MONTH_SCHEDULE_2026-12-03.md"
       - "docs/acceptance/PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json"
       - "docs/acceptance/PREVIEW6_WORKSHEET_ACCEPTANCE_EVIDENCE_MATRIX_2026-11-28.md"
       - "src/ztf_classifier/validation/preview6_acceptance_manifest.py"
@@ -65,7 +71,7 @@ on:
         default: false
         type: boolean
       park_acceptance_confirmed:
-        description: "Confirm the Preview 6 claim scope and evidence ledger have been reviewed. DEVELOPMENT_PLAN items are not claimed as complete."
+        description: "Confirm that all 15 worksheet claims and their evidence have been reviewed. This does not bypass the fail-closed release gate."
         required: true
         default: false
         type: boolean
@@ -357,6 +363,7 @@ jobs:
         shell: pwsh
         run: |
           Copy-Item -LiteralPath "docs/acceptance/PREVIEW6_PARK_DEMONSTRATOR_BRIEF.md" -Destination "dist/Park_Demonstrator_Brief.md" -Force
+          Copy-Item -LiteralPath "docs/acceptance/PREVIEW6_WKS14_SIX_MONTH_SCHEDULE_2026-12-03.md" -Destination "dist/PREVIEW6_PHASE_SCHEDULE.md" -Force
           $packageVersion = python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])"
           $setup = "dist/ZTFClassifier-0.1.0-preview.6-Setup.exe"
           $hash = (Get-FileHash -Path $setup -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -367,6 +374,8 @@ jobs:
           "$quickStartHash  Quick_Start.pdf" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
           $parkBriefHash = (Get-FileHash -Path "dist/Park_Demonstrator_Brief.md" -Algorithm SHA256).Hash.ToLowerInvariant()
           "$parkBriefHash  Park_Demonstrator_Brief.md" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
+          $phaseScheduleHash = (Get-FileHash -Path "dist/PREVIEW6_PHASE_SCHEDULE.md" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$phaseScheduleHash  PREVIEW6_PHASE_SCHEDULE.md" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
           $selfTestHash = (Get-FileHash -Path "dist/desktop-self-test.json" -Algorithm SHA256).Hash.ToLowerInvariant()
           "$selfTestHash  desktop-self-test.json" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
           $guiBuildHash = (Get-FileHash -Path "dist/desktop-gui-smoke-test-build.json" -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -387,13 +396,14 @@ jobs:
           $manifest = [ordered]@{
             schema_version = "ztf-windows-desktop-build-v1"
             desktop_version = "0.1.0-preview.6"
-            release_scope_profile = "PHASE_1_FEATURE_ANALYSIS_DEMONSTRATOR"
+            release_scope_profile = "FULL_WORKSHEET_DEMONSTRATOR"
             python_package_version = $packageVersion
             source_commit = "${{ github.sha }}"
             installer_sha256 = $hash
             user_manual_sha256 = $manualHash
             quick_start_sha256 = $quickStartHash
             park_demonstrator_brief_sha256 = $parkBriefHash
+            phase_schedule_sha256 = $phaseScheduleHash
             desktop_self_test_sha256 = $selfTestHash
             gui_smoke_test_build_sha256 = $guiBuildHash
             gui_smoke_test_installed_sha256 = $guiInstalledHash
@@ -433,6 +443,7 @@ jobs:
             dist/User_Manual.pdf
             dist/Quick_Start.pdf
             dist/Park_Demonstrator_Brief.md
+            dist/PREVIEW6_PHASE_SCHEDULE.md
           if-no-files-found: warn
           retention-days: 14
 
@@ -491,6 +502,7 @@ jobs:
           test -s User_Manual.pdf
           test -s Quick_Start.pdf
           test -s Park_Demonstrator_Brief.md
+          test -s PREVIEW6_PHASE_SCHEDULE.md
           test -s preview6-runtime-evidence-manifest.json
           test -s dr24-live-smoke.json
           python - <<'PY'
@@ -546,6 +558,7 @@ jobs:
             "release-assets/User_Manual.pdf" \
             "release-assets/Quick_Start.pdf" \
             "release-assets/Park_Demonstrator_Brief.md" \
+            "release-assets/PREVIEW6_PHASE_SCHEDULE.md" \
             "release-assets/SHA256SUMS.txt" \
             "release-assets/dr24-live-smoke.json" \
             "release-assets/desktop-build-manifest.json" \
