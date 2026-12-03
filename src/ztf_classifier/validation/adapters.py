@@ -119,7 +119,9 @@ def _star_embed_plan(manifest: BenchmarkManifest) -> AdapterPlan:
             "StarEmbed manifest is missing pinned SHA-256 values for: "
             + ", ".join(missing_hashes)
         )
-    expected_sha256 = tuple(str(declared_hashes[name]).lower() for name in artifact_names)
+    expected_sha256 = tuple(
+        str(declared_hashes[name]).lower() for name in artifact_names
+    )
     invalid_hashes = [
         name
         for name, digest in zip(artifact_names, expected_sha256, strict=True)
