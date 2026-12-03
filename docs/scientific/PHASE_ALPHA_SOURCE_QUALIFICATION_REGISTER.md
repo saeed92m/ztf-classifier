@@ -212,3 +212,52 @@ Do not:
 - LEAVES NADC record: https://nadc.china-vo.org/res/r100962/?lang=en
 - LEAVES paper-data record: https://nadc.china-vo.org/res/r101406/
 - Gaia DR3 variability classifier licence: https://gaia.aip.de/metadata/gaiadr3/vari_classifier_result/
+
+
+## 10. Frozen v0.2.0 — statistical interpretation limits found in the repository
+
+Primary repository evidence:
+- `docs/MODEL_CARD.md`
+- `reports/tables/reproducibility_manifest_v0.2.json`
+- `reports/tables/final_reproducibility_manifest_v0.2.json`
+- `src/ztf_classifier/models/calibration.py`
+- `src/ztf_classifier/models/conformal.py`
+- `docs/scientific/LOCAL_ARTIFACT_VALIDATION.md`
+
+### 10.1 What is reproducibly recorded
+
+The repository records a 150-object, 15-class, 42-feature v0.2 benchmark. The reproducibility manifest records 5-fold StratifiedKFold, random_state 42, and a separate chronological object-level evaluation. The reported OOF metrics are historical benchmark results against ALeRCE reference labels, not independent astrophysical accuracy.
+
+The freeze manifest records SHA-256 values for the feature matrix, feature schema, model config and reproducibility manifest. Those hashes protect the recorded files when the files are available. They do not authenticate the missing original production model weights.
+
+### 10.2 Calibration metric limitation
+
+The recorded v0.2 manifest states that temperature scaling was fitted on OOF predictions. The current `TemperatureScaler.fit` implementation fits the temperature and computes raw/calibrated log loss on the same probability matrix passed to it.
+
+Unless the original experiment record proves a separate untouched evaluation set, the reported post-calibration log-loss/Brier/ECE values must be treated as calibration-sample diagnostics. They must not be presented as independent post-calibration performance.
+
+**Alpha action:** register separate training/model-selection, calibration-fit, calibration-diagnostic and final-test roles. Fit the calibrator only on the calibration partition. Report final calibration performance only on an untouched test partition or through a predeclared nested/cross-fitted protocol.
+
+### 10.3 Conformal coverage limitation
+
+The current `EmpiricalConformalPredictor.fit` computes a quantile from the supplied scores and then calculates empirical coverage on those same supplied examples. The repository manifest correctly states that the v0.2 diagnostic has no deployment coverage guarantee.
+
+Same-sample coverage is descriptive. It is not an independent coverage test and does not establish a deployment guarantee.
+
+**Alpha action:** preserve the historical diagnostic. For a new approved cohort, use a predeclared calibration partition to set the conformal threshold and an untouched test partition to estimate coverage, set size and subgroup behavior. State the exchangeability assumptions and the effect of temporal/source shift. Do not retrofit a guarantee onto v0.2.
+
+### 10.4 OOD and scientific anomaly limitation
+
+The v0.2 manifest records IsolationForest without target labels and labels the result diagnostic. The repository separately distinguishes scientific anomaly from model OOD.
+
+**Alpha action:** evaluate OOD only against a declared held-out distribution-shift benchmark. Evaluate astrophysical anomaly detection as a separate scientific task with a defined target population, expert/catalogue review, false-positive burden and case-level evidence. Do not interpret the StarEmbed known-class OOD split as proof of new-phenomenon discovery.
+
+### 10.5 Frozen production artifact authentication
+
+The Model Card and local audit procedure state that the original schema-1.0 production artifact has not been recovered and independently authenticated in accessible repository evidence. The local audit checks file presence and internal hash consistency, but it cannot authenticate the artifact against an independently trusted original model-weight hash.
+
+**Alpha action:** obtain the original artifact from its authoritative owner/source, verify all files against an independently trusted manifest, verify feature/class order and model metadata, then run the read-only local audit and the four previously blocked integration tests. A schema-1.1 lab-smoke artifact is not a substitute. If the original artifact cannot be recovered, keep production inference blocked and propose a separately versioned replacement only after a new labelled cohort is approved.
+
+### 10.6 Baseline disposition
+
+Do not change v0.2.0 to resolve these limitations. Preserve its historical results as they are, with their correct reference-label and diagnostic interpretation. Any new method, split, calibrator, conformal policy or model must have a new version, independent evidence and its own reproducibility manifest.
