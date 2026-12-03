@@ -45,7 +45,10 @@ def test_windows_gpu_counter_rejects_invalid_percentages(
     monkeypatch.setattr(system_core.shutil, "which", lambda _: "powershell")
     monkeypatch.setattr(system_core, "_run_command", lambda *args, **kwargs: Result())
 
-    assert system_core._windows_counter_value(r"\GPU Engine(*)\Utilization Percentage") is None
+    assert (
+        system_core._windows_counter_value(r"\GPU Engine(*)\Utilization Percentage")
+        is None
+    )
 
 
 def test_missing_gpu_telemetry_is_not_reported_as_zero(
@@ -70,3 +73,33 @@ def test_non_windows_npu_is_unknown_not_fabricated_off(
 
     assert result["mode"] == "Unknown"
     assert result["active"] is None
+
+def test_system_core_api_and_workbench_contract() -> None:
+    from fastapi.testclient import TestClient
+
+    from ztf_classifier.api.app import create_app
+
+    client = TestClient(create_app())
+    response = client.get("/v1/system-core")
+    assert response.status_code == 200
+    payload = response.json()
+    assert {"cpu", "gpu", "npu", "ram", "sampled_at_utc"} <= payload.keys()
+    assert payload["gpu"]["status"] in {"available", "unsupported"}
+    assert payload["npu"]["mode"] in {"Active", "Standby", "Off", "Unknown"}
+
+    script = client.get("/workbench/app.js")
+    styles = client.get("/workbench/styles.css")
+    assert script.status_code == 200
+    assert 'fetchJson("/v1/system-core")' in script.text
+    assert "System Core" in script.text
+    assert "NPU Mode" in script.text
+    assert "item.load_percent" in script.text
+    assert "value <= 33" in script.text
+    assert "value <= 67" in script.text
+    assert "fetchJsonWithProgress" in script.text
+    assert 'response.headers.get("Content-Length")' in script.text
+    assert 'id="dr24Progress"' in script.text
+    assert styles.status_code == 200
+    assert ".system-core-dot.active" in styles.text
+    assert ".system-core-dot.off" in styles.text
+    assert ".dr24-progress-fill.is-indeterminate" in styles.text
