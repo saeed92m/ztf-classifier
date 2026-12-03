@@ -172,3 +172,32 @@ The Help page must explain the correct sequence: create/open a workspace, then a
 ### Verification
 
 The UI contract test checks the required API bindings, Mission Control markup and style layer. The Windows preview workflow must also pass JavaScript syntax checks, packaged self-test, and real WebView2 GUI smoke tests. A CI pass alone does not prove visual fidelity; the installed application must be captured and compared with the reference screen before the UI redesign is accepted.
+
+## Preview 5.5 — Progress and System Core
+
+The desktop Mission Control dashboard replaces the previous **System health** card with **System Core**.
+
+### Progress panel
+
+The DR24 Explorer shows a progress panel during acquisition. Numeric percentages are permitted only when the response body length is measurable and the content encoding allows byte counts to be compared. Waiting for the remote source is indeterminate. The panel reaches 100% only after a successful response is received and processed. Failed or cancelled operations must not be displayed as successful completion.
+
+### System Core telemetry
+
+The panel displays:
+
+- CPU Load (%)
+- GPU Load (%)
+- NPU Mode
+- RAM Load (%)
+
+CPU, GPU and RAM thresholds are 0–33% green, 34–67% yellow and 68–100% red. NPU states are Active (green), Standby (yellow), Off (red), and Unknown/Unsupported (neutral).
+
+Values come from read-only operating-system or hardware telemetry. Missing telemetry is represented as N/A/Unsupported/Unknown, never as zero. The dashboard refreshes telemetry periodically without blocking the rest of the Mission Control dashboard.
+
+### GPU/NPU activity indicators
+
+A minimal blue dot indicates active hardware according to valid telemetry. A gray dot indicates inactive hardware. Unknown telemetry must remain explicitly labelled as unknown and must not be treated as confirmed inactivity.
+
+### Scientific boundary
+
+System Core reports hardware telemetry only. It does not select compute backends. The Preview 5.5 scientific compute path remains CPU-only. GPU/NPU inference, acceleration, Hybrid execution and automatic backend switching remain out of scope.
