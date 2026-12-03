@@ -510,3 +510,20 @@ def test_system_core_endpoint_and_desktop_panel_are_api_backed() -> None:
     assert styles.status_code == 200
     assert ".system-core-dot.active" in styles.text
     assert ".system-core-dot.off" in styles.text
+
+def test_dr24_progress_reports_only_measurable_response_transfer() -> None:
+    client = TestClient(create_app())
+    script = client.get("/workbench/app.js")
+    styles = client.get("/workbench/styles.css")
+
+    assert script.status_code == 200
+    assert "fetchJsonWithProgress" in script.text
+    assert 'response.headers.get("Content-Length")' in script.text
+    assert 'response.headers.get("Content-Encoding")' in script.text
+    assert "percentage unavailable" in script.text
+    assert "DR24 acquisition complete" in script.text
+    assert "DR24 acquisition failed" in script.text
+    assert 'id="dr24Progress"' in script.text
+    assert styles.status_code == 200
+    assert ".dr24-progress-fill.is-indeterminate" in styles.text
+    assert "prefers-reduced-motion: reduce" in styles.text
