@@ -216,7 +216,7 @@ jobs:
                   )
                   status = {"status": "PROBE_COMPLETED"}
           status_path.write_text(
-              json.dumps(status, indent=2) + "\\n", encoding="utf-8"
+              json.dumps(status, indent=2) + "\n", encoding="utf-8"
           )
           print(json.dumps(status, indent=2))
           PY
