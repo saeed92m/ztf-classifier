@@ -56,7 +56,7 @@ WKS-14 is documentary traceability to the original worksheet. It is not a scient
 1. No labelled Preview 6 cohort is approved.
 2. StarEmbed source lineage and upstream rights are unresolved; raw split overlap must remain visible separately from any group-safe derivative.
 3. LEAVES source-component rights, label conflicts, identifier quality and taxonomy require resolution.
-4. The original frozen model artifact is not independently authenticated in the current repository evidence.
+4. Legacy v0.2.0 production-weight authentication remains unresolved but is explicitly deferred until after Preview 6 by Issue #282; it is not an Alpha acceptance gate unless the Project Owner reopens that scope. Preserve the limitation and do not substitute the lab-smoke artifact.
 5. DR24 QC policies are diagnostic, not production-approved.
 6. The DR24-native feature schema has not been independently validated as a model input.
 7. No Preview 6 independent model evaluation is established.
