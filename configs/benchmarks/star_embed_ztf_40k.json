@@ -41,6 +41,13 @@
     "revision": "33046797fb619f93a991aa4e38a9dc36f27e2d24",
     "prediction_column": "y_pred"
   },
+  "hashes": {
+    "train-00000-of-00002.parquet": "6a84a4fe8706fa6cff2a908a2b3a0a89bab6e7d564fb53ebd56491757a8746bc",
+    "train-00001-of-00002.parquet": "73cdd608cc3c8e102817317e51fc079fff52de6f46bdcd0ed9a3a4e708cd672d",
+    "validation-00000-of-00001.parquet": "7652e00b09babff33f7a0ebcd3294e4854963b59f0c0d533115300c2aee64726",
+    "test-00000-of-00001.parquet": "4ef77d676d399f8ceb2d6ab9caa652206309e590ebf7196f4477443fb8fe7d2c",
+    "anom-00000-of-00001.parquet": "716f053acf17ff7697ec07fc886d75bc1440545f3c84459373541b566a0c83b1"
+  },
   "ground_truth_provenance": {
     "kind": "expert-vetted/source labels",
     "source": "StarEmbed",
