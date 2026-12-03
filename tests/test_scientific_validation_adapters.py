@@ -40,6 +40,8 @@ def test_star_embed_adapter_uses_the_audited_pinned_revision() -> None:
         plan.query_manifest["revision"]
         == "33046797fb619f93a991aa4e38a9dc36f27e2d24"
     )
+    assert len(plan.expected_sha256) == 5
+    assert all(len(digest) == 64 for digest in plan.expected_sha256)
 
 
 def test_star_embed_adapter_rejects_unverified_revision() -> None:
@@ -58,6 +60,22 @@ def test_star_embed_adapter_accepts_verified_revision() -> None:
     assert len(plan.urls) == 5
     assert len(plan.artifact_names) == 5
     assert plan.query_manifest["revision"] == payload["input_contract"]["revision"]
+
+
+def test_star_embed_adapter_rejects_missing_artifact_hash() -> None:
+    manifest = load("star_embed_ztf_40k")
+    payload = manifest.to_dict()
+    payload["hashes"].pop("test-00000-of-00001.parquet")
+    with pytest.raises(AdapterContractError, match="missing pinned SHA-256"):
+        build_adapter_plan(BenchmarkManifest.from_dict(payload))
+
+
+def test_star_embed_adapter_rejects_invalid_artifact_hash() -> None:
+    manifest = load("star_embed_ztf_40k")
+    payload = manifest.to_dict()
+    payload["hashes"]["test-00000-of-00001.parquet"] = "not-a-hash"
+    with pytest.raises(AdapterContractError, match="invalid SHA-256"):
+        build_adapter_plan(BenchmarkManifest.from_dict(payload))
 
 
 def test_dr24_adapter_fails_closed_without_pinned_query() -> None:
