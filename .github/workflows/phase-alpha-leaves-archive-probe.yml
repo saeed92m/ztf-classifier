@@ -50,7 +50,7 @@ jobs:
           from datetime import UTC, datetime
           from pathlib import Path
 
-          root = Path("$RUNNER_TEMP/leaves-probe")
+          import os\n          root = Path(os.environ["LEAVES_PROBE_ROOT"])
           out = Path("reports/phase_alpha/leaves_archive_probe")
           out.mkdir(parents=True, exist_ok=True)
 
