@@ -10,9 +10,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-# Full-worksheet target supersedes the old Phase 1-only publication profile.
-# The committed manifest is still Phase 1, so build_from_environment fails closed
-# until the full WKS-01..WKS-15 evidence builder and report are implemented.
+# The committed scope manifest declares all 15 worksheet claims.
+# This runtime builder currently has evidence adapters for only a subset.
+# It must fail closed until every in-scope WKS claim has an evidence adapter.
 RELEASE_PROFILE = "FULL_WORKSHEET_DEMONSTRATOR"
 REQUIRED_WORKFLOWS = (
     "CI",
@@ -387,31 +387,15 @@ def build_runtime_evidence_manifest(
         },
     }
 
-    development_plan = {}
     for claim_id, claim in scope_manifest["claims"].items():
-        if claim_id in claims:
-            if claim.get("status") != "IN_SCOPE":
-                raise ValueError(
-                    f"{claim_id} is not IN_SCOPE in the committed scope manifest"
-                )
-            continue
-        if claim.get("status") != "DEVELOPMENT_PLAN":
-            raise ValueError(f"{claim_id} is not marked DEVELOPMENT_PLAN")
-        evidence_keys = {
-            "WKS-02": ("scope_decision", "release_notes", "api"),
-            "WKS-05": ("scope_decision", "release_notes", "feature_ui"),
-            "WKS-06": ("scope_decision", "feature_ui"),
-            "WKS-07": ("scope_decision", "feature_ui"),
-            "WKS-08": ("scope_decision", "feature_ui"),
-            "WKS-09": ("scope_decision", "feature_ui"),
-            "WKS-10": ("scope_decision", "live_smoke_test"),
-            "WKS-14": ("scope_decision", "acceptance_matrix"),
-        }[claim_id]
-        development_plan[claim_id] = {
-            "status": "DEVELOPMENT_PLAN",
-            "rationale": claim["scope_rationale"],
-            "evidence": [repo_record(key) for key in evidence_keys],
-        }
+        if claim.get("status") != "IN_SCOPE":
+            raise ValueError(
+                f"{claim_id} is not IN_SCOPE in the committed scope manifest"
+            )
+        if claim_id not in claims:
+            raise ValueError(
+                f"{claim_id} is in scope but has no runtime evidence adapter"
+            )
 
     return {
         "schema_version": "preview6-runtime-evidence-v1",
@@ -435,7 +419,6 @@ def build_runtime_evidence_manifest(
             name: record["record"] for name, record in workflow_runs.items()
         },
         "claims": claims,
-        "development_plan": development_plan,
         "scientific_status": {
             "classification_status": "NOT_EVALUATED",
             "model_inference": "NOT_PERFORMED",
