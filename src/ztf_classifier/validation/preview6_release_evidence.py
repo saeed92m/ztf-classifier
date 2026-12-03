@@ -150,6 +150,19 @@ def validate_wks14_schedule(schedule_text: str) -> None:
         if section not in schedule_text
     ]
 
+    phase_section = schedule_text.split("## 1. Schedule", 1)[-1].split(
+        "## 2. Month-by-month work", 1
+    )[0]
+    if "2 months" not in phase_section or "1 month" not in phase_section:
+        errors.append("phase durations do not match the six-month worksheet plan")
+
+    month_section = schedule_text.split("## 2. Month-by-month work", 1)[-1].split(
+        "## 3. Current evidence-based status", 1
+    )[0]
+    for month in range(1, 7):
+        if f"| {month} |" not in month_section:
+            errors.append(f"month {month} is missing from the delivery schedule")
+
     def field_value(label: str) -> str | None:
         prefix = f"- {label}:"
         for line in schedule_text.splitlines():
