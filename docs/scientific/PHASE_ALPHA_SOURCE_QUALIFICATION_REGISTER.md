@@ -252,11 +252,13 @@ The v0.2 manifest records IsolationForest without target labels and labels the r
 
 **Alpha action:** evaluate OOD only against a declared held-out distribution-shift benchmark. Evaluate astrophysical anomaly detection as a separate scientific task with a defined target population, expert/catalogue review, false-positive burden and case-level evidence. Do not interpret the StarEmbed known-class OOD split as proof of new-phenomenon discovery.
 
-### 10.5 Frozen production artifact authentication
+### 10.5 Frozen production artifact authentication — deferred legacy item
 
 The Model Card and local audit procedure state that the original schema-1.0 production artifact has not been recovered and independently authenticated in accessible repository evidence. The local audit checks file presence and internal hash consistency, but it cannot authenticate the artifact against an independently trusted original model-weight hash.
 
-**Alpha action:** obtain the original artifact from its authoritative owner/source, verify all files against an independently trusted manifest, verify feature/class order and model metadata, then run the read-only local audit and the four previously blocked integration tests. A schema-1.1 lab-smoke artifact is not a substitute. If the original artifact cannot be recovered, keep production inference blocked and propose a separately versioned replacement only after a new labelled cohort is approved.
+Issue #282 records an explicit Project Owner decision to defer recovery of the original v0.2.0 production artifact until after the Preview 6 milestone. This recovery is not a separate AP-02-140503 acceptance claim. Phase Alpha must preserve this limitation and must not silently reopen that deferred work.
+
+**Alpha treatment:** retain the v0.2.0 dataset/feature/model identity as a frozen historical reference, do not claim the production weights are authenticated or available, and do not use the lab-smoke artifact as a substitute. WKS-05 for any new model must use a separately versioned model trained only after a labelled cohort is approved. Reopening legacy artifact recovery requires a separate Project Owner scope decision.
 
 ### 10.6 Baseline disposition
 
