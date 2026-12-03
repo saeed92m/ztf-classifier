@@ -91,19 +91,16 @@ def _star_embed_plan(manifest: BenchmarkManifest) -> AdapterPlan:
             f"benchmark/source version drift: benchmark={manifest.version!r}, source={source.version!r}"
         )
     revision = manifest.input_contract.get("revision")
-    if revision == "resolve_at_acquisition":
-        resolved_revision = "resolve_at_acquisition"
-    elif (
+    if not (
         isinstance(revision, str)
         and len(revision) == 40
         and all(ch in "0123456789abcdef" for ch in revision.lower())
     ):
-        resolved_revision = revision
-    else:
         raise AdapterContractError(
             "StarEmbed adapter requires input_contract.revision to be a verified 40-character "
-            "Hugging Face commit SHA or resolve_at_acquisition"
+            "Hugging Face commit SHA; resolve_at_acquisition is not allowed"
         )
+    resolved_revision = revision.lower()
     base = f"https://huggingface.co/datasets/StarEmbed/ZTF_40k/resolve/{resolved_revision}/data"
     artifact_names = (
         "train-00000-of-00002.parquet",
