@@ -138,47 +138,40 @@ def test_windows_build_manifest_records_hashes_required_by_runtime_evidence() ->
 
 def _valid_preview6_scope_manifest(scope_file: Path) -> dict:
     from ztf_classifier.validation.preview6_acceptance_manifest import (
-        ALLOWED_DEVELOPMENT_PLAN_CLAIMS,
         EXPECTED_CLAIMS,
-        EXPECTED_RELEASE_CLAIMS,
     )
 
     scope_file.write_text("Preview 6 scope evidence", encoding="utf-8")
     claims = {}
     for claim_id in EXPECTED_CLAIMS:
-        if claim_id in ALLOWED_DEVELOPMENT_PLAN_CLAIMS:
-            claims[claim_id] = {
-                "status": "DEVELOPMENT_PLAN",
-                "scope_rationale": "Not claimed in this Phase 1 demonstrator.",
-                "scope_evidence": [scope_file.name],
-                "evidence": [],
-            }
-        else:
-            claims[claim_id] = {
-                "status": "IN_SCOPE",
-                "evidence_requirements": ["release artifact"],
-                "evidence": [],
-            }
+        claim = {
+            "status": "IN_SCOPE",
+            "evidence_requirements": ["exact-release evidence"],
+            "evidence": [],
+        }
+        if claim_id == "WKS-14":
+            claim["acceptance_mode"] = "DOCUMENTARY_ONLY"
+        claims[claim_id] = claim
 
     return {
         "schema_version": "2.0",
         "worksheet_id": "AP-02-140503",
         "release_scope": {
-            "profile": "PHASE_1_FEATURE_ANALYSIS_DEMONSTRATOR",
+            "profile": "FULL_WORKSHEET_DEMONSTRATOR",
             "worksheet_basis": {
                 "section": "2-10",
-                "rationale": "Unimplemented capabilities remain in the development plan.",
+                "rationale": "All 15 worksheet claims remain mandatory; scope is not acceptance.",
             },
-            "claimed_wks": sorted(EXPECTED_RELEASE_CLAIMS),
-            "development_plan_wks": sorted(ALLOWED_DEVELOPMENT_PLAN_CLAIMS),
-            "commit_binding": "Runtime build manifest and same-commit DR24 smoke report.",
+            "claimed_wks": sorted(EXPECTED_CLAIMS),
+            "development_plan_wks": [],
+            "commit_binding": "Runtime exact-commit evidence binds the release.",
             "limitations": ["No model inference."],
         },
         "claims": claims,
     }
 
 
-def test_preview6_scope_manifest_accepts_explicit_development_plan(
+def test_preview6_scope_manifest_accepts_full_worksheet_scope(
     tmp_path: Path,
 ) -> None:
     from ztf_classifier.validation.preview6_acceptance_manifest import (
@@ -191,7 +184,7 @@ def test_preview6_scope_manifest_accepts_explicit_development_plan(
     assert errors == []
 
 
-def test_preview6_scope_manifest_rejects_unverified_release_claim(
+def test_preview6_scope_manifest_rejects_unverified_worksheet_claim(
     tmp_path: Path,
 ) -> None:
     from ztf_classifier.validation.preview6_acceptance_manifest import (
@@ -203,11 +196,12 @@ def test_preview6_scope_manifest_rejects_unverified_release_claim(
     errors = validate_manifest(payload, "a" * 40, tmp_path)
 
     assert any(
-        "WKS-04 is a release claim and must be IN_SCOPE" in error for error in errors
+        "WKS-04 is a mandatory worksheet claim and must be IN_SCOPE" in error
+        for error in errors
     )
 
 
-def test_preview6_scope_manifest_rejects_unapproved_development_plan_item(
+def test_preview6_scope_manifest_rejects_development_plan_exclusion(
     tmp_path: Path,
 ) -> None:
     from ztf_classifier.validation.preview6_acceptance_manifest import (
@@ -218,19 +212,24 @@ def test_preview6_scope_manifest_rejects_unapproved_development_plan_item(
     payload["release_scope"]["development_plan_wks"].append("WKS-03")
     errors = validate_manifest(payload, "a" * 40, tmp_path)
 
-    assert any("development_plan_wks does not match" in error for error in errors)
+    assert any("development_plan_wks must be empty" in error for error in errors)
 
 
-def test_preview6_scope_manifest_rejects_missing_scope_evidence(tmp_path: Path) -> None:
+def test_preview6_scope_manifest_rejects_missing_evidence_requirements(
+    tmp_path: Path,
+) -> None:
     from ztf_classifier.validation.preview6_acceptance_manifest import (
         validate_manifest,
     )
 
     payload = _valid_preview6_scope_manifest(tmp_path / "scope.md")
-    payload["claims"]["WKS-05"]["scope_evidence"] = ["missing.md"]
+    del payload["claims"]["WKS-05"]["evidence_requirements"]
     errors = validate_manifest(payload, "a" * 40, tmp_path)
 
-    assert any("scope_evidence path is missing or unsafe" in error for error in errors)
+    assert any(
+        "WKS-05.evidence_requirements must be a non-empty list" in error
+        for error in errors
+    )
 
 
 def test_preview6_scope_manifest_rejects_self_referential_source_revision(
@@ -318,7 +317,7 @@ def test_preview6_runtime_evidence_rejects_skipped_jobs() -> None:
         verify_successful_jobs(jobs, "CI")
 
 
-def test_preview6_runtime_manifest_binds_claims_and_development_plan() -> None:
+def test_preview6_runtime_manifest_fails_closed_for_unadapted_in_scope_claim() -> None:
     from ztf_classifier.validation.preview6_acceptance_manifest import (
         ALLOWED_DEVELOPMENT_PLAN_CLAIMS,
         EXPECTED_CLAIMS,
@@ -420,22 +419,20 @@ def test_preview6_runtime_manifest_binds_claims_and_development_plan() -> None:
         "event": "workflow_dispatch",
     }
 
-    manifest = build_runtime_evidence_manifest(
-        scope_manifest=scope,
-        release_commit=release_commit,
-        current_run=current_run,
-        workflow_runs=workflow_runs,
-        release_assets=release_assets,
-        repository_files=repository_files,
-        build_manifest=build_manifest,
-        live_smoke_report=live_smoke,
-    )
-
-    assert manifest["release_commit"] == release_commit
-    assert manifest["claims"]["WKS-01"]["status"] == "PASS"
-    assert manifest["claims"]["WKS-13"]["evidence"][1]["artifact_id"] == 100
-    assert manifest["development_plan"]["WKS-05"]["status"] == "DEVELOPMENT_PLAN"
-    assert manifest["scientific_status"]["classification_status"] == "NOT_EVALUATED"
+    with pytest.raises(
+        ValueError,
+        match="WKS-02 is in scope but has no runtime evidence adapter",
+    ):
+        build_runtime_evidence_manifest(
+            scope_manifest=scope,
+            release_commit=release_commit,
+            current_run=current_run,
+            workflow_runs=workflow_runs,
+            release_assets=release_assets,
+            repository_files=repository_files,
+            build_manifest=build_manifest,
+            live_smoke_report=live_smoke,
+        )
 
 
 def test_phase_alpha_bounded_source_workflow_is_manual_and_size_bounded() -> None:
