@@ -69,7 +69,8 @@ def test_preview6_installer_and_release_assets_have_distinct_version() -> None:
     ).read_text(encoding="utf-8")
 
     assert '!define PRODUCT_VERSION "0.1.0-preview.6"' in installer
-    assert 'VIProductVersion "0.1.0.6"' in installer
+    assert '!define PRODUCT_VERSION_NUMERIC "0.1.0.6"' in installer
+    assert 'VIProductVersion "${PRODUCT_VERSION_NUMERIC}"' in installer
     assert 'OutFile "dist\\ZTFClassifier-0.1.0-preview.6-Setup.exe"' in installer
     assert "desktop-v0.1.0-preview.6" in workflow
     assert "ZTFClassifier-0.1.0-preview.6-Setup.exe" in workflow
