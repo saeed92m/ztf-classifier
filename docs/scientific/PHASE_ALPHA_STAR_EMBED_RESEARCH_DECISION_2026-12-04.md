@@ -56,7 +56,7 @@ The experiment must:
 9. Keep the feature schema source-specific. Do not map source MJD directly to DR24 HMJD.
 10. Record all exclusions, split counts, hashes, feature definitions, software versions and random seeds.
 
-The previous source audit found 42,585 publisher rows and 42,583 unique source IDs. A curated candidate retained 39,955 rows after the stated exclusions. The training workflow must re-run these checks from the pinned bytes. It must not trust the prior summary alone.
+The previous source audit found 42,585 publisher rows and 42,583 unique source IDs. A curated candidate retained 40,955 rows after the stated exclusions. The training workflow must re-run these checks from the pinned bytes. It must not trust the prior summary alone.
 
 ## 4. Known provenance limitation
 
