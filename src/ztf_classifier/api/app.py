@@ -420,6 +420,13 @@ def create_app(
         """Return process-level liveness."""
         return ServiceStatusResponse(status="ok")
 
+    @app.get("/v1/system-core", tags=["system"])
+    def system_core() -> dict[str, Any]:
+        """Return read-only hardware telemetry for the local desktop UI."""
+        from ztf_classifier.api.system_core import collect_system_core
+
+        return collect_system_core()
+
     def _desktop_release_candidates(channel: str) -> list[dict[str, Any]]:
         """Fetch official GitHub releases and return Windows installer metadata."""
         if channel not in {"stable", "preview"}:
