@@ -96,5 +96,13 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: phase-alpha-bounded-source-evidence
-          path: reports/scientific_validation/phase_alpha_bounded/**
+          # Keep raw live-source rows out of public workflow artifacts.
+          # Preserve query, source-partition and hash/count evidence only.
+          path: |
+            reports/scientific_validation/phase_alpha_bounded/source_probe.json
+            reports/scientific_validation/phase_alpha_bounded/ztf_dr24_source_subset/source_partitions.json
+            reports/scientific_validation/phase_alpha_bounded/ztf_dr24_source_subset/query.json
+            reports/scientific_validation/phase_alpha_bounded/ztf_dr24_source_subset/response.tsv.evidence.json
+            reports/scientific_validation/phase_alpha_bounded/alerce_reference/query.json
+            reports/scientific_validation/phase_alpha_bounded/alerce_reference/response.tsv.evidence.json
           if-no-files-found: warn
