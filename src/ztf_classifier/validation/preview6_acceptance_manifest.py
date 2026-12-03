@@ -15,17 +15,8 @@ from typing import Any
 
 WORKSHEET_ID = "AP-02-140503"
 EXPECTED_CLAIMS = tuple(f"WKS-{number:02d}" for number in range(1, 16))
-ALLOWED_DEVELOPMENT_PLAN_CLAIMS = {
-    "WKS-02",
-    "WKS-05",
-    "WKS-06",
-    "WKS-07",
-    "WKS-08",
-    "WKS-09",
-    "WKS-10",
-    "WKS-14",
-}
-EXPECTED_RELEASE_CLAIMS = set(EXPECTED_CLAIMS) - ALLOWED_DEVELOPMENT_PLAN_CLAIMS
+ALLOWED_DEVELOPMENT_PLAN_CLAIMS: set[str] = set()
+EXPECTED_RELEASE_CLAIMS = set(EXPECTED_CLAIMS)
 COMMIT_PATTERN = re.compile(r"^[0-9a-f]{40}$")
 
 
@@ -57,8 +48,10 @@ def validate_manifest(
     release_scope = payload.get("release_scope")
     if not isinstance(release_scope, dict):
         return errors + ["release_scope must be a JSON object"]
-    if release_scope.get("profile") != "PHASE_1_FEATURE_ANALYSIS_DEMONSTRATOR":
-        errors.append("release_scope.profile must identify the Phase 1 demonstrator")
+    if release_scope.get("profile") != "FULL_WORKSHEET_DEMONSTRATOR":
+        errors.append(
+            "release_scope.profile must identify the full worksheet demonstrator"
+        )
     basis = release_scope.get("worksheet_basis")
     if not isinstance(basis, dict):
         errors.append("release_scope.worksheet_basis must be a JSON object")
@@ -103,12 +96,10 @@ def validate_manifest(
         )
     if set(development_plan) != ALLOWED_DEVELOPMENT_PLAN_CLAIMS:
         errors.append(
-            "development_plan_wks does not match the approved Preview 6 scope"
+            "development_plan_wks must be empty; all 15 worksheet claims are in scope"
         )
     if set(claimed) != EXPECTED_RELEASE_CLAIMS:
-        errors.append(
-            "claimed_wks does not match the approved Preview 6 release claims"
-        )
+        errors.append("claimed_wks must include all 15 worksheet claims")
 
     limitations = release_scope.get("limitations")
     if (
@@ -135,50 +126,18 @@ def validate_manifest(
         claim = claims.get(claim_id)
         if not isinstance(claim, dict):
             continue
-        if claim_id in EXPECTED_RELEASE_CLAIMS:
-            if claim.get("status") != "IN_SCOPE":
-                errors.append(
-                    f"{claim_id} is a release claim and must be IN_SCOPE "
-                    f"(status={claim.get('status')!r})"
-                )
-            requirements = claim.get("evidence_requirements")
-            if (
-                not isinstance(requirements, list)
-                or not requirements
-                or not all(
-                    isinstance(item, str) and item.strip() for item in requirements
-                )
-            ):
-                errors.append(
-                    f"{claim_id}.evidence_requirements must be a non-empty list"
-                )
-        else:
-            if claim.get("status") != "DEVELOPMENT_PLAN":
-                errors.append(
-                    f"{claim_id} must remain DEVELOPMENT_PLAN "
-                    f"(status={claim.get('status')!r})"
-                )
-            rationale = claim.get("scope_rationale")
-            if not isinstance(rationale, str) or not rationale.strip():
-                errors.append(f"{claim_id}.scope_rationale must be non-empty")
-            scope_evidence = claim.get("scope_evidence")
-            if (
-                not isinstance(scope_evidence, list)
-                or not scope_evidence
-                or not all(
-                    isinstance(item, str) and item.strip() for item in scope_evidence
-                )
-            ):
-                errors.append(
-                    f"{claim_id}.scope_evidence must be a non-empty path list"
-                )
-            elif repo_root is not None:
-                for relative_path in scope_evidence:
-                    if not _safe_repo_file(repo_root, relative_path):
-                        errors.append(
-                            f"{claim_id}.scope_evidence path is missing or unsafe: "
-                            f"{relative_path}"
-                        )
+        if claim.get("status") != "IN_SCOPE":
+            errors.append(
+                f"{claim_id} is in the full worksheet scope and must be IN_SCOPE "
+                f"(status={claim.get('status')!r})"
+            )
+        requirements = claim.get("evidence_requirements")
+        if (
+            not isinstance(requirements, list)
+            or not requirements
+            or not all(isinstance(item, str) and item.strip() for item in requirements)
+        ):
+            errors.append(f"{claim_id}.evidence_requirements must be a non-empty list")
 
         evidence = claim.get("evidence", [])
         if not isinstance(evidence, list):

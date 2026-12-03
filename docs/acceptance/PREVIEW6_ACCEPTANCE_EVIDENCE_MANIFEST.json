@@ -1,134 +1,128 @@
 {
   "schema_version": "2.0",
   "worksheet_id": "AP-02-140503",
-  "description": "Preview 6 scope manifest. It distinguishes release claims from capabilities that remain in the worksheet development plan. Exact-commit evidence and hashes are generated at build time in preview6-runtime-evidence-manifest.json; the committed scope manifest must not contain a self-referential source_revision.",
-  "last_reviewed": "2026-12-01",
+  "description": "Preview 6 full worksheet scope manifest. All 15 WKS items remain in scope. This file records scope and evidence requirements only; it does not assert that any claim has passed. Exact-release-commit runtime evidence is generated and validated separately.",
+  "last_reviewed": "2026-12-03",
   "claims": {
     "WKS-01": {
       "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
         "Dedicated bounded live DR24 API smoke run 46612455928 on commit b32ee26bded9006b44cd0c412205874e46b3b06d: three pinned OIDs, 417 epochs, three matching payload SHA-256 values, and a two-OID batch request. DR24 feature extraction ran; classification was NOT_EVALUATED. This was not the exact Windows build or release commit.",
-        "Windows build run 46612333388 passed on PR merge ref c3af0f123caaf1da25df201d04b129caef97885a. Its embedded DR24 live smoke was NOT_RUN."
+        "Windows build run 46612333388 passed on PR merge ref c3af0f123caaf1da25df201d04b129caef97885a. Its embedded DR24 live smoke was NOT_RUN.",
+        "Exact candidate-commit source probe run 47073487835 on 931594fbcb21fd2319d571714a8be100b4b34e69 uploaded artifact 15702591945. Its durable response record is reports/scientific_validation/source_probe_2026-12-03.json. The ZTF DR24 release endpoint and ALeRCE TAP capabilities endpoint both returned HTTP 200 with recorded response SHA-256 values. This proves endpoint reachability only; it does not prove data-row ingestion, completeness or classification."
       ],
       "evidence_requirements": [
-        "dr24-live-smoke.json",
-        "desktop-build-manifest.json",
-        "payload SHA-256 records"
+        "Pinned ZTF DR24 retrieval executed by the installed Preview 6 application",
+        "Source release, table, query, native identifiers, timestamps and photometry semantics recorded",
+        "Payload hashes, repeatability and failure-mode evidence"
       ]
     },
     "WKS-02": {
-      "status": "DEVELOPMENT_PLAN",
+      "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
         "LEAVES DR1 source bytes/hash, taxonomy and exclusion audit are recorded. The source has 81 conflicting ASASSN-V labels, 409 unparseable ASASSN-V designations and a 30-row discrepancy between the NADC record total and audited CSV. Gaia-derived rows have separate CC BY-NC terms. A training-ready labelled dataset has not yet been approved.",
         "The worksheet requires traceable public labelled training data, source IDs, label provenance and processing records. It does not generally require every training record to be cross-matched to a DR24 HATS OID. StarEmbed remains a candidate pending its pinned source audit, feature/time semantics and rights review.",
         "Dedicated StarEmbed source audit run 46615079358 on PR #340 head 50154c5cd0c97376c6eb6732d470058269e1c5eb; dataset revision 33046797fb619f93a991aa4e38a9dc36f27e2d24; five Parquet hashes verified; artifact 15471555527 SHA-256 088a7192788b09b7614e71fc0cb0b93fba8f4afccb067c51f57b83b2de47de85. Raw source FAIL (42,585 rows, 42,583 unique IDs, one within-split duplicate and one train/test leakage). Group-safe candidate is READY_FOR_FEATURE_ADAPTER with Train 27,996, Validation 3,967, Test 7,953, anom 1,039; all 7 ID and 10 OOD classes retained. Six point-quality and four duplicate-occurrence exclusions explain the -5/-1/-4 ID split deltas. Candidate not accepted; rights review and source time semantics remain open.",
         "Cross-check of StarEmbed public paper and source repository found an unresolved source-release discrepancy: paper Section III states ZTF DR23, while the repository's documented cross-match script query_csdr1_from_ztf.py sets a ZTF DR14 HATS source. This may be stale/exploratory code and does not prove the released Parquet files came from DR14; actual dataset-generation lineage is unreconciled. Paper says permissive reuse, Hugging Face card declares MIT, IRSA public-data terms are permissive, but the specific CSPVS/VizieR table licence and upstream rights chain remain to be checked. WKS-02 remains NOT VERIFIED; no training started.",
-        "Pinned-source MJD range diagnostic from run 46625056659: g 58202.2578125–59829.49609375, r 58197.125–59829.515625, i 58214.359375–59341.40234375; no epoch exceeds MJD 59830 (DR14 public cutoff used by the audit). Range is compatible with DR14 and does not independently substantiate DR23. First delta_t comparison used one assumed offset and is superseded by a revised multi-alignment diagnostic. Source release lineage remains NOT_VERIFIED."
+        "Pinned-source MJD range diagnostic from run 46625056659: g 58202.2578125–59829.49609375, r 58197.125–59829.515625, i 58214.359375–59341.40234375; no epoch exceeds MJD 59830 (DR14 public cutoff used by the audit). Range is compatible with DR14 and does not independently substantiate DR23. First delta_t comparison used one assumed offset and is superseded by a revised multi-alignment diagnostic. Source release lineage remains NOT_VERIFIED.",
+        "Research PR #348 (not merged), source-backed ALeRCE archive audit workflow 46872971435: Zenodo CC BY 4.0 verified; archive MD5 matched; 123,496 labelled OIDs occur in both 868,371-row companion tables (full table-level coverage, consistent with the paper's larger ZTF classification population, not evidence of disjoint populations); the public training notebook is pinned to commit 6142723aeb886d3adfeccf132c62e9c23ac75bdf/blob defeae12ab7094c343894714222f67b51c0c8385; 29 excluded columns plus Mean_1/Mean_2 reconstruct the 152 input features reported by the paper; exact-name overlap with the frozen v0.2 42-feature schema is zero; the paper reports 142 ZTF-derived features plus 10 other features, whose external/metadata names are inferred and not independently validated. The pinned notebook uses hierarchical BalancedRandomForest, not the required XGBoost/LightGBM; its stratified 80/20 split has no random_state, so the exact historical split is not reproducible from the notebook alone. Notebook execution was not reproduced; source association, cohort approval and training remain blocked."
       ],
-      "scope_rationale": "No labelled training cohort is included in Preview 6. StarEmbed remains a candidate and its source-release and rights review are unresolved. No training data or model is packaged.",
-      "scope_evidence": [
-        "docs/acceptance/PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-01.md",
-        ".github/release-notes/desktop-v0.1.0-preview.6.md",
-        "src/ztf_classifier/api/app.py"
+      "evidence_requirements": [
+        "Immutable labelled-source revision, file hashes and explicit license/rights record",
+        "Label provenance, taxonomy, exclusions, source identifiers and coordinate provenance",
+        "Identity association audit, ambiguity policy, inclusion/exclusion ledger and approved reproducible cohort manifest",
+        "Training cohort approval and leakage-safe object-level split manifest"
       ]
     },
     "WKS-03": {
       "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
-        "strict_clean QC ran during the bounded DR24 live smoke for three pinned OIDs. This is operational evidence only; independent numerical QC validation and a complete source-quality study remain open."
+        "Raw-preserving diagnostic policy ztf-dr24-raw-qc-diagnostic-v1 separates strict_clean (catflags == 0), likely_usable (catflags < 32768), and photometry validity; it preserves raw epochs. Its status remains DIAGNOSTIC_NOT_PRODUCTION_APPROVED. Independent validation of flag thresholds and their impact on model features is still required."
       ],
       "evidence_requirements": [
-        "dr24-live-smoke.json",
-        "strict_clean QC diagnostics",
-        "quality-policy regression tests"
+        "Versioned preprocessing and QC policy for irregular/noisy light curves",
+        "Numerical QC reference tests, edge cases, rejection reasons and source-provenance report"
       ]
     },
     "WKS-04": {
       "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
-        "The 56-slot DR24-native feature extractor ran on three pinned OIDs in live smoke run 46612455928. Independent numerical reference validation and broad sample validation remain open."
+        "Experimental schema ztf-dr24-native-feature-v1 defines 56 ordered feature slots and a deterministic feature-order hash. It preserves HMJD and native DR24 magnitude semantics, requires one OID/filter/field/quadrant per run, and does not merge cross-band OIDs or infer physical-source identity. Numerical reference tests exist, but the schema remains EXPERIMENTAL_NOT_MODEL_APPROVED and has not been validated on an approved labelled cohort."
       ],
       "evidence_requirements": [
-        "dr24-live-smoke.json",
-        "56-feature schema/order hash",
-        "canonical feature output SHA-256"
+        "Versioned feature schema/order and extraction implementation used by the installed product",
+        "Numerical reference tests, feature output hashes, schema hash and extraction provenance"
       ]
     },
     "WKS-05": {
-      "status": "DEVELOPMENT_PLAN",
+      "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
         "No approved labelled cohort and no reproducible XGBoost/LightGBM comparison on the accepted cohort."
       ],
-      "scope_rationale": "Preview 6 does not train or invoke an XGBoost/LightGBM classifier. Model training remains a later phase.",
-      "scope_evidence": [
-        "docs/acceptance/PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-01.md",
-        "src/ztf_classifier/web/static/app.js",
-        "tests/integration/test_dr24_api_live_smoke.py"
+      "evidence_requirements": [
+        "Reproducible XGBoost and LightGBM training/comparison on the approved cohort",
+        "Model artifacts and hashes, configuration, environment, taxonomy, split manifest and per-class metrics",
+        "Model card and inference parity evidence"
       ]
     },
     "WKS-06": {
-      "status": "DEVELOPMENT_PLAN",
+      "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
         "Existing v0.2 calibration components do not establish calibration for a Preview 6 DR24 model."
       ],
-      "scope_rationale": "Preview 6 does not claim calibrated probabilities or uncertainty estimates.",
-      "scope_evidence": [
-        "docs/acceptance/PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-01.md",
-        "src/ztf_classifier/web/static/app.js"
+      "evidence_requirements": [
+        "Held-out calibration protocol disjoint from training and independent evaluation",
+        "Calibration artifact/hash, reliability metrics, Brier/ECE or justified metrics, uncertainty diagnostics and tests"
       ]
     },
     "WKS-07": {
-      "status": "DEVELOPMENT_PLAN",
+      "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
         "No end-to-end measurable abstention evaluation for a Preview 6 model."
       ],
-      "scope_rationale": "Preview 6 does not claim a validated abstention policy.",
-      "scope_evidence": [
-        "docs/acceptance/PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-01.md",
-        "src/ztf_classifier/web/static/app.js"
+      "evidence_requirements": [
+        "Versioned abstention/rejection policy with calibrated thresholds",
+        "Coverage-risk/selective-prediction evaluation, abstention reasons, low-evidence/OOD tests and GUI/API behavior"
       ]
     },
     "WKS-08": {
-      "status": "DEVELOPMENT_PLAN",
+      "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
         "No distinct anomaly method with evaluation evidence."
       ],
-      "scope_rationale": "Preview 6 does not claim scientific anomaly or OOD detection.",
-      "scope_evidence": [
-        "docs/acceptance/PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-01.md",
-        "src/ztf_classifier/web/static/app.js"
+      "evidence_requirements": [
+        "Distinct scientific anomaly method and version, separate from classifier confidence and OOD detection",
+        "Anomaly outputs, declared evaluation design, controls, limitations and reproducible results"
       ]
     },
     "WKS-09": {
-      "status": "DEVELOPMENT_PLAN",
+      "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
         "No model-bound SHAP evidence and stability checks."
       ],
-      "scope_rationale": "Preview 6 does not claim model-bound SHAP explanations.",
-      "scope_evidence": [
-        "docs/acceptance/PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-01.md",
-        "src/ztf_classifier/web/static/app.js"
+      "evidence_requirements": [
+        "Model-bound SHAP/TreeSHAP explanations for actual Preview 6 predictions",
+        "Feature mapping, per-object/class explanations, reproducibility, sanity and stability checks"
       ]
     },
     "WKS-10": {
-      "status": "DEVELOPMENT_PLAN",
+      "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
         "No independent leakage-aware evaluation on the accepted cohort."
       ],
-      "scope_rationale": "Preview 6 does not claim independent model evaluation.",
-      "scope_evidence": [
-        "docs/acceptance/PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-01.md",
-        "tests/integration/test_dr24_api_live_smoke.py"
+      "evidence_requirements": [
+        "Independent object/source evaluation cohort with immutable provenance",
+        "Leakage audit, split hashes, class-wise and aggregate metrics, calibration/abstention/anomaly results and limitations"
       ]
     },
     "WKS-11": {
@@ -139,22 +133,20 @@
         "Latest hosted Windows Preview 6 build run 46614691926 on merge commit 7fc0900809fac35cb1a1314055e5a0de949a9641, from PR #329 head 543d20906f38e8b7a9645a1b197def2bfb6afa0a. Installer SHA-256 e750dedf105506caa65d6a0a2cd035b0df7a42183395f502f07c8a9e24c80420; artifact 15470772813 archive SHA-256 e02f8c3ea11aff53bed89c2b9ec96e77cf1f19780846511224cb5d03a0797a87. Frozen self-test, installed GUI smoke, silent install/launch/uninstall PASS. Hosted runner only; target-machine acceptance open. Embedded DR24 smoke NOT_RUN; unsigned checksummed; no publication."
       ],
       "evidence_requirements": [
-        "Windows installer",
-        "desktop-build-manifest.json",
-        "desktop-self-test.json",
-        "installed GUI smoke",
-        "silent install and uninstall logs"
+        "Installable Windows application and operational analytical dashboard",
+        "Clean-machine install/launch/uninstall, GUI end-to-end acceptance, error-state and resource evidence"
       ]
     },
     "WKS-12": {
       "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
-        "DR24 API live smoke run 46612455928 retrieved three OIDs and completed a two-OID batch request with no missing OIDs. This does not demonstrate a shared validated classifier/model API."
+        "DR24 API live smoke run 46612455928 retrieved three OIDs and completed a two-OID batch request with no missing OIDs. This does not demonstrate a shared validated classifier/model API.",
+        "The same exact-commit probe confirms the ALeRCE TAP capabilities endpoint is reachable. It does not demonstrate a validated classifier API, shared model service, GUI/API parity or batch classification."
       ],
       "evidence_requirements": [
-        "dr24-live-smoke.json",
-        "two-OID batch acquisition result"
+        "Validated API and batch processing for the same scientific workflow as the GUI",
+        "API contract, error handling, deterministic batch/GUI parity, provenance and resource-limit tests"
       ]
     },
     "WKS-13": {
@@ -165,21 +157,23 @@
         "Windows artifact 15470772813 includes User_Manual.pdf and Quick_Start.pdf. No scientific classification, anomaly or explanation report is evidenced."
       ],
       "evidence_requirements": [
-        "DR24 Workbench UI Contract run",
-        "downloaded Markdown feature report",
-        "raw JSON export test"
+        "Scientific report and machine-readable export generated from persisted analysis runs",
+        "Export examples, schema/round-trip tests, provenance, model/data versions, limitations and checksums"
       ]
     },
     "WKS-14": {
-      "status": "DEVELOPMENT_PLAN",
+      "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
-        "The four worksheet phases are defined; their required outputs are not all evidenced as complete."
+        "Worksheet section 4-1 is mapped exactly: Phase 1 = 2 months, Phase 2 = 1 month, Phase 3 = 2 months, Phase 4 = 1 month; total = 6 months, within the 12-month limit.",
+        "Worksheet section 4-2 now has a complete relative-month schedule. It shows each phase's start/end month, M1-M6 activities, sequential dependencies and an explicit no-unvalidated-overlap policy.",
+        "The schedule records current phase status, available evidence and remaining outputs. Calendar start date, named role assignments and Park review remain governance actions; the worksheet's relative-month schedule does not require them."
       ],
-      "scope_rationale": "The four-phase worksheet schedule is not complete. Preview 6 is an interim Phase 1 demonstrator; later phases remain planned.",
-      "scope_evidence": [
-        "docs/acceptance/PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-01.md",
-        "docs/acceptance/PREVIEW6_WORKSHEET_ACCEPTANCE_EVIDENCE_MATRIX_2026-11-28.md"
+      "evidence_requirements": [
+        "A versioned schedule showing the four worksheet phases and their 2+1+2+1 month durations.",
+        "A completed month-by-month allocation showing each phase start and end month.",
+        "An explicit statement of phase overlap or dependency and the six-month total.",
+        "Current phase status and remaining outputs, with the exact-release schedule asset and source hash."
       ]
     },
     "WKS-15": {
@@ -190,47 +184,48 @@
         "Latest candidate packaging verified in run 46614691926. Build manifest records UNSIGNED_CHECKSUMMED; publication job skipped. Written Park evaluation/distribution terms and third-party rights confirmation remain outstanding."
       ],
       "evidence_requirements": [
-        "User_Manual.pdf",
-        "Quick_Start.pdf",
-        "Park_Demonstrator_Brief.md",
-        "Preview 6 release notes",
-        "SHA256SUMS.txt"
+        "Complete user, developer, API, data/model documentation and release notes",
+        "Install/upgrade/support instructions, licensing/rights records and commercialization preparation evidence"
       ]
     }
   },
   "release_scope": {
-    "profile": "PHASE_1_FEATURE_ANALYSIS_DEMONSTRATOR",
+    "profile": "FULL_WORKSHEET_DEMONSTRATOR",
     "worksheet_basis": {
       "section": "2-10",
-      "rationale": "The official worksheet states that capabilities not implemented or validated must remain in the development plan. Preview 6 does not invoke a classifier. It delivers a bounded DR24 acquisition, QC, feature-analysis, desktop, API, and report-export demonstrator."
+      "additional_sections": [
+        "4-1",
+        "4-2"
+      ],
+      "rationale": "The project owner requires Preview 6 to demonstrate the complete set of WKS-01 through WKS-15 claims in the installed product. A feature-only or Phase 1-only demonstrator is not an acceptable Preview 6 delivery. Every functional claim must pass its evidence requirements before publication."
     },
     "claimed_wks": [
       "WKS-01",
+      "WKS-02",
       "WKS-03",
       "WKS-04",
-      "WKS-11",
-      "WKS-12",
-      "WKS-13",
-      "WKS-15"
-    ],
-    "development_plan_wks": [
-      "WKS-02",
       "WKS-05",
       "WKS-06",
       "WKS-07",
       "WKS-08",
       "WKS-09",
       "WKS-10",
-      "WKS-14"
+      "WKS-11",
+      "WKS-12",
+      "WKS-13",
+      "WKS-14",
+      "WKS-15"
     ],
-    "commit_binding": "Runtime Windows build manifest + same-commit DR24 live smoke report + successful GitHub Actions run metadata. Do not store source_revision in this committed manifest.",
+    "development_plan_wks": [],
+    "commit_binding": "Exact release commit binding is checked at runtime against the Windows build, source-backed scientific evidence, test workflows, release assets and their SHA-256 hashes. This committed scope manifest must not contain source_revision values.",
     "limitations": [
-      "No classifier or model inference; classification status remains NOT_EVALUATED.",
-      "No calibrated class probabilities, uncertainty estimates, abstention, anomaly detection, SHAP, or independent model evaluation.",
-      "One DR24 OID and native filter per feature analysis; no cross-OID grouping or physical identity assertion.",
-      "No time conversion or colour correction.",
-      "Installer is unsigned and checksummed; hosted Windows runner only; target-machine acceptance is not recorded.",
-      "StarEmbed data and model are not included in this release."
+      "This manifest defines the full acceptance scope; IN_SCOPE does not mean implemented, validated or accepted.",
+      "All 15 worksheet claims require PASS evidence before Preview 6 publication. Missing, skipped, fixture-only or non-exact-commit evidence is not PASS.",
+      "ALeRCE labels are catalogue-derived reference labels and are not independent astrophysical ground truth.",
+      "The CPVS membership discrepancy remains an explicit unresolved scientific issue in a separate research track; this scope decision does not resolve it.",
+      "Preserve the v0.2.0 baseline. Any new Preview 6 model must have separate versioning, artifacts, feature schema and provenance.",
+      "Initial Preview 6 distribution target is the Windows CPU-first application. Do not claim macOS/Linux installer support without separate acceptance evidence.",
+      "StarEmbed is not an approved training source unless its source lineage and rights review are completed."
     ]
   }
 }

@@ -10,33 +10,85 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-# Full-worksheet target supersedes the old Phase 1-only publication profile.
-# The committed manifest is still Phase 1, so build_from_environment fails closed
-# until the full WKS-01..WKS-15 evidence builder and report are implemented.
+from .preview6_acceptance_manifest import EXPECTED_CLAIMS, validate_manifest
+
+# The committed scope includes WKS-01..WKS-15. Runtime evidence adapters for all
+# claims are not implemented yet; require_full_worksheet_claims blocks publication
+# until every worksheet claim has a real, exact-commit evidence adapter.
 RELEASE_PROFILE = "FULL_WORKSHEET_DEMONSTRATOR"
 REQUIRED_WORKFLOWS = (
     "CI",
     "CodeQL",
     "Product Scope Audit",
-    "DR24 Batch Workbench UI Contract",
+    "Scientific Validation",
 )
+CURRENT_WINDOWS_REQUIRED_JOBS = (
+    "Windows runtime, installer and install/uninstall smoke",
+)
+REQUIRED_JOBS = {
+    "CI": (
+        "Format Check",
+        "Lint",
+        "Cumulative Lifecycle Gate",
+        "Test Suite",
+        "Runtime Smoke Tests",
+        "Build & Verify Package",
+        "Dependency Audit",
+        "CI Gate",
+    ),
+    "CodeQL": ("CodeQL Python",),
+    "Product Scope Audit": ("P1-P6 Product Scope Audit",),
+    "Scientific Validation": (
+        "Validate benchmark and cumulative lifecycle contracts",
+        "Source provenance acquisition and scientific gate readiness",
+        "Execute DR24 and ALeRCE source-backed evidence",
+        "Verify immutable historical ALeRCE reference",
+    ),
+}
 ASSET_FILES = {
     "installer": "ZTFClassifier-0.1.0-preview.6-Setup.exe",
     "user_manual": "User_Manual.pdf",
     "quick_start": "Quick_Start.pdf",
     "park_brief": "Park_Demonstrator_Brief.md",
+    "end_to_end_acceptance_script": "Park_End_to_End_Acceptance_Script.md",
+    "target_windows_acceptance_report": "target-windows-clean-install-report.json",
+    "gui_demo_recording": "park-demo-recording.mp4",
     "live_smoke": "dr24-live-smoke.json",
     "build_manifest": "desktop-build-manifest.json",
     "self_test": "desktop-self-test.json",
     "gui_smoke_build": "desktop-gui-smoke-test-build.json",
     "gui_smoke_installed": "desktop-gui-smoke-test-installed.json",
     "dependencies": "desktop-windows-dependencies.txt",
+    "dataset_manifest": "training-dataset-manifest.json",
+    "dataset_audit": "training-dataset-audit-report.json",
+    "identity_association": "dr24-identity-association-report.json",
+    "wks02_evidence_validation": "wks02-evidence-validation-report.json",
+    "api_contract_test": "api-contract-test-report.json",
+    "batch_parity_test": "batch-gui-parity-report.json",
+    "api_batch_log": "api-batch-provenance-log.json",
+    "report_export_examples": "report-export-examples.zip",
+    "model_bundle": "preview6-model-bundle.zip",
+    "model_card": "Model_Card.md",
+    "data_card": "Data_Card.md",
+    "api_developer_guide": "API_Developer_Guide.md",
+    "developer_guide": "Developer_Guide.md",
+    "rights_licensing_record": "Rights_Licensing_Record.md",
+    "commercialization_checklist": "Commercialization_Readiness_Checklist.md",
+    "support_upgrade_instructions": "Support_Upgrade_Instructions.md",
+    "model_comparison": "model-comparison-report.json",
+    "calibration_report": "calibration-report.json",
+    "abstention_report": "abstention-report.json",
+    "anomaly_report": "anomaly-detection-report.json",
+    "shap_report": "shap-explainability-report.json",
+    "independent_evaluation": "independent-evaluation-report.json",
+    "scientific_provenance": "scientific-provenance-manifest.json",
+    "phase_schedule": "PREVIEW6_PHASE_SCHEDULE.md",
     "checksums": "SHA256SUMS.txt",
 }
 REPOSITORY_FILES = {
     "scope_manifest": "docs/acceptance/PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json",
-    "scope_decision": "docs/acceptance/PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-01.md",
-    "acceptance_matrix": "docs/acceptance/PREVIEW6_WORKSHEET_ACCEPTANCE_EVIDENCE_MATRIX_2026-11-28.md",
+    "scope_decision": "docs/acceptance/PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-02.md",
+    "acceptance_matrix": "docs/acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md",
     "release_notes": ".github/release-notes/desktop-v0.1.0-preview.6.md",
     "readme": "README.md",
     "feature_ui": "src/ztf_classifier/web/static/app.js",
@@ -46,6 +98,15 @@ REPOSITORY_FILES = {
     "user_manual_source": "docs/desktop/User_Manual.md",
     "quick_start_source": "docs/desktop/Quick_Start.md",
     "park_brief_source": "docs/acceptance/PREVIEW6_PARK_DEMONSTRATOR_BRIEF.md",
+    "end_to_end_acceptance_script_source": "docs/acceptance/PREVIEW6_END_TO_END_ACCEPTANCE_SCRIPT.md",
+    "phase_schedule_source": "docs/acceptance/PREVIEW6_SIX_MONTH_PHASE_SCHEDULE_2026-12-03.md",
+    "api_developer_guide_source": "docs/developer/API_DEVELOPER_GUIDE.md",
+    "developer_guide_source": "docs/developer/DEVELOPER_GUIDE.md",
+    "model_card_source": "docs/models/MODEL_CARD.md",
+    "data_card_source": "docs/data/DATA_CARD.md",
+    "rights_licensing_record_source": "docs/acceptance/PREVIEW6_RIGHTS_LICENSING_RECORD.md",
+    "commercialization_checklist_source": "docs/acceptance/PREVIEW6_COMMERCIALIZATION_CHECKLIST.md",
+    "support_upgrade_source": "docs/acceptance/PREVIEW6_SUPPORT_UPGRADE_INSTRUCTIONS.md",
     "dependency_lock": "requirements-windows-desktop.lock",
 }
 
@@ -73,36 +134,155 @@ def sha256_json(value: Any) -> str:
     return sha256_bytes(encoded)
 
 
+def validate_wks14_schedule(schedule_text: str) -> None:
+    """Validate the relative-month schedule required by worksheet sections 4-1 and 4-2."""
+    required_sections = (
+        "## 1. Schedule",
+        "## 2. Month-by-month work",
+        "## 3. Current evidence-based status",
+        "## 4. Schedule controls and deviations",
+        "## 7. WKS-14 acceptance checklist",
+    )
+    errors = [
+        f"missing section: {section}"
+        for section in required_sections
+        if section not in schedule_text
+    ]
+
+    phase_section = schedule_text.split("## 1. Schedule", 1)[-1].split(
+        "## 2. Month-by-month work", 1
+    )[0]
+    for window in ("Month 1–2", "Month 3", "Month 4–5", "Month 6"):
+        if window not in phase_section:
+            errors.append(f"phase window is missing: {window}")
+    if "2 months" not in phase_section or "1 month" not in phase_section:
+        errors.append("phase durations do not match the worksheet plan")
+
+    month_section = schedule_text.split("## 2. Month-by-month work", 1)[-1].split(
+        "## 3. Current evidence-based status", 1
+    )[0]
+    for month in range(1, 7):
+        if f"| {month} |" not in month_section:
+            errors.append(f"month {month} is missing from the delivery schedule")
+
+    status_section = schedule_text.split("## 3. Current evidence-based status", 1)[
+        -1
+    ].split("## 4. Schedule controls and deviations", 1)[0]
+    for phase in range(1, 5):
+        if f"| {phase} |" not in status_section:
+            errors.append(f"phase {phase} status is missing")
+
+    if "Sequential phase gates" not in schedule_text:
+        errors.append("phase dependency/overlap policy is missing")
+    if "Schedule length: **6 months**" not in schedule_text:
+        errors.append("six-month total is missing")
+    if "does not exceed the worksheet's 12-month limit" not in schedule_text:
+        errors.append("12-month worksheet limit is not recorded")
+
+    checklist_marker = "## 7. WKS-14 acceptance checklist"
+    governance_marker = "## 8. Governance and approval record"
+    if checklist_marker in schedule_text and governance_marker in schedule_text:
+        checklist = schedule_text.split(checklist_marker, 1)[1].split(
+            governance_marker, 1
+        )[0]
+        if "- [ ]" in checklist:
+            errors.append("WKS-14 worksheet checklist has unchecked items")
+
+    if errors:
+        raise ValueError("WKS-14 schedule is incomplete: " + "; ".join(errors))
+
+
+def require_full_worksheet_claims(
+    claims: dict[str, Any],
+    *,
+    release_commit: str | None = None,
+) -> None:
+    """Fail closed unless every worksheet claim has PASS, hashed exact-commit evidence."""
+    expected = set(EXPECTED_CLAIMS)
+    actual = set(claims)
+    missing = sorted(expected - actual)
+    unexpected = sorted(actual - expected)
+    invalid = []
+    for claim_id in sorted(expected & actual):
+        record = claims[claim_id]
+        evidence = record.get("evidence") if isinstance(record, dict) else None
+        if (
+            not isinstance(record, dict)
+            or record.get("status") != "PASS"
+            or not isinstance(evidence, list)
+            or not evidence
+            or any(
+                not isinstance(item, dict)
+                or not isinstance(item.get("reference"), str)
+                or not item["reference"].strip()
+                or not isinstance(item.get("sha256"), str)
+                or len(item["sha256"]) != 64
+                or any(
+                    character not in "0123456789abcdef"
+                    for character in item["sha256"].lower()
+                )
+                or not isinstance(item.get("source_revision"), str)
+                or not item["source_revision"].strip()
+                or (
+                    release_commit is not None
+                    and item.get("source_revision") != release_commit
+                )
+                for item in evidence
+            )
+        ):
+            invalid.append(claim_id)
+    if missing or unexpected or invalid:
+        details = []
+        if missing:
+            details.append("missing evidence adapters: " + ", ".join(missing))
+        if unexpected:
+            details.append("unexpected claims: " + ", ".join(unexpected))
+        if invalid:
+            details.append("claims without PASS evidence: " + ", ".join(invalid))
+        raise ValueError(
+            "full worksheet runtime evidence is incomplete; " + "; ".join(details)
+        )
+
+
 def select_successful_run(
     runs: list[dict[str, Any]],
     workflow_name: str,
     expected_commit: str,
 ) -> dict[str, Any]:
-    """Select a successful push run on main for the exact release commit."""
+    """Select a successful exact-commit main run, including explicit heavy dispatches."""
     candidates = [
         run
         for run in runs
         if run.get("name") == workflow_name
         and run.get("head_sha") == expected_commit
         and run.get("head_branch") == "main"
-        and run.get("event") == "push"
+        and run.get("event") in {"push", "workflow_dispatch"}
         and run.get("status") == "completed"
         and run.get("conclusion") == "success"
     ]
     if not candidates:
         raise ValueError(
-            f"no successful {workflow_name!r} push run exists for {expected_commit}"
+            f"no successful exact-commit main push/dispatch run exists for {workflow_name!r} at {expected_commit}"
         )
     return max(candidates, key=lambda item: item.get("created_at", ""))
 
 
 def verify_successful_jobs(
-    jobs: list[dict[str, Any]], workflow_name: str
+    jobs: list[dict[str, Any]],
+    workflow_name: str,
+    required_job_names: tuple[str, ...],
 ) -> list[dict[str, Any]]:
     if not jobs:
         raise ValueError(f"{workflow_name} has no recorded jobs")
+    by_name = {job.get("name"): job for job in jobs}
+    missing = sorted(set(required_job_names) - set(by_name))
+    if missing:
+        raise ValueError(
+            f"{workflow_name} is missing required jobs: {', '.join(missing)}"
+        )
     summaries = []
-    for job in jobs:
+    for job_name in required_job_names:
+        job = by_name[job_name]
         summary = {
             "id": job.get("id"),
             "name": job.get("name"),
@@ -112,7 +292,7 @@ def verify_successful_jobs(
         summaries.append(summary)
         if job.get("status") != "completed" or job.get("conclusion") != "success":
             raise ValueError(
-                f"{workflow_name} job {job.get('name')!r} is not PASS "
+                f"{workflow_name} job {job_name!r} is not PASS "
                 f"(status={job.get('status')!r}, "
                 f"conclusion={job.get('conclusion')!r})"
             )
@@ -212,13 +392,16 @@ def build_runtime_evidence_manifest(
     scope_manifest: dict[str, Any],
     release_commit: str,
     current_run: dict[str, Any],
+    current_windows_jobs: list[dict[str, Any]],
     workflow_runs: dict[str, dict[str, Any]],
     release_assets: dict[str, str],
     repository_files: dict[str, str],
+    phase_schedule_text: str,
     build_manifest: dict[str, Any],
     live_smoke_report: dict[str, Any],
 ) -> dict[str, Any]:
     scope = scope_manifest["release_scope"]
+    validate_wks14_schedule(phase_schedule_text)
     if scope.get("profile") != RELEASE_PROFILE:
         raise ValueError("unexpected Preview 6 release profile")
     if build_manifest.get("source_commit") != release_commit:
@@ -239,11 +422,48 @@ def build_runtime_evidence_manifest(
         "user_manual_sha256": ASSET_FILES["user_manual"],
         "quick_start_sha256": ASSET_FILES["quick_start"],
         "park_demonstrator_brief_sha256": ASSET_FILES["park_brief"],
+        "end_to_end_acceptance_script_sha256": ASSET_FILES[
+            "end_to_end_acceptance_script"
+        ],
+        "target_windows_acceptance_report_sha256": ASSET_FILES[
+            "target_windows_acceptance_report"
+        ],
+        "gui_demo_recording_sha256": ASSET_FILES["gui_demo_recording"],
         "desktop_self_test_sha256": ASSET_FILES["self_test"],
         "gui_smoke_test_build_sha256": ASSET_FILES["gui_smoke_build"],
         "gui_smoke_test_installed_sha256": ASSET_FILES["gui_smoke_installed"],
         "dependency_manifest_sha256": ASSET_FILES["dependencies"],
         "dr24_live_smoke_report_sha256": ASSET_FILES["live_smoke"],
+        "training_dataset_manifest_sha256": ASSET_FILES["dataset_manifest"],
+        "training_dataset_audit_report_sha256": ASSET_FILES["dataset_audit"],
+        "dr24_identity_association_report_sha256": ASSET_FILES["identity_association"],
+        "wks02_evidence_validation_report_sha256": ASSET_FILES[
+            "wks02_evidence_validation"
+        ],
+        "api_contract_test_report_sha256": ASSET_FILES["api_contract_test"],
+        "batch_gui_parity_report_sha256": ASSET_FILES["batch_parity_test"],
+        "api_batch_provenance_log_sha256": ASSET_FILES["api_batch_log"],
+        "report_export_examples_sha256": ASSET_FILES["report_export_examples"],
+        "model_bundle_sha256": ASSET_FILES["model_bundle"],
+        "model_card_sha256": ASSET_FILES["model_card"],
+        "data_card_sha256": ASSET_FILES["data_card"],
+        "api_developer_guide_sha256": ASSET_FILES["api_developer_guide"],
+        "developer_guide_sha256": ASSET_FILES["developer_guide"],
+        "rights_licensing_record_sha256": ASSET_FILES["rights_licensing_record"],
+        "commercialization_checklist_sha256": ASSET_FILES[
+            "commercialization_checklist"
+        ],
+        "support_upgrade_instructions_sha256": ASSET_FILES[
+            "support_upgrade_instructions"
+        ],
+        "model_comparison_report_sha256": ASSET_FILES["model_comparison"],
+        "calibration_report_sha256": ASSET_FILES["calibration_report"],
+        "abstention_report_sha256": ASSET_FILES["abstention_report"],
+        "anomaly_detection_report_sha256": ASSET_FILES["anomaly_report"],
+        "shap_explainability_report_sha256": ASSET_FILES["shap_report"],
+        "independent_evaluation_report_sha256": ASSET_FILES["independent_evaluation"],
+        "scientific_provenance_manifest_sha256": ASSET_FILES["scientific_provenance"],
+        "phase_schedule_sha256": ASSET_FILES["phase_schedule"],
     }
     for field_name, filename in build_hash_fields.items():
         if build_manifest.get(field_name) != release_assets.get(filename):
@@ -251,9 +471,19 @@ def build_runtime_evidence_manifest(
 
     classification_statuses = _walk_values(live_smoke_report, "classification_status")
     if not classification_statuses or any(
-        status != "NOT_EVALUATED" for status in classification_statuses
+        status != "PASS" for status in classification_statuses
     ):
-        raise ValueError("Preview 6 live smoke must explicitly report NOT_EVALUATED")
+        raise ValueError(
+            "full Preview 6 live smoke requires classification_status PASS"
+        )
+    if live_smoke_report.get("model_inference_status") != "PASS":
+        raise ValueError(
+            "full Preview 6 live smoke requires model_inference_status PASS"
+        )
+    if live_smoke_report.get("scientific_model_validation_status") != "PASS":
+        raise ValueError(
+            "full Preview 6 live smoke requires scientific_model_validation_status PASS"
+        )
 
     required_workflows = set(REQUIRED_WORKFLOWS)
     if set(workflow_runs) != required_workflows:
@@ -264,7 +494,7 @@ def build_runtime_evidence_manifest(
         if (
             run.get("head_sha") != release_commit
             or run.get("head_branch") != "main"
-            or run.get("event") != "push"
+            or run.get("event") not in {"push", "workflow_dispatch"}
             or run.get("status") != "completed"
             or run.get("conclusion") != "success"
         ):
@@ -305,27 +535,28 @@ def build_runtime_evidence_manifest(
             "run_id": workflow_runs[name]["run"]["id"],
         }
 
-    ui_artifacts = workflow_runs["DR24 Batch Workbench UI Contract"]["record"][
-        "artifacts"
-    ]
+    ui_artifacts = workflow_runs["CI"]["record"]["artifacts"]
     ui_artifact = next(
         (
             artifact
             for artifact in ui_artifacts
-            if not artifact.get("expired") and artifact.get("digest")
+            if not artifact.get("expired")
+            and artifact.get("name", "").startswith("ci-test-reports-")
+            and artifact.get("digest")
         ),
         None,
     )
     if ui_artifact is None:
-        raise ValueError("DR24 UI Contract run has no hashed evidence artifact")
+        raise ValueError("CI Test Suite run has no hashed test-report artifact")
 
     def ui_artifact_record() -> dict[str, Any]:
         return {
             "reference": ui_artifact["name"],
             "sha256": ui_artifact["digest"].removeprefix("sha256:"),
             "source_revision": release_commit,
-            "run_id": workflow_runs["DR24 Batch Workbench UI Contract"]["run"]["id"],
+            "run_id": workflow_runs["CI"]["run"]["id"],
             "artifact_id": ui_artifact["id"],
+            "job_name": "Test Suite",
         }
 
     claims = {
@@ -371,9 +602,16 @@ def build_runtime_evidence_manifest(
         "WKS-13": {
             "status": "PASS",
             "evidence": [
-                workflow_record("DR24 Batch Workbench UI Contract"),
+                workflow_record("CI"),
                 ui_artifact_record(),
                 asset_record(ASSET_FILES["park_brief"]),
+            ],
+        },
+        "WKS-14": {
+            "status": "PASS",
+            "evidence": [
+                repo_record("phase_schedule_source"),
+                asset_record(ASSET_FILES["phase_schedule"]),
             ],
         },
         "WKS-15": {
@@ -387,31 +625,8 @@ def build_runtime_evidence_manifest(
         },
     }
 
-    development_plan = {}
-    for claim_id, claim in scope_manifest["claims"].items():
-        if claim_id in claims:
-            if claim.get("status") != "IN_SCOPE":
-                raise ValueError(
-                    f"{claim_id} is not IN_SCOPE in the committed scope manifest"
-                )
-            continue
-        if claim.get("status") != "DEVELOPMENT_PLAN":
-            raise ValueError(f"{claim_id} is not marked DEVELOPMENT_PLAN")
-        evidence_keys = {
-            "WKS-02": ("scope_decision", "release_notes", "api"),
-            "WKS-05": ("scope_decision", "release_notes", "feature_ui"),
-            "WKS-06": ("scope_decision", "feature_ui"),
-            "WKS-07": ("scope_decision", "feature_ui"),
-            "WKS-08": ("scope_decision", "feature_ui"),
-            "WKS-09": ("scope_decision", "feature_ui"),
-            "WKS-10": ("scope_decision", "live_smoke_test"),
-            "WKS-14": ("scope_decision", "acceptance_matrix"),
-        }[claim_id]
-        development_plan[claim_id] = {
-            "status": "DEVELOPMENT_PLAN",
-            "rationale": claim["scope_rationale"],
-            "evidence": [repo_record(key) for key in evidence_keys],
-        }
+    require_full_worksheet_claims(claims, release_commit=release_commit)
+    development_plan: dict[str, Any] = {}
 
     return {
         "schema_version": "preview6-runtime-evidence-v1",
@@ -426,6 +641,7 @@ def build_runtime_evidence_manifest(
             "head_branch": current_run.get("head_branch"),
             "event": current_run.get("event"),
             "run_metadata_sha256": sha256_json(current_run),
+            "jobs": current_windows_jobs,
         },
         "scope_manifest_sha256": repository_files["scope_manifest"],
         "scope_decision_sha256": repository_files["scope_decision"],
@@ -437,9 +653,9 @@ def build_runtime_evidence_manifest(
         "claims": claims,
         "development_plan": development_plan,
         "scientific_status": {
-            "classification_status": "NOT_EVALUATED",
-            "model_inference": "NOT_PERFORMED",
-            "scientific_model_validation": "NOT_CLAIMED",
+            "classification_status": "PASS",
+            "model_inference": "PERFORMED",
+            "scientific_model_validation": "PASS",
             "star_embed_data_included": False,
         },
         "limitations": scope.get("limitations", []),
@@ -459,7 +675,11 @@ def _collect_workflow_evidence(
         jobs_payload = _gh_api(
             f"repos/{repository}/actions/runs/{run['id']}/jobs?per_page=100"
         )
-        jobs = verify_successful_jobs(jobs_payload.get("jobs", []), workflow_name)
+        jobs = verify_successful_jobs(
+            jobs_payload.get("jobs", []),
+            workflow_name,
+            REQUIRED_JOBS[workflow_name],
+        )
         artifacts_payload = _gh_api(
             f"repos/{repository}/actions/runs/{run['id']}/artifacts?per_page=100"
         )
@@ -468,9 +688,14 @@ def _collect_workflow_evidence(
             "run": run,
             "record": _workflow_record(run, jobs, artifacts),
         }
-    ui_artifacts = result["DR24 Batch Workbench UI Contract"]["record"]["artifacts"]
-    if not any(not artifact.get("expired") for artifact in ui_artifacts):
-        raise ValueError("DR24 UI Contract run has no retained evidence artifact")
+    ci_artifacts = result["CI"]["record"]["artifacts"]
+    if not any(
+        not artifact.get("expired")
+        and artifact.get("name", "").startswith("ci-test-reports-")
+        and artifact.get("digest")
+        for artifact in ci_artifacts
+    ):
+        raise ValueError("CI run has no retained, hashed test-report artifact")
     return result
 
 
@@ -497,8 +722,22 @@ def build_from_environment(
             "current Windows publish workflow is not bound to main release commit"
         )
 
+    current_jobs_payload = _gh_api(
+        f"repos/{repository}/actions/runs/{run_id}/jobs?per_page=100"
+    )
+    current_windows_jobs = verify_successful_jobs(
+        current_jobs_payload.get("jobs", []),
+        "Windows Desktop Preview Build",
+        CURRENT_WINDOWS_REQUIRED_JOBS,
+    )
+
     scope_path = repo_root / REPOSITORY_FILES["scope_manifest"]
     scope_manifest = _load_json(scope_path)
+    scope_errors = validate_manifest(scope_manifest, expected_commit, repo_root)
+    if scope_errors:
+        raise ValueError(
+            "committed Preview 6 scope manifest is invalid: " + "; ".join(scope_errors)
+        )
     release_scope = scope_manifest.get("release_scope", {})
     if release_scope.get("profile") != RELEASE_PROFILE:
         raise ValueError("committed scope manifest has the wrong release profile")
@@ -542,9 +781,13 @@ def build_from_environment(
         scope_manifest=scope_manifest,
         release_commit=expected_commit,
         current_run=current_run,
+        current_windows_jobs=current_windows_jobs,
         workflow_runs=workflow_runs,
         release_assets=release_assets,
         repository_files=repository_files,
+        phase_schedule_text=(
+            repo_root / REPOSITORY_FILES["phase_schedule_source"]
+        ).read_text(encoding="utf-8"),
         build_manifest=build_manifest,
         live_smoke_report=live_smoke,
     )

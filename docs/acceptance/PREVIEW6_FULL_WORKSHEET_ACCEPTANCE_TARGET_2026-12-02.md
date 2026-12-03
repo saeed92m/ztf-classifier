@@ -12,7 +12,7 @@ Preview 6 is acceptable only when the installed Windows application can demonstr
 
 All 15 worksheet items WKS-01 through WKS-15 remain visible in the acceptance ledger. Each applicable functional claim must have an operational demonstration and inspectable evidence. A claim is PASS only after exact-release-commit evidence has been reviewed. Otherwise it remains BLOCKED or PARTIAL and must not be presented as complete.
 
-WKS-14 is accepted through evidence of the four planned phases, their outputs, schedule, completion status and deviations. It is a delivery-plan claim, not a model feature.
+WKS-14 is accepted through a complete phase schedule that shows each phase's start and end month, total duration, and whether phases overlap or depend on prior phase completion. The six-month plan must match the four durations in worksheet section 4-1 (2+1+2+1 months) and stay within the worksheet's 12-month limit. The month-by-month allocation, dependencies and current phase status are recorded in [`PREVIEW6_SIX_MONTH_PHASE_SCHEDULE_2026-12-03.md`](PREVIEW6_SIX_MONTH_PHASE_SCHEDULE_2026-12-03.md). Calendar start date, named role assignments and Park review remain separate governance actions; they are not prerequisites for completing the relative-month schedule.
 
 ## 2. Full worksheet acceptance matrix
 

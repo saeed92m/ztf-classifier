@@ -1,3 +1,5 @@
+> **Historical evidence snapshot (2026-11-28).** The controlling Preview 6 scope is now all WKS-01 through WKS-15 under [the 2026-12-02 full-scope decision](PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-02.md) and [full worksheet acceptance target](PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md). Do not use this dated matrix to narrow the release scope. Update its evidence status only when new results are verified.
+
 # Preview 6 — Park Acceptance Worksheet Evidence Matrix
 
 - Date: 2026-11-28

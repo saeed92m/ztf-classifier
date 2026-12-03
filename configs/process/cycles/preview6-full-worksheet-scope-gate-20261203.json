@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "preview6-full-worksheet-scope-gate-20261203",
+  "objective": "Record the Preview 6 full worksheet acceptance-scope and exact-commit evidence-gate work in PR #349, including the verified CI lifecycle-gate failure and the remaining acceptance blockers.",
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "pull_request": 349,
+    "branch": "docs/acceptance/preview6-full-worksheet-scope-20261202",
+    "scientific_baseline": "v0.2.0 immutable",
+    "desktop_candidate": "0.1.0-preview.6",
+    "source_revision_before_record": "0d7b8a8c2244798588689745bd69a69dcb376097"
+  },
+  "previous_knowledge_consumed": [
+    {
+      "source": "Park acceptance worksheet AP-02-140503",
+      "status": "VERIFIED",
+      "detail": "The worksheet controls Preview 6 scope and maps fifteen claims WKS-01 through WKS-15. A claim must not be marked PASS without inspectable evidence."
+    },
+    {
+      "source": "PR #349 exact-head GitHub Actions run 46882204153",
+      "status": "VERIFIED",
+      "detail": "Format Check and Lint passed. Cumulative Lifecycle Gate failed because meaningful PR changes did not include a changed JSON record under configs/process/cycles/. Downstream CI jobs were skipped."
+    },
+    {
+      "source": "PR #349 exact-head GitHub Actions runs 46882204265, 46882204140 and 46882205176",
+      "status": "VERIFIED",
+      "detail": "Product Scope Audit, Windows Desktop Preview Build and Scientific Validation completed successfully on the PR head. These engineering checks do not prove all fifteen worksheet claims are accepted."
+    }
+  ],
+  "expected_improvement": [
+    "Satisfy the cumulative lifecycle contract with an auditable record rather than weakening or bypassing the CI gate.",
+    "Keep all fifteen worksheet claims in scope and require exact-commit, hashed evidence before any claim can become PASS.",
+    "Preserve Preview 6 NO-GO while scientific, product, clean-install and human acceptance conditions remain incomplete."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED"
+      },
+      "reliability": {
+        "status": "NOT_MEASURED"
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED"
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED"
+      }
+    },
+    "trade_off": "This record documents acceptance-scope and release-evidence controls. It does not implement missing scientific capabilities or establish acceptance."
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The PR changed acceptance documentation, validators, release-evidence construction and tests, but it did not add a machine-readable cumulative cycle record.",
+      "The CI lifecycle gate correctly requires a cycle record for meaningful pull-request changes. Its failure is a process-contract violation, not evidence of a scientific test failure.",
+      "The failed lifecycle gate prevented the downstream test suite, runtime smoke tests, package build and dependency audit from running in that CI attempt."
+    ]
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "PR #349 exact-head run 46882204153: Format Check PASS; Lint PASS; Cumulative Lifecycle Gate FAIL because no cycle record changed in the PR; downstream CI stages SKIPPED.",
+      "PR #349 exact-head run 46882204265: Product Scope Audit PASS.",
+      "PR #349 exact-head run 46882204140: Windows Desktop Preview Build PASS.",
+      "PR #349 exact-head run 46882205176: Scientific Validation PASS.",
+      "The PR acceptance manifest remains fail-closed. The successful engineering workflows do not convert partial or unverified WKS claims to PASS."
+    ],
+    "open_blockers": [
+      "Run the lifecycle validator and exact-head CI after this record is committed.",
+      "Inspect and resolve any subsequent CI failure without weakening the lifecycle or scientific gates.",
+      "All fifteen worksheet claims still require complete, inspectable evidence tied to the exact release commit and valid SHA-256 digests.",
+      "The missing end-to-end scientific capabilities and product acceptance evidence remain open.",
+      "Clean target-Windows acceptance and written Park evaluation/distribution terms remain open.",
+      "No merge, tag or release is authorized by this record."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "A green Product Scope, Scientific Validation or Windows build workflow is not equivalent to full Preview 6 worksheet acceptance.",
+      "A lifecycle CI failure must be fixed by recording the work in the required machine-readable format, not by bypassing the gate.",
+      "The acceptance manifest is a fail-closed evidence contract; it must not be populated with PASS states to make publication possible."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "The cycle record has not yet been validated by the exact-head CI run.",
+      "All fifteen WKS claims require implementation-level and acceptance evidence.",
+      "Preview 6 remains NO-GO until all applicable worksheet and human distribution conditions pass."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Keep the v0.2.0 scientific baseline immutable.",
+    "Keep Preview 6 NO-GO until all fifteen worksheet claims have complete exact-commit evidence and human acceptance conditions are met.",
+    "Do not interpret successful engineering workflows as scientific or product acceptance.",
+    "Do not weaken CI lifecycle validation or scientific acceptance criteria.",
+    "Do not merge PR #349 or publish Preview 6 without separate authorization and verified acceptance."
+  ]
+}
