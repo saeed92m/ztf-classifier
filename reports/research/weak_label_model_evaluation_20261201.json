@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "experiment_id": "alerce_weak_label_reference_5x5_cv_20261201",
+  "status": "EXPLORATORY_ONLY",
+  "source_revision": "264d4019b33876b413f7ec169ffe2c1eff65ffb1",
+  "github_run_id": "46713799796",
+  "artifact_id": 15522433496,
+  "artifact_sha256": "31a0c9cccc074eb8af301296856d043094ce642b995c733e79f5355121f6b340",
+  "report_sha256": "f425ac865748bbc268154173145fc1f323e3d4daf361cf5f524ca72c2e97acec",
+  "fold_metrics_sha256": "9c41f743137119a443cc33f43228310737b677d507ba8782705a92cafa1ce15c",
+  "dataset": {
+    "version": "benchmark_v0.2",
+    "objects": 150,
+    "classes": 15,
+    "features": 42,
+    "dataset_sha256": "53bbe20bf18bbf955d80563200b06dcc20f9aab94edc5553259a54e1ff7e00f5",
+    "dataset_manifest_sha256": "9e1bb86b497d068420aabaee2e974dce0e63a02f64349cc628a901e3d36e829b",
+    "feature_order_sha256": "f4ae4079c62bb0be5b148e01c7b3e32ff9245f2a6ce7c22cc2a110e576d4a576",
+    "reproducibility_manifest_sha256": "176322e5db0d864af22608b21c31f1e26f9ad726e0d36bb1eac90b03ba79e2ae",
+    "label_probability": {
+      "min": 0.5,
+      "median": 0.500004,
+      "max": 0.5022,
+      "missing": 0
+    },
+    "missing_feature_cells": 1612,
+    "raw_cache_directory_present": false,
+    "input_manifest_file_present": false
+  },
+  "evaluation_design": {
+    "splitter": "RepeatedStratifiedKFold",
+    "n_splits": 5,
+    "n_repeats": 5,
+    "random_state": 20261201,
+    "split_unit": "one row per OID",
+    "physical_source_group_separation": "NOT_EVALUATED",
+    "temporal_separation": "NOT_EVALUATED",
+    "hyperparameter_search": false,
+    "feature_scaling": false,
+    "missing_value_policy": "Preserve NaN; XGBoost and LightGBM native missing-value handling",
+    "model_artifacts_saved": false
+  },
+  "models": {
+    "uniform_chance": {
+      "accuracy": {"mean": 0.0666666667, "std": 0.0384900179},
+      "macro_f1": {"mean": 0.0571957672, "std": 0.0365865077},
+      "log_loss": {"mean": 2.7080502011, "std": 0.0},
+      "multiclass_brier": {"mean": 0.9333333333, "std": 0.0}
+    },
+    "xgboost": {
+      "accuracy": {"mean": 0.5546666667, "std": 0.0827087706},
+      "macro_f1": {"mean": 0.5183111111, "std": 0.0803029621},
+      "log_loss": {"mean": 1.5277374172, "std": 0.1373942034},
+      "multiclass_brier": {"mean": 0.6357779131, "std": 0.0491143057}
+    },
+    "lightgbm": {
+      "accuracy": {"mean": 0.5666666667, "std": 0.0902670934},
+      "macro_f1": {"mean": 0.5310095238, "std": 0.0893984225},
+      "log_loss": {"mean": 1.4010988599, "std": 0.2018323566},
+      "multiclass_brier": {"mean": 0.5883196689, "std": 0.0736788032}
+    }
+  },
+  "scientific_limits": {
+    "label_source": "ALeRCE classifier output",
+    "labels_are_independent_ground_truth": false,
+    "result_interpretation": "Agreement with weak/reference ALeRCE labels only; not astrophysical accuracy",
+    "dr24_native_feature_compatibility": false,
+    "dr24_transfer": "NOT_EVALUATED",
+    "calibration": "NOT_EVALUATED",
+    "uncertainty": "NOT_EVALUATED",
+    "abstention": "NOT_EVALUATED",
+    "anomaly_detection": "NOT_EVALUATED",
+    "shap": "NOT_EVALUATED",
+    "independent_evaluation": "NOT_EVALUATED",
+    "production_approval": false,
+    "integration_into_application": false,
+    "frozen_v0_2_baseline_modified": false
+  }
+}

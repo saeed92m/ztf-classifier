@@ -38,6 +38,11 @@ REQUIRED_FIELDS = (
 
 METRIC_NAMES = {
     "accuracy",
+    "macro_f1",
+    "balanced_accuracy",
+    "weighted_f1",
+    "log_loss",
+    "multiclass_brier",
     "correctness",
     "speed",
     "efficiency",
