@@ -6,11 +6,18 @@
   "retrieval_date": "2026-10-04",
   "source_url": "https://zenodo.org/records/4279623",
   "doi": "10.5281/zenodo.4279623",
-  "license": "source dataset terms",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "license_evidence": {
+    "source": "Zenodo record rights metadata",
+    "record_url": "https://zenodo.org/records/4279623",
+    "record_version": "v1",
+    "verified_at": "2026-12-02"
+  },
   "archive": {
     "filename": "files_for_lc_classifier_SanchezSaez2020.tar.gz",
     "md5": "f0c8c47fb530613718a3cf0c4678a3e4",
-    "size_bytes": 1181116000
+    "size_bytes": 1121636335
   },
   "artifacts": [
     "labeled_set_lc_classifier_SanchezSaez_2020.csv",
@@ -23,7 +30,7 @@
   "ground_truth_provenance": {
     "kind": "external labels/reference dataset",
     "is_model_agreement": false,
-    "note": "ALeRCE predictions are not ground truth; use this snapshot to reproduce the historical reference pipeline and to compare feature/classifier parity."
+    "note": "ALeRCE labels are catalogue-derived reference labels, not independent astrophysical ground truth. The paper constructs the labelled set by cross-matching ZTF with public catalogues and classifies the broader ZTF population with at least six g- or r-band detections. In this archive, all 123,496 labelled OIDs are present in both companion feature and classifier-output tables. This is a measured table-level subset relation; it does not establish label independence, physical-source identity beyond the native OID, or suitability of the historical features for the ZTF Classifier baseline."
   },
   "input_contract": {
     "adapter": "alerce_reference_frozen_20200609",
@@ -34,11 +41,13 @@
   "acceptance": {
     "required": [
       "archive_hash_match",
-      "artifact_schema_match",
-      "object_id_uniqueness",
-      "feature_schema_match",
-      "classifier_output_schema_match",
-      "provenance_completeness"
+      "archive_member_schema_audit",
+      "object_id_integrity",
+      "label_taxonomy_provenance",
+      "published_model_feature_schema_reconstruction",
+      "identifier_crosswalk",
+      "provenance_completeness",
+      "training_cohort_approval"
     ],
     "live_api_comparison": "diagnostic_only",
     "byte_for_byte_live_api_reproduction": "not_required"
@@ -65,5 +74,115 @@
     "kind": "independent historical reference evidence",
     "is_ground_truth": false
   },
-  "benchmark_code_version": "benchmark-registry-v1"
+  "benchmark_code_version": "benchmark-registry-v1",
+  "source_citation": {
+    "title": "The ALeRCE Light Curve Classifier: labeled set, features, and classifications",
+    "authors": "Sánchez-Sáez et al.",
+    "year": 2020,
+    "doi": "10.5281/zenodo.4279623",
+    "url": "https://zenodo.org/records/4279623"
+  },
+  "archive_member_roles": {
+    "labeled_set_lc_classifier_SanchezSaez_2020.csv": "Publisher identifies this as the catalogue-derived labelled set described in Section 2.2 of the associated paper.",
+    "features_for_lc_classifier_20200609.csv": "Publisher describes this as features computed for the unlabeled ZTF classification population. The measured crosswalk shows all labelled-set OIDs also occur in this table; do not assume the two source files are disjoint. These are historical ALeRCE features, not the frozen ZTF Classifier v0.2 feature schema.",
+    "ALeRCE_lc_classifier_outputs_ZTF_unlabeled_set_20200609.csv": "Publisher describes this as model probabilities and predictions for the larger ZTF classification population. All labelled-set OIDs also occur in this table; these predictions are not ground-truth labels."
+  },
+  "training_code": {
+    "repository": "https://github.com/alercebroker/light_curve_classifier_SanchezSaez_2020",
+    "repository_commit_sha": "6142723aeb886d3adfeccf132c62e9c23ac75bdf",
+    "notebook_path": "training_deployed_BRF_alerts_20200609.ipynb",
+    "notebook_git_blob_sha": "defeae12ab7094c343894714222f67b51c0c8385",
+    "license": "MIT",
+    "paper_reference": "arXiv:2008.03311",
+    "paper_feature_count": 152,
+    "feature_selection_method": "preserve feature CSV order; remove excluded_columns and additional_dropped_columns; exclude source OID",
+    "excluded_columns": [
+      "n_det_1",
+      "n_det_2",
+      "n_pos_1",
+      "n_pos_2",
+      "n_neg_1",
+      "n_neg_2",
+      "first_mag_1",
+      "first_mag_2",
+      "MHPS_non_zero_1",
+      "MHPS_non_zero_2",
+      "MHPS_PN_flag_1",
+      "MHPS_PN_flag_2",
+      "mean_mag_1",
+      "mean_mag_2",
+      "min_mag_1",
+      "min_mag_2",
+      "W1",
+      "W2",
+      "W3",
+      "W4",
+      "iqr_1",
+      "iqr_2",
+      "delta_mjd_fid_1",
+      "delta_mjd_fid_2",
+      "last_mjd_before_fid_1",
+      "last_mjd_before_fid_2",
+      "g-r_ml",
+      "MHAOV_Period_1",
+      "MHAOV_Period_2"
+    ],
+    "additional_dropped_columns": [
+      "Mean_1",
+      "Mean_2"
+    ],
+    "baseline_feature_manifest": "data/processed/benchmark_v0.2/dataset_manifest.json",
+    "notebook_execution_reproduced": false,
+    "training_approval": "NOT_GRANTED",
+    "feature_grouping": {
+      "published_ztf_feature_count": 142,
+      "inferred_external_or_metadata_feature_names": [
+        "gal_b",
+        "gal_l",
+        "rb",
+        "sgscore1",
+        "W1-W2",
+        "W2-W3",
+        "r-W3",
+        "r-W2",
+        "g-W3",
+        "g-W2"
+      ],
+      "inferred_external_or_metadata_feature_count": 10,
+      "basis": "The paper reports 142 ZTF-derived features and 10 other features. The 10 names are inferred from the reconstructed input schema and paper descriptions; verify each upstream field's provenance before reuse.",
+      "validation_status": "SOURCE_NAME_INFERRED_NOT_INDEPENDENTLY_VALIDATED"
+    },
+    "algorithm": "imbalanced-learn BalancedRandomForestClassifier",
+    "estimators_per_hierarchical_component": 500,
+    "hierarchical_model_components": [
+      "root: Periodic/Stochastic/Transient",
+      "Periodic subclass model",
+      "Stochastic subclass model",
+      "Transient subclass model"
+    ],
+    "split_policy": {
+      "test_size": 0.2,
+      "stratified_by": "original 15-class label",
+      "random_state": null,
+      "reproducibility_note": "The public notebook does not specify random_state in train_test_split; the exact historical split cannot be reconstructed from the notebook alone."
+    },
+    "notebook_reporting_label_order": [
+      "SNIa",
+      "SNIbc",
+      "SNII",
+      "SLSN",
+      "QSO",
+      "AGN",
+      "Blazar",
+      "YSO",
+      "CV/Nova",
+      "LPV",
+      "E",
+      "DSCT",
+      "RRL",
+      "CEP",
+      "Periodic-Other"
+    ],
+    "model_probability_order_source": "Each hierarchical estimator's classes_ attribute; do not assume the notebook reporting order is the probability-column order."
+  }
 }
