@@ -16,6 +16,7 @@ from ztf_classifier.validation.preview6_release_evidence import (
     RELEASE_PROFILE,
     REQUIRED_JOBS,
     REQUIRED_WORKFLOWS,
+    REPOSITORY_FILES,
     require_full_worksheet_claims,
     select_successful_run,
     verify_successful_jobs,
@@ -316,3 +317,11 @@ def test_full_worksheet_release_gate_blocks_until_all_claim_adapters_exist() -> 
     passing_claims["WKS-14"]["evidence"][0]["source_revision"] = "c" * 40
     with pytest.raises(ValueError, match="claims without PASS evidence: WKS-14"):
         require_full_worksheet_claims(passing_claims, release_commit="b" * 40)
+
+
+def test_wks14_schedule_source_is_present_in_release_evidence_contract() -> None:
+    schedule_path = REPOSITORY_FILES["phase_schedule_source"]
+    assert schedule_path == (
+        "docs/acceptance/PREVIEW6_WKS14_SIX_MONTH_SCHEDULE_2026-12-03.md"
+    )
+    assert (ROOT / schedule_path).is_file()
