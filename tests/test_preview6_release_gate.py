@@ -204,7 +204,10 @@ def test_preview6_full_scope_does_not_mark_any_claim_as_accepted() -> None:
     assert scope["release_scope"]["profile"] == RELEASE_PROFILE
     assert set(scope["release_scope"]["claimed_wks"]) == set(EXPECTED_CLAIMS)
     assert scope["release_scope"]["development_plan_wks"] == []
-    assert all(claim["status"] == "IN_SCOPE" and claim["evidence"] == [] for claim in scope["claims"].values())
+    assert all(
+        claim["status"] == "IN_SCOPE" and claim["evidence"] == []
+        for claim in scope["claims"].values()
+    )
     assert scope["claims"]["WKS-14"]["acceptance_mode"] == "DOCUMENTARY_ONLY"
     # Scope inclusion is not acceptance. The runtime evidence builder still fails closed
     # until all claim adapters and exact-release evidence exist.
