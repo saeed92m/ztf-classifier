@@ -33,10 +33,13 @@ def test_730k_adapter_requires_781k_parent_and_is_derived() -> None:
         build_adapter_plan(BenchmarkManifest.from_dict(payload))
 
 
-def test_star_embed_adapter_resolves_revision_at_acquisition() -> None:
+def test_star_embed_adapter_uses_the_audited_pinned_revision() -> None:
     plan = build_adapter_plan(load("star_embed_ztf_40k"))
     assert len(plan.urls) == 5
-    assert plan.query_manifest["revision"] == "resolve_at_acquisition"
+    assert (
+        plan.query_manifest["revision"]
+        == "33046797fb619f93a991aa4e38a9dc36f27e2d24"
+    )
 
 
 def test_star_embed_adapter_rejects_unverified_revision() -> None:
