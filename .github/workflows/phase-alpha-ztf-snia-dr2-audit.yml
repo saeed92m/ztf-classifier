@@ -1,0 +1,57 @@
+name: Phase Alpha ZTF SN Ia DR2 Source Audit
+
+on:
+  push:
+    branches:
+      - "ci/heavy/wks10/**"
+    paths:
+      - ".github/workflows/phase-alpha-ztf-snia-dr2-audit.yml"
+      - "scripts/research/phase_alpha_ztf_snia_dr2_audit.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase-alpha-ztf-snia-dr2-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Audit public ZTF SN Ia DR2 data
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install minimal audit dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy==2.2.6 pandas==2.3.3 requests==2.32.5
+
+      - name: Validate audit script syntax
+        run: python -m py_compile scripts/research/phase_alpha_ztf_snia_dr2_audit.py
+
+      - name: Download metadata and fixed light-curve sample
+        id: audit
+        run: python scripts/research/phase_alpha_ztf_snia_dr2_audit.py
+
+      - name: Upload compact source audit evidence only
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: phase-alpha-ztf-snia-dr2-audit-${{ github.sha }}
+          path: reports/phase_alpha/ztf_snia_dr2_audit/manifest.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Fail closed if the source was unavailable
+        if: steps.audit.outputs.source_status == 'SOURCE_UNAVAILABLE'
+        run: |
+          echo "ZTF SN Ia DR2 source status: SOURCE_UNAVAILABLE"
+          exit 1
