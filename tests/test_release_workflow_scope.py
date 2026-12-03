@@ -128,7 +128,10 @@ def test_windows_build_manifest_records_hashes_required_by_runtime_evidence() ->
     ).read_text(encoding="utf-8")
 
     assert 'release_scope_profile = "FULL_WORKSHEET_DEMONSTRATOR"' in workflow
-    assert 'Copy-Item -LiteralPath "docs/acceptance/PREVIEW6_SIX_MONTH_PHASE_SCHEDULE_2026-12-03.md" -Destination "dist/PREVIEW6_PHASE_SCHEDULE.md" -Force' in workflow
+    assert (
+        'Copy-Item -LiteralPath "docs/acceptance/PREVIEW6_SIX_MONTH_PHASE_SCHEDULE_2026-12-03.md" -Destination "dist/PREVIEW6_PHASE_SCHEDULE.md" -Force'
+        in workflow
+    )
 
     for field in (
         "desktop_self_test_sha256",
