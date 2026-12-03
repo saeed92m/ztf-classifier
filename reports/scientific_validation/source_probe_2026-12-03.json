@@ -1,0 +1,30 @@
+{
+  "active_source_ids": [
+    "ztf_dr24_source_subset",
+    "alerce_reference"
+  ],
+  "retrieved_at": "2026-12-03T09:12:05.946010+00:00",
+  "scientific_interpretation": "Reachability and response hashes are provenance evidence only; they do not constitute benchmark validation or ground truth.",
+  "sources": [
+    {
+      "bytes": 678,
+      "content_type": "text/html;charset=ISO-8859-1",
+      "http_status": 200,
+      "probe_url": "https://irsa.ipac.caltech.edu/data/ZTF/docs/releases/dr24/",
+      "sha256": "86a4bde43abd55dc1f4337e93dd53d0368fa1db6f32dd5776c7c88981b5618dc",
+      "source_id": "ztf_dr24_source_subset",
+      "status": "REACHABLE",
+      "version": "DR24 (2026-01-22)"
+    },
+    {
+      "bytes": 20944,
+      "content_type": "text/xml",
+      "http_status": 200,
+      "probe_url": "https://tap.alerce.online/tap/capabilities",
+      "sha256": "f2705093cdb5c6d54f814732540ee89f50aae45326723b1c3ebb7ff0243477cd",
+      "source_id": "alerce_reference",
+      "status": "REACHABLE",
+      "version": "live service; pin response manifest per run"
+    }
+  ]
+}
