@@ -163,9 +163,9 @@
       "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
-        "The four worksheet phases are defined; their required outputs are not all evidenced as complete.",
-        "The month-by-month schedule grid in worksheet section 4-2 is blank. The four phase durations in section 4-1 sum to six months, but calendar start/end dates and month allocation are not yet approved.",
-        "A six-month phase schedule was added on 2026-12-03 at docs/acceptance/PREVIEW6_SIX_MONTH_PHASE_SCHEDULE_2026-12-03.md. It maps the worksheet durations (2+1+2+1 months), month-by-month activities, dependencies, exit deliverables, evidence-based phase status and schedule controls. Calendar start date, project-owner approval and Park schedule acceptance remain pending; this is planning evidence, not proof of phase completion."
+        "The four worksheet phases are defined, but their required outputs are not all evidenced as complete.",
+        "The six-month schedule at docs/acceptance/PREVIEW6_SIX_MONTH_PHASE_SCHEDULE_2026-12-03.md now maps the 2+1+2+1 month phase durations, M1-M6 activities, dependencies, exit deliverables, evidence-based phase status and schedule controls. The former blank month-by-month grid is now populated.",
+        "The release evidence builder now validates the six-month allocation, project-owner approval, calendar start date, named delivery owners, milestone register and checklist completion before it emits WKS-14 PASS. The current approval and execution fields remain pending; WKS-14 is not accepted."
       ],
       "evidence_requirements": [
         "Approved four-phase schedule mapped to the worksheet, with month-by-month activities, dependencies and exit deliverables",
