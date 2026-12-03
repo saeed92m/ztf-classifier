@@ -376,13 +376,11 @@ jobs:
           if ($env:DESKTOP_VERSION -eq "0.1.0-preview.5.5") {
             Copy-Item -LiteralPath "docs/desktop/PREVIEW5_5_UI_ACCEPTANCE.md" -Destination "dist/Preview5_5_UI_Acceptance.md" -Force
             $preview55UiAcceptanceHash = (Get-FileHash -Path "dist/Preview5_5_UI_Acceptance.md" -Algorithm SHA256).Hash.ToLowerInvariant()
-            "$preview55UiAcceptanceHash  Preview5_5_UI_Acceptance.md" | Set-Content -Encoding ascii "dist/SHA256SUMS.txt"
             $releaseScopeProfile = "PREVIEW_5_5_UI_ACCEPTANCE"
           }
           else {
             Copy-Item -LiteralPath "docs/acceptance/PREVIEW6_PARK_DEMONSTRATOR_BRIEF.md" -Destination "dist/Park_Demonstrator_Brief.md" -Force
             $parkBriefHash = (Get-FileHash -Path "dist/Park_Demonstrator_Brief.md" -Algorithm SHA256).Hash.ToLowerInvariant()
-            "$parkBriefHash  Park_Demonstrator_Brief.md" | Set-Content -Encoding ascii "dist/SHA256SUMS.txt"
           }
           $packageVersion = python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])"
           $setup = "dist/ZTFClassifier-$env:DESKTOP_VERSION-Setup.exe"
@@ -392,6 +390,12 @@ jobs:
           "$manualHash  User_Manual.pdf" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
           $quickStartHash = (Get-FileHash -Path "dist/Quick_Start.pdf" -Algorithm SHA256).Hash.ToLowerInvariant()
           "$quickStartHash  Quick_Start.pdf" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
+          if ($preview55UiAcceptanceHash) {
+            "$preview55UiAcceptanceHash  Preview5_5_UI_Acceptance.md" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
+          }
+          if ($parkBriefHash) {
+            "$parkBriefHash  Park_Demonstrator_Brief.md" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
+          }
           $selfTestHash = (Get-FileHash -Path "dist/desktop-self-test.json" -Algorithm SHA256).Hash.ToLowerInvariant()
           "$selfTestHash  desktop-self-test.json" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
           $guiBuildHash = (Get-FileHash -Path "dist/desktop-gui-smoke-test-build.json" -Algorithm SHA256).Hash.ToLowerInvariant()
