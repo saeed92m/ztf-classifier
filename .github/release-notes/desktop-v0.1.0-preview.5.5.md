@@ -18,15 +18,17 @@ Preview 5.5 is an owner-testing checkpoint for the Workbench progress and System
 
 ## Validation
 
-Pending. Populate this section only with results from the exact release commit:
+Owner-tested Preview 5.5 checkpoint (PR head `2f9a3be5edb795b032f7458e19dabffb0016bab4`):
 
-- CI:
-- Browser UI contract:
-- Windows runtime and installer:
-- Install/uninstall:
-- Packaged application visual inspection:
-- Artifact checksum:
-- Distribution-rights review:
+- CI PR and push jobs: Format, Lint, Lifecycle, Test Suite, Runtime Smoke, Package Verification, Dependency Audit and CI Gate passed.
+- Windows hosted build: frozen-app self-test, WebView2 GUI smoke, silent install, launch, installed-app self-test, installed GUI smoke, uninstall and user-data preservation passed.
+- Owner test: the Project Owner downloaded, installed and used this build and accepted the UI/UX.
+- Installer signature: unsigned; checksum generated.
+- Actions artifact ID: `15720740898`.
+- Artifact ZIP SHA-256: `e30251e876e1bea022f0ea5b392bfa638561224c53b07b9d952cdb8008c7f062`.
+- Scientific source-backed validation jobs were skipped. This build does not establish scientific validation or Park acceptance.
+
+A post-acceptance progress-correctness fix and malformed-response regression test were added to the current PR head. That newer source revision is not represented by the owner-tested artifact above. Exact-head CI and Windows packaging are pending for the newer source. Do not reuse the previous artifact hash or describe the newer source as the same tested build.
 
 Skipped checks must be reported as NOT RUN / NOT VERIFIED.
 
