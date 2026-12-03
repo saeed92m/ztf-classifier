@@ -332,3 +332,17 @@ Do not map StarEmbed MJD directly to DR24 HMJD or to the frozen v0.2 time contra
 The registry revision is now pinned and the exact source artifact hashes are available. This resolves the moving-revision problem only.
 
 WKS-02 remains **BLOCKED** because the raw publisher split fails isolation, source-release lineage remains unresolved, and upstream rights are not fully approved. The group-safe candidate is a separate research candidate, not a PASS. The seven-class benchmark scope remains narrower than the 15-class project taxonomy. No training or model evaluation has been performed.
+
+
+## 12. Upstream catalogue rights — official terms cross-check
+
+Additional official source checked:
+- [CDS General Terms and Conditions, updated 2026-01-07](https://cds.unistra.fr/legals/)
+- [VizieR Catalina catalogue record J/ApJS/213/9](https://vizier.cfa.harvard.edu/viz-bin/VizieR-2?-kw.cat=2250)
+- [Catalina catalogue DOI](https://doi.org/10.26093/cds/vizier.22130009)
+
+CDS states that each dataset has its own applicable user licence and that reuse must comply with that dataset-specific licence. The VizieR catalogue record identifies the Catalina Surveys periodic-variable catalogue and its DOI, but the accessible catalogue summary does not expose a clear licence grant for commercial redistribution or model training.
+
+**Decision:** the StarEmbed Hugging Face MIT declaration is recorded as the publisher's declared licence, not as final proof that every upstream catalogue component is cleared for commercial use. The exact CSDR1/VizieR table terms and the rights to distribute derived Parquet files or train commercial models remain unverified. Keep WKS-02 BLOCKED until the applicable table-specific terms are inspected or the data provider confirms the permitted use in writing.
+
+For LEAVES, the NADC record's CC BY 4.0 statement and the Gaia DR3 variability-classifier table's CC BY-NC 3.0 IGO statement must be treated as separate rights evidence. Do not assume the aggregate LEAVES licence overrides an upstream component's restrictions. Any Gaia-derived rows remain excluded from commercial training and redistribution until written clarification is obtained.
