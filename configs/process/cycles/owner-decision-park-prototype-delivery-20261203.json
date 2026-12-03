@@ -23,9 +23,9 @@
   ],
   "measurement": {
     "metrics": {
-      "scope_alignment": { "status": "NOT_MEASURED" },
-      "documentation_consistency": { "status": "NOT_MEASURED" },
-      "acceptance_completeness": { "status": "NOT_MEASURED" }
+      "correctness": { "status": "NOT_MEASURED" },
+      "reproducibility": { "status": "NOT_MEASURED" },
+      "lifecycle_contract_coverage": { "status": "NOT_MEASURED" }
     }
   },
   "validation": {
