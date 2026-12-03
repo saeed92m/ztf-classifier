@@ -6,7 +6,7 @@ import hashlib
 import json
 import os
 import subprocess
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -178,7 +178,7 @@ def validate_wks14_schedule(schedule_text: str) -> None:
     try:
         if start_date is None:
             raise ValueError
-        datetime.strptime(start_date, "%Y-%m-%d")
+        date.fromisoformat(start_date)
     except ValueError:
         errors.append("calendar start date must be a valid YYYY-MM-DD date")
 
