@@ -32,7 +32,7 @@ def test_dr24_progress_reaches_100_only_after_success_persistence_and_render() -
         / "app.js"
     )
     source = app_js.read_text(encoding="utf-8")
-    request_start = source.index('const payload = await fetchJsonWithProgress')
+    request_start = source.index("const payload = await fetchJsonWithProgress")
     success_record = source.index('status: "SUCCEEDED"', request_start)
     render_results = source.index("const rendered = records.map", request_start)
     completion = source.index(
