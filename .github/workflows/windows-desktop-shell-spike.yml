@@ -276,6 +276,18 @@ jobs:
           "NSIS_COMPILER=$compiler" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "NSISDIR=$nsisHome" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
+      - name: Select desktop preview version
+        shell: pwsh
+        run: |
+          $version = "0.1.0-preview.6"
+          $numericVersion = "0.1.0.6"
+          if ($env:GITHUB_HEAD_REF -like "feat/preview5-5-*") {
+            $version = "0.1.0-preview.5.5"
+            $numericVersion = "0.1.5.5"
+          }
+          "DESKTOP_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "DESKTOP_VERSION_NUMERIC=$numericVersion" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
       - name: Build Windows installer
         shell: pwsh
         run: |
@@ -284,20 +296,20 @@ jobs:
           }
           Push-Location "packaging/windows"
           try {
-            & $env:NSIS_COMPILER /V3 "installer.nsi"
+            & $env:NSIS_COMPILER /V3 "/DPRODUCT_VERSION=$env:DESKTOP_VERSION" "/DPRODUCT_VERSION_NUMERIC=$env:DESKTOP_VERSION_NUMERIC" "installer.nsi"
             $nsisExitCode = $LASTEXITCODE
           }
           finally {
             Pop-Location
           }
           if ($nsisExitCode -ne 0) { throw "NSIS installer build failed with exit code $nsisExitCode." }
-          $setup = "dist/ZTFClassifier-0.1.0-preview.6-Setup.exe"
+          $setup = "dist/ZTFClassifier-$env:DESKTOP_VERSION-Setup.exe"
           if (-not (Test-Path $setup)) { throw "The Windows installer was not created." }
 
       - name: Test silent install, launch and uninstall
         shell: pwsh
         run: |
-          $setup = (Resolve-Path "dist/ZTFClassifier-0.1.0-preview.6-Setup.exe").Path
+          $setup = (Resolve-Path "dist/ZTFClassifier-$env:DESKTOP_VERSION-Setup.exe").Path
           $install = Start-Process -FilePath $setup -ArgumentList "/S" -Wait -PassThru
           if ($install.ExitCode -ne 0) { throw "Silent install failed: $($install.ExitCode)" }
           $installDir = Join-Path $env:LOCALAPPDATA "Programs\\ZTFClassifier"
@@ -360,9 +372,9 @@ jobs:
         run: |
           Copy-Item -LiteralPath "docs/acceptance/PREVIEW6_PARK_DEMONSTRATOR_BRIEF.md" -Destination "dist/Park_Demonstrator_Brief.md" -Force
           $packageVersion = python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])"
-          $setup = "dist/ZTFClassifier-0.1.0-preview.6-Setup.exe"
+          $setup = "dist/ZTFClassifier-$env:DESKTOP_VERSION-Setup.exe"
           $hash = (Get-FileHash -Path $setup -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  ZTFClassifier-0.1.0-preview.6-Setup.exe" | Set-Content -Encoding ascii "dist/SHA256SUMS.txt"
+          "$hash  ZTFClassifier-$env:DESKTOP_VERSION-Setup.exe" | Set-Content -Encoding ascii "dist/SHA256SUMS.txt"
           $manualHash = (Get-FileHash -Path "dist/User_Manual.pdf" -Algorithm SHA256).Hash.ToLowerInvariant()
           "$manualHash  User_Manual.pdf" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
           $quickStartHash = (Get-FileHash -Path "dist/Quick_Start.pdf" -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -388,7 +400,7 @@ jobs:
           }
           $manifest = [ordered]@{
             schema_version = "ztf-windows-desktop-build-v1"
-            desktop_version = "0.1.0-preview.6"
+            desktop_version = $env:DESKTOP_VERSION
             release_scope_profile = "PHASE_1_FEATURE_ANALYSIS_DEMONSTRATOR"
             python_package_version = $packageVersion
             source_commit = "${{ github.sha }}"
@@ -424,7 +436,7 @@ jobs:
         with:
           name: ztf-classifier-windows-preview-${{ github.sha }}
           path: |
-            dist/ZTFClassifier-0.1.0-preview.6-Setup.exe
+            dist/ZTFClassifier-${{ env.DESKTOP_VERSION }}-Setup.exe
             dist/SHA256SUMS.txt
             dist/desktop-build-manifest.json
             dist/dr24-live-smoke.json
