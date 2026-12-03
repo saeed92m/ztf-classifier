@@ -180,3 +180,9 @@ These are submitted estimates and planned sources, not proof of committed fundin
 - Competitors named in the form: ALeRCE, SCoPe, SNAD/BTSbot; no direct domestic competitor identified.
 
 These are assumptions, not independently verified market evidence. Support them with source citations, customer interviews/letters of interest, pricing evidence and a defensible competitor comparison. The 15 software claims do not replace these non-software application requirements.
+
+## 13. Cross-platform acceptance interpretation
+
+Worksheet Section 2-10 states that the architecture is designed for Windows, macOS and Linux. The verified Preview 5.5 installer and current desktop build evidence are Windows-only. The worksheet does not clearly state whether the Park prototype must include installable binaries for all three operating systems or whether a Windows prototype with a documented cross-platform architecture is sufficient at this stage.
+
+Do not mark cross-platform support PASS without evidence. Before final Preview 6 acceptance, obtain a clear interpretation from the Park reviewer or record the agreed boundary. If all three platforms are required, macOS/Linux packaging and clean-machine tests are additional delivery work. If Windows is sufficient for the prototype, document that scope and keep the other platforms as future work.
