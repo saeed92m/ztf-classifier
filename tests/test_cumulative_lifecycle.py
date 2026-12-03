@@ -80,6 +80,7 @@ def test_scientific_blocker_is_explicitly_allowed():
     record["decision"] = "BLOCKED"
     assert validate_cycle_record(record) == []
 
+
 def test_scientific_multiclass_metrics_are_supported():
     record = valid_record()
     record["measurement"]["metrics"] = {
