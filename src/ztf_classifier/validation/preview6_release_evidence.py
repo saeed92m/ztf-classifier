@@ -165,9 +165,9 @@ def validate_wks14_schedule(schedule_text: str) -> None:
         if f"| {month} |" not in month_section:
             errors.append(f"month {month} is missing from the delivery schedule")
 
-    status_section = schedule_text.split(
-        "## 3. Current evidence-based status", 1
-    )[-1].split("## 4. Schedule controls and deviations", 1)[0]
+    status_section = schedule_text.split("## 3. Current evidence-based status", 1)[
+        -1
+    ].split("## 4. Schedule controls and deviations", 1)[0]
     for phase in range(1, 5):
         if f"| {phase} |" not in status_section:
             errors.append(f"phase {phase} status is missing")
