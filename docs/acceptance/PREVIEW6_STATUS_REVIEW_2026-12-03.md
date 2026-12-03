@@ -186,3 +186,9 @@ These are assumptions, not independently verified market evidence. Support them 
 Worksheet Section 2-10 states that the architecture is designed for Windows, macOS and Linux. The verified Preview 5.5 installer and current desktop build evidence are Windows-only. The worksheet does not clearly state whether the Park prototype must include installable binaries for all three operating systems or whether a Windows prototype with a documented cross-platform architecture is sufficient at this stage.
 
 Do not mark cross-platform support PASS without evidence. Before final Preview 6 acceptance, obtain a clear interpretation from the Park reviewer or record the agreed boundary. If all three platforms are required, macOS/Linux packaging and clean-machine tests are additional delivery work. If Windows is sufficient for the prototype, document that scope and keep the other platforms as future work.
+
+## 14. Main-branch release-gate mismatch — P0
+
+Direct inspection of `main/src/ztf_classifier/validation/preview6_acceptance_manifest.py` confirms that `ALLOWED_DEVELOPMENT_PLAN_CLAIMS` currently excludes WKS-02 and WKS-05 through WKS-10, plus WKS-14, from `EXPECTED_RELEASE_CLAIMS`. The main-branch release gate therefore does not yet enforce all 15 claims required by the current owner decision.
+
+PR #351 contains the necessary all-15-claims gate change, but also packages an internal phase schedule that the owner withdrew. Do not merge PR #351 as-is. Preserve the fail-closed all-15-claims gate and replace its schedule asset/validator with a documentary WKS-14 record of the original worksheet only. Do not infer phase start/end months or create a new internal calendar.
