@@ -263,3 +263,72 @@ Issue #282 records an explicit Project Owner decision to defer recovery of the o
 ### 10.6 Baseline disposition
 
 Do not change v0.2.0 to resolve these limitations. Preserve its historical results as they are, with their correct reference-label and diagnostic interpretation. Any new method, split, calibrator, conformal policy or model must have a new version, independent evidence and its own reproducibility manifest.
+
+
+## 11. StarEmbed pinned audit artifact — re-opened and verified (2026-12-03)
+
+The prior GitHub Actions audit artifact from run [46615079358](https://github.com/saeed92m/ztf-classifier/actions/runs/46615079358) was downloaded and inspected in this review. Its acquisition evidence records:
+- Exact Hugging Face revision: `33046797fb619f93a991aa4e38a9dc36f27e2d24`.
+- Five Parquet artifacts with matching SHA-256 records.
+- Audit code version: `50154c5cd0c97376c6eb6732d470058269e1c5eb`.
+- Acquisition timestamp: `2026-12-01T09:20:25.887270+00:00`.
+
+The benchmark registry has now been updated to use this exact revision instead of resolving a moving revision at acquisition. The adapter contract test has also been changed to require the exact pin.
+
+### 11.1 Exact source artifact hashes
+
+| Split file | Rows | Size (bytes) | SHA-256 |
+|---|---:|---:|---|
+| `train-00000-of-00002.parquet` | 14,524 | 190,160,980 | `6a84a4fe8706fa6cff2a908a2b3a0a89bab6e7d564fb53ebd56491757a8746bc` |
+| `train-00001-of-00002.parquet` | 14,523 | 189,528,643 | `73cdd608cc3c8e102817317e51fc079fff52de6f46bdcd0ed9a3a4e708cd672d` |
+| `validation-00000-of-00001.parquet` | 4,150 | 55,402,738 | `7652e00b09babff33f7a0ebcd3294e4854963b59f0c0d533115300c2aee64726` |
+| `test-00000-of-00001.parquet` | 8,301 | 107,760,087 | `4ef77d676d399f8ceb2d6ab9caa652206309e590ebf7196f4477443fb8fe7d2c` |
+| `anom-00000-of-00001.parquet` | 1,087 | 15,099,023 | `716f053acf17ff7697ec07fc886d75bc1440545f3c84459373541b566a0c83b1` |
+
+All five files share schema SHA-256 `1d26739e4ea070ad2478f059219f184d5a3876c5c45a76abe7db9e72874548d2`. The audit verified five artifact hashes. The evidence artifact is retained as a small audit report, not as the 560 MB dataset.
+
+### 11.2 Raw publisher split — explicit FAIL
+
+The exact pinned source contains 42,585 rows and 42,583 unique source IDs. The raw audit reports:
+- One duplicate source ID within Train: `CSS_J164349.2+401208`.
+- One source ID shared between Train and Test: `CSS_J051729.2+083846`.
+- Raw split sizes: Train 29,047; Validation 4,150; Test 8,301; anom 1,087.
+
+The raw publisher files and split assignments must remain unchanged. The raw snapshot is **FAIL** for object-level split isolation. The two source IDs and the raw failure must remain visible in the evidence ledger.
+
+### 11.3 Group-safe derived candidate — bounded eligibility only
+
+The prior audit created a separate, non-mutating candidate that:
+- preserves the publisher's four split roles;
+- requires both g and r bands;
+- requires at least 32 valid observations across both bands after point-level validation;
+- excludes every occurrence of duplicate or cross-split source IDs;
+- does not transform timestamps or feature values.
+
+Candidate sizes:
+- Train: 27,996
+- Validation: 3,967
+- Test: 7,953
+- anom: 1,039
+
+The candidate retains all seven in-distribution classes in Train/Validation/Test and all ten declared OOD classes in anom. Its per-split source-ID SHA-256 values are recorded in the audit report. The candidate is `READY_FOR_FEATURE_ADAPTER`, not an approved training cohort. It has not undergone feature extraction, model training, calibration or evaluation.
+
+The candidate differs from the paper's Table 1 by -5 Train, -1 Validation and -4 Test records. The audit attributes this to six point-quality exclusions after the published g/r-presence totals and four duplicate occurrences removed for split isolation. The original publisher files remain unchanged.
+
+### 11.4 Time compatibility remains NOT VERIFIED
+
+The source audit records:
+- StarEmbed source column: `mjd`;
+- time scale: not specified in the dataset card or paper;
+- heliocentric correction: not established;
+- DR24 comparison column: `hmjd`, heliocentric-based MJD at exposure midpoint;
+- no time conversion was applied;
+- source-to-DR24 time compatibility: `NOT_EQUIVALENT`.
+
+Do not map StarEmbed MJD directly to DR24 HMJD or to the frozen v0.2 time contract. A time conversion or transfer claim requires a documented scale, epoch convention, correction and numerical validation.
+
+### 11.5 Updated disposition
+
+The registry revision is now pinned and the exact source artifact hashes are available. This resolves the moving-revision problem only.
+
+WKS-02 remains **BLOCKED** because the raw publisher split fails isolation, source-release lineage remains unresolved, and upstream rights are not fully approved. The group-safe candidate is a separate research candidate, not a PASS. The seven-class benchmark scope remains narrower than the 15-class project taxonomy. No training or model evaluation has been performed.
