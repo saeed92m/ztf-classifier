@@ -16,7 +16,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
-from astropy.timeseries import LombScargle
+from scipy.signal import lombscargle
 from lightgbm import LGBMClassifier
 from scipy.optimize import minimize_scalar
 from scipy.special import softmax
@@ -257,21 +257,42 @@ def band_features(t: np.ndarray, y: np.ndarray, e: np.ndarray, prefix: str) -> d
 
 
 def estimate_period(t: np.ndarray, y: np.ndarray, e: np.ndarray) -> tuple[float, float]:
+    """Estimate a coarse weighted Lomb-Scargle period on a fixed log-frequency grid."""
     if len(t) < 40 or float(t.max() - t.min()) < 10:
         return np.nan, np.nan
     try:
-        centered = y - np.median(y)
-        model = LombScargle(t - t.min(), centered, dy=e, fit_mean=True, center_data=True)
-        frequency, power = model.autopower(
-            minimum_frequency=1.0 / 1000.0,
-            maximum_frequency=1.0 / 0.1,
-            samples_per_peak=3,
-            method="fast",
+        order = np.argsort(t, kind="stable")
+        t, y, e = t[order], y[order], e[order]
+        if len(t) > 256:
+            sample = np.linspace(0, len(t) - 1, 256, dtype=int)
+            t, y, e = t[sample], y[sample], e[sample]
+        unique_t = np.unique(t)
+        if len(unique_t) < 20:
+            return np.nan, np.nan
+        cadence = float(np.median(np.diff(unique_t)))
+        baseline = float(t.max() - t.min())
+        if cadence <= 0 or baseline <= 0:
+            return np.nan, np.nan
+        min_frequency = max(1.0 / 1000.0, 1.0 / (2.0 * baseline))
+        max_frequency = min(1.0 / 0.1, 0.5 / cadence)
+        if max_frequency <= min_frequency:
+            return np.nan, np.nan
+        frequencies = np.geomspace(min_frequency, max_frequency, 128)
+        weights = 1.0 / np.square(np.maximum(e, 1e-6))
+        weights /= max(float(np.median(weights)), 1e-12)
+        weights = np.clip(weights, 1e-3, 1e3)
+        power = lombscargle(
+            t - t.min(),
+            y,
+            2.0 * np.pi * frequencies,
+            weights=weights,
+            floating_mean=True,
+            normalize="normalize",
         )
         if len(power) == 0 or not np.isfinite(power).any():
             return np.nan, np.nan
         index = int(np.nanargmax(power))
-        return float(1.0 / frequency[index]), float(power[index])
+        return float(1.0 / frequencies[index]), float(power[index])
     except Exception:
         return np.nan, np.nan
 
