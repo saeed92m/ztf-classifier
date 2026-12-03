@@ -436,7 +436,7 @@ jobs:
         with:
           name: ztf-classifier-windows-preview-${{ github.sha }}
           path: |
-            dist/ZTFClassifier-${{ env.DESKTOP_VERSION }}-Setup.exe
+            dist/ZTFClassifier-*-Setup.exe
             dist/SHA256SUMS.txt
             dist/desktop-build-manifest.json
             dist/dr24-live-smoke.json
