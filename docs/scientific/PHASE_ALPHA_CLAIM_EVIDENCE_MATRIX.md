@@ -77,3 +77,18 @@ WKS-14 is documentary traceability to the original worksheet. It is not a scient
 ## Review record
 
 This matrix is a role-based 16-specialty review plan. It is not a record of external expert participation. Each claim must receive named reviewer sign-off and evidence links before its status changes.
+
+
+## Source qualification update — 2026-12-03
+
+See [Phase Alpha Scientific Source Qualification Register](PHASE_ALPHA_SOURCE_QUALIFICATION_REGISTER.md) for the detailed source findings and acceptance gates.
+
+Newly verified external-source constraints:
+- DR24 mixes Public and Private Survey epochs. All i-band epochs in DR24 are from Private Survey time.
+- Objects Table collapsed metrics can include unreleased epochs; `nobsrel` and `ngoodobsrel` describe released epochs. The public lightcurve population must not be inferred from all-program counts.
+- DR24 `hmjd` is heliocentric-based and exposure-midpoint; `mag` assumes g-r=0 in AB; `magerr` excludes zeropoint/systematic uncertainty; `catflags` must remain bit-aware.
+- The Objects Table is reference-image seeded and is not a complete single-epoch transient catalogue.
+- StarEmbed is a seven-class periodic-variable benchmark candidate. Its held-out `anom` split is a known-class OOD experiment, not evidence of generic astrophysical anomaly discovery. Source lineage and exact upstream reuse terms remain open.
+- LEAVES is a multi-survey dataset (ASAS-SN, Gaia DR3 and ZTF DR2), not raw DR24. Its CC BY 4.0 landing-page statement does not by itself resolve every upstream component's rights; Gaia DR3 variability-classifier results display CC BY-NC 3.0 IGO. Component-level rights review is required.
+
+These findings refine the source plan. They do not change any claim to PASS. WKS-01 remains PARTIAL, WKS-02 and WKS-05 remain BLOCKED, and WKS-03/WKS-04 remain PARTIAL until project-native source-backed evidence is generated and reviewed.
