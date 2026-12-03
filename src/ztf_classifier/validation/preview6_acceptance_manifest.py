@@ -95,7 +95,9 @@ def validate_manifest(
             "claimed_wks and development_plan_wks must cover WKS-01 through WKS-15"
         )
     if development_plan:
-        errors.append("development_plan_wks must be empty: all 15 worksheet claims are mandatory")
+        errors.append(
+            "development_plan_wks must be empty: all 15 worksheet claims are mandatory"
+        )
     if set(claimed) != EXPECTED_RELEASE_CLAIMS:
         errors.append(
             "claimed_wks does not match the approved Preview 6 release claims"
