@@ -595,7 +595,7 @@ Phase Beta owns the remaining engineering work required to make scientifically a
 
 ## 22. Immediate execution order
 
-1. Verify exact repository commit and baseline artifact availability.
+1. Verify the protected v0.2.0 dataset, feature schema, class order and historical cutoff. Record the production-artifact recovery as deferred under issue #282; do not reconstruct or substitute it.
 2. Build a claim-to-evidence matrix from the Park worksheet and current implementation.
 3. Reconcile source audit records for StarEmbed and LEAVES; do not acquire large datasets yet.
 4. Define source-role registry and rights decision records.
@@ -610,6 +610,6 @@ Phase Beta owns the remaining engineering work required to make scientifically a
 
 **Phase Alpha is OPEN. Scientific validation is not complete.**
 
-The immediate critical path is source qualification, label provenance, baseline artifact authentication, source semantics and feature validation. Model training is downstream of these gates.
+The immediate critical path is source qualification, label provenance, source semantics, QC and feature validation. The original v0.2.0 production-artifact recovery is explicitly deferred until after Preview 6 under issue #282; it is not an Alpha acceptance prerequisite. WKS-05 requires a separately identified model trained only after an approved labelled cohort and experiment protocol exist.
 
 No training run, scientific PASS, release, merge or product-development GO is authorized by this document.
