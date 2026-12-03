@@ -15,29 +15,39 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  inspect-published-archive:
-    name: Inspect one bounded LEAVES class archive
+  inspect-published-archives:
+    name: Audit LEAVES class-archive to label joins
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 90
     env:
       PYTHONUNBUFFERED: "1"
     steps:
       - name: Check out source
         uses: actions/checkout@v7
 
-      - name: Download the pinned LEAVES label file and one small class archive
+      - name: Download pinned labels and bounded class archives
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/leaves-probe" reports/phase_alpha/leaves_archive_probe
-          curl --fail --location --retry 2 --retry-all-errors --connect-timeout 20 --max-time 300 \
+          curl --fail --location --retry 2 --retry-all-errors --connect-timeout 20 --max-time 2400 \
             --output "$RUNNER_TEMP/leaves-probe/LEAVES_labels_10classes.csv" \
             "https://nadc.china-vo.org/res/file_upload/download?id=47413"
-          curl --fail --location --retry 2 --retry-all-errors --connect-timeout 20 --max-time 300 \
+          curl --fail --location --retry 2 --retry-all-errors --connect-timeout 20 --max-time 600 \
             --output "$RUNNER_TEMP/leaves-probe/CEP_LCs.zip" \
             "https://nadc.china-vo.org/res/file_upload/download?id=47340"
+          curl --fail --location --retry 2 --retry-all-errors --connect-timeout 20 --max-time 2400 \
+            --output "$RUNNER_TEMP/leaves-probe/EB_LCs.zip" \
+            "https://nadc.china-vo.org/res/file_upload/download?id=47342"
+          curl --fail --location --retry 2 --retry-all-errors --connect-timeout 20 --max-time 1800 \
+            --output "$RUNNER_TEMP/leaves-probe/RR_LCs.zip" \
+            "https://nadc.china-vo.org/res/file_upload/download?id=47353"
           test "$(stat -c '%s' "$RUNNER_TEMP/leaves-probe/LEAVES_labels_10classes.csv")" -le 52428800
           test "$(stat -c '%s' "$RUNNER_TEMP/leaves-probe/CEP_LCs.zip")" -le 52428800
+          test "$(stat -c '%s' "$RUNNER_TEMP/leaves-probe/EB_LCs.zip")" -gt 1073741824
+          test "$(stat -c '%s' "$RUNNER_TEMP/leaves-probe/EB_LCs.zip")" -le 2147483648
+          test "$(stat -c '%s' "$RUNNER_TEMP/leaves-probe/RR_LCs.zip")" -gt 104857600
+          test "$(stat -c '%s' "$RUNNER_TEMP/leaves-probe/RR_LCs.zip")" -le 536870912
 
       - name: Verify source hash and audit curve-to-label joins
         run: |
@@ -64,7 +74,6 @@ jobs:
               return digest.hexdigest()
 
           labels = root / "LEAVES_labels_10classes.csv"
-          archive = root / "CEP_LCs.zip"
           labels_hash = sha256(labels)
           expected = "ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8"
           if labels_hash != expected:
@@ -90,76 +99,124 @@ jobs:
                       label_class_counts[label] += 1
                       label_band_counts[band] += 1
 
-          with zipfile.ZipFile(archive) as z:
-              members = [item for item in z.infolist() if not item.is_dir()]
-              if any(not item.filename.lower().endswith(".csv") for item in members):
-                  raise SystemExit("CEP archive contains unexpected non-CSV members.")
-              member_ids = [Path(item.filename).stem for item in members]
-              if len(set(name.casefold() for name in member_ids)) != len(member_ids):
-                  raise SystemExit("CEP archive contains duplicate object filenames.")
+          archive_specs = {
+              "CEP_LCs.zip": {"expected_classes": ["CEP"]},
+              "EB_LCs.zip": {"expected_classes": ["EA", "EW"]},
+              "RR_LCs.zip": {"expected_classes": ["RRAB", "RRC"]},
+          }
+          archive_summaries = {}
+          for archive_name, spec in archive_specs.items():
+              archive = root / archive_name
+              with zipfile.ZipFile(archive) as z:
+                  members = [item for item in z.infolist() if not item.is_dir()]
+                  if any(not item.filename.lower().endswith(".csv") for item in members):
+                      raise SystemExit(f"{archive_name} contains non-CSV members.")
+                  member_ids = [Path(item.filename).stem for item in members]
+                  if len(set(name.casefold() for name in member_ids)) != len(member_ids):
+                      raise SystemExit(f"{archive_name} contains duplicate object filenames.")
 
-              matched_ids = 0
-              unmatched_ids = 0
-              matching_v_ids = 0
-              matching_g_ids = 0
-              v_class_match = 0
-              g_class_match = 0
-              class_mismatch_ids = 0
-              conflict_ids = 0
-              for source_id in member_ids:
-                  records = label_ids.get(source_id.casefold(), [])
-                  if not records:
-                      unmatched_ids += 1
-                      continue
-                  matched_ids += 1
-                  classes_by_band = defaultdict(set)
-                  for label, band in records:
-                      classes_by_band[band].add(label)
-                  if "v" in classes_by_band:
-                      matching_v_ids += 1
-                      if classes_by_band["v"] == {"CEP"}:
-                          v_class_match += 1
+                  namespace_counts = Counter()
+                  matched_ids = 0
+                  unmatched_ids = 0
+                  band_match_counts = Counter()
+                  band_class_match_counts = {"g": Counter(), "v": Counter()}
+                  band_non_target_counts = Counter()
+                  within_band_conflicts = 0
+                  cross_band_class_disagreements = 0
+                  for source_id in member_ids:
+                      upper = source_id.upper()
+                      if upper.startswith("ASASSN-V"):
+                          namespace_counts["ASASSN-V"] += 1
+                      elif upper.startswith("ZTFJ"):
+                          namespace_counts["ZTFJ"] += 1
+                      elif upper.startswith("GAIAID"):
+                          namespace_counts["GaiaID"] += 1
                       else:
-                          class_mismatch_ids += 1
-                  if "g" in classes_by_band:
-                      matching_g_ids += 1
-                      if classes_by_band["g"] == {"CEP"}:
-                          g_class_match += 1
-                      else:
-                          class_mismatch_ids += 1
-                  if any(len(values) > 1 for values in classes_by_band.values()):
-                      conflict_ids += 1
+                          namespace_counts["other_or_unparsed"] += 1
 
-              first_member = members[0]
-              with z.open(first_member) as raw:
-                  text = raw.read().decode("utf-8-sig")
-              rows = list(csv.DictReader(text.splitlines()))
-              if not rows:
-                  raise SystemExit("First curve file contains no observation rows.")
-              curve_header = list(rows[0])
-              required_curve = {"time", "mag", "mag_err"}
-              if not required_curve.issubset(curve_header):
-                  raise SystemExit(f"Unexpected curve schema: {curve_header!r}")
-              times = []
-              invalid_numeric = 0
-              nonpositive_errors = 0
-              for row in rows:
-                  try:
-                      time = float(row["time"])
-                      magnitude = float(row["mag"])
-                      error = float(row["mag_err"])
-                      if not all(math.isfinite(v) for v in (time, magnitude, error)):
+                      records = label_ids.get(source_id.casefold(), [])
+                      if not records:
+                          unmatched_ids += 1
+                          continue
+                      matched_ids += 1
+                      classes_by_band = defaultdict(set)
+                      for label, band in records:
+                          classes_by_band[band].add(label)
+                      for band in ("v", "g"):
+                          values = classes_by_band.get(band, set())
+                          if not values:
+                              continue
+                          band_match_counts[band] += 1
+                          if len(values) > 1:
+                              within_band_conflicts += 1
+                              continue
+                          label = next(iter(values))
+                          if label in spec["expected_classes"]:
+                              band_class_match_counts[band][label] += 1
+                          else:
+                              band_non_target_counts[band] += 1
+                      if len(set.union(*classes_by_band.values())) > 1 if classes_by_band else False:
+                          cross_band_class_disagreements += 1
+
+                  first_member = members[0]
+                  with z.open(first_member) as raw:
+                      text = raw.read().decode("utf-8-sig")
+                  rows = list(csv.DictReader(text.splitlines()))
+                  if not rows:
+                      raise SystemExit(f"{archive_name} first curve is empty.")
+                  curve_header = list(rows[0])
+                  required_curve = {"time", "mag", "mag_err"}
+                  if not required_curve.issubset(curve_header):
+                      raise SystemExit(f"{archive_name} has unexpected curve schema: {curve_header!r}")
+                  valid_rows = 0
+                  invalid_numeric = 0
+                  nonpositive_errors = 0
+                  times = []
+                  for row in rows:
+                      try:
+                          values = (float(row["time"]), float(row["mag"]), float(row["mag_err"]))
+                          if not all(math.isfinite(value) for value in values):
+                              invalid_numeric += 1
+                          else:
+                              valid_rows += 1
+                              times.append(values[0])
+                              if values[2] <= 0:
+                                  nonpositive_errors += 1
+                      except (TypeError, ValueError):
                           invalid_numeric += 1
-                      else:
-                          times.append(time)
-                          if error <= 0:
-                              nonpositive_errors += 1
-                  except (TypeError, ValueError):
-                      invalid_numeric += 1
+
+                  archive_summaries[archive_name] = {
+                      "bytes": archive.stat().st_size,
+                      "sha256": sha256(archive),
+                      "file_count": len(members),
+                      "total_uncompressed_bytes": sum(item.file_size for item in members),
+                      "identifier_namespace_counts": dict(namespace_counts),
+                      "curve_to_label_join": {
+                          "matched_unique_ids": matched_ids,
+                          "unmatched_unique_ids": unmatched_ids,
+                          "matched_v_band_ids": band_match_counts["v"],
+                          "matched_g_band_ids": band_match_counts["g"],
+                          "target_class_matches_by_v_band": dict(band_class_match_counts["v"]),
+                          "target_class_matches_by_g_band": dict(band_class_match_counts["g"]),
+                          "non_target_label_ids_by_band": dict(band_non_target_counts),
+                          "within_band_conflict_ids": within_band_conflicts,
+                          "cross_band_class_disagreement_ids": cross_band_class_disagreements,
+                      },
+                      "first_curve_schema": {
+                          "member_name_redacted": True,
+                          "header": curve_header,
+                          "observation_rows": len(rows),
+                          "valid_numeric_rows": valid_rows,
+                          "invalid_numeric_rows": invalid_numeric,
+                          "nonpositive_mag_error_rows": nonpositive_errors,
+                          "time_min": min(times) if times else None,
+                          "time_max": max(times) if times else None,
+                      },
+                  }
 
           manifest = {
-              "schema_version": "1.1",
-              "probe_id": "phase_alpha_leaves_cep_archive_20261204",
+              "schema_version": "1.2",
+              "probe_id": "phase_alpha_leaves_asassn_archives_20261204",
               "retrieved_at": datetime.now(UTC).isoformat(),
               "source_record": "https://nadc.china-vo.org/res/r100962/?lang=en",
               "companion_record": "https://nadc.china-vo.org/res/r101406/",
@@ -168,7 +225,6 @@ jobs:
               "citation": "Yu, C. (2024). LEAVES DR1. National Astronomical Data Center. https://doi.org/10.12149/100962",
               "files": {
                   "labels": {"name": labels.name, "bytes": labels.stat().st_size, "sha256": labels_hash, "expected_sha256_match": True},
-                  "cep_archive": {"name": archive.name, "bytes": archive.stat().st_size, "sha256": sha256(archive)},
               },
               "labels_summary": {
                   "header": header,
@@ -177,31 +233,8 @@ jobs:
                   "asassn_label_cell_counts": dict(label_class_counts),
                   "asassn_band_row_counts": dict(label_band_counts),
               },
-              "cep_archive_summary": {
-                  "file_count": len(members),
-                  "total_uncompressed_bytes": sum(item.file_size for item in members),
-                  "curve_to_label_join": {
-                      "matched_unique_ids": matched_ids,
-                      "unmatched_unique_ids": unmatched_ids,
-                      "matched_v_band_ids": matching_v_ids,
-                      "matched_g_band_ids": matching_g_ids,
-                      "v_band_expected_CEP_class_matches": v_class_match,
-                      "g_band_expected_CEP_class_matches": g_class_match,
-                      "class_mismatch_occurrences": class_mismatch_ids,
-                      "within_band_conflict_ids": conflict_ids,
-                  },
-                  "first_curve_schema": {
-                      "member_name_redacted": True,
-                      "header": curve_header,
-                      "observation_rows": len(rows),
-                      "finite_time_magnitude_error_rows": len(times),
-                      "invalid_numeric_rows": invalid_numeric,
-                      "nonpositive_mag_error_rows": nonpositive_errors,
-                      "time_min": min(times) if times else None,
-                      "time_max": max(times) if times else None,
-                  },
-              },
-              "interpretation": "This bounded probe validates archive structure and exact label joins for one class only. It does not approve the full cohort, train a model, establish DR24 identity, or validate astrophysical accuracy.",
+              "archives": archive_summaries,
+              "interpretation": "This audit checks three class archives and exact source-ID joins to the pinned ASAS-SN label table. It does not approve the full cohort, train a model, establish DR24 identity, or validate astrophysical accuracy.",
           }
           (out / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
           print(json.dumps(manifest, indent=2, sort_keys=True))
@@ -211,7 +244,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: phase-alpha-leaves-archive-probe-${{ github.sha }}
+          name: phase-alpha-leaves-asassn-archive-probe-${{ github.sha }}
           path: reports/phase_alpha/leaves_archive_probe/manifest.json
           if-no-files-found: error
           retention-days: 30
