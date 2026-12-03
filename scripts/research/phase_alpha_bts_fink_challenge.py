@@ -60,10 +60,12 @@ def api_session() -> requests.Session:
     )
     adapter = HTTPAdapter(max_retries=retry, pool_connections=2, pool_maxsize=2)
     session.mount("https://", adapter)
-    session.headers.update({
-        "User-Agent": "ZTF-Classifier-PhaseAlpha-Research/1.0",
-        "Accept": "application/json",
-    })
+    session.headers.update(
+        {
+            "User-Agent": "ZTF-Classifier-PhaseAlpha-Research/1.0",
+            "Accept": "application/json",
+        }
+    )
     return session
 
 
@@ -81,7 +83,11 @@ def object_summary(item: dict[str, Any], rows: list[dict[str, Any]]) -> dict[str
         tag = str(row.get("d:tag") or "missing")
         tags[tag] += 1
         fid = row.get("i:fid")
-        filter_name = {1: "g", 2: "r", 3: "i"}.get(int(fid), f"fid_{fid}") if fid is not None else "unknown"
+        filter_name = (
+            {1: "g", 2: "r", 3: "i"}.get(int(fid), f"fid_{fid}")
+            if fid is not None
+            else "unknown"
+        )
         filters[filter_name] += 1
         try:
             jd = float(row["i:jd"])
@@ -91,11 +97,21 @@ def object_summary(item: dict[str, Any], rows: list[dict[str, Any]]) -> dict[str
             dec = float(row["i:dec"])
         except (KeyError, TypeError, ValueError):
             continue
-        if tag == "valid" and all(math.isfinite(x) for x in (jd, mag, magerr, ra, dec)) and magerr > 0:
-            valid.append({
-                "jd": jd, "mag": mag, "magerr": magerr,
-                "filter": filter_name, "ra": ra, "dec": dec,
-            })
+        if (
+            tag == "valid"
+            and all(math.isfinite(x) for x in (jd, mag, magerr, ra, dec))
+            and magerr > 0
+        ):
+            valid.append(
+                {
+                    "jd": jd,
+                    "mag": mag,
+                    "magerr": magerr,
+                    "filter": filter_name,
+                    "ra": ra,
+                    "dec": dec,
+                }
+            )
 
     if not rows:
         return {
@@ -123,8 +139,12 @@ def object_summary(item: dict[str, Any], rows: list[dict[str, Any]]) -> dict[str
             "filter": valid[nearest_index]["filter"],
         }
         within_30 = [row for row in valid if abs(row["jd"] - peak_jd) <= 30]
-        pre_peak = [row["mag"] for row in valid if peak_jd - 90 <= row["jd"] <= peak_jd - 30]
-        post_peak = [row["mag"] for row in valid if peak_jd + 30 <= row["jd"] <= peak_jd + 90]
+        pre_peak = [
+            row["mag"] for row in valid if peak_jd - 90 <= row["jd"] <= peak_jd - 30
+        ]
+        post_peak = [
+            row["mag"] for row in valid if peak_jd + 30 <= row["jd"] <= peak_jd + 90
+        ]
 
     coordinate_separation = None
     try:
