@@ -436,3 +436,23 @@ def test_preview6_runtime_manifest_binds_claims_and_development_plan() -> None:
     assert manifest["claims"]["WKS-13"]["evidence"][1]["artifact_id"] == 100
     assert manifest["development_plan"]["WKS-05"]["status"] == "DEVELOPMENT_PLAN"
     assert manifest["scientific_status"]["classification_status"] == "NOT_EVALUATED"
+
+
+def test_phase_alpha_bounded_source_workflow_is_manual_and_size_bounded() -> None:
+    workflow = (
+        ROOT
+        / ".github"
+        / "workflows"
+        / "phase-alpha-bounded-source-evidence.yml"
+    ).read_text(encoding="utf-8")
+
+    assert "workflow_dispatch:" in workflow
+    assert "run_bounded_evidence:" in workflow
+    assert "default: false" in workflow
+    assert "inputs.run_bounded_evidence == true" in workflow
+    assert "scripts/acquire_external_source_evidence.py" in workflow
+    assert "python -m ztf_classifier.validation.source_probe" in workflow
+    assert "if-no-files-found: warn" in workflow
+    assert "acquire_frozen_reference_evidence.py" not in workflow
+    assert "frozen_reference" not in workflow
+    assert "timeout-minutes: 45" in workflow
