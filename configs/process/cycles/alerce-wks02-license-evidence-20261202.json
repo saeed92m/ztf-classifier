@@ -88,7 +88,9 @@
       "The notebook source was inspected but not executed. No historical training run or model artifact was reproduced.",
       "The fixed 100-object class-stratified sample, DR24 HATS positional audit and fail-closed evidence validator are implemented in the research branch. The isolated heavy run has not yet completed.",
       "The positional audit retains all candidates within 10 arcsec, uses 1 arcsec as the primary review radius, records source/id_source, and never confirms physical identity from position alone.",
-      "Training approval remains NOT_GRANTED. No model training or v0.2 baseline change has occurred."
+      "Training approval remains NOT_GRANTED. No model training or v0.2 baseline change has occurred.",
+      "Full audit run 47069771072 reached the DR24 HATS read and failed because HATS 0.10.4 forwarded storage_options to a parquet reader that does not accept it. The run did not upload its final evidence artifact.",
+      "Corrected rerun 47072521902 pins LSDB 0.11.1 and HATS 0.11.1. The run is in progress; no WKS-02 training approval is granted."
     ]
   },
   "failure_analysis": {
@@ -99,7 +101,8 @@
       "The labelled set's full OID overlap with the 868,371-row companion tables was initially described as surprising. Reading the paper's population definition shows that this is consistent with the labelled catalogue subset being drawn from the broader ZTF classification population; the old interpretation is superseded.",
       "The earlier feature comparison used all 184 CSV columns. The pinned training notebook now provides the exact 152 model-input feature reconstruction; exact-name overlap with v0.2 remains zero.",
       "The original ALeRCE notebook does not specify a random_state for its stratified split, so exact historical training reproduction is not established.",
-      "Several exact-head CI runs stopped on Ruff formatting or lint findings during research-test development. These were corrected without weakening validation criteria; the latest exact-head CI remains pending."
+      "Several exact-head CI runs stopped on Ruff formatting or lint findings during research-test development. These were corrected without weakening validation criteria; the latest exact-head CI remains pending.",
+      "The first DR24 identity-pilot run exposed an incompatibility between HATS 0.10.4 and the installed parquet reader: storage_options was forwarded as a parquet-reader keyword. The audit workflow now pins LSDB/HATS 0.11.1, which uses the filesystem-aware reader path; corrected execution is pending."
     ]
   },
   "knowledge_extraction": {
@@ -117,7 +120,8 @@
       "The fixed 100-object sample is an internal diagnostic, not a Park worksheet minimum or an approved training cohort.",
       "The DR24 positional audit uses one HATS cone search per sample object, retains all candidates within 10 arcsec and applies a 1 arcsec primary review threshold.",
       "The ALeRCE labelled CSV does not declare coordinate frame or epoch. No proper-motion or epoch propagation is applied.",
-      "Positional candidates are not confirmed physical-source identities. Training remains NOT_GRANTED."
+      "Positional candidates are not confirmed physical-source identities. Training remains NOT_GRANTED.",
+      "HATS 0.10.4 failed in the remote parquet path because storage_options reached the parquet reader; the corrected audit workflow pins LSDB/HATS 0.11.1 and requires a successful rerun."
     ]
   },
   "regression": {
@@ -128,7 +132,8 @@
       "Review unmatched, multiple and close positional candidates. Do not infer physical identity from a positional match alone.",
       "Verify coordinate frame/epoch and source/id_source catalogue semantics. Apply proper-motion propagation only if source metadata supports it.",
       "Review label taxonomy, cohort inclusion/exclusion, object grouping and leakage-safe splits before granting WKS-02 training approval.",
-      "Do not train XGBoost/LightGBM until the Preview 6 training cohort and feature contract are approved."
+      "Do not train XGBoost/LightGBM until the Preview 6 training cohort and feature contract are approved.",
+      "Complete corrected HATS 0.11.1 DR24 identity-pilot run 47072521902 and inspect the full source/id_source distributions and all positional candidates."
     ]
   },
   "decision": "REVISE",
