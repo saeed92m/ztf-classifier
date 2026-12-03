@@ -4,6 +4,8 @@
 - Controlling acceptance source: Park acceptance worksheet AP-02-140503 (`261007-091750-354.docx`)
 - Delivery target: downloadable, installable Windows application
 - Status: **TARGET APPROVED BY PROJECT OWNER; IMPLEMENTATION AND ACCEPTANCE EVIDENCE INCOMPLETE**
+
+> **Binding owner decision — 2026-12-03:** The later six-month internal execution schedule is withdrawn. It is not the active delivery calendar, deadline, or progress framework. The submitted worksheet remains unchanged and controls the software claims. The immediate deliverable is a real, installable prototype that implements and demonstrates every software capability claimed in that worksheet. WKS-14, if retained because it maps to the worksheet's own planning statement, is documentary and is not a software feature. See [the full owner decision](OWNER_DECISION_PARK_PROTOTYPE_DELIVERY_2026-12-03.md).
 - This document supersedes the Phase 1-only Preview 6 release profile as the final delivery target. It does not erase the historical decision or evidence recorded on 2026-12-01.
 
 ## 1. Product acceptance rule
