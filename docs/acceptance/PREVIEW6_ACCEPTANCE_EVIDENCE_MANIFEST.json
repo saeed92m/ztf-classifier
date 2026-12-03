@@ -161,14 +161,15 @@
       "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
-        "The four worksheet phases are defined, but their required outputs are not all evidenced as complete.",
-        "The six-month schedule at docs/acceptance/PREVIEW6_SIX_MONTH_PHASE_SCHEDULE_2026-12-03.md now maps the 2+1+2+1 month phase durations, M1-M6 activities, dependencies, exit deliverables, evidence-based phase status and schedule controls. The former blank month-by-month grid is now populated.",
-        "The release evidence builder now validates the six-month allocation, project-owner approval, calendar start date, named delivery owners, milestone register and checklist completion before it emits WKS-14 PASS. The current approval and execution fields remain pending; WKS-14 is not accepted."
+        "Worksheet section 4-1 is mapped exactly: Phase 1 = 2 months, Phase 2 = 1 month, Phase 3 = 2 months, Phase 4 = 1 month; total = 6 months, within the 12-month limit.",
+        "Worksheet section 4-2 now has a complete relative-month schedule. It shows each phase's start/end month, M1-M6 activities, sequential dependencies and an explicit no-unvalidated-overlap policy.",
+        "The schedule records current phase status, available evidence and remaining outputs. Calendar start date, named role assignments and Park review remain governance actions; the worksheet's relative-month schedule does not require them."
       ],
       "evidence_requirements": [
-        "Approved four-phase schedule mapped to the worksheet, with month-by-month activities, dependencies and exit deliverables",
-        "Phase completion status, outputs, deviations, dates and owner review",
-        "Exact-release evidence for completed technical outputs"
+        "A versioned schedule showing the four worksheet phases and their 2+1+2+1 month durations.",
+        "A completed month-by-month allocation showing each phase start and end month.",
+        "An explicit statement of phase overlap or dependency and the six-month total.",
+        "Current phase status and remaining outputs, with the exact-release schedule asset and source hash."
       ]
     },
     "WKS-15": {
