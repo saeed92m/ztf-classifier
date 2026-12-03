@@ -1094,3 +1094,50 @@ h1 { margin: 5px 0 4px; font-size: 22px; letter-spacing: -.02em; }
 @media (prefers-reduced-motion: reduce) {
   :root[data-desktop-preview="true"] .system-core-fill { transition: none; }
 }
+
+/* Accessible DR24 acquisition progress. Percentages use measured response bytes only. */
+:root[data-desktop-preview="true"] .dr24-progress {
+  margin: 8px 0 2px; padding: 12px 14px;
+  border: 1px solid rgba(54, 166, 236, .28); border-radius: 9px;
+  background: rgba(3, 18, 39, .48);
+}
+:root[data-desktop-preview="true"] .dr24-progress[hidden] { display: none; }
+:root[data-desktop-preview="true"] .dr24-progress-heading {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; margin-bottom: 8px; color: #b9d8f3; font-size: 11px;
+}
+:root[data-desktop-preview="true"] .dr24-progress-heading strong {
+  color: #75d8ff; font-variant-numeric: tabular-nums;
+}
+:root[data-desktop-preview="true"] .dr24-progress-track {
+  height: 8px; overflow: hidden; border-radius: 99px;
+  background: rgba(115, 160, 202, .18);
+}
+:root[data-desktop-preview="true"] .dr24-progress-fill {
+  display: block; width: 0; height: 100%; border-radius: inherit;
+  background: linear-gradient(90deg, #0878df, #28c5f4);
+  box-shadow: 0 0 12px rgba(40, 197, 244, .42); transition: width .16s ease;
+}
+:root[data-desktop-preview="true"] .dr24-progress-fill.is-indeterminate {
+  width: 34%; animation: dr24-progress-pulse 1.25s ease-in-out infinite alternate;
+}
+:root[data-desktop-preview="true"] .dr24-progress[data-state="complete"] .dr24-progress-fill {
+  background: linear-gradient(90deg, #0d9b72, #34d399);
+}
+:root[data-desktop-preview="true"] .dr24-progress[data-state="error"] { border-color: rgba(239, 68, 68, .45); }
+:root[data-desktop-preview="true"] .dr24-progress[data-state="error"] .dr24-progress-heading strong { color: #fca5a5; }
+:root[data-desktop-preview="true"] .dr24-progress[data-state="error"] .dr24-progress-fill {
+  width: 100%; background: #ef4444;
+}
+@keyframes dr24-progress-pulse {
+  from { transform: translateX(-8%); opacity: .65; }
+  to { transform: translateX(205%); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-desktop-preview="true"] .dr24-progress-fill,
+  :root[data-desktop-preview="true"] .dr24-progress-fill.is-indeterminate {
+    animation: none;
+    transition: none;
+  }
+}
