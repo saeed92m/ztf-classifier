@@ -67,7 +67,7 @@ on:
         default: false
         type: boolean
       park_acceptance_confirmed:
-        description: "Confirm the Preview 6 claim scope and evidence ledger have been reviewed. DEVELOPMENT_PLAN items are not claimed as complete."
+        description: "Confirm all 15 worksheet claims and their evidence ledger have been reviewed. Scope inclusion is not acceptance; every claim requires exact-release evidence."
         required: true
         default: false
         type: boolean
