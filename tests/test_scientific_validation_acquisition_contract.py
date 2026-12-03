@@ -109,9 +109,7 @@ def test_star_embed_url_validation_accepts_only_urls_bound_to_pinned_revision():
         "https://huggingface.co/datasets/StarEmbed/ZTF_40k/"
         f"resolve/{revision}/data/train-00000-of-00002.parquet",
     )
-    validated_urls, manifest = _validate_star_embed_urls(
-        urls, {"revision": revision}
-    )
+    validated_urls, manifest = _validate_star_embed_urls(urls, {"revision": revision})
     assert validated_urls == urls
     assert manifest["revision"] == revision
 
@@ -119,7 +117,9 @@ def test_star_embed_url_validation_accepts_only_urls_bound_to_pinned_revision():
         "https://huggingface.co/datasets/StarEmbed/ZTF_40k/"
         "resolve/resolve_at_acquisition/data/train-00000-of-00002.parquet",
     )
-    with pytest.raises(AcquisitionError, match="must be bound to the pinned commit SHA"):
+    with pytest.raises(
+        AcquisitionError, match="must be bound to the pinned commit SHA"
+    ):
         _validate_star_embed_urls(floating_urls, {"revision": revision})
 
 
