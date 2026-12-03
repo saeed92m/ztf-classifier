@@ -133,6 +133,62 @@ def sha256_json(value: Any) -> str:
     ).encode("utf-8")
     return sha256_bytes(encoded)
 
+def validate_wks14_schedule(schedule_text: str) -> None:
+    """Require an approved, dated and fully assigned six-month worksheet schedule."""
+    required_sections = (
+        "## 1. Schedule",
+        "## 2. Month-by-month work",
+        "## 3. Current evidence-based status",
+        "## 4. Schedule controls and deviations",
+        "## 6. Delivery responsibilities",
+        "## 7. WKS-14 acceptance checklist",
+        "## 8. Approval record",
+    )
+    errors = [
+        f"missing section: {section}"
+        for section in required_sections
+        if section not in schedule_text
+    ]
+
+    def field_value(label: str) -> str | None:
+        prefix = f"- {label}:"
+        for line in schedule_text.splitlines():
+            if line.startswith(prefix):
+                return line.split(":", 1)[1].strip().strip("*").strip()
+        return None
+
+    if field_value("Project owner approval") != "APPROVED":
+        errors.append("project owner approval is not APPROVED")
+
+    start_date = field_value("Calendar start date")
+    try:
+        if start_date is None:
+            raise ValueError
+        datetime.strptime(start_date, "%Y-%m-%d")
+    except ValueError:
+        errors.append("calendar start date must be a valid YYYY-MM-DD date")
+
+    for label in ("Named delivery owners", "Actual milestone register"):
+        value = field_value(label)
+        if not value or value.upper() in {"PENDING", "TBD", "NOT RECORDED"}:
+            errors.append(f"{label.lower()} is not recorded")
+
+    for placeholder in ("Named person not recorded", "Appointment not evidenced"):
+        if placeholder in schedule_text:
+            errors.append(f"unassigned responsibility remains: {placeholder}")
+
+    checklist_marker = "## 7. WKS-14 acceptance checklist"
+    approval_marker = "## 8. Approval record"
+    if checklist_marker in schedule_text and approval_marker in schedule_text:
+        checklist = schedule_text.split(checklist_marker, 1)[1].split(
+            approval_marker, 1
+        )[0]
+        if "- [ ]" in checklist:
+            errors.append("WKS-14 acceptance checklist has unchecked items")
+
+    if errors:
+        raise ValueError("WKS-14 schedule is not accepted: " + "; ".join(errors))
+
 
 def require_full_worksheet_claims(
     claims: dict[str, Any],
@@ -338,10 +394,12 @@ def build_runtime_evidence_manifest(
     workflow_runs: dict[str, dict[str, Any]],
     release_assets: dict[str, str],
     repository_files: dict[str, str],
+    phase_schedule_text: str,
     build_manifest: dict[str, Any],
     live_smoke_report: dict[str, Any],
 ) -> dict[str, Any]:
     scope = scope_manifest["release_scope"]
+    validate_wks14_schedule(phase_schedule_text)
     if scope.get("profile") != RELEASE_PROFILE:
         raise ValueError("unexpected Preview 6 release profile")
     if build_manifest.get("source_commit") != release_commit:
@@ -547,6 +605,13 @@ def build_runtime_evidence_manifest(
                 asset_record(ASSET_FILES["park_brief"]),
             ],
         },
+        "WKS-14": {
+            "status": "PASS",
+            "evidence": [
+                repo_record("phase_schedule_source"),
+                asset_record(ASSET_FILES["phase_schedule"]),
+            ],
+        },
         "WKS-15": {
             "status": "PASS",
             "evidence": [
@@ -718,6 +783,9 @@ def build_from_environment(
         workflow_runs=workflow_runs,
         release_assets=release_assets,
         repository_files=repository_files,
+        phase_schedule_text=(
+            repo_root / REPOSITORY_FILES["phase_schedule_source"]
+        ).read_text(encoding="utf-8"),
         build_manifest=build_manifest,
         live_smoke_report=live_smoke,
     )
