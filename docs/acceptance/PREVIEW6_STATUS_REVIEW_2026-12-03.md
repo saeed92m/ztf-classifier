@@ -78,13 +78,15 @@ Section 4-2 provides month columns 1–12, but the phase allocation cells are bl
 
 ## 7. Open GitHub Issues
 
-Five Issues are open:
+Seven Issues are currently open (five in the initial repository scan, plus two added after screenshot review):
 
 - **#158 — Park prototype delivery:** controlling delivery issue; update its status to reflect the 2026-12-03 owner decision.
 - **#249 — Source identity/association:** keep work limited to the minimum needed for WKS-02; the complete identity engine is future architecture.
 - **#253 — DR24 integration:** PR #329 merged on 2026-12-01; the normal application analysis path still needs full DR24-to-model integration and explicit no-fallback behavior.
 - **#293 — Rights and distribution:** Preview 5.5 personal-test artifact exception is not Park distribution approval. Written evaluation terms and third-party rights remain unresolved.
 - **#331 — BTS candidate source:** candidate only; do not download, package or train until exact data rights, source lineage, taxonomy and identity are verified.
+- **#357 — Scientific Validation path disclosure:** absolute local Windows profile path is visible in a blocker message; redact it without changing fail-closed behavior.
+- **#358 — Update-channel downgrade guard:** the updater warns when installed Preview 5.5 is newer than the latest published Preview 5, but still enables the older installer download. Require explicit downgrade confirmation or disable the action.
 
 ## 8. Open Pull Requests
 
