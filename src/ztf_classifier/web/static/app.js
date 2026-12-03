@@ -454,7 +454,7 @@ function renderSystemCore(payload) {
       Number.isFinite(item.load_percent);
     const value = valid ? Math.max(0, Math.min(100, item.load_percent)) : null;
     const level = value === null ? "unknown" :
-      value <= 33 ? "low" : value <= 67 ? "medium" : "high";
+      value < 34 ? "low" : value < 68 ? "medium" : "high";
     const shown = value === null ? "N/A" : value.toFixed(1) + "%";
     const active = key === "gpu" && item?.active === true;
     const dot = key === "gpu"
