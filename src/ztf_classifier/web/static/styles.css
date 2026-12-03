@@ -1024,3 +1024,73 @@ h1 { margin: 5px 0 4px; font-size: 22px; letter-spacing: -.02em; }
   background: #e3edf7;
   opacity: 1;
 }
+
+
+/* System Core: live telemetry with explicit unavailable states. */
+:root[data-desktop-preview="true"] .system-core-panel { min-width: 0; }
+:root[data-desktop-preview="true"] .system-core-metrics {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px;
+}
+:root[data-desktop-preview="true"] .system-core-item {
+  min-width: 0; padding: 7px 0 8px;
+  border-bottom: 1px solid rgba(92, 151, 202, .16);
+}
+:root[data-desktop-preview="true"] .system-core-heading {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 8px; color: #c4d8ec; font-size: 11px;
+}
+:root[data-desktop-preview="true"] .system-core-heading > span {
+  display: inline-flex; align-items: center; gap: 8px;
+}
+:root[data-desktop-preview="true"] .system-core-value,
+:root[data-desktop-preview="true"] .system-core-mode {
+  font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+:root[data-desktop-preview="true"] .system-core-value.low,
+:root[data-desktop-preview="true"] .system-core-mode.active { color: #6be0af; }
+:root[data-desktop-preview="true"] .system-core-value.medium,
+:root[data-desktop-preview="true"] .system-core-mode.standby { color: #f4c16a; }
+:root[data-desktop-preview="true"] .system-core-value.high,
+:root[data-desktop-preview="true"] .system-core-mode.off { color: #ff8585; }
+:root[data-desktop-preview="true"] .system-core-value.unknown,
+:root[data-desktop-preview="true"] .system-core-mode.unknown { color: #a9b7c6; }
+:root[data-desktop-preview="true"] .system-core-track {
+  height: 5px; margin-top: 6px; overflow: hidden;
+  border-radius: 99px; background: rgba(115, 160, 202, .16);
+}
+:root[data-desktop-preview="true"] .system-core-fill {
+  display: block; height: 100%; border-radius: inherit;
+  transition: width .25s ease;
+}
+:root[data-desktop-preview="true"] .system-core-fill.low { background: #28c58b; }
+:root[data-desktop-preview="true"] .system-core-fill.medium { background: #e7ad45; }
+:root[data-desktop-preview="true"] .system-core-fill.high { background: #ef7373; }
+:root[data-desktop-preview="true"] .system-core-fill.unknown { background: #718096; }
+:root[data-desktop-preview="true"] .system-core-fill.active { background: #28c5f4; }
+:root[data-desktop-preview="true"] .system-core-fill.standby { background: #e7ad45; }
+:root[data-desktop-preview="true"] .system-core-fill.off { background: #718096; }
+:root[data-desktop-preview="true"] .system-core-item small {
+  display: block; margin-top: 4px; color: #8eacc9; font-size: 9px;
+}
+:root[data-desktop-preview="true"] .system-core-dot {
+  width: 7px; height: 7px; display: inline-block; flex: 0 0 7px;
+  border-radius: 50%; background: #9299a3;
+}
+:root[data-desktop-preview="true"] .system-core-dot.active {
+  background: #269feA; box-shadow: 0 0 8px rgba(38, 159, 234, .55);
+}
+:root[data-desktop-preview="true"] .system-core-dot.off { background: #9299a3; }
+:root[data-desktop-preview="true"] .system-core-dot.unknown {
+  background: #718096; box-shadow: none;
+}
+:root[data-desktop-preview="true"][data-theme="light"] .system-core-heading { color: #31465c; }
+:root[data-desktop-preview="true"][data-theme="light"] .system-core-item small { color: #66788a; }
+:root[data-desktop-preview="true"][data-theme="light"] .system-core-value.low,
+:root[data-desktop-preview="true"][data-theme="light"] .system-core-mode.active { color: #176b48; }
+:root[data-desktop-preview="true"][data-theme="light"] .system-core-value.medium,
+:root[data-desktop-preview="true"][data-theme="light"] .system-core-mode.standby { color: #80530b; }
+:root[data-desktop-preview="true"][data-theme="light"] .system-core-value.high,
+:root[data-desktop-preview="true"][data-theme="light"] .system-core-mode.off { color: #a32727; }
+@media (prefers-reduced-motion: reduce) {
+  :root[data-desktop-preview="true"] .system-core-fill { transition: none; }
+}
