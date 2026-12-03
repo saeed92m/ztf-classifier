@@ -57,6 +57,16 @@ ASASSN_PATTERN = re.compile(
 )
 
 
+ZTFJ_PATTERN = re.compile(
+    r"^ZTFJ"
+    r"(?P<rah>\d{2})(?P<ram>\d{2})(?P<ras>\d{2}(?:\.\d+)?)"
+    r"(?P<sign>[+-])"
+    r"(?P<decd>\d{2})(?P<decm>\d{2})(?P<decs>\d{2}(?:\.\d+)?)$",
+    re.IGNORECASE,
+)
+ZTFJ_LEAF_CLASSES = {"EA", "EW", "RRAB", "RRC", "M", "SR", "ROT", "CEP", "DSCT"}
+
+
 class SourceAuditError(RuntimeError):
     """Raised when the supplied source file cannot be audited safely."""
 
@@ -83,6 +93,32 @@ def parse_asassn_v_identifier(source_id: str) -> tuple[float, float]:
     match = ASASSN_PATTERN.fullmatch(value)
     if match is None:
         raise ValueError(f"Invalid ASASSN-V coordinate identifier: {source_id!r}")
+
+    rah = int(match.group("rah"))
+    ram = int(match.group("ram"))
+    ras = float(match.group("ras"))
+    decd = int(match.group("decd"))
+    decm = int(match.group("decm"))
+    decs = float(match.group("decs"))
+    sign = -1.0 if match.group("sign") == "-" else 1.0
+
+    if rah > 23 or ram > 59 or not 0.0 <= ras < 60.0:
+        raise ValueError(f"Invalid right ascension in {source_id!r}")
+    if decd > 90 or decm > 59 or not 0.0 <= decs < 60.0:
+        raise ValueError(f"Invalid declination in {source_id!r}")
+    if decd == 90 and (decm != 0 or decs != 0.0):
+        raise ValueError(f"Invalid polar declination in {source_id!r}")
+
+    ra_deg = 15.0 * (rah + ram / 60.0 + ras / 3600.0)
+    dec_deg = sign * (decd + decm / 60.0 + decs / 3600.0)
+    return ra_deg, dec_deg
+
+
+def parse_ztfj_identifier(source_id: str) -> tuple[float, float]:
+    """Decode the J2000 coordinate encoded in a ZTFJ designation."""
+    match = ZTFJ_PATTERN.fullmatch(source_id.strip())
+    if match is None:
+        raise ValueError(f"Invalid ZTFJ coordinate identifier: {source_id!r}")
 
     rah = int(match.group("rah"))
     ram = int(match.group("ram"))
@@ -388,6 +424,159 @@ def audit_source_csv(
         for item in sample:
             writer.writerow({**item, "bands": ";".join(item["bands"])})
 
+    ztfj_eligible_by_class: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    ztfj_exclusion_records: list[dict[str, Any]] = []
+    ztfj_conflict_ids = 0
+    ztfj_unparseable_ids = 0
+    ztfj_non_leaf_ids = 0
+    ztfj_ids = [
+        source_id
+        for source_id in id_classes
+        if source_namespace(source_id) == "ZTFJ"
+    ]
+    for source_id in ztfj_ids:
+        labels = id_classes[source_id]
+        if len(labels) != 1:
+            ztfj_conflict_ids += 1
+            ztfj_exclusion_records.append(
+                {
+                    "source_id": source_id,
+                    "namespace": "ZTFJ",
+                    "exclusion_reason": "CONFLICTING_CLASS_LABELS",
+                    "classes": ";".join(sorted(labels)),
+                    "bands": ";".join(sorted(id_bands[source_id])),
+                    "source_row_count": id_row_counts[source_id],
+                }
+            )
+            continue
+        label_class = next(iter(labels))
+        if label_class not in ZTFJ_LEAF_CLASSES:
+            ztfj_non_leaf_ids += 1
+            ztfj_exclusion_records.append(
+                {
+                    "source_id": source_id,
+                    "namespace": "ZTFJ",
+                    "exclusion_reason": "NON_LEAF_OR_NON_VARIABLE_LABEL",
+                    "classes": label_class,
+                    "bands": ";".join(sorted(id_bands[source_id])),
+                    "source_row_count": id_row_counts[source_id],
+                }
+            )
+            continue
+        try:
+            ra_deg, dec_deg = parse_ztfj_identifier(source_id)
+        except ValueError:
+            ztfj_unparseable_ids += 1
+            ztfj_exclusion_records.append(
+                {
+                    "source_id": source_id,
+                    "namespace": "ZTFJ",
+                    "exclusion_reason": "UNPARSEABLE_COORDINATE_DESIGNATION",
+                    "classes": label_class,
+                    "bands": ";".join(sorted(id_bands[source_id])),
+                    "source_row_count": id_row_counts[source_id],
+                }
+            )
+            continue
+        ztfj_eligible_by_class[label_class].append(
+            {
+                "source_id": source_id,
+                "ra_deg": ra_deg,
+                "dec_deg": dec_deg,
+                "label_class": label_class,
+                "bands": sorted(id_bands[source_id]),
+                "coordinate_epoch": "J2000",
+                "label_evidence": "LEAVES DR1 ZTF catalogue-derived label; not spectroscopic ground truth",
+            }
+        )
+
+    ztfj_rng = random.Random(seed)
+    ztfj_sample: list[dict[str, Any]] = []
+    for label_class in sorted(ZTFJ_LEAF_CLASSES):
+        class_items = sorted(
+            ztfj_eligible_by_class.get(label_class, []),
+            key=lambda item: item["source_id"],
+        )
+        ztfj_sample.extend(
+            ztfj_rng.sample(class_items, min(samples_per_class, len(class_items)))
+        )
+    if len(ztfj_sample) > sample_size:
+        raise SourceAuditError(
+            "ZTFJ stratified sample exceeds sample_size; increase sample_size "
+            "or reduce samples_per_class."
+        )
+    ztfj_sample.sort(key=lambda item: item["source_id"])
+    ztfj_sample_class_counts = dict(
+        sorted(Counter(item["label_class"] for item in ztfj_sample).items())
+    )
+
+    ztfj_sample_path = output_dir / "wks02_leaves_ztfj_sample.csv"
+    with ztfj_sample_path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(
+            stream,
+            fieldnames=[
+                "source_id",
+                "ra_deg",
+                "dec_deg",
+                "label_class",
+                "bands",
+                "coordinate_epoch",
+                "label_evidence",
+            ],
+        )
+        writer.writeheader()
+        for item in ztfj_sample:
+            writer.writerow({**item, "bands": ";".join(item["bands"])})
+
+    ztfj_exclusions_path = output_dir / "wks02_leaves_ztfj_exclusions.csv"
+    with ztfj_exclusions_path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(
+            stream,
+            fieldnames=[
+                "source_id",
+                "namespace",
+                "exclusion_reason",
+                "classes",
+                "bands",
+                "source_row_count",
+            ],
+        )
+        writer.writeheader()
+        writer.writerows(
+            sorted(
+                ztfj_exclusion_records,
+                key=lambda item: (item["exclusion_reason"], item["source_id"]),
+            )
+        )
+
+    ztfj_sample_manifest = {
+        "status": "SAMPLE_READY" if ztfj_sample else "NO_ELIGIBLE_ZTFJ_IDS",
+        "namespace": "ZTFJ",
+        "sample_strategy": "stratified_leaf_classes",
+        "sample_seed": seed,
+        "samples_per_class": samples_per_class,
+        "requested_sample_size": sample_size,
+        "actual_sample_size": len(ztfj_sample),
+        "unique_ids": len(ztfj_ids),
+        "conflict_ids": ztfj_conflict_ids,
+        "unparseable_ids": ztfj_unparseable_ids,
+        "non_leaf_or_non_variable_ids": ztfj_non_leaf_ids,
+        "eligible_leaf_ids": sum(len(items) for items in ztfj_eligible_by_class.values()),
+        "sample_class_counts": ztfj_sample_class_counts,
+        "sample_file": ztfj_sample_path.name,
+        "sample_ids": [item["source_id"] for item in ztfj_sample],
+        "exclusions_file": ztfj_exclusions_path.name,
+        "exclusion_counts": dict(
+            sorted(
+                Counter(
+                    item["exclusion_reason"] for item in ztfj_exclusion_records
+                ).items()
+            )
+        ),
+        "coordinate_semantics": "J2000 coordinates decoded from ZTFJ designations; no proper-motion propagation applied",
+        "label_semantics": "catalogue-derived LEAVES labels; not independent spectroscopic ground truth",
+    }
+
     exclusions_path = output_dir / "wks02_leaves_source_exclusions.csv"
     with exclusions_path.open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(
@@ -450,6 +639,7 @@ def audit_source_csv(
         "sample_file": sample_path.name,
         "sample_ids": [item["source_id"] for item in sample],
         "exclusions_file": exclusions_path.name,
+        "ztfj_sample": ztfj_sample_manifest,
         "asassn_v_exclusion_records": len(exclusion_records),
         "asassn_v_exclusion_counts": dict(
             sorted(
@@ -620,7 +810,7 @@ def run_dr24_candidate_search(sample_path: Path, output_dir: Path) -> dict[str, 
         "limitations": [
             "A positional candidate is not a confirmed physical-source identity.",
             "The 1 arcsec radius is the primary diagnostic; 10 arcsec is a sensitivity envelope only.",
-            "No proper-motion propagation was applied to the J2000 ASASSN-V designation coordinates.",
+            "No proper-motion propagation was applied to J2000 source designation coordinates.",
             "ZTF OIDs are defined per filter, field and quadrant; multiple OIDs may represent one astrophysical source.",
             "All candidate OIDs, separations and shared-OID cases are retained; no nearest-only join is performed.",
             "The Objects Table search does not prove that a corresponding light curve exists.",
@@ -642,6 +832,7 @@ def main() -> int:
     )
     parser.add_argument("--samples-per-class", type=int, default=10)
     parser.add_argument("--match-dr24", action="store_true")
+    parser.add_argument("--match-ztfj-dr24", action="store_true")
     args = parser.parse_args()
 
     if args.sample_size < 1 or args.sample_size > 100:
@@ -678,6 +869,46 @@ def main() -> int:
                     "identity_confirmed": False,
                     "error": f"{type(exc).__name__}: {exc}",
                 }
+
+    if args.match_ztfj_dr24:
+        if not manifest["source_hash_match"]:
+            ztfj_match = {
+                "status": "NOT_RUN_SOURCE_HASH_MISMATCH",
+                "identity_confirmed": False,
+            }
+        else:
+            ztfj_sample_path = args.output_dir / manifest["ztfj_sample"]["sample_file"]
+            ztfj_output_dir = args.output_dir / "ztfj_dr24"
+            try:
+                ztfj_match = run_dr24_candidate_search(
+                    ztfj_sample_path, ztfj_output_dir
+                )
+            except Exception as exc:  # noqa: BLE001 - serialize acquisition failure
+                ztfj_match = {
+                    "status": "FAILED",
+                    "identity_confirmed": False,
+                    "error": f"{type(exc).__name__}: {exc}",
+                }
+        manifest["ztfj_dr24_match"] = ztfj_match
+        ztfj_audit = {
+            "schema_version": "wks02-leaves-ztfj-dr24-audit-v1",
+            "source": manifest["source"],
+            "source_file_sha256": manifest["source_file_sha256"],
+            "source_hash_match": manifest["source_hash_match"],
+            "ztfj_sample": manifest["ztfj_sample"],
+            "dr24_match": ztfj_match,
+            "identity_confirmed": False,
+            "limitations": [
+                "The sample contains only the nine declared LEAVES leaf classes; parent and non-variable labels are excluded.",
+                "ZTFJ coordinates are decoded from J2000 designations; proper motion is not applied.",
+                "A positional OID candidate is not a confirmed physical identity.",
+                "No model training or production ingestion is performed.",
+            ],
+        }
+        (args.output_dir / "wks02_leaves_ztfj_source_audit.json").write_text(
+            json.dumps(ztfj_audit, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
 
     manifest_path = args.output_dir / "wks02_leaves_source_audit.json"
     manifest_path.write_text(
