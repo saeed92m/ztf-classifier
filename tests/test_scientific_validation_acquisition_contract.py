@@ -108,8 +108,10 @@ def test_star_embed_url_validation_rejects_unpinned_revision():
 def test_star_embed_url_validation_accepts_only_urls_bound_to_pinned_revision():
     revision = "0123456789abcdef0123456789abcdef01234567"
     urls = (
-        "https://huggingface.co/datasets/StarEmbed/ZTF_40k/"
-        f"resolve/{revision}/data/train-00000-of-00002.parquet",
+        (
+            "https://huggingface.co/datasets/StarEmbed/ZTF_40k/"
+            f"resolve/{revision}/data/train-00000-of-00002.parquet"
+        ),
     )
     validated_urls, manifest = _validate_star_embed_urls(urls, {"revision": revision})
     assert validated_urls == urls
