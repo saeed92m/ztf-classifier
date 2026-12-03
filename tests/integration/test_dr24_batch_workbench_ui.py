@@ -202,7 +202,12 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
             assert page.locator(".mission-banner").is_visible()
             assert page.locator(".mission-metrics .mission-metric").count() == 4
             assert page.locator("#missionStatusRows .mission-status-row").count() == 5
-            assert page.locator("#missionHealthRows .mission-health-row").count() == 4
+            assert page.locator(".system-core-panel").is_visible()
+            page.wait_for_function(
+                "() => document.querySelectorAll('#systemCoreMetrics .system-core-item').length === 4",
+                timeout=10_000,
+            )
+            assert page.locator("#systemCoreMetrics .system-core-item").count() == 4
             assert page.locator("#missionValidationStatus").inner_text() not in {
                 "",
                 "CHECKING",
@@ -458,6 +463,7 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
                 page.locator("#dr24Provenance").inner_text()
             )
             assert retained_provenance["requested_oids"] == [404, 505]
+
             page.locator('[data-view="desktop-export"]').click()
             assert page.locator("#desktopDownloadJson").is_enabled()
 

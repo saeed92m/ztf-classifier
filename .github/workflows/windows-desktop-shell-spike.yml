@@ -16,6 +16,8 @@ on:
       - "tests/integration/test_dr24_api_live_smoke.py"
       - "packaging/windows/**"
       - "docs/desktop/**"
+      - "docs/desktop/PREVIEW5_5_UI_ACCEPTANCE.md"
+      - ".github/release-notes/desktop-v0.1.0-preview.5.5.md"
       - "docs/acceptance/PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-01.md"
       - "docs/acceptance/PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json"
       - "docs/acceptance/PREVIEW6_WORKSHEET_ACCEPTANCE_EVIDENCE_MATRIX_2026-11-28.md"
@@ -274,6 +276,18 @@ jobs:
           "NSIS_COMPILER=$compiler" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "NSISDIR=$nsisHome" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
+      - name: Select desktop preview version
+        shell: pwsh
+        run: |
+          $version = "0.1.0-preview.6"
+          $numericVersion = "0.1.0.6"
+          if ($env:GITHUB_HEAD_REF -like "feat/preview5-5-*") {
+            $version = "0.1.0-preview.5.5"
+            $numericVersion = "0.1.5.5"
+          }
+          "DESKTOP_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "DESKTOP_VERSION_NUMERIC=$numericVersion" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
       - name: Build Windows installer
         shell: pwsh
         run: |
@@ -282,20 +296,20 @@ jobs:
           }
           Push-Location "packaging/windows"
           try {
-            & $env:NSIS_COMPILER /V3 "installer.nsi"
+            & $env:NSIS_COMPILER /V3 "/DPRODUCT_VERSION=$env:DESKTOP_VERSION" "/DPRODUCT_VERSION_NUMERIC=$env:DESKTOP_VERSION_NUMERIC" "installer.nsi"
             $nsisExitCode = $LASTEXITCODE
           }
           finally {
             Pop-Location
           }
           if ($nsisExitCode -ne 0) { throw "NSIS installer build failed with exit code $nsisExitCode." }
-          $setup = "dist/ZTFClassifier-0.1.0-preview.6-Setup.exe"
+          $setup = "dist/ZTFClassifier-$env:DESKTOP_VERSION-Setup.exe"
           if (-not (Test-Path $setup)) { throw "The Windows installer was not created." }
 
       - name: Test silent install, launch and uninstall
         shell: pwsh
         run: |
-          $setup = (Resolve-Path "dist/ZTFClassifier-0.1.0-preview.6-Setup.exe").Path
+          $setup = (Resolve-Path "dist/ZTFClassifier-$env:DESKTOP_VERSION-Setup.exe").Path
           $install = Start-Process -FilePath $setup -ArgumentList "/S" -Wait -PassThru
           if ($install.ExitCode -ne 0) { throw "Silent install failed: $($install.ExitCode)" }
           $installDir = Join-Path $env:LOCALAPPDATA "Programs\\ZTFClassifier"
@@ -356,17 +370,32 @@ jobs:
       - name: Create build manifest and SHA-256 checksum
         shell: pwsh
         run: |
-          Copy-Item -LiteralPath "docs/acceptance/PREVIEW6_PARK_DEMONSTRATOR_BRIEF.md" -Destination "dist/Park_Demonstrator_Brief.md" -Force
+          $parkBriefHash = $null
+          $preview55UiAcceptanceHash = $null
+          $releaseScopeProfile = "PHASE_1_FEATURE_ANALYSIS_DEMONSTRATOR"
+          if ($env:DESKTOP_VERSION -eq "0.1.0-preview.5.5") {
+            Copy-Item -LiteralPath "docs/desktop/PREVIEW5_5_UI_ACCEPTANCE.md" -Destination "dist/Preview5_5_UI_Acceptance.md" -Force
+            $preview55UiAcceptanceHash = (Get-FileHash -Path "dist/Preview5_5_UI_Acceptance.md" -Algorithm SHA256).Hash.ToLowerInvariant()
+            $releaseScopeProfile = "PREVIEW_5_5_UI_ACCEPTANCE"
+          }
+          else {
+            Copy-Item -LiteralPath "docs/acceptance/PREVIEW6_PARK_DEMONSTRATOR_BRIEF.md" -Destination "dist/Park_Demonstrator_Brief.md" -Force
+            $parkBriefHash = (Get-FileHash -Path "dist/Park_Demonstrator_Brief.md" -Algorithm SHA256).Hash.ToLowerInvariant()
+          }
           $packageVersion = python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])"
-          $setup = "dist/ZTFClassifier-0.1.0-preview.6-Setup.exe"
+          $setup = "dist/ZTFClassifier-$env:DESKTOP_VERSION-Setup.exe"
           $hash = (Get-FileHash -Path $setup -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  ZTFClassifier-0.1.0-preview.6-Setup.exe" | Set-Content -Encoding ascii "dist/SHA256SUMS.txt"
+          "$hash  ZTFClassifier-$env:DESKTOP_VERSION-Setup.exe" | Set-Content -Encoding ascii "dist/SHA256SUMS.txt"
           $manualHash = (Get-FileHash -Path "dist/User_Manual.pdf" -Algorithm SHA256).Hash.ToLowerInvariant()
           "$manualHash  User_Manual.pdf" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
           $quickStartHash = (Get-FileHash -Path "dist/Quick_Start.pdf" -Algorithm SHA256).Hash.ToLowerInvariant()
           "$quickStartHash  Quick_Start.pdf" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
-          $parkBriefHash = (Get-FileHash -Path "dist/Park_Demonstrator_Brief.md" -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$parkBriefHash  Park_Demonstrator_Brief.md" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
+          if ($preview55UiAcceptanceHash) {
+            "$preview55UiAcceptanceHash  Preview5_5_UI_Acceptance.md" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
+          }
+          if ($parkBriefHash) {
+            "$parkBriefHash  Park_Demonstrator_Brief.md" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
+          }
           $selfTestHash = (Get-FileHash -Path "dist/desktop-self-test.json" -Algorithm SHA256).Hash.ToLowerInvariant()
           "$selfTestHash  desktop-self-test.json" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
           $guiBuildHash = (Get-FileHash -Path "dist/desktop-gui-smoke-test-build.json" -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -386,14 +415,15 @@ jobs:
           }
           $manifest = [ordered]@{
             schema_version = "ztf-windows-desktop-build-v1"
-            desktop_version = "0.1.0-preview.6"
-            release_scope_profile = "PHASE_1_FEATURE_ANALYSIS_DEMONSTRATOR"
+            desktop_version = $env:DESKTOP_VERSION
+            release_scope_profile = $releaseScopeProfile
             python_package_version = $packageVersion
             source_commit = "${{ github.sha }}"
             installer_sha256 = $hash
             user_manual_sha256 = $manualHash
             quick_start_sha256 = $quickStartHash
             park_demonstrator_brief_sha256 = $parkBriefHash
+            preview5_5_ui_acceptance_sha256 = $preview55UiAcceptanceHash
             desktop_self_test_sha256 = $selfTestHash
             gui_smoke_test_build_sha256 = $guiBuildHash
             gui_smoke_test_installed_sha256 = $guiInstalledHash
@@ -417,12 +447,12 @@ jobs:
           "$manifestHash  desktop-build-manifest.json" | Add-Content -Encoding ascii "dist/SHA256SUMS.txt"
 
       - name: Upload Windows preview installer and evidence
-        if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (startsWith(github.head_ref, 'feat/park-') || startsWith(github.head_ref, 'fix/windows-') || startsWith(github.head_ref, 'feat/desktop-') || startsWith(github.head_ref, 'feat/dr24-native-feature-analysis-'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (startsWith(github.head_ref, 'feat/park-') || startsWith(github.head_ref, 'fix/windows-') || startsWith(github.head_ref, 'feat/desktop-') || startsWith(github.head_ref, 'feat/dr24-native-feature-analysis-') || startsWith(github.head_ref, 'feat/preview5-5-'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'push' && github.ref == 'refs/heads/main')
         uses: actions/upload-artifact@v6
         with:
           name: ztf-classifier-windows-preview-${{ github.sha }}
           path: |
-            dist/ZTFClassifier-0.1.0-preview.6-Setup.exe
+            dist/ZTFClassifier-*-Setup.exe
             dist/SHA256SUMS.txt
             dist/desktop-build-manifest.json
             dist/dr24-live-smoke.json
@@ -433,6 +463,7 @@ jobs:
             dist/User_Manual.pdf
             dist/Quick_Start.pdf
             dist/Park_Demonstrator_Brief.md
+            dist/Preview5_5_UI_Acceptance.md
           if-no-files-found: warn
           retention-days: 14
 

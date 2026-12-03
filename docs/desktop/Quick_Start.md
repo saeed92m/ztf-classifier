@@ -1,11 +1,11 @@
 # ZTF Classifier Windows Preview - Quick Start
 
-**Version:** 0.1.0-preview.6
+**Version:** 0.1.0-preview.5.5
 
 ## Install
 
-1. Download the Preview 6 installer and SHA256SUMS.txt from the verified `Windows Desktop Preview Build` workflow artifact named `ztf-classifier-windows-preview-<commit>`.
-2. Verify the installer in PowerShell: `Get-FileHash .\ZTFClassifier-0.1.0-preview.6-Setup.exe -Algorithm SHA256`.
+1. Download the Preview 5.5 installer and SHA256SUMS.txt from the verified `Windows Desktop Preview Build` workflow artifact named `ztf-classifier-windows-preview-<commit>`.
+2. Verify the installer in PowerShell: `Get-FileHash .\ZTFClassifier-0.1.0-preview.5.5-Setup.exe -Algorithm SHA256`.
 3. Compare the hash with SHA256SUMS.txt. No public pre-release is approved at this stage.
 4. Run the installer.
 5. Launch ZTF Classifier from the Desktop shortcut or Start Menu.
@@ -50,3 +50,11 @@ The action uses one OID and one filter. It preserves HMJD and native magnitudes.
 
 The feature schema is experimental. It is not compatible with the frozen v0.2.0 model and is not approved for scientific classification.
 
+
+
+## System Core and progress
+
+- DR24 acquisition displays measured response-transfer progress. If the source does not provide a measurable percentage, the UI shows a waiting/indeterminate state.
+- The System Core panel reports CPU and RAM load. GPU and NPU values depend on the hardware and driver telemetry supported by the computer. Unsupported or unknown values appear as N/A/Unknown, not zero.
+- Blue GPU/NPU indicators mean active according to available telemetry; gray means inactive. Unknown telemetry is not treated as a confirmed inactive state.
+- Scientific computation in this preview remains CPU-only. GPU/NPU monitoring does not mean GPU/NPU classification is available.

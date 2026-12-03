@@ -9,6 +9,7 @@ let desktopRawExportPersisted = false;
 const desktopDr24Sessions = new Map();
 let desktopActiveWorkspaceId = null;
 let desktopDr24Session = null;
+let systemCoreRefreshTimer = null;
 
 function activateDesktopDr24Session(workspaceId) {
   const id = workspaceId || null;
@@ -32,7 +33,8 @@ function activateDesktopDr24Session(workspaceId) {
       payloadObjectIds: "",
       lastAttemptFailure: null,
       featureResults: {},
-      featurePolicies: {}
+      featurePolicies: {},
+      progress: null
     });
   }
   desktopDr24Session = desktopDr24Sessions.get(id);
@@ -180,6 +182,59 @@ if (params.get("desktop") === "1") {
     }
   }, true);
   window.open = () => null;
+}
+
+async function fetchJsonWithProgress(url, options, onProgress) {
+  const headers = { Accept: "application/json", ...((options && options.headers) || {}) };
+  const token = await getDesktopApiToken();
+  if (token) headers.Authorization = "Bearer " + token;
+  const response = await fetch(url, { ...(options || {}), headers });
+  const requestId = response.headers.get("X-Request-ID");
+  if (!response.ok) {
+    const body = await response.text();
+    let payload = {};
+    try { payload = body ? JSON.parse(body) : {}; } catch { /* Keep the HTTP status. */ }
+    const error = new Error(payload.message || ("HTTP " + response.status));
+    error.status = response.status;
+    error.code = payload.code || "http_error";
+    error.requestId = payload.request_id || requestId;
+    throw error;
+  }
+  const totalHeader = response.headers.get("Content-Length");
+  const contentEncoding = response.headers.get("Content-Encoding");
+  const byteCountsMatch = !contentEncoding || contentEncoding.toLowerCase() === "identity";
+  const total = byteCountsMatch && totalHeader && /^\d+$/.test(totalHeader)
+    ? Number(totalHeader)
+    : null;
+  if (!response.body || typeof response.body.getReader !== "function") {
+    const payload = await response.json();
+    if (onProgress) onProgress(null, "Response received; validating");
+    return payload;
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let received = 0, bodyText = "";
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    received += value.byteLength;
+    bodyText += decoder.decode(value, { stream: true });
+    if (onProgress) {
+      const percent = total && total > 0 ? Math.min(99, Math.floor(received / total * 100)) : null;
+      onProgress(percent, total ? "Downloading response" : "Receiving response · size unknown");
+    }
+  }
+  bodyText += decoder.decode();
+  let payload;
+  try { payload = bodyText ? JSON.parse(bodyText) : {}; }
+  catch {
+    const error = new Error("The DR24 response was not valid JSON.");
+    error.code = "invalid_response_json";
+    error.requestId = requestId;
+    throw error;
+  }
+  if (onProgress) onProgress(null, "Response received; validating");
+  return payload;
 }
 
 async function fetchJson(url, options) {
@@ -389,6 +444,72 @@ const titles = {
   "desktop-help": ["Help", "User guide and scientific scope"],
 };
 
+function renderSystemCore(payload) {
+  const root = document.getElementById("systemCoreMetrics");
+  if (!root) return;
+  if (!payload) {
+    root.innerHTML = '<p class="muted">System telemetry unavailable.</p>';
+    return;
+  }
+  const percentTile = (label, item, key) => {
+    const valid = item && item.status === "available" &&
+      Number.isFinite(item.load_percent);
+    const value = valid ? Math.max(0, Math.min(100, item.load_percent)) : null;
+    const level = value === null ? "unknown" :
+      value < 34 ? "low" : value < 68 ? "medium" : "high";
+    const shown = value === null ? "N/A" : value.toFixed(1) + "%";
+    const active = key === "gpu" && item?.active === true;
+    const dot = key === "gpu"
+      ? '<i class="system-core-dot ' + (item?.active === null ? "unknown" : active ? "active" : "off") + '" aria-hidden="true"></i>'
+      : "";
+    const note = value === null
+      ? escapeHtml(item?.status || "unavailable")
+      : (key === "gpu" && item.measurement === "maximum_engine_utilization"
+        ? "maximum engine" : "current load");
+    return '<div class="system-core-item" data-metric="' + key + '">' +
+      '<div class="system-core-heading"><span>' + dot + escapeHtml(label) +
+      '</span><strong class="system-core-value ' + level + '">' + shown + '</strong></div>' +
+      '<div class="system-core-track" aria-hidden="true"><span class="system-core-fill ' +
+      level + '" style="width:' + (value === null ? "0" : value) + '%"></span></div>' +
+      '<small>' + note + '</small></div>';
+  };
+  const npu = payload.npu || {};
+  const npuMode = ["Active", "Standby", "Off"].includes(npu.mode) ? npu.mode : "Unknown";
+  const npuClass = npuMode === "Active" ? "active" :
+    npuMode === "Standby" ? "standby" :
+      npuMode === "Off" ? "off" : "unknown";
+  const npuDot = npuMode === "Active" ? "active" :
+    npuMode === "Unknown" ? "unknown" : "off";
+  root.innerHTML = [
+    percentTile("CPU Load", payload.cpu, "cpu"),
+    percentTile("GPU Load", payload.gpu, "gpu"),
+    '<div class="system-core-item" data-metric="npu">' +
+      '<div class="system-core-heading"><span><i class="system-core-dot ' + npuDot +
+      '" aria-hidden="true"></i>NPU Mode</span><strong class="system-core-mode ' +
+      npuClass + '">' + escapeHtml(npuMode) + '</strong></div>' +
+      '<div class="system-core-track system-core-mode-track"><span class="system-core-fill ' +
+      npuClass + '" style="width:' + (npuMode === "Active" ? "100" : "0") +
+      '%"></span></div><small>' + escapeHtml(npu.status || "status unavailable") + '</small></div>',
+    percentTile("RAM Load", payload.ram, "ram")
+  ].join("");
+}
+function startSystemCorePolling() {
+  if (systemCoreRefreshTimer !== null) window.clearTimeout(systemCoreRefreshTimer);
+  const refresh = async () => {
+    try {
+      renderSystemCore(await fetchJson("/v1/system-core"));
+    } catch {
+      renderSystemCore(null);
+    }
+    if (document.getElementById("systemCoreMetrics")) {
+      systemCoreRefreshTimer = window.setTimeout(refresh, 5000);
+    } else {
+      systemCoreRefreshTimer = null;
+    }
+  };
+  void refresh();
+}
+
 async function renderDesktopHome() {
   mainCanvas.innerHTML = [
     '<section class="mission-banner">',
@@ -435,9 +556,9 @@ async function renderDesktopHome() {
         '<div class="mission-panel-header"><div><div class="mission-panel-title"><span class="panel-symbol">◷</span>Recent operations</div><div class="mission-panel-subtitle">Recorded asynchronous analysis jobs</div></div><button class="mission-link-button" id="missionOpenJobs" type="button">View all <span aria-hidden="true">→</span></button></div>',
         '<div id="missionRecentOperations" class="mission-list"><p class="muted">Loading analysis jobs…</p></div>',
       '</article>',
-      '<article class="mission-panel mission-health-panel">',
-        '<div class="mission-panel-header"><div><div class="mission-panel-title"><span class="panel-symbol">♡</span>System health</div><div class="mission-panel-subtitle">Checks reported by local services</div></div></div>',
-        '<div id="missionHealthRows" class="mission-health-rows"><p class="muted">Checking local services…</p></div>',
+      '<article class="mission-panel mission-health-panel system-core-panel">',
+        '<div class="mission-panel-header"><div><div class="mission-panel-title"><span class="panel-symbol">◉</span>System Core</div><div class="mission-panel-subtitle">Live hardware telemetry · monitoring only</div></div></div>',
+        '<div id="systemCoreMetrics" class="system-core-metrics"><p class="muted">Reading system telemetry…</p></div>',
       '</article>',
     '</section>',
     '<div class="mission-footer-note">Scientific data and status values come from the local API. Missing evidence remains visible and is never shown as PASS.</div>'
@@ -465,6 +586,7 @@ async function renderDesktopHome() {
   const gate = valueAt(4);
   const jobsPage = valueAt(5);
   const catalog = valueAt(6);
+  startSystemCorePolling();
   const activeWorkspace = activeResponse?.workspace || null;
   const lastOperation = activeWorkspace?.last_operation || null;
   const jobs = Array.isArray(jobsPage?.items) ? jobsPage.items : [];
@@ -515,13 +637,6 @@ async function renderDesktopHome() {
     escapeHtml(row[0]) + '</span><strong class="mission-status-value ' + row[2] + '">' +
     escapeHtml(row[1]) + '</strong></div>'
   ).join("");
-
-  document.getElementById("missionHealthRows").innerHTML = [
-    '<div class="mission-health-row"><span>Application API</span><strong class="' + (apiHealthy ? "good" : "danger") + '">' + (apiHealthy ? "Healthy" : "Unavailable") + '</strong></div>',
-    '<div class="mission-health-row"><span>Workspace service</span><strong class="' + (workspaceList && activeResponse ? "good" : "warning") + '">' + (workspaceList && activeResponse ? "Available" : "Not verified") + '</strong></div>',
-    '<div class="mission-health-row"><span>Model registry</span><strong class="' + (model ? "good" : "warning") + '">' + (model ? "Available" : "Not available") + '</strong></div>',
-    '<div class="mission-health-row"><span>Scientific gate</span><strong class="' + (gateStatus === "PASS" ? "good" : "warning") + '">' + escapeHtml(gateStatus) + '</strong></div>'
-  ].join("");
 
   const jobsContainer = document.getElementById("missionRecentOperations");
   if (!jobsPage) {
@@ -1196,7 +1311,8 @@ async function loadDR24Explorer() {
     desktopMode ? '<button class="secondary-button" id="dr24SampleButton" type="button">Tested sample OIDs</button><small class="muted">These two sample OIDs are separate records.</small>' : '',
     '<button class="primary-button" id="dr24LoadButton" type="button">Load raw light curves</button>',
     '<button class="secondary-button dr24-export-button" id="dr24ExportButton" type="button" disabled title="Available after a successful DR24 acquisition">Download raw JSON + QC</button>',
-    '</div><p id="dr24Status" class="muted" role="status">No DR24 objects loaded.</p></section>',
+    '</div><p id="dr24Status" class="muted" role="status">No DR24 objects loaded.</p>',
+    '<div id="dr24Progress" class="dr24-progress" data-state="active" hidden aria-live="polite"><div class="dr24-progress-heading"><span id="dr24ProgressLabel">Preparing request…</span><strong id="dr24ProgressValue">Waiting…</strong></div><div id="dr24ProgressTrack" class="dr24-progress-track" role="progressbar" aria-label="DR24 data retrieval progress" aria-valuemin="0" aria-valuemax="100" aria-valuetext="Waiting for the source response"><span id="dr24ProgressFill" class="dr24-progress-fill"></span></div><small id="dr24ProgressNote" class="muted">The percentage appears only when the response size is available.</small></div></section>',
     '<div id="dr24Results"><section class="panel muted">Enter up to 10 OIDs to inspect native DR24 records.</section></div>',
     '<section class="panel"><div class="panel-header"><div><div class="panel-title">Acquisition provenance</div>',
     '<div class="panel-subtitle">Source, schema, query, missing OIDs and payload hashes</div></div></div>',
@@ -1208,6 +1324,56 @@ async function loadDR24Explorer() {
   const loadButton = document.getElementById("dr24LoadButton");
   const exportButton = document.getElementById("dr24ExportButton");
   const sampleButton = document.getElementById("dr24SampleButton");
+  function setDr24Progress(label, percent = null, state = "active", targetSession = session) {
+    if (targetSession) targetSession.progress = { label, percent, state };
+    // A request may finish after the user switches workspaces. Keep its state
+    // in the owning session, but never paint it over another workspace.
+    if (targetSession && targetSession !== desktopDr24Session) return;
+    const progress = document.getElementById("dr24Progress");
+    if (!progress) return;
+    const progressLabel = document.getElementById("dr24ProgressLabel");
+    const progressValue = document.getElementById("dr24ProgressValue");
+    const progressTrack = document.getElementById("dr24ProgressTrack");
+    const progressFill = document.getElementById("dr24ProgressFill");
+    const progressNote = document.getElementById("dr24ProgressNote");
+    progress.hidden = false;
+    progress.dataset.state = state;
+    progress.setAttribute("aria-busy", state === "active" ? "true" : "false");
+    progressLabel.textContent = label;
+    if (percent === null) {
+      progressValue.textContent = state === "complete"
+        ? "100%"
+        : state === "error" ? "Failed" : "Waiting…";
+      progressTrack.removeAttribute("aria-valuenow");
+      progressTrack.setAttribute("aria-valuetext", state === "error"
+        ? "Acquisition failed"
+        : label + "; percentage unavailable");
+      progressFill.style.width = state === "complete" ? "100%" : "";
+      progressFill.classList.toggle("is-indeterminate", state === "active");
+      progressNote.textContent = state === "error"
+        ? "The acquisition stopped before a complete response was processed."
+        : "The source does not report a measurable percentage yet.";
+    } else {
+      const safePercent = Math.max(0, Math.min(100, Math.round(percent)));
+      progressValue.textContent = safePercent + "%";
+      progressTrack.setAttribute("aria-valuenow", String(safePercent));
+      progressTrack.setAttribute("aria-valuetext", label + " · " + safePercent + "%");
+      progressFill.style.width = safePercent + "%";
+      progressFill.classList.remove("is-indeterminate");
+      progressNote.textContent = state === "complete"
+        ? "DR24 response received and processed."
+        : "Measured response bytes received.";
+    }
+  }
+  function hideDr24Progress(targetSession = session) {
+    if (targetSession) targetSession.progress = null;
+    if (targetSession && targetSession !== desktopDr24Session) return;
+    const progress = document.getElementById("dr24Progress");
+    const progressFill = document.getElementById("dr24ProgressFill");
+    if (progress) progress.hidden = true;
+    if (progressFill) progressFill.classList.remove("is-indeterminate");
+  }
+
   // Do not accept edits until the active workspace session has been resolved.
   // Otherwise the asynchronous restore can overwrite a user's newly typed OIDs.
   input.disabled = true;
@@ -1222,6 +1388,10 @@ async function loadDR24Explorer() {
     activateDesktopDr24Session(null);
   }
   const session = desktopDr24Session;
+  if (session?.progress) {
+    const savedProgress = session.progress;
+    setDr24Progress(savedProgress.label, savedProgress.percent, savedProgress.state, session);
+  }
   let lastRawExport = session?.rawExport || null;
   const initialIds = params.get("objectids") || params.get("objectid") || "";
   input.value = session?.objectIds || initialIds;
@@ -1716,11 +1886,13 @@ async function loadDR24Explorer() {
       document.getElementById("dr24Status").textContent =
         desktopTranslate("Querying indexed DR24 source for ") + objectids.length +
         desktopTranslate(" OID(s)…");
-      const payload = await fetchJson("/v1/dr24/lightcurves", {
+      setDr24Progress("Querying the indexed DR24 source…", null, "active", targetSession);
+      const payload = await fetchJsonWithProgress("/v1/dr24/lightcurves", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ objectids })
-      });
+      }, (percent, label) => setDr24Progress(label, percent, "active", targetSession));
+      setDr24Progress("Validating the DR24 response and provenance…", null, "active", targetSession);
       const records = Array.isArray(payload.records) ? payload.records : [];
       const qcByOid = new Map((payload.qc_assessments || []).map(item =>
         [String(item.objectid), item]
@@ -1805,6 +1977,7 @@ async function loadDR24Explorer() {
       setConnectionState(hasReturnedRecords
         ? "DR24 raw data loaded"
         : "DR24 query returned no records", hasReturnedRecords);
+      setDr24Progress(hasReturnedRecords ? "DR24 acquisition complete" : "No DR24 records returned", 100, "complete", targetSession);
     } catch (error) {
       if (operationId) {
         try {
@@ -1875,6 +2048,7 @@ async function loadDR24Explorer() {
         if (currentExportButton) currentExportButton.disabled = !targetSession?.rawExport;
       }
       setConnectionState("DR24 acquisition failed", false);
+      setDr24Progress("DR24 acquisition failed", null, "error", targetSession);
     } finally {
       loadButton.disabled = false;
     }
@@ -1885,6 +2059,10 @@ async function loadDR24Explorer() {
   if (initialIds && !session?.payload) await loadRaw();
 }
 async function showView(view, options = {}) {
+  if (view !== "desktop-home" && systemCoreRefreshTimer !== null) {
+    window.clearTimeout(systemCoreRefreshTimer);
+    systemCoreRefreshTimer = null;
+  }
   document.querySelectorAll(".nav-item").forEach(item => item.classList.remove("active"));
   const active = document.querySelector('.nav-item[data-view="' + view + '"]');
   if (active) active.classList.add("active");

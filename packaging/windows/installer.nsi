@@ -11,12 +11,14 @@ Unicode true
 !cd "..\.."
 
 !define PRODUCT_NAME "ZTF Classifier"
+!ifndef PRODUCT_VERSION
 !define PRODUCT_VERSION "0.1.0-preview.6"
+!endif
 !define PRODUCT_PUBLISHER "Pishgaman Novandish Fanavargostar Keyhan"
 !define WEBVIEW2_CLIENT_ID "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
 
 Name "${PRODUCT_NAME}"
-OutFile "dist\ZTFClassifier-0.1.0-preview.6-Setup.exe"
+OutFile "dist\ZTFClassifier-${PRODUCT_VERSION}-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\ZTFClassifier"
 InstallDirRegKey HKCU "Software\ZTFClassifier" "InstallDir"
 RequestExecutionLevel user
@@ -24,7 +26,10 @@ SetCompressor /SOLID lzma
 ShowInstDetails show
 ShowUninstDetails show
 
-VIProductVersion "0.1.0.6"
+!ifndef PRODUCT_VERSION_NUMERIC
+!define PRODUCT_VERSION_NUMERIC "0.1.0.6"
+!endif
+VIProductVersion "${PRODUCT_VERSION_NUMERIC}"
 VIAddVersionKey "ProductName" "${PRODUCT_NAME}"
 VIAddVersionKey "ProductVersion" "${PRODUCT_VERSION}"
 VIAddVersionKey "FileDescription" "ZTF Classifier Windows experimental desktop"

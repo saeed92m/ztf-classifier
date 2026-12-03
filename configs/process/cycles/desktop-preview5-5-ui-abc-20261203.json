@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "desktop-preview5-5-ui-abc-20261203",
+  "objective": "Deliver a Windows-installable Preview 5.5 checkpoint containing only UI requirements A/B/C and alignment with the owner decisions: Park prototype first and CPU-only scientific execution with GPU/NPU telemetry-only indicators.",
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "feat/preview5-5-system-core-ui-20261203",
+    "pull_request": 356,
+    "revision": "7ca5ee9fae668f9ec0f10023bbfaedaf4b734e36",
+    "scientific_baseline": "v0.2.0 unchanged",
+    "desktop_baseline": "0.1.0-preview.5"
+  },
+  "previous_knowledge_consumed": [
+    "Owner scope confirmation in conversation dated 2026-12-03: Preview 5.5 includes only UI A/B/C and alignment with two prior decisions.",
+    "PR #356 exact-head CI run 47095564408: System Core contract and Preview 6 installer regression tests failed due stale assertions.",
+    "PR #356 exact-head CI run 47095564605: cumulative lifecycle gate failed because this change had no cycle record.",
+    "Issue #293: proprietary ownership policy approved, but limited Park evaluation/demo terms and third-party rights review remain unresolved."
+  ],
+  "expected_improvement": [
+    "correctness",
+    "reliability",
+    "reproducibility"
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED"
+      },
+      "reliability": {
+        "status": "NOT_MEASURED"
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED"
+      }
+    }
+  },
+  "validation": {
+    "status": "PENDING",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Implemented DR24 acquisition progress UI, System Core telemetry panel and GPU/NPU activity indicators on PR #356.",
+      "CPU remains the only scientific compute path; no GPU/NPU compute backend or Hybrid execution was added.",
+      "Previous exact-head checks: Product Scope Audit, CodeQL, Scientific Validation contract and Windows installer smoke reported success; full exact-head test suite did not pass.",
+      "Two stale assertions identified: System Core threshold contract expected old <=33/<=67 expressions, and Preview 6 installer test expected an expanded version literal rather than the defined variable.",
+      "Windows installer artifact upload is deliberately disabled while public-repository distribution remains unapproved."
+    ],
+    "open_blockers": [
+      "Run format, lint, cumulative lifecycle, complete test suite, runtime smoke, package verification and dependency audit on the exact updated PR head.",
+      "Run exact-head Windows build, installer, install, launch, self-test, GUI smoke, uninstall and checksum generation.",
+      "Resolve distribution authorization for a private owner-only test handoff; do not publish a public artifact or release under unresolved terms.",
+      "Owner must install and test Preview 5.5 before any Preview 6 work."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The cumulative lifecycle gate requires a machine-readable cycle record for every meaningful PR change; PR #356 initially had none.",
+      "The System Core test retained old utilization threshold expression assertions after the UI was correctly changed to exact 0–33, 34–67 and 68–100 bands.",
+      "The Preview 6 release-gate regression test expected a literal VIProductVersion string, while installer.nsi correctly uses PRODUCT_VERSION_NUMERIC indirection."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Tests must assert the user-facing threshold semantics and not a stale implementation expression.",
+      "Installer version indirection is valid and should be tested as such.",
+      "Passing Windows build/install smoke on hosted CI does not establish owner-device acceptance.",
+      "An internal owner-only test handoff must be distinguished from Park demo or public redistribution."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Run exact-head workflows after the two test corrections and lifecycle record.",
+      "Inspect any remaining failures and fix root causes without weakening acceptance criteria.",
+      "Keep public release and public binary distribution blocked until written terms and third-party rights review are complete.",
+      "Verify checksum and exact commit for any privately authorized owner test package."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Preview 5.5 scope is limited to UI A/B/C and alignment with prior owner decisions.",
+    "Do not implement the 15 Park worksheet claims as part of Preview 5.5.",
+    "Do not activate GPU/NPU scientific compute; CPU remains mandatory.",
+    "Do not start Preview 6 before explicit owner acceptance of Preview 5.5.",
+    "Keep v0.2.0 scientific baseline unchanged."
+  ]
+}
