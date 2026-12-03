@@ -74,6 +74,7 @@ def test_non_windows_npu_is_unknown_not_fabricated_off(
     assert result["mode"] == "Unknown"
     assert result["active"] is None
 
+
 def test_system_core_api_and_workbench_contract() -> None:
     from fastapi.testclient import TestClient
 
