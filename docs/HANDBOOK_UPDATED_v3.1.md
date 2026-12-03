@@ -212,3 +212,11 @@ The later internal six-month execution schedule is withdrawn. Preserve the origi
 No WKS claim is currently fully PASS. The principal blockers are an approved labelled dataset, end-to-end DR24 integration, a new evaluated model, calibration, abstention, anomaly detection, SHAP, independent evaluation, and rights for Park distribution.
 
 See [Preview 6 Status Review — 2026-12-03](acceptance/PREVIEW6_STATUS_REVIEW_2026-12-03.md) and [Owner Decision — 2026-12-03](acceptance/OWNER_DECISION_PARK_PROTOTYPE_DELIVERY_2026-12-03.md).
+
+## Screenshot-derived issue follow-up — 2026-12-03
+
+The screenshot review added two tracked defects after the initial five-Issue repository scan. Current open Issue count is seven:
+- [#357](https://github.com/saeed92m/ztf-classifier/issues/357): redact absolute local paths in Scientific Validation blocker messages while preserving fail-closed behavior.
+- [#358](https://github.com/saeed92m/ztf-classifier/issues/358): require explicit confirmation before downloading an older desktop release.
+
+See [Preview 6 Status Review](acceptance/PREVIEW6_STATUS_REVIEW_2026-12-03.md) for the complete status and priorities.
