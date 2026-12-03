@@ -208,7 +208,7 @@ async function fetchJsonWithProgress(url, options, onProgress) {
     : null;
   if (!response.body || typeof response.body.getReader !== "function") {
     const payload = await response.json();
-    if (onProgress) onProgress(100, "Response received");
+    if (onProgress) onProgress(null, "Response received; validating");
     return payload;
   }
   const reader = response.body.getReader();
@@ -233,7 +233,7 @@ async function fetchJsonWithProgress(url, options, onProgress) {
     error.requestId = requestId;
     throw error;
   }
-  if (onProgress) onProgress(100, "Response received and processed");
+  if (onProgress) onProgress(null, "Response received; validating");
   return payload;
 }
 
