@@ -152,23 +152,18 @@ def test_live_dr24_source_access_requires_explicit_heavy_opt_in() -> None:
 def test_current_worksheet_manifest_is_a_scope_manifest_not_runtime_pass() -> None:
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     assert set(manifest["claims"]) == set(EXPECTED_CLAIMS)
-    assert set(manifest["release_scope"]["claimed_wks"]) == EXPECTED_RELEASE_CLAIMS
-    assert (
-        set(manifest["release_scope"]["development_plan_wks"])
-        == ALLOWED_DEVELOPMENT_PLAN_CLAIMS
-    )
+    assert set(manifest["release_scope"]["claimed_wks"]) == set(EXPECTED_CLAIMS)
+    assert manifest["release_scope"]["development_plan_wks"] == []
+    assert manifest["release_scope"]["profile"] == "FULL_WORKSHEET_DEMONSTRATOR"
     for claim_id, claim in manifest["claims"].items():
-        expected_status = (
-            "DEVELOPMENT_PLAN"
-            if claim_id in ALLOWED_DEVELOPMENT_PLAN_CLAIMS
-            else "IN_SCOPE"
-        )
-        assert claim["status"] == expected_status
+        assert claim["status"] == "IN_SCOPE"
+        if claim_id == "WKS-14":
+            assert claim["acceptance_mode"] == "DOCUMENTARY_ONLY"
         assert claim["evidence"] == []
     assert validate_manifest(manifest, "b" * 40, ROOT) == []
 
 
-def test_manifest_accepts_the_approved_phase_one_scope() -> None:
+def test_manifest_accepts_full_worksheet_scope_without_claiming_completion() -> None:
     commit = "b" * 40
     errors = validate_manifest(_passing_manifest(commit), commit, ROOT)
     assert errors == []
@@ -186,7 +181,7 @@ def test_manifest_rejects_missing_claims_and_invalid_scope_assignments() -> None
     assert any(
         "WKS-01 is a release claim and must be IN_SCOPE" in error for error in errors
     )
-    assert any("development_plan_wks does not match" in error for error in errors)
+    assert any("development_plan_wks must be empty" in error for error in errors)
 
 
 def test_preview6_publication_blocked_for_phase_one_manifest() -> None:
@@ -200,4 +195,6 @@ def test_preview6_publication_blocked_for_phase_one_manifest() -> None:
         (root / REPOSITORY_FILES["scope_manifest"]).read_text(encoding="utf-8")
     )
     assert RELEASE_PROFILE == "FULL_WORKSHEET_DEMONSTRATOR"
-    assert scope["release_scope"]["profile"] != RELEASE_PROFILE
+    assert scope["release_scope"]["profile"] == RELEASE_PROFILE
+    # Scope inclusion is not acceptance: the runtime evidence builder must still fail closed
+    # while required claim adapters and exact-release evidence are absent.
