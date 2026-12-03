@@ -28,8 +28,14 @@ SNAD_SOURCE_LINKS = {
 def read_manifest(path: Path) -> dict[str, Any]:
     data = json.loads(path.read_text(encoding="utf-8"))
     objects = data.get("objects")
-    if data.get("status") != "RESEARCH_DIAGNOSTIC_ONLY" or not isinstance(objects, list) or len(objects) != 20:
-        raise ValueError("Expected the pinned 20-object BTS research challenge manifest.")
+    if (
+        data.get("status") != "RESEARCH_DIAGNOSTIC_ONLY"
+        or not isinstance(objects, list)
+        or len(objects) != 20
+    ):
+        raise ValueError(
+            "Expected the pinned 20-object BTS research challenge manifest."
+        )
     return data
 
 
@@ -46,15 +52,18 @@ def session_with_retries() -> requests.Session:
     )
     adapter = HTTPAdapter(max_retries=retry, pool_connections=2, pool_maxsize=2)
     session.mount("https://", adapter)
-    session.headers.update({
-        "User-Agent": "ZTF-Classifier-PhaseAlpha-DR24-Research/1.0",
-        "Accept": "application/json",
-    })
+    session.headers.update(
+        {
+            "User-Agent": "ZTF-Classifier-PhaseAlpha-DR24-Research/1.0",
+            "Accept": "application/json",
+        }
+    )
     return session
 
 
-def summarize_oid(oid: str, obj: dict[str, Any], bts_position: SkyCoord,
-                  peak_hmjd: float) -> dict[str, Any]:
+def summarize_oid(
+    oid: str, obj: dict[str, Any], bts_position: SkyCoord, peak_hmjd: float
+) -> dict[str, Any]:
     meta = obj.get("meta") or {}
     lightcurve = obj.get("lc") or []
     times = []
@@ -89,7 +98,9 @@ def summarize_oid(oid: str, obj: dict[str, Any], bts_position: SkyCoord,
         "nobs": meta.get("nobs"),
         "ngoodobs": ngood,
         "returned_lc_points": len(lightcurve),
-        "returned_equals_ngoodobs": len(lightcurve) == ngood if isinstance(ngood, int) else None,
+        "returned_equals_ngoodobs": len(lightcurve) == ngood
+        if isinstance(ngood, int)
+        else None,
         "first_hmjd": min(times) if times else None,
         "last_hmjd": max(times) if times else None,
         "nearest_observation_days_from_peak": nearest,
@@ -99,18 +110,30 @@ def summarize_oid(oid: str, obj: dict[str, Any], bts_position: SkyCoord,
     }
 
 
-def summarize_object(item: dict[str, Any], payload: dict[str, Any],
-                     response_sha256: str, response_bytes: int) -> dict[str, Any]:
+def summarize_object(
+    item: dict[str, Any],
+    payload: dict[str, Any],
+    response_sha256: str,
+    response_bytes: int,
+) -> dict[str, Any]:
     peak_hmjd = 57999.5 + float(item["peak_time_jd_minus_2458000"])
-    bts_position = SkyCoord(item["ra"], item["dec"], unit=(u.hourangle, u.deg), frame="icrs")
+    bts_position = SkyCoord(
+        item["ra"], item["dec"], unit=(u.hourangle, u.deg), frame="icrs"
+    )
     details = [
-        summarize_oid(oid, obj, bts_position, peak_hmjd)
-        for oid, obj in payload.items()
+        summarize_oid(oid, obj, bts_position, peak_hmjd) for oid, obj in payload.items()
     ]
-    details.sort(key=lambda row: (str(row.get("filter")), str(row.get("fieldid")),
-                                  str(row.get("rcid")), row["oid"]))
+    details.sort(
+        key=lambda row: (
+            str(row.get("filter")),
+            str(row.get("fieldid")),
+            str(row.get("rcid")),
+            row["oid"],
+        )
+    )
     matching = [
-        row for row in details
+        row
+        for row in details
         if row["coordinate_separation_arcsec"] is not None
         and row["coordinate_separation_arcsec"] <= 1.0
         and row["observations_within_30_days_of_peak"] > 0
@@ -138,13 +161,17 @@ def summarize_object(item: dict[str, Any], payload: dict[str, Any],
         "total_ngoodobs_meta": sum(int(row.get("ngoodobs") or 0) for row in details),
         "total_returned_lc_points": sum(row["returned_lc_points"] for row in details),
         "max_coordinate_separation_arcsec": max(
-            (row["coordinate_separation_arcsec"] for row in details
-             if row["coordinate_separation_arcsec"] is not None),
+            (
+                row["coordinate_separation_arcsec"]
+                for row in details
+                if row["coordinate_separation_arcsec"] is not None
+            ),
             default=None,
         ),
         "all_returned_counts_match_ngoodobs": (
             all(row["returned_equals_ngoodobs"] is True for row in details)
-            if details else None
+            if details
+            else None
         ),
         "response_bytes": response_bytes,
         "response_sha256": response_sha256,
@@ -158,7 +185,9 @@ def summarize_object(item: dict[str, Any], payload: dict[str, Any],
 
 def main() -> None:
     source = read_manifest(Path("configs/benchmarks/bts_fink_challenge_20261204.json"))
-    output = Path(os.environ.get("DR24_OUTPUT_DIR", "reports/phase_alpha/bts_dr24_challenge"))
+    output = Path(
+        os.environ.get("DR24_OUTPUT_DIR", "reports/phase_alpha/bts_dr24_challenge")
+    )
     output.mkdir(parents=True, exist_ok=True)
     session = session_with_retries()
     retrieved_at = datetime.now(UTC).isoformat()
@@ -166,7 +195,9 @@ def main() -> None:
     request_errors = []
 
     for index, item in enumerate(source["objects"]):
-        position = SkyCoord(item["ra"], item["dec"], unit=(u.hourangle, u.deg), frame="icrs")
+        position = SkyCoord(
+            item["ra"], item["dec"], unit=(u.hourangle, u.deg), frame="icrs"
+        )
         params = {
             "ra": f"{position.ra.deg:.8f}",
             "dec": f"{position.dec.deg:.8f}",
@@ -180,25 +211,31 @@ def main() -> None:
             payload = response.json()
             if not isinstance(payload, dict):
                 raise TypeError(f"Unexpected cone response: {type(payload).__name__}")
-            objects.append(summarize_object(
-                item,
-                payload,
-                hashlib.sha256(raw).hexdigest(),
-                len(raw),
-            ))
+            objects.append(
+                summarize_object(
+                    item,
+                    payload,
+                    hashlib.sha256(raw).hexdigest(),
+                    len(raw),
+                )
+            )
         except Exception as exc:
-            request_errors.append({
-                "ztf_id": item["ztf_id"],
-                "error": f"{type(exc).__name__}: {exc}",
-            })
-            objects.append({
-                "ztf_id": item["ztf_id"],
-                "tns_name": item["tns_name"],
-                "bts_type": item["bts_type"],
-                "group": item["group"],
-                "status": "API_REQUEST_FAILED",
-                "error": f"{type(exc).__name__}: {exc}",
-            })
+            request_errors.append(
+                {
+                    "ztf_id": item["ztf_id"],
+                    "error": f"{type(exc).__name__}: {exc}",
+                }
+            )
+            objects.append(
+                {
+                    "ztf_id": item["ztf_id"],
+                    "tns_name": item["tns_name"],
+                    "bts_type": item["bts_type"],
+                    "group": item["group"],
+                    "status": "API_REQUEST_FAILED",
+                    "error": f"{type(exc).__name__}: {exc}",
+                }
+            )
         if index < len(source["objects"]) - 1:
             time.sleep(0.25)
 
@@ -213,9 +250,15 @@ def main() -> None:
         rows = [item for item in objects if item["group"] == group]
         group_summary[group] = {
             "objects_requested": len(rows),
-            "objects_with_oid_candidates": sum(row.get("candidate_oid_count", 0) > 0 for row in rows),
-            "objects_with_peak_coverage": sum(row.get("peak_matching_oid_count", 0) > 0 for row in rows),
-            "candidate_oid_count": sum(row.get("candidate_oid_count", 0) for row in rows),
+            "objects_with_oid_candidates": sum(
+                row.get("candidate_oid_count", 0) > 0 for row in rows
+            ),
+            "objects_with_peak_coverage": sum(
+                row.get("peak_matching_oid_count", 0) > 0 for row in rows
+            ),
+            "candidate_oid_count": sum(
+                row.get("candidate_oid_count", 0) for row in rows
+            ),
         }
 
     report = {
@@ -256,14 +299,19 @@ def main() -> None:
     )
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
         stream.write(f"source_status={status}\n")
-    print(json.dumps({
-        "status": status,
-        "objects_requested": len(objects),
-        "objects_with_oid_candidates": matched,
-        "objects_with_peak_coverage": peak_matched,
-        "group_summary": group_summary,
-        "request_errors": request_errors,
-    }, indent=2))
+    print(
+        json.dumps(
+            {
+                "status": status,
+                "objects_requested": len(objects),
+                "objects_with_oid_candidates": matched,
+                "objects_with_peak_coverage": peak_matched,
+                "group_summary": group_summary,
+                "request_errors": request_errors,
+            },
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":
