@@ -32,14 +32,18 @@ def test_request_from_benchmark_binds_canonical_source_and_version():
     assert request.source_version == "v1 published 2020-06-11"
 
 
-def test_request_from_benchmark_uses_dynamic_star_embed_resolution():
+def test_request_from_benchmark_uses_pinned_star_embed_revision():
     request = request_from_benchmark(
         "configs/benchmarks",
         "star_embed_ztf_40k",
         destination="/tmp/star_embed.snapshot",
     )
+    revision = "33046797fb619f93a991aa4e38a9dc36f27e2d24"
     assert len(request.urls) == 5
-    assert request.query_manifest["revision"] == "resolve_at_acquisition"
+    assert request.query_manifest["revision"] == revision
+    assert all(f"/resolve/{revision}/" in url for url in request.urls)
+    assert len(request.expected_sha256s) == 5
+    assert all(len(digest) == 64 for digest in request.expected_sha256s)
 
 
 def test_730k_request_requires_parent_evidence_binding():
