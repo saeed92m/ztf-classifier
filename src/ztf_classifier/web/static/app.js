@@ -225,14 +225,16 @@ async function fetchJsonWithProgress(url, options, onProgress) {
     }
   }
   bodyText += decoder.decode();
-  if (onProgress) onProgress(100, "Response received");
-  try { return bodyText ? JSON.parse(bodyText) : {}; }
+  let payload;
+  try { payload = bodyText ? JSON.parse(bodyText) : {}; }
   catch {
     const error = new Error("The DR24 response was not valid JSON.");
     error.code = "invalid_response_json";
     error.requestId = requestId;
     throw error;
   }
+  if (onProgress) onProgress(100, "Response received and processed");
+  return payload;
 }
 
 async function fetchJson(url, options) {
