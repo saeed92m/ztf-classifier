@@ -3,6 +3,7 @@
 Telemetry is observational only. It does not select or execute scientific
 compute backends.
 """
+
 from __future__ import annotations
 
 import os
@@ -12,7 +13,9 @@ from datetime import UTC, datetime
 from typing import Any
 
 
-def _run_command(command: list[str], *, timeout: float = 2.5) -> subprocess.CompletedProcess[str] | None:
+def _run_command(
+    command: list[str], *, timeout: float = 2.5
+) -> subprocess.CompletedProcess[str] | None:
     """Run a fixed, read-only hardware query without opening a console window."""
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0
     try:
