@@ -12,6 +12,7 @@ from scripts.research.wks02_leaves_dr24_match import (
     audit_source_csv,
     classify_candidate_counts,
     parse_asassn_v_identifier,
+    parse_ztfj_identifier,
     source_namespace,
 )
 
@@ -30,6 +31,22 @@ class AsassnIdentifierTests(unittest.TestCase):
     def test_reject_invalid_identifier(self) -> None:
         with self.assertRaises(ValueError):
             parse_asassn_v_identifier("ASASSN-V J246099.00+910000.0")
+
+
+class ZtfjIdentifierTests(unittest.TestCase):
+    def test_parse_positive_declination(self) -> None:
+        ra, dec = parse_ztfj_identifier("ZTFJ003414.16+650419.1")
+        self.assertTrue(math.isclose(ra, 8.559, abs_tol=1e-9))
+        self.assertTrue(math.isclose(dec, 65.0719722222, abs_tol=1e-9))
+
+    def test_parse_negative_declination(self) -> None:
+        ra, dec = parse_ztfj_identifier("ZTFJ075434.64-183423.7")
+        self.assertTrue(math.isclose(ra, 118.6443333333, abs_tol=1e-9))
+        self.assertTrue(math.isclose(dec, -18.57325, abs_tol=1e-9))
+
+    def test_reject_invalid_identifier(self) -> None:
+        with self.assertRaises(ValueError):
+            parse_ztfj_identifier("ZTFJ246099.00+910000.0")
 
 
 class MatchClassificationTests(unittest.TestCase):
@@ -115,6 +132,10 @@ class SourceAuditTests(unittest.TestCase):
             )
             self.assertEqual(result["actual_sample_size"], 1)
             self.assertEqual(result["unique_ids_by_namespace"]["ZTFJ"], 1)
+            self.assertEqual(result["ztfj_sample"]["actual_sample_size"], 1)
+            self.assertEqual(
+                result["ztfj_sample"]["sample_class_counts"], {"RRAB": 1}
+            )
             self.assertEqual(result["unique_ids_by_namespace"]["GaiaID"], 1)
             self.assertEqual(result["unique_ids_by_namespace"]["AP"], 1)
             sample_path = output / "wks02_leaves_asassn_sample.csv"
@@ -141,6 +162,61 @@ class SourceAuditTests(unittest.TestCase):
                     "ASASSN-V J123457.78+123456.7",
                     "ASASSN-V invalid",
                 },
+            )
+
+    def test_ztfj_sample_is_stratified_and_deterministic(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "labels.csv"
+            rows = [("ID", "Band", "Class")]
+            for class_index, label in enumerate(("EA", "EW", "RRAB")):
+                for index in range(4):
+                    source_num = class_index * 10 + index
+                    rows.append(
+                        (
+                            (
+                                f"ZTFJ1234{source_num:02d}.00"
+                                f"+1234{source_num:02d}.0"
+                            ),
+                            "g",
+                            label,
+                        )
+                    )
+            with source.open("w", newline="", encoding="utf-8") as stream:
+                csv.writer(stream).writerows(rows)
+            expected_hash = hashlib.sha256(source.read_bytes()).hexdigest()
+
+            first = audit_source_csv(
+                source,
+                root / "first",
+                sample_size=10,
+                seed=20261203,
+                expected_sha256=expected_hash,
+                sample_strategy="stratified",
+                samples_per_class=2,
+            )
+            second = audit_source_csv(
+                source,
+                root / "second",
+                sample_size=10,
+                seed=20261203,
+                expected_sha256=expected_hash,
+                sample_strategy="stratified",
+                samples_per_class=2,
+            )
+
+            self.assertEqual(first["ztfj_sample"]["actual_sample_size"], 6)
+            self.assertEqual(
+                first["ztfj_sample"]["sample_class_counts"],
+                {"EA": 2, "EW": 2, "RRAB": 2},
+            )
+            self.assertEqual(
+                (
+                    root / "first" / "wks02_leaves_ztfj_sample.csv"
+                ).read_bytes(),
+                (
+                    root / "second" / "wks02_leaves_ztfj_sample.csv"
+                ).read_bytes(),
             )
 
     def test_hash_mismatch_is_recorded_without_source_promotion(self) -> None:
