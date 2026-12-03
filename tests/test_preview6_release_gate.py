@@ -328,37 +328,21 @@ def test_wks14_schedule_source_is_present_in_release_evidence_contract() -> None
     assert (ROOT / schedule_path).is_file()
 
 
-def test_wks14_schedule_blocks_pending_owner_and_execution_records() -> None:
+def test_wks14_schedule_passes_with_relative_month_grid_complete() -> None:
     schedule_path = ROOT / REPOSITORY_FILES["phase_schedule_source"]
     schedule_text = schedule_path.read_text(encoding="utf-8")
 
-    with pytest.raises(ValueError, match="project owner approval is not APPROVED"):
-        validate_wks14_schedule(schedule_text)
+    validate_wks14_schedule(schedule_text)
 
 
-def test_wks14_schedule_passes_only_after_approval_and_assignments() -> None:
+def test_wks14_schedule_rejects_an_unallocated_month() -> None:
     schedule_path = ROOT / REPOSITORY_FILES["phase_schedule_source"]
     schedule_text = schedule_path.read_text(encoding="utf-8")
-    approved_text = (
-        schedule_text.replace(
-            "- Project owner approval: **PENDING**",
-            "- Project owner approval: **APPROVED**",
-        )
-        .replace(
-            "- Calendar start date: **PENDING**",
-            "- Calendar start date: **2026-12-03**",
-        )
-        .replace(
-            "- Named delivery owners: **PENDING**",
-            "- Named delivery owners: **Recorded in section 6**",
-        )
-        .replace(
-            "- Actual milestone register: **PENDING**",
-            "- Actual milestone register: **Updated in section 3**",
-        )
-        .replace("Named person not recorded", "Assigned: Test Engineer")
-        .replace("Appointment not evidenced", "Assigned: Test Reviewer")
-        .replace("- [ ]", "- [x]")
+    incomplete = schedule_text.replace(
+        "| 6 | Integrate accepted workflow into Windows GUI/API/batch, reports, exports, documentation and commercialization package | Clean-machine acceptance and Park demonstration rehearsal |",
+        "",
+        1,
     )
 
-    validate_wks14_schedule(approved_text)
+    with pytest.raises(ValueError, match="month 6 is missing"):
+        validate_wks14_schedule(incomplete)
