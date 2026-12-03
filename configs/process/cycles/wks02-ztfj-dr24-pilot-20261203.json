@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "wks02-ztfj-dr24-pilot-20261203",
+  "objective": "Extend the LEAVES DR1 source audit to the ZTFJ namespace. Build a deterministic class-stratified leaf-class sample and test source-to-DR24 OID association without claiming physical identity or admitting data to model training.",
+  "previous_knowledge_consumed": [
+    {"source": "LEAVES DR1 WKS-02 source audit and PR #338", "status": "VERIFIED", "detail": "The published label CSV hash, namespace counts, class conflicts and source hierarchy were previously audited."},
+    {"source": "Library file LEAVES_ZTFJ_DR24_crossmatch_sample100_seed20261129.csv", "status": "VERIFIED", "detail": "All 100 ZTFJ identifiers parsed. Encoded J2000 coordinates agree with the supplied decimal coordinates within 0.1 arcsec; maximum computed separation was 2.0406885107733225e-10 arcsec. This is internal coordinate consistency, not an external match."},
+    {"source": "LEAVES/DR24 ASASSN-V 90-source stratified pilot", "status": "VERIFIED", "detail": "The prior pilot showed high OID multiplicity and no confirmed physical identities. A ZTFJ-only namespace is tested as a separate source lane."},
+    {"source": "IRSA ZTF DR24 Objects Table and Lightcurves HATS", "status": "VERIFIED", "detail": "The candidate-search and bounded Lightcurves probe methods are reused without changing source semantics or accepting nearest-only matches."}
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "research/external-label-source-review-20261129",
+    "base_commit": "a2dfa305a14f91e9293681730849efadab60fadc",
+    "head_commit_before_cycle_record": "44b3980824bd40c3a530bdd97fc255dd984e3c34",
+    "pull_request": 338,
+    "scientific_baseline": "v0.2.0 unchanged",
+    "desktop_baseline": "Preview 5.5 UI unchanged"
+  },
+  "expected_improvement": [
+    "Decode ZTFJ J2000 designations with range-checked coordinate parsing.",
+    "Create a deterministic stratified sample from the nine declared LEAVES leaf classes only.",
+    "Keep parent-class and Nonvar labels out of the leaf-class sample.",
+    "Search all DR24 OID candidates within the declared 10 arcsec sensitivity envelope and retain all candidates.",
+    "Optionally retrieve at most five g/r OID light curves for bounded source diagnostics."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {"status": "NOT_MEASURED", "reason": "The ZTFJ-to-DR24 candidate search has not yet run."},
+      "reproducibility": {"status": "NOT_MEASURED", "reason": "Parser and sample tests are added but have not yet completed CI on this branch."},
+      "scientific_validity": {"status": "NOT_MEASURED", "reason": "No ZTFJ-to-DR24 physical-source identity has been confirmed."},
+      "coverage": {"status": "NOT_MEASURED", "reason": "The source-derived class sample and DR24 candidate search have not yet executed."},
+      "reliability": {"status": "NOT_MEASURED", "reason": "No production workflow or model behavior is changed."}
+    },
+    "trade_off": "A 45-object class-stratified diagnostic (five per each of nine leaf classes) is used to bound HATS queries. No full light-curve archive is downloaded."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": true,
+    "blocker": "The ZTFJ sample and DR24 candidate workflow are implemented but have not yet run. Any positional candidate remains unconfirmed physical identity.",
+    "evidence": [
+      "The 100-row Library ZTFJ sample contains zero malformed identifiers.",
+      "All 100 ZTFJ identifier-encoded coordinates agree with the supplied decimal coordinates within 0.1 arcsec; maximum computed angular residual is 2.0406885107733225e-10 arcsec.",
+      "The script adds range-checked ZTFJ coordinate parsing and a nine-leaf-class stratified sampler.",
+      "The workflow adds a 45-object maximum ZTFJ-to-DR24 candidate search and an optional five-OID Lightcurves probe.",
+      "No new LEAVES CSV download, DR24 OID search, Lightcurves retrieval or model training was performed in this cycle."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The prior ASASSN-V association pilot had many multiple OID candidates and no confirmed physical identities.",
+      "The ZTFJ namespace has coordinate-encoded identifiers, but a correct coordinate parse does not establish a unique DR24 physical-source match.",
+      "ZTF OIDs remain scoped by filter, field and quadrant; multiple OIDs may correspond to one astrophysical source.",
+      "LEAVES labels remain catalogue-derived and are not independent spectroscopic ground truth."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "The ZTFJ namespace offers a distinct, directly coordinate-encoded candidate lane and avoids the ASASSN-V designation parsing issues.",
+      "The ZTFJ sample's ID-to-coordinate consistency is verified for the supplied 100-row sample only.",
+      "Only EA, EW, RRAB, RRC, M, SR, ROT, CEP and DSCT are sampled as leaf classes; EB, RR, LPV and Nonvar are not flattened into peer classes.",
+      "A class-stratified sample is diagnostic and is not a population-representative evaluation cohort.",
+      "All DR24 positional candidates must remain identity_confirmed=false until independent source adjudication."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "Run the parser and deterministic sample tests in CI.",
+      "Run the bounded ZTFJ-to-DR24 workflow and inspect its uploaded artifact.",
+      "Review candidate multiplicity, unmatched sources, field/rcid/filter grouping and any shared OID candidates.",
+      "If eligible g/r candidates exist, inspect the bounded five-OID Lightcurves probe.",
+      "Do not train or report independent evaluation metrics until source identity, rights and label semantics are accepted."
+    ],
+    "evidence": []
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "ZTFJ is a separate source namespace from ASASSN-V and must be audited separately.",
+    "Coordinate-string consistency is not physical identity.",
+    "No nearest-only cross-match, no automatic OID collapse and no training on this candidate sample.",
+    "Keep source hashes, sample seed, class counts, exclusions and every candidate OID in the evidence artifact.",
+    "No merge, release or publication is authorized by this cycle record."
+  ]
+}
