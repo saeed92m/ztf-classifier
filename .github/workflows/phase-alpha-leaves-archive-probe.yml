@@ -1,0 +1,160 @@
+name: Phase Alpha LEAVES Archive Probe
+
+on:
+  push:
+    branches:
+      - "ci/heavy/wks02/**"
+    paths:
+      - ".github/workflows/phase-alpha-leaves-archive-probe.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase-alpha-leaves-archive-probe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  inspect-published-archive:
+    name: Inspect one bounded LEAVES class archive
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Download the pinned LEAVES label file and one small class archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/leaves-probe" reports/phase_alpha/leaves_archive_probe
+          curl --fail --location --retry 2 --retry-all-errors --connect-timeout 20 --max-time 300 \
+            --output "$RUNNER_TEMP/leaves-probe/LEAVES_labels_10classes.csv" \
+            "https://nadc.china-vo.org/res/file_upload/download?id=47413"
+          curl --fail --location --retry 2 --retry-all-errors --connect-timeout 20 --max-time 300 \
+            --output "$RUNNER_TEMP/leaves-probe/CEP_LCs.zip" \
+            "https://nadc.china-vo.org/res/file_upload/download?id=47340"
+          test "$(stat -c '%s' "$RUNNER_TEMP/leaves-probe/LEAVES_labels_10classes.csv")" -le 52428800
+          test "$(stat -c '%s' "$RUNNER_TEMP/leaves-probe/CEP_LCs.zip")" -le 52428800
+
+      - name: Verify source hash and inspect archive structure without publishing source rows
+        run: |
+          python - <<'PY'
+          import csv
+          import hashlib
+          import json
+          import zipfile
+          from collections import Counter
+          from datetime import UTC, datetime
+          from pathlib import Path
+
+          root = Path("$RUNNER_TEMP/leaves-probe")
+          out = Path("reports/phase_alpha/leaves_archive_probe")
+          out.mkdir(parents=True, exist_ok=True)
+
+          def sha256(path):
+              h = hashlib.sha256()
+              with path.open("rb") as stream:
+                  for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                      h.update(chunk)
+              return h.hexdigest()
+
+          labels = root / "LEAVES_labels_10classes.csv"
+          archive = root / "CEP_LCs.zip"
+          labels_hash = sha256(labels)
+          expected = "ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8"
+          if labels_hash != expected:
+              raise SystemExit(f"LEAVES label hash mismatch: {labels_hash}")
+
+          with labels.open("r", encoding="utf-8-sig", newline="") as stream:
+              reader = csv.DictReader(stream)
+              header = reader.fieldnames or []
+              rows = 0
+              namespaces = Counter()
+              labels_count = Counter()
+              bands = Counter()
+              for row in reader:
+                  rows += 1
+                  for key in header:
+                      value = (row.get(key) or "").strip()
+                      upper = value.upper()
+                      if upper.startswith("ASASSN-V"):
+                          namespaces["ASASSN-V"] += 1
+                          break
+                      if upper.startswith("GAIAID"):
+                          namespaces["GaiaID"] += 1
+                          break
+                      if upper.startswith("ZTFJ"):
+                          namespaces["ZTFJ"] += 1
+                          break
+                  for key in header:
+                      value = (row.get(key) or "").strip()
+                      if value in {"EA","EB","EW","ROT","RRAB","RRC","CEP","SR","M","DSCT","Nonvar","LPV","RR"}:
+                          labels_count[value] += 1
+                      if key.casefold() in {"band","filter","filtercode","filter_id"}:
+                          bands[value] += 1
+
+          with zipfile.ZipFile(archive) as z:
+              entries = [i for i in z.infolist() if not i.is_dir()]
+              ext = Counter(Path(i.filename).suffix.lower() or "<none>" for i in entries)
+              csv_entries = [i for i in entries if i.filename.lower().endswith(".csv")]
+              sample = None
+              if csv_entries:
+                  item = csv_entries[0]
+                  with z.open(item) as stream:
+                      sample_bytes = stream.read(8192)
+                  try:
+                      text = sample_bytes.decode("utf-8-sig")
+                  except UnicodeDecodeError:
+                      text = sample_bytes.decode("latin-1")
+                  first_line = text.splitlines()[0] if text.splitlines() else ""
+                  sample = {
+                      "member_name": item.filename,
+                      "uncompressed_bytes": item.file_size,
+                      "header": next(csv.reader([first_line])) if first_line else [],
+                  }
+
+          manifest = {
+              "schema_version": "1.0",
+              "probe_id": "phase_alpha_leaves_cep_archive_20261204",
+              "retrieved_at": datetime.now(UTC).isoformat(),
+              "source_record": "https://nadc.china-vo.org/res/r100962/?lang=en",
+              "companion_record": "https://nadc.china-vo.org/res/r101406/",
+              "doi": "10.12149/100962",
+              "declared_license": "CC BY 4.0",
+              "citation": "Yu, C. (2024). LEAVES DR1. National Astronomical Data Center. https://doi.org/10.12149/100962",
+              "files": {
+                  "labels": {"name": labels.name, "bytes": labels.stat().st_size, "sha256": labels_hash, "expected_sha256_match": True},
+                  "cep_archive": {"name": archive.name, "bytes": archive.stat().st_size, "sha256": sha256(archive)},
+              },
+              "labels_summary": {
+                  "header": header,
+                  "row_count": rows,
+                  "identifier_namespace_row_counts": dict(namespaces),
+                  "recognized_label_cell_counts": dict(labels_count),
+                  "band_value_counts": dict(bands),
+              },
+              "cep_archive_summary": {
+                  "file_count": len(entries),
+                  "extension_counts": dict(ext),
+                  "total_uncompressed_bytes": sum(i.file_size for i in entries),
+                  "first_20_members": [i.filename for i in entries[:20]],
+                  "first_csv_schema": sample,
+              },
+              "interpretation": "This bounded probe inspects archive structure only. It does not approve labels, establish physical identity, train a model, or validate astrophysical accuracy.",
+          }
+          (out / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+          print(json.dumps(manifest, indent=2, sort_keys=True))
+          PY
+        shell: bash
+
+      - name: Upload compact archive-probe evidence only
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: phase-alpha-leaves-archive-probe-${{ github.sha }}
+          path: reports/phase_alpha/leaves_archive_probe/manifest.json
+          if-no-files-found: error
+          retention-days: 30
