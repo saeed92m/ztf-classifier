@@ -326,9 +326,7 @@ def test_preview6_runtime_manifest_fails_closed_for_unadapted_in_scope_claim() -
             "development_plan_wks": [],
             "limitations": ["No model inference."],
         },
-        "claims": {
-            claim_id: {"status": "IN_SCOPE"} for claim_id in EXPECTED_CLAIMS
-        },
+        "claims": {claim_id: {"status": "IN_SCOPE"} for claim_id in EXPECTED_CLAIMS},
     }
 
     release_assets = {
