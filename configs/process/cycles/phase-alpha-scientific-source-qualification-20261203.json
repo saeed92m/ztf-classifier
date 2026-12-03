@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "phase-alpha-scientific-source-qualification-20261203",
+  "objective": "Record the scientific source-qualification and method audit for Phase Alpha. Preserve v0.2.0 and the accepted UI. Do not train models, admit unapproved labels, merge, publish or start Phase Beta.",
+  "previous_knowledge_consumed": [
+    {"source": "Phase Alpha plan, claim/evidence matrix and Preview 6 scientific validation protocol in PR #360", "status": "VERIFIED", "detail": "Reviewed and extended scientific methods, source roles, acceptance gates and fail-closed claim statuses."},
+    {"source": "StarEmbed source audit artifact from workflow 46615079358", "status": "VERIFIED", "detail": "Downloaded and inspected; exact revision and five Parquet SHA-256 values were independently compared with the recorded audit report."},
+    {"source": "LEAVES WKS-02 artifacts from PR #338, runs 46424633726 and 46427082638", "status": "VERIFIED", "detail": "Bounded source audit and DR24 OID/Lightcurves diagnostics re-downloaded and inspected; all identity_confirmed fields remain false."},
+    {"source": "Official IRSA ZTF DR24 release notes and HATS tutorial", "status": "VERIFIED", "detail": "Public/private release scope, released versus all-program observation counts, HMJD, photometry and bit-flag semantics reviewed."},
+    {"source": "Official NADC LEAVES DR1 record and Gaia DR3 variability table", "status": "VERIFIED", "detail": "NADC LEAVES record lists CC BY 4.0; Gaia source table displays CC BY-NC 3.0 IGO. Component-level rights remain unresolved."},
+    {"source": "Official ZTF BTS overview, BTS Sample Explorer documentation and TNS FAQ", "status": "VERIFIED", "detail": "BTS is a conditional spectroscopic transient reference candidate with selection effects; dataset-specific reuse rights remain unverified."},
+    {"source": "Issue #282", "status": "VERIFIED", "detail": "Original v0.2.0 production-weight recovery remains explicitly deferred until after Preview 6 and is not reopened by this Alpha cycle."}
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "docs/preview6-scientific-method-validation-20261203",
+    "base_commit": "8475578ca8753dd6281b0a082c01f7f41acd8cd0",
+    "head_commit_before_cycle_record": "e672fe63f28ce913fa9a78181e112907cf076a2d",
+    "pull_request": 360,
+    "scientific_baseline": "v0.2.0 preserved; no baseline artifact, schema or class order changed",
+    "desktop_baseline": "Preview 5.5 UI remains frozen; no UI change"
+  },
+  "expected_improvement": [
+    "Pin StarEmbed source revision and exact Parquet hashes in the benchmark manifest and adapter contract.",
+    "Record verified DR24 source semantics and separate public/private and released/unreleased observation counts.",
+    "Clarify limits of v0.2.0 calibration, conformal, OOD and sample-size evidence.",
+    "Record verified LEAVES source hash, taxonomy, bounded DR24 association and unresolved identity limits.",
+    "Evaluate BTS as a conditional spectroscopic transient reference lane without admitting it to training.",
+    "Provide a manually dispatched bounded DR24/ALeRCE source-evidence workflow that does not download the large frozen reference archive."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {"status": "NOT_MEASURED", "reason": "No classifier prediction or scientific accuracy evaluation was performed."},
+      "reproducibility": {"status": "NOT_MEASURED", "reason": "StarEmbed hashes were matched to a prior audit artifact; no new full dataset acquisition or end-to-end source-backed experiment was run."},
+      "scientific_validity": {"status": "NOT_MEASURED", "reason": "No approved labelled cohort, independent test set or model evaluation is available."},
+      "coverage": {"status": "NOT_MEASURED", "reason": "No representative population sample or class-coverage evaluation was performed."},
+      "reliability": {"status": "NOT_MEASURED", "reason": "No production runtime or scientific inference path was changed or evaluated."}
+    },
+    "trade_off": "Bounded evidence artifacts were inspected. Large archive downloads, model training and source ingestion were not started. External acquisition workflows remain opt-in."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": true,
+    "blocker": "No approved, rights-cleared, independently labelled and identity-validated cohort is available for Preview 6 model training or independent evaluation. Source-backed acquisition and expert adjudication remain required.",
+    "evidence": [
+      "StarEmbed audit artifact 46615079358 was downloaded. All five recorded Parquet SHA-256 values matched the exact pinned revision 33046797fb619f93a991aa4e38a9dc36f27e2d24.",
+      "StarEmbed raw publisher splits contain 42,585 rows and 42,583 unique source IDs; one duplicate occurs within Train and one source ID overlaps Train/Test. The raw split audit remains FAIL.",
+      "A separate group-safe StarEmbed candidate contains 27,996 Train, 3,967 Validation, 7,953 Test and 1,039 OOD rows. It is ready for feature-adapter work only, not approved for training.",
+      "The LEAVES evidence artifact 15384915440 was downloaded and inspected. The 34,523,288-byte source CSV hash matches ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8.",
+      "The LEAVES source audit records 1,112,515 ID/Band rows, 1,100,564 unique IDs, 81 ASASSN-V label conflicts and 409 unparseable ASASSN-V designations. The 30-count difference from the NADC light-curve total is a row-grain discrepancy not yet reconciled.",
+      "The bounded LEAVES/DR24 pilot found 701 candidate OIDs for 100 non-stratified sources; 44 of 50 sources with a candidate within 1 arcsec had multiple candidates. Ten g/r OIDs returned 3,668 epochs; 3,096 had catflags==0. All records retain identity_confirmed=false.",
+      "The published LEAVES taxonomy is hierarchical: six superclasses, nine subclasses and Non-var. The 13 observed CSV strings are not 13 independent leaf classes.",
+      "The official BTS sources describe a spectroscopic transient sample but do not establish commercial reuse rights for the cross-match candidates.",
+      "The v0.2.0 temperature-scaling and conformal diagnostics require separate untouched evaluation before their reported post-fit metrics can be interpreted as independent performance or deployment coverage.",
+      "The current PR #360 scientific contract workflow passed on commit 236e4b6d0c5db9645a97c281b885c8e12e2229c0. Source-backed DR24/ALeRCE acquisition jobs were skipped.",
+      "Ruff format and lint passed on the same tested branch commit. Full CI and exact latest-head checks remain in progress."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "StarEmbed raw publisher splits contain duplicate and cross-split object identifiers; its group-safe derivative is a candidate only.",
+      "StarEmbed paper and public preparation script describe different ZTF source releases; exact released-file lineage remains unresolved.",
+      "LEAVES positional matching is highly ambiguous because ZTF OIDs are scoped by filter, field and quadrant; a positional match is not physical identity.",
+      "LEAVES labels are catalogue-derived and hierarchical; conflicts and non-normalized source designations remain excluded.",
+      "BTS candidate datasets have incomplete or unverified data-file reuse rights and a magnitude/follow-up selection function.",
+      "v0.2.0 calibration and conformal diagnostics do not establish independent post-fit performance or deployment coverage.",
+      "No approved independent test cohort exists for Preview 6."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "StarEmbed is suitable only as a seven-class periodic-variable benchmark candidate; its known-class OOD split is not generic astrophysical anomaly truth.",
+      "StarEmbed source revision and five file hashes are pinned in the project registry and required by the source adapter.",
+      "The StarEmbed raw publisher split must remain FAIL; the group-safe derivative is separate and not an approved cohort.",
+      "LEAVES published record has CC BY 4.0; Gaia-derived rows remain excluded pending component-level rights clarification.",
+      "The LEAVES CSV 30-count difference compares ID/Band label rows with a light-curve total and must not be described as 30 missing objects.",
+      "The LEAVES 100-source match sample is not stratified; its match yield cannot be generalized.",
+      "BTS may provide a separate spectroscopic transient reference lane but cannot supply the full 15-class taxonomy.",
+      "The 150-object v0.2.0 benchmark with 10 objects per class is a historical regression/reference set, not a high-power population validation sample.",
+      "Original v0.2.0 production-weight recovery remains deferred under Issue #282."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "Obtain source-owner clarification for StarEmbed DR14/DR23 lineage and verify applicable upstream Catalina catalogue reuse terms.",
+      "Independently adjudicate LEAVES-to-DR24 source identity candidates; preserve ambiguous and unmatched cases.",
+      "Resolve LEAVES label conflicts and source-designation exclusions through canonical source coordinates and documented provenance.",
+      "Clarify Gaia-derived LEAVES component rights before any commercial use.",
+      "Obtain exact BTS dataset file rights, immutable revisions and source provenance before download or training.",
+      "Run bounded source-backed DR24/ALeRCE evidence and inspect the resulting artifact.",
+      "Run the DR24 Lightcurve payload probe with a fixed, documented OID sample.",
+      "Obtain expert-reviewed labels and a locked independent object-level test set before model training.",
+      "Validate calibration, conformal coverage, abstention, OOD, anomaly detection and SHAP on separate declared cohorts."
+    ],
+    "evidence": []
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "Phase Alpha is the first priority; Phase Beta remains deferred until the Project Owner issues GO.",
+    "Do not train on StarEmbed, LEAVES, BTS or ALeRCE labels until source-specific rights, label and identity gates pass.",
+    "Do not merge source taxonomies or treat catalogue predictions as independent astrophysical ground truth.",
+    "Preserve v0.2.0 and the accepted UI unchanged.",
+    "Treat every skipped source-backed job as NOT_VERIFIED, never PASS.",
+    "No model training, release, merge or publication is authorized by this cycle record."
+  ]
+}
