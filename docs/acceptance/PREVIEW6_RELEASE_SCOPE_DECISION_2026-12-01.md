@@ -82,3 +82,11 @@ The committed scope manifest must not contain a self-referential `source_revisio
 
 
 > **Superseded for final acceptance on 2026-12-02:** The Project Owner has directed that Preview 6 must demonstrate the complete functional and technical claims of AP-02-140503 in the installed Windows product. The Phase 1-only profile below is retained as historical decision context and is not the final acceptance target. See [Preview 6 — Full Park Worksheet Acceptance Target](PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md). Publication remains NO-GO until all applicable worksheet claims pass with exact-release evidence.
+
+## Owner decision update — 2026-12-03
+
+The Project Owner reaffirmed the full worksheet delivery target and withdrew the later internal six-month execution schedule. Preserve the submitted worksheet unchanged. Its four phases and durations remain documentary source content; the blank month allocation grid must not be filled with inferred dates. WKS-14 is not a software capability.
+
+Preview 5.5 UI/UX has been accepted and frozen by the owner. Preview 6 remains NO-GO until all applicable worksheet claims have exact-release evidence in the installed product.
+
+See [Owner Decision — 2026-12-03](OWNER_DECISION_PARK_PROTOTYPE_DELIVERY_2026-12-03.md) and [Preview 6 Status Review — 2026-12-03](PREVIEW6_STATUS_REVIEW_2026-12-03.md).
