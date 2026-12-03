@@ -202,3 +202,13 @@ Do not publish an overall percentage without a fixed, weighted acceptance denomi
 - [Desktop UI framework evaluation](architecture/DESKTOP_UI_FRAMEWORK_EVALUATION.md)
 - [Phase 0 architecture PR](https://github.com/saeed92m/ztf-classifier/pull/335)
 - [Park delivery tracker](https://github.com/saeed92m/ztf-classifier/issues/158)
+
+## Current delivery status — 2026-12-03
+
+The Project Owner has accepted and frozen the Preview 5.5 UI/UX. The current delivery objective is the full set of 15 software claims in worksheet AP-02-140503, implemented in the installable Windows application. A limited Phase 1-only demo is not the final acceptance target.
+
+The later internal six-month execution schedule is withdrawn. Preserve the original worksheet unchanged. WKS-14 is documentary traceability to the worksheet's own phases, durations, outputs and actual deviations. The worksheet's month-by-month phase allocation grid is blank; do not infer dates or overlaps.
+
+No WKS claim is currently fully PASS. The principal blockers are an approved labelled dataset, end-to-end DR24 integration, a new evaluated model, calibration, abstention, anomaly detection, SHAP, independent evaluation, and rights for Park distribution.
+
+See [Preview 6 Status Review — 2026-12-03](acceptance/PREVIEW6_STATUS_REVIEW_2026-12-03.md) and [Owner Decision — 2026-12-03](acceptance/OWNER_DECISION_PARK_PROTOTYPE_DELIVERY_2026-12-03.md).
