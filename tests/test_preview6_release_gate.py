@@ -31,7 +31,11 @@ def _passing_manifest(commit: str) -> dict:
                 "status": "IN_SCOPE",
                 "evidence_requirements": ["exact-release runtime evidence"],
                 "evidence": [],
-                **({"acceptance_mode": "DOCUMENTARY_ONLY"} if claim_id == "WKS-14" else {}),
+                **(
+                    {"acceptance_mode": "DOCUMENTARY_ONLY"}
+                    if claim_id == "WKS-14"
+                    else {}
+                ),
             }
 
     return {
