@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "phase-alpha-preview6-scope-contract-repair-20261204",
+  "objective": "Repair the Preview 6 full-worksheet scope contract so all 15 worksheet claims remain mandatory, scope inclusion is not acceptance, and runtime evidence generation fails closed when any in-scope claim lacks an evidence adapter. Preserve v0.2.0, Preview 5.5 UI, and the Phase Alpha scientific blockers.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "PR #360 CI Test Suite run 47177277353, tested commit e24d94f70a5978546047da05104f4660a3b54971",
+      "status": "VERIFIED",
+      "detail": "The workflow log records seven failing tests. Six concern stale Preview 6 scope fixtures/expectations; one acquisition test expected dynamic StarEmbed resolution."
+    },
+    {
+      "source": "PR #360 head commit 6b147adc4a2667c798132af31b6bc17034e27087 and current repository files",
+      "status": "VERIFIED",
+      "detail": "The latest head has a pinned StarEmbed revision test. Its CI run 47201377511 had Format Check passed and Lint still in progress at inspection time; no current-head Test Suite result was available."
+    },
+    {
+      "source": "PR #360 scope manifest docs/acceptance/PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json",
+      "status": "VERIFIED",
+      "detail": "All 15 WKS claims are IN_SCOPE, development_plan_wks is empty, evidence arrays are empty, and WKS-14 is DOCUMENTARY_ONLY. WKS-02 and WKS-05 through WKS-10 lacked explicit evidence_requirements."
+    },
+    {
+      "source": "Project Think Tank charter: 16 proposed specialist positions",
+      "status": "FACT",
+      "detail": "The charter defines review roles and responsibilities. It does not contain actual member votes or a recorded expert consensus; this cycle uses those roles as review lenses only."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "fix/preview6-full-scope-contract-20261204",
+    "base_commit": "6b147adc4a2667c798132af31b6bc17034e27087",
+    "head_commit_before_cycle_record": "6b40d83a6b2efd8691280bd711fdcecd53aa0438",
+    "scientific_baseline": "v0.2.0 preserved; no model artifact, feature schema, class order, training data or scientific acceptance threshold changed.",
+    "desktop_baseline": "Preview 5.5 UI/UX preserved; no visual or behavioral change."
+  },
+  "expected_improvement": [
+    "Make the runtime evidence builder reject any in-scope worksheet claim that has no explicit runtime evidence adapter.",
+    "Remove the obsolete assumption that unadapted worksheet claims must be DEVELOPMENT_PLAN.",
+    "Add explicit, claim-specific evidence requirements for WKS-02 and WKS-05 through WKS-10 without populating acceptance evidence.",
+    "Update regression tests to enforce all-15-claims scope, empty development plan, documentary-only WKS-14, and fail-closed runtime behavior.",
+    "Run the complete CI suite on the repaired branch and retain the scientific validation blocker until source-backed evidence and independent cohort gates pass."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "No classifier output or scientific accuracy evaluation was performed."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "The code and test changes have not yet passed a complete CI run on the repair branch."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "No approved independent labelled cohort or scientific evaluation was added."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "The repair branch has not yet completed a fresh full CI run."
+      }
+    },
+    "trade_off": "The repair is limited to acceptance-contract consistency, evidence requirements and regression tests. It does not train a model, acquire large datasets, alter the frozen baseline, or change the accepted UI."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": true,
+    "blocker": "The repair branch has not yet completed full CI. Independently, no approved, rights-cleared, identity-validated labelled cohort or locked independent test set is available for Preview 6 scientific evaluation.",
+    "evidence": [
+      "The prior Test Suite log records 7 failures, 853 passes and 14 skips on commit e24d94f70a5978546047da05104f4660a3b54971.",
+      "The CI Gate log shows AUDIT_RESULT=skipped after upstream Test Suite failure; this is a downstream gate result, not an independent defect.",
+      "The current PR #360 head at inspection was 6b147adc4a2667c798132af31b6bc17034e27087; its push workflow run 47201377511 showed Format Check passed and Lint in progress. This did not establish Test Suite status.",
+      "The source manifest records no accepted cohort and no classifier scientific evaluation; all acceptance evidence arrays remain empty."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The test fixtures still represented the earlier Phase 1/development-plan scope while the current acceptance manifest requires all 15 worksheet claims to remain IN_SCOPE.",
+      "The runtime evidence builder still required unadapted claims to be marked DEVELOPMENT_PLAN, which contradicts the current full-worksheet scope policy.",
+      "The acceptance manifest did not define explicit evidence_requirements for WKS-02 and WKS-05 through WKS-10, although the validator requires them.",
+      "The CI Gate failed because the dependency-audit stage was skipped after the Test Suite failed; the gate correctly rejected a skipped required stage."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Scope membership and acceptance status are separate: all 15 claims remain mandatory, but none is accepted without exact evidence.",
+      "A worksheet claim without a runtime evidence adapter must block runtime evidence generation; it must not be reclassified as DEVELOPMENT_PLAN.",
+      "WKS-14 remains documentary-only and must not become a software feature or internal execution calendar.",
+      "A passing unit or contract test cannot establish scientific validity when source-backed acquisition and independent evaluation have not run."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "Run complete CI on the repair branch and inspect every failure or skip.",
+      "Add runtime evidence adapters only when exact, hashed, same-commit evidence exists for the corresponding worksheet claim.",
+      "Run the bounded source-backed DR24/ALeRCE evidence workflow after its workflow is available on the default branch and authorized for execution.",
+      "Obtain rights-cleared, independently labelled and identity-validated data before model training or independent evaluation.",
+      "Keep Phase Beta deferred until the Project Owner issues GO."
+    ],
+    "evidence": []
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "All 15 worksheet claims remain in scope; no development-plan exclusions are permitted.",
+    "Scope inclusion does not mean implementation, acceptance or scientific validation.",
+    "Runtime evidence generation must fail closed for any in-scope claim without an evidence adapter and exact evidence.",
+    "Preserve v0.2.0, Preview 5.5 UI/UX, and the existing scientific acceptance criteria.",
+    "Do not train on unapproved data or publish a Preview 6 release while scientific blockers remain."
+  ]
+}
