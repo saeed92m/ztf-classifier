@@ -18,8 +18,8 @@ from ztf_classifier.validation.preview6_release_evidence import (
     REQUIRED_WORKFLOWS,
     REPOSITORY_FILES,
     require_full_worksheet_claims,
-    validate_wks14_schedule,
     select_successful_run,
+    validate_wks14_schedule,
     verify_successful_jobs,
 )
 
