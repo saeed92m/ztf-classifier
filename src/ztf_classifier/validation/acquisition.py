@@ -165,8 +165,7 @@ def _validate_star_embed_urls(
             "resolve_at_acquisition is not allowed"
         )
     expected_prefix = (
-        "https://huggingface.co/datasets/StarEmbed/ZTF_40k/resolve/"
-        f"{revision.lower()}/"
+        f"https://huggingface.co/datasets/StarEmbed/ZTF_40k/resolve/{revision.lower()}/"
     )
     if not urls or any(not url.startswith(expected_prefix) for url in urls):
         raise AcquisitionError(
