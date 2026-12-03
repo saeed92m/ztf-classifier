@@ -178,89 +178,98 @@ def main() -> None:
     source = read_manifest(manifest_path)
     objects = source["objects"]
     object_ids = [item["ztf_id"] for item in objects]
-
     payload = {
         "objectId": ",".join(object_ids),
         "columns": COLUMNS,
         "output-format": "json",
         "withupperlim": True,
     }
-    session = api_session()
     retrieved_at = datetime.now(UTC).isoformat()
-    response = session.post(API_URL, json=payload, timeout=(30, 240))
-    response.raise_for_status()
-    raw_bytes = response.content
-    raw_sha256 = hashlib.sha256(raw_bytes).hexdigest()
-    rows = response.json()
-    if isinstance(rows, dict) and "data" in rows:
-        rows = rows["data"]
-    if not isinstance(rows, list):
-        raise TypeError(f"Unexpected Fink API response type: {type(rows).__name__}")
-
-    results = []
-    returned_ids = set()
-    for item in objects:
-        object_rows = [row for row in rows if row.get("i:objectId") == item["ztf_id"]]
-        if object_rows:
-            returned_ids.add(item["ztf_id"])
-        results.append(object_summary(item, object_rows))
-
-    missing_ids = sorted(set(object_ids) - returned_ids)
-    group_counts = {}
-    for group in sorted({item["group"] for item in objects}):
-        group_objects = [item for item in results if item["group"] == group]
-        group_counts[group] = {
-            "objects_requested": len(group_objects),
-            "objects_returned": sum(item["alert_rows"] > 0 for item in group_objects),
-            "valid_detections": sum(item["valid_detections"] for item in group_objects),
-        }
-
-    status = "ACQUIRED" if not missing_ids else "PARTIAL"
-    report = {
+    base_report = {
         "schema_version": "1.0",
         "benchmark_id": source["benchmark_id"],
-        "status": status,
         "retrieved_at": retrieved_at,
         "bts_sample_design": source["sample_design"],
         "bts_labels_source": source["labels_source"],
         "photometry_source": source["photometry_source"],
         "rights_status": source["rights_status"],
-        "api": {
-            "url": API_URL,
-            "method": "POST",
-            "parameters": payload,
-            "http_status": response.status_code,
-            "response_bytes": len(raw_bytes),
-            "response_sha256": raw_sha256,
-            "returned_alert_rows": len(rows),
-            "returned_object_count": len(returned_ids),
-            "requested_object_count": len(object_ids),
-            "missing_object_ids": missing_ids,
-        },
-        "group_summary": group_counts,
-        "objects": results,
-        "interpretation": [
-            "This is a manually curated case-study sample, not a representative or statistically powered test set.",
-            "BTS/TNS types are the reference labels. Fink classifier outputs were not requested or used.",
-            "Fink photometry is alert-stream data, not the DR24 Objects Table. Preserve source-native JD and quality tags.",
-            "The API response includes valid detections, upper limits and bad-quality alerts. Only valid detections were used for peak-coverage summaries.",
-            "Direct ZTF object-ID matching plus coordinate and peak-time checks provide identity evidence; they do not prove that every alert epoch is complete.",
-            "This diagnostic does not approve training, production use, or a generic astrophysical-anomaly claim.",
-        ],
+        "api": {"url": API_URL, "method": "POST", "parameters": payload},
     }
+
+    status = "SOURCE_UNAVAILABLE"
+    try:
+        session = api_session()
+        response = session.post(API_URL, json=payload, timeout=(30, 240))
+        base_report["api"]["http_status"] = response.status_code
+        response.raise_for_status()
+        raw_bytes = response.content
+        base_report["api"]["response_bytes"] = len(raw_bytes)
+        base_report["api"]["response_sha256"] = hashlib.sha256(raw_bytes).hexdigest()
+        rows = response.json()
+        if isinstance(rows, dict) and "data" in rows:
+            rows = rows["data"]
+        if not isinstance(rows, list):
+            raise TypeError(f"Unexpected Fink API response type: {type(rows).__name__}")
+
+        results = []
+        returned_ids = set()
+        for item in objects:
+            object_rows = [row for row in rows if row.get("i:objectId") == item["ztf_id"]]
+            if object_rows:
+                returned_ids.add(item["ztf_id"])
+            results.append(object_summary(item, object_rows))
+
+        missing_ids = sorted(set(object_ids) - returned_ids)
+        group_counts = {}
+        for group in sorted({item["group"] for item in objects}):
+            group_objects = [item for item in results if item["group"] == group]
+            group_counts[group] = {
+                "objects_requested": len(group_objects),
+                "objects_returned": sum(item["alert_rows"] > 0 for item in group_objects),
+                "valid_detections": sum(item["valid_detections"] for item in group_objects),
+            }
+
+        status = "ACQUIRED" if not missing_ids else "PARTIAL"
+        base_report.update({
+            "status": status,
+            "api": {
+                **base_report["api"],
+                "returned_alert_rows": len(rows),
+                "returned_object_count": len(returned_ids),
+                "requested_object_count": len(object_ids),
+                "missing_object_ids": missing_ids,
+            },
+            "group_summary": group_counts,
+            "objects": results,
+            "interpretation": [
+                "This is a manually curated case-study sample, not a representative or statistically powered test set.",
+                "BTS/TNS types are the reference labels. Fink classifier outputs were not requested or used.",
+                "Fink photometry is alert-stream data, not the DR24 Objects Table. Preserve source-native JD and quality tags.",
+                "The API response includes valid detections, upper limits and bad-quality alerts. Only valid detections were used for peak-coverage summaries.",
+                "Direct ZTF object-ID matching plus coordinate and peak-time checks provide identity evidence; they do not prove that every alert epoch is complete.",
+                "This diagnostic does not approve training, production use, or a generic astrophysical-anomaly claim.",
+            ],
+        })
+    except Exception as exc:
+        base_report["status"] = "SOURCE_UNAVAILABLE"
+        base_report["error"] = f"{type(exc).__name__}: {exc}"
+        if "response" in locals():
+            base_report["api"]["response_prefix"] = response.text[:500]
+
     (out_dir / "manifest.json").write_text(
-        json.dumps(native(report), indent=2, sort_keys=True, allow_nan=False) + "\n",
+        json.dumps(native(base_report), indent=2, sort_keys=True, allow_nan=False) + "\n",
         encoding="utf-8",
     )
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
-        stream.write(f"source_status={status}\n")
+        stream.write(f"source_status={base_report['status']}\n")
     print(json.dumps(native({
-        "status": status,
+        "status": base_report["status"],
         "requested": len(object_ids),
-        "returned": len(returned_ids),
-        "missing": missing_ids,
-        "rows": len(rows),
-        "group_summary": group_counts,
+        "returned": base_report.get("api", {}).get("returned_object_count", 0),
+        "missing": base_report.get("api", {}).get("missing_object_ids", []),
+        "rows": base_report.get("api", {}).get("returned_alert_rows", 0),
+        "error": base_report.get("error"),
+        "group_summary": base_report.get("group_summary", {}),
     }), indent=2))
 
 
