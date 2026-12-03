@@ -1,6 +1,6 @@
 # ZTF Classifier Windows Preview - User Manual
 
-**Version:** 0.1.0-preview.6
+**Version:** 0.1.0-preview.5.5
 
 ## Purpose
 
@@ -18,8 +18,8 @@ This is a data-inspection prototype. It is not a scientifically accepted classif
 
 ## Install
 
-1. Download the Preview 6 installer and SHA256SUMS.txt from the verified `Windows Desktop Preview Build` workflow artifact named `ztf-classifier-windows-preview-<commit>`.
-2. In PowerShell, run: `Get-FileHash .\ZTFClassifier-0.1.0-preview.6-Setup.exe -Algorithm SHA256`.
+1. Download the Preview 5.5 installer and SHA256SUMS.txt from the verified `Windows Desktop Preview Build` workflow artifact named `ztf-classifier-windows-preview-<commit>`.
+2. In PowerShell, run: `Get-FileHash .\ZTFClassifier-0.1.0-preview.5.5-Setup.exe -Algorithm SHA256`.
 3. Compare the hash with SHA256SUMS.txt. No public pre-release is approved at this stage.
 4. Run the installer.
 5. Start ZTF Classifier from the Desktop shortcut or Start Menu.
@@ -127,3 +127,23 @@ For each DR24 record, select a quality policy and choose **Compute experimental 
 
 The feature schema is experimental and is not approved for production inference. See the scientific feature contract in the repository documentation.
 
+
+
+## System Core and hardware telemetry
+
+The Overview dashboard includes System Core:
+
+- CPU Load (%), GPU Load (%), NPU Mode and RAM Load (%).
+- CPU, GPU and RAM use green for 0–33%, yellow for 34–67% and red for 68–100%.
+- NPU Mode uses Active (green), Standby (yellow) and Off (red). Unknown or unsupported telemetry is shown separately.
+- A blue dot beside GPU or NPU indicates active state from available telemetry. A gray dot indicates inactive state. A missing provider must not be interpreted as a confirmed inactive device.
+- Windows GPU telemetry reports the maximum sampled GPU-engine utilization when that counter is available. It is not a sum across all GPU engines. NVIDIA systems may use nvidia-smi.
+- NPU activity is only reported when the device driver exposes a compatible utilization counter. If a device is detected but the counter is unavailable, the mode is Unknown.
+
+## DR24 progress
+
+The progress panel shows a numeric percentage only when the response transfer can be measured from a valid Content-Length and compatible content encoding. Time spent waiting for the remote source is indeterminate. The panel reports completion only after the response has been received and processed. A failed acquisition is not displayed as 100%.
+
+## Scientific compute boundary
+
+This preview continues to run scientific operations on CPU. GPU/NPU telemetry is monitoring only; this build does not enable GPU/NPU inference or Hybrid execution.
