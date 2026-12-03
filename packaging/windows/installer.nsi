@@ -18,7 +18,7 @@ Unicode true
 !define WEBVIEW2_CLIENT_ID "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
 
 Name "${PRODUCT_NAME}"
-OutFile "dist\ZTFClassifier-0.1.0-preview.6-Setup.exe"
+OutFile "dist\\ZTFClassifier-${PRODUCT_VERSION}-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\ZTFClassifier"
 InstallDirRegKey HKCU "Software\ZTFClassifier" "InstallDir"
 RequestExecutionLevel user
