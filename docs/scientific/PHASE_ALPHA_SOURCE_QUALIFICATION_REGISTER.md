@@ -161,6 +161,10 @@ The 13 CSV strings are not 13 independent leaf classes. The published hierarchy 
 
 Preserve the original label level. Do not map a superclass to a leaf class without additional evidence.
 
+A separate class-stratified association pilot is also documented in [PR #338](https://github.com/saeed92m/ztf-classifier/pull/338), workflow run [46591449169](https://github.com/saeed92m/ztf-classifier/actions/runs/46591449169), artifact [15459359384](https://github.com/saeed92m/ztf-classifier/actions/runs/46591449169). I re-downloaded the 416,485-byte ZIP and verified its SHA-256: `72a3c88c325bd81a46ef9890434ee696ba32a9d4da0f13c6f84cba47c6f26f7a`.
+
+The stratified pilot contains 90 ASASSN-V sources: ten each from CEP, DSCT, EA, EW, M, ROT, RRAB, RRC and SR. It is balanced across those nine leaf classes, but it excludes Non-var, GaiaID, ZTFJ and AP namespaces and is not a full 15-class sample. Its DR24 candidate search returned 470 unique OIDs, with zero query errors and zero shared OIDs across the sampled source IDs. 47/90 sources had at least one candidate within 10 arcsec; 41/90 had at least one within 1 arcsec. Of those 41, 38 had multiple candidates within 1 arcsec; six sources had candidates only in the 1–10 arcsec envelope; 43 had no candidate within 10 arcsec. No proper-motion propagation was applied and all candidates remain unconfirmed physical identities.
+
 A bounded DR24 association pilot is documented in [PR #338](https://github.com/saeed92m/ztf-classifier/pull/338), workflow run [46424633726](https://github.com/saeed92m/ztf-classifier/actions/runs/46424633726), and same-filter OID probe [46427082638](https://github.com/saeed92m/ztf-classifier/actions/runs/46427082638). The evidence artifact was re-downloaded and inspected in this review.
 
 Pilot findings:
