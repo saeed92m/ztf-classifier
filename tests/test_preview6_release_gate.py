@@ -6,7 +6,6 @@ from pathlib import Path
 from ztf_classifier.validation.preview6_acceptance_manifest import (
     ALLOWED_DEVELOPMENT_PLAN_CLAIMS,
     EXPECTED_CLAIMS,
-    EXPECTED_RELEASE_CLAIMS,
     validate_manifest,
 )
 
