@@ -61,7 +61,9 @@
       "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
-        "No approved labelled cohort and no reproducible XGBoost/LightGBM comparison on the accepted cohort."
+        "Exploratory run 46713799796 compared XGBoost and LightGBM on the frozen v0.2 dataset (150 objects, 15 classes, 42 features) with 5x5 RepeatedStratifiedKFold. Macro-F1: XGBoost 0.5183 ± 0.0803; LightGBM 0.5310 ± 0.0894. This measures agreement with ALeRCE classifier reference labels only.",
+        "The 150 stored label probabilities range from 0.5000 to 0.5022. The raw ALeRCE cache and declared input manifest are absent. Physical-source group separation, temporal separation, DR24 transfer, calibration, abstention, anomaly detection, SHAP and independent evaluation were NOT_EVALUATED. No model artifact was saved and the v0.2.0 baseline was not modified.",
+        "Compact machine-readable evidence is recorded in reports/research/weak_label_model_evaluation_20261201.json. The original workflow artifact is 15522433496; report SHA-256 f425ac865748bbc268154173145fc1f323e3d4daf361cf5f524ca72c2e97acec; fold-metrics SHA-256 9c41f743137119a443cc33f43228310737b677d507ba8782705a92cafa1ce15c."
       ],
       "evidence_requirements": [
         "Reproducible XGBoost and LightGBM training/comparison on the approved cohort",
