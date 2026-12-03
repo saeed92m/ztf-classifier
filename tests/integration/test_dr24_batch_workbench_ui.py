@@ -479,23 +479,31 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
                 }"""
             )
 
-            def fulfill_invalid_json(route: object) -> None:
-                route.fulfill(  # type: ignore[attr-defined]
-                    status=200,
-                    content_type="application/json",
-                    body="{invalid-json",
-                )
+            invalid_json_intercepts: list[str] = []
 
-            page.route("**/v1/dr24/lightcurves**", fulfill_invalid_json)
+            def fulfill_invalid_json(route: object) -> None:
+                request_url = route.request.url  # type: ignore[attr-defined]
+                if "/v1/dr24/lightcurves" in request_url:
+                    invalid_json_intercepts.append(request_url)
+                    route.fulfill(  # type: ignore[attr-defined]
+                        status=200,
+                        content_type="application/json",
+                        body="{invalid-json",
+                    )
+                else:
+                    route.continue_()  # type: ignore[attr-defined]
+
+            page.route("**/*", fulfill_invalid_json)
             page.locator("#dr24ObjectIds").fill("808")
             page.locator("#dr24LoadButton").click()
             page.wait_for_function(
                 "() => document.querySelector('#dr24Progress')?.dataset.state === 'error'",
                 timeout=10_000,
             )
+            assert invalid_json_intercepts
             assert page.locator("#dr24ProgressValue").inner_text() == "Failed"
             assert "100%" not in page.evaluate("window.__dr24ProgressValueHistory")
-            page.unroute("**/v1/dr24/lightcurves**", fulfill_invalid_json)
+            page.unroute("**/*", fulfill_invalid_json)
             page.locator('[data-view="desktop-export"]').click()
             assert page.locator("#desktopDownloadJson").is_enabled()
 
