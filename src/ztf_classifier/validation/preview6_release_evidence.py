@@ -99,7 +99,7 @@ REPOSITORY_FILES = {
     "quick_start_source": "docs/desktop/Quick_Start.md",
     "park_brief_source": "docs/acceptance/PREVIEW6_PARK_DEMONSTRATOR_BRIEF.md",
     "end_to_end_acceptance_script_source": "docs/acceptance/PREVIEW6_END_TO_END_ACCEPTANCE_SCRIPT.md",
-    "phase_schedule_source": "docs/acceptance/PREVIEW6_PHASE_SCHEDULE.md",
+    "phase_schedule_source": "docs/acceptance/PREVIEW6_WKS14_SIX_MONTH_SCHEDULE_2026-12-03.md",
     "api_developer_guide_source": "docs/developer/API_DEVELOPER_GUIDE.md",
     "developer_guide_source": "docs/developer/DEVELOPER_GUIDE.md",
     "model_card_source": "docs/models/MODEL_CARD.md",
