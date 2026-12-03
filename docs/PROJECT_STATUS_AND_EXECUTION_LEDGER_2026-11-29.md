@@ -172,3 +172,9 @@ The screenshot review added two tracked defects after the initial five-Issue rep
 - [#358](https://github.com/saeed92m/ztf-classifier/issues/358): require explicit confirmation before downloading an older desktop release.
 
 See [Preview 6 Status Review](acceptance/PREVIEW6_STATUS_REVIEW_2026-12-03.md) for the complete status and priorities.
+
+## Post-review update — 2026-12-03
+
+PR #356 is merged into `main` at `a2dfa305a14f91e9293681730849efadab60fadc`. PR #341 is closed as superseded. Current open portfolio: 7 Issues and 8 Pull Requests. The updated Preview 5.5 Actions artifact is `15736020249` with ZIP SHA-256 `8d94b96310647705849890356411fbbe330910b236087c62d43388036a02c5fb`; it is not a GitHub Release. Source-backed scientific validation jobs and live DR24 smoke were skipped. Preview 6 remains NO-GO.
+
+See [Preview 6 Status Review — 2026-12-03](acceptance/PREVIEW6_STATUS_REVIEW_2026-12-03.md).
