@@ -21,7 +21,6 @@ jobs:
     timeout-minutes: 20
     env:
       PYTHONUNBUFFERED: "1"
-      LEAVES_PROBE_ROOT: ${{ runner.temp }}/leaves-probe
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -52,7 +51,7 @@ jobs:
           from pathlib import Path
 
           import os
-          root = Path(os.environ["LEAVES_PROBE_ROOT"])
+          root = Path(os.environ["RUNNER_TEMP"]) / "leaves-probe"
           out = Path("reports/phase_alpha/leaves_archive_probe")
           out.mkdir(parents=True, exist_ok=True)
 
