@@ -38,7 +38,7 @@
   },
   "input_contract": {
     "adapter": "star_embed_ztf_40k",
-    "revision": "resolve_at_acquisition",
+    "revision": "33046797fb619f93a991aa4e38a9dc36f27e2d24",
     "prediction_column": "y_pred"
   },
   "ground_truth_provenance": {
