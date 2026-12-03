@@ -497,7 +497,6 @@ function startSystemCorePolling() {
     .then(renderSystemCore)
     .catch(() => renderSystemCore(null));
   systemCoreRefreshTimer = window.setInterval(refresh, 5000);
-  void refresh();
 }
 
 async function renderDesktopHome() {
@@ -2058,6 +2057,10 @@ async function loadDR24Explorer() {
   if (initialIds && !session?.payload) await loadRaw();
 }
 async function showView(view, options = {}) {
+  if (view !== "desktop-home" && systemCoreRefreshTimer !== null) {
+    window.clearInterval(systemCoreRefreshTimer);
+    systemCoreRefreshTimer = null;
+  }
   document.querySelectorAll(".nav-item").forEach(item => item.classList.remove("active"));
   const active = document.querySelector('.nav-item[data-view="' + view + '"]');
   if (active) active.classList.add("active");
