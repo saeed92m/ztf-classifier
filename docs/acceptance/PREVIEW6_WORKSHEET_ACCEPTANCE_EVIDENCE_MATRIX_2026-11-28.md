@@ -1023,3 +1023,21 @@ No epoch exceeds MJD 59830 (DR14 cutoff) or 60614 (DR23 cutoff). The range is co
 CSDR1 labels are catalogue labels, not per-object spectroscopic confirmations. The dataset card declares MIT, but rights review remains open. No model training or evaluation was performed.
 
 **WKS-02 remains DEVELOPMENT_PLAN and is not a Preview 6 release blocker.** The dataset and any model trained from it are excluded from Preview 6. This separate audit does not change the release profile or the frozen v0.2.0 baseline.
+
+## Current evidence snapshot — 2026-12-03
+
+This addendum supersedes the earlier status snapshot where later exact-head evidence or owner decisions differ. It does not rewrite historical evidence or mark any WKS as PASS.
+
+- WKS-01: PARTIAL — bounded DR24 retrieval and batch are present; complete labelled cohort/model path is not.
+- WKS-02: BLOCKED — no training dataset is approved for source lineage, taxonomy, identity and rights.
+- WKS-03: PARTIAL — QC policies remain experimental.
+- WKS-04: PARTIAL — 56-slot DR24-native features remain experimental and separately versioned from the frozen 42-feature v0.2.0 contract; independent numerical validation is pending.
+- WKS-05: BLOCKED — no accepted cohort or reproducible Preview 6 model artifact.
+- WKS-06/07: NOT VERIFIED — no complete calibrated uncertainty and abstention workflow for a validated DR24 model.
+- WKS-08: NOT MET — no distinct independently evaluated anomaly method in the installed product.
+- WKS-09/10: NOT VERIFIED — no reproducible SHAP or independent leakage-aware evaluation evidence.
+- WKS-11/12/13: PARTIAL — the installed shell, API, batch, reports and exports do not yet execute one accepted end-to-end scientific workflow.
+- WKS-14: DOCUMENTARY / NOT COMPLETE — worksheet phase outputs are not complete; its month-by-month phase allocation grid is blank. The later internal schedule is withdrawn.
+- WKS-15: PARTIAL — manuals exist; Park terms and third-party rights remain open.
+
+Preview 5.5 UI/UX is owner-accepted and frozen. The current source revision in PR #356 includes a follow-up progress correctness fix and must pass exact-head CI and Windows build before merge. The complete review and current open-PR dispositions are in [Preview 6 Status Review — 2026-12-03](PREVIEW6_STATUS_REVIEW_2026-12-03.md).
