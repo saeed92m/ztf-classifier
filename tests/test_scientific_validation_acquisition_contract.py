@@ -1,10 +1,9 @@
 import pytest
-import requests
 
 from ztf_classifier.validation.acquisition import (
     AcquisitionError,
     AcquisitionRequest,
-    _resolve_star_embed_urls,
+    _validate_star_embed_urls,
     acquire_source,
     request_from_benchmark,
 )
@@ -94,40 +93,58 @@ def test_multi_artifact_acquisition_binds_all_artifacts(tmp_path):
     assert result.evidence_manifest.row_count == 2
 
 
-def test_star_embed_resolution_records_resolved_revision(monkeypatch):
-    class Response:
-        def raise_for_status(self):
-            return None
+def test_star_embed_url_validation_rejects_unpinned_revision():
+    revision = "resolve_at_acquisition"
+    urls = (
+        "https://huggingface.co/datasets/StarEmbed/ZTF_40k/"
+        f"resolve/{revision}/data/train-00000-of-00002.parquet",
+    )
+    with pytest.raises(AcquisitionError, match="resolve_at_acquisition is not allowed"):
+        _validate_star_embed_urls(urls, {"revision": revision})
 
-        def json(self):
-            return {
-                "sha": "0123456789abcdef0123456789abcdef01234567",
-                "siblings": [
-                    {"rfilename": "data/train-00000-of-00002.parquet"},
-                    {"rfilename": "data/train-00001-of-00002.parquet"},
-                    {"rfilename": "data/validation-00000-of-00001.parquet"},
-                    {"rfilename": "data/test-00000-of-00001.parquet"},
-                    {"rfilename": "data/anom-00000-of-00001.parquet"},
-                ],
-            }
 
-    monkeypatch.setattr(requests, "get", lambda *args, **kwargs: Response())
-    urls = tuple(
-        f"https://huggingface.co/datasets/StarEmbed/ZTF_40k/resolve/resolve_at_acquisition/data/{name}"
-        for name in (
-            "train-00000-of-00002.parquet",
-            "train-00001-of-00002.parquet",
-            "validation-00000-of-00001.parquet",
-            "test-00000-of-00001.parquet",
-            "anom-00000-of-00001.parquet",
-        )
+def test_star_embed_url_validation_accepts_only_urls_bound_to_pinned_revision():
+    revision = "0123456789abcdef0123456789abcdef01234567"
+    urls = (
+        "https://huggingface.co/datasets/StarEmbed/ZTF_40k/"
+        f"resolve/{revision}/data/train-00000-of-00002.parquet",
     )
-    resolved, manifest = _resolve_star_embed_urls(
-        urls,
-        {"revision": "resolve_at_acquisition"},
-        10.0,
+    validated_urls, manifest = _validate_star_embed_urls(
+        urls, {"revision": revision}
     )
-    assert manifest["revision"] == "0123456789abcdef0123456789abcdef01234567"
-    assert all(
-        "/resolve/0123456789abcdef0123456789abcdef01234567/" in url for url in resolved
+    assert validated_urls == urls
+    assert manifest["revision"] == revision
+
+    floating_urls = (
+        "https://huggingface.co/datasets/StarEmbed/ZTF_40k/"
+        "resolve/resolve_at_acquisition/data/train-00000-of-00002.parquet",
     )
+    with pytest.raises(AcquisitionError, match="must be bound to the pinned commit SHA"):
+        _validate_star_embed_urls(floating_urls, {"revision": revision})
+
+
+def test_star_embed_acquisition_blocks_unpinned_revision_before_download(tmp_path):
+    request = AcquisitionRequest(
+        benchmark_id="star_embed_ztf_40k",
+        source_id="star_embed_ztf_40k",
+        destination=tmp_path / "star_embed",
+        urls=(
+            "https://huggingface.co/datasets/StarEmbed/ZTF_40k/"
+            "resolve/resolve_at_acquisition/data/train-00000-of-00002.parquet",
+        ),
+        expected_sha256s=("a" * 64,),
+        query_manifest={"revision": "resolve_at_acquisition"},
+        artifact_names=("train-00000-of-00002.parquet",),
+    )
+    fetch_called = False
+
+    def fetcher(_url: str, _timeout: float) -> bytes:
+        nonlocal fetch_called
+        fetch_called = True
+        return b"must not be downloaded"
+
+    result = acquire_source(request, code_version="test", fetcher=fetcher)
+    assert result.status == "BLOCKED_EXTERNAL"
+    assert "resolve_at_acquisition is not allowed" in (result.error or "")
+    assert not fetch_called
+    assert not request.destination.exists()
