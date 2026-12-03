@@ -636,13 +636,6 @@ async function renderDesktopHome() {
     escapeHtml(row[1]) + '</strong></div>'
   ).join("");
 
-  document.getElementById("missionHealthRows").innerHTML = [
-    '<div class="mission-health-row"><span>Application API</span><strong class="' + (apiHealthy ? "good" : "danger") + '">' + (apiHealthy ? "Healthy" : "Unavailable") + '</strong></div>',
-    '<div class="mission-health-row"><span>Workspace service</span><strong class="' + (workspaceList && activeResponse ? "good" : "warning") + '">' + (workspaceList && activeResponse ? "Available" : "Not verified") + '</strong></div>',
-    '<div class="mission-health-row"><span>Model registry</span><strong class="' + (model ? "good" : "warning") + '">' + (model ? "Available" : "Not available") + '</strong></div>',
-    '<div class="mission-health-row"><span>Scientific gate</span><strong class="' + (gateStatus === "PASS" ? "good" : "warning") + '">' + escapeHtml(gateStatus) + '</strong></div>'
-  ].join("");
-
   const jobsContainer = document.getElementById("missionRecentOperations");
   if (!jobsPage) {
     jobsContainer.innerHTML = '<p class="muted">Analysis job service is unavailable.</p>';
