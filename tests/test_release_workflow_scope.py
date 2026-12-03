@@ -231,6 +231,7 @@ def test_preview6_scope_manifest_rejects_missing_evidence_requirements(
         for error in errors
     )
 
+
 def test_preview6_scope_manifest_rejects_self_referential_source_revision(
     tmp_path: Path,
 ) -> None:
