@@ -133,6 +133,7 @@ def sha256_json(value: Any) -> str:
     ).encode("utf-8")
     return sha256_bytes(encoded)
 
+
 def validate_wks14_schedule(schedule_text: str) -> None:
     """Require an approved, dated and fully assigned six-month worksheet schedule."""
     required_sections = (
