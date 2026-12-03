@@ -161,6 +161,8 @@ def run_crossmatch(
     except PackageNotFoundError:
         lsdb_version = "unknown"
 
+    # HATS 0.11.1 passes the UPath filesystem to the parquet reader.
+    # Keep storage_options out of pyarrow reader kwargs.
     catalog = lsdb.open_catalog(
         catalog_path,
         columns=DR24_COLUMNS,
