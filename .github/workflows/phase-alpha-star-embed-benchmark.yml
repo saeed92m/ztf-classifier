@@ -44,7 +44,7 @@ jobs:
       - name: Install research-only dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install numpy pandas scipy scikit-learn xgboost lightgbm pyarrow astropy shap joblib
+          python -m pip install numpy==2.2.6 pandas==2.3.3 scipy==1.16.3 scikit-learn==1.7.2 xgboost==2.1.4 lightgbm==4.6.0 pyarrow==23.0.1 astropy==7.2.0 shap==0.49.1 joblib
 
       - name: Download immutable StarEmbed source snapshot
         shell: bash
@@ -60,7 +60,7 @@ jobs:
             anom-00000-of-00001.parquet
           do
             curl --fail --location --retry 2 --retry-all-errors --connect-timeout 20 --max-time 900 \
-              --output "$RUNNER_TEMP/star_embed/$file" "$base/$file?download=true"
+              --output "$RUNNER_TEMP/star_embed/$file" "$base/data/$file?download=true"
           done
           cat > "$RUNNER_TEMP/star_embed/SHA256SUMS" <<'EOF'
           6a84a4fe8706fa6cff2a908a2b3a0a89bab6e7d564fb53ebd56491757a8746bc  train-00000-of-00002.parquet
