@@ -192,3 +192,15 @@ Do not mark cross-platform support PASS without evidence. Before final Preview 6
 Direct inspection of `main/src/ztf_classifier/validation/preview6_acceptance_manifest.py` confirms that `ALLOWED_DEVELOPMENT_PLAN_CLAIMS` currently excludes WKS-02 and WKS-05 through WKS-10, plus WKS-14, from `EXPECTED_RELEASE_CLAIMS`. The main-branch release gate therefore does not yet enforce all 15 claims required by the current owner decision.
 
 PR #351 contains the necessary all-15-claims gate change, but also packages an internal phase schedule that the owner withdrew. Do not merge PR #351 as-is. Preserve the fail-closed all-15-claims gate and replace its schedule asset/validator with a documentary WKS-14 record of the original worksheet only. Do not infer phase start/end months or create a new internal calendar.
+
+## 15. Post-review merge update — 2026-12-03
+
+- PR #356 was merged into `main` at `a2dfa305a14f91e9293681730849efadab60fadc`.
+- PR #341 was closed as superseded by the merged implementation.
+- Current main includes the Progress/System Core UI, the post-acceptance progress correctness fix, the progress contract tests, and the 12-image screenshot inventory.
+- The updated Windows Actions artifact is ID `15736020249`, ZIP SHA-256 `8d94b96310647705849890356411fbbe330910b236087c62d43388036a02c5fb`, size 174,477,567 bytes. It is an Actions artifact, not a GitHub Release. The owner-tested earlier artifact remains a different build identity.
+- The PR #356 scientific workflow did not establish scientific validation: source-backed evidence jobs and bounded live DR24 smoke were skipped.
+- Current open PR count is eight; current open Issue count is seven.
+- PR #355 remains the documentation/owner-decision candidate. Its exact-head checks must complete against the updated main before merge.
+
+This update does not change the Preview 6 NO-GO decision or the requirement to refactor PR #351's full-scope release gate without the withdrawn internal schedule.
