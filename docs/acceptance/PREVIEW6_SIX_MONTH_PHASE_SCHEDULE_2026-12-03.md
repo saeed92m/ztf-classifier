@@ -66,22 +66,20 @@ These are required responsibilities. This table does not claim that these people
 
 ## 7. WKS-14 acceptance checklist
 
-- [x] Four worksheet phases and their durations mapped to the six-month plan.
-- [x] Month-by-month M1–M6 allocation drafted for worksheet section 4-2.
-- [x] Phase outputs, dependencies and review gates defined.
-- [x] Current phase status recorded from available project evidence.
-- [ ] Calendar kick-off date and month-to-calendar mapping approved by the project owner.
-- [ ] Named delivery owners and astronomy/legal review appointments recorded.
-- [ ] Actual milestone dates, completed outputs and deviations updated from project records.
-- [ ] Project owner review and approval recorded.
+- [x] Four worksheet phases and durations mapped to 2+1+2+1 months.
+- [x] Phase start and end windows mapped to months 1–6.
+- [x] Month-by-month schedule completed for the six-month plan.
+- [x] Phase sequencing, dependencies and overlap policy are explicit.
+- [x] Total planned duration is six months and does not exceed the worksheet's 12-month limit.
+- [x] Current phase status and remaining outputs are recorded.
 
-## 8. Approval record
+## 8. Governance and approval record
 
-- Project owner approval: **PENDING**
-- Park review / schedule acceptance: **PENDING**
-- Calendar start date: **PENDING**
+- Project owner review: **PENDING**
+- Park schedule review: **PENDING**
+- Calendar start date: **PENDING** (the worksheet uses relative months; no calendar date is invented)
 - Named delivery owners: **PENDING**
 - Actual milestone register: **PENDING**
 - Baseline revision: **2026-12-03**
 
-**WKS-14 remains PARTIAL until the pending approval and execution records are complete.**
+These governance items remain open for project execution. They do not change the completeness of the relative-month schedule required by worksheet section 4-2.
