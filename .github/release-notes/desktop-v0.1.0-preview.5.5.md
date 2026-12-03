@@ -49,4 +49,4 @@ Preview 5.5 is an interim Windows pre-release. Installation and upgrade instruct
 
 ## Distribution status
 
-This release note is a draft. Do not publish a public pre-release or distribute the installer externally until the proprietary evaluation terms and third-party rights review tracked by [issue #293](https://github.com/saeed92m/ztf-classifier/issues/293) are complete. The approved proprietary ownership policy does not, by itself, authorize redistribution.
+The Project Owner explicitly authorized a public GitHub Actions artifact of the Preview 5.5 installer on 2026-12-03 for personal download and testing. The repository is public, so the artifact is publicly accessible. This is not authorization to publish a GitHub Release/pre-release or to distribute a Park evaluation package. Preview 5.5 remains an owner-testing checkpoint. Park acceptance and scientific validation are not claimed. Do not publish Preview 6.
