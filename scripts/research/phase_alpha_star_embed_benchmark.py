@@ -15,6 +15,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+import pyarrow.parquet as pq
 from astropy.timeseries import LombScargle
 from lightgbm import LGBMClassifier
 from scipy.optimize import minimize_scalar
@@ -110,6 +111,22 @@ def valid_band_arrays(band: Any) -> tuple[np.ndarray, np.ndarray, np.ndarray] | 
         order = np.argsort(t, kind="stable")
         t, y, e = t[order], y[order], e[order]
     return t, y, e
+
+
+def read_parquet_rows(paths: list[Path]) -> pd.DataFrame:
+    rows = []
+    for path in paths:
+        parquet = pq.ParquetFile(path)
+        for batch in parquet.iter_batches(batch_size=512):
+            for row in batch.to_pylist():
+                bands = row.get("bands_data")
+                if isinstance(bands, dict):
+                    row["bands_data"] = {
+                        band_name: bands.get(band_name)
+                        for band_name in ("g", "r")
+                    }
+                rows.append(row)
+    return pd.DataFrame.from_records(rows)
 
 
 def quality_curate(splits: dict[str, pd.DataFrame]) -> tuple[dict[str, pd.DataFrame], dict[str, Any]]:
@@ -541,10 +558,10 @@ def main() -> None:
 
     train_files = [args.data_dir / name for name in EXPECTED_HASHES if name.startswith("train-")]
     splits = {
-        "train": pd.concat([pd.read_parquet(path) for path in train_files], ignore_index=True),
-        "validation": pd.read_parquet(args.data_dir / "validation-00000-of-00001.parquet"),
-        "test": pd.read_parquet(args.data_dir / "test-00000-of-00001.parquet"),
-        "anom": pd.read_parquet(args.data_dir / "anom-00000-of-00001.parquet"),
+        "train": read_parquet_rows(train_files),
+        "validation": read_parquet_rows([args.data_dir / "validation-00000-of-00001.parquet"]),
+        "test": read_parquet_rows([args.data_dir / "test-00000-of-00001.parquet"]),
+        "anom": read_parquet_rows([args.data_dir / "anom-00000-of-00001.parquet"]),
     }
     raw_counts = {split: len(frame) for split, frame in splits.items()}
     curated, cohort_audit = quality_curate(splits)
