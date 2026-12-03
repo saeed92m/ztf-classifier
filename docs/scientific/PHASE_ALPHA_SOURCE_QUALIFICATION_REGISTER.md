@@ -126,7 +126,7 @@ The repository manifest currently uses `revision = resolve_at_acquisition`. That
 
 Primary sources:
 - [NADC LEAVES DR1 record, DOI 10.12149/100962](https://nadc.china-vo.org/res/r100962/?lang=en)
-- [LEAVES paper-data record, DOI 10.12149/101405](https://nadc.china-vo.org/res/r101406/)
+- [LEAVES models and codes record, DOI 10.12149/101405](https://doi.org/10.12149/101405)
 - [Gaia DR3 variability classifier table and licence](https://gaia.aip.de/metadata/gaiadr3/vari_classifier_result/)
 
 NADC describes LEAVES as a public multi-survey collection built from ASAS-SN, Gaia DR3 and ZTF DR2. The record reports 977,953 variable-star light curves and 134,592 non-variable light curves. Its variable-star taxonomy contains nine subclasses: EA, EW, ROT, RRAB, RRC, CEP, SR, M and DSCT. NADC displays CC BY 4.0 for the LEAVES record.
@@ -210,7 +210,7 @@ Do not:
 - StarEmbed dataset card: https://huggingface.co/datasets/StarEmbed/ZTF_40k
 - StarEmbed paper: https://arxiv.org/abs/2510.06200
 - LEAVES NADC record: https://nadc.china-vo.org/res/r100962/?lang=en
-- LEAVES paper-data record: https://nadc.china-vo.org/res/r101406/
+- LEAVES models and codes record: https://doi.org/10.12149/101405
 - Gaia DR3 variability classifier licence: https://gaia.aip.de/metadata/gaiadr3/vari_classifier_result/
 
 
@@ -346,3 +346,17 @@ CDS states that each dataset has its own applicable user licence and that reuse 
 **Decision:** the StarEmbed Hugging Face MIT declaration is recorded as the publisher's declared licence, not as final proof that every upstream catalogue component is cleared for commercial use. The exact CSDR1/VizieR table terms and the rights to distribute derived Parquet files or train commercial models remain unverified. Keep WKS-02 BLOCKED until the applicable table-specific terms are inspected or the data provider confirms the permitted use in writing.
 
 For LEAVES, the NADC record's CC BY 4.0 statement and the Gaia DR3 variability-classifier table's CC BY-NC 3.0 IGO statement must be treated as separate rights evidence. Do not assume the aggregate LEAVES licence overrides an upstream component's restrictions. Any Gaia-derived rows remain excluded from commercial training and redistribution until written clarification is obtained.
+
+
+## 13. v0.2.0 benchmark sample-size limitation
+
+The frozen benchmark has 150 objects, with 10 objects per class. This is useful for a small, controlled historical benchmark and regression reference. It is not enough to support strong claims about class-wise population performance.
+
+For a class recall estimate of 5/10, the two-sided 95% Wilson interval is approximately 0.237–0.763. Even a small number of changed predictions causes a large movement in class metrics. A five-fold split also places only about two objects per class in each fold.
+
+**Alpha action:**
+- Keep the 150-object v0.2.0 benchmark as a frozen historical reference and regression baseline.
+- Report class-wise uncertainty intervals and the actual denominator for every class.
+- Use object-level stratified bootstrap intervals for aggregate metrics, with the bootstrap design and random seed recorded.
+- Do not use this sample alone to claim broad survey-population generalization or to tune a production operating threshold.
+- Determine the required independent-cohort size from a predeclared target precision, expected class prevalence and acceptable confidence interval width. Do not choose sample size after seeing model results.
