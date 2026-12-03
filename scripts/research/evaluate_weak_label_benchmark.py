@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Exploratory XGBoost/LightGBM comparison on the frozen ALeRCE reference labels.
 
 This is not a DR24-native model, independent ground-truth evaluation, or release
@@ -184,8 +183,8 @@ def load_benchmark(
         "input_manifest_sha256_declared": manifest.get("input_manifest_sha256"),
         "feature_schema_version": manifest.get("feature_schema_version"),
         "dataset_version": manifest.get("dataset_version"),
-        "object_count": int(len(frame)),
-        "class_count": int(len(class_order)),
+        "object_count": len(frame),
+        "class_count": len(class_order),
         "class_counts": observed_counts,
         "class_order": class_order,
         "feature_count": len(feature_columns),
@@ -326,8 +325,8 @@ def evaluate_models(
                     "model": model_name,
                     "repeat": repeat_index + 1,
                     "fold": fold_index + 1,
-                    "train_objects": int(len(train_index)),
-                    "test_objects": int(len(test_index)),
+                    "train_objects": len(train_index),
+                    "test_objects": len(test_index),
                     **fold_scores,
                 }
             )
@@ -453,7 +452,7 @@ def main() -> int:
 
     try:
         report = run(args.project_root.resolve(), args.output_dir.resolve())
-    except Exception as exc:  # noqa: BLE001 - write a failure record for every run
+    except Exception as exc:
         args.output_dir.mkdir(parents=True, exist_ok=True)
         failure = {
             "schema_version": "1.0",
