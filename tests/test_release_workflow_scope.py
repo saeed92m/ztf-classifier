@@ -38,6 +38,8 @@ def test_heavy_scientific_acquisition_requires_explicit_scope() -> None:
     assert "schedule:" not in workflow
     assert "tags:" not in workflow
     assert "default: false" in workflow
+    assert '"lsdb==0.11.1"' in workflow
+    assert '"hats==0.11.1"' in workflow
     assert "github.ref == 'refs/heads/main'" not in workflow
     assert "startsWith(github.ref, 'refs/tags/v')" not in workflow
     assert (
