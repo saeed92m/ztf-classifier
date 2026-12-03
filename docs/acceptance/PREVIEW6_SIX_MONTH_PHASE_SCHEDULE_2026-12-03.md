@@ -50,9 +50,38 @@
 
 For each phase, retain the approved inputs, owner and review date, source revisions, dataset/model/schema identifiers, configuration, test logs, output hashes, limitations, deviations and approval decision. Bind final evidence to the exact release commit and release artifact hashes.
 
-## 6. Approval record
+## 6. Delivery responsibilities
+
+| Responsibility | Accountable role | Assignment status |
+|---|---|---|
+| Scope, budget, Park communication and final approvals | Project owner / CEO | Role identified; approval of this schedule pending |
+| Data engineering, provenance and reproducible cohort | Data / scientific software engineer | Named person not recorded |
+| QC and feature validation | Scientific software engineer | Named person not recorded |
+| Model training, calibration, abstention and anomaly evaluation | ML engineer | Named person not recorded |
+| Astronomy review and scientific interpretation | Astronomy domain reviewer | Appointment not evidenced |
+| Windows application, API, batch, reports and packaging | Software engineer | Named person not recorded |
+| Rights, licensing and commercialization review | Legal / commercial advisor | Appointment not evidenced |
+
+These are required responsibilities. This table does not claim that these people have been hired or assigned.
+
+## 7. WKS-14 acceptance checklist
+
+- [x] Four worksheet phases and their durations mapped to the six-month plan.
+- [x] Month-by-month M1–M6 allocation drafted for worksheet section 4-2.
+- [x] Phase outputs, dependencies and review gates defined.
+- [x] Current phase status recorded from available project evidence.
+- [ ] Calendar kick-off date and month-to-calendar mapping approved by the project owner.
+- [ ] Named delivery owners and astronomy/legal review appointments recorded.
+- [ ] Actual milestone dates, completed outputs and deviations updated from project records.
+- [ ] Project owner review and approval recorded.
+
+## 8. Approval record
 
 - Project owner approval: **PENDING**
 - Park review / schedule acceptance: **PENDING**
 - Calendar start date: **PENDING**
+- Named delivery owners: **PENDING**
+- Actual milestone register: **PENDING**
 - Baseline revision: **2026-12-03**
+
+**WKS-14 remains PARTIAL until the pending approval and execution records are complete.**
