@@ -153,3 +153,30 @@ PR #353 is based on PR #351; PR #354 is based on PR #353. Do not merge these sta
 ## 11. Final release rule
 
 Preview 6 remains NO-GO until every applicable worksheet claim is implemented in the installed product and has exact-release evidence. No scientific PASS may be inferred from skipped checks, mock data, a successful installer or a green workflow.
+
+## 12. Non-software worksheet readiness
+
+The submitted worksheet also contains team, market, budget, financing and commitment information. These are separate from WKS-01–WKS-15 but remain relevant to the Park application.
+
+### Team and requested support
+- Two team members are named; three roster rows are blank.
+- Full-time/part-time participation fields are not selected for the named members.
+- Requested support: 2,500 million IRR in credit/financing and 30 m² workspace.
+- The reviewed copy has the manager's name but no visible signature/date entry. Confirm that the final submitted copy is signed and dated.
+
+### Budget and funding assumptions
+- Total project budget: 5,500 million IRR.
+- Consumables/equipment: 1,600 million IRR — storage 300, CPU cloud for six months 600, 32 GB RAM upgrade 400, domain/hosting/SSL 300.
+- Services: 3,900 million IRR — ML/dashboard staff 2,400, astronomy consulting 400, software registration/legal/finance 500, conferences/publication/marketing 600.
+- Funding plan: Park growth-centre loan 2,500; partner contribution 1,000; investor/bank financing 2,000 million IRR.
+
+These are submitted estimates and planned sources, not proof of committed funding or incurred costs. Verify quotations, partner commitments and investor/bank evidence before the Park defence.
+
+### Market assumptions
+- Annual SAM estimate: 40,000 million IRR, based on 100 research/education/observatory organizations × 400 million IRR average.
+- SOM: 8 subscriptions/projects, 2,400 million IRR; stated market share 6%.
+- Cost per sale: 180 million IRR; sale price 300 million IRR; stated margin 40%.
+- First-year revenue estimate: 2,400 million IRR.
+- Competitors named in the form: ALeRCE, SCoPe, SNAD/BTSbot; no direct domestic competitor identified.
+
+These are assumptions, not independently verified market evidence. Support them with source citations, customer interviews/letters of interest, pricing evidence and a defensible competitor comparison. The 15 software claims do not replace these non-software application requirements.
