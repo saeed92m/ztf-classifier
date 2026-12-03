@@ -1068,7 +1068,7 @@ h1 { margin: 5px 0 4px; font-size: 22px; letter-spacing: -.02em; }
 :root[data-desktop-preview="true"] .system-core-fill.unknown { background: #718096; }
 :root[data-desktop-preview="true"] .system-core-fill.active { background: #28c5f4; }
 :root[data-desktop-preview="true"] .system-core-fill.standby { background: #e7ad45; }
-:root[data-desktop-preview="true"] .system-core-fill.off { background: #718096; }
+:root[data-desktop-preview="true"] .system-core-fill.off { background: #ef7373; }
 :root[data-desktop-preview="true"] .system-core-item small {
   display: block; margin-top: 4px; color: #8eacc9; font-size: 9px;
 }
