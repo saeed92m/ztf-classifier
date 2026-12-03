@@ -106,7 +106,6 @@ def test_system_core_api_and_workbench_contract() -> None:
     assert ".dr24-progress-fill.is-indeterminate" in styles.text
 
 
-
 def test_npu_reports_off_only_when_no_matching_device_is_present(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -163,9 +162,7 @@ def test_npu_activity_counter_maps_to_active_or_standby(
     monkeypatch.setattr(
         system_core,
         "_run_command",
-        lambda *args, **kwargs: SimpleNamespace(
-            returncode=0, stdout="Intel AI Boost"
-        ),
+        lambda *args, **kwargs: SimpleNamespace(returncode=0, stdout="Intel AI Boost"),
     )
     monkeypatch.setattr(system_core, "_windows_counter_value", lambda _: load)
 
