@@ -39,28 +39,29 @@ jobs:
           test "$(stat -c '%s' "$RUNNER_TEMP/leaves-probe/LEAVES_labels_10classes.csv")" -le 52428800
           test "$(stat -c '%s' "$RUNNER_TEMP/leaves-probe/CEP_LCs.zip")" -le 52428800
 
-      - name: Verify source hash and inspect archive structure without publishing source rows
+      - name: Verify source hash and audit curve-to-label joins
         run: |
           python - <<'PY'
           import csv
           import hashlib
           import json
+          import math
+          import os
           import zipfile
-          from collections import Counter
+          from collections import Counter, defaultdict
           from datetime import UTC, datetime
           from pathlib import Path
 
-          import os
           root = Path(os.environ["RUNNER_TEMP"]) / "leaves-probe"
           out = Path("reports/phase_alpha/leaves_archive_probe")
           out.mkdir(parents=True, exist_ok=True)
 
           def sha256(path):
-              h = hashlib.sha256()
+              digest = hashlib.sha256()
               with path.open("rb") as stream:
                   for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-                      h.update(chunk)
-              return h.hexdigest()
+                      digest.update(chunk)
+              return digest.hexdigest()
 
           labels = root / "LEAVES_labels_10classes.csv"
           archive = root / "CEP_LCs.zip"
@@ -69,56 +70,95 @@ jobs:
           if labels_hash != expected:
               raise SystemExit(f"LEAVES label hash mismatch: {labels_hash}")
 
+          label_rows = 0
+          label_ids = defaultdict(list)
+          label_class_counts = Counter()
+          label_band_counts = Counter()
           with labels.open("r", encoding="utf-8-sig", newline="") as stream:
               reader = csv.DictReader(stream)
               header = reader.fieldnames or []
-              rows = 0
-              namespaces = Counter()
-              labels_count = Counter()
-              bands = Counter()
+              required = {"ID", "Class", "Band"}
+              if not required.issubset(header):
+                  raise SystemExit(f"Unexpected label schema: {header!r}")
               for row in reader:
-                  rows += 1
-                  for key in header:
-                      value = (row.get(key) or "").strip()
-                      upper = value.upper()
-                      if upper.startswith("ASASSN-V"):
-                          namespaces["ASASSN-V"] += 1
-                          break
-                      if upper.startswith("GAIAID"):
-                          namespaces["GaiaID"] += 1
-                          break
-                      if upper.startswith("ZTFJ"):
-                          namespaces["ZTFJ"] += 1
-                          break
-                  for key in header:
-                      value = (row.get(key) or "").strip()
-                      if value in {"EA","EB","EW","ROT","RRAB","RRC","CEP","SR","M","DSCT","Nonvar","LPV","RR"}:
-                          labels_count[value] += 1
-                      if key.casefold() in {"band","filter","filtercode","filter_id"}:
-                          bands[value] += 1
+                  label_rows += 1
+                  source_id = (row.get("ID") or "").strip()
+                  label = (row.get("Class") or "").strip()
+                  band = (row.get("Band") or "").strip().casefold()
+                  if source_id.upper().startswith("ASASSN-V"):
+                      label_ids[source_id.casefold()].append((label, band))
+                      label_class_counts[label] += 1
+                      label_band_counts[band] += 1
 
           with zipfile.ZipFile(archive) as z:
-              entries = [i for i in z.infolist() if not i.is_dir()]
-              ext = Counter(Path(i.filename).suffix.lower() or "<none>" for i in entries)
-              csv_entries = [i for i in entries if i.filename.lower().endswith(".csv")]
-              sample = None
-              if csv_entries:
-                  item = csv_entries[0]
-                  with z.open(item) as stream:
-                      sample_bytes = stream.read(8192)
+              members = [item for item in z.infolist() if not item.is_dir()]
+              if any(not item.filename.lower().endswith(".csv") for item in members):
+                  raise SystemExit("CEP archive contains unexpected non-CSV members.")
+              member_ids = [Path(item.filename).stem for item in members]
+              if len(set(name.casefold() for name in member_ids)) != len(member_ids):
+                  raise SystemExit("CEP archive contains duplicate object filenames.")
+
+              matched_ids = 0
+              unmatched_ids = 0
+              matching_v_ids = 0
+              matching_g_ids = 0
+              v_class_match = 0
+              g_class_match = 0
+              class_mismatch_ids = 0
+              conflict_ids = 0
+              for source_id in member_ids:
+                  records = label_ids.get(source_id.casefold(), [])
+                  if not records:
+                      unmatched_ids += 1
+                      continue
+                  matched_ids += 1
+                  classes_by_band = defaultdict(set)
+                  for label, band in records:
+                      classes_by_band[band].add(label)
+                  if "v" in classes_by_band:
+                      matching_v_ids += 1
+                      if classes_by_band["v"] == {"CEP"}:
+                          v_class_match += 1
+                      else:
+                          class_mismatch_ids += 1
+                  if "g" in classes_by_band:
+                      matching_g_ids += 1
+                      if classes_by_band["g"] == {"CEP"}:
+                          g_class_match += 1
+                      else:
+                          class_mismatch_ids += 1
+                  if any(len(values) > 1 for values in classes_by_band.values()):
+                      conflict_ids += 1
+
+              first_member = members[0]
+              with z.open(first_member) as raw:
+                  text = raw.read().decode("utf-8-sig")
+              rows = list(csv.DictReader(text.splitlines()))
+              if not rows:
+                  raise SystemExit("First curve file contains no observation rows.")
+              curve_header = list(rows[0])
+              required_curve = {"time", "mag", "mag_err"}
+              if not required_curve.issubset(curve_header):
+                  raise SystemExit(f"Unexpected curve schema: {curve_header!r}")
+              times = []
+              invalid_numeric = 0
+              nonpositive_errors = 0
+              for row in rows:
                   try:
-                      text = sample_bytes.decode("utf-8-sig")
-                  except UnicodeDecodeError:
-                      text = sample_bytes.decode("latin-1")
-                  first_line = text.splitlines()[0] if text.splitlines() else ""
-                  sample = {
-                      "member_name": item.filename,
-                      "uncompressed_bytes": item.file_size,
-                      "header": next(csv.reader([first_line])) if first_line else [],
-                  }
+                      time = float(row["time"])
+                      magnitude = float(row["mag"])
+                      error = float(row["mag_err"])
+                      if not all(math.isfinite(v) for v in (time, magnitude, error)):
+                          invalid_numeric += 1
+                      else:
+                          times.append(time)
+                          if error <= 0:
+                              nonpositive_errors += 1
+                  except (TypeError, ValueError):
+                      invalid_numeric += 1
 
           manifest = {
-              "schema_version": "1.0",
+              "schema_version": "1.1",
               "probe_id": "phase_alpha_leaves_cep_archive_20261204",
               "retrieved_at": datetime.now(UTC).isoformat(),
               "source_record": "https://nadc.china-vo.org/res/r100962/?lang=en",
@@ -132,24 +172,40 @@ jobs:
               },
               "labels_summary": {
                   "header": header,
-                  "row_count": rows,
-                  "identifier_namespace_row_counts": dict(namespaces),
-                  "recognized_label_cell_counts": dict(labels_count),
-                  "band_value_counts": dict(bands),
+                  "row_count": label_rows,
+                  "unique_asassn_ids": len(label_ids),
+                  "asassn_label_cell_counts": dict(label_class_counts),
+                  "asassn_band_row_counts": dict(label_band_counts),
               },
               "cep_archive_summary": {
-                  "file_count": len(entries),
-                  "extension_counts": dict(ext),
-                  "total_uncompressed_bytes": sum(i.file_size for i in entries),
-                  "first_20_members": [i.filename for i in entries[:20]],
-                  "first_csv_schema": sample,
+                  "file_count": len(members),
+                  "total_uncompressed_bytes": sum(item.file_size for item in members),
+                  "curve_to_label_join": {
+                      "matched_unique_ids": matched_ids,
+                      "unmatched_unique_ids": unmatched_ids,
+                      "matched_v_band_ids": matching_v_ids,
+                      "matched_g_band_ids": matching_g_ids,
+                      "v_band_expected_CEP_class_matches": v_class_match,
+                      "g_band_expected_CEP_class_matches": g_class_match,
+                      "class_mismatch_occurrences": class_mismatch_ids,
+                      "within_band_conflict_ids": conflict_ids,
+                  },
+                  "first_curve_schema": {
+                      "member_name_redacted": True,
+                      "header": curve_header,
+                      "observation_rows": len(rows),
+                      "finite_time_magnitude_error_rows": len(times),
+                      "invalid_numeric_rows": invalid_numeric,
+                      "nonpositive_mag_error_rows": nonpositive_errors,
+                      "time_min": min(times) if times else None,
+                      "time_max": max(times) if times else None,
+                  },
               },
-              "interpretation": "This bounded probe inspects archive structure only. It does not approve labels, establish physical identity, train a model, or validate astrophysical accuracy.",
+              "interpretation": "This bounded probe validates archive structure and exact label joins for one class only. It does not approve the full cohort, train a model, establish DR24 identity, or validate astrophysical accuracy.",
           }
           (out / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
           print(json.dumps(manifest, indent=2, sort_keys=True))
           PY
-        shell: bash
 
       - name: Upload compact archive-probe evidence only
         if: always()
