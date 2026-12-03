@@ -1,0 +1,44 @@
+{
+  "schema_version": "source-evidence-summary-v1",
+  "workflow_run_id": "47073487835",
+  "artifact_id": 15703855188,
+  "artifact_sha256": "7d0fcfc0a43944d9c4118cb6e0d35114af7da604a0c453ee49ba34cda552e04f",
+  "code_version": "931594fbcb21fd2319d571714a8be100b4b34e69",
+  "retrievals": [
+    {
+      "source_id": "ztf_dr24_source_subset",
+      "provider": "IRSA ZTF DR24 Objects Table HATS secondary index",
+      "source_version": "DR24 (2026-01-22)",
+      "retrieved_at": "2026-12-03T09:13:16.189563+00:00",
+      "row_count": 150,
+      "selection": "Deterministic lexicographic first 150 OIDs from the DR24 HATS secondary index",
+      "partition_count": 1,
+      "returned_rows": 150,
+      "query_manifest_sha256": "0f1204c7d27b154e8fcdf906032eb778d5321e7350cddb2d5be5baf62038886e",
+      "response_sha256": "4cc5827cd077252ceca99af587e4091e5cb5b4e7ca00a45d0d3a07bbfaaa52c7",
+      "source_partition_manifest_sha256": "6e3a51185fede2660bd0d0479fc85270fcb6215e50b75c6c5d781b1341122806",
+      "response_bytes": 6051
+    },
+    {
+      "source_id": "alerce_reference",
+      "provider": "ALeRCE TAP",
+      "endpoint": "https://tap.alerce.online/tap",
+      "source_version": "live service; response manifest pinned for this run",
+      "retrieved_at": "2026-12-03T09:13:18.090373+00:00",
+      "row_count": 150,
+      "selection": "Top-ranked lc_classifier probability rows, ordered by OID and classifier version",
+      "query_manifest_sha256": "22381c824fbde6e2c2e2c5244c943839bfe9715d01d46c3d9db4ff47c976421a",
+      "response_tsv_sha256": "5ecdeff0edc52bd7ba920acdf2a28847aa0ed7826d48c15671b1c3db493b8e7d",
+      "response_votable_sha256": "a79fd8b88917a72353f09b166fae9021d095a6c4c81146fa5704908464213b30",
+      "response_bytes": 9681
+    }
+  ],
+  "limitations": [
+    "These are bounded 150-row source retrievals, not complete dataset ingestion.",
+    "The DR24 sample is a deterministic smoke subset, not a representative scientific cohort.",
+    "The ALeRCE rows are classifier outputs with probabilities; they are not independent ground-truth labels.",
+    "The run does not demonstrate classification, calibration, abstention, anomaly detection, SHAP or independent evaluation.",
+    "The raw TSV and VOTable responses remain in the CI artifact and are not committed to Git.",
+    "This evidence is bound to code commit 931594fbcb21fd2319d571714a8be100b4b34e69, not the later updated PR head or final release commit."
+  ]
+}
