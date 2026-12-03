@@ -45,3 +45,8 @@ The Windows installer and SHA-256 checksum will be attached only after the exact
 ## Upgrade and compatibility
 
 Preview 5.5 is an interim Windows pre-release. Installation and upgrade instructions will be finalized from the verified installer build. Do not install over a production environment without a backup.
+
+
+## Distribution status
+
+This release note is a draft. Do not publish a public pre-release or distribute the installer externally until the proprietary evaluation terms and third-party rights review tracked by [issue #293](https://github.com/saeed92m/ztf-classifier/issues/293) are complete. The approved proprietary ownership policy does not, by itself, authorize redistribution.
