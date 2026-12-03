@@ -1,6 +1,6 @@
 # Preview 5.5 — UI Acceptance and Hardware Telemetry Contract
 
-**Status:** Implementation candidate; acceptance pending.  
+**Status:** Owner accepted the UI/UX of the tested Preview 5.5 build. A later source revision includes a progress-correctness fix and requires exact-head revalidation.  
 **Target:** Windows desktop pre-release, Preview 5.5.  
 **Owner decision:** 2026-12-03.
 
@@ -67,6 +67,21 @@ The indicator reports device activity only. It does not mean the ZTF scientific 
 ## Scientific compute boundary
 
 Preview 5.5 remains CPU-only for scientific computation. GPU/NPU telemetry is separate from compute-backend support. No CUDA, CuPy, GPU PyTorch, ONNX Runtime execution provider, Hybrid execution, or automatic backend switching is introduced by this UI change. The frozen scientific baseline and acceptance criteria remain unchanged.
+
+## Owner acceptance record — 2026-12-03
+
+The Project Owner downloaded, installed and used the following Preview 5.5 build and explicitly accepted its UI/UX as the frozen visual and interaction baseline:
+
+- Version: `0.1.0-preview.5.5`
+- Installer: `ZTFClassifier-0.1.0-preview.5.5-Setup.exe`
+- Tested PR head: `2f9a3be5edb795b032f7458e19dabffb0016bab4`
+- Actions artifact ID: `15720740898`
+- Artifact ZIP SHA-256: `e30251e876e1bea022f0ea5b392bfa638561224c53b07b9d952cdb8008c7f062`
+- Artifact retention at creation: 14 days
+
+The exact tested build passed the recorded CI and hosted Windows runtime/installer/install/launch/uninstall checks. The installer was unsigned but checksummed. Scientific source-backed jobs were skipped and are not scientific validation.
+
+A later code review found that the DR24 response helper could report 100% after JSON parsing but before the Workbench completed provenance/response validation. The implementation was changed to remain indeterminate during validation, and a malformed-response browser regression test was added. This follow-up source is not the same binary as the accepted build above. Its exact-head CI and Windows build must pass before it is considered ready for another owner test.
 
 ## Required verification
 
