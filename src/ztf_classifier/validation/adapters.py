@@ -113,9 +113,7 @@ def _star_embed_plan(manifest: BenchmarkManifest) -> AdapterPlan:
         "anom-00000-of-00001.parquet",
     )
     declared_hashes = manifest.hashes or {}
-    missing_hashes = [
-        name for name in artifact_names if name not in declared_hashes
-    ]
+    missing_hashes = [name for name in artifact_names if name not in declared_hashes]
     if missing_hashes:
         raise AdapterContractError(
             "StarEmbed manifest is missing pinned SHA-256 values for: "
