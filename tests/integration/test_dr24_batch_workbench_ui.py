@@ -463,6 +463,41 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
                 page.locator("#dr24Provenance").inner_text()
             )
             assert retained_provenance["requested_oids"] == [404, 505]
+
+            # A malformed HTTP 200 body must fail validation without ever
+            # displaying 100% as if the acquisition had completed successfully.
+            page.evaluate(
+                """() => {
+                    window.__dr24ProgressValueHistory = [];
+                    const observer = new MutationObserver(() => {
+                        const value = document.querySelector("#dr24ProgressValue");
+                        if (value) window.__dr24ProgressValueHistory.push(value.textContent);
+                    });
+                    observer.observe(document.documentElement, {
+                        subtree: true, childList: true, characterData: true
+                    });
+                }"""
+            )
+
+            def fulfill_invalid_json(route: object) -> None:
+                route.fulfill(  # type: ignore[attr-defined]
+                    status=200,
+                    content_type="application/json",
+                    body="{invalid-json",
+                )
+
+            page.route("**/v1/dr24/lightcurves", fulfill_invalid_json)
+            page.locator("#dr24ObjectIds").fill("808")
+            page.locator("#dr24LoadButton").click()
+            page.wait_for_function(
+                "() => document.querySelector('#dr24Progress')?.dataset.state === 'error'",
+                timeout=10_000,
+            )
+            assert page.locator("#dr24ProgressValue").inner_text() == "Failed"
+            assert "100%" not in page.evaluate(
+                "window.__dr24ProgressValueHistory"
+            )
+            page.unroute("**/v1/dr24/lightcurves", fulfill_invalid_json)
             page.locator('[data-view="desktop-export"]').click()
             assert page.locator("#desktopDownloadJson").is_enabled()
 
