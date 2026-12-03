@@ -29,8 +29,8 @@
       ],
       "evidence_requirements": [
         "rights-qualified source snapshot and immutable per-file hashes",
-        "object-level label provenance, taxonomy mapping and duplicate/leakage audit",
-        "independently adjudicated labels and a locked object-level evaluation cohort"
+        "source IDs, label columns, taxonomy and object-level provenance mapping",
+        "duplicate and cross-split leakage audit plus expert label-adjudication record"
       ]
     },
     "WKS-03": {
@@ -64,9 +64,9 @@
         "No approved labelled cohort and no reproducible XGBoost/LightGBM comparison on the accepted cohort."
       ],
       "evidence_requirements": [
-        "approved training cohort manifest and source rights record",
-        "reproducible training configuration, split manifest and model artifact provenance",
-        "baseline comparison and leakage-aware evaluation report"
+        "approved labelled training cohort manifest with source rights and split policy",
+        "reproducible training run manifest with environment, configuration, seeds and model artifact hash",
+        "predeclared model-selection comparison using training and validation data only"
       ]
     },
     "WKS-06": {
