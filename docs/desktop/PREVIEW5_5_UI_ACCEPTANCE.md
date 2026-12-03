@@ -98,3 +98,8 @@ A green workflow alone is not owner acceptance. A skipped test is NOT RUN / NOT 
 ## Release gate
 
 Do not publish Preview 5.5 until required engineering checks, Windows packaging, artifact integrity and distribution-rights review pass. After publication, the owner downloads, installs and tests the build. Preview 6 work resumes only after explicit owner approval.
+
+
+## Screenshot reference inventory — 2026-12-03
+
+The owner-supplied archive was inspected and its 12 PNG screenshots were inventoried. See [PREVIEW5_5_SCREENSHOT_INVENTORY_2026-12-03.md](PREVIEW5_5_SCREENSHOT_INVENTORY_2026-12-03.md) for filenames, dimensions and SHA-256 values. The ZIP itself was not found in the remote `main` or current PR source tree; only the conversation attachment is verified. A visual regression test suite has not yet been implemented.
