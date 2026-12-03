@@ -488,3 +488,25 @@ def test_desktop_dr24_session_is_retained_across_navigation_and_scoped_to_worksp
     assert "desktopDr24Payload = null;" not in dr24_view
     assert "desktopRawExport = null;" not in dr24_view
     assert "if (input.value) await loadRaw();" not in dr24_view
+
+def test_system_core_endpoint_and_desktop_panel_are_api_backed() -> None:
+    client = TestClient(create_app())
+    response = client.get("/v1/system-core")
+    assert response.status_code == 200
+    payload = response.json()
+    assert {"cpu", "gpu", "npu", "ram", "sampled_at_utc"} <= payload.keys()
+    assert payload["gpu"]["status"] in {"available", "unsupported"}
+    assert payload["npu"]["mode"] in {"Active", "Standby", "Off", "Unknown"}
+
+    script = client.get("/workbench/app.js")
+    styles = client.get("/workbench/styles.css")
+    assert script.status_code == 200
+    assert 'fetchJson("/v1/system-core")' in script.text
+    assert "System Core" in script.text
+    assert "NPU Mode" in script.text
+    assert "item.load_percent" in script.text
+    assert "value <= 33" in script.text
+    assert "value <= 67" in script.text
+    assert styles.status_code == 200
+    assert ".system-core-dot.active" in styles.text
+    assert ".system-core-dot.off" in styles.text
