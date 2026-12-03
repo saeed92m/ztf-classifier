@@ -9,7 +9,8 @@
       "evidence": [],
       "partial_evidence": [
         "Dedicated bounded live DR24 API smoke run 46612455928 on commit b32ee26bded9006b44cd0c412205874e46b3b06d: three pinned OIDs, 417 epochs, three matching payload SHA-256 values, and a two-OID batch request. DR24 feature extraction ran; classification was NOT_EVALUATED. This was not the exact Windows build or release commit.",
-        "Windows build run 46612333388 passed on PR merge ref c3af0f123caaf1da25df201d04b129caef97885a. Its embedded DR24 live smoke was NOT_RUN."
+        "Windows build run 46612333388 passed on PR merge ref c3af0f123caaf1da25df201d04b129caef97885a. Its embedded DR24 live smoke was NOT_RUN.",
+        "Exact candidate-commit source probe run 47073487835 on 931594fbcb21fd2319d571714a8be100b4b34e69 uploaded artifact 15702591945. The ZTF DR24 release endpoint and ALeRCE TAP capabilities endpoint both returned HTTP 200 with recorded response SHA-256 values. This proves endpoint reachability only; it does not prove data-row ingestion, completeness or classification."
       ],
       "evidence_requirements": [
         "Pinned ZTF DR24 retrieval executed by the installed Preview 6 application",
@@ -140,7 +141,8 @@
       "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
-        "DR24 API live smoke run 46612455928 retrieved three OIDs and completed a two-OID batch request with no missing OIDs. This does not demonstrate a shared validated classifier/model API."
+        "DR24 API live smoke run 46612455928 retrieved three OIDs and completed a two-OID batch request with no missing OIDs. This does not demonstrate a shared validated classifier/model API.",
+        "The same exact-commit probe confirms the ALeRCE TAP capabilities endpoint is reachable. It does not demonstrate a validated classifier API, shared model service, GUI/API parity or batch classification."
       ],
       "evidence_requirements": [
         "Validated API and batch processing for the same scientific workflow as the GUI",
