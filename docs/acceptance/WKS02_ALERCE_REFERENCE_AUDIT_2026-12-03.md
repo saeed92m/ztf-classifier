@@ -59,7 +59,7 @@ The archive's feature schema is not the frozen v0.2 feature schema and is not ye
 
 ## 5. DR24 identity pilot
 
-A fixed, class-stratified 100-object sample is generated from the labelled source. The separate heavy audit run [47069771072](https://github.com/saeed92m/ztf-classifier/actions/runs/47069771072) is in progress.
+A fixed, class-stratified 100-object sample is generated from the labelled source. The first full run [47069771072](https://github.com/saeed92m/ztf-classifier/actions/runs/47069771072) failed during the remote Parquet read. The installed HATS 0.10.4 path forwarded `storage_options` to a reader that does not accept it. The workflow now pins LSDB 0.11.1 and HATS 0.11.1. The corrected rerun is [47072521902](https://github.com/saeed92m/ztf-classifier/actions/runs/47072521902); its result is pending.
 
 The pilot records positional candidates and ambiguity. It does not confirm physical-source identity from angular separation alone. The source CSV does not declare coordinate frame or epoch. Review the final report before using any association in a training cohort.
 
