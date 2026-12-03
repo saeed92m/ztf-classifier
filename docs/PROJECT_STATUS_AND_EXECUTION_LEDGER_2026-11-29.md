@@ -164,3 +164,11 @@ Reviewed main: `565dd1eaab0791ac2f0dc5659773d61bc32e9524`. At this snapshot, 5 I
 PR #351 must not merge as-is because it packages a later internal six-month schedule that the owner withdrew. PRs #353 and #354 are stacked on #351 and remain research-only. PR #341 overlaps with #356 and should close after #356 merges. No WKS claim is fully PASS. Preview 6 remains NO-GO.
 
 The current WKS status, all open Issues/PRs, 15+1 boundaries and next actions are recorded in [Preview 6 Status Review — 2026-12-03](acceptance/PREVIEW6_STATUS_REVIEW_2026-12-03.md).
+
+## Screenshot-derived issue follow-up — 2026-12-03
+
+The screenshot review added two tracked defects after the initial five-Issue repository scan. Current open Issue count is seven:
+- [#357](https://github.com/saeed92m/ztf-classifier/issues/357): redact absolute local paths in Scientific Validation blocker messages while preserving fail-closed behavior.
+- [#358](https://github.com/saeed92m/ztf-classifier/issues/358): require explicit confirmation before downloading an older desktop release.
+
+See [Preview 6 Status Review](acceptance/PREVIEW6_STATUS_REVIEW_2026-12-03.md) for the complete status and priorities.
