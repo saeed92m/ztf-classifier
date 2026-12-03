@@ -95,8 +95,8 @@ def test_system_core_api_and_workbench_contract() -> None:
     assert "System Core" in script.text
     assert "NPU Mode" in script.text
     assert "item.load_percent" in script.text
-    assert "value <= 33" in script.text
-    assert "value <= 67" in script.text
+    assert 'value < 34 ? "low"' in script.text
+    assert 'value < 68 ? "medium"' in script.text
     assert "fetchJsonWithProgress" in script.text
     assert 'response.headers.get("Content-Length")' in script.text
     assert 'id="dr24Progress"' in script.text
