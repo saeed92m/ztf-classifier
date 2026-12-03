@@ -156,3 +156,25 @@ The earlier execution plan proposes 5–10 objects for an engineering end-to-end
 - [PR #332 — workflow scope guard](https://github.com/saeed92m/ztf-classifier/pull/332)
 - [PR #333 — metadata probe correction](https://github.com/saeed92m/ztf-classifier/pull/333)
 - [PR #335 — architecture Phase 0](https://github.com/saeed92m/ztf-classifier/pull/335)
+
+## Current status addendum — 2026-12-03
+
+Reviewed main: `565dd1eaab0791ac2f0dc5659773d61bc32e9524`. At this snapshot, 5 Issues and 10 Pull Requests were open. Preview 5.5 was owner-tested and its UI/UX accepted. PR #355 records the binding owner decision; PR #356 contains the accepted UI A/B/C work plus a follow-up progress correctness fix. Both remain unmerged until exact-head checks complete.
+
+PR #351 must not merge as-is because it packages a later internal six-month schedule that the owner withdrew. PRs #353 and #354 are stacked on #351 and remain research-only. PR #341 overlaps with #356 and should close after #356 merges. No WKS claim is fully PASS. Preview 6 remains NO-GO.
+
+The current WKS status, all open Issues/PRs, 15+1 boundaries and next actions are recorded in [Preview 6 Status Review — 2026-12-03](acceptance/PREVIEW6_STATUS_REVIEW_2026-12-03.md).
+
+## Screenshot-derived issue follow-up — 2026-12-03
+
+The screenshot review added two tracked defects after the initial five-Issue repository scan. Current open Issue count is seven:
+- [#357](https://github.com/saeed92m/ztf-classifier/issues/357): redact absolute local paths in Scientific Validation blocker messages while preserving fail-closed behavior.
+- [#358](https://github.com/saeed92m/ztf-classifier/issues/358): require explicit confirmation before downloading an older desktop release.
+
+See [Preview 6 Status Review](acceptance/PREVIEW6_STATUS_REVIEW_2026-12-03.md) for the complete status and priorities.
+
+## Post-review update — 2026-12-03
+
+PR #356 is merged into `main` at `a2dfa305a14f91e9293681730849efadab60fadc`. PR #341 is closed as superseded. Current open portfolio: 7 Issues and 8 Pull Requests. The updated Preview 5.5 Actions artifact is `15736020249` with ZIP SHA-256 `8d94b96310647705849890356411fbbe330910b236087c62d43388036a02c5fb`; it is not a GitHub Release. Source-backed scientific validation jobs and live DR24 smoke were skipped. Preview 6 remains NO-GO.
+
+See [Preview 6 Status Review — 2026-12-03](acceptance/PREVIEW6_STATUS_REVIEW_2026-12-03.md).

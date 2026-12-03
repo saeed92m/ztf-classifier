@@ -8,6 +8,10 @@ A CPU-first Astronomical Data Analysis & Discovery Platform for Zwicky Transient
 **Release:** `v1.0.1` (immutable)
 **Status:** v1.0.1 software release is published and immutable. Windows Preview 5 remains the latest published desktop pre-release. Preview 6 is under development against the full Park acceptance worksheet AP-02-140503 (WKS-01–WKS-15). It is not a published release. The earlier Phase 1-only demonstrator scope is superseded for final acceptance. Preview 6 must demonstrate the end-to-end scientific workflow in the installed Windows application. No capability is accepted without exact-release evidence. See [the full worksheet acceptance target](docs/acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md).
 
+## Binding owner decision — 2026-12-03
+
+The immediate goal is a real, installable Park prototype that fulfils every software capability claimed in worksheet AP-02-140503. The later six-month internal execution schedule is withdrawn and is not the project deadline or execution framework. Preserve the submitted worksheet unchanged. Implement, integrate, test and evidence each software claim; do not treat mocks, documentation, fixture-only tests or green CI as proof. After Park delivery, continue toward the long-term product vision. See [the binding owner decision](docs/acceptance/OWNER_DECISION_PARK_PROTOTYPE_DELIVERY_2026-12-03.md).
+
 ## Preview 6 acceptance target — 2026-12-02
 
 Preview 6 is being developed as a full-worksheet Windows laboratory product against AP-02-140503, WKS-01 through WKS-15. The earlier Phase 1-only DR24 feature demonstrator is historical evidence, not the final acceptance target.
