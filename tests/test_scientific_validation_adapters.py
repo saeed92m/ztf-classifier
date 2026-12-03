@@ -36,10 +36,7 @@ def test_730k_adapter_requires_781k_parent_and_is_derived() -> None:
 def test_star_embed_adapter_uses_the_audited_pinned_revision() -> None:
     plan = build_adapter_plan(load("star_embed_ztf_40k"))
     assert len(plan.urls) == 5
-    assert (
-        plan.query_manifest["revision"]
-        == "33046797fb619f93a991aa4e38a9dc36f27e2d24"
-    )
+    assert plan.query_manifest["revision"] == "33046797fb619f93a991aa4e38a9dc36f27e2d24"
     assert len(plan.expected_sha256) == 5
     assert all(len(digest) == 64 for digest in plan.expected_sha256)
 
