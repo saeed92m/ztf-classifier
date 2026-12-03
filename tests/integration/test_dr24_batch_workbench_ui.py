@@ -486,7 +486,7 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
                     body="{invalid-json",
                 )
 
-            page.route("**/v1/dr24/lightcurves", fulfill_invalid_json)
+            page.route("**/v1/dr24/lightcurves**", fulfill_invalid_json)
             page.locator("#dr24ObjectIds").fill("808")
             page.locator("#dr24LoadButton").click()
             page.wait_for_function(
@@ -494,10 +494,8 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
                 timeout=10_000,
             )
             assert page.locator("#dr24ProgressValue").inner_text() == "Failed"
-            assert "100%" not in page.evaluate(
-                "window.__dr24ProgressValueHistory"
-            )
-            page.unroute("**/v1/dr24/lightcurves", fulfill_invalid_json)
+            assert "100%" not in page.evaluate("window.__dr24ProgressValueHistory")
+            page.unroute("**/v1/dr24/lightcurves**", fulfill_invalid_json)
             page.locator('[data-view="desktop-export"]').click()
             assert page.locator("#desktopDownloadJson").is_enabled()
 
