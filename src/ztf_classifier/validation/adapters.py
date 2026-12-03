@@ -91,19 +91,16 @@ def _star_embed_plan(manifest: BenchmarkManifest) -> AdapterPlan:
             f"benchmark/source version drift: benchmark={manifest.version!r}, source={source.version!r}"
         )
     revision = manifest.input_contract.get("revision")
-    if revision == "resolve_at_acquisition":
-        resolved_revision = "resolve_at_acquisition"
-    elif (
+    if not (
         isinstance(revision, str)
         and len(revision) == 40
         and all(ch in "0123456789abcdef" for ch in revision.lower())
     ):
-        resolved_revision = revision
-    else:
         raise AdapterContractError(
             "StarEmbed adapter requires input_contract.revision to be a verified 40-character "
-            "Hugging Face commit SHA or resolve_at_acquisition"
+            "Hugging Face commit SHA; resolve_at_acquisition is not allowed"
         )
+    resolved_revision = revision.lower()
     base = f"https://huggingface.co/datasets/StarEmbed/ZTF_40k/resolve/{resolved_revision}/data"
     artifact_names = (
         "train-00000-of-00002.parquet",
@@ -112,6 +109,27 @@ def _star_embed_plan(manifest: BenchmarkManifest) -> AdapterPlan:
         "test-00000-of-00001.parquet",
         "anom-00000-of-00001.parquet",
     )
+    declared_hashes = manifest.hashes or {}
+    missing_hashes = [name for name in artifact_names if name not in declared_hashes]
+    if missing_hashes:
+        raise AdapterContractError(
+            "StarEmbed manifest is missing pinned SHA-256 values for: "
+            + ", ".join(missing_hashes)
+        )
+    expected_sha256 = tuple(
+        str(declared_hashes[name]).lower() for name in artifact_names
+    )
+    invalid_hashes = [
+        name
+        for name, digest in zip(artifact_names, expected_sha256, strict=True)
+        if len(digest) != 64
+        or any(character not in "0123456789abcdef" for character in digest)
+    ]
+    if invalid_hashes:
+        raise AdapterContractError(
+            "StarEmbed manifest contains invalid SHA-256 values for: "
+            + ", ".join(invalid_hashes)
+        )
     plan = AdapterPlan(
         benchmark_id=manifest.benchmark_id,
         source_id=source.source_id,
@@ -120,6 +138,7 @@ def _star_embed_plan(manifest: BenchmarkManifest) -> AdapterPlan:
         urls=tuple(f"{base}/{name}" for name in artifact_names),
         destination_name=f"{manifest.benchmark_id}.snapshot",
         artifact_names=artifact_names,
+        expected_sha256=expected_sha256,
         query_manifest={
             "provider": "huggingface",
             "dataset": "StarEmbed/ZTF_40k",

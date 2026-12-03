@@ -433,3 +433,35 @@ def test_preview6_runtime_manifest_fails_closed_for_unadapted_in_scope_claim() -
             build_manifest=build_manifest,
             live_smoke_report=live_smoke,
         )
+
+
+def test_phase_alpha_bounded_source_workflow_is_manual_and_size_bounded() -> None:
+    workflow = (
+        ROOT / ".github" / "workflows" / "phase-alpha-bounded-source-evidence.yml"
+    ).read_text(encoding="utf-8")
+
+    assert "workflow_dispatch:" in workflow
+    assert "run_bounded_evidence:" in workflow
+    assert "default: false" in workflow
+    assert "inputs.run_bounded_evidence == true" in workflow
+    assert "scripts/acquire_external_source_evidence.py" in workflow
+    assert "python -m ztf_classifier.validation.source_probe" in workflow
+    assert "if-no-files-found: warn" in workflow
+    assert "acquire_frozen_reference_evidence.py" not in workflow
+    assert "frozen_reference" not in workflow
+    assert "timeout-minutes: 45" in workflow
+
+
+def test_phase_alpha_bounded_source_workflow_does_not_publish_raw_rows() -> None:
+    workflow = (
+        ROOT / ".github" / "workflows" / "phase-alpha-bounded-source-evidence.yml"
+    ).read_text(encoding="utf-8")
+    upload = workflow.split("Upload bounded source evidence", maxsplit=1)[1]
+
+    assert "source_probe.json" in upload
+    assert "source_partitions.json" in upload
+    assert "response.tsv.evidence.json" in upload
+    assert "alerce_reference/query.json" in upload
+    assert "ztf_dr24_source_subset/query.json" in upload
+    assert "ztf_dr24_source_subset/response.tsv\n" not in upload
+    assert "alerce_reference/response.tsv\n" not in upload

@@ -6,7 +6,7 @@
   "retrieval_date": "2026-09-25",
   "source_url": "https://huggingface.co/datasets/StarEmbed/ZTF_40k",
   "doi": "10.48550/arXiv.2510.06200",
-  "license": "MIT",
+  "license": "MIT (Hugging Face dataset-card declaration; upstream Catalina catalogue reuse terms remain unverified)",
   "object_id_column": "sourceid",
   "label_column": "class_str",
   "label_taxonomy": "StarEmbed seven-class taxonomy",
@@ -26,24 +26,57 @@
       "test",
       "anom"
     ],
-    "ood_split": "anom"
+    "ood_split": "anom",
+    "ood_split_semantics": "known-class OOD holdout; not generic astrophysical anomaly ground truth",
+    "raw_split_integrity_status": "FAIL",
+    "raw_split_findings": [
+      "one duplicate source ID within Train",
+      "one source ID overlaps Train and Test"
+    ],
+    "derived_group_safe_candidate": {
+      "status": "READY_FOR_FEATURE_ADAPTER_NOT_TRAINING_APPROVED",
+      "rows": {
+        "train": 27996,
+        "validation": 3967,
+        "test": 7953,
+        "anom": 1039
+      },
+      "rules": [
+        "preserve publisher split roles",
+        "require g and r bands",
+        "require at least 32 valid observations across both bands",
+        "exclude every occurrence of duplicate or cross-split source IDs",
+        "do not alter publisher raw split files"
+      ]
+    }
   },
   "leakage_exclusions": [
-    "source split boundaries are preserved",
-    "OOD anomaly objects are not used as in-distribution training labels"
+    "raw publisher split has duplicate and cross-split object-ID overlap; it must not be used as an accepted evaluation split",
+    "use only the separately versioned group-safe candidate after source and rights approval",
+    "preserve publisher source split boundaries",
+    "do not merge the anom split into in-distribution training"
   ],
   "preprocessing_contract": {
     "raw_lightcurve_arrays": "preserve source values",
+    "time_column": "mjd",
+    "time_semantics": "time scale and heliocentric correction are not established; not equivalent to DR24 HMJD",
     "no_fit_on_test": true
   },
   "input_contract": {
     "adapter": "star_embed_ztf_40k",
-    "revision": "resolve_at_acquisition",
+    "revision": "33046797fb619f93a991aa4e38a9dc36f27e2d24",
     "prediction_column": "y_pred"
   },
+  "hashes": {
+    "train-00000-of-00002.parquet": "6a84a4fe8706fa6cff2a908a2b3a0a89bab6e7d564fb53ebd56491757a8746bc",
+    "train-00001-of-00002.parquet": "73cdd608cc3c8e102817317e51fc079fff52de6f46bdcd0ed9a3a4e708cd672d",
+    "validation-00000-of-00001.parquet": "7652e00b09babff33f7a0ebcd3294e4854963b59f0c0d533115300c2aee64726",
+    "test-00000-of-00001.parquet": "4ef77d676d399f8ceb2d6ab9caa652206309e590ebf7196f4477443fb8fe7d2c",
+    "anom-00000-of-00001.parquet": "716f053acf17ff7697ec07fc886d75bc1440545f3c84459373541b566a0c83b1"
+  },
   "ground_truth_provenance": {
-    "kind": "expert-vetted/source labels",
-    "source": "StarEmbed",
+    "kind": "catalogue-derived labels; not per-object spectroscopic confirmations",
+    "source": "Catalina Surveys Periodic Variable Star Catalog (CSDR1); released-file lineage unresolved (paper DR23 vs public preparation script DR14)",
     "is_model_agreement": false
   },
   "reference_system_provenance": {

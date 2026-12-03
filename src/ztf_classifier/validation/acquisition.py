@@ -148,49 +148,30 @@ def _expected_hashes(request: AcquisitionRequest) -> tuple[str | None, ...]:
     return tuple(request.expected_sha256 for _ in request.urls)
 
 
-def _resolve_star_embed_urls(
+def _validate_star_embed_urls(
     urls: tuple[str, ...],
     query_manifest: dict[str, object] | None,
-    timeout_seconds: float,
-) -> tuple[tuple[str, ...], dict[str, object] | None]:
-    if not query_manifest or query_manifest.get("revision") != "resolve_at_acquisition":
-        return urls, query_manifest
-    import requests
-
-    response = requests.get(
-        "https://huggingface.co/api/datasets/StarEmbed/ZTF_40k",
-        timeout=timeout_seconds,
-        params=[("expand", "sha"), ("expand", "siblings")],
-    )
-    response.raise_for_status()
-    payload = response.json()
-    revision = payload.get("sha")
-    siblings = payload.get("siblings")
-    if not isinstance(revision, str) or len(revision) != 40:
-        raise AcquisitionError("Hugging Face did not return a valid dataset commit SHA")
-    names = tuple(query_manifest.get("artifact_names", ()))
-    if not names:
-        names = tuple(Path(url).name for url in urls)
-    available = {
-        Path(str(item.get("rfilename"))).name
-        for item in siblings or []
-        if isinstance(item, dict) and item.get("rfilename")
-    }
-    missing = [name for name in names if name not in available]
-    if missing:
+) -> tuple[tuple[str, ...], dict[str, object]]:
+    if not query_manifest:
+        raise AcquisitionError("StarEmbed acquisition requires a pinned query manifest")
+    revision = query_manifest.get("revision")
+    if not (
+        isinstance(revision, str)
+        and len(revision) == 40
+        and all(character in "0123456789abcdef" for character in revision.lower())
+    ):
         raise AcquisitionError(
-            "StarEmbed source artifacts missing from resolved revision: "
-            + ", ".join(missing)
+            "StarEmbed acquisition requires a pinned 40-character Hugging Face commit SHA; "
+            "resolve_at_acquisition is not allowed"
         )
-    resolved = tuple(
-        f"https://huggingface.co/datasets/StarEmbed/ZTF_40k/resolve/{revision}/data/{name}"
-        for name in names
+    expected_prefix = (
+        f"https://huggingface.co/datasets/StarEmbed/ZTF_40k/resolve/{revision.lower()}/"
     )
-    manifest = dict(query_manifest)
-    manifest["revision"] = revision
-    manifest["resolution"] = "Hugging Face dataset_info API"
-    manifest["artifact_names"] = list(names)
-    return resolved, manifest
+    if not urls or any(not url.startswith(expected_prefix) for url in urls):
+        raise AcquisitionError(
+            "StarEmbed acquisition URLs must be bound to the pinned commit SHA"
+        )
+    return urls, query_manifest
 
 
 def acquire_source(
@@ -214,15 +195,23 @@ def acquire_source(
             None,
             "canonical adapter is derived and requires a dedicated derivation runner",
         )
-    resolved_urls, resolved_query_manifest = (
-        _resolve_star_embed_urls(
-            request.urls, request.query_manifest, request.timeout_seconds
+    try:
+        resolved_urls, resolved_query_manifest = (
+            _validate_star_embed_urls(request.urls, request.query_manifest)
+            if request.source_id == "star_embed_ztf_40k"
+            else (request.urls, request.query_manifest)
         )
-        if request.source_id == "star_embed_ztf_40k"
-        else (request.urls, request.query_manifest)
-    )
-    for url in resolved_urls:
-        _validate_url(url)
+        for url in resolved_urls:
+            _validate_url(url)
+    except AcquisitionError as exc:
+        return AcquisitionResult(
+            request.benchmark_id,
+            source.source_id,
+            "BLOCKED_EXTERNAL",
+            None,
+            None,
+            str(exc),
+        )
 
     request = AcquisitionRequest(
         **{
