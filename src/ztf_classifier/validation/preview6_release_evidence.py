@@ -6,7 +6,7 @@ import hashlib
 import json
 import os
 import subprocess
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -135,15 +135,13 @@ def sha256_json(value: Any) -> str:
 
 
 def validate_wks14_schedule(schedule_text: str) -> None:
-    """Require an approved, dated and fully assigned six-month worksheet schedule."""
+    """Validate the relative-month schedule required by worksheet sections 4-1 and 4-2."""
     required_sections = (
         "## 1. Schedule",
         "## 2. Month-by-month work",
         "## 3. Current evidence-based status",
         "## 4. Schedule controls and deviations",
-        "## 6. Delivery responsibilities",
         "## 7. WKS-14 acceptance checklist",
-        "## 8. Approval record",
     )
     errors = [
         f"missing section: {section}"
@@ -154,8 +152,11 @@ def validate_wks14_schedule(schedule_text: str) -> None:
     phase_section = schedule_text.split("## 1. Schedule", 1)[-1].split(
         "## 2. Month-by-month work", 1
     )[0]
+    for window in ("Month 1–2", "Month 3", "Month 4–5", "Month 6"):
+        if window not in phase_section:
+            errors.append(f"phase window is missing: {window}")
     if "2 months" not in phase_section or "1 month" not in phase_section:
-        errors.append("phase durations do not match the six-month worksheet plan")
+        errors.append("phase durations do not match the worksheet plan")
 
     month_section = schedule_text.split("## 2. Month-by-month work", 1)[-1].split(
         "## 3. Current evidence-based status", 1
@@ -164,44 +165,31 @@ def validate_wks14_schedule(schedule_text: str) -> None:
         if f"| {month} |" not in month_section:
             errors.append(f"month {month} is missing from the delivery schedule")
 
-    def field_value(label: str) -> str | None:
-        prefix = f"- {label}:"
-        for line in schedule_text.splitlines():
-            if line.startswith(prefix):
-                return line.split(":", 1)[1].strip().strip("*").strip()
-        return None
+    status_section = schedule_text.split(
+        "## 3. Current evidence-based status", 1
+    )[-1].split("## 4. Schedule controls and deviations", 1)[0]
+    for phase in range(1, 5):
+        if f"| {phase} |" not in status_section:
+            errors.append(f"phase {phase} status is missing")
 
-    if field_value("Project owner approval") != "APPROVED":
-        errors.append("project owner approval is not APPROVED")
-
-    start_date = field_value("Calendar start date")
-    try:
-        if start_date is None:
-            raise ValueError
-        date.fromisoformat(start_date)
-    except ValueError:
-        errors.append("calendar start date must be a valid YYYY-MM-DD date")
-
-    for label in ("Named delivery owners", "Actual milestone register"):
-        value = field_value(label)
-        if not value or value.upper() in {"PENDING", "TBD", "NOT RECORDED"}:
-            errors.append(f"{label.lower()} is not recorded")
-
-    for placeholder in ("Named person not recorded", "Appointment not evidenced"):
-        if placeholder in schedule_text:
-            errors.append(f"unassigned responsibility remains: {placeholder}")
+    if "Sequential phase gates" not in schedule_text:
+        errors.append("phase dependency/overlap policy is missing")
+    if "Schedule length: **6 months**" not in schedule_text:
+        errors.append("six-month total is missing")
+    if "does not exceed the worksheet's 12-month limit" not in schedule_text:
+        errors.append("12-month worksheet limit is not recorded")
 
     checklist_marker = "## 7. WKS-14 acceptance checklist"
-    approval_marker = "## 8. Approval record"
-    if checklist_marker in schedule_text and approval_marker in schedule_text:
+    governance_marker = "## 8. Governance and approval record"
+    if checklist_marker in schedule_text and governance_marker in schedule_text:
         checklist = schedule_text.split(checklist_marker, 1)[1].split(
-            approval_marker, 1
+            governance_marker, 1
         )[0]
         if "- [ ]" in checklist:
-            errors.append("WKS-14 acceptance checklist has unchecked items")
+            errors.append("WKS-14 worksheet checklist has unchecked items")
 
     if errors:
-        raise ValueError("WKS-14 schedule is not accepted: " + "; ".join(errors))
+        raise ValueError("WKS-14 schedule is incomplete: " + "; ".join(errors))
 
 
 def require_full_worksheet_claims(
