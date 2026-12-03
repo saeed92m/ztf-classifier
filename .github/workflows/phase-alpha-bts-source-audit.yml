@@ -1,0 +1,170 @@
+name: Phase Alpha BTS Source Audit
+
+on:
+  push:
+    branches:
+      - "ci/heavy/wks02/**"
+    paths:
+      - ".github/workflows/phase-alpha-bts-source-audit.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase-alpha-bts-source-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit-bts-snapshot:
+    name: Pin public BTS transient classification snapshot
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Retrieve the public BTS transient sample as CSV
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/bts-audit" reports/phase_alpha/bts_source_audit
+          curl --fail --location --retry 2 --retry-all-errors --connect-timeout 20 --max-time 300 \
+            --dump-header "$RUNNER_TEMP/bts-audit/response_headers.txt" \
+            --output "$RUNNER_TEMP/bts-audit/bts_transients.csv" \
+            "https://sites.astro.caltech.edu/ztf/bts/explorer.php?subsample=trans&format=csv&nojunk=y"
+          test "$(stat -c '%s' "$RUNNER_TEMP/bts-audit/bts_transients.csv")" -gt 1000
+          test "$(stat -c '%s' "$RUNNER_TEMP/bts-audit/bts_transients.csv")" -lt 104857600
+
+      - name: Validate and summarize the pinned CSV without publishing source rows
+        run: |
+          python - <<'PY'
+          import csv
+          import hashlib
+          import json
+          import math
+          import os
+          from collections import Counter
+          from datetime import UTC, datetime
+          from pathlib import Path
+
+          root = Path(os.environ["RUNNER_TEMP"]) / "bts-audit"
+          out = Path("reports/phase_alpha/bts_source_audit")
+          out.mkdir(parents=True, exist_ok=True)
+          csv_path = root / "bts_transients.csv"
+          headers_path = root / "response_headers.txt"
+
+          digest = hashlib.sha256()
+          with csv_path.open("rb") as stream:
+              for block in iter(lambda: stream.read(1024 * 1024), b""):
+                  digest.update(block)
+          sha256 = digest.hexdigest()
+
+          raw = csv_path.read_text(encoding="utf-8-sig", errors="replace")
+          if raw.lstrip().startswith("<"):
+              raise SystemExit("BTS export returned HTML instead of CSV.")
+          reader = csv.DictReader(raw.splitlines())
+          headers = reader.fieldnames or []
+          if not headers:
+              raise SystemExit("BTS CSV has no header row.")
+
+          def normalize(value):
+              return "".join(ch.casefold() for ch in value if ch.isalnum())
+
+          normalized = {normalize(name): name for name in headers}
+          def find_column(*names):
+              for name in names:
+                  if normalize(name) in normalized:
+                      return normalized[normalize(name)]
+              return None
+
+          ztf_col = find_column("ZTF ID", "ztfid", "ztf_id")
+          tns_col = find_column("TNS ID", "tnsid", "tns_id")
+          type_col = find_column("Type", "classification", "class")
+          ra_col = find_column("RA", "right_ascension")
+          dec_col = find_column("Dec", "DEC", "declination")
+          peak_time_col = find_column("time", "peakdate", "peak_time")
+          if not all((ztf_col, type_col, ra_col, dec_col)):
+              raise SystemExit(f"Required BTS fields not found. Header: {headers!r}")
+
+          rows = 0
+          types = Counter()
+          duplicate_ids = 0
+          seen_ids = set()
+          missing_type = 0
+          missing_tns = 0
+          invalid_coordinates = 0
+          peak_times = []
+          for row in reader:
+              rows += 1
+              ztf_id = (row.get(ztf_col) or "").strip()
+              transient_type = (row.get(type_col) or "").strip()
+              if not transient_type:
+                  missing_type += 1
+              else:
+                  types[transient_type] += 1
+              if tns_col and not (row.get(tns_col) or "").strip():
+                  missing_tns += 1
+              if ztf_id:
+                  if ztf_id in seen_ids:
+                      duplicate_ids += 1
+                  seen_ids.add(ztf_id)
+              try:
+                  ra = float(row[ra_col])
+                  dec = float(row[dec_col])
+                  if not (math.isfinite(ra) and math.isfinite(dec) and 0 <= ra < 360 and -90 <= dec <= 90):
+                      invalid_coordinates += 1
+              except (TypeError, ValueError):
+                  invalid_coordinates += 1
+              if peak_time_col:
+                  try:
+                      peak_times.append(float(row[peak_time_col]))
+                  except (TypeError, ValueError):
+                      pass
+
+          headers_text = headers_path.read_text(encoding="utf-8", errors="replace")
+          content_type = next((line.split(":",1)[1].strip() for line in headers_text.splitlines() if line.casefold().startswith("content-type:")), None)
+          content_disposition = next((line.split(":",1)[1].strip() for line in headers_text.splitlines() if line.casefold().startswith("content-disposition:")), None)
+
+          manifest = {
+              "schema_version": "1.0",
+              "audit_id": "phase_alpha_bts_transient_csv_20261204",
+              "retrieved_at": datetime.now(UTC).isoformat(),
+              "source": "ZTF Bright Transient Survey Sample Explorer",
+              "source_url": "https://sites.astro.caltech.edu/ztf/bts/explorer.php?subsample=trans&format=csv&nojunk=y",
+              "documentation_url": "https://sites.astro.caltech.edu/ztf/bts/explorer_info.html",
+              "primary_paper": "https://arxiv.org/abs/2009.01242",
+              "source_snapshot_note": "The explorer search index reports that the database was reverted to March 2026; the BTS summary page is updated separately. This CSV hash pins the exact retrieved response.",
+              "reuse_status": "PUBLIC_ACCESS; NO_EXPLICIT_DATASET_LICENSE_FOUND; AUTHOR_CLARIFICATION_REQUESTED",
+              "training_approval": "NOT_GRANTED",
+              "http_response": {
+                  "content_type": content_type,
+                  "content_disposition": content_disposition,
+              },
+              "csv": {
+                  "bytes": csv_path.stat().st_size,
+                  "sha256": sha256,
+                  "headers": headers,
+                  "row_count": rows,
+                  "unique_ztf_ids": len(seen_ids),
+                  "duplicate_ztf_id_rows": duplicate_ids,
+                  "missing_type_rows": missing_type,
+                  "missing_tns_id_rows": missing_tns if tns_col else None,
+                  "invalid_coordinate_rows": invalid_coordinates,
+                  "peak_time_min": min(peak_times) if peak_times else None,
+                  "peak_time_max": max(peak_times) if peak_times else None,
+                  "type_counts": dict(types),
+              },
+              "interpretation": "This is a source qualification snapshot. Spectroscopic classifications are strong labels for the stated BTS sample, but subtype completeness, selection effects, reuse terms, and DR24 light-curve identity must be reviewed before training approval.",
+          }
+          (out / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+          print(json.dumps(manifest, indent=2, sort_keys=True))
+          PY
+
+      - name: Upload compact BTS source evidence only
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: phase-alpha-bts-source-audit-${{ github.sha }}
+          path: reports/phase_alpha/bts_source_audit/manifest.json
+          if-no-files-found: error
+          retention-days: 30
