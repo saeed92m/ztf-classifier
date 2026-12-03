@@ -451,6 +451,7 @@ def test_phase_alpha_bounded_source_workflow_is_manual_and_size_bounded() -> Non
     assert "frozen_reference" not in workflow
     assert "timeout-minutes: 45" in workflow
 
+
 def test_phase_alpha_bounded_source_workflow_does_not_publish_raw_rows() -> None:
     workflow = (
         ROOT / ".github" / "workflows" / "phase-alpha-bounded-source-evidence.yml"
