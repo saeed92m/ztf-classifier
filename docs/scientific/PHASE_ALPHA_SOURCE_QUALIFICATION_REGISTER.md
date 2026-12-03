@@ -137,24 +137,52 @@ The paper also shifts each light curve's time values by subtracting its first/mi
 
 ### 4.1 Rights boundary
 
-The Gaia DR3 variability-classifier table hosted by Gaia@AIP displays CC BY-NC 3.0 IGO. The LEAVES landing record displays CC BY 4.0. These notices do not by themselves prove that every upstream component inside the aggregate LEAVES package can be redistributed or used commercially under CC BY 4.0.
+The official NADC LEAVES DR1 record explicitly lists **CC BY 4.0**. The licence permits commercial reuse and adaptation subject to attribution, a link to the licence and indication of changes. The exact published label CSV was previously retrieved in the WKS-02 audit: 34,523,288 bytes, SHA-256 `ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8`. The bounded audit artifact records an exact hash match.
 
-**Required action:** keep a component-level provenance and rights map. Exclude Gaia-derived records from commercial training and redistribution until the applicable upstream rights are clarified in writing. Do not infer source component from class name alone. A legal/rights reviewer must record the decision.
+The Gaia DR3 variability-classifier table hosted by Gaia@AIP displays CC BY-NC 3.0 IGO. The LEAVES record's CC BY 4.0 is evidence for the LEAVES dataset as published, but the relationship between the aggregate licence and the upstream Gaia component has not been independently clarified.
 
-### 4.2 Data-quality and taxonomy blockers
+**Required action:** retain component-level provenance. The audited ASASSN-V-only pilot excludes GaiaID rows. Keep Gaia-derived records outside commercial training and redistribution until written clarification is obtained. Preserve LEAVES attribution and change notices. Do not infer source component from class name alone.
 
-The project’s prior audit of a supplied LEAVES label file reported 81 cross-band label conflicts, 409 unparseable identifiers and a 30-row difference from the publisher's stated aggregate. These figures are prior audit findings, not a fresh re-download result. The exact NADC download has not been re-hashed in this review.
+### 4.2 Data quality, taxonomy and bounded DR24 association
+
+The pinned LEAVES CSV audit records:
+- 1,112,515 ID/Band label rows; 1,100,564 unique IDs; 13 distinct class strings; zero null cells; zero exact duplicate rows.
+- 81 IDs with conflicting labels; all 81 are ASASSN-V.
+- 409 unparseable ASASSN-V designations; 375 have declination seconds equal to 60.0 and 34 have right-ascension seconds equal to 60.0. Preserve the original IDs. Do not normalize them by rounding. The upstream ASAS-SN catalogue has separate decimal J2000 coordinate fields that may support a canonical-coordinate workflow after source rights and provenance are verified.
+- 475,303 unique ASASSN-V IDs; 474,813 remain after excluding the 81 conflicted and 409 unparseable IDs.
+
+The apparent **30-count difference** is not evidence of 30 missing objects. The NADC summary reports light-curve counts (977,953 variable plus 134,592 non-variable = 1,112,545), while the downloaded CSV has ID/Band label-row grain. The available evidence does not prove these are the same counting unit. Keep the numerical difference recorded as unreconciled; do not infer missing objects or a source defect.
+
+The 13 CSV strings are not 13 independent leaf classes. The published hierarchy describes six superclasses and nine subclasses, plus Non-var. The observed strings are consistent with:
+- EB → EA/EW
+- RR → RRAB/RRC
+- LPV → M/SR
+- ROT, CEP and DSCT appearing at both hierarchy levels
+
+Preserve the original label level. Do not map a superclass to a leaf class without additional evidence.
+
+A bounded DR24 association pilot is documented in [PR #338](https://github.com/saeed92m/ztf-classifier/pull/338), workflow run [46424633726](https://github.com/saeed92m/ztf-classifier/actions/runs/46424633726), and same-filter OID probe [46427082638](https://github.com/saeed92m/ztf-classifier/actions/runs/46427082638). The evidence artifact was re-downloaded and inspected in this review.
+
+Pilot findings:
+- Fixed sample: 100 ASASSN-V IDs, seed 20261130; not stratified or representative. Class counts include SR 55/100, EW 13, EA 12, ROT 7, RRAB 6, M 4 and RRC 3.
+- 701 candidate DR24 OIDs. 64/100 source IDs have at least one candidate within 10 arcsec; 50/100 have a candidate within 1 arcsec; 36/100 have none within 10 arcsec.
+- Of the 50 sources with a candidate within 1 arcsec, 44 have multiple candidates within 1 arcsec. Only six have exactly one candidate within 1 arcsec; five of those also have other candidates in the 1–10 arcsec envelope.
+- 146 eligible g/r candidates within 1 arcsec have `ngoodobsrel > 0`; 16 i-band candidates were excluded from the g/r probe.
+- The bounded Lightcurves probe returned 10/10 selected OIDs, 3,668 epochs and 3,096 epochs with `catflags == 0`. Epoch counts matched Objects Table metadata.
+- A same-filter diagnostic retrieved two `zg` OIDs for each of five sources. Each pair has different field/rcid values and 0.034–0.133 arcsec positional separation. This is consistent with ZTF's per-filter/field/quadrant OID design; it does not prove physical identity.
+
+Every pilot record retains `identity_confirmed=false`. No proper-motion propagation or independent astrophysical adjudication was performed. The sample is class-imbalanced and cannot support a population-level match-rate claim.
 
 **Required action:**
-1. Retrieve the exact official file only after reviewing size and storage needs; compute SHA-256 and compare row counts.
-2. Preserve all source rows. Do not silently resolve cross-band conflicts.
-3. Keep parent classes and leaf classes separate; do not flatten the taxonomy into ten or thirteen peer classes.
-4. Preserve unparseable and unmatched identifiers in a ledger.
-5. Verify object identity before grouping light curves across surveys.
-6. Keep the ASAS-SN, Gaia and ZTF components separately identifiable.
-7. Build a documented taxonomy crosswalk with astrophysical review before any class-level metric is computed.
+1. Preserve the exact CSV hash and audit report.
+2. Keep all 81 conflicts and 409 unparseable IDs in the exclusion ledger.
+3. Resolve the 30-count grain difference only with a publisher-provided per-light-curve inventory or written clarification.
+4. Use canonical catalogue coordinates rather than parsing malformed designations, if the source and rights are verified.
+5. Define an uncertainty-aware source-to-OID association policy. Do not use nearest-only matching or collapse OIDs based only on angular separation.
+6. Obtain independent expert/catalogue adjudication for a fixed, class-aware sample; include proper-motion and epoch effects.
+7. Keep the 100-source pilot and 10-OID retrieval as bounded diagnostic evidence only.
 
-**Disposition:** supplementary cross-survey robustness candidate only. Not approved for commercial model training or direct DR24 transfer.
+**Disposition:** the LEAVES record licence and source-file hash are verified; the ASASSN-V-only source audit and bounded DR24 retrieval are PARTIAL. The cohort is **not approved for model training or independent evaluation** because physical identity is unconfirmed, label conflicts remain excluded, the fixed sample is not representative, and label semantics are catalogue-derived. GaiaID records remain excluded pending component-rights clarification.
 
 ## 5. ALeRCE — reference lane
 
@@ -360,3 +388,47 @@ For a class recall estimate of 5/10, the two-sided 95% Wilson interval is approx
 - Use object-level stratified bootstrap intervals for aggregate metrics, with the bootstrap design and random seed recorded.
 - Do not use this sample alone to claim broad survey-population generalization or to tune a production operating threshold.
 - Determine the required independent-cohort size from a predeclared target precision, expected class prevalence and acceptable confidence interval width. Do not choose sample size after seeing model results.
+
+
+## 14. ZTF Bright Transient Survey (BTS) — conditional spectroscopic reference lane
+
+Primary sources:
+- [Official BTS overview](https://sites.astro.caltech.edu/ztf/bts/bts.php)
+- [ZTF BTS survey page](https://www.ztf.caltech.edu/ztf-bts.html)
+- [BTS Sample Explorer documentation](https://sites.astro.caltech.edu/ztf/bts/explorer_info.html)
+- [TNS public-data and download FAQ](https://www.wis-tns.org/content/faq)
+- [IRSA public-data terms](https://irsa.ipac.caltech.edu/data_use_terms.html)
+
+The official BTS page describes a large spectroscopic transient programme. The current overview reports 11,870 spectroscopically confirmed transients brighter than 19 mag (11,726 supernovae and 144 other transients). This is strong candidate evidence for an **independent spectroscopic transient-evaluation lane**.
+
+### 14.1 Scientific value and limits
+
+BTS is not a complete sample of all ZTF objects:
+- It is primarily an extragalactic transient programme and does not aim to be complete for Galactic events or non-transients.
+- Spectroscopic follow-up is magnitude- and resource-limited. The survey's stated bright limits and follow-up strategy create a selection function.
+- The BTS overview notes that basic type classifications are reliable but subtype completeness is lower.
+- Some displayed class counts are hierarchical and overlap; for example, subtype counts may be included in parent categories.
+- The Sample Explorer is dynamic. Its current page includes a note that the database is reverted to March 2026. A reproducible experiment must pin and hash the exact snapshot used.
+
+**Permitted scientific role:** a separate, spectroscopically labelled reference/test lane for supported extragalactic transient classes after identity, taxonomy and rights review. BTS cannot provide a universal 15-class training cohort and cannot validate Galactic-variable or AGN performance.
+
+### 14.2 Third-party BTS cross-match candidates
+
+Two public candidates have been identified in the prior source audit:
+- [Hugging Face `hombit/ztf-bts-xmatch`](https://huggingface.co/datasets/hombit/ztf-bts-xmatch): the inspected page reported 10,311 rows and 35 type values, but its dataset card had an incomplete TODO description and no explicit data-file licence was verified.
+- [Zenodo record 10.5281/zenodo.21628415](https://doi.org/10.5281/zenodo.21628415): the prior audit reported 6,221 classified sources (5,113 AGN, 1,042 SN and 66 TDE). The SN/TDE labels cite BTS/TNS/manyTDE sources; the AGN labels are catalogue-derived rather than spectroscopic. The exact data-file reuse licence was not verified.
+
+The official BTS page and TNS FAQ establish public access paths, but the pages inspected do not by themselves establish a commercial reuse licence for every classification record or cross-matched file. IRSA's no-restriction statement for public archive data applies to public IRSA data; it does not automatically license third-party classification tables.
+
+### 14.3 Required qualification
+
+1. Obtain an immutable source revision and hashes for the exact table/files.
+2. Verify dataset-specific and upstream rights for commercial use, redistribution and model training.
+3. Preserve the distinction between spectroscopic classifications, catalogue-derived labels and uncertain/provisional types.
+4. Audit all 35 candidate type strings and map them to the project taxonomy without flattening parent/leaf classes.
+5. Quantify magnitude, sky, host, cadence, follow-up and class-selection effects.
+6. Match BTS ZTF IDs and coordinates to DR24 OIDs using an uncertainty-aware, epoch-aware method. Preserve ambiguous and unmatched records.
+7. Keep an untouched object-level test set and report BTS-only metrics separately from variable-star and ALeRCE lanes.
+
+**Disposition:** high-value candidate for a transient-only independent test set; not approved for download, redistribution, training or Preview 6 acceptance until exact file rights, source identity and taxonomy are verified. No BTS data were downloaded or admitted in this review.
+
