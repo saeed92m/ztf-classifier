@@ -2065,7 +2065,7 @@ async function loadDR24Explorer() {
 }
 async function showView(view, options = {}) {
   if (view !== "desktop-home" && systemCoreRefreshTimer !== null) {
-    window.clearInterval(systemCoreRefreshTimer);
+    window.clearTimeout(systemCoreRefreshTimer);
     systemCoreRefreshTimer = null;
   }
   document.querySelectorAll(".nav-item").forEach(item => item.classList.remove("active"));
