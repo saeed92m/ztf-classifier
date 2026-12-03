@@ -53,7 +53,9 @@ def test_star_embed_adapter_rejects_resolve_at_acquisition_revision() -> None:
     manifest = load("star_embed_ztf_40k")
     payload = manifest.to_dict()
     payload["input_contract"]["revision"] = "resolve_at_acquisition"
-    with pytest.raises(AdapterContractError, match="resolve_at_acquisition is not allowed"):
+    with pytest.raises(
+        AdapterContractError, match="resolve_at_acquisition is not allowed"
+    ):
         build_adapter_plan(BenchmarkManifest.from_dict(payload))
 
 
