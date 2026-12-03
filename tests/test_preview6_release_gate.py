@@ -18,6 +18,7 @@ from ztf_classifier.validation.preview6_release_evidence import (
     REQUIRED_WORKFLOWS,
     REPOSITORY_FILES,
     require_full_worksheet_claims,
+    validate_wks14_schedule,
     select_successful_run,
     verify_successful_jobs,
 )
@@ -325,3 +326,39 @@ def test_wks14_schedule_source_is_present_in_release_evidence_contract() -> None
         "docs/acceptance/PREVIEW6_SIX_MONTH_PHASE_SCHEDULE_2026-12-03.md"
     )
     assert (ROOT / schedule_path).is_file()
+
+
+def test_wks14_schedule_blocks_pending_owner_and_execution_records() -> None:
+    schedule_path = ROOT / REPOSITORY_FILES["phase_schedule_source"]
+    schedule_text = schedule_path.read_text(encoding="utf-8")
+
+    with pytest.raises(ValueError, match="project owner approval is not APPROVED"):
+        validate_wks14_schedule(schedule_text)
+
+
+def test_wks14_schedule_passes_only_after_approval_and_assignments() -> None:
+    schedule_path = ROOT / REPOSITORY_FILES["phase_schedule_source"]
+    schedule_text = schedule_path.read_text(encoding="utf-8")
+    approved_text = (
+        schedule_text.replace(
+            "- Project owner approval: **PENDING**",
+            "- Project owner approval: **APPROVED**",
+        )
+        .replace(
+            "- Calendar start date: **PENDING**",
+            "- Calendar start date: **2026-12-03**",
+        )
+        .replace(
+            "- Named delivery owners: **PENDING**",
+            "- Named delivery owners: **Recorded in section 6**",
+        )
+        .replace(
+            "- Actual milestone register: **PENDING**",
+            "- Actual milestone register: **Updated in section 3**",
+        )
+        .replace("Named person not recorded", "Assigned: Test Engineer")
+        .replace("Appointment not evidenced", "Assigned: Test Reviewer")
+        .replace("- [ ]", "- [x]")
+    )
+
+    validate_wks14_schedule(approved_text)
