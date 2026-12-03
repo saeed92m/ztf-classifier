@@ -96,8 +96,10 @@ def test_multi_artifact_acquisition_binds_all_artifacts(tmp_path):
 def test_star_embed_url_validation_rejects_unpinned_revision():
     revision = "resolve_at_acquisition"
     urls = (
-        "https://huggingface.co/datasets/StarEmbed/ZTF_40k/"
-        f"resolve/{revision}/data/train-00000-of-00002.parquet",
+        (
+            "https://huggingface.co/datasets/StarEmbed/ZTF_40k/"
+            f"resolve/{revision}/data/train-00000-of-00002.parquet"
+        ),
     )
     with pytest.raises(AcquisitionError, match="resolve_at_acquisition is not allowed"):
         _validate_star_embed_urls(urls, {"revision": revision})
@@ -114,8 +116,10 @@ def test_star_embed_url_validation_accepts_only_urls_bound_to_pinned_revision():
     assert manifest["revision"] == revision
 
     floating_urls = (
-        "https://huggingface.co/datasets/StarEmbed/ZTF_40k/"
-        "resolve/resolve_at_acquisition/data/train-00000-of-00002.parquet",
+        (
+            "https://huggingface.co/datasets/StarEmbed/ZTF_40k/"
+            "resolve/resolve_at_acquisition/data/train-00000-of-00002.parquet"
+        ),
     )
     with pytest.raises(
         AcquisitionError, match="must be bound to the pinned commit SHA"
@@ -129,8 +133,10 @@ def test_star_embed_acquisition_blocks_unpinned_revision_before_download(tmp_pat
         source_id="star_embed_ztf_40k",
         destination=tmp_path / "star_embed",
         urls=(
-            "https://huggingface.co/datasets/StarEmbed/ZTF_40k/"
-            "resolve/resolve_at_acquisition/data/train-00000-of-00002.parquet",
+            (
+                "https://huggingface.co/datasets/StarEmbed/ZTF_40k/"
+                "resolve/resolve_at_acquisition/data/train-00000-of-00002.parquet"
+            ),
         ),
         expected_sha256s=("a" * 64,),
         query_manifest={"revision": "resolve_at_acquisition"},
