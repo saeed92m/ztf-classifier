@@ -114,6 +114,7 @@ def test_windows_preview_release_publishes_runtime_evidence_assets() -> None:
         "release-assets/preview6-runtime-evidence-manifest.json",
         "release-assets/desktop-gui-smoke-test-build.json",
         "release-assets/desktop-gui-smoke-test-installed.json",
+        "release-assets/PREVIEW6_PHASE_SCHEDULE.md",
     ):
         assert asset in workflow
 
@@ -126,11 +127,15 @@ def test_windows_build_manifest_records_hashes_required_by_runtime_evidence() ->
         ROOT / "src" / "ztf_classifier" / "validation" / "preview6_release_evidence.py"
     ).read_text(encoding="utf-8")
 
+    assert 'release_scope_profile = "FULL_WORKSHEET_DEMONSTRATOR"' in workflow
+    assert 'Copy-Item -LiteralPath "docs/acceptance/PREVIEW6_SIX_MONTH_PHASE_SCHEDULE_2026-12-03.md" -Destination "dist/PREVIEW6_PHASE_SCHEDULE.md" -Force' in workflow
+
     for field in (
         "desktop_self_test_sha256",
         "gui_smoke_test_build_sha256",
         "gui_smoke_test_installed_sha256",
         "dependency_manifest_sha256",
+        "phase_schedule_sha256",
     ):
         assert field in workflow
         assert field in runtime_builder
