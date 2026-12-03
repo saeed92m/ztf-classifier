@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "preview6-worksheet-gate-20261203",
+  "objective": "Correct the Preview 6 acceptance gate so all WKS-01 through WKS-15 remain in scope, WKS-14 is documentary-only, and inclusion in scope is never treated as evidence or acceptance. Preserve the frozen UI and v0.2.0 baseline.",
+  "previous_knowledge_consumed": [
+    {"source": "Original Park acceptance worksheet AP-02-140503", "status": "VERIFIED", "detail": "WKS-01 through WKS-15 are the acceptance claims. The original six-month and budget grid is preserved; no phase-month allocation is inferred."},
+    {"source": "Project Owner scope decision", "status": "VERIFIED", "detail": "All 15 worksheet claims remain in Preview 6 scope. WKS-14 is documentary traceability only and is not a software feature."},
+    {"source": "Preview 5.5 UI freeze and v0.2.0 scientific baseline", "status": "VERIFIED", "detail": "No UI, feature schema, class order, model artifact or historical cutoff change is authorized by this gate correction."},
+    {"source": "Prior PR #351 and PR #355 review findings", "status": "VERIFIED", "detail": "Do not invent a six-month internal execution calendar, do not treat WKS-14 as an implementation feature, and do not accept worksheet inclusion as proof of delivery."}
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "feat/preview6-full-worksheet-gate-20261203",
+    "base_commit": "a2dfa305a14f91e9293681730849efadab60fadc",
+    "head_commit_before_cycle_record": "321c293fd81161751702895aeb3ba788e087f891",
+    "pull_request": 359,
+    "scientific_baseline": "v0.2.0 unchanged",
+    "desktop_baseline": "Preview 5.5 accepted UI unchanged"
+  },
+  "expected_improvement": [
+    "Require every worksheet claim WKS-01 through WKS-15 to be represented in the Preview 6 acceptance scope.",
+    "Keep WKS-14 documentary-only and preserve the original Park worksheet schedule without inferred phase dates.",
+    "Keep all evidence arrays empty until exact evidence is attached and reviewed.",
+    "Fail closed when a claim lacks evidence, a required adapter or an acceptance test.",
+    "Prevent inclusion in scope from being interpreted as completion or scientific acceptance."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {"status": "NOT_MEASURED", "reason": "This change corrects acceptance scope and gate behavior; it does not validate scientific data or model outputs."},
+      "reproducibility": {"status": "NOT_MEASURED", "reason": "No scientific experiment or external data acquisition was performed in this cycle."},
+      "scientific_validity": {"status": "NOT_MEASURED", "reason": "The gate preserves scientific evidence requirements but does not provide that evidence."},
+      "reliability": {"status": "NOT_MEASURED", "reason": "No installed-product workflow or production runtime was evaluated."}
+    },
+    "trade_off": "The gate deliberately remains strict. Missing evidence leaves claims NOT_VERIFIED or BLOCKED rather than allowing a green status from scope inclusion."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": true,
+    "blocker": "The worksheet gate is a scope control only. No WKS claim is scientifically accepted by this change; Preview 6 readiness remains unverified.",
+    "evidence": [
+      "The scientific validation workflow passed its benchmark and lifecycle contract tests on commit 321c293fd81161751702895aeb3ba788e087f891.",
+      "The Product Scope Audit passed on the same commit.",
+      "CodeQL passed on the same commit.",
+      "Ruff format and Ruff lint passed on the same commit.",
+      "The full CI lifecycle gate initially failed because this PR had no cycle record; this record is added to satisfy the traceability contract, not to change any scientific acceptance status."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The previous acceptance scope could exclude worksheet claims and treat documentary work as an implementation feature.",
+      "A scope matrix alone could be misread as acceptance unless the gate requires claim-specific evidence and tests.",
+      "A green scope/contract test cannot establish the full installed scientific prototype."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "All WKS-01 through WKS-15 remain in Preview 6 scope.",
+      "WKS-14 is documentary traceability only; it does not authorize a new internal execution schedule or become a software feature.",
+      "Every claim requires its own evidence and acceptance test; inclusion in scope is not acceptance.",
+      "The worksheet gate must fail closed when evidence is absent.",
+      "The original Park worksheet schedule remains unchanged and no phase-month allocation is inferred."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "No WKS claim is accepted by this scope correction.",
+      "The full Park acceptance worksheet must still be demonstrated in the installed product.",
+      "Scientific claims require source-backed evidence and independent validation.",
+      "WKS-11 through WKS-13 and WKS-15 require product-level execution evidence in the appropriate phase."
+    ],
+    "evidence": []
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "Use this gate as a fail-closed scope contract, not as a completion report.",
+    "Do not mark any WKS claim PASS without exact evidence and acceptance tests.",
+    "Keep WKS-14 documentary-only.",
+    "Do not invent phase dates or modify the original Park worksheet schedule.",
+    "Preserve the frozen Preview 5.5 UI and v0.2.0 baseline.",
+    "Do not merge or publish until the Project Owner authorizes it and all applicable checks pass."
+  ]
+}
