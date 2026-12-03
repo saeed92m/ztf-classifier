@@ -479,31 +479,44 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
                 }"""
             )
 
-            invalid_json_intercepts: list[str] = []
-
-            def fulfill_invalid_json(route: object) -> None:
-                request_url = route.request.url  # type: ignore[attr-defined]
-                if "/v1/dr24/lightcurves" in request_url:
-                    invalid_json_intercepts.append(request_url)
-                    route.fulfill(  # type: ignore[attr-defined]
-                        status=200,
-                        content_type="application/json",
-                        body="{invalid-json",
-                    )
-                else:
-                    route.continue_()  # type: ignore[attr-defined]
-
-            page.route("**/*", fulfill_invalid_json)
+            page.evaluate(
+                """() => {
+                    const originalFetch = window.fetch.bind(window);
+                    window.__dr24OriginalFetch = originalFetch;
+                    window.__invalidJsonFetchIntercepted = false;
+                    window.fetch = async (input, init) => {
+                        const url = typeof input === "string" ? input : input.url;
+                        if (url.includes("/v1/dr24/lightcurves")) {
+                            window.__invalidJsonFetchIntercepted = true;
+                            return new Response("{invalid-json", {
+                                status: 200,
+                                headers: {
+                                    "Content-Type": "application/json",
+                                    "Content-Length": "13"
+                                }
+                            });
+                        }
+                        return originalFetch(input, init);
+                    };
+                }"""
+            )
             page.locator("#dr24ObjectIds").fill("808")
             page.locator("#dr24LoadButton").click()
             page.wait_for_function(
                 "() => document.querySelector('#dr24Progress')?.dataset.state === 'error'",
                 timeout=10_000,
             )
-            assert invalid_json_intercepts
+            assert page.evaluate("window.__invalidJsonFetchIntercepted") is True
             assert page.locator("#dr24ProgressValue").inner_text() == "Failed"
             assert "100%" not in page.evaluate("window.__dr24ProgressValueHistory")
-            page.unroute("**/*", fulfill_invalid_json)
+            page.evaluate(
+                """() => {
+                    if (window.__dr24OriginalFetch) {
+                        window.fetch = window.__dr24OriginalFetch;
+                        delete window.__dr24OriginalFetch;
+                    }
+                }"""
+            )
             page.locator('[data-view="desktop-export"]').click()
             assert page.locator("#desktopDownloadJson").is_enabled()
 
