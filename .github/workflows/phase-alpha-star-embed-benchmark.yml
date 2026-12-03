@@ -1,0 +1,88 @@
+name: Phase Alpha StarEmbed Benchmark
+
+on:
+  push:
+    branches:
+      - "ci/heavy/wks05/**"
+    paths:
+      - ".github/workflows/phase-alpha-star-embed-benchmark.yml"
+      - "scripts/research/phase_alpha_star_embed_benchmark.py"
+      - "docs/scientific/PHASE_ALPHA_STAR_EMBED_RESEARCH_DECISION_2026-12-04.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase-alpha-star-embed-benchmark-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  benchmark:
+    name: Reproduce curated seven-class benchmark
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      OMP_NUM_THREADS: "4"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      NUMEXPR_NUM_THREADS: "1"
+      PYTHONUNBUFFERED: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Validate research script syntax
+        run: python -m py_compile scripts/research/phase_alpha_star_embed_benchmark.py
+
+      - name: Install research-only dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy pandas scipy scikit-learn xgboost lightgbm pyarrow astropy shap joblib
+
+      - name: Download immutable StarEmbed source snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/star_embed"
+          base="https://huggingface.co/datasets/StarEmbed/ZTF_40k/resolve/33046797fb619f93a991aa4e38a9dc36f27e2d24"
+          for file in \
+            train-00000-of-00002.parquet \
+            train-00001-of-00002.parquet \
+            validation-00000-of-00001.parquet \
+            test-00000-of-00001.parquet \
+            anom-00000-of-00001.parquet
+          do
+            curl --fail --location --retry 2 --retry-all-errors --connect-timeout 20 --max-time 900 \
+              --output "$RUNNER_TEMP/star_embed/$file" "$base/$file?download=true"
+          done
+          cat > "$RUNNER_TEMP/star_embed/SHA256SUMS" <<'EOF'
+          6a84a4fe8706fa6cff2a908a2b3a0a89bab6e7d564fb53ebd56491757a8746bc  train-00000-of-00002.parquet
+          73cdd608cc3c8e102817317e51fc079fff52de6f46bdcd0ed9a3a4e708cd672d  train-00001-of-00002.parquet
+          7652e00b09babff33f7a0ebcd3294e4854963b59f0c0d533115300c2aee64726  validation-00000-of-00001.parquet
+          4ef77d676d399f8ceb2d6ab9caa652206309e590ebf7196f4477443fb8fe7d2c  test-00000-of-00001.parquet
+          716f053acf17ff7697ec07fc886d75bc1440545f3c84459373541b566a0c83b1  anom-00000-of-00001.parquet
+          EOF
+          cd "$RUNNER_TEMP/star_embed"
+          sha256sum --check SHA256SUMS
+
+      - name: Extract features, train and evaluate
+        run: |
+          python scripts/research/phase_alpha_star_embed_benchmark.py \
+            --data-dir "$RUNNER_TEMP/star_embed" \
+            --output-dir reports/phase_alpha/star_embed_benchmark
+
+      - name: Upload compact scientific evidence only
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: phase-alpha-star-embed-benchmark-${{ github.sha }}
+          path: reports/phase_alpha/star_embed_benchmark/
+          if-no-files-found: error
+          retention-days: 30
