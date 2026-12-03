@@ -1,3 +1,4 @@
+# Source acquisition records provenance and retrieval integrity only; it does not establish scientific validity.
 """Acquire live source-backed DR24 and ALeRCE evidence.
 
 DR24 is acquired from IRSA's official HATS Objects Table through its secondary
