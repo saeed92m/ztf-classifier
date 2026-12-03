@@ -3,7 +3,7 @@
 - Worksheet: AP-02-140503
 - Prepared: 2026-12-03
 - Basis: Sections 4-1 and 4-2 of the submitted Park acceptance worksheet
-- Status: **Planning baseline prepared; owner approval and calendar start date pending**
+- Status: **Worksheet sections 4-1 and 4-2 completed; owner approval and calendar start date pending**
 - Schedule length: **6 months**
 - Sequencing: **Sequential phase gates**. A phase may begin only when its required inputs from the previous phase are accepted. Documentation and UI work may proceed in parallel when they do not depend on unvalidated scientific outputs.
 
