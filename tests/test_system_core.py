@@ -104,3 +104,72 @@ def test_system_core_api_and_workbench_contract() -> None:
     assert ".system-core-dot.active" in styles.text
     assert ".system-core-dot.off" in styles.text
     assert ".dr24-progress-fill.is-indeterminate" in styles.text
+
+def test_npu_reports_off_only_when_no_matching_device_is_present(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(system_core.os, "name", "nt")
+    monkeypatch.setattr(system_core.shutil, "which", lambda _: "powershell")
+    monkeypatch.setattr(
+        system_core,
+        "_run_command",
+        lambda *args, **kwargs: SimpleNamespace(returncode=0, stdout=""),
+    )
+
+    result = system_core._npu_status()
+
+    assert result["mode"] == "Off"
+    assert result["active"] is False
+
+
+def test_npu_reports_unknown_when_device_has_no_activity_counter(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(system_core.os, "name", "nt")
+    monkeypatch.setattr(system_core.shutil, "which", lambda _: "powershell")
+    monkeypatch.setattr(
+        system_core,
+        "_run_command",
+        lambda *args, **kwargs: SimpleNamespace(
+            returncode=0, stdout="Intel AI Boost"
+        ),
+    )
+    monkeypatch.setattr(system_core, "_windows_counter_value", lambda _: None)
+
+    result = system_core._npu_status()
+
+    assert result["mode"] == "Unknown"
+    assert result["active"] is None
+
+
+@pytest.mark.parametrize(
+    ("load", "expected_mode", "expected_active"),
+    [(0.0, "Standby", False), (7.5, "Active", True)],
+)
+def test_npu_activity_counter_maps_to_active_or_standby(
+    monkeypatch: pytest.MonkeyPatch,
+    load: float,
+    expected_mode: str,
+    expected_active: bool,
+) -> None:
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(system_core.os, "name", "nt")
+    monkeypatch.setattr(system_core.shutil, "which", lambda _: "powershell")
+    monkeypatch.setattr(
+        system_core,
+        "_run_command",
+        lambda *args, **kwargs: SimpleNamespace(
+            returncode=0, stdout="Intel AI Boost"
+        ),
+    )
+    monkeypatch.setattr(system_core, "_windows_counter_value", lambda _: load)
+
+    result = system_core._npu_status()
+
+    assert result["mode"] == expected_mode
+    assert result["active"] is expected_active
