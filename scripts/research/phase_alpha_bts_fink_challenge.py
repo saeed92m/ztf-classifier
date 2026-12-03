@@ -165,15 +165,21 @@ def object_summary(item: dict[str, Any], rows: list[dict[str, Any]]) -> dict[str
         "bts_peak_jd": peak_jd,
         "nearest_valid_detection": nearest,
         "valid_detections_within_30_days_of_peak": len(within_30),
-        "pre_peak_median_mag_30_to_90_days": float(np.median(pre_peak)) if pre_peak else None,
-        "post_peak_median_mag_30_to_90_days": float(np.median(post_peak)) if post_peak else None,
+        "pre_peak_median_mag_30_to_90_days": float(np.median(pre_peak))
+        if pre_peak
+        else None,
+        "post_peak_median_mag_30_to_90_days": float(np.median(post_peak))
+        if post_peak
+        else None,
         "coordinate_separation_arcsec": coordinate_separation,
     }
 
 
 def main() -> None:
     manifest_path = Path("configs/benchmarks/bts_fink_challenge_20261204.json")
-    out_dir = Path(os.environ.get("BTS_OUTPUT_DIR", "reports/phase_alpha/bts_fink_challenge"))
+    out_dir = Path(
+        os.environ.get("BTS_OUTPUT_DIR", "reports/phase_alpha/bts_fink_challenge")
+    )
     out_dir.mkdir(parents=True, exist_ok=True)
     source = read_manifest(manifest_path)
     objects = source["objects"]
@@ -214,7 +220,9 @@ def main() -> None:
         results = []
         returned_ids = set()
         for item in objects:
-            object_rows = [row for row in rows if row.get("i:objectId") == item["ztf_id"]]
+            object_rows = [
+                row for row in rows if row.get("i:objectId") == item["ztf_id"]
+            ]
             if object_rows:
                 returned_ids.add(item["ztf_id"])
             results.append(object_summary(item, object_rows))
@@ -225,31 +233,37 @@ def main() -> None:
             group_objects = [item for item in results if item["group"] == group]
             group_counts[group] = {
                 "objects_requested": len(group_objects),
-                "objects_returned": sum(item["alert_rows"] > 0 for item in group_objects),
-                "valid_detections": sum(item["valid_detections"] for item in group_objects),
+                "objects_returned": sum(
+                    item["alert_rows"] > 0 for item in group_objects
+                ),
+                "valid_detections": sum(
+                    item["valid_detections"] for item in group_objects
+                ),
             }
 
         status = "ACQUIRED" if not missing_ids else "PARTIAL"
-        base_report.update({
-            "status": status,
-            "api": {
-                **base_report["api"],
-                "returned_alert_rows": len(rows),
-                "returned_object_count": len(returned_ids),
-                "requested_object_count": len(object_ids),
-                "missing_object_ids": missing_ids,
-            },
-            "group_summary": group_counts,
-            "objects": results,
-            "interpretation": [
-                "This is a manually curated case-study sample, not a representative or statistically powered test set.",
-                "BTS/TNS types are the reference labels. Fink classifier outputs were not requested or used.",
-                "Fink photometry is alert-stream data, not the DR24 Objects Table. Preserve source-native JD and quality tags.",
-                "The API response includes valid detections, upper limits and bad-quality alerts. Only valid detections were used for peak-coverage summaries.",
-                "Direct ZTF object-ID matching plus coordinate and peak-time checks provide identity evidence; they do not prove that every alert epoch is complete.",
-                "This diagnostic does not approve training, production use, or a generic astrophysical-anomaly claim.",
-            ],
-        })
+        base_report.update(
+            {
+                "status": status,
+                "api": {
+                    **base_report["api"],
+                    "returned_alert_rows": len(rows),
+                    "returned_object_count": len(returned_ids),
+                    "requested_object_count": len(object_ids),
+                    "missing_object_ids": missing_ids,
+                },
+                "group_summary": group_counts,
+                "objects": results,
+                "interpretation": [
+                    "This is a manually curated case-study sample, not a representative or statistically powered test set.",
+                    "BTS/TNS types are the reference labels. Fink classifier outputs were not requested or used.",
+                    "Fink photometry is alert-stream data, not the DR24 Objects Table. Preserve source-native JD and quality tags.",
+                    "The API response includes valid detections, upper limits and bad-quality alerts. Only valid detections were used for peak-coverage summaries.",
+                    "Direct ZTF object-ID matching plus coordinate and peak-time checks provide identity evidence; they do not prove that every alert epoch is complete.",
+                    "This diagnostic does not approve training, production use, or a generic astrophysical-anomaly claim.",
+                ],
+            }
+        )
     except Exception as exc:
         base_report["status"] = "SOURCE_UNAVAILABLE"
         base_report["error"] = f"{type(exc).__name__}: {exc}"
@@ -257,20 +271,30 @@ def main() -> None:
             base_report["api"]["response_prefix"] = response.text[:500]
 
     (out_dir / "manifest.json").write_text(
-        json.dumps(native(base_report), indent=2, sort_keys=True, allow_nan=False) + "\n",
+        json.dumps(native(base_report), indent=2, sort_keys=True, allow_nan=False)
+        + "\n",
         encoding="utf-8",
     )
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
         stream.write(f"source_status={base_report['status']}\n")
-    print(json.dumps(native({
-        "status": base_report["status"],
-        "requested": len(object_ids),
-        "returned": base_report.get("api", {}).get("returned_object_count", 0),
-        "missing": base_report.get("api", {}).get("missing_object_ids", []),
-        "rows": base_report.get("api", {}).get("returned_alert_rows", 0),
-        "error": base_report.get("error"),
-        "group_summary": base_report.get("group_summary", {}),
-    }), indent=2))
+    print(
+        json.dumps(
+            native(
+                {
+                    "status": base_report["status"],
+                    "requested": len(object_ids),
+                    "returned": base_report.get("api", {}).get(
+                        "returned_object_count", 0
+                    ),
+                    "missing": base_report.get("api", {}).get("missing_object_ids", []),
+                    "rows": base_report.get("api", {}).get("returned_alert_rows", 0),
+                    "error": base_report.get("error"),
+                    "group_summary": base_report.get("group_summary", {}),
+                }
+            ),
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":
