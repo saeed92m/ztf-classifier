@@ -136,7 +136,7 @@ def _npu_status() -> dict[str, Any]:
     # the NPU performance counter when the driver exposes it.
     detect_script = (
         "$device=Get-PnpDevice -PresentOnly -ErrorAction Stop | "
-        "Where-Object { $_.FriendlyName -match '(?i)npu|neural processor|ai accelerator' } | "
+        "Where-Object { $_.FriendlyName -match '(?i)npu|neural processor|ai accelerator|ai boost|hexagon|amd xDNA' } | "
         "Select-Object -First 1 -ExpandProperty FriendlyName; "
         "if ($device) { [Console]::Out.Write($device) }"
     )
