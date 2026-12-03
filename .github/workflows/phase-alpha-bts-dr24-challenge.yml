@@ -1,0 +1,58 @@
+name: Phase Alpha BTS DR24 Challenge
+
+on:
+  push:
+    branches:
+      - "ci/heavy/wks08/**"
+    paths:
+      - ".github/workflows/phase-alpha-bts-dr24-challenge.yml"
+      - "scripts/research/phase_alpha_bts_dr24_challenge.py"
+      - "configs/benchmarks/bts_fink_challenge_20261204.json"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase-alpha-bts-dr24-challenge-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  retrieve-dr24:
+    name: Verify BTS positions against DR24 light curves
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install minimal research dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install requests==2.32.5 astropy==7.2.0 numpy==2.2.6
+
+      - name: Validate script syntax
+        run: python -m py_compile scripts/research/phase_alpha_bts_dr24_challenge.py
+
+      - name: Query DR24 cone light curves
+        id: retrieve
+        run: python scripts/research/phase_alpha_bts_dr24_challenge.py
+
+      - name: Upload compact DR24 evidence only
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: phase-alpha-bts-dr24-challenge-${{ github.sha }}
+          path: reports/phase_alpha/bts_dr24_challenge/manifest.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Fail closed if the DR24 API was unavailable
+        if: steps.retrieve.outputs.source_status == 'SOURCE_UNAVAILABLE'
+        run: |
+          echo "DR24 source status: SOURCE_UNAVAILABLE"
+          exit 1
