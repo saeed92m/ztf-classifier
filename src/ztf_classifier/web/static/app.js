@@ -9,6 +9,7 @@ let desktopRawExportPersisted = false;
 const desktopDr24Sessions = new Map();
 let desktopActiveWorkspaceId = null;
 let desktopDr24Session = null;
+let systemCoreRefreshTimer = null;
 
 function activateDesktopDr24Session(workspaceId) {
   const id = workspaceId || null;
@@ -389,6 +390,64 @@ const titles = {
   "desktop-help": ["Help", "User guide and scientific scope"],
 };
 
+function renderSystemCore(payload) {
+  const root = document.getElementById("systemCoreMetrics");
+  if (!root) return;
+  if (!payload) {
+    root.innerHTML = '<p class="muted">System telemetry unavailable.</p>';
+    return;
+  }
+  const percentTile = (label, item, key) => {
+    const valid = item && item.status === "available" &&
+      Number.isFinite(item.load_percent);
+    const value = valid ? Math.max(0, Math.min(100, item.load_percent)) : null;
+    const level = value === null ? "unknown" :
+      value <= 33 ? "low" : value <= 67 ? "medium" : "high";
+    const shown = value === null ? "N/A" : value.toFixed(1) + "%";
+    const active = key === "gpu" && item?.active === true;
+    const dot = key === "gpu"
+      ? '<i class="system-core-dot ' + (item?.active === null ? "unknown" : active ? "active" : "off") + '" aria-hidden="true"></i>'
+      : "";
+    const note = value === null
+      ? escapeHtml(item?.status || "unavailable")
+      : (key === "gpu" && item.measurement === "maximum_engine_utilization"
+        ? "maximum engine" : "current load");
+    return '<div class="system-core-item" data-metric="' + key + '">' +
+      '<div class="system-core-heading"><span>' + dot + escapeHtml(label) +
+      '</span><strong class="system-core-value ' + level + '">' + shown + '</strong></div>' +
+      '<div class="system-core-track" aria-hidden="true"><span class="system-core-fill ' +
+      level + '" style="width:' + (value === null ? "0" : value) + '%"></span></div>' +
+      '<small>' + note + '</small></div>';
+  };
+  const npu = payload.npu || {};
+  const npuMode = ["Active", "Standby", "Off"].includes(npu.mode) ? npu.mode : "Unknown";
+  const npuClass = npuMode === "Active" ? "active" :
+    npuMode === "Standby" ? "standby" :
+      npuMode === "Off" ? "off" : "unknown";
+  const npuDot = npuMode === "Active" ? "active" :
+    npuMode === "Unknown" ? "unknown" : "off";
+  root.innerHTML = [
+    percentTile("CPU Load", payload.cpu, "cpu"),
+    percentTile("GPU Load", payload.gpu, "gpu"),
+    '<div class="system-core-item" data-metric="npu">' +
+      '<div class="system-core-heading"><span><i class="system-core-dot ' + npuDot +
+      '" aria-hidden="true"></i>NPU Mode</span><strong class="system-core-mode ' +
+      npuClass + '">' + escapeHtml(npuMode) + '</strong></div>' +
+      '<div class="system-core-track system-core-mode-track"><span class="system-core-fill ' +
+      npuClass + '" style="width:' + (npuMode === "Active" ? "100" : "0") +
+      '%"></span></div><small>' + escapeHtml(npu.status || "status unavailable") + '</small></div>',
+    percentTile("RAM Load", payload.ram, "ram")
+  ].join("");
+}
+function startSystemCorePolling() {
+  if (systemCoreRefreshTimer !== null) window.clearInterval(systemCoreRefreshTimer);
+  const refresh = () => fetchJson("/v1/system-core")
+    .then(renderSystemCore)
+    .catch(() => renderSystemCore(null));
+  systemCoreRefreshTimer = window.setInterval(refresh, 5000);
+  void refresh();
+}
+
 async function renderDesktopHome() {
   mainCanvas.innerHTML = [
     '<section class="mission-banner">',
@@ -435,9 +494,9 @@ async function renderDesktopHome() {
         '<div class="mission-panel-header"><div><div class="mission-panel-title"><span class="panel-symbol">◷</span>Recent operations</div><div class="mission-panel-subtitle">Recorded asynchronous analysis jobs</div></div><button class="mission-link-button" id="missionOpenJobs" type="button">View all <span aria-hidden="true">→</span></button></div>',
         '<div id="missionRecentOperations" class="mission-list"><p class="muted">Loading analysis jobs…</p></div>',
       '</article>',
-      '<article class="mission-panel mission-health-panel">',
-        '<div class="mission-panel-header"><div><div class="mission-panel-title"><span class="panel-symbol">♡</span>System health</div><div class="mission-panel-subtitle">Checks reported by local services</div></div></div>',
-        '<div id="missionHealthRows" class="mission-health-rows"><p class="muted">Checking local services…</p></div>',
+      '<article class="mission-panel mission-health-panel system-core-panel">',
+        '<div class="mission-panel-header"><div><div class="mission-panel-title"><span class="panel-symbol">◉</span>System Core</div><div class="mission-panel-subtitle">Live hardware telemetry · monitoring only</div></div></div>',
+        '<div id="systemCoreMetrics" class="system-core-metrics"><p class="muted">Reading system telemetry…</p></div>',
       '</article>',
     '</section>',
     '<div class="mission-footer-note">Scientific data and status values come from the local API. Missing evidence remains visible and is never shown as PASS.</div>'
@@ -455,7 +514,8 @@ async function renderDesktopHome() {
     fetchJson("/v1/model"),
     fetchJson("/v1/scientific-validation"),
     fetchJson("/v1/jobs?limit=5"),
-    fetchJson("/v1/catalog/results?limit=8")
+    fetchJson("/v1/catalog/results?limit=8"),
+    fetchJson("/v1/system-core")
   ]);
   const valueAt = index => requests[index].status === "fulfilled" ? requests[index].value : null;
   const health = valueAt(0);
@@ -465,6 +525,8 @@ async function renderDesktopHome() {
   const gate = valueAt(4);
   const jobsPage = valueAt(5);
   const catalog = valueAt(6);
+  renderSystemCore(valueAt(7));
+  startSystemCorePolling();
   const activeWorkspace = activeResponse?.workspace || null;
   const lastOperation = activeWorkspace?.last_operation || null;
   const jobs = Array.isArray(jobsPage?.items) ? jobsPage.items : [];
