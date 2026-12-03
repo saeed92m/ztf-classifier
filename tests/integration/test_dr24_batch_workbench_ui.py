@@ -202,7 +202,7 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
             assert page.locator(".mission-banner").is_visible()
             assert page.locator(".mission-metrics .mission-metric").count() == 4
             assert page.locator("#missionStatusRows .mission-status-row").count() == 5
-            assert page.get_by_text("System Core", exact=True).is_visible()
+            assert page.locator(".system-core-panel").is_visible()
             page.wait_for_function(
                 "() => document.querySelectorAll('#systemCoreMetrics .system-core-item').length === 4",
                 timeout=10_000,
