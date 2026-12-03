@@ -12,7 +12,7 @@ Preview 6 is acceptable only when the installed Windows application can demonstr
 
 All 15 worksheet items WKS-01 through WKS-15 remain visible in the acceptance ledger. Each applicable functional claim must have an operational demonstration and inspectable evidence. A claim is PASS only after exact-release-commit evidence has been reviewed. Otherwise it remains BLOCKED or PARTIAL and must not be presented as complete.
 
-WKS-14 is accepted through evidence of the four planned phases, their outputs, schedule, completion status and deviations. It is a delivery-plan claim, not a model feature.
+WKS-14 is documentary-only. Preserve the original submitted AP-02-140503 worksheet without edits. Record the four phase names, their stated durations, budgets and outputs, then map actual evidence and deviations to those original entries. The submitted month-by-month grid has no phase start/end assignments. Do not invent month allocations, overlaps, dates or a replacement internal execution calendar. WKS-14 is not a software feature.
 
 ## 2. Full worksheet acceptance matrix
 
@@ -31,7 +31,7 @@ WKS-14 is accepted through evidence of the four planned phases, their outputs, s
 | WKS-11 | Installable application and analytical dashboard | Install and launch on clean supported Windows; run the complete scientific workflow from the GUI | Installer hash/signature status, clean-machine install/launch/uninstall evidence, GUI demonstration recording/logs, failure states and end-to-end acceptance script |
 | WKS-12 | API and batch processing | Expose the same validated workflow through API and bounded batch operations | API contract tests, authentication/error handling, batch parity with GUI, deterministic outputs, provenance and resource-limit evidence |
 | WKS-13 | Reports and exports | Generate downloadable scientific reports and machine-readable results from persisted runs | Report/export examples with source, dataset, model, schema, metrics, limitations and hashes; round-trip and reproducibility tests |
-| WKS-14 | Four phases and six-month delivery plan | Show the status of each planned phase and its outputs against the worksheet schedule | Phase-to-artifact mapping, dated milestones, completed/remaining outputs, deviations and owner review |
+| WKS-14 | Four submitted phases and six-month total | Preserve the original worksheet. Provide a documentary mapping from each of its four phases, stated duration, budget and planned output to actual artifacts and recorded deviations. Do not assign months to phases because the submitted month grid is blank. | Unaltered submitted worksheet; phase-to-artifact traceability; actual completion/deviation record; owner review. No invented dates or internal schedule. |
 | WKS-15 | Documentation and commercialization preparation | Provide complete user/developer documentation and truthful software-registration, licensing and commercialization status | User manual, quick start, API/developer docs, model/data cards, release notes, support/upgrade instructions, rights/licensing record and commercialization checklist |
 
 ## 3. Required end-to-end Park demonstration
@@ -49,6 +49,7 @@ The final demonstration must use the installed Preview 6 application and a docum
 9. Run the same supported analysis through API and batch paths and compare results.
 10. Export a scientific report and machine-readable result. Verify provenance and checksums.
 11. Show the independent evaluation summary, split definition, limitations and model card.
+12. Present WKS-14 as a documentary crosswalk to the original four submitted phases and their stated durations, budgets and outputs. Show actual evidence and deviations without changing the worksheet or filling its blank month grid.
 
 No synthetic prediction, fabricated confidence, mock anomaly score or fixture-only result may be shown as a live scientific result. If a capability is unavailable, the application must state that clearly.
 

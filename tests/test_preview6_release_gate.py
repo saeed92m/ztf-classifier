@@ -6,7 +6,6 @@ from pathlib import Path
 from ztf_classifier.validation.preview6_acceptance_manifest import (
     ALLOWED_DEVELOPMENT_PLAN_CLAIMS,
     EXPECTED_CLAIMS,
-    EXPECTED_RELEASE_CLAIMS,
     validate_manifest,
 )
 
@@ -31,13 +30,18 @@ def _passing_manifest(commit: str) -> dict:
                 "status": "IN_SCOPE",
                 "evidence_requirements": ["exact-release runtime evidence"],
                 "evidence": [],
+                **(
+                    {"acceptance_mode": "DOCUMENTARY_ONLY"}
+                    if claim_id == "WKS-14"
+                    else {}
+                ),
             }
 
     return {
         "schema_version": "2.0",
         "worksheet_id": "AP-02-140503",
         "release_scope": {
-            "profile": "PHASE_1_FEATURE_ANALYSIS_DEMONSTRATOR",
+            "profile": "FULL_WORKSHEET_DEMONSTRATOR",
             "worksheet_basis": {
                 "section": "2-10",
                 "rationale": (
@@ -45,8 +49,8 @@ def _passing_manifest(commit: str) -> dict:
                     "development plan."
                 ),
             },
-            "claimed_wks": sorted(EXPECTED_RELEASE_CLAIMS),
-            "development_plan_wks": sorted(ALLOWED_DEVELOPMENT_PLAN_CLAIMS),
+            "claimed_wks": sorted(EXPECTED_CLAIMS),
+            "development_plan_wks": [],
             "commit_binding": (
                 "Exact commit binding is checked by runtime build and smoke evidence."
             ),
@@ -152,23 +156,18 @@ def test_live_dr24_source_access_requires_explicit_heavy_opt_in() -> None:
 def test_current_worksheet_manifest_is_a_scope_manifest_not_runtime_pass() -> None:
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     assert set(manifest["claims"]) == set(EXPECTED_CLAIMS)
-    assert set(manifest["release_scope"]["claimed_wks"]) == EXPECTED_RELEASE_CLAIMS
-    assert (
-        set(manifest["release_scope"]["development_plan_wks"])
-        == ALLOWED_DEVELOPMENT_PLAN_CLAIMS
-    )
+    assert set(manifest["release_scope"]["claimed_wks"]) == set(EXPECTED_CLAIMS)
+    assert manifest["release_scope"]["development_plan_wks"] == []
+    assert manifest["release_scope"]["profile"] == "FULL_WORKSHEET_DEMONSTRATOR"
     for claim_id, claim in manifest["claims"].items():
-        expected_status = (
-            "DEVELOPMENT_PLAN"
-            if claim_id in ALLOWED_DEVELOPMENT_PLAN_CLAIMS
-            else "IN_SCOPE"
-        )
-        assert claim["status"] == expected_status
+        assert claim["status"] == "IN_SCOPE"
+        if claim_id == "WKS-14":
+            assert claim["acceptance_mode"] == "DOCUMENTARY_ONLY"
         assert claim["evidence"] == []
     assert validate_manifest(manifest, "b" * 40, ROOT) == []
 
 
-def test_manifest_accepts_the_approved_phase_one_scope() -> None:
+def test_manifest_accepts_full_worksheet_scope_without_claiming_completion() -> None:
     commit = "b" * 40
     errors = validate_manifest(_passing_manifest(commit), commit, ROOT)
     assert errors == []
@@ -184,12 +183,13 @@ def test_manifest_rejects_missing_claims_and_invalid_scope_assignments() -> None
     errors = validate_manifest(manifest, commit, ROOT)
     assert any("missing worksheet claims: WKS-15" in error for error in errors)
     assert any(
-        "WKS-01 is a release claim and must be IN_SCOPE" in error for error in errors
+        "WKS-01 is a mandatory worksheet claim and must be IN_SCOPE" in error
+        for error in errors
     )
-    assert any("development_plan_wks does not match" in error for error in errors)
+    assert any("development_plan_wks must be empty" in error for error in errors)
 
 
-def test_preview6_publication_blocked_for_phase_one_manifest() -> None:
+def test_preview6_full_scope_does_not_mark_any_claim_as_accepted() -> None:
     from ztf_classifier.validation.preview6_release_evidence import (
         RELEASE_PROFILE,
         REPOSITORY_FILES,
@@ -200,4 +200,13 @@ def test_preview6_publication_blocked_for_phase_one_manifest() -> None:
         (root / REPOSITORY_FILES["scope_manifest"]).read_text(encoding="utf-8")
     )
     assert RELEASE_PROFILE == "FULL_WORKSHEET_DEMONSTRATOR"
-    assert scope["release_scope"]["profile"] != RELEASE_PROFILE
+    assert scope["release_scope"]["profile"] == RELEASE_PROFILE
+    assert set(scope["release_scope"]["claimed_wks"]) == set(EXPECTED_CLAIMS)
+    assert scope["release_scope"]["development_plan_wks"] == []
+    assert all(
+        claim["status"] == "IN_SCOPE" and claim["evidence"] == []
+        for claim in scope["claims"].values()
+    )
+    assert scope["claims"]["WKS-14"]["acceptance_mode"] == "DOCUMENTARY_ONLY"
+    # Scope inclusion is not acceptance. The runtime evidence builder still fails closed
+    # until all claim adapters and exact-release evidence exist.
