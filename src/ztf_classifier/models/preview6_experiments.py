@@ -7,10 +7,10 @@ requires an explicit, hash-bound approval manifest.
 
 from __future__ import annotations
 
-import hashlib
-import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
+import hashlib
+import json
 from typing import Literal
 
 import numpy as np
