@@ -1,3 +1,5 @@
+import warnings
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -96,3 +98,29 @@ def test_lomb_scargle_rejects_invalid_period_range():
         match="Invalid period range",
     ):
         lomb_scargle_features(lc, "g")
+
+
+
+def test_lomb_scargle_unit_power_has_zero_fap_without_runtime_warning():
+    t = np.linspace(0.0, 100.0, 40)
+    mag = 20.0 + 0.5 * np.sin(2.0 * np.pi * t / 5.0)
+    lc = pd.DataFrame(
+        {
+            "mjd": t,
+            "mag": mag,
+            "magerr": np.full(len(t), 0.02),
+        }
+    )
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        result = lomb_scargle_features(lc, "g")
+
+    assert result["g_ls_best_power"] >= 1.0 - 1e-12
+    assert result["g_ls_fap"] == 0.0
+    assert not [
+        warning
+        for warning in caught
+        if issubclass(warning.category, RuntimeWarning)
+        and "invalid value encountered" in str(warning.message)
+    ]
