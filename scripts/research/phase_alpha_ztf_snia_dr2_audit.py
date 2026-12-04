@@ -56,14 +56,18 @@ def fetch_bytes(url: str, attempts: int = 4) -> bytes:
             last_error = exc
             if attempt + 1 < attempts:
                 time.sleep(2**attempt)
-    raise RuntimeError(f"Download failed after {attempts} attempts: {url}: {last_error}")
+    raise RuntimeError(
+        f"Download failed after {attempts} attempts: {url}: {last_error}"
+    )
 
 
 def parse_header(raw: bytes) -> dict[str, Any]:
     header = raw[:12000].decode("utf-8", errors="replace")
     result: dict[str, Any] = {}
     for key in ("phot_source", "mjd_max_init", "sn_range", "n_detect"):
-        match = re.search(rf"^#\s*{re.escape(key)}:\s*(.*?)\s*$", header, flags=re.MULTILINE)
+        match = re.search(
+            rf"^#\s*{re.escape(key)}:\s*(.*?)\s*$", header, flags=re.MULTILINE
+        )
         if match:
             result[key] = match.group(1)
             if key == "mjd_max_init":
