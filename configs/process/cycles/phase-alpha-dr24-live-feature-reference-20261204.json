@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "phase-alpha-dr24-live-feature-reference-20261204",
+  "objective": "Add a bounded live DR24 reference test that independently recomputes basic native photometric features from the same raw observations. Preserve v0.2.0 and do not train or claim scientific performance.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "DR24 native feature API and existing live smoke contract on main",
+      "status": "VERIFIED",
+      "detail": "Reviewed the pinned three-OID source acquisition test, native 56-slot schema, strict_clean policy and existing payload-hash checks."
+    },
+    {
+      "source": "IRSA DR24 live smoke workflow 47390826816 and artifact 15870911131",
+      "status": "VERIFIED",
+      "detail": "The exact candidate revision retrieved three pinned OIDs and 417 epochs. All raw payload hashes matched. A two-OID batch returned both requested OIDs."
+    },
+    {
+      "source": "User Phase Alpha scope decision",
+      "status": "VERIFIED",
+      "detail": "Only Phase Alpha and the Park acceptance worksheet remain in scope. No unrelated CPVS work, Phase Beta, model training or baseline changes are permitted."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "ci/heavy/dr24-live-smoke/alpha-feature-reference-20261204",
+    "base_commit": "56f502f70e82eaa03c36dc8fa58c643a27da4917",
+    "head_commit_before_cycle_record": "f43a5c401ff8dd67a50c624dafa8bbb437a31b6a",
+    "scientific_baseline": "v0.2.0 unchanged; frozen 42-feature contract and production artifact were not modified",
+    "preview_scope": "WKS-04 live implementation check only; no classifier invoked"
+  },
+  "expected_improvement": [
+    "Independently recompute n_obs, mean, median, sample standard deviation, inverse-variance weighted mean, MAD, amplitude, RMS and HMJD baseline from source-native DR24 epochs.",
+    "Compare the direct numerical results with the API's basic g/r feature values at absolute tolerance 1e-10.",
+    "Retain exact source payload hashes and a compact reproducibility manifest.",
+    "Keep raw light curves out of Git and keep classification status NOT_EVALUATED.",
+    "Preserve the source-native HMJD and native magnitude basis; do not introduce time conversion or color correction."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The live smoke workflow passed, but ordinary PR CI failed at the cumulative lifecycle gate because this cycle record was missing. CI must rerun after this record is added."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "Three objects provide a bounded implementation reference, not a representative scientific validation sample."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "All three raw payload hashes matched the pinned values in this run. A second independent run is required before reporting measured reproducibility."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "Only three OIDs and 417 epochs were checked. Survey-wide QC and feature coverage are not measured."
+      },
+      "runtime": {
+        "status": "NOT_MEASURED",
+        "reason": "No representative runtime benchmark was performed."
+      }
+    },
+    "trade_off": "The new checks add a small live-source test cost. They provide stronger numerical implementation evidence without changing production features, training models or uploading raw photometry."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": true,
+    "blocker": "This is a three-OID implementation check only. Production QC, survey-wide representativeness, periodicity against an independent real-data reference and physical-source identity remain unverified.",
+    "evidence": [
+      "Live workflow 47390826816 completed successfully on code revision cee8be2309a766f0bb76579f72ed89ef530c5429.",
+      "Artifact 15870911131; archive SHA-256 ee5b4dcfcc3167038621a4163cc532af5883e005dbf81cf08160e2c732d0bacd.",
+      "The three pinned objects returned 78, 123 and 216 epochs respectively; total 417. All raw payload hashes matched the pinned references.",
+      "The test independently recalculated nine basic statistics from the raw rows for each object with NumPy. All comparisons passed at absolute tolerance 1e-10.",
+      "The two-OID batch request returned both OIDs with no missing records.",
+      "The endpoint returned the 56-slot ztf-dr24-native-feature-v1 schema and classification_status NOT_EVALUATED.",
+      "No model was trained, no classifier was invoked and no production baseline was modified.",
+      "No raw light curves were committed or uploaded in the compact evidence artifact."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The prior live smoke test checked source payload hashes and observation counts but did not independently verify basic feature numerical outputs.",
+      "The first ordinary CI run failed because the cumulative lifecycle gate requires a cycle record for each meaningful pull request. This record supplies that evidence; the gated test suite must rerun."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "VERIFIED",
+    "findings": [
+      "Direct NumPy calculations on the same source-native epochs provide an independent implementation reference for basic feature statistics.",
+      "This check validates feature implementation consistency, not astrophysical truth, source identity or survey-wide scientific performance.",
+      "A three-OID live sample is suitable for a bounded integration check but not for production QC acceptance or model performance claims.",
+      "Keep all outputs NOT_EVALUATED until a rights-cleared labelled cohort and independent evaluation design are approved."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "Rerun and pass the full CI suite after adding this cycle record.",
+      "Expand live feature validation to a predeclared, representative DR24 sample with class-independent selection.",
+      "Validate QC policy sensitivity and selection bias on a larger real-data sample.",
+      "Validate periodicity against an independent real-data reference.",
+      "Do not mark WKS-04 PASS until its complete acceptance criteria are met."
+    ],
+    "evidence": []
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "The live basic-feature implementation check passed for three pinned DR24 objects.",
+    "The result is not representative scientific validation and does not complete WKS-04.",
+    "No model training, model promotion, release or baseline change is authorized by this cycle record.",
+    "Phase Alpha remains the only active scope."
+  ]
+}
