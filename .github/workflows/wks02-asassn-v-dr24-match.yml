@@ -1,0 +1,70 @@
+name: WKS-02 ASASSN-V-only DR24 candidate audit
+
+on:
+  push:
+    branches:
+      - "ci/heavy/wks02-asassn-v/**"
+    paths:
+      - ".github/workflows/wks02-asassn-v-dr24-match.yml"
+      - "scripts/research/wks02_asassn_v_dr24_match.py"
+      - "tests/research/test_wks02_asassn_v_dr24_match.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wks02-asassn-v-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  asassn-v-dr24-candidate-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install bounded audit dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest requests lsdb==0.10.4 s3fs==2025.10.0
+
+      - name: Run ASASSN-V-only unit tests
+        run: pytest tests/research/test_wks02_asassn_v_dr24_match.py -q
+
+      - name: Download and audit ASASSN-V subset; query DR24 Objects Table
+        run: |
+          python scripts/research/wks02_asassn_v_dr24_match.py \
+            --output-dir reports/phase_alpha/asassn_v_dr24_match \
+            --per-class 30 \
+            --max-objects 300 \
+            --seed 20261204
+
+      - name: Require complete source hash and candidate audit
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("reports/phase_alpha/asassn_v_dr24_match/manifest.json")
+          manifest = json.loads(path.read_text(encoding="utf-8"))
+          assert manifest["source"]["hash_match"] is True
+          assert manifest["dr24_candidate_search"]["status"] == "COMPLETED"
+          assert manifest["dr24_candidate_search"]["query_error_count"] == 0
+          assert manifest["training_approval"] == "NOT_GRANTED"
+          assert manifest["identity_approval"] == "NOT_GRANTED"
+          PY
+
+      - name: Upload ASASSN-V-only audit evidence
+        uses: actions/upload-artifact@v6
+        with:
+          name: wks02-asassn-v-dr24-candidate-audit
+          path: reports/phase_alpha/asassn_v_dr24_match/
+          if-no-files-found: error
+          retention-days: 30
