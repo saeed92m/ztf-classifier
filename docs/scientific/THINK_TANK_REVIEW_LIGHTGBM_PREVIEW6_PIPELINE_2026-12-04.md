@@ -179,8 +179,25 @@ The following work remains required before WKS-05 can pass:
 
 Do not run the new engine against ALeRCE, StarEmbed, LEAVES, BTS, or DR24 until the applicable source-specific approvals are recorded. Do not promote synthetic test results to astronomical performance claims.
 
-## 8. Review conclusion
+## 8. WKS status after this review
 
-The LightGBM implementation gap is addressed at the software-foundation level. The Preview 6 experiment pipeline now has a separate, leakage-safe, CPU-first model-comparison foundation. This is not a complete scientific pipeline and does not clear WKS-05.
+| Work package | Current status | Verified position |
+|---|---|---|
+| WKS-01 — DR24 data access | NOT_VERIFIED | Acquisition interfaces exist. The bounded live DR24 smoke was skipped in the reviewed Windows run. |
+| WKS-02 — labelled source, provenance, rights and taxonomy | BLOCKED | ALeRCE structure audit completed with STRUCTURE_VALID_REVIEW_REQUIRED. Training approval remains NOT_GRANTED. Other candidate sources are not approved. |
+| WKS-03 — preprocessing and QC | NOT_VERIFIED | QC and preprocessing code exist. Three artifact-backed integration tests skipped because benchmark/raw caches were absent. |
+| WKS-04 — scientific features | NOT_VERIFIED | Frozen 42-feature baseline is preserved. The 56-slot DR24 path is experimental; independent numerical and source-backed validation is incomplete. |
+| WKS-05 — leakage-safe training and model comparison | BLOCKED | A separate grouped XGBoost/LightGBM engine is implemented in PR #367. It has not yet passed the current CI run, and no approved astronomical cohort exists. |
+| WKS-06 — calibration and uncertainty | BLOCKED | No Preview 6 model and dedicated calibration cohort are approved. |
+| WKS-07 — abstention | BLOCKED | No Preview 6 selective-prediction thresholds or coverage-risk evaluation exist. |
+| WKS-08 — independent anomaly/OOD detection | BLOCKED | OOD and astrophysical anomaly remain separate claims; no independent evaluation is accepted. |
+| WKS-09 — SHAP explainability | BLOCKED | No model-bound Preview 6 SHAP validation package exists. |
+| WKS-10 — independent evaluation | BLOCKED | No independent labelled test cohort is approved. |
+
+No WKS item is accepted as complete. A passing software workflow cannot promote a scientific work package to PASS.
+
+## 9. Review conclusion
+
+The LightGBM implementation gap is addressed at the software-foundation level. The Preview 6 experiment pipeline now has a separate, group-leakage-controlled, CPU-first model-comparison foundation. This is not a complete scientific pipeline and does not clear WKS-05.
 
 Phase Alpha remains BLOCKED by source qualification, label/identity approval, feature validation, and independent evaluation. Preserve the v0.2.0 baseline and the fail-closed acceptance gate.
