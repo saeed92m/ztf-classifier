@@ -1,4 +1,5 @@
 name: Phase Alpha ZTF SN Ia DR2 Source Audit
+# Source audit requires syntax, parser regression tests, and a complete 100-object acquisition.
 
 on:
   push:
