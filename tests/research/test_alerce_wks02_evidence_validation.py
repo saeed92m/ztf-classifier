@@ -52,6 +52,21 @@ def _valid_reports() -> tuple[dict, dict, str]:
             "null_label_rows": 0,
             "source_counts": {"TEST": 100},
             "id_source_counts": {"CAT": 100},
+            "source_id_pair_crosswalk": {
+                "namespace_field": "source",
+                "identifier_field": "id_source",
+                "unique_nonempty_source_id_pairs": 100,
+                "source_id_pairs_with_multiple_alerce_oids": 0,
+                "source_id_pairs_with_multiple_classes": 0,
+                "alerce_oids_with_multiple_source_id_pairs": 0,
+                "multiple_oid_pair_examples": [],
+                "conflicting_class_pair_examples": [],
+                "multi_source_oid_examples": [],
+                "interpretation": (
+                    "External-catalog namespace/id pair diagnostics only; "
+                    "this is not proof of physical-source identity."
+                ),
+            },
             "blank_source_rows": 0,
             "blank_id_source_rows": 0,
             "class_counts": {
