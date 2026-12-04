@@ -251,8 +251,6 @@ def test_runner_rejects_non_finite_features_without_imputation() -> None:
             training_manifest=manifest,
         )
 
-
-
 @pytest.mark.parametrize(
     "hash_field",
     (
