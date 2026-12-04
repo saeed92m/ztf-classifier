@@ -248,3 +248,37 @@ def test_runner_rejects_non_finite_features_without_imputation() -> None:
             target_column="class",
             training_manifest=manifest,
         )
+
+
+
+@pytest.mark.parametrize(
+    "hash_field",
+    (
+        "dataset_content_sha256",
+        "feature_schema_sha256",
+        "taxonomy_sha256",
+        "split_manifest_sha256",
+    ),
+)
+def test_runner_rejects_hash_mismatch(hash_field: str) -> None:
+    dataset = make_synthetic_dataset()
+    config = make_config("lightgbm")
+    folds = build_grouped_fold_manifest(
+        dataset,
+        config,
+        sample_id_column="sample_id",
+        group_column="source_group",
+        target_column="class",
+    )
+    manifest = make_training_manifest(dataset, config, folds.sha256)
+    manifest[hash_field] = "f" * 64
+
+    with pytest.raises(TrainingGateError, match="hash does not match"):
+        Preview6ExperimentRunner(config).run_oof(
+            dataset,
+            feature_columns=("f1", "f2", "f3"),
+            sample_id_column="sample_id",
+            group_column="source_group",
+            target_column="class",
+            training_manifest=manifest,
+        )
