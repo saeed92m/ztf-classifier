@@ -235,7 +235,7 @@ def test_temporal_holdout_excludes_all_samples_when_a_group_crosses_cutoff() -> 
 
 
 def test_temporal_holdout_rejects_string_class_order() -> None:
-    with pytest.raises(ValueError, match="sequence of class labels"):
+    with pytest.raises(TypeError, match="sequence of class labels"):
         build_temporal_group_holdout(
             _dataset(),
             sample_id_column="sample_id",

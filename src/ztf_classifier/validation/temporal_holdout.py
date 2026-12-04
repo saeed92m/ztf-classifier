@@ -103,9 +103,7 @@ def build_temporal_group_holdout(
         raise ValueError(f"Temporal split dataset is missing columns: {missing}")
 
     if isinstance(class_order, (str, bytes)):
-        raise ValueError(
-            "class_order must be a sequence of class labels, not a string."
-        )
+        raise TypeError("class_order must be a sequence of class labels, not a string.")
     ordered_classes = tuple(str(label).strip() for label in class_order)
     if not ordered_classes or any(not label for label in ordered_classes):
         raise ValueError("class_order must contain non-empty class labels.")
