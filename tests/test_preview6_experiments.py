@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import warnings
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -339,15 +341,30 @@ def test_model_comparison_uses_identical_grouped_folds() -> None:
     )
     manifest = make_training_manifest(dataset, config, folds.sha256)
 
-    result = compare_preview6_models(
-        dataset,
-        config,
-        feature_columns=("f1", "f2", "f3"),
-        sample_id_column="sample_id",
-        group_column="source_group",
-        target_column="class",
-        training_manifest=manifest,
-    )
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        result = compare_preview6_models(
+            dataset,
+            config,
+            feature_columns=("f1", "f2", "f3"),
+            sample_id_column="sample_id",
+            group_column="source_group",
+            target_column="class",
+            training_manifest=manifest,
+        )
+
+    sklearn_probability_warnings = [
+        warning
+        for warning in caught
+        if "y_prob values do not sum to one" in str(warning.message)
+    ]
+    assert not sklearn_probability_warnings
+    for model_result in (result.xgboost, result.lightgbm):
+        probability_columns = [f"proba_{name}" for name in CLASSES]
+        probabilities = model_result.predictions[probability_columns].to_numpy()
+        np.testing.assert_allclose(
+            probabilities.sum(axis=1), 1.0, rtol=0.0, atol=1e-12
+        )
 
     assert (
         result.xgboost.metadata["split_manifest_sha256"]
