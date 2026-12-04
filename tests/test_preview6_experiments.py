@@ -311,7 +311,6 @@ def test_runner_rejects_calibration_or_test_data_as_oof_input() -> None:
         )
 
 
-
 def test_model_comparison_uses_identical_grouped_folds() -> None:
     dataset = make_synthetic_dataset()
     config = make_config("xgboost")
