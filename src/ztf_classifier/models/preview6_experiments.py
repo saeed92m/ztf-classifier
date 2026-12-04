@@ -7,15 +7,15 @@ requires an explicit, hash-bound approval manifest.
 
 from __future__ import annotations
 
-import hashlib
-import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
+import hashlib
+import json
 from typing import Literal
 
+from lightgbm import LGBMClassifier
 import numpy as np
 import pandas as pd
-from lightgbm import LGBMClassifier
 from sklearn.metrics import accuracy_score, balanced_accuracy_score, f1_score, log_loss
 from sklearn.model_selection import StratifiedGroupKFold
 from xgboost import XGBClassifier
@@ -663,8 +663,8 @@ __all__ = [
     "build_grouped_fold_manifest",
     "build_preview6_estimator",
     "canonical_dataset_content_sha256",
-    "compare_preview6_models",
     "canonical_feature_schema_sha256",
     "canonical_taxonomy_sha256",
+    "compare_preview6_models",
     "validate_training_manifest",
 ]
