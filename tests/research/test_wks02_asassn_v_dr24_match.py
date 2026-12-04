@@ -20,6 +20,7 @@ sys.modules[SPEC.name] = MODULE
 SPEC.loader.exec_module(MODULE)
 
 ASASSN_V_LEAF_CLASSES = MODULE.ASASSN_V_LEAF_CLASSES
+angular_separation_arcsec = MODULE.angular_separation_arcsec
 build_stratified_sample = MODULE.build_stratified_sample
 infer_asassn_columns = MODULE.infer_asassn_columns
 parse_asassn_v_identifier = MODULE.parse_asassn_v_identifier
@@ -164,3 +165,17 @@ def test_reader_discards_non_asassn_rows_before_class_and_band_analysis(
     assert stats["asassn_v_row_count"] == 1
     assert stats["eligible_ids"] == 1
     assert stats["blank_asassn_v_rows"] == 0
+
+def test_angular_separation_is_stable_for_sub_arcsecond_offsets() -> None:
+    separation = angular_separation_arcsec(10.0, 0.0, 10.0 + 0.01 / 3600.0, 0.0)
+    assert separation == pytest.approx(0.01, abs=1e-8)
+
+
+def test_angular_separation_handles_right_ascension_wraparound() -> None:
+    separation = angular_separation_arcsec(359.999999, 0.0, 0.000001, 0.0)
+    assert separation == pytest.approx(0.0072, abs=1e-9)
+
+
+def test_angular_separation_is_zero_for_identical_coordinates() -> None:
+    assert angular_separation_arcsec(123.456, -45.678, 123.456, -45.678) == 0.0
+
