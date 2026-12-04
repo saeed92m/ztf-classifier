@@ -116,6 +116,12 @@ def _valid_reports() -> tuple[dict, dict, str]:
             "candidate_oid_count_by_filter_within_10arcsec": (
                 {"zg": 1} if index == 0 else {}
             ),
+            "field_ccd_pairs_within_1arcsec": (
+                [{"field": 123, "ccdid": 4}] if index == 0 else []
+            ),
+            "field_ccd_pairs_within_10arcsec": (
+                [{"field": 123, "ccdid": 4}] if index == 0 else []
+            ),
         }
         for index, item in enumerate(sample_objects)
     ]
