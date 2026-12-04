@@ -88,6 +88,7 @@ def test_sample_from_audit_rejects_hash_mismatch():
     with pytest.raises(CrossmatchAuditError, match="SHA-256"):
         _sample_from_audit(payload)
 
+
 def test_candidate_record_preserves_both_source_identifiers():
     from types import SimpleNamespace
 
