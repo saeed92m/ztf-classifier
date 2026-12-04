@@ -7,12 +7,12 @@
 ## 1. Reproducible execution
 
 - Repository: `saeed92m/ztf-classifier`
-- Audit code commit: `c46cffa02706633766426a8cde2ec772ffc90c32`
-- Workflow: [Phase Alpha ZTF SN Ia DR2 Source Audit](https://github.com/saeed92m/ztf-classifier/actions/runs/47388373346)
-- Workflow run: `47388373346`
-- Artifact: `15866914125` (`phase-alpha-ztf-snia-dr2-audit-c46cffa02706633766426a8cde2ec772ffc90c32`)
-- Artifact archive SHA-256: `4ced7ab6f93dd8a7b84e02e76f47418d05bb0d560d29b4b49f7e3e6deb53348f`
-- Manifest SHA-256: `89ae5a8a68f858c99bc62a15962dcaee4b7755a2c4b5bfb93c4cc026e5454860`
+- Audit code commit: `aa27e92ae37fc59f18abe18fc581f5cee95d69ad`
+- Workflow: [Phase Alpha ZTF SN Ia DR2 Source Audit](https://github.com/saeed92m/ztf-classifier/actions/runs/47389395765)
+- Workflow run: `47389395765`
+- Artifact: `15868303771` (`phase-alpha-ztf-snia-dr2-audit-aa27e92ae37fc59f18abe18fc581f5cee95d69ad`)
+- Artifact archive SHA-256: `2e46ed429de938c6e70a298cb7ef375bcae628e48f88bdc1baea92a8b7f3fa6e`
+- Manifest SHA-256: `5a02a9f6384833344a80e78adca3196319e2584d7e5b1d877205655bc05df230`
 - Metadata payload SHA-256: `00235b02cea086603fe3e6c7436ae2605e33500fc9c7b661373ac7dcd175fa9e`
 - Fixed sample size: 100; random seed: 42
 - Sample identifier-list SHA-256: `bb46d130b96a32bab678d9578d725b304a79ab25b73dbf9a9da1c08e34f13a8b`
