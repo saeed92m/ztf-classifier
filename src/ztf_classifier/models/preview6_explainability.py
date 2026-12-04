@@ -176,8 +176,13 @@ def explain_preview6_tree_model(
     actual_model_digest = _tree_model_sha256(estimator, model_family)
     if model_digest != expected_model_digest or model_digest != actual_model_digest:
         raise ValueError("Loaded model content does not match the approved model hash.")
-    if schema_digest != expected_schema_digest or schema_digest != _feature_schema_sha256(names):
-        raise ValueError("Feature schema hash does not match the approved ordered schema.")
+    if (
+        schema_digest != expected_schema_digest
+        or schema_digest != _feature_schema_sha256(names)
+    ):
+        raise ValueError(
+            "Feature schema hash does not match the approved ordered schema."
+        )
     identifiers = tuple(str(item).strip() for item in sample_ids)
     if not names or len(set(names)) != len(names):
         raise ValueError("feature_names must be non-empty and unique.")
