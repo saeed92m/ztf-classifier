@@ -59,9 +59,31 @@ The archive's feature schema is not the frozen v0.2 feature schema and is not ye
 
 ## 5. DR24 identity pilot
 
-A fixed, class-stratified 100-object sample is generated from the labelled source. The first full run [47069771072](https://github.com/saeed92m/ztf-classifier/actions/runs/47069771072) failed during the remote Parquet read. The installed HATS 0.10.4 path forwarded `storage_options` to a reader that does not accept it. The workflow now pins LSDB 0.11.1 and HATS 0.11.1. The corrected rerun is [47072521902](https://github.com/saeed92m/ztf-classifier/actions/runs/47072521902); its result is pending.
+A fixed, class-stratified 100-object sample was queried against the ZTF DR24 Objects HATS catalogue in run [47072521902](https://github.com/saeed92m/ztf-classifier/actions/runs/47072521902). The HATS 0.11.1 retrieval path completed. It returned 1,332 positional candidate rows for 100 ALeRCE objects. The run then failed at the fail-closed evidence validator because the generator and validator used different JSON field names and status labels. The failure is a software evidence-contract defect. It is not evidence that the positional search failed.
 
-The pilot records positional candidates and ambiguity. It does not confirm physical-source identity from angular separation alone. The source CSV does not declare coordinate frame or epoch. Review the final report before using any association in a training cohort.
+### Measured positional results
+
+| Metric | Result |
+|---|---:|
+| ALeRCE sample objects | 100 |
+| Objects with at least one DR24 candidate within 10 arcsec | 100 |
+| Objects with at least one candidate within 1 arcsec | 88 |
+| Objects with exactly one candidate within 1 arcsec | 3 |
+| Objects with multiple candidates within 1 arcsec | 85 |
+| Objects with candidates only in the 1–10 arcsec range | 12 |
+| Candidate rows within 10 arcsec | 1,332 |
+| Unique DR24 OIDs among candidate rows | 1,332 |
+| Duplicate ALeRCE/DR24 candidate rows | 0 |
+
+The median nearest-candidate separation is 0.149 arcsec. The median candidate count is 4 within 1 arcsec and 10 within 10 arcsec. These are positional statistics only. They do not establish physical-source identity.
+
+### Validator failure and correction
+
+The validator expected `oid`, `status`, and the exact interpretation `POSITIONAL_CANDIDATE_ONLY_NOT_CONFIRMED_IDENTITY`. The generator emitted `alerce_oid`, `association_status`, and `POSITIONAL_CANDIDATE_ONLY`. The validator also expected explicit `epoch_propagation_applied: false` and plural summary keys. The generator did not emit these fields.
+
+The generator and its regression tests have now been updated to use the validator's contract. The correction does not change the 100-object sample, query radius, candidate rows, or scientific interpretation. The corrected exact-head run has not yet completed. The previous artifact remains evidence of the original positional search only; it is not a passing validation bundle.
+
+The source CSV does not declare coordinate frame or epoch. No proper-motion or epoch propagation was applied. Do not use any positional association as confirmed identity.
 
 ## 6. WKS-02 decision
 
