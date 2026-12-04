@@ -504,7 +504,9 @@ class Preview6ExperimentRunner:
                 or np.any(row_sums <= 0.0)
                 or np.any(np.abs(row_sums - 1.0) > 1e-6)
             ):
-                raise ValueError("Model probabilities do not sum to one within tolerance.")
+                raise ValueError(
+                    "Model probabilities do not sum to one within tolerance."
+                )
             probabilities = probabilities / row_sums[:, np.newaxis]
 
             predicted = np.argmax(probabilities, axis=1)
