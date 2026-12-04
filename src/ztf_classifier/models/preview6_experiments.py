@@ -60,8 +60,13 @@ class Preview6ExperimentConfig:
     def __post_init__(self) -> None:
         if self.model_family not in ("xgboost", "lightgbm"):
             raise ValueError("model_family must be 'xgboost' or 'lightgbm'.")
-        if len(self.class_order) < 2 or len(set(self.class_order)) != len(self.class_order):
-            raise ValueError("class_order must contain at least two unique class labels.")
+        if (
+            len(self.class_order) < 2
+            or len(set(self.class_order)) != len(self.class_order)
+        ):
+            raise ValueError(
+                "class_order must contain at least two unique class labels."
+            )
         if any(not label for label in self.class_order):
             raise ValueError("class_order cannot contain empty labels.")
         if self.n_splits < 2:
@@ -92,7 +97,11 @@ class Preview6OOFResult:
 def validate_training_manifest(manifest: Mapping[str, object]) -> None:
     """Fail closed unless all scientific and owner approvals are explicit."""
 
-    missing = [key for key in (*_REQUIRED_APPROVALS, *_REQUIRED_HASHES) if key not in manifest]
+    missing = [
+        key
+        for key in (*_REQUIRED_APPROVALS, *_REQUIRED_HASHES)
+        if key not in manifest
+    ]
     if missing:
         raise TrainingGateError(f"Training manifest is missing fields: {missing}")
 
@@ -116,7 +125,9 @@ def validate_training_manifest(manifest: Mapping[str, object]) -> None:
         or any(char not in "0123456789abcdef" for char in manifest[key].lower())
     ]
     if invalid_hashes:
-        raise TrainingGateError(f"Manifest SHA-256 values are invalid: {invalid_hashes}")
+        raise TrainingGateError(
+            f"Manifest SHA-256 values are invalid: {invalid_hashes}"
+        )
 
 
 def build_preview6_estimator(config: Preview6ExperimentConfig):
@@ -188,7 +199,9 @@ def build_grouped_fold_manifest(
     unknown = sorted(set(labels) - set(config.class_order))
     absent = sorted(set(config.class_order) - set(labels))
     if unknown or absent:
-        raise ValueError(f"Target taxonomy mismatch; unknown={unknown}, absent={absent}")
+        raise ValueError(
+            f"Target taxonomy mismatch; unknown={unknown}, absent={absent}"
+        )
 
     group_labels = pd.DataFrame(
         {"group": dataset[group_column].astype(str), "label": labels}
@@ -307,11 +320,14 @@ class Preview6ExperimentRunner:
         values = X.to_numpy(dtype=float)
         if not np.isfinite(values).all():
             raise ValueError(
-                "Preview 6 training features must be finite; no implicit imputation is allowed."
+                "Preview 6 training features must be finite; "
+                "no implicit imputation is allowed."
             )
 
         y_labels = dataset[target_column].astype(str)
-        class_to_index = {name: index for index, name in enumerate(self.config.class_order)}
+        class_to_index = {
+            name: index for index, name in enumerate(self.config.class_order)
+        }
         unknown = sorted(set(y_labels) - set(class_to_index))
         if unknown:
             raise ValueError(f"Unknown target classes: {unknown}")
@@ -327,7 +343,8 @@ class Preview6ExperimentRunner:
         expected_split_hash = str(training_manifest["split_manifest_sha256"]).lower()
         if folds.sha256 != expected_split_hash:
             raise TrainingGateError(
-                "Computed grouped split hash does not match the approved split manifest."
+                "Computed grouped split hash does not match "
+                "the approved split manifest."
             )
 
         fold_by_row = folds.assignments.set_index("row_index")["fold"]
@@ -340,12 +357,15 @@ class Preview6ExperimentRunner:
             valid_idx = np.flatnonzero(fold_ids == fold_id)
             estimator = build_preview6_estimator(self.config)
             estimator.fit(X.iloc[train_idx], y[train_idx])
-            probabilities = np.asarray(estimator.predict_proba(X.iloc[valid_idx]), dtype=float)
+            probabilities = np.asarray(
+                estimator.predict_proba(X.iloc[valid_idx]), dtype=float
+            )
 
             expected_shape = (len(valid_idx), len(self.config.class_order))
             if probabilities.shape != expected_shape:
                 raise ValueError(
-                    f"Model probability shape {probabilities.shape} != {expected_shape}."
+                    "Model probability shape "
+                    f"{probabilities.shape} != {expected_shape}."
                 )
             if not np.isfinite(probabilities).all() or np.any(probabilities < 0):
                 raise ValueError("Model produced invalid probabilities.")
@@ -360,13 +380,24 @@ class Preview6ExperimentRunner:
                     "train_rows": len(train_idx),
                     "validation_rows": len(valid_idx),
                     "accuracy": float(accuracy_score(y_valid, predicted)),
-                    "balanced_accuracy": float(balanced_accuracy_score(y_valid, predicted)),
+                    "balanced_accuracy": float(
+                        balanced_accuracy_score(y_valid, predicted)
+                    ),
                     "macro_f1": float(
-                        f1_score(y_valid, predicted, labels=np.arange(len(self.config.class_order)),
-                                 average="macro", zero_division=0)
+                        f1_score(
+                            y_valid,
+                            predicted,
+                            labels=np.arange(len(self.config.class_order)),
+                            average="macro",
+                            zero_division=0,
+                        )
                     ),
                     "log_loss": float(
-                        log_loss(y_valid, probabilities, labels=np.arange(len(self.config.class_order)))
+                        log_loss(
+                            y_valid,
+                            probabilities,
+                            labels=np.arange(len(self.config.class_order)),
+                        )
                     ),
                     "multiclass_brier": float(
                         np.mean(
@@ -389,14 +420,25 @@ class Preview6ExperimentRunner:
                     "group_id": str(dataset.iloc[row_index][group_column]),
                     "fold": fold_id,
                     "true_class": self.config.class_order[int(y_valid[position])],
-                    "predicted_class": self.config.class_order[int(predicted[position])],
+                    "predicted_class": self.config.class_order[
+                        int(predicted[position])
+                    ],
                 }
                 for class_index, class_name in enumerate(self.config.class_order):
-                    record[f"proba_{class_name}"] = float(probabilities[position, class_index])
+                    record[f"proba_{class_name}"] = float(
+                        probabilities[position, class_index]
+                    )
                 prediction_rows.append(record)
 
-        predictions = pd.DataFrame(prediction_rows).sort_values("row_index").reset_index(drop=True)
-        if len(predictions) != len(dataset) or predictions["sample_id"].duplicated().any():
+        predictions = (
+            pd.DataFrame(prediction_rows)
+            .sort_values("row_index")
+            .reset_index(drop=True)
+        )
+        if (
+            len(predictions) != len(dataset)
+            or predictions["sample_id"].duplicated().any()
+        ):
             raise ValueError("OOF predictions do not cover each sample exactly once.")
 
         return Preview6OOFResult(
