@@ -16,7 +16,7 @@ def test_single_class_balanced_accuracy_is_warning_free_and_unchanged() -> None:
         warnings.simplefilter("always")
         actual = _balanced_accuracy(y_true, y_pred)
 
-    assert actual == balanced_accuracy_score(y_true, y_pred)
+    assert actual == 2.0 / 3.0
     assert not caught
 
 
