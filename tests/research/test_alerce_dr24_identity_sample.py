@@ -112,6 +112,7 @@ def test_candidate_record_preserves_both_source_identifiers():
 
 
 def test_run_crossmatch_emits_validator_compatible_schema(tmp_path, monkeypatch):
+    """Keep generator output aligned with the fail-closed evidence validator."""
     payload = _sample_payload()
     audit_path = tmp_path / "audit.json"
     output_path = tmp_path / "crossmatch.json"
