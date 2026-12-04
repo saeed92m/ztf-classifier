@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import (
     accuracy_score,
-    balanced_accuracy_score,
+    recall_score,
     f1_score,
     log_loss,
 )
@@ -462,9 +462,12 @@ class HistoricalBacktestEvaluator:
                     "n_test": len(test_idx),
                     "accuracy": float(accuracy_score(y_test, predicted)),
                     "balanced_accuracy": float(
-                        balanced_accuracy_score(
+                        recall_score(
                             y_test,
                             predicted,
+                            labels=np.unique(y_test),
+                            average="macro",
+                            zero_division=0,
                         )
                     ),
                     "macro_f1": float(
