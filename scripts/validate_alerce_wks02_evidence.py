@@ -253,6 +253,16 @@ def validate_reports(
         "retain all candidates" in matching.get("neighbor_policy", "").lower(),
         "DR24 audit does not declare its all-candidate retention policy",
     )
+    require(
+        "per filter, field, and quadrant" in matching.get(
+            "dr24_object_granularity", ""
+        ).lower(),
+        "DR24 per-filter/field/quadrant object granularity is not recorded",
+    )
+    require(
+        matching.get("source_level_grouping_status", "").startswith("NOT_ESTABLISHED"),
+        "DR24 OID records are being treated as established astrophysical-source groups",
+    )
     per_object = crossmatch.get("per_object", [])
     candidate_rows = crossmatch.get("candidate_rows", [])
     summary = crossmatch.get("summary", {})
@@ -280,11 +290,11 @@ def validate_reports(
         "DR24 per-object OID set differs from the frozen ALeRCE sample",
     )
     allowed_statuses = {
-        "SINGLE_WITHIN_1ARCSEC",
-        "MULTIPLE_WITHIN_1ARCSEC",
-        "SINGLE_WITHIN_10ARCSEC_ONLY",
-        "AMBIGUOUS_WITHIN_10ARCSEC",
-        "NO_CANDIDATE_WITHIN_10ARCSEC",
+        "SINGLE_DR24_OID_WITHIN_1ARCSEC",
+        "MULTIPLE_DR24_OIDS_WITHIN_1ARCSEC",
+        "SINGLE_DR24_OID_WITHIN_10ARCSEC_ONLY",
+        "MULTIPLE_DR24_OIDS_WITHIN_10ARCSEC_ONLY",
+        "NO_DR24_OID_WITHIN_10ARCSEC",
     }
     for index, item in enumerate(per_object):
         require(
@@ -294,7 +304,16 @@ def validate_reports(
         )
         require(
             item.get("status") in allowed_statuses,
-            f"DR24 result {index} has an unknown association status",
+            f"DR24 result {index} has an unknown DR24 OID-count status",
+        )
+        require(
+            item.get("source_level_identity_status") == "NOT_ESTABLISHED",
+            f"DR24 result {index} implies an unverified source-level identity",
+        )
+        require(
+            isinstance(item.get("candidate_oid_count_by_filter_within_1arcsec"), dict)
+            and isinstance(item.get("candidate_oid_count_by_filter_within_10arcsec"), dict),
+            f"DR24 result {index} is missing per-filter OID counts",
         )
         require(
             all(field in item for field in required_sample_fields),
@@ -310,6 +329,10 @@ def validate_reports(
             candidate.get("oid") in sample_oids
             and candidate.get("dr24_oid") is not None,
             f"DR24 candidate row {index} is missing source identifiers",
+        )
+        require(
+            all(field in candidate for field in ("filtercode", "fid", "field", "ccdid")),
+            f"DR24 candidate row {index} is missing filter/field/quadrant metadata",
         )
 
     reported_hash = crossmatch.get("result_sha256")
@@ -334,15 +357,17 @@ def validate_reports(
         "source_blank_rows": labelled.get("blank_source_rows"),
         "id_source_blank_rows": labelled.get("blank_id_source_rows"),
         "dr24_candidate_rows_within_10arcsec": len(candidate_rows),
-        "dr24_matched_objects_within_1arcsec": summary.get(
-            "objects_with_candidates_within_1arcsec"
+        "dr24_sample_objects_with_dr24_oids_within_1arcsec": summary.get(
+            "objects_with_dr24_oids_within_1arcsec"
         ),
-        "dr24_unmatched_objects_within_10arcsec": summary.get(
-            "objects_without_candidates_within_10arcsec"
+        "dr24_sample_objects_without_dr24_oids_within_10arcsec": summary.get(
+            "objects_without_dr24_oids_within_10arcsec"
         ),
         "code_version": code_version,
         "limitations": [
             "The 100-object DR24 positional audit is diagnostic only.",
+            "DR24 OIDs are defined per filter, field and quadrant; multiple OIDs may represent one astrophysical source.",
+            "The current positional pilot does not group OIDs into astrophysical-source identities.",
             "No positional match is treated as confirmed physical-source identity.",
             "No training approval is granted by this validator.",
             "The pinned ALeRCE training notebook was not executed.",
