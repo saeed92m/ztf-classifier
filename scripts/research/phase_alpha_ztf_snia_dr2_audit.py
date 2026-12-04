@@ -66,6 +66,11 @@ def parse_header(raw: bytes) -> dict[str, Any]:
         match = re.search(rf"^#\s*{re.escape(key)}:\s*(.*?)\s*$", header, flags=re.MULTILINE)
         if match:
             result[key] = match.group(1)
+            if key == "mjd_max_init":
+                numeric = re.match(r"^([+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?)", match.group(1))
+                result["mjd_max_init_numeric"] = (
+                    float(numeric.group(1)) if numeric else None
+                )
     return result
 
 
@@ -101,12 +106,9 @@ def summarize_lightcurve(name: str, meta: dict[str, Any]) -> dict[str, Any]:
     t0 = pd.to_numeric(pd.Series([meta.get("t0")]), errors="coerce").iloc[0]
     time_delta = None
     header = parse_header(raw)
-    try:
-        peak_init = float(header["mjd_max_init"])
-        if pd.notna(t0):
-            time_delta = peak_init - float(t0)
-    except (KeyError, TypeError, ValueError):
-        pass
+    peak_init = header.get("mjd_max_init_numeric")
+    if peak_init is not None and pd.notna(t0):
+        time_delta = float(peak_init) - float(t0)
 
     return {
         "ztfname": name,
@@ -128,6 +130,12 @@ def summarize_lightcurve(name: str, meta: dict[str, Any]) -> dict[str, Any]:
         "magerr_nonpositive_rows": int(magerr.le(0).sum()),
         "fluxerr_nonpositive_rows": int(fluxerr.le(0).sum()),
         "candidate_valid_mag_rows": int(valid_mag.sum()),
+        "candidate_valid_mag_rows_definition": (
+            "Finite magnitude < 90 with finite positive magnitude error; "
+            "does not apply photometric flag, baseline, flux-error, or release-level "
+            "fitquality/lccoverage filters."
+        ),
+        "candidate_valid_mag_rows_are_quality_filtered": False,
         "t0_metadata_mjd": float(t0) if pd.notna(t0) else None,
         "header_mjd_max_init_minus_t0_days": time_delta,
         "metadata_sn_type": meta.get("sn_type"),
