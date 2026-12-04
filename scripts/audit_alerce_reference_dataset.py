@@ -13,7 +13,7 @@ import io
 import json
 import math
 import tarfile
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 from typing import BinaryIO, Iterable
 
@@ -173,6 +173,9 @@ def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
     class_counts: Counter[str] = Counter()
     source_counts: Counter[str] = Counter()
     id_source_counts: Counter[str] = Counter()
+    source_id_pair_oids: dict[tuple[str, str], set[str]] = defaultdict(set)
+    source_id_pair_classes: dict[tuple[str, str], set[str]] = defaultdict(set)
+    oid_source_id_pairs: dict[str, set[tuple[str, str]]] = defaultdict(set)
     blank_source_rows = 0
     blank_id_source_rows = 0
     column_nulls: Counter[str] = Counter()
@@ -218,6 +221,12 @@ def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
             id_source_counts[id_source_value] += 1
         else:
             blank_id_source_rows += 1
+        if oid and source_value and id_source_value:
+            source_id_pair = (source_value, id_source_value)
+            source_id_pair_oids[source_id_pair].add(oid)
+            oid_source_id_pairs[oid].add(source_id_pair)
+            if label:
+                source_id_pair_classes[source_id_pair].add(label)
 
         if oid and label and not missing_sample_columns:
             try:
@@ -270,6 +279,49 @@ def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
         entropy = 0.0
         effective_classes = 0.0
 
+    multiple_oid_pairs = [
+        {
+            "source": source_name,
+            "id_source": source_id,
+            "oid_count": len(oids),
+            "class_labels": sorted(source_id_pair_classes[(source_name, source_id)]),
+        }
+        for (source_name, source_id), oids in sorted(source_id_pair_oids.items())
+        if len(oids) > 1
+    ]
+    conflicting_source_pairs = [
+        {
+            "source": source_name,
+            "id_source": source_id,
+            "class_labels": sorted(labels),
+            "oid_count": len(source_id_pair_oids[(source_name, source_id)]),
+        }
+        for (source_name, source_id), labels in sorted(source_id_pair_classes.items())
+        if len(labels) > 1
+    ]
+    oids_with_multiple_source_pairs = [
+        {"oid": oid, "source_id_pair_count": len(pairs)}
+        for oid, pairs in sorted(oid_source_id_pairs.items())
+        if len(pairs) > 1
+    ]
+    source_id_pair_crosswalk = {
+        "namespace_field": "source",
+        "identifier_field": "id_source",
+        "unique_nonempty_source_id_pairs": len(source_id_pair_oids),
+        "source_id_pairs_with_multiple_alerce_oids": len(multiple_oid_pairs),
+        "source_id_pairs_with_multiple_classes": len(conflicting_source_pairs),
+        "alerce_oids_with_multiple_source_id_pairs": len(
+            oids_with_multiple_source_pairs
+        ),
+        "multiple_oid_pair_examples": multiple_oid_pairs[:25],
+        "conflicting_class_pair_examples": conflicting_source_pairs[:25],
+        "multi_source_oid_examples": oids_with_multiple_source_pairs[:25],
+        "interpretation": (
+            "External-catalog namespace/id pair diagnostics only; this is not proof "
+            "of physical-source identity."
+        ),
+    }
+
     return {
         "row_count": row_count,
         "unique_nonempty_object_ids": len(ids),
@@ -283,6 +335,7 @@ def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
         "class_counts": dict(sorted(class_counts.items())),
         "source_counts": dict(sorted(source_counts.items())),
         "id_source_counts": dict(sorted(id_source_counts.items())),
+        "source_id_pair_crosswalk": source_id_pair_crosswalk,
         "blank_source_rows": blank_source_rows,
         "blank_id_source_rows": blank_id_source_rows,
         "observed_class_count": len(observed_classes),
