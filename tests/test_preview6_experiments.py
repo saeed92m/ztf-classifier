@@ -13,6 +13,7 @@ from ztf_classifier.models.preview6_experiments import (
     canonical_dataset_content_sha256,
     canonical_feature_schema_sha256,
     canonical_taxonomy_sha256,
+    compare_preview6_models,
 )
 
 CLASSES = ("AGN", "SN", "Variable")
@@ -308,3 +309,36 @@ def test_runner_rejects_calibration_or_test_data_as_oof_input() -> None:
             target_column="class",
             training_manifest=manifest,
         )
+
+
+
+def test_model_comparison_uses_identical_grouped_folds() -> None:
+    dataset = make_synthetic_dataset()
+    config = make_config("xgboost")
+    folds = build_grouped_fold_manifest(
+        dataset,
+        config,
+        sample_id_column="sample_id",
+        group_column="source_group",
+        target_column="class",
+    )
+    manifest = make_training_manifest(dataset, config, folds.sha256)
+
+    result = compare_preview6_models(
+        dataset,
+        config,
+        feature_columns=("f1", "f2", "f3"),
+        sample_id_column="sample_id",
+        group_column="source_group",
+        target_column="class",
+        training_manifest=manifest,
+    )
+
+    assert (
+        result.xgboost.metadata["split_manifest_sha256"]
+        == result.lightgbm.metadata["split_manifest_sha256"]
+    )
+    assert result.xgboost.metadata["model_family"] == "xgboost"
+    assert result.lightgbm.metadata["model_family"] == "lightgbm"
+    assert result.paired_fold_metrics["fold"].tolist() == [1, 2, 3]
+    assert "macro_f1_delta_lightgbm_minus_xgboost" in result.paired_fold_metrics
