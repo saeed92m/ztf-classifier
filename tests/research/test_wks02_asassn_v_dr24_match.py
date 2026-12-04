@@ -153,14 +153,15 @@ def test_shared_oid_candidate_excludes_source_selection() -> None:
     assert all(item["match_status"] == "SHARED_OID_CANDIDATE" for item in per_source)
     assert summary["shared_primary_oids"] == 1
 
+
 def test_reader_discards_non_asassn_rows_before_class_and_band_analysis(
     tmp_path,
 ) -> None:
     path = tmp_path / "labels.csv"
     path.write_text(
-        "ID,Class,Band\\n"
-        "OTHER-SOURCE-1,invalid,\\n"
-        "ASASSN-V J123456.0+123456.0,EA,g\\n",
+        "ID,Class,Band\n"
+        "OTHER-SOURCE-1,invalid,\n"
+        "ASASSN-V J123456.0+123456.0,EA,g\n",
         encoding="utf-8",
     )
 
