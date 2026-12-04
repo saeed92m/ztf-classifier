@@ -8,8 +8,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any, Sequence
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -283,7 +284,7 @@ def explain_preview6_tree_model(
 
 __all__ = [
     "Preview6SHAPEvidence",
-    "explain_preview6_tree_model",
-    "_tree_model_sha256",
     "_feature_schema_sha256",
+    "_tree_model_sha256",
+    "explain_preview6_tree_model",
 ]
