@@ -190,32 +190,30 @@ The submitted worksheet defines four phases with a total duration of six months:
 | Phase 3 — Uncertainty, anomaly and validation | 2 months | Calibrated confidence, abstention, anomaly score and transfer report | BLOCKED. It requires a trained model, locked calibration data and an independent test cohort. |
 | Phase 4 — Dashboard, documentation and commercialization preparation | 1 month | Dashboard, documentation and software-registration package | DEFERRED TO PHASE BETA. Preserve the accepted Preview 5.5 UI until scientific gates pass. |
 
-### Recommended dependency schedule
+### Dependency order — no new calendar schedule
 
-Use the worksheet's six-month relative schedule. Do not assign calendar dates until the Project Owner confirms the start date.
+The worksheet specifies four phases and a total duration of six months: 2 + 1 + 2 + 1 months. The acceptance manifest defines WKS-14 as documentary-only. It requires the submitted worksheet to remain the source record. It does not allow invented phase start/end months or a new internal calendar schedule.
 
-| Relative month | Main work | Dependency / stop condition |
-|---|---|---|
-| M1 | DR24 access, source qualification, rights review, raw-data contracts and immutable manifests | No model training |
-| M2 | QC, source identity, taxonomy, 42/56 feature validation and labelled-cohort approval | Phase 1 exit gate must pass |
-| M3 | XGBoost/LightGBM comparison on the same approved grouped folds | Stop if cohort, rights, taxonomy or split approval is missing |
-| M4 | Probability calibration, uncertainty and abstention | Requires locked calibration cohort |
-| M5 | OOD/anomaly, SHAP and independent/temporal evaluation | Requires a locked independent test cohort |
-| M6 | Product integration, dashboard, manuals, packaging and commercialization preparation | Start only after scientific acceptance; this is Phase Beta |
+The dependency order is:
+
+1. Phase 1: complete DR24 access, source qualification, rights, identity, taxonomy, QC and feature validation.
+2. Phase 2: compare XGBoost and LightGBM only after Phase 1 accepts a labelled cohort and split protocol.
+3. Phase 3: complete calibration, uncertainty, abstention, anomaly/OOD and independent evaluation using locked cohorts.
+4. Phase 4: complete dashboard, documentation, packaging and commercialization preparation after the scientific gates. This work is deferred until Phase Alpha is accepted.
 
 Engineering work on the model-comparison foundation may run in parallel with Phase 1. Model fitting may not.
 
-### Worksheet corrections required before it becomes an executable schedule
+### Worksheet findings and required documentary treatment
 
-1. The month-by-month schedule table is blank. It does not show start/end months or task overlap.
-2. The final row repeats a six-month duration in every month column. Replace it with actual schedule bars or explicit start/end month values.
-3. The four phase durations sum to six months, but the worksheet does not state the project start date or calendar deadlines.
-4. The DR24 observation source and the labelled training source must be listed separately. DR24 observations do not, by themselves, provide the labels required for supervised training.
-5. The Phase 2 output must be conditional on Phase 1 scientific acceptance. A model implementation or synthetic software test is not a trained scientific model.
-6. Phase 3 must name separate calibration and independent-test datasets. Do not use the same cohort for calibration and final evaluation.
-7. Phase 4 is product/engineering work. It must not delay or weaken scientific acceptance in Phases 1–3.
+1. The original month-by-month schedule table is blank. It does not show start/end months or task overlap. Preserve this fact in the record; do not fill in invented months.
+2. The worksheet repeats a six-month duration in its month columns. Record this as a worksheet limitation. Do not replace it with an invented Gantt chart.
+3. The four phase durations sum to six months, but the worksheet does not state a project start date or calendar deadlines.
+4. List the DR24 observation source and labelled training source separately. DR24 observations do not, by themselves, provide supervised labels.
+5. Make the Phase 2 model output conditional on Phase 1 scientific acceptance. A model implementation or synthetic software test is not a trained scientific model.
+6. Name separate calibration and independent-test datasets for Phase 3. Do not use the same cohort for calibration and final evaluation.
+7. Phase 4 is deferred in execution order, not removed from final Preview 6 scope. The acceptance manifest keeps all 15 work-package claims in scope.
 
-The submitted worksheet's six-month plan is a target schedule, not evidence that the work is complete. Current work is still in Phase 1. Phase 2 has a software foundation only.
+The submitted worksheet is a six-month target plan, not evidence that the work is complete. Current work remains in Phase 1. Phase 2 has a software foundation only. This review records the worksheet as supplied and does not create calendar dates.
 
 ## 9. WKS status after this review
 
@@ -231,8 +229,13 @@ The submitted worksheet's six-month plan is a target schedule, not evidence that
 | WKS-08 — independent anomaly/OOD detection | BLOCKED | OOD and astrophysical anomaly remain separate claims; no independent evaluation is accepted. |
 | WKS-09 — SHAP explainability | BLOCKED | No model-bound Preview 6 SHAP validation package exists. |
 | WKS-10 — independent evaluation | BLOCKED | No independent labelled test cohort is approved. |
+| WKS-11 — desktop application | DEFERRED_BETA | Hosted Windows build evidence exists, but target-machine acceptance remains open. |
+| WKS-12 — API and batch processing | DEFERRED_BETA | Existing bounded API evidence does not establish a validated Preview 6 classifier API. |
+| WKS-13 — scientific reports and exports | DEFERRED_BETA | Manuals exist; model-backed classification, anomaly and explanation reports are not accepted. |
+| WKS-14 — worksheet traceability | DOCUMENTARY_ONLY | The submitted four-phase worksheet has been reviewed. Preserve it and record deviations; do not invent dates or a replacement schedule. |
+| WKS-15 — packaging and release documentation | DEFERRED_BETA | Existing packaging evidence is partial. Final release notes and scientific acceptance remain open. |
 
-No WKS item is accepted as complete. A passing software workflow cannot promote a scientific work package to PASS.
+WKS-11, WKS-12, WKS-13 and WKS-15 are deferred until Phase Alpha passes. They remain in final Preview 6 scope. WKS-14 is documentary-only. No WKS item is accepted as complete. A passing software workflow cannot promote a scientific work package to PASS.
 
 ## 10. Review conclusion
 
