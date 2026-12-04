@@ -149,6 +149,8 @@ def test_temporal_holdout_rejects_invalid_identifiers_or_times(
     message: str,
 ) -> None:
     frame = _dataset()
+    if column == "label_time" and value == "not-a-time":
+        frame[column] = frame[column].astype(object)
     frame.loc[0, column] = value
 
     with pytest.raises(ValueError, match=message):
@@ -197,3 +199,79 @@ def test_temporal_holdout_rejects_empty_training_or_test_role() -> None:
 
     with pytest.raises(ValueError, match="must contain training and independent-test"):
         _build(frame)
+
+
+def test_temporal_holdout_keeps_every_sample_from_a_source_group_together() -> None:
+    frame = _dataset()
+    extra = frame.iloc[[0]].copy()
+    extra.loc[:, "sample_id"] = "train-2"
+    extra.loc[:, "first_obs"] = 2.0
+    extra.loc[:, "last_obs"] = 3.0
+    frame = pd.concat([frame, extra], ignore_index=True)
+
+    result = _build(frame)
+    group_rows = result.assignments.loc[
+        result.assignments["group_id"] == "source-train"
+    ]
+    assert set(group_rows["sample_id"]) == {"train-1", "train-2"}
+    assert set(group_rows["role"]) == {"training"}
+
+
+def test_temporal_holdout_excludes_all_samples_when_a_group_crosses_cutoff() -> None:
+    frame = _dataset()
+    extra = frame.iloc[[0]].copy()
+    extra.loc[:, "sample_id"] = "train-crossing"
+    extra.loc[:, "first_obs"] = 4.0
+    extra.loc[:, "last_obs"] = 6.0
+    extra.loc[:, "label_time"] = 7.0
+    frame = pd.concat([frame, extra], ignore_index=True)
+
+    result = _build(frame)
+    group_rows = result.assignments.loc[
+        result.assignments["group_id"] == "source-train"
+    ]
+    assert set(group_rows["role"]) == {"excluded"}
+    assert set(group_rows["exclusion_reason"]) == {
+        "OBSERVATION_WINDOW_CROSSES_CUTOFF"
+    }
+
+
+def test_temporal_holdout_rejects_string_class_order() -> None:
+    with pytest.raises(ValueError, match="sequence of class labels"):
+        build_temporal_group_holdout(
+            _dataset(),
+            sample_id_column="sample_id",
+            group_column="group_id",
+            target_column="class_label",
+            first_observation_column="first_obs",
+            last_observation_column="last_obs",
+            label_available_column="label_time",
+            class_order="RR",
+            cutoff=5.0,
+            time_basis="MJD_UTC",
+            source_manifest_sha256="1" * 64,
+            identity_manifest_sha256="2" * 64,
+            label_manifest_sha256="3" * 64,
+            time_normalization_manifest_sha256="4" * 64,
+        )
+
+
+def test_temporal_holdout_rejects_non_numeric_cutoff() -> None:
+    with pytest.raises(ValueError, match="finite number"):
+        build_temporal_group_holdout(
+            _dataset(),
+            sample_id_column="sample_id",
+            group_column="group_id",
+            target_column="class_label",
+            first_observation_column="first_obs",
+            last_observation_column="last_obs",
+            label_available_column="label_time",
+            class_order=("RR", "EA"),
+            cutoff="not-a-time",
+            time_basis="MJD_UTC",
+            source_manifest_sha256="1" * 64,
+            identity_manifest_sha256="2" * 64,
+            label_manifest_sha256="3" * 64,
+            time_normalization_manifest_sha256="4" * 64,
+        )
+

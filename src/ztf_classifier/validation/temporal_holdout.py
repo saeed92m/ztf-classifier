@@ -22,7 +22,7 @@ _SHA256_PATTERN = re.compile(r"^[0-9a-f]{64}$")
 
 @dataclass(frozen=True)
 class TemporalGroupHoldoutManifest:
-    """Immutable temporal split assignments and their provenance."""
+    """Temporal split assignments and their provenance."""
 
     assignments: pd.DataFrame
     sha256: str
@@ -102,15 +102,20 @@ def build_temporal_group_holdout(
     if missing:
         raise ValueError(f"Temporal split dataset is missing columns: {missing}")
 
+    if isinstance(class_order, (str, bytes)):
+        raise ValueError("class_order must be a sequence of class labels, not a string.")
     ordered_classes = tuple(str(label).strip() for label in class_order)
     if not ordered_classes or any(not label for label in ordered_classes):
         raise ValueError("class_order must contain non-empty class labels.")
     if len(set(ordered_classes)) != len(ordered_classes):
         raise ValueError("class_order must not contain duplicate labels.")
 
-    if not np.isfinite(cutoff):
+    try:
+        cutoff_value = float(cutoff)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("Temporal split cutoff must be a finite number.") from exc
+    if not np.isfinite(cutoff_value):
         raise ValueError("Temporal split cutoff must be finite.")
-    cutoff_value = float(cutoff)
 
     basis = str(time_basis).strip()
     if not basis:
@@ -180,12 +185,19 @@ def build_temporal_group_holdout(
     )
 
     group_roles: dict[str, tuple[str, str | None]] = {}
-    for row in grouped.itertuples(index=False):
-        group_id = str(getattr(row, group_column))
-        first_observation = float(row.first_observation)
-        last_observation = float(row.last_observation)
-        label_available_min = float(row.label_available_min)
-        label_available_max = float(row.label_available_max)
+    for (
+        group_id_value,
+        _class_label,
+        first_observation_value,
+        last_observation_value,
+        label_available_min_value,
+        label_available_max_value,
+    ) in grouped.itertuples(index=False, name=None):
+        group_id = str(group_id_value)
+        first_observation = float(first_observation_value)
+        last_observation = float(last_observation_value)
+        label_available_min = float(label_available_min_value)
+        label_available_max = float(label_available_max_value)
 
         if last_observation <= cutoff_value and label_available_max <= cutoff_value:
             role, reason = "training", None
@@ -291,7 +303,9 @@ def build_temporal_group_holdout(
                 "group_id": str(row.group_id),
                 "class_label": str(row.class_label),
                 "role": str(row.role),
-                "exclusion_reason": row.exclusion_reason,
+                "exclusion_reason": (
+                    None if pd.isna(row.exclusion_reason) else str(row.exclusion_reason)
+                ),
                 "first_observation": format(float(row.first_observation), ".17g"),
                 "last_observation": format(float(row.last_observation), ".17g"),
                 "label_available_at": format(float(row.label_available_at), ".17g"),
