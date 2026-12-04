@@ -1,15 +1,30 @@
 from __future__ import annotations
 
+import importlib.util
+import sys
+from pathlib import Path
+
 import pytest
 
-from scripts.research.wks02_asassn_v_dr24_match import (
-    ASASSN_V_LEAF_CLASSES,
-    build_stratified_sample,
-    infer_asassn_columns,
-    parse_asassn_v_identifier,
-    read_asassn_v_labels,
-    select_best_oids,
+SCRIPT_PATH = (
+    Path(__file__).resolve().parents[2]
+    / "scripts"
+    / "research"
+    / "wks02_asassn_v_dr24_match.py"
 )
+SPEC = importlib.util.spec_from_file_location("wks02_asassn_v_dr24_match", SCRIPT_PATH)
+if SPEC is None or SPEC.loader is None:
+    raise RuntimeError("Could not load the ASASSN-V research utility.")
+MODULE = importlib.util.module_from_spec(SPEC)
+sys.modules[SPEC.name] = MODULE
+SPEC.loader.exec_module(MODULE)
+
+ASASSN_V_LEAF_CLASSES = MODULE.ASASSN_V_LEAF_CLASSES
+build_stratified_sample = MODULE.build_stratified_sample
+infer_asassn_columns = MODULE.infer_asassn_columns
+parse_asassn_v_identifier = MODULE.parse_asassn_v_identifier
+read_asassn_v_labels = MODULE.read_asassn_v_labels
+select_best_oids = MODULE.select_best_oids
 
 
 def test_asassn_v_identifier_parses_standard_coordinates() -> None:
