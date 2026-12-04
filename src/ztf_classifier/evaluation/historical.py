@@ -9,9 +9,9 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import (
     accuracy_score,
-    recall_score,
     f1_score,
     log_loss,
+    recall_score,
 )
 
 from ztf_classifier.features.pipeline import (
