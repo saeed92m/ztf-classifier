@@ -613,3 +613,19 @@ Phase Beta owns the remaining engineering work required to make scientifically a
 The immediate critical path is source qualification, label provenance, source semantics, QC and feature validation. The original v0.2.0 production-artifact recovery is explicitly deferred until after Preview 6 under issue #282; it is not an Alpha acceptance prerequisite. WKS-05 requires a separately identified model trained only after an approved labelled cohort and experiment protocol exist.
 
 No training run, scientific PASS, release, merge or product-development GO is authorized by this document.
+
+
+## 24. Execution addendum — LightGBM and Preview 6 experiment engine (2026-12-04)
+
+A separate engineering foundation is under review in PR #367:
+
+- LightGBM is added as a second experimental model family. It does not replace XGBoost.
+- The frozen v0.2.0 XGBoost trainer and 42-feature contract remain unchanged.
+- The Preview 6 runner uses source-group-aware stratified folds, explicit class order, deterministic CPU settings and canonical SHA-256 checks for dataset content, feature schema, taxonomy and split assignments.
+- The runner accepts only a training/model-selection cohort. Calibration and independent-test manifests remain separate and are hash-referenced.
+- The training gate requires explicit cohort, rights, identity, taxonomy, split, calibration, independent-test and Project Owner approvals.
+- Synthetic fixtures test software behavior only. They are not astronomical training or validation data.
+- The current CI skip and warning causes are recorded in the associated think-tank review and cycle record. Two avoidable warnings have targeted, output-preserving fixes. Starlette/httpx2 and Astropy warnings remain under review.
+- The user-provided hardware context is recorded. The current CPU-only policy remains in force; no GPU or hosted GPU resource has been used.
+
+**Status:** implementation submitted for review; CI validation pending. WKS-05 remains BLOCKED. No astronomical model training is authorized until the cohort and experiment gates pass.
