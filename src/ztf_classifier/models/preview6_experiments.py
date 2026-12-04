@@ -63,9 +63,8 @@ class Preview6ExperimentConfig:
     def __post_init__(self) -> None:
         if self.model_family not in ("xgboost", "lightgbm"):
             raise ValueError("model_family must be 'xgboost' or 'lightgbm'.")
-        if (
-            len(self.class_order) < 2
-            or len(set(self.class_order)) != len(self.class_order)
+        if len(self.class_order) < 2 or len(set(self.class_order)) != len(
+            self.class_order
         ):
             raise ValueError(
                 "class_order must contain at least two unique class labels."
@@ -165,9 +164,7 @@ def validate_training_manifest(manifest: Mapping[str, object]) -> None:
     """Fail closed unless all scientific and owner approvals are explicit."""
 
     missing = [
-        key
-        for key in (*_REQUIRED_APPROVALS, *_REQUIRED_HASHES)
-        if key not in manifest
+        key for key in (*_REQUIRED_APPROVALS, *_REQUIRED_HASHES) if key not in manifest
     ]
     if missing:
         raise TrainingGateError(f"Training manifest is missing fields: {missing}")
@@ -274,9 +271,11 @@ def build_grouped_fold_manifest(
             f"Target taxonomy mismatch; unknown={unknown}, absent={absent}"
         )
 
-    group_labels = pd.DataFrame(
-        {"group": dataset[group_column].astype(str), "label": labels}
-    ).groupby("group", sort=True)["label"].nunique()
+    group_labels = (
+        pd.DataFrame({"group": dataset[group_column].astype(str), "label": labels})
+        .groupby("group", sort=True)["label"]
+        .nunique()
+    )
     if (group_labels != 1).any():
         raise ValueError("A source group maps to more than one target class.")
 
@@ -297,12 +296,16 @@ def build_grouped_fold_manifest(
             f"{insufficient}"
         )
 
-    ordered = dataset.assign(
-        _sample_id=dataset[sample_id_column].astype(str),
-        _group=dataset[group_column].astype(str),
-        _label=labels,
-        _row_index=np.arange(len(dataset), dtype=int),
-    ).sort_values("_sample_id", kind="mergesort").reset_index(drop=True)
+    ordered = (
+        dataset.assign(
+            _sample_id=dataset[sample_id_column].astype(str),
+            _group=dataset[group_column].astype(str),
+            _label=labels,
+            _row_index=np.arange(len(dataset), dtype=int),
+        )
+        .sort_values("_sample_id", kind="mergesort")
+        .reset_index(drop=True)
+    )
 
     splitter = StratifiedGroupKFold(
         n_splits=config.n_splits,
@@ -336,14 +339,18 @@ def build_grouped_fold_manifest(
 
     assignments = ordered[["_sample_id", "_group", "_label", "_row_index"]].copy()
     assignments["fold"] = fold_ids
-    assignments = assignments.rename(
-        columns={
-            "_sample_id": "sample_id",
-            "_group": "group_id",
-            "_label": "class_label",
-            "_row_index": "row_index",
-        }
-    ).sort_values("sample_id", kind="mergesort").reset_index(drop=True)
+    assignments = (
+        assignments.rename(
+            columns={
+                "_sample_id": "sample_id",
+                "_group": "group_id",
+                "_label": "class_label",
+                "_row_index": "row_index",
+            }
+        )
+        .sort_values("sample_id", kind="mergesort")
+        .reset_index(drop=True)
+    )
 
     canonical = {
         "schema": "preview6-grouped-folds-v1",
@@ -411,16 +418,18 @@ class Preview6ExperimentRunner:
             group_column=group_column,
             target_column=target_column,
         )
-        if computed_dataset_hash != str(
-            training_manifest["dataset_content_sha256"]
-        ).lower():
+        if (
+            computed_dataset_hash
+            != str(training_manifest["dataset_content_sha256"]).lower()
+        ):
             raise TrainingGateError(
                 "Canonical dataset content hash does not match the approved manifest."
             )
         computed_schema_hash = canonical_feature_schema_sha256(features)
-        if computed_schema_hash != str(
-            training_manifest["feature_schema_sha256"]
-        ).lower():
+        if (
+            computed_schema_hash
+            != str(training_manifest["feature_schema_sha256"]).lower()
+        ):
             raise TrainingGateError(
                 "Feature schema hash does not match the approved manifest."
             )
@@ -502,7 +511,8 @@ class Preview6ExperimentRunner:
                                 (
                                     probabilities
                                     - np.eye(len(self.config.class_order))[y_valid]
-                                ) ** 2,
+                                )
+                                ** 2,
                                 axis=1,
                             )
                         )
