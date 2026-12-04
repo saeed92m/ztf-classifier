@@ -37,6 +37,7 @@ def validate_reports(
     population = audit.get("population_overlap_interpretation", {})
     feature_schema = audit.get("published_model_feature_schema", {})
     scientific = audit.get("scientific_interpretation", {})
+    source_id_pair_crosswalk = labelled.get("source_id_pair_crosswalk", {})
 
     def require(condition: bool, message: str) -> None:
         if not condition:
@@ -89,6 +90,26 @@ def validate_reports(
         and "blank_source_rows" in labelled
         and "blank_id_source_rows" in labelled,
         "source/id_source provenance distributions or blank counts are missing",
+    )
+    require(
+        source_id_pair_crosswalk.get("namespace_field") == "source"
+        and source_id_pair_crosswalk.get("identifier_field") == "id_source"
+        and isinstance(
+            source_id_pair_crosswalk.get("unique_nonempty_source_id_pairs"), int
+        )
+        and isinstance(
+            source_id_pair_crosswalk.get("source_id_pairs_with_multiple_alerce_oids"),
+            int,
+        )
+        and isinstance(
+            source_id_pair_crosswalk.get("source_id_pairs_with_multiple_classes"), int
+        )
+        and isinstance(
+            source_id_pair_crosswalk.get("alerce_oids_with_multiple_source_id_pairs"),
+            int,
+        )
+        and "not proof" in source_id_pair_crosswalk.get("interpretation", "").lower(),
+        "namespaced source/id_source identity diagnostics are missing or overclaim identity",
     )
     require(
         population.get("status")
@@ -365,6 +386,7 @@ def validate_reports(
         "identity_sample_objects": 100,
         "source_blank_rows": labelled.get("blank_source_rows"),
         "id_source_blank_rows": labelled.get("blank_id_source_rows"),
+        "source_id_pair_crosswalk": source_id_pair_crosswalk,
         "dr24_candidate_rows_within_10arcsec": len(candidate_rows),
         "dr24_sample_objects_with_dr24_oids_within_1arcsec": summary.get(
             "objects_with_dr24_oids_within_1arcsec"
@@ -377,6 +399,7 @@ def validate_reports(
             "The 100-object DR24 positional audit is diagnostic only.",
             "DR24 OIDs are defined per filter, field and quadrant; multiple OIDs may represent one astrophysical source.",
             "The current positional pilot does not group OIDs into astrophysical-source identities.",
+            "External source/id_source pairs are catalogue-level identity diagnostics, not proof of physical identity.",
             "No positional match is treated as confirmed physical-source identity.",
             "No training approval is granted by this validator.",
             "The pinned ALeRCE training notebook was not executed.",
