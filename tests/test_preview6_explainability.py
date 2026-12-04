@@ -8,7 +8,6 @@ from xgboost import XGBClassifier
 
 import ztf_classifier.models.preview6_explainability as explainability
 
-
 CLASSES = ("EA", "EW", "RR")
 
 
