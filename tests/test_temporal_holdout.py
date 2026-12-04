@@ -219,8 +219,8 @@ def test_temporal_holdout_keeps_every_sample_from_a_source_group_together() -> N
 
 def test_temporal_holdout_excludes_all_samples_when_a_group_crosses_cutoff() -> None:
     frame = _dataset()
-    extra = frame.iloc[[0]].copy()
-    extra.loc[:, "sample_id"] = "train-crossing"
+    extra = frame.loc[frame["group_id"] == "source-cross"].iloc[[0]].copy()
+    extra.loc[:, "sample_id"] = "crossing-2"
     extra.loc[:, "first_obs"] = 4.0
     extra.loc[:, "last_obs"] = 6.0
     extra.loc[:, "label_time"] = 7.0
@@ -228,8 +228,9 @@ def test_temporal_holdout_excludes_all_samples_when_a_group_crosses_cutoff() -> 
 
     result = _build(frame)
     group_rows = result.assignments.loc[
-        result.assignments["group_id"] == "source-train"
+        result.assignments["group_id"] == "source-cross"
     ]
+    assert set(group_rows["sample_id"]) == {"cross-1", "crossing-2"}
     assert set(group_rows["role"]) == {"excluded"}
     assert set(group_rows["exclusion_reason"]) == {"OBSERVATION_WINDOW_CROSSES_CUTOFF"}
 
