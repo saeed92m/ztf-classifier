@@ -232,6 +232,10 @@ def test_evaluate_folds_keeps_train_and_test_disjoint_and_skips_test_only_class(
 
     assert len(predictions) == 2
     assert predictions["oid"].tolist() == ["A", "B"]
+    assert metrics.loc[metrics["status"] == "evaluated", "balanced_accuracy"].tolist() == [
+        1.0,
+        1.0,
+    ]
 
 
 def test_evaluate_folds_preserves_prediction_oid_fold_and_label_alignment() -> None:
