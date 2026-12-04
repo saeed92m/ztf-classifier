@@ -10,6 +10,9 @@ from ztf_classifier.models.preview6_experiments import (
     TrainingGateError,
     build_grouped_fold_manifest,
     build_preview6_estimator,
+    canonical_dataset_content_sha256,
+    canonical_feature_schema_sha256,
+    canonical_taxonomy_sha256,
 )
 
 CLASSES = ("AGN", "SN", "Variable")
@@ -55,7 +58,11 @@ def make_config(model_family: str) -> Preview6ExperimentConfig:
     )
 
 
-def make_training_manifest(split_hash: str) -> dict[str, object]:
+def make_training_manifest(
+    dataset: pd.DataFrame,
+    config: Preview6ExperimentConfig,
+    split_hash: str,
+) -> dict[str, object]:
     digest = "a" * 64
     return {
         "cohort_status": "APPROVED",
@@ -67,12 +74,18 @@ def make_training_manifest(split_hash: str) -> dict[str, object]:
         "calibration_split_locked": True,
         "independent_test_locked": True,
         "dataset_sha256": digest,
-        "feature_schema_sha256": "b" * 64,
-        "taxonomy_sha256": "c" * 64,
+        "dataset_content_sha256": canonical_dataset_content_sha256(
+            dataset,
+            feature_columns=("f1", "f2", "f3"),
+            sample_id_column="sample_id",
+            group_column="source_group",
+            target_column="class",
+        ),
+        "feature_schema_sha256": canonical_feature_schema_sha256(("f1", "f2", "f3")),
+        "taxonomy_sha256": canonical_taxonomy_sha256(config.class_order),
         "split_manifest_sha256": split_hash,
         "source_manifest_sha256": "d" * 64,
     }
-
 
 def test_grouped_folds_are_deterministic_and_leakage_safe() -> None:
     dataset = make_synthetic_dataset()
@@ -160,7 +173,7 @@ def test_runner_fails_closed_without_approved_cohort() -> None:
         group_column="source_group",
         target_column="class",
     )
-    manifest = make_training_manifest(folds.sha256)
+    manifest = make_training_manifest(dataset, config, folds.sha256)
     manifest["rights_status"] = "PENDING"
 
     runner = Preview6ExperimentRunner(config)
