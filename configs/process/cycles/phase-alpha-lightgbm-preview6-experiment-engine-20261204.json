@@ -33,7 +33,7 @@
     "repository": "saeed92m/ztf-classifier",
     "branch": "research/alpha-preview6-grouped-engine-20261204",
     "base_commit": "56f502f70e82eaa03c36dc8fa58c643a27da4917",
-    "head_commit_before_cycle_record": "96648fae4d4c7b6bdc69ba13d24486142b1998fc",
+    "head_commit_before_cycle_record": "fb25a9d5e4e0a4f740b4aa7157f327ba2cef7b0a",
     "scientific_baseline": "v0.2.0 unchanged; frozen 42-feature contract, model configuration and class order were not modified",
     "desktop_baseline": "Preview 5.5 UI unchanged"
   },
@@ -45,29 +45,32 @@
     "Use synthetic fixtures only to test software behavior; do not train on unapproved astronomical data.",
     "Remove avoidable NumPy and single-class balanced-accuracy warnings without changing their intended outputs.",
     "Verify canonical dataset-content, ordered feature-schema and taxonomy hashes at run time, in addition to the source artifact and grouped split hashes.",
-    "Restrict OOF fitting to a training/model-selection cohort and require separate locked calibration and independent-test manifests."
+    "Restrict OOF fitting to a training/model-selection cohort and require separate locked calibration and independent-test manifests.",
+    "Compare XGBoost and LightGBM on identical grouped folds and report paired fold metrics without automatically selecting a winner.",
+    "Enable LightGBM row subsampling explicitly with subsample_freq=1.",
+    "Preserve the submitted six-month worksheet. Record WKS-14 as documentary-only and do not invent calendar month assignments."
   ],
   "measurement": {
     "metrics": {
-      "software_correctness": {
+      "correctness": {
         "status": "NOT_MEASURED",
-        "reason": "The new branch has not completed CI yet. Synthetic tests are authored but not verified."
+        "reason": "Formatting and lint checks passed on the preceding commit. The cumulative lifecycle gate failed on this cycle record schema, so the dependent test suite did not run. A corrected record is now committed and CI must rerun."
       },
       "scientific_validity": {
         "status": "NOT_MEASURED",
         "reason": "No rights-cleared and independently labelled Preview 6 cohort is approved; no astronomical model was trained."
       },
       "reproducibility": {
-        "status": "PARTIAL",
-        "reason": "A deterministic grouped-fold algorithm and canonical split digest are implemented; exact CI validation and a real approved cohort are still absent."
+        "status": "NOT_MEASURED",
+        "reason": "Deterministic grouped-fold construction and canonical hashes are implemented, but no approved astronomical cohort has been rerun to measure reproducibility."
       },
       "coverage": {
         "status": "NOT_MEASURED",
         "reason": "No representative independent evaluation population is available."
       },
-      "performance": {
+      "runtime": {
         "status": "NOT_MEASURED",
-        "reason": "No representative benchmark or GPU/CPU comparison was run."
+        "reason": "No representative CPU/GPU benchmark was run. Current execution remains CPU-only."
       }
     },
     "trade_off": "The experiment engine and tests are implemented on an isolated research branch. Scientific training remains blocked. CPU-only execution follows the current scientific plan; no GPU resources or external compute costs were used."
@@ -75,7 +78,7 @@
   "validation": {
     "status": "NOT_VERIFIED",
     "scientific_gate_affected": true,
-    "blocker": "No approved Preview 6 cohort, rights record, taxonomy, source identity map, feature-schema numerical validation or independent test set is available. The new code has not yet passed CI.",
+    "blocker": "No approved Preview 6 cohort, rights record, taxonomy, source identity map, feature-schema numerical validation or independent test set is available. The latest CI run's lifecycle gate rejected this cycle record's unsupported metric names; the schema has now been corrected and CI must rerun.",
     "evidence": [
       "CI run 47354306773 completed with 890 passed, 14 skipped and 9 warnings on the prior PR #363 merge ref; this is not validation of the new branch.",
       "The 14 skips: three data-artifact/cache tests; three opt-in DR24/live-browser tests; seven legacy v1.0 artifact tests; one opt-in Zubercal live test. Every skipped test remains NOT_VERIFIED.",
@@ -89,7 +92,11 @@
       "The Preview 6 runner now recomputes canonical dataset-content, ordered feature-schema, taxonomy and grouped split SHA-256 values and rejects mismatches before model fitting.",
       "Synthetic unit tests now cover mismatched dataset-content, feature-schema, taxonomy and split hashes. These tests are not astronomical validation.",
       "The OOF runner now rejects calibration or independent-test data roles and requires separate SHA-256 references for those reserved cohorts.",
-      "Synthetic tests cover the training/model-selection role gate and mismatched canonical dataset, feature-schema, taxonomy and split hashes."
+      "Synthetic tests cover the training/model-selection role gate and mismatched canonical dataset, feature-schema, taxonomy and split hashes.",
+      "CI run 47369423261: Format Check and Lint passed. Cumulative Lifecycle Gate failed because the cycle record used unsupported metric names software_correctness and performance, and reproducibility used PARTIAL instead of before/after or NOT_MEASURED. The cycle record schema is corrected in the latest commit; the dependent Test Suite was skipped.",
+      "The paired comparison function runs both model families on identical grouped folds and reports fold-level deltas. It does not tune hyperparameters or select a winner.",
+      "LightGBM row subsampling is explicitly enabled with subsample_freq=1.",
+      "The submitted worksheet and WKS-14 acceptance instructions were reviewed. The original blank month table is recorded as a limitation; no calendar schedule or phase dates were invented."
     ]
   },
   "failure_analysis": {
@@ -101,7 +108,8 @@
       "Live DR24, batch parity, browser and Zubercal tests require explicit opt-in or external source access.",
       "Seven legacy production-inference tests require a legacy v1.0 artifact or shared inputs that are unavailable; they do not validate a new Preview 6 model.",
       "The Starlette TestClient deprecation remains because the current lock installs httpx while the optional development dependencies declare httpx2.",
-      "Astropy emits runtime warnings in high-power synthetic Lomb–Scargle false-alarm calculations. The frozen feature definition must not be changed without an independent numerical check."
+      "Astropy emits runtime warnings in high-power synthetic Lomb–Scargle false-alarm calculations. The frozen feature definition must not be changed without an independent numerical check.",
+      "The cumulative lifecycle gate rejected this cycle record because it used unsupported metric names and a PARTIAL reproducibility status without before/after values. The record is being corrected to use the lifecycle contract's supported metric names and NOT_MEASURED status."
     ]
   },
   "knowledge_extraction": {
@@ -115,21 +123,24 @@
       "The current CPU-only policy remains appropriate until a measured workload justifies GPU use. Hardware availability alone is not a scientific reason to use GPU.",
       "Synthetic model runs are software smoke tests only; they must never be reported as astronomical performance.",
       "The approval manifest binds the exact ordered feature list, class order, canonical sample/group/label/feature content and fold assignments; the source artifact SHA-256 remains a separate provenance field.",
-      "OOF model-selection must not ingest calibration or independent-test rows. The new runner requires a TRAINING_MODEL_SELECTION_ONLY role and separate locked manifest hashes for reserved cohorts."
+      "OOF model-selection must not ingest calibration or independent-test rows. The new runner requires a TRAINING_MODEL_SELECTION_ONLY role and separate locked manifest hashes for reserved cohorts.",
+      "WKS-14 is documentary-only. Preserve the submitted four-phase worksheet and record deviations; do not invent phase start/end months or create a replacement internal schedule.",
+      "The final Preview 6 acceptance manifest keeps all 15 work-package claims in scope. WKS-11, WKS-12, WKS-13 and WKS-15 are deferred until Phase Alpha passes; they are not removed from final scope."
     ]
   },
   "regression": {
     "status": "BLOCKED",
     "open_blockers": [
-      "Run the latest PR #367 CI after the final cohort-role and hash-binding changes; the earlier workflow results apply to older branch heads.",
-      "Run CI on this branch and resolve all formatting, lint, test or package failures.",
-      "Review the new experiment engine for class-order, group-split and probability-column correctness.",
+      "Rerun the latest PR #367 CI after correcting the lifecycle cycle record and worksheet documentation.",
+      "Verify the grouped XGBoost/LightGBM synthetic tests, warning fixes, package build and dependency audit.",
+      "Review the new experiment engine for class-order, group-split, paired-fold and probability-column correctness.",
       "Run the three artifact-dependent tests in a controlled environment with pinned source artifacts.",
       "Run the bounded live DR24 smoke on the exact candidate build and retain the evidence artifact.",
       "Resolve Starlette/httpx2 dependency-lock compatibility through a tested lock update.",
       "Validate Astropy Lomb–Scargle false-alarm behavior against an independent numerical reference before changing or suppressing its warnings.",
       "Qualify and approve an immutable, rights-cleared labelled cohort and source identity map.",
       "Validate DR24 feature definitions and numerical references before any Preview 6 model comparison.",
+      "Add a prospective time-based holdout and source/survey domain-shift evaluation before making discovery claims.",
       "Do not train or claim WKS-05 PASS until all training approvals and locked splits are present."
     ],
     "evidence": []
