@@ -143,7 +143,9 @@ def build_temporal_group_holdout(
 
     unknown_classes = sorted(set(frame[target_column]) - set(ordered_classes))
     if unknown_classes:
-        raise ValueError(f"Targets are outside the declared taxonomy: {unknown_classes}")
+        raise ValueError(
+            f"Targets are outside the declared taxonomy: {unknown_classes}"
+        )
 
     numeric_columns = (
         first_observation_column,
@@ -156,10 +158,10 @@ def build_temporal_group_holdout(
         if not np.isfinite(values).all():
             raise ValueError(f"{column} must contain finite normalized time values.")
 
-    if (
-        frame[first_observation_column] > frame[last_observation_column]
-    ).any():
-        raise ValueError("First-observation time cannot be later than last-observation time.")
+    if (frame[first_observation_column] > frame[last_observation_column]).any():
+        raise ValueError(
+            "First-observation time cannot be later than last-observation time."
+        )
 
     group_label_counts = frame.groupby(group_column, sort=True)[target_column].nunique()
     if (group_label_counts != 1).any():
@@ -185,15 +187,9 @@ def build_temporal_group_holdout(
         label_available_min = float(row.label_available_min)
         label_available_max = float(row.label_available_max)
 
-        if (
-            last_observation <= cutoff_value
-            and label_available_max <= cutoff_value
-        ):
+        if last_observation <= cutoff_value and label_available_max <= cutoff_value:
             role, reason = "training", None
-        elif (
-            first_observation > cutoff_value
-            and label_available_min > cutoff_value
-        ):
+        elif first_observation > cutoff_value and label_available_min > cutoff_value:
             role, reason = "independent_test", None
         elif first_observation <= cutoff_value < last_observation:
             role, reason = "excluded", "OBSERVATION_WINDOW_CROSSES_CUTOFF"
@@ -256,10 +252,14 @@ def build_temporal_group_holdout(
         assignments.loc[assignments["role"] == "independent_test", "group_id"]
     )
     if training_groups & test_groups:
-        raise ValueError("A source group appears in both training and independent test.")
+        raise ValueError(
+            "A source group appears in both training and independent test."
+        )
 
     if not training_groups or not test_groups:
-        raise ValueError("Temporal split must contain training and independent-test groups.")
+        raise ValueError(
+            "Temporal split must contain training and independent-test groups."
+        )
 
     role_counts = assignments["role"].value_counts().to_dict()
     group_role_counts = {
@@ -279,9 +279,7 @@ def build_temporal_group_holdout(
         for role in ("training", "independent_test", "excluded")
     }
     missing_classes = {
-        role: [
-            label for label in ordered_classes if class_counts[role][label] == 0
-        ]
+        role: [label for label in ordered_classes if class_counts[role][label] == 0]
         for role in ("training", "independent_test")
     }
 
