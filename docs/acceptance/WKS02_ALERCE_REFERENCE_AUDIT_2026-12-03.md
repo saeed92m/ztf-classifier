@@ -69,6 +69,24 @@ These counts are **OID-level counts, not astrophysical-source counts**. IRSA doc
 
 The earlier count of 85 sample rows with multiple OIDs inside 1 arcsec must not be read as 85 ambiguous astrophysical sources. The first query did not distinguish expected cross-filter or boundary-related OIDs from distinct nearby sources. Its source-level ambiguity rate is therefore **not measured**.
 
+### ALeRCE alert identifiers and external catalogue identity
+
+The ALeRCE `oid` values are ZTF alert `objectId` strings. ZSDS documentation states that alert object IDs are assigned by positional matching, using a 1.5-arcsec search radius and reusing the nearest prior ID. The ZSDS cautionary notes warn that the same astrophysical source can receive different object IDs when measured positions cross that radius. They also warn that nearby alerts can share an object ID in crowded fields. Therefore, a unique ALeRCE `oid` is not proof of a unique physical source.
+
+The labelled set also provides an external-catalogue namespace (`source`) and identifier (`id_source`). In the fixed 100-object sample, all 100 `(source, id_source)` pairs are unique, with no repeated pair and no class conflict. This result applies only to the sample. It does not establish full-dataset uniqueness.
+
+The full audit now measures:
+- One external `(source, id_source)` pair linked to multiple ALeRCE OIDs
+- One external pair associated with multiple ALeRCE classes
+- One ALeRCE OID linked to multiple external source pairs
+
+These are catalogue-provenance diagnostics. They do not prove physical identity. The full-dataset pair results must be reviewed before any object-level split or training cohort is approved.
+
+References:
+- [ZSDS Explanatory Supplement, §9.4 — Alert Object Naming](https://irsa.ipac.caltech.edu/data/ZTF/docs/ztf_pipelines_deliverables.pdf#page=72)
+- [ZSDS Extended Cautionary Notes, §2.8 — Alert Packets](https://irsa.ipac.caltech.edu/data/ZTF/docs/ztf_extended_cautionary_notes.pdf#page=12)
+- [IRSA ZTF DR24 HATS tutorial](https://caltech-ipac.github.io/irsa-tutorials/ztf-lightcurves/)
+
 ### Validator failure and correction
 
 The first validator failure had two causes:
