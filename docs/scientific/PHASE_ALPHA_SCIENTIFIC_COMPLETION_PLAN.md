@@ -705,3 +705,35 @@ A separate engineering extension is under review in PR #367. It does not change 
 - WKS-10: no untouched independent astronomical test cohort or independent evaluation report.
 
 **Decision:** these additions are engineering progress only. They do not change the Phase Alpha exit decision. Phase Alpha remains OPEN. No synthetic result may be described as astronomical performance, and no training gate may be bypassed.
+
+
+## 26. Commercial data-rights audit — StarEmbed, Gaia DR4 and alternatives (2026-12-05)
+
+A public-source rights audit is recorded in `docs/scientific/STAR_EMBED_COMMERCIAL_RIGHTS_AUDIT_2026-12-05.md`.
+
+### StarEmbed
+
+- The StarEmbed GitHub `LICENSE` is MIT and its README scopes that statement to code.
+- The separate Hugging Face `StarEmbed/ZTF_40k` dataset card declares `license: mit`. This is a relevant uploader declaration, but it does not document the rights holder and licence chain for the embedded Catalina CSDR1 catalogue.
+- The Catalina VizieR record `J/ApJS/213/9` has no visible dataset-specific licence identifier. CDS legal terms require compliance with the user licence specific to each dataset. The generic CDS statement about public-information datasets does not identify which licence applies to this record.
+- The StarEmbed paper describes DR23, while the public data-preparation script points to a DR14 HATS source. The published split builder stratifies by class but does not group by physical source ID. The project audit has reported duplicate identifiers and split overlap.
+- **Decision:** `commercial_use=NOT_CLEARED`; `training_approval=NOT_GRANTED`. Do not use the StarEmbed composite for commercial training or redistribution. Rights, provenance and leakage are separate blockers.
+
+### Gaia DR4 correction
+
+A prior prequalification note described Gaia as open/free with attribution. The official ESA licence and archive terms have now been checked directly and supersede any implication that Gaia is cleared for commercial use:
+
+- Gaia data are distributed under **CC BY-NC 3.0 IGO**.
+- ESA requires a detailed prior authorisation/licence request before any commercial use, including use that directly or indirectly generates financial gain.
+- No ESA commercial authorisation is recorded.
+- **Decision:** Gaia DR4 and Gaia-derived labels are not approved for commercial model training or commercial product use. Keep Gaia classifier outputs as weak labels, not independent ground truth.
+
+### Rights-cleared auxiliary source
+
+DESI DR1 is explicitly released under CC BY 4.0, and the official DESI documentation expressly permits commercial use with attribution and acknowledgements. Its `STAR/GALAXY/QSO` spectroscopic labels do not map directly to the project's 15 variable/transient classes. It may support a bounded source-type diagnostic; it does not replace WKS-02 approval for the primary classifier.
+
+### ZTF public observations
+
+IRSA states that most public datasets have no usage restrictions. DR24 also contains private-survey products. Use only the public-survey portion and preserve release and product provenance. ZTF public observations can continue to support unlabelled acquisition, QC and feature validation; they do not supply supervised labels.
+
+**Updated Alpha disposition:** WKS-02 remains BLOCKED. WKS-05 remains BLOCKED. No training was performed. The source-rights audit does not close Phase Alpha.
