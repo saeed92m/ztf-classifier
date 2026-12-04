@@ -8,6 +8,7 @@ astrophysical source identity and does not approve a training cohort.
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 from datetime import UTC, datetime
 import hashlib
 from importlib.metadata import PackageNotFoundError, version
@@ -17,7 +18,16 @@ from pathlib import Path
 
 import pandas as pd
 
-DR24_COLUMNS = ["oid", "ra", "dec", "ngoodobsrel"]
+DR24_COLUMNS = [
+    "oid",
+    "ra",
+    "dec",
+    "filtercode",
+    "fid",
+    "field",
+    "ccdid",
+    "ngoodobsrel",
+]
 PRIMARY_RADIUS_ARCSEC = 1.0
 SENSITIVITY_RADIUS_ARCSEC = 10.0
 ARCSEC_PER_RADIAN = 206264.80624709636
@@ -59,14 +69,14 @@ def _classify_candidate_distances(distances: list[float]) -> str:
     within_primary = sum(distance <= PRIMARY_RADIUS_ARCSEC for distance in distances)
     within_sensitivity = sum(distance <= SENSITIVITY_RADIUS_ARCSEC for distance in distances)
     if within_primary == 1:
-        return "SINGLE_WITHIN_1ARCSEC"
+        return "SINGLE_DR24_OID_WITHIN_1ARCSEC"
     if within_primary > 1:
-        return "MULTIPLE_WITHIN_1ARCSEC"
+        return "MULTIPLE_DR24_OIDS_WITHIN_1ARCSEC"
     if within_sensitivity == 1:
-        return "SINGLE_WITHIN_10ARCSEC_ONLY"
+        return "SINGLE_DR24_OID_WITHIN_10ARCSEC_ONLY"
     if within_sensitivity > 1:
-        return "AMBIGUOUS_WITHIN_10ARCSEC"
-    return "NO_CANDIDATE_WITHIN_10ARCSEC"
+        return "MULTIPLE_DR24_OIDS_WITHIN_10ARCSEC_ONLY"
+    return "NO_DR24_OID_WITHIN_10ARCSEC"
 
 
 def _normalise_oid(value: object) -> str | None:
@@ -124,6 +134,10 @@ def _candidate_record(sample_row, dr24_row) -> dict | None:
     if separation > SENSITIVITY_RADIUS_ARCSEC + 1e-8:
         return None
     ngoodobsrel = dr24_row.get("ngoodobsrel")
+    fid = dr24_row.get("fid")
+    field = dr24_row.get("field")
+    ccdid = dr24_row.get("ccdid")
+    filtercode = dr24_row.get("filtercode")
     return {
         "oid": str(sample_row.oid),
         "classALeRCE": str(sample_row.classALeRCE),
@@ -133,6 +147,10 @@ def _candidate_record(sample_row, dr24_row) -> dict | None:
         "separation_arcsec": separation,
         "dr24_ra": dr24_ra,
         "dr24_dec": dr24_dec,
+        "filtercode": str(filtercode) if pd.notna(filtercode) else None,
+        "fid": int(fid) if pd.notna(fid) else None,
+        "field": int(field) if pd.notna(field) else None,
+        "ccdid": int(ccdid) if pd.notna(ccdid) else None,
         "ngoodobsrel": int(ngoodobsrel) if pd.notna(ngoodobsrel) else None,
     }
 
@@ -202,6 +220,30 @@ def run_crossmatch(
             if item["separation_arcsec"] <= PRIMARY_RADIUS_ARCSEC
         }
         within_sensitivity = {item["dr24_oid"] for item in candidates}
+        near_primary = [
+            item for item in candidates
+            if item["separation_arcsec"] <= PRIMARY_RADIUS_ARCSEC
+        ]
+        near_sensitivity = [
+            item for item in candidates
+            if item["separation_arcsec"] <= SENSITIVITY_RADIUS_ARCSEC
+        ]
+        primary_filter_counts = dict(sorted(Counter(
+            item["filtercode"] for item in near_primary if item["filtercode"] is not None
+        ).items()))
+        sensitivity_filter_counts = dict(sorted(Counter(
+            item["filtercode"] for item in near_sensitivity if item["filtercode"] is not None
+        ).items()))
+        primary_field_ccd_pairs = sorted({
+            (item["field"], item["ccdid"])
+            for item in near_primary
+            if item["field"] is not None and item["ccdid"] is not None
+        })
+        sensitivity_field_ccd_pairs = sorted({
+            (item["field"], item["ccdid"])
+            for item in near_sensitivity
+            if item["field"] is not None and item["ccdid"] is not None
+        })
         distances_by_oid: dict[str, float] = {}
         for item in candidates:
             previous = distances_by_oid.get(item["dr24_oid"])
@@ -225,6 +267,19 @@ def run_crossmatch(
                 "status": _classify_candidate_distances(
                     list(distances_by_oid.values())
                 ),
+                "candidate_oid_count_by_filter_within_1arcsec": primary_filter_counts,
+                "candidate_oid_count_by_filter_within_10arcsec": sensitivity_filter_counts,
+                "unique_filter_codes_within_1arcsec": sorted(primary_filter_counts),
+                "unique_filter_codes_within_10arcsec": sorted(sensitivity_filter_counts),
+                "field_ccd_pairs_within_1arcsec": [
+                    {"field": field, "ccdid": ccdid}
+                    for field, ccdid in primary_field_ccd_pairs
+                ],
+                "field_ccd_pairs_within_10arcsec": [
+                    {"field": field, "ccdid": ccdid}
+                    for field, ccdid in sensitivity_field_ccd_pairs
+                ],
+                "source_level_identity_status": "NOT_ESTABLISHED",
                 "identity_interpretation": (
                     "POSITIONAL_CANDIDATE_ONLY_NOT_CONFIRMED_IDENTITY"
                 ),
@@ -273,6 +328,14 @@ def run_crossmatch(
                 "POSITIONAL_CANDIDATE_ONLY_NOT_CONFIRMED_IDENTITY"
             ),
             "epoch_propagation_applied": False,
+            "dr24_object_granularity": (
+                "One ZTF DR24 object OID is defined per filter, field, and quadrant; "
+                "one astrophysical source can therefore have multiple OIDs across "
+                "filters or field/quadrant boundaries."
+            ),
+            "source_level_grouping_status": (
+                "NOT_ESTABLISHED; OID counts are not astrophysical-source counts."
+            ),
             "identity_policy": "positional candidates only; no physical identity confirmation",
         },
         "summary": {
@@ -287,6 +350,14 @@ def run_crossmatch(
                 item["candidate_count_within_10arcsec"] == 0 for item in per_object
             ),
             "candidate_rows_within_10arcsec": len(candidate_rows),
+            "objects_with_multiple_dr24_oids_within_1arcsec": sum(
+                item["candidate_count_within_1arcsec"] > 1 for item in per_object
+            ),
+            "objects_with_multiple_filtercodes_within_1arcsec": sum(
+                len(item["unique_filter_codes_within_1arcsec"]) > 1
+                for item in per_object
+            ),
+            "source_level_identity_status": "NOT_ESTABLISHED",
             "duplicate_candidate_rows": sum(
                 item["duplicate_candidate_rows"] for item in per_object
             ),
