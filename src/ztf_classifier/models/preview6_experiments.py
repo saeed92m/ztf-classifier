@@ -212,9 +212,7 @@ def validate_training_manifest(manifest: Mapping[str, object]) -> None:
 
     if use_purpose == "NONCOMMERCIAL_RESEARCH_PREVIEW":
         if research_status != "APPROVED":
-            raise TrainingGateError(
-                f"research use is not approved: {research_status}"
-            )
+            raise TrainingGateError(f"research use is not approved: {research_status}")
         rights_basis = manifest.get("research_use_basis")
     elif use_purpose == "COMMERCIAL":
         if commercial_status != "APPROVED":
