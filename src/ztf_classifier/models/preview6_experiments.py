@@ -494,8 +494,18 @@ class Preview6ExperimentRunner:
                 )
             if not np.isfinite(probabilities).all() or np.any(probabilities < 0):
                 raise ValueError("Model produced invalid probabilities.")
-            if not np.allclose(probabilities.sum(axis=1), 1.0, rtol=0.0, atol=1e-6):
-                raise ValueError("Model probabilities do not sum to one.")
+
+            # Accept only bounded floating-point drift, then normalize it explicitly.
+            # This does not repair materially invalid model outputs: deviations above
+            # 1e-6 fail closed before any metric is calculated.
+            row_sums = probabilities.sum(axis=1)
+            if (
+                not np.isfinite(row_sums).all()
+                or np.any(row_sums <= 0.0)
+                or np.any(np.abs(row_sums - 1.0) > 1e-6)
+            ):
+                raise ValueError("Model probabilities do not sum to one within tolerance.")
+            probabilities = probabilities / row_sums[:, np.newaxis]
 
             predicted = np.argmax(probabilities, axis=1)
             y_valid = y[valid_idx]
