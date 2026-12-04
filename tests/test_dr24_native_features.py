@@ -113,9 +113,7 @@ def test_dr24_features_match_independent_numeric_reference() -> None:
 
     for index, value in enumerate(frequency):
         phase = 2.0 * np.pi * value * relative_times
-        design = np.column_stack(
-            (np.ones(len(times)), np.cos(phase), np.sin(phase))
-        )
+        design = np.column_stack((np.ones(len(times)), np.cos(phase), np.sin(phase)))
         coefficients = np.linalg.lstsq(
             design * sqrt_weights[:, None],
             weighted_target,
