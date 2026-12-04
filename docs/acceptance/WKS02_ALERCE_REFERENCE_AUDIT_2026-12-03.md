@@ -87,6 +87,44 @@ References:
 - [ZSDS Extended Cautionary Notes, §2.8 — Alert Packets](https://irsa.ipac.caltech.edu/data/ZTF/docs/ztf_extended_cautionary_notes.pdf#page=12)
 - [IRSA ZTF DR24 HATS tutorial](https://caltech-ipac.github.io/irsa-tutorials/ztf-lightcurves/)
 
+### Exact-head source audit result — 2026-12-04
+
+Workflow run `47307351766` completed successfully on PR head `9a31115cdbfac2f3cfd15c9e44b9211dd12ac26c`. Artifact: `alerce-wks02-source-audit` (ID `15827973520`, SHA-256 `de01b423d3910d91033e34cc77556824ba1f5404710482fd0ba923362488d558`).
+
+The 1,121,636,335-byte frozen archive was acquired and verified:
+- MD5: `f0c8c47fb530613718a3cf0c4678a3e4` (matches the pinned value)
+- SHA-256: `427c258d7c53d8709845818add42af71968887f81271b39e568ba7e384952878`
+- Three expected archive members were present.
+
+Full labelled-set findings:
+- 123,496 rows and 123,496 unique non-empty ALeRCE OIDs
+- 15 catalogue-derived classes; no null labels, null OIDs, duplicate OID groups, duplicate excess rows, or conflicting labels
+- 0 blank `source` rows and 0 blank `id_source` rows
+- 117,587 unique namespaced `(source, id_source)` pairs
+- 5,699 pairs link to more than one ALeRCE OID
+- 0 pairs have multiple ALeRCE class labels
+- 0 ALeRCE OIDs link to multiple external source pairs
+
+The 5,699 pair-to-multiple-OID result is material. It means ALeRCE OID uniqueness is not a safe object-level split key. The full audit found no class conflicts within a namespaced external pair, but this does not prove that the external catalogue identifiers are physically correct or independent. Use a reviewed, source-aware group key before splitting; do not silently collapse these rows.
+
+Exact crosswalks to both companion tables were complete: all 123,496 labelled OIDs appear in the 868,371-row feature table and in the 868,371-row classifier-output table. Each companion table has 744,875 OIDs outside the labelled subset. This is expected population coverage, not an inconsistency and not independent ground truth.
+
+Historical model reconstruction:
+- The pinned public notebook and source header reconstruct 152 input features, matching the paper's reported feature count.
+- The notebook uses hierarchical BalancedRandomForest components (500 estimators each), not XGBoost or LightGBM.
+- The 10 external/metadata feature names are inferred from source names and remain unvalidated.
+- The historical split is stratified 80/20 but has no `random_state`; it cannot be exactly reproduced from the public notebook.
+- The notebook was not executed in this audit.
+- Exact feature-name overlap with the v0.2 42-feature baseline is zero. This is only a string comparison and does not prove scientific non-equivalence.
+
+DR24 fixed-sample positional evidence:
+- 100 sample objects; all 100 have at least one DR24 OID within 10 arcsec.
+- 88/100 have at least one within 1 arcsec.
+- 1,332 candidate OID rows were returned within 10 arcsec.
+- The result is diagnostic only. DR24 OIDs are filter/field/quadrant-specific; the query does not establish physical-source identity. Coordinate frame and epoch are not declared in the ALeRCE labelled CSV, and proper-motion propagation was not applied.
+
+The evidence validator returned `STRUCTURE_VALID_REVIEW_REQUIRED`; training approval remains `NOT_GRANTED`. This is a successful audit run, not WKS-02 acceptance and not permission to train or promote a model.
+
 ### Validator failure and correction
 
 The first validator failure had two causes:
