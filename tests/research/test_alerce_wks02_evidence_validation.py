@@ -100,12 +100,21 @@ def _valid_reports() -> tuple[dict, dict, str]:
         {
             **item,
             "status": (
-                "SINGLE_WITHIN_1ARCSEC"
+                "SINGLE_DR24_OID_WITHIN_1ARCSEC"
                 if index == 0
-                else "NO_CANDIDATE_WITHIN_10ARCSEC"
+                else "NO_DR24_OID_WITHIN_10ARCSEC"
             ),
             "identity_interpretation": (
                 "POSITIONAL_CANDIDATE_ONLY_NOT_CONFIRMED_IDENTITY"
+            ),
+            "source_level_identity_status": "NOT_ESTABLISHED",
+            "dr24_oid_count_within_1arcsec": 1 if index == 0 else 0,
+            "dr24_oid_count_within_10arcsec": 1 if index == 0 else 0,
+            "candidate_oid_count_by_filter_within_1arcsec": (
+                {"zg": 1} if index == 0 else {}
+            ),
+            "candidate_oid_count_by_filter_within_10arcsec": (
+                {"zg": 1} if index == 0 else {}
             ),
         }
         for index, item in enumerate(sample_objects)
@@ -115,6 +124,10 @@ def _valid_reports() -> tuple[dict, dict, str]:
             "oid": sample_objects[0]["oid"],
             "dr24_oid": "123456789",
             "separation_arcsec": 0.42,
+            "filtercode": "zg",
+            "fid": 1,
+            "field": 123,
+            "ccdid": 4,
         }
     ]
     crossmatch = {
@@ -128,6 +141,12 @@ def _valid_reports() -> tuple[dict, dict, str]:
                 "POSITIONAL_CANDIDATE_ONLY_NOT_CONFIRMED_IDENTITY"
             ),
             "epoch_propagation_applied": False,
+            "dr24_object_granularity": (
+                "One ZTF DR24 object OID is defined per filter, field, and quadrant."
+            ),
+            "source_level_grouping_status": (
+                "NOT_ESTABLISHED; OID counts are not astrophysical-source counts."
+            ),
             "neighbor_policy": (
                 "retain all candidates within 10 arcsec; no nearest-only truncation"
             ),
@@ -135,8 +154,9 @@ def _valid_reports() -> tuple[dict, dict, str]:
         "summary": {
             "sample_objects": 100,
             "candidate_rows_within_10arcsec": 1,
-            "objects_with_candidates_within_1arcsec": 1,
-            "objects_without_candidates_within_10arcsec": 99,
+            "objects_with_dr24_oids_within_1arcsec": 1,
+            "objects_without_dr24_oids_within_10arcsec": 99,
+            "source_level_identity_status": "NOT_ESTABLISHED",
         },
         "per_object": per_object,
         "candidate_rows": candidate_rows,
