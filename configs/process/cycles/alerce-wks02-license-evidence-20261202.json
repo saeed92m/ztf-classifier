@@ -52,6 +52,11 @@
       "source": "GitHub Actions run 47072521902, artifact 15704282213",
       "status": "VERIFIED",
       "detail": "The HATS 0.11.1 query completed for the fixed 100-object ALeRCE sample and produced 1,332 positional candidate rows. The fail-closed validator then rejected the bundle because the generator used alerce_oid/association_status and shorter identity wording, while the validator requires oid/status and explicit positional-only identity and epoch fields."
+    },
+    {
+      "source": "IRSA DR24 HATS tutorial, sections 4–5 (accessed 2026-12-04)",
+      "status": "VERIFIED",
+      "detail": "ZTF DR24 objects are defined per filter, field, and quadrant. One astrophysical source can therefore have multiple DR24 OIDs across filters and additional OIDs near field/quadrant boundaries. The earlier OID-only multiplicity counts cannot be interpreted as independent-source ambiguity."
     }
   ],
   "baseline": {
@@ -98,7 +103,10 @@
       "Corrected rerun 47072521902 pins LSDB 0.11.1 and HATS 0.11.1. The run is in progress; no WKS-02 training approval is granted.",
       "Run 47072521902 retrieved 1,332 DR24 positional candidate rows for 100 ALeRCE sample objects; 100/100 had at least one candidate within 10 arcsec, 88/100 within 1 arcsec, and 85/100 had multiple candidates within 1 arcsec.",
       "The evidence validator failed because the generator and validator disagreed on field names and status values. The generator used alerce_oid, association_status and POSITIONAL_CANDIDATE_ONLY; the validator requires oid, status and POSITIONAL_CANDIDATE_ONLY_NOT_CONFIRMED_IDENTITY, plus explicit epoch_propagation_applied=false and plural summary fields.",
-      "The generator and parser regression tests were updated to match the validator contract. No corrected exact-head run has completed yet; the prior artifact is not a passing evidence bundle."
+      "The generator and parser regression tests were updated to match the validator contract. No corrected exact-head run has completed yet; the prior artifact is not a passing evidence bundle.",
+      "The initial 100-object crossmatch returned 1,332 DR24 OID rows. The OID-only output did not include filtercode, fid, field or ccdid; therefore 85 sample rows with multiple OIDs within 1 arcsec is not a source-level ambiguity count.",
+      "The generator now records filtercode, fid, field and ccdid; counts unique OIDs by filter; labels all counts as DR24 OID-level; and sets source-level identity to NOT_ESTABLISHED. The validator now requires these fields and the explicit DR24 per-filter/field/quadrant granularity statement.",
+      "The corrected exact-head workflow has not yet completed. The initial OID-level artifact remains provisional and is not an accepted source-identity result."
     ]
   },
   "failure_analysis": {
@@ -111,7 +119,8 @@
       "The original ALeRCE notebook does not specify a random_state for its stratified split, so exact historical training reproduction is not established.",
       "Several exact-head CI runs stopped on Ruff formatting or lint findings during research-test development. These were corrected without weakening validation criteria; the latest exact-head CI remains pending.",
       "The first DR24 identity-pilot run exposed an incompatibility between HATS 0.10.4 and the installed parquet reader: storage_options was forwarded as a parquet-reader keyword. The audit workflow now pins LSDB/HATS 0.11.1, which uses the filesystem-aware reader path; corrected execution is pending.",
-      "The HATS 0.11.1 positional search completed, but the evidence validator correctly failed closed because the crossmatch generator emitted a different schema: ALeRCE OIDs were stored under alerce_oid rather than oid; per-object status was stored under association_status rather than status; positional-only identity wording did not match the validator contract; and epoch_propagation_applied plus required summary fields were absent."
+      "The HATS 0.11.1 positional search completed, but the evidence validator correctly failed closed because the crossmatch generator emitted a different schema: ALeRCE OIDs were stored under alerce_oid rather than oid; per-object status was stored under association_status rather than status; positional-only identity wording did not match the validator contract; and epoch_propagation_applied plus required summary fields were absent.",
+      "The first DR24 crossmatch audit treated every DR24 OID as if it represented an independent astrophysical source. IRSA documentation states that DR24 objects are defined per filter, field and quadrant, so one astrophysical source may produce multiple OIDs. The initial query omitted filtercode, fid, field and ccdid. This made the OID multiplicity statistics unsuitable as source-level ambiguity metrics."
     ]
   },
   "knowledge_extraction": {
@@ -132,16 +141,18 @@
       "Positional candidates are not confirmed physical-source identities. Training remains NOT_GRANTED.",
       "HATS 0.10.4 failed in the remote parquet path because storage_options reached the parquet reader; the corrected audit workflow pins LSDB/HATS 0.11.1 and requires a successful rerun.",
       "The 100-object positional pilot returned 1,332 candidate rows; 100/100 objects had candidates within 10 arcsec, 88/100 within 1 arcsec, 85/100 had multiple candidates within 1 arcsec, and only 3/100 had exactly one candidate within 1 arcsec. Positional proximity is not physical identity.",
-      "A source generator/validator schema mismatch is now isolated and corrected in the research branch. The corrected exact-head validation remains pending."
+      "A source generator/validator schema mismatch is now isolated and corrected in the research branch. The corrected exact-head validation remains pending.",
+      "DR24 OID counts are not astrophysical-source counts. Multiple OIDs can be expected across filters and field/quadrant boundaries. The audit must preserve filtercode, fid, field and ccdid, and must not infer source identity until a validated source-grouping method is established.",
+      "The source-level grouping state remains NOT_ESTABLISHED. The updated generator and validator require this limitation to remain explicit."
     ]
   },
   "regression": {
     "status": "NOT_VERIFIED",
     "open_blockers": [
-      "Run the updated ALeRCE DR24 generator and fail-closed validator on the exact current head; inspect the resulting artifact and hashes.",
-      "Complete exact-head Ruff, lint, lifecycle and research unit tests.",
-      "Review unmatched, multiple and close positional candidates. Do not infer physical identity from a positional match alone.",
+      "Rerun the updated fixed 100-object ALeRCE-to-DR24 query with filtercode, fid, field and ccdid on the exact current branch head.",
+      "Review per-filter OID counts and field/quadrant metadata. Define and validate a source-level grouping method before reporting physical-source matches.",
       "Verify coordinate frame/epoch and source/id_source catalogue semantics. Apply proper-motion propagation only if source metadata supports it.",
+      "Complete exact-head Ruff, lint, lifecycle and research unit tests.",
       "Review label taxonomy, cohort inclusion/exclusion, object grouping and leakage-safe splits before granting WKS-02 training approval.",
       "Do not train XGBoost/LightGBM until the Preview 6 training cohort and feature contract are approved."
     ]
