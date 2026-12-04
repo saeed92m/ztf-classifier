@@ -61,12 +61,12 @@ def _classify_candidate_distances(distances: list[float]) -> str:
     if within_primary == 1:
         return "SINGLE_WITHIN_1ARCSEC"
     if within_primary > 1:
-        return "AMBIGUOUS_WITHIN_1ARCSEC"
+        return "MULTIPLE_WITHIN_1ARCSEC"
     if within_sensitivity == 1:
         return "SINGLE_WITHIN_10ARCSEC_ONLY"
     if within_sensitivity > 1:
         return "AMBIGUOUS_WITHIN_10ARCSEC"
-    return "UNMATCHED_WITHIN_10ARCSEC"
+    return "NO_CANDIDATE_WITHIN_10ARCSEC"
 
 
 def _normalise_oid(value: object) -> str | None:
@@ -125,7 +125,7 @@ def _candidate_record(sample_row, dr24_row) -> dict | None:
         return None
     ngoodobsrel = dr24_row.get("ngoodobsrel")
     return {
-        "alerce_oid": str(sample_row.oid),
+        "oid": str(sample_row.oid),
         "classALeRCE": str(sample_row.classALeRCE),
         "source": str(sample_row.source),
         "id_source": str(sample_row.id_source),
@@ -210,7 +210,7 @@ def run_crossmatch(
 
         per_object.append(
             {
-                "alerce_oid": str(sample_row.oid),
+                "oid": str(sample_row.oid),
                 "classALeRCE": str(sample_row.classALeRCE),
                 "ra": float(sample_row.ra),
                 "dec": float(sample_row.dec),
@@ -222,10 +222,12 @@ def run_crossmatch(
                 "nearest_separation_arcsec": (
                     candidates[0]["separation_arcsec"] if candidates else None
                 ),
-                "association_status": _classify_candidate_distances(
+                "status": _classify_candidate_distances(
                     list(distances_by_oid.values())
                 ),
-                "identity_interpretation": "POSITIONAL_CANDIDATE_ONLY",
+                "identity_interpretation": (
+                    "POSITIONAL_CANDIDATE_ONLY_NOT_CONFIRMED_IDENTITY"
+                ),
                 "duplicate_candidate_rows": len(candidates) - len(distinct_oids),
             }
         )
@@ -237,7 +239,7 @@ def run_crossmatch(
     status_counts = {
         str(name): int(count)
         for name, count in sorted(
-            pd.Series([item["association_status"] for item in per_object])
+            pd.Series([item["status"] for item in per_object])
             .value_counts()
             .to_dict()
             .items()
@@ -267,15 +269,22 @@ def run_crossmatch(
             "coordinate_frame": "NOT_DECLARED_IN_LABELLED_CSV",
             "coordinate_epoch": "NOT_DECLARED_IN_LABELLED_CSV",
             "epoch_propagation": "not applied; source-catalogue epoch and proper motion are not established",
+            "identity_interpretation": (
+                "POSITIONAL_CANDIDATE_ONLY_NOT_CONFIRMED_IDENTITY"
+            ),
+            "epoch_propagation_applied": False,
             "identity_policy": "positional candidates only; no physical identity confirmation",
         },
         "summary": {
             "sample_objects": len(per_object),
-            "objects_with_candidate_within_1arcsec": sum(
+            "objects_with_candidates_within_1arcsec": sum(
                 item["candidate_count_within_1arcsec"] > 0 for item in per_object
             ),
-            "objects_with_candidate_within_10arcsec": sum(
+            "objects_with_candidates_within_10arcsec": sum(
                 item["candidate_count_within_10arcsec"] > 0 for item in per_object
+            ),
+            "objects_without_candidates_within_10arcsec": sum(
+                item["candidate_count_within_10arcsec"] == 0 for item in per_object
             ),
             "candidate_rows_within_10arcsec": len(candidate_rows),
             "duplicate_candidate_rows": sum(
@@ -298,11 +307,11 @@ def run_crossmatch(
             {
                 "status": result["status"],
                 "sample_objects": result["summary"]["sample_objects"],
-                "objects_with_candidate_within_1arcsec": result["summary"][
-                    "objects_with_candidate_within_1arcsec"
+                "objects_with_candidates_within_1arcsec": result["summary"][
+                    "objects_with_candidates_within_1arcsec"
                 ],
-                "objects_with_candidate_within_10arcsec": result["summary"][
-                    "objects_with_candidate_within_10arcsec"
+                "objects_with_candidates_within_10arcsec": result["summary"][
+                    "objects_with_candidates_within_10arcsec"
                 ],
                 "candidate_rows_within_10arcsec": result["summary"][
                     "candidate_rows_within_10arcsec"
