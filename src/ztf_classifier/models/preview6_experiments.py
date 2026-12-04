@@ -10,7 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Literal
 
 import numpy as np
@@ -94,6 +94,15 @@ class Preview6OOFResult:
     predictions: pd.DataFrame
     fold_metrics: pd.DataFrame
     metadata: dict[str, object]
+
+
+@dataclass(frozen=True)
+class Preview6ModelComparisonResult:
+    """Paired XGBoost/LightGBM results over identical grouped folds."""
+
+    xgboost: Preview6OOFResult
+    lightgbm: Preview6OOFResult
+    paired_fold_metrics: pd.DataFrame
 
 
 def _canonical_sha256(payload: object) -> str:
@@ -578,15 +587,83 @@ class Preview6ExperimentRunner:
         )
 
 
+def compare_preview6_models(
+    dataset: pd.DataFrame,
+    config: Preview6ExperimentConfig,
+    *,
+    feature_columns: Sequence[str],
+    sample_id_column: str,
+    group_column: str,
+    target_column: str,
+    training_manifest: Mapping[str, object],
+) -> Preview6ModelComparisonResult:
+    """Compare XGBoost and LightGBM on identical approved grouped folds.
+
+    This function reports paired fold metrics. It does not select a winner,
+    tune hyperparameters, fit calibration, or access reserved test data.
+    """
+
+    xgboost_config = replace(config, model_family="xgboost")
+    lightgbm_config = replace(config, model_family="lightgbm")
+
+    xgboost_result = Preview6ExperimentRunner(xgboost_config).run_oof(
+        dataset,
+        feature_columns=feature_columns,
+        sample_id_column=sample_id_column,
+        group_column=group_column,
+        target_column=target_column,
+        training_manifest=training_manifest,
+    )
+    lightgbm_result = Preview6ExperimentRunner(lightgbm_config).run_oof(
+        dataset,
+        feature_columns=feature_columns,
+        sample_id_column=sample_id_column,
+        group_column=group_column,
+        target_column=target_column,
+        training_manifest=training_manifest,
+    )
+
+    xgb_split_hash = xgboost_result.metadata["split_manifest_sha256"]
+    lgbm_split_hash = lightgbm_result.metadata["split_manifest_sha256"]
+    if xgb_split_hash != lgbm_split_hash:
+        raise RuntimeError("Model comparison did not use identical grouped folds.")
+
+    paired = xgboost_result.fold_metrics.merge(
+        lightgbm_result.fold_metrics,
+        on="fold",
+        how="inner",
+        validate="one_to_one",
+        suffixes=("_xgboost", "_lightgbm"),
+    )
+    for metric in (
+        "accuracy",
+        "balanced_accuracy",
+        "macro_f1",
+        "log_loss",
+        "multiclass_brier",
+    ):
+        paired[f"{metric}_delta_lightgbm_minus_xgboost"] = (
+            paired[f"{metric}_lightgbm"] - paired[f"{metric}_xgboost"]
+        )
+
+    return Preview6ModelComparisonResult(
+        xgboost=xgboost_result,
+        lightgbm=lightgbm_result,
+        paired_fold_metrics=paired,
+    )
+
+
 __all__ = [
     "GroupedFoldManifest",
     "Preview6ExperimentConfig",
     "Preview6ExperimentRunner",
+    "Preview6ModelComparisonResult",
     "Preview6OOFResult",
     "TrainingGateError",
     "build_grouped_fold_manifest",
     "build_preview6_estimator",
     "canonical_dataset_content_sha256",
+    "compare_preview6_models",
     "canonical_feature_schema_sha256",
     "canonical_taxonomy_sha256",
     "validate_training_manifest",
