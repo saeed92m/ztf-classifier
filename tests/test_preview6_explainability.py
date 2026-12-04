@@ -6,11 +6,7 @@ import pytest
 from lightgbm import LGBMClassifier
 from xgboost import XGBClassifier
 
-from ztf_classifier.models.preview6_explainability import (
-    _feature_schema_sha256,
-    _tree_model_sha256,
-    explain_preview6_tree_model,
-)
+import ztf_classifier.models.preview6_explainability as explainability
 
 
 CLASSES = ("EA", "EW", "RR")
@@ -60,9 +56,9 @@ def test_preview6_treeshap_is_model_bound_and_additive(model_family: str) -> Non
     estimator.fit(features, targets)
 
     feature_names = tuple(features.columns)
-    model_sha = _tree_model_sha256(estimator, model_family)
-    schema_sha = _feature_schema_sha256(feature_names)
-    evidence = explain_preview6_tree_model(
+    model_sha = explainability._tree_model_sha256(estimator, model_family)
+    schema_sha = explainability._feature_schema_sha256(feature_names)
+    evidence = explainability.explain_preview6_tree_model(
         estimator,
         features.iloc[:12].copy(),
         model_family=model_family,
@@ -100,11 +96,11 @@ def test_preview6_treeshap_rejects_mismatched_model_hash() -> None:
     )
     estimator.fit(features, targets)
     names = tuple(features.columns)
-    model_sha = _tree_model_sha256(estimator, "xgboost")
-    schema_sha = _feature_schema_sha256(names)
+    model_sha = explainability._tree_model_sha256(estimator, "xgboost")
+    schema_sha = explainability._feature_schema_sha256(names)
 
     with pytest.raises(ValueError, match="approved model hash"):
-        explain_preview6_tree_model(
+        explainability.explain_preview6_tree_model(
             estimator,
             features.iloc[:4].copy(),
             model_family="xgboost",
@@ -134,11 +130,11 @@ def test_preview6_treeshap_rejects_schema_order_mismatch() -> None:
     )
     estimator.fit(features, targets)
     names = tuple(features.columns)
-    model_sha = _tree_model_sha256(estimator, "xgboost")
-    schema_sha = _feature_schema_sha256(names)
+    model_sha = explainability._tree_model_sha256(estimator, "xgboost")
+    schema_sha = explainability._feature_schema_sha256(names)
 
     with pytest.raises(ValueError, match="ordered schema"):
-        explain_preview6_tree_model(
+        explainability.explain_preview6_tree_model(
             estimator,
             features.iloc[:4].copy(),
             model_family="xgboost",
