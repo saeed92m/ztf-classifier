@@ -272,4 +272,3 @@ def test_temporal_holdout_rejects_non_numeric_cutoff() -> None:
             label_manifest_sha256="3" * 64,
             time_normalization_manifest_sha256="4" * 64,
         )
-

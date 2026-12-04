@@ -126,6 +126,7 @@ def test_diagnostic_honors_historical_cutoff_when_explaining_features() -> None:
     )
     pd.testing.assert_frame_equal(observations, original)
 
+
 def test_single_observation_sample_std_is_nan_without_runtime_warning() -> None:
     observations = pd.DataFrame(
         {
@@ -141,4 +142,3 @@ def test_single_observation_sample_std_is_nan_without_runtime_warning() -> None:
         features = extract_v0_2_features(observations)
 
     assert np.isnan(features["g_variability_ratio"])
-
