@@ -37,6 +37,9 @@ jobs:
       - name: Validate audit script syntax
         run: python -m py_compile scripts/research/phase_alpha_ztf_snia_dr2_audit.py
 
+      - name: Test audit header parsing
+        run: python -m unittest discover -s tests -p "test_phase_alpha_ztf_snia_dr2_audit.py" -v
+
       - name: Download metadata and fixed light-curve sample
         id: audit
         run: python scripts/research/phase_alpha_ztf_snia_dr2_audit.py
@@ -50,8 +53,8 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Fail closed if the source was unavailable
-        if: steps.audit.outputs.source_status == 'SOURCE_UNAVAILABLE'
+      - name: Require a complete source audit
+        if: steps.audit.outputs.source_status != 'ACQUIRED'
         run: |
-          echo "ZTF SN Ia DR2 source status: SOURCE_UNAVAILABLE"
+          echo "ZTF SN Ia DR2 audit did not complete: ${{ steps.audit.outputs.source_status }}"
           exit 1
