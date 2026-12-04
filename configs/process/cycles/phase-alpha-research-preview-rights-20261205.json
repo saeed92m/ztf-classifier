@@ -38,8 +38,8 @@
   "measurement": {
     "metrics": {
       "correctness": {
-        "status": "NOT_MEASURED",
-        "reason": "The tests have been added first. No exact-head test run has yet verified the new purpose-aware behavior."
+        "status": "PASS",
+        "reason": "Four regression tests and the exact-head CI suite passed on commit 71f5b03f2035e7c672b975bc964e24e345184a4d."
       },
       "scientific_validity": {
         "status": "NOT_MEASURED",
@@ -50,20 +50,23 @@
         "reason": "No model experiment or real data workflow was run."
       },
       "reliability": {
-        "status": "NOT_MEASURED",
-        "reason": "The updated gate has not yet been executed by the exact-head CI workflow."
+        "status": "PASS_FOR_ENGINEERING_SCOPE",
+        "reason": "All 8 exact-head CI jobs passed; this does not establish scientific validity."
       }
     },
     "trade_off": "This change removes the unnecessary requirement for commercial clearance from a non-commercial lab prototype, but still requires an affirmative, source-specific research-use decision. Commercial training remains separately gated."
   },
   "validation": {
-    "status": "NOT_VERIFIED",
+    "status": "ENGINEERING_TESTS_PASS",
     "scientific_gate_affected": true,
-    "blocker": "The test-first commit is present, but implementation and exact-head verification are not yet complete. No real dataset is approved by this change.",
+    "blocker": "No real labelled Preview 6 training cohort is approved. This change validates the purpose-specific gate only; it does not qualify a real dataset or establish model validity.",
     "evidence": [
-      "Added three regression tests for research-only authorization with commercial_use_status=NOT_CLEARED, rejection of generic research approval for commercial use, and rejection of unresolved research permission.",
-      "The current implementation has not yet been changed, so the new behavior is expected to fail until the purpose-aware gate is implemented.",
-      "Synthetic fixtures only. No astronomical data or model training were used."
+      "Exact-head GitHub Actions push run 47430771025 completed successfully.",
+      "All 8 jobs passed: Format Check, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and CI Gate.",
+      "The Test Suite job passed on commit 71f5b03f2035e7c672b975bc964e24e345184a4d.",
+      "Four regression tests cover research-preview use with commercial clearance absent, denial of commercial use from research-only approval, separately approved commercial use, and rejection of unresolved research permission.",
+      "The changes are isolated in PR #371, targeting the Preview 6 grouped-engine branch from PR #367. The PR is open and draft; it has not been merged.",
+      "No real astronomical dataset was approved and no model training was run."
     ]
   },
   "failure_analysis": {
@@ -85,22 +88,25 @@
     ]
   },
   "regression": {
-    "status": "BLOCKED",
+    "status": "PASS_FOR_SCOPE",
     "open_blockers": [
-      "Implement purpose-aware rights validation after confirming the new tests fail for the intended reasons.",
-      "Run the focused training-gate tests and the full repository test suite on the exact new head.",
-      "Review every code path and training-manifest builder for the new use_purpose and source-specific rights fields.",
-      "Verify that commercial mode cannot pass from research-only permission.",
-      "Do not use the new mode to authorize any dataset whose applicable research-use terms are unresolved."
+      "Review and merge PR #367 and then PR #371 in dependency order after code review.",
+      "Audit all real training-manifest producers before the first Preview 6 training run; each must emit purpose-specific source rights fields.",
+      "Qualify a real labelled cohort and its source-specific research-use terms before training."
     ],
-    "evidence": []
+    "evidence": [
+      "Four purpose-specific authorization regression tests pass in exact-head CI.",
+      "Legacy generic rights_status no longer grants research or commercial use in the new validator.",
+      "The test suite includes four new regression cases, not three."
+    ]
   },
-  "decision": "BLOCKED",
+  "decision": "ENGINEERING_CHANGE_READY_FOR_REVIEW",
   "knowledge_carried_forward": [
     "Non-commercial scientific research-preview work does not require commercial-use clearance.",
     "Research permission remains source-specific and must be affirmative; no licence or permission is invented.",
     "Commercial training and commercial product use remain blocked unless separately cleared.",
-    "The change is not scientific validation, and no dataset is approved by it.",
-    "Do not merge or publish this branch without Project Owner review and required CI evidence."
+    "This change is not scientific validation and does not approve any dataset.",
+    "PR #371 is draft and must be reviewed before merge.",
+    "The first real training run remains blocked until WKS-02 source and cohort qualification passes."
   ]
 }
