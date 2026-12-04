@@ -61,29 +61,23 @@ The archive's feature schema is not the frozen v0.2 feature schema and is not ye
 
 A fixed, class-stratified 100-object sample was queried against the ZTF DR24 Objects HATS catalogue in run [47072521902](https://github.com/saeed92m/ztf-classifier/actions/runs/47072521902). The HATS 0.11.1 retrieval path completed. It returned 1,332 positional candidate rows for 100 ALeRCE objects. The run then failed at the fail-closed evidence validator because the generator and validator used different JSON field names and status labels. The failure is a software evidence-contract defect. It is not evidence that the positional search failed.
 
-### Measured positional results
+### Initial OID-level positional results
 
-| Metric | Result |
-|---|---:|
-| ALeRCE sample objects | 100 |
-| Objects with at least one DR24 candidate within 10 arcsec | 100 |
-| Objects with at least one candidate within 1 arcsec | 88 |
-| Objects with exactly one candidate within 1 arcsec | 3 |
-| Objects with multiple candidates within 1 arcsec | 85 |
-| Objects with candidates only in the 1–10 arcsec range | 12 |
-| Candidate rows within 10 arcsec | 1,332 |
-| Unique DR24 OIDs among candidate rows | 1,332 |
-| Duplicate ALeRCE/DR24 candidate rows | 0 |
+The first query returned 1,332 DR24 OID rows for the 100-object ALeRCE sample. It found at least one DR24 OID within 10 arcsec for all 100 sample rows and at least one within 1 arcsec for 88 rows. The first query did not request filter, field, or quadrant metadata.
 
-The median nearest-candidate separation is 0.149 arcsec. The median candidate count is 4 within 1 arcsec and 10 within 10 arcsec. These are positional statistics only. They do not establish physical-source identity.
+These counts are **OID-level counts, not astrophysical-source counts**. IRSA documents that ZTF objects are defined per filter, field, and quadrant. One astrophysical source can therefore have several DR24 OIDs: up to one per filter, with additional OIDs near field or quadrant boundaries. IRSA notes that combining objects within a 1-arcsec cone can be reasonable for a source, but this does not prove identity. See the [IRSA DR24 HATS tutorial](https://caltech-ipac.github.io/irsa-tutorials/ztf-lightcurves/), sections 4 and 5.
+
+The earlier count of 85 sample rows with multiple OIDs inside 1 arcsec must not be read as 85 ambiguous astrophysical sources. The first query did not distinguish expected cross-filter or boundary-related OIDs from distinct nearby sources. Its source-level ambiguity rate is therefore **not measured**.
 
 ### Validator failure and correction
 
-The validator expected `oid`, `status`, and the exact interpretation `POSITIONAL_CANDIDATE_ONLY_NOT_CONFIRMED_IDENTITY`. The generator emitted `alerce_oid`, `association_status`, and `POSITIONAL_CANDIDATE_ONLY`. The validator also expected explicit `epoch_propagation_applied: false` and plural summary keys. The generator did not emit these fields.
+The first validator failure had two causes:
+1. The generator and validator used different JSON field names and status values.
+2. The generator requested only `oid`, `ra`, `dec`, and `ngoodobsrel`. It omitted `filtercode`, `fid`, `field`, and `ccdid`. This prevented a correct review of DR24's per-filter, per-field, and per-quadrant object granularity.
 
-The generator and its regression tests have now been updated to use the validator's contract. The correction does not change the 100-object sample, query radius, candidate rows, or scientific interpretation. The corrected exact-head run has not yet completed. The previous artifact remains evidence of the original positional search only; it is not a passing validation bundle.
+The generator now records those four metadata fields and counts unique DR24 OIDs by filter. It labels its results as OID-level evidence. It also sets source-level identity to `NOT_ESTABLISHED`. The validator now requires these fields and rejects any claim that the current OID counts establish astrophysical-source identity.
 
-The source CSV does not declare coordinate frame or epoch. No proper-motion or epoch propagation was applied. Do not use any positional association as confirmed identity.
+The updated workflow must rerun the fixed 100-object sample. The previous artifact is not a passing validation bundle. Source-level grouping remains unresolved. No proper-motion or epoch propagation is applied.
 
 ## 6. WKS-02 decision
 
