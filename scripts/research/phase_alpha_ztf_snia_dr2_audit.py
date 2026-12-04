@@ -67,7 +67,9 @@ def parse_header(raw: bytes) -> dict[str, Any]:
         if match:
             result[key] = match.group(1)
             if key == "mjd_max_init":
-                numeric = re.match(r"^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)", match.group(1))
+                numeric = re.match(
+                    r"^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)", match.group(1)
+                )
                 result["mjd_max_init_numeric"] = (
                     float(numeric.group(1)) if numeric else None
                 )
@@ -79,16 +81,36 @@ def summarize_lightcurve(name: str, meta: dict[str, Any]) -> dict[str, Any]:
     raw = fetch_bytes(url)
     frame = pd.read_csv(io.BytesIO(raw), sep=r"\s+", comment="#")
     required = {
-        "mjd", "filter", "flux", "flux_err", "ZP", "flag", "mag",
-        "mag_err", "field_id", "rcid", "flux_offset", "offset_unc",
-        "err_scale", "in_baseline",
+        "mjd",
+        "filter",
+        "flux",
+        "flux_err",
+        "ZP",
+        "flag",
+        "mag",
+        "mag_err",
+        "field_id",
+        "rcid",
+        "flux_offset",
+        "offset_unc",
+        "err_scale",
+        "in_baseline",
     }
     missing_columns = sorted(required - set(frame.columns))
     if missing_columns:
         raise ValueError(f"{name}: missing columns {missing_columns}")
 
     numeric = {}
-    for column in ("mjd", "flux", "flux_err", "mag", "mag_err", "flux_offset", "offset_unc", "err_scale"):
+    for column in (
+        "mjd",
+        "flux",
+        "flux_err",
+        "mag",
+        "mag_err",
+        "flux_offset",
+        "offset_unc",
+        "err_scale",
+    ):
         numeric[column] = pd.to_numeric(frame[column], errors="coerce")
 
     finite_mjd = numeric["mjd"].replace([np.inf, -np.inf], np.nan).dropna()
@@ -146,7 +168,9 @@ def summarize_lightcurve(name: str, meta: dict[str, Any]) -> dict[str, Any]:
 
 
 def main() -> None:
-    out_dir = Path(os.environ.get("SNIA_OUTPUT_DIR", "reports/phase_alpha/ztf_snia_dr2_audit"))
+    out_dir = Path(
+        os.environ.get("SNIA_OUTPUT_DIR", "reports/phase_alpha/ztf_snia_dr2_audit")
+    )
     out_dir.mkdir(parents=True, exist_ok=True)
     retrieved_at = datetime.now(UTC).isoformat()
     report: dict[str, Any] = {
@@ -182,10 +206,30 @@ def main() -> None:
         sample_ids = sample["ztfname"].astype(str).tolist()
         sample_hash = sha256(("\n".join(sample_ids) + "\n").encode("utf-8"))
 
-        class_counts = metadata["sn_type"].fillna("<missing>").astype(str).value_counts().to_dict()
-        subtype_counts = metadata["sub_type"].fillna("<missing>").astype(str).value_counts().to_dict()
-        coverage_counts = metadata["lccoverage_flag"].fillna("<missing>").astype(str).value_counts().to_dict()
-        fit_counts = metadata["fitquality_flag"].fillna("<missing>").astype(str).value_counts().to_dict()
+        class_counts = (
+            metadata["sn_type"].fillna("<missing>").astype(str).value_counts().to_dict()
+        )
+        subtype_counts = (
+            metadata["sub_type"]
+            .fillna("<missing>")
+            .astype(str)
+            .value_counts()
+            .to_dict()
+        )
+        coverage_counts = (
+            metadata["lccoverage_flag"]
+            .fillna("<missing>")
+            .astype(str)
+            .value_counts()
+            .to_dict()
+        )
+        fit_counts = (
+            metadata["fitquality_flag"]
+            .fillna("<missing>")
+            .astype(str)
+            .value_counts()
+            .to_dict()
+        )
 
         report.update(
             {
