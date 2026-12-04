@@ -95,15 +95,26 @@ def parse_asassn_v_identifier(source_id: str) -> tuple[float, float]:
 def angular_separation_arcsec(
     ra1_deg: float, dec1_deg: float, ra2_deg: float, dec2_deg: float
 ) -> float:
-    """Return great-circle separation in arcseconds."""
+    """Return a numerically stable great-circle separation in arcseconds.
+
+    The haversine form avoids the loss of precision that occurs when applying
+    acos to a cosine rounded close to one for very small angular separations.
+    """
     ra1 = math.radians(ra1_deg)
     dec1 = math.radians(dec1_deg)
     ra2 = math.radians(ra2_deg)
     dec2 = math.radians(dec2_deg)
-    cosine = math.sin(dec1) * math.sin(dec2) + math.cos(dec1) * math.cos(
-        dec2
-    ) * math.cos(ra1 - ra2)
-    return math.degrees(math.acos(max(-1.0, min(1.0, cosine)))) * 3600.0
+    delta_ra = (ra2 - ra1 + math.pi) % (2.0 * math.pi) - math.pi
+    delta_dec = dec2 - dec1
+    haversine = (
+        math.sin(delta_dec / 2.0) ** 2
+        + math.cos(dec1) * math.cos(dec2) * math.sin(delta_ra / 2.0) ** 2
+    )
+    haversine = max(0.0, min(1.0, haversine))
+    central_angle = 2.0 * math.atan2(
+        math.sqrt(haversine), math.sqrt(1.0 - haversine)
+    )
+    return math.degrees(central_angle) * 3600.0
 
 
 def _normalized_column(name: str) -> str:
