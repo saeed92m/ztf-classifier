@@ -53,8 +53,8 @@
   "measurement": {
     "metrics": {
       "correctness": {
-        "status": "PASS",
-        "reason": "Exact-head software CI passed: 902 tests passed and 14 were skipped. This establishes software checks only; it does not establish scientific validity."
+        "status": "NOT_MEASURED",
+        "reason": "The software CI passed 902 tests with 14 skipped, but this lifecycle metric has no defined before/after measurement. The test result is recorded in validation evidence and does not establish scientific correctness."
       },
       "scientific_validity": {
         "status": "NOT_MEASURED",
