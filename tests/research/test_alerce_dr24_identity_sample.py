@@ -196,6 +196,14 @@ def test_run_crossmatch_emits_validator_compatible_schema(tmp_path, monkeypatch)
         for item in result["per_object"]
     )
     assert all(item["oid"] in expected_oids for item in result["candidate_rows"])
+    assert all(item["filtercode"] == "zg" for item in result["candidate_rows"])
+    assert all(item["fid"] == 1 for item in result["candidate_rows"])
+    assert all(item["field"] == 123 for item in result["candidate_rows"])
+    assert all(item["ccdid"] == 4 for item in result["candidate_rows"])
+    assert all(
+        item["field_ccd_pairs_within_1arcsec"] == [{"field": 123, "ccdid": 4}]
+        for item in result["per_object"]
+    )
     assert result["matching"]["epoch_propagation_applied"] is False
     assert result["matching"]["source_level_grouping_status"].startswith(
         "NOT_ESTABLISHED"
