@@ -38,6 +38,28 @@ def _canonical_sha256(payload: object) -> str:
     ).hexdigest()
 
 
+def _tree_model_sha256(estimator: Any, model_family: str) -> str:
+    """Hash the serialized tree ensemble, not a caller-supplied label."""
+    if model_family == "xgboost":
+        if not hasattr(estimator, "get_booster"):
+            raise TypeError("XGBoost estimator does not expose a booster.")
+        payload = bytes(estimator.get_booster().save_raw(raw_format="json"))
+    elif model_family == "lightgbm":
+        booster = getattr(estimator, "booster_", None)
+        if booster is None:
+            raise TypeError("LightGBM estimator is not fitted.")
+        payload = booster.model_to_string().encode("utf-8")
+    else:
+        raise ValueError("model_family must be 'xgboost' or 'lightgbm'.")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def _feature_schema_sha256(feature_names: Sequence[str]) -> str:
+    return _canonical_sha256(
+        {"schema": "preview6-feature-schema-v1", "features": list(feature_names)}
+    )
+
+
 @dataclass(frozen=True)
 class Preview6SHAPEvidence:
     """Immutable TreeSHAP values and additivity diagnostics."""
@@ -147,15 +169,15 @@ def explain_preview6_tree_model(
     expected_schema_digest = _digest(
         expected_feature_schema_sha256, "expected_feature_schema_sha256"
     )
-    if model_digest != expected_model_digest:
-        raise ValueError("Loaded model hash does not match the approved model hash.")
-    if schema_digest != expected_schema_digest:
-        raise ValueError("Feature schema hash does not match the approved schema hash.")
     if model_family not in ("xgboost", "lightgbm"):
         raise ValueError("model_family must be 'xgboost' or 'lightgbm'.")
-
     names = tuple(feature_names)
     classes = tuple(class_order)
+    actual_model_digest = _tree_model_sha256(estimator, model_family)
+    if model_digest != expected_model_digest or model_digest != actual_model_digest:
+        raise ValueError("Loaded model content does not match the approved model hash.")
+    if schema_digest != expected_schema_digest or schema_digest != _feature_schema_sha256(names):
+        raise ValueError("Feature schema hash does not match the approved ordered schema.")
     identifiers = tuple(str(item).strip() for item in sample_ids)
     if not names or len(set(names)) != len(names):
         raise ValueError("feature_names must be non-empty and unique.")
@@ -256,4 +278,9 @@ def explain_preview6_tree_model(
     )
 
 
-__all__ = ["Preview6SHAPEvidence", "explain_preview6_tree_model"]
+__all__ = [
+    "Preview6SHAPEvidence",
+    "explain_preview6_tree_model",
+    "_tree_model_sha256",
+    "_feature_schema_sha256",
+]
