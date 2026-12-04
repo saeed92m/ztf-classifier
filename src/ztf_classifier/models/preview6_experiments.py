@@ -269,6 +269,12 @@ def build_grouped_fold_manifest(
         raise ValueError("Dataset is empty.")
     if dataset[[sample_id_column, group_column, target_column]].isna().any().any():
         raise ValueError("Sample IDs, group IDs and targets cannot be null.")
+    for identifier_column in (sample_id_column, group_column):
+        identifiers = dataset[identifier_column].astype(str)
+        if identifiers.str.strip().eq("").any():
+            raise ValueError(
+                f"{identifier_column} values must be non-empty."
+            )
     if dataset[sample_id_column].astype(str).duplicated().any():
         raise ValueError("Sample IDs must be unique.")
 
@@ -472,6 +478,12 @@ class Preview6ExperimentRunner:
             valid_idx = np.flatnonzero(fold_ids == fold_id)
             estimator = build_preview6_estimator(self.config)
             estimator.fit(X.iloc[train_idx], y[train_idx])
+            expected_classes = np.arange(len(self.config.class_order), dtype=int)
+            observed_classes = np.asarray(estimator.classes_, dtype=int)
+            if not np.array_equal(observed_classes, expected_classes):
+                raise ValueError(
+                    "Model probability class order does not match the declared taxonomy."
+                )
             probabilities = np.asarray(
                 estimator.predict_proba(X.iloc[valid_idx]), dtype=float
             )
