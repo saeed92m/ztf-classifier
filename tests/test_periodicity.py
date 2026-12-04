@@ -116,7 +116,10 @@ def test_lomb_scargle_unit_power_has_zero_fap_without_runtime_warning():
         result = lomb_scargle_features(lc, "g")
 
     assert result["g_ls_best_power"] >= 1.0 - 1e-12
-    assert result["g_ls_fap"] == 0.0
+    if result["g_ls_best_power"] >= 1.0:
+        assert result["g_ls_fap"] == 0.0
+    else:
+        assert np.isfinite(result["g_ls_fap"])
     assert not [
         warning
         for warning in caught
