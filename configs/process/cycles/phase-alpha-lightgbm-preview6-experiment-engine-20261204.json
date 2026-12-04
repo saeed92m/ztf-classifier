@@ -33,7 +33,7 @@
     "repository": "saeed92m/ztf-classifier",
     "branch": "research/alpha-preview6-grouped-engine-20261204",
     "base_commit": "56f502f70e82eaa03c36dc8fa58c643a27da4917",
-    "head_commit_before_cycle_record": "694594ca35e8122f988c7547393a3d051012aca5",
+    "head_commit_before_cycle_record": "914d7c5db4471562987d7adc5eccbfc82a9b83ae",
     "scientific_baseline": "v0.2.0 unchanged; frozen 42-feature contract, model configuration and class order were not modified",
     "desktop_baseline": "Preview 5.5 UI unchanged"
   },
@@ -43,7 +43,8 @@
     "Add source-group-aware stratified folds, group-leakage checks, explicit class order and a canonical split SHA-256.",
     "Require approved cohort, rights, identity, taxonomy, split, calibration and independent-test declarations before model fitting.",
     "Use synthetic fixtures only to test software behavior; do not train on unapproved astronomical data.",
-    "Remove avoidable NumPy and single-class balanced-accuracy warnings without changing their intended outputs."
+    "Remove avoidable NumPy and single-class balanced-accuracy warnings without changing their intended outputs.",
+    "Verify canonical dataset-content, ordered feature-schema and taxonomy hashes at run time, in addition to the source artifact and grouped split hashes."
   ],
   "measurement": {
     "metrics": {
@@ -83,7 +84,9 @@
       "New tests/test_preview6_experiments.py uses only synthetic fixtures for software tests. It does not represent astronomical model performance.",
       "Cross-band single-observation variability now returns NaN directly instead of emitting NumPy sample-standard-deviation warnings.",
       "Validation benchmark balanced accuracy now uses macro recall over the labels present in the test fold to avoid the single-class warning while preserving the metric definition.",
-      "No model training on ALeRCE, StarEmbed, LEAVES, BTS or DR24 was performed. No GPU was used."
+      "No model training on ALeRCE, StarEmbed, LEAVES, BTS or DR24 was performed. No GPU was used.",
+      "The Preview 6 runner now recomputes canonical dataset-content, ordered feature-schema, taxonomy and grouped split SHA-256 values and rejects mismatches before model fitting.",
+      "Synthetic unit tests now cover mismatched dataset-content, feature-schema, taxonomy and split hashes. These tests are not astronomical validation."
     ]
   },
   "failure_analysis": {
@@ -107,12 +110,14 @@
       "Every source group must remain wholly inside one fold. Group/class conflicts and insufficient group counts must stop the experiment.",
       "Calibration, abstention, OOD, astrophysical anomaly detection, SHAP and independent evaluation require separate validation evidence.",
       "The current CPU-only policy remains appropriate until a measured workload justifies GPU use. Hardware availability alone is not a scientific reason to use GPU.",
-      "Synthetic model runs are software smoke tests only; they must never be reported as astronomical performance."
+      "Synthetic model runs are software smoke tests only; they must never be reported as astronomical performance.",
+      "The approval manifest binds the exact ordered feature list, class order, canonical sample/group/label/feature content and fold assignments; the source artifact SHA-256 remains a separate provenance field."
     ]
   },
   "regression": {
     "status": "BLOCKED",
     "open_blockers": [
+      "Run the latest branch CI after the canonical hash-binding changes and verify all synthetic tests, Ruff checks and package build.",
       "Run CI on this branch and resolve all formatting, lint, test or package failures.",
       "Review the new experiment engine for class-order, group-split and probability-column correctness.",
       "Run the three artifact-dependent tests in a controlled environment with pinned source artifacts.",
