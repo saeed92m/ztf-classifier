@@ -3,12 +3,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from ztf_classifier.models.preview6_uncertainty import (
-    apply_preview6_abstention_policy,
-    apply_preview6_temperature_scaling,
-    fit_preview6_temperature_scaler,
-    select_preview6_abstention_policy,
-)
+import ztf_classifier.models.preview6_uncertainty as uncertainty
 
 
 CLASSES = ("EA", "EW", "RR")
@@ -30,7 +25,7 @@ def _calibration_fixture():
     calibration_ids = tuple(f"cal-{index:03d}" for index in range(len(targets)))
     training_ids = tuple(f"train-{index:03d}" for index in range(120))
     test_ids = tuple(f"test-{index:03d}" for index in range(60))
-    artifact = fit_preview6_temperature_scaler(
+    artifact = uncertainty.fit_preview6_temperature_scaler(
         probabilities,
         targets,
         sample_ids=calibration_ids,
@@ -48,7 +43,7 @@ def _calibration_fixture():
 def test_preview6_calibration_is_generic_and_model_bound() -> None:
     artifact, probabilities, targets, _, _, _ = _calibration_fixture()
 
-    calibrated = apply_preview6_temperature_scaling(
+    calibrated = uncertainty.apply_preview6_temperature_scaling(
         probabilities,
         artifact,
         model_sha256=MODEL_SHA,
@@ -95,7 +90,7 @@ def test_preview6_calibration_rejects_mismatched_model_contract(
     kwargs[field] = value
 
     with pytest.raises(ValueError, match=message):
-        apply_preview6_temperature_scaling(probabilities, artifact, **kwargs)
+        uncertainty.apply_preview6_temperature_scaling(probabilities, artifact, **kwargs)
 
 
 def test_preview6_calibration_rejects_reserved_cohort_overlap() -> None:
@@ -103,7 +98,7 @@ def test_preview6_calibration_rejects_reserved_cohort_overlap() -> None:
         _calibration_fixture()
     )
     with pytest.raises(ValueError, match="overlap a reserved cohort"):
-        fit_preview6_temperature_scaler(
+        uncertainty.fit_preview6_temperature_scaler(
             probabilities,
             targets,
             sample_ids=calibration_ids,
@@ -122,7 +117,7 @@ def test_preview6_calibration_requires_locked_split_and_valid_hashes() -> None:
         _calibration_fixture()
     )
     with pytest.raises(ValueError, match="explicitly locked"):
-        fit_preview6_temperature_scaler(
+        uncertainty.fit_preview6_temperature_scaler(
             probabilities,
             targets,
             sample_ids=calibration_ids,
@@ -155,7 +150,7 @@ def test_preview6_abstention_selects_on_disjoint_policy_cohort_and_applies() -> 
     calibration_ids = tuple(f"cal-{index:03d}" for index in range(90))
     test_ids = tuple(f"test-{index:03d}" for index in range(60))
 
-    policy = select_preview6_abstention_policy(
+    policy = uncertainty.select_preview6_abstention_policy(
         probabilities,
         targets,
         sample_ids=policy_ids,
@@ -177,7 +172,7 @@ def test_preview6_abstention_selects_on_disjoint_policy_cohort_and_applies() -> 
     assert policy.confidence_threshold == pytest.approx(0.8)
     assert len(policy.sha256) == 64
 
-    result = apply_preview6_abstention_policy(
+    result = uncertainty.apply_preview6_abstention_policy(
         probabilities,
         policy,
         model_sha256=MODEL_SHA,
@@ -203,7 +198,7 @@ def test_preview6_abstention_rejects_reserved_cohort_overlap() -> None:
     calibration, *_ = _calibration_fixture()
     probabilities = np.asarray([[0.9, 0.05, 0.05], [0.8, 0.1, 0.1]])
     with pytest.raises(ValueError, match="Policy-selection vs Training"):
-        select_preview6_abstention_policy(
+        uncertainty.select_preview6_abstention_policy(
             probabilities,
             np.asarray([0, 0]),
             sample_ids=("policy-1", "train-1"),
@@ -224,7 +219,7 @@ def test_preview6_abstention_rejects_reserved_cohort_overlap() -> None:
 def test_preview6_abstention_rejects_model_or_calibration_mismatch() -> None:
     calibration, *_ = _calibration_fixture()
     probabilities = np.asarray([[0.9, 0.05, 0.05], [0.8, 0.1, 0.1]])
-    policy = select_preview6_abstention_policy(
+    policy = uncertainty.select_preview6_abstention_policy(
         probabilities,
         np.asarray([0, 0]),
         sample_ids=("policy-1", "policy-2"),
@@ -241,7 +236,7 @@ def test_preview6_abstention_rejects_model_or_calibration_mismatch() -> None:
         min_coverage_target=0.5,
     )
     with pytest.raises(ValueError, match="different model"):
-        apply_preview6_abstention_policy(
+        uncertainty.apply_preview6_abstention_policy(
             probabilities,
             policy,
             model_sha256="e" * 64,
