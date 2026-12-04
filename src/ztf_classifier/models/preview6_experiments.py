@@ -32,6 +32,7 @@ _REQUIRED_APPROVALS = (
 )
 _REQUIRED_HASHES = (
     "dataset_sha256",
+    "dataset_content_sha256",
     "feature_schema_sha256",
     "taxonomy_sha256",
     "split_manifest_sha256",
@@ -92,6 +93,70 @@ class Preview6OOFResult:
     predictions: pd.DataFrame
     fold_metrics: pd.DataFrame
     metadata: dict[str, object]
+
+
+def _canonical_sha256(payload: object) -> str:
+    encoded = json.dumps(
+        payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    ).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def canonical_feature_schema_sha256(feature_columns: Sequence[str]) -> str:
+    """Hash the ordered feature names used by one Preview 6 experiment."""
+    return _canonical_sha256(
+        {"schema": "preview6-feature-schema-v1", "features": list(feature_columns)}
+    )
+
+
+def canonical_taxonomy_sha256(class_order: Sequence[str]) -> str:
+    """Hash the explicit ordered taxonomy used by one Preview 6 experiment."""
+    return _canonical_sha256(
+        {"schema": "preview6-taxonomy-v1", "class_order": list(class_order)}
+    )
+
+
+def canonical_dataset_content_sha256(
+    dataset: pd.DataFrame,
+    *,
+    feature_columns: Sequence[str],
+    sample_id_column: str,
+    group_column: str,
+    target_column: str,
+) -> str:
+    """Hash canonical sample, group, label and finite numeric feature values."""
+    columns = [sample_id_column, group_column, target_column, *feature_columns]
+    missing = sorted(set(columns) - set(dataset.columns))
+    if missing:
+        raise ValueError(f"Dataset is missing hash columns: {missing}")
+    ordered = dataset.loc[:, columns].copy()
+    ordered[sample_id_column] = ordered[sample_id_column].astype(str)
+    ordered[group_column] = ordered[group_column].astype(str)
+    ordered[target_column] = ordered[target_column].astype(str)
+    ordered = ordered.sort_values(sample_id_column, kind="mergesort")
+    numeric = ordered.loc[:, list(feature_columns)].apply(
+        pd.to_numeric, errors="coerce"
+    )
+    values = numeric.to_numpy(dtype=float)
+    if not np.isfinite(values).all():
+        raise ValueError("Cannot hash a dataset with non-finite feature values.")
+    rows = []
+    for position, row in enumerate(ordered.itertuples(index=False, name=None)):
+        rows.append(
+            [
+                str(row[0]),
+                str(row[1]),
+                str(row[2]),
+                *[format(float(value), ".17g") for value in values[position]],
+            ]
+        )
+    return _canonical_sha256(
+        {
+            "schema": "preview6-dataset-content-v1",
+            "columns": columns,
+            "rows": rows,
+        }
+    )
 
 
 def validate_training_manifest(manifest: Mapping[str, object]) -> None:
@@ -333,6 +398,32 @@ class Preview6ExperimentRunner:
             raise ValueError(f"Unknown target classes: {unknown}")
         y = y_labels.map(class_to_index).to_numpy(dtype=int)
 
+        computed_dataset_hash = canonical_dataset_content_sha256(
+            dataset,
+            feature_columns=features,
+            sample_id_column=sample_id_column,
+            group_column=group_column,
+            target_column=target_column,
+        )
+        if computed_dataset_hash != str(
+            training_manifest["dataset_content_sha256"]
+        ).lower():
+            raise TrainingGateError(
+                "Canonical dataset content hash does not match the approved manifest."
+            )
+        computed_schema_hash = canonical_feature_schema_sha256(features)
+        if computed_schema_hash != str(
+            training_manifest["feature_schema_sha256"]
+        ).lower():
+            raise TrainingGateError(
+                "Feature schema hash does not match the approved manifest."
+            )
+        computed_taxonomy_hash = canonical_taxonomy_sha256(self.config.class_order)
+        if computed_taxonomy_hash != str(training_manifest["taxonomy_sha256"]).lower():
+            raise TrainingGateError(
+                "Taxonomy hash does not match the approved manifest."
+            )
+
         folds = build_grouped_fold_manifest(
             dataset,
             self.config,
@@ -471,5 +562,8 @@ __all__ = [
     "TrainingGateError",
     "build_grouped_fold_manifest",
     "build_preview6_estimator",
+    "canonical_dataset_content_sha256",
+    "canonical_feature_schema_sha256",
+    "canonical_taxonomy_sha256",
     "validate_training_manifest",
 ]
