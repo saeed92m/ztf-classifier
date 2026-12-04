@@ -362,9 +362,7 @@ def test_model_comparison_uses_identical_grouped_folds() -> None:
     for model_result in (result.xgboost, result.lightgbm):
         probability_columns = [f"proba_{name}" for name in CLASSES]
         probabilities = model_result.predictions[probability_columns].to_numpy()
-        np.testing.assert_allclose(
-            probabilities.sum(axis=1), 1.0, rtol=0.0, atol=1e-12
-        )
+        np.testing.assert_allclose(probabilities.sum(axis=1), 1.0, rtol=0.0, atol=1e-12)
 
     assert (
         result.xgboost.metadata["split_manifest_sha256"]
