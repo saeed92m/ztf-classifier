@@ -132,7 +132,7 @@ The 9 warning events fall into five source categories:
 1. **Starlette deprecation:** the installed Starlette TestClient warns that using httpx is deprecated and recommends httpx2. The project already declares httpx2 in the optional development dependencies, but the current CI lock installs httpx. This is a dependency-lock alignment issue, not a current test failure. Do not change the lock until the exact Starlette/httpx2 combination is resolved and tested.
 2. **NumPy sample standard deviation:** two warnings occur when the cross-band diagnostic computes sample standard deviation for a band with one valid observation. The intended result is already NaN; the warning is avoidable. This branch now returns NaN directly for fewer than two observations. It preserves the feature value and adds a regression test that checks the path is warning-free.
 3. **Astropy Lomb–Scargle false-alarm probability:** runtime warnings arise in high-power synthetic fixtures during the Astropy false-alarm calculation. Do not blanket-suppress them or change the frozen v0.2 feature definition. Keep the issue visible until the returned FAP behavior is checked against an independent numerical reference.
-4. **Scikit-learn single-class balanced accuracy:** one warning comes from balanced_accuracy_score, which builds an internal confusion matrix when a historical test fold contains one class. This branch computes the same macro recall over the labels present in y_true. It removes the warning without changing the metric definition for that fold. A regression test compares the result with the expected single-class recall.
+4. **Scikit-learn single-class balanced accuracy:** two warning events came from two single-class folds in the historical evaluator. balanced_accuracy_score builds an internal confusion matrix for those folds. This branch computes the same macro recall over the labels present in y_true in both the historical evaluator and the benchmark runner. It removes the warnings without changing the metric definition for those folds. A regression test checks the historical fold result.
 5. **No other warning category was reported by the captured test log.**
 
 The NumPy and single-class metric warnings have output-preserving corrections in this branch. The Starlette and Astropy warnings remain open. No broad warning filter is acceptable.
@@ -161,7 +161,7 @@ Added:
   - non-finite feature rejection.
 - Targeted warning fixes:
   - one-observation sample standard deviation returns NaN without a NumPy warning;
-  - single-class balanced accuracy uses explicit present-class macro recall without a scikit-learn warning.
+  - single-class balanced accuracy uses explicit present-class macro recall in the historical evaluator and benchmark runner.
 
 No real source data were used. No scientific model was trained. The code still requires CI validation and review.
 
