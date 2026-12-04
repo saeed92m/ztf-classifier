@@ -141,7 +141,7 @@ def canonical_dataset_content_sha256(
     if not np.isfinite(values).all():
         raise ValueError("Cannot hash a dataset with non-finite feature values.")
     rows = []
-    for position, row in enumerate(ordered.itertuples(index=False, name=None)):
+    for position in range(len(ordered)):
         rows.append(
             [
                 str(row[0]),
@@ -545,7 +545,8 @@ class Preview6ExperimentRunner:
                 "compute_device": "cpu",
                 "n_jobs": self.config.n_jobs,
                 "dataset_sha256": training_manifest["dataset_sha256"],
-                "feature_schema_sha256": training_manifest["feature_schema_sha256"],
+                "dataset_content_sha256": computed_dataset_hash,
+                "feature_schema_sha256": computed_schema_hash,
                 "taxonomy_sha256": training_manifest["taxonomy_sha256"],
                 "split_manifest_sha256": folds.sha256,
                 "source_manifest_sha256": training_manifest["source_manifest_sha256"],
