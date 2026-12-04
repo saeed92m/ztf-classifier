@@ -7,9 +7,9 @@ scientific validity, or a valid abstention threshold without approved data.
 
 from __future__ import annotations
 
+import collections.abc
 import hashlib
 import json
-from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -42,7 +42,7 @@ def _validate_digest(value: str, field: str) -> str:
     return value.lower()
 
 
-def _validate_class_order(class_order: Sequence[str]) -> tuple[str, ...]:
+def _validate_class_order(class_order: collections.abc.Sequence[str]) -> tuple[str, ...]:
     if isinstance(class_order, str):
         raise TypeError("class_order must be a sequence of class labels.")
     result = tuple(class_order)
@@ -78,7 +78,7 @@ def _validate_targets(y_true: np.ndarray, rows: int, class_count: int) -> np.nda
 
 
 def _validate_sample_ids(
-    sample_ids: Sequence[str], expected_rows: int
+    sample_ids: collections.abc.Sequence[str], expected_rows: int
 ) -> tuple[str, ...]:
     if isinstance(sample_ids, str):
         raise TypeError("sample_ids must be a sequence of unique identifiers.")
@@ -93,8 +93,8 @@ def _validate_sample_ids(
 
 
 def _validate_disjoint(
-    sample_ids: Sequence[str],
-    forbidden_sample_ids: Sequence[str],
+    sample_ids: collections.abc.Sequence[str],
+    forbidden_sample_ids: collections.abc.Sequence[str],
     role: str,
 ) -> None:
     overlap = set(sample_ids) & {str(item) for item in forbidden_sample_ids}
@@ -208,13 +208,13 @@ def fit_preview6_temperature_scaler(
     probabilities: np.ndarray,
     y_true: np.ndarray,
     *,
-    sample_ids: Sequence[str],
-    class_order: Sequence[str],
+    sample_ids: collections.abc.Sequence[str],
+    class_order: collections.abc.Sequence[str],
     model_sha256: str,
     feature_schema_sha256: str,
     calibration_dataset_sha256: str,
-    training_sample_ids: Sequence[str],
-    independent_test_sample_ids: Sequence[str],
+    training_sample_ids: collections.abc.Sequence[str],
+    independent_test_sample_ids: collections.abc.Sequence[str],
     calibration_split_locked: bool,
 ) -> Preview6CalibrationArtifact:
     """Fit temperature scaling on a locked calibration-only cohort.
@@ -293,7 +293,7 @@ def apply_preview6_temperature_scaling(
     *,
     model_sha256: str,
     feature_schema_sha256: str,
-    class_order: Sequence[str],
+    class_order: collections.abc.Sequence[str],
 ) -> np.ndarray:
     """Apply calibration only to the exact model, schema and taxonomy."""
 
@@ -382,15 +382,15 @@ def select_preview6_abstention_policy(
     calibrated_probabilities: np.ndarray,
     y_true: np.ndarray,
     *,
-    sample_ids: Sequence[str],
-    class_order: Sequence[str],
+    sample_ids: collections.abc.Sequence[str],
+    class_order: collections.abc.Sequence[str],
     model_sha256: str,
     calibration_artifact_sha256: str,
     feature_schema_sha256: str,
     policy_selection_dataset_sha256: str,
-    training_sample_ids: Sequence[str],
-    calibration_sample_ids: Sequence[str],
-    independent_test_sample_ids: Sequence[str],
+    training_sample_ids: collections.abc.Sequence[str],
+    calibration_sample_ids: collections.abc.Sequence[str],
+    independent_test_sample_ids: collections.abc.Sequence[str],
     policy_selection_split_locked: bool,
     max_risk_target: float,
     min_coverage_target: float,
@@ -483,8 +483,8 @@ def apply_preview6_abstention_policy(
     model_sha256: str,
     calibration_artifact_sha256: str,
     feature_schema_sha256: str,
-    class_order: Sequence[str],
-    evidence_valid: Sequence[bool] | None = None,
+    class_order: collections.abc.Sequence[str],
+    evidence_valid: collections.abc.Sequence[bool] | None = None,
 ) -> Preview6AbstentionResult:
     """Apply a locked policy; missing scientific evidence always abstains."""
 
