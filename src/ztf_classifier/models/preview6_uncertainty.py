@@ -16,7 +16,6 @@ from typing import Any
 import numpy as np
 from scipy.optimize import minimize_scalar
 
-
 SCHEMA_VERSION = "preview6-uncertainty-v1"
 _EPSILON = 1e-12
 
