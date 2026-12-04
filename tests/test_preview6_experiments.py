@@ -87,6 +87,7 @@ def make_training_manifest(
         "source_manifest_sha256": "d" * 64,
     }
 
+
 def test_grouped_folds_are_deterministic_and_leakage_safe() -> None:
     dataset = make_synthetic_dataset()
     config = make_config("lightgbm")
@@ -201,7 +202,7 @@ def test_runner_trains_only_synthetic_fixture_and_returns_valid_oof(
         group_column="source_group",
         target_column="class",
     )
-    manifest = make_training_manifest(folds.sha256)
+    manifest = make_training_manifest(dataset, config, folds.sha256)
 
     result = Preview6ExperimentRunner(config).run_oof(
         dataset,
@@ -235,7 +236,8 @@ def test_runner_rejects_non_finite_features_without_imputation() -> None:
         group_column="source_group",
         target_column="class",
     )
-    manifest = make_training_manifest(folds.sha256)
+    manifest_dataset = make_synthetic_dataset()
+    manifest = make_training_manifest(manifest_dataset, config, folds.sha256)
 
     with pytest.raises(ValueError, match="must be finite"):
         Preview6ExperimentRunner(config).run_oof(
