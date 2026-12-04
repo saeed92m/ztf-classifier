@@ -1,0 +1,138 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "phase-alpha-lightgbm-preview6-experiment-engine-20261204",
+  "objective": "Review LightGBM, the Preview 6 experiment pipeline, CI skips and warnings. Implement a separate fail-closed grouped experiment foundation and safe warning fixes. Preserve v0.2.0 and the accepted UI. Do not train on unapproved astronomical data, merge, publish or start Phase Beta.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Phase Alpha scientific completion plan and Preview 6 validation protocol on main",
+      "status": "VERIFIED",
+      "detail": "Reviewed source qualification gates, the 42-feature frozen baseline, experimental 56-slot DR24 schema, CPU-only policy, model comparison controls and independent evaluation requirements."
+    },
+    {
+      "source": "ALeRCE WKS-02 exact-head audit run 47354306721 and artifact 15853431232",
+      "status": "VERIFIED",
+      "detail": "The current PR #363 head audit completed. Archive SHA-256 matched 427c258d7c53d8709845818add42af71968887f81271b39e568ba7e384952878. Validator status STRUCTURE_VALID_REVIEW_REQUIRED; training approval NOT_GRANTED."
+    },
+    {
+      "source": "CI run 47354306773 and JUnit artifact 15853235009",
+      "status": "VERIFIED",
+      "detail": "Inspected the test report. The run had 890 passed, 14 skipped and 9 warnings. All 14 skipped tests were classified by their recorded skip reason."
+    },
+    {
+      "source": "Windows workflow run 47354306746",
+      "status": "VERIFIED",
+      "detail": "Hosted Windows build, frozen self-test, GUI smoke, installer build and silent install/uninstall passed. Bounded live DR24 smoke and artifact upload were skipped by explicit workflow conditions."
+    },
+    {
+      "source": "User-provided compute environment",
+      "status": "VERIFIED",
+      "detail": "Laptop Intel UHD 620; desktop GTX 1050 Ti 4 GB; optional MoLab RTX 6000 96 GB. Current scientific plan remains CPU-only; no GPU was used."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "research/alpha-preview6-grouped-engine-20261204",
+    "base_commit": "56f502f70e82eaa03c36dc8fa58c643a27da4917",
+    "head_commit_before_cycle_record": "694594ca35e8122f988c7547393a3d051012aca5",
+    "scientific_baseline": "v0.2.0 unchanged; frozen 42-feature contract, model configuration and class order were not modified",
+    "desktop_baseline": "Preview 5.5 UI unchanged"
+  },
+  "expected_improvement": [
+    "Add LightGBM as a separate Preview 6 model family without replacing or changing the frozen v0.2.0 XGBoost engine.",
+    "Add deterministic CPU-only XGBoost and LightGBM estimator factories.",
+    "Add source-group-aware stratified folds, group-leakage checks, explicit class order and a canonical split SHA-256.",
+    "Require approved cohort, rights, identity, taxonomy, split, calibration and independent-test declarations before model fitting.",
+    "Use synthetic fixtures only to test software behavior; do not train on unapproved astronomical data.",
+    "Remove avoidable NumPy and single-class balanced-accuracy warnings without changing their intended outputs."
+  ],
+  "measurement": {
+    "metrics": {
+      "software_correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The new branch has not completed CI yet. Synthetic tests are authored but not verified."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "No rights-cleared and independently labelled Preview 6 cohort is approved; no astronomical model was trained."
+      },
+      "reproducibility": {
+        "status": "PARTIAL",
+        "reason": "A deterministic grouped-fold algorithm and canonical split digest are implemented; exact CI validation and a real approved cohort are still absent."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "No representative independent evaluation population is available."
+      },
+      "performance": {
+        "status": "NOT_MEASURED",
+        "reason": "No representative benchmark or GPU/CPU comparison was run."
+      }
+    },
+    "trade_off": "The experiment engine and tests are implemented on an isolated research branch. Scientific training remains blocked. CPU-only execution follows the current scientific plan; no GPU resources or external compute costs were used."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": true,
+    "blocker": "No approved Preview 6 cohort, rights record, taxonomy, source identity map, feature-schema numerical validation or independent test set is available. The new code has not yet passed CI.",
+    "evidence": [
+      "CI run 47354306773 completed with 890 passed, 14 skipped and 9 warnings on the prior PR #363 merge ref; this is not validation of the new branch.",
+      "The 14 skips: three data-artifact/cache tests; three opt-in DR24/live-browser tests; seven legacy v1.0 artifact tests; one opt-in Zubercal live test. Every skipped test remains NOT_VERIFIED.",
+      "Windows run 47354306746 passed hosted build and install/uninstall smoke. The bounded live DR24 smoke was NOT_RUN because run_heavy was not enabled. Installer artifact upload was skipped because the PR branch was outside the workflow allow-list.",
+      "ALeRCE WKS-02 audit artifact 15853431232 is attached to run 47354306721. The validator explicitly returns STRUCTURE_VALID_REVIEW_REQUIRED and training_approval NOT_GRANTED.",
+      "New source file src/ztf_classifier/models/preview6_experiments.py adds CPU-only XGBoost/LightGBM factories, grouped folds, source-group leakage checks, split hashing, and a fail-closed approval manifest.",
+      "New tests/test_preview6_experiments.py uses only synthetic fixtures for software tests. It does not represent astronomical model performance.",
+      "Cross-band single-observation variability now returns NaN directly instead of emitting NumPy sample-standard-deviation warnings.",
+      "Validation benchmark balanced accuracy now uses macro recall over the labels present in the test fold to avoid the single-class warning while preserving the metric definition.",
+      "No model training on ALeRCE, StarEmbed, LEAVES, BTS or DR24 was performed. No GPU was used."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The repository has a LightGBM dependency but did not have a dedicated Preview 6 LightGBM training path.",
+      "The frozen v0.2.0 XGBoost trainer uses row-level StratifiedKFold and must not be reused as the new Preview 6 leakage-safe trainer.",
+      "The clean CI checkout does not contain frozen benchmark files or raw detection caches; three artifact-dependent tests therefore skip.",
+      "Live DR24, batch parity, browser and Zubercal tests require explicit opt-in or external source access.",
+      "Seven legacy production-inference tests require a legacy v1.0 artifact or shared inputs that are unavailable; they do not validate a new Preview 6 model.",
+      "The Starlette TestClient deprecation remains because the current lock installs httpx while the optional development dependencies declare httpx2.",
+      "Astropy emits runtime warnings in high-power synthetic Lomb–Scargle false-alarm calculations. The frozen feature definition must not be changed without an independent numerical check."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "LightGBM is appropriate as a second experimental model family, not as a replacement for XGBoost or the v0.2.0 baseline.",
+      "Both model families must use identical source-approved cohorts, feature schema, taxonomy, group folds and evaluation boundaries.",
+      "Preview 6's 56-slot DR24-native path must remain separate from the frozen 42-feature v0.2.0 contract.",
+      "Every source group must remain wholly inside one fold. Group/class conflicts and insufficient group counts must stop the experiment.",
+      "Calibration, abstention, OOD, astrophysical anomaly detection, SHAP and independent evaluation require separate validation evidence.",
+      "The current CPU-only policy remains appropriate until a measured workload justifies GPU use. Hardware availability alone is not a scientific reason to use GPU.",
+      "Synthetic model runs are software smoke tests only; they must never be reported as astronomical performance."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "Run CI on this branch and resolve all formatting, lint, test or package failures.",
+      "Review the new experiment engine for class-order, group-split and probability-column correctness.",
+      "Run the three artifact-dependent tests in a controlled environment with pinned source artifacts.",
+      "Run the bounded live DR24 smoke on the exact candidate build and retain the evidence artifact.",
+      "Resolve Starlette/httpx2 dependency-lock compatibility through a tested lock update.",
+      "Validate Astropy Lomb–Scargle false-alarm behavior against an independent numerical reference before changing or suppressing its warnings.",
+      "Qualify and approve an immutable, rights-cleared labelled cohort and source identity map.",
+      "Validate DR24 feature definitions and numerical references before any Preview 6 model comparison.",
+      "Do not train or claim WKS-05 PASS until all training approvals and locked splits are present."
+    ],
+    "evidence": []
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "Phase Alpha remains the first priority; Phase Beta is deferred.",
+    "Preserve v0.2.0 and the accepted Preview 5.5 UI.",
+    "Keep the new Preview 6 engine separate from the historical XGBoost trainer.",
+    "Do not train on unapproved astronomical sources.",
+    "A green CI run does not establish scientific validity; skipped tests remain NOT_VERIFIED.",
+    "Keep scientific computation CPU-only unless a measured workload and reviewed compute decision justify a change.",
+    "No merge, release, publication or model promotion is authorized by this cycle record."
+  ]
+}
