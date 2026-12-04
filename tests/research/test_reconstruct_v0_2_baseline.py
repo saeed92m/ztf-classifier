@@ -89,7 +89,8 @@ def test_compare_oof_predictions_accepts_exact_probabilities() -> None:
         }
     )
 
-    result = MODULE.compare_oof_predictions(frame, frame.copy())
+    dataset = pd.DataFrame({"oid": [f"oid_{index:03d}" for index in range(150)]})
+    result = MODULE.compare_oof_predictions(frame, frame.copy(), dataset)
 
     assert result["matches"] is True
     assert result["max_abs_probability_difference"] == 0.0
@@ -114,4 +115,36 @@ def test_compare_oof_predictions_rejects_probability_mismatch() -> None:
     stored.loc[0, probability_columns[0]] += 1e-4
 
     with pytest.raises(MODULE.BaselineReconstructionError, match="probabilities differ"):
-        MODULE.compare_oof_predictions(generated, stored)
+        MODULE.compare_oof_predictions(
+            generated,
+            stored,
+            pd.DataFrame({"oid": [f"oid_{index:03d}" for index in range(150)]}),
+        )
+
+def test_compare_oof_predictions_aligns_by_oid_when_reference_order_differs() -> None:
+    probability_columns = [f"proba_{name}" for name in MODULE.MODEL_CLASSES]
+    probabilities = np.full((150, 15), 1 / 15, dtype=np.float64)
+    dataset = pd.DataFrame(
+        {"oid": [f"oid_{index:03d}" for index in range(150)]}
+    )
+    generated = pd.DataFrame(
+        {
+            "row_index": np.arange(150),
+            "oid": dataset["oid"],
+            "true_class_index": np.arange(150) % 15,
+            "predicted_class_index": np.zeros(150, dtype=int),
+            "fold": (np.arange(150) % 5) + 1,
+            **{
+                name: probabilities[:, index]
+                for index, name in enumerate(probability_columns)
+            },
+        }
+    )
+    stored = generated.iloc[::-1].reset_index(drop=True)
+    stored["row_index"] = np.arange(150)
+
+    result = MODULE.compare_oof_predictions(generated, stored, dataset)
+
+    assert result["matches"] is True
+    assert result["alignment_key"] == "oid"
+
