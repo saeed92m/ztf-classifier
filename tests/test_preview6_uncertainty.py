@@ -5,7 +5,6 @@ import pytest
 
 import ztf_classifier.models.preview6_uncertainty as uncertainty
 
-
 CLASSES = ("EA", "EW", "RR")
 MODEL_SHA = "a" * 64
 FEATURE_SHA = "b" * 64
