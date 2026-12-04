@@ -38,6 +38,8 @@ def test_heavy_scientific_acquisition_requires_explicit_scope() -> None:
     assert "schedule:" not in workflow
     assert "tags:" not in workflow
     assert "default: false" in workflow
+    assert '"lsdb==0.11.1"' in workflow
+    assert '"hats==0.11.1"' in workflow
     assert "github.ref == 'refs/heads/main'" not in workflow
     assert "startsWith(github.ref, 'refs/tags/v')" not in workflow
     assert (
@@ -46,19 +48,41 @@ def test_heavy_scientific_acquisition_requires_explicit_scope() -> None:
     )
     assert (
         workflow.count(
-            "(github.event_name == 'workflow_dispatch' && inputs.run_heavy == true) ||"
+            "(github.event_name == 'workflow_dispatch' && inputs.run_heavy == true"
         )
         == 3
     )
-    heavy_push_conditions = [
-        line.strip()
-        for line in workflow.splitlines()
-        if "startsWith(github.ref, 'refs/heads/ci/heavy/scientific-validation/')"
-        in line
+
+    isolated_push_scopes = (
+        "contains(github.ref, '/dr24-')",
+        "contains(github.ref, '/full-scientific-audit-')",
+    )
+    for scope in isolated_push_scopes:
+        assert workflow.count(scope) == 1
+    assert (
+        workflow.count(
+            "github.event_name == 'push' && contains(github.ref, '/alerce-wks02-audit-')"
+        )
+        == 1
+    )
+    assert workflow.count("!contains(github.ref, '/alerce-wks02-audit-')") == 2
+
+    external_evidence_block = workflow[
+        workflow.index(
+            "name: Execute DR24 and ALeRCE source-backed evidence"
+        ) : workflow.index("name: Verify immutable historical ALeRCE reference")
     ]
-    assert len(heavy_push_conditions) == 3
+    provenance_block = workflow[
+        workflow.index(
+            "name: Source provenance acquisition and scientific gate readiness"
+        ) :
+    ]
+    assert "!contains(github.ref, '/alerce-wks02-audit-')" in external_evidence_block
+    assert "!contains(github.ref, '/alerce-wks02-audit-')" in provenance_block
     assert "startsWith(github.ref, 'refs/heads/ci/heavy/')" not in workflow
-    assert all(not line.endswith("||") for line in heavy_push_conditions)
+    # Keep each OR operator attached to the next condition. This avoids a
+    # dangling operator at the end of a YAML folded-scalar line.
+    assert all(not line.strip().endswith("||") for line in workflow.splitlines())
 
 
 def test_release_workflow_requires_product_evidence_without_cpvs() -> None:

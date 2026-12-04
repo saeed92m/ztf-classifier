@@ -1,0 +1,175 @@
+from __future__ import annotations
+
+import hashlib
+import json
+
+import pytest
+
+from scripts.validate_alerce_wks02_evidence import validate_reports
+
+
+def _sha256_json(value: object) -> str:
+    payload = json.dumps(
+        value, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    ).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def _valid_reports() -> tuple[dict, dict, str]:
+    code_version = "a" * 40
+    classes = [f"CLASS_{index:02d}" for index in range(15)]
+    sample_objects = [
+        {
+            "oid": f"ZTFJ{index:06d}",
+            "classALeRCE": classes[index % 15],
+            "ra": float(index + 1),
+            "dec": float(index % 30),
+            "source": "TEST",
+            "id_source": f"CAT-{index % 15}",
+        }
+        for index in range(100)
+    ]
+    sample_counts = {
+        name: sum(item["classALeRCE"] == name for item in sample_objects)
+        for name in classes
+    }
+    sample_sha = _sha256_json(sample_objects)
+    audit = {
+        "archive": {
+            "md5_match": True,
+            "actual_md5": "f0c8c47fb530613718a3cf0c4678a3e4",
+            "sha256": (
+                "427c258d7c53d8709845818add42af71968887f81271b39e568ba7e384952878"
+            ),
+        },
+        "labelled_set": {
+            "row_count": 123496,
+            "unique_nonempty_object_ids": 123496,
+            "observed_class_count": 15,
+            "duplicate_object_id_groups": 0,
+            "conflicting_label_object_ids": 0,
+            "null_object_id_rows": 0,
+            "null_label_rows": 0,
+            "source_counts": {"TEST": 100},
+            "id_source_counts": {"CAT": 100},
+            "blank_source_rows": 0,
+            "blank_id_source_rows": 0,
+            "class_counts": {
+                name: 8234 if index == 0 else 8233 for index, name in enumerate(classes)
+            },
+            "identity_sample": {
+                "status": "READY",
+                "sample_size": 100,
+                "sample_sha256": sample_sha,
+                "sample_class_counts": sample_counts,
+                "objects": sample_objects,
+            },
+        },
+        "population_overlap_interpretation": {
+            "status": "FULL_LABELLED_ID_COVERAGE_IN_BOTH_COMPANION_TABLES",
+            "labelled_coverage_in_feature_table": 1.0,
+            "labelled_coverage_in_classifier_output": 1.0,
+        },
+        "published_model_feature_schema": {
+            "status": "RECONSTRUCTED_SOURCE_LEVEL",
+            "model_input_feature_count": 152,
+            "source_csv_column_count": 184,
+            "source_non_oid_column_count": 183,
+            "excluded_column_count": 29,
+            "model_input_feature_list_sha256": "c" * 64,
+            "feature_grouping": {
+                "published_ztf_feature_count": 142,
+                "inferred_external_or_metadata_feature_count": 10,
+                "inferred_external_features_present": True,
+            },
+            "exact_name_overlap_count": 0,
+            "notebook_execution_reproduced": False,
+            "notebook_reporting_label_order": classes,
+            "model_probability_order_source": "estimator.classes_",
+            "training_algorithm": "imbalanced-learn BalancedRandomForestClassifier",
+            "split_policy": {"random_state": None},
+            "training_approval": "NOT_GRANTED",
+            "source_notebook": {
+                "repository_commit_sha": ("6142723aeb886d3adfeccf132c62e9c23ac75bdf"),
+                "notebook_git_blob_sha": ("defeae12ab7094c343894714222f67b51c0c8385"),
+            },
+        },
+        "scientific_interpretation": {"training_approval": "NOT_GRANTED"},
+    }
+    per_object = [
+        {
+            **item,
+            "status": (
+                "SINGLE_WITHIN_1ARCSEC"
+                if index == 0
+                else "NO_CANDIDATE_WITHIN_10ARCSEC"
+            ),
+            "identity_interpretation": (
+                "POSITIONAL_CANDIDATE_ONLY_NOT_CONFIRMED_IDENTITY"
+            ),
+        }
+        for index, item in enumerate(sample_objects)
+    ]
+    candidate_rows = [
+        {
+            "oid": sample_objects[0]["oid"],
+            "dr24_oid": "123456789",
+            "separation_arcsec": 0.42,
+        }
+    ]
+    crossmatch = {
+        "status": "REVIEW_REQUIRED",
+        "code_version": code_version,
+        "sample_sha256": sample_sha,
+        "matching": {
+            "primary_review_radius_arcsec": 1.0,
+            "sensitivity_radius_arcsec": 10.0,
+            "identity_interpretation": (
+                "POSITIONAL_CANDIDATE_ONLY_NOT_CONFIRMED_IDENTITY"
+            ),
+            "epoch_propagation_applied": False,
+            "neighbor_policy": (
+                "retain all candidates within 10 arcsec; no nearest-only truncation"
+            ),
+        },
+        "summary": {
+            "sample_objects": 100,
+            "candidate_rows_within_10arcsec": 1,
+            "objects_with_candidates_within_1arcsec": 1,
+            "objects_without_candidates_within_10arcsec": 99,
+        },
+        "per_object": per_object,
+        "candidate_rows": candidate_rows,
+        "training_approval": "NOT_GRANTED",
+    }
+    crossmatch["result_sha256"] = _sha256_json(crossmatch)
+    return audit, crossmatch, code_version
+
+
+def test_wks02_evidence_validator_accepts_complete_review_only_reports():
+    audit, crossmatch, code_version = _valid_reports()
+
+    result = validate_reports(audit, crossmatch, code_version=code_version)
+
+    assert result["status"] == "STRUCTURE_VALID_REVIEW_REQUIRED"
+    assert result["training_approval"] == "NOT_GRANTED"
+    assert result["identity_sample_objects"] == 100
+
+
+def test_wks02_evidence_validator_rejects_incomplete_or_relabelled_evidence():
+    audit, crossmatch, code_version = _valid_reports()
+    audit["published_model_feature_schema"]["model_input_feature_count"] = 151
+
+    with pytest.raises(ValueError, match="model input feature count is not 152"):
+        validate_reports(audit, crossmatch, code_version=code_version)
+
+
+def test_wks02_evidence_validator_rejects_confirmed_identity_claim():
+    audit, crossmatch, code_version = _valid_reports()
+    crossmatch["per_object"][0]["identity_interpretation"] = "CONFIRMED"
+
+    crossmatch.pop("result_sha256")
+    crossmatch["result_sha256"] = _sha256_json(crossmatch)
+
+    with pytest.raises(ValueError, match="positional-only interpretation"):
+        validate_reports(audit, crossmatch, code_version=code_version)
