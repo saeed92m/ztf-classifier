@@ -76,12 +76,16 @@ def _validate_targets(y_true: np.ndarray, rows: int, class_count: int) -> np.nda
     return targets
 
 
-def _validate_sample_ids(sample_ids: Sequence[str], expected_rows: int) -> tuple[str, ...]:
+def _validate_sample_ids(
+    sample_ids: Sequence[str], expected_rows: int
+) -> tuple[str, ...]:
     if isinstance(sample_ids, str):
         raise TypeError("sample_ids must be a sequence of unique identifiers.")
     identifiers = tuple(str(item).strip() for item in sample_ids)
     if len(identifiers) != expected_rows or any(not item for item in identifiers):
-        raise ValueError("Sample IDs must be non-empty and align with probability rows.")
+        raise ValueError(
+            "Sample IDs must be non-empty and align with probability rows."
+        )
     if len(set(identifiers)) != len(identifiers):
         raise ValueError("Sample IDs must be unique.")
     return identifiers
@@ -94,7 +98,9 @@ def _validate_disjoint(
 ) -> None:
     overlap = set(sample_ids) & {str(item) for item in forbidden_sample_ids}
     if overlap:
-        raise ValueError(f"{role} samples overlap a reserved cohort ({len(overlap)} IDs).")
+        raise ValueError(
+            f"{role} samples overlap a reserved cohort ({len(overlap)} IDs)."
+        )
 
 
 def _log_loss(probabilities: np.ndarray, y_true: np.ndarray) -> float:
@@ -361,7 +367,9 @@ class Preview6AbstentionPolicy:
             "calibration_artifact_sha256": self.calibration_artifact_sha256,
             "feature_schema_sha256": self.feature_schema_sha256,
             "policy_selection_dataset_sha256": self.policy_selection_dataset_sha256,
-            "policy_selection_sample_ids_sha256": self.policy_selection_sample_ids_sha256,
+            "policy_selection_sample_ids_sha256": (
+                self.policy_selection_sample_ids_sha256
+            ),
         }
 
     @property
@@ -426,7 +434,8 @@ def select_preview6_abstention_policy(
 
     if not accepted_options:
         raise ValueError(
-            "No abstention threshold satisfies both the maximum risk and minimum coverage targets."
+            "No abstention threshold satisfies both the maximum risk and "
+            "minimum coverage targets."
         )
 
     # Maximize coverage while satisfying the predeclared risk target.
@@ -487,7 +496,9 @@ def apply_preview6_abstention_policy(
         _validate_digest(calibration_artifact_sha256, "calibration_artifact_sha256")
         != policy.calibration_artifact_sha256
     ):
-        raise ValueError("Abstention policy belongs to a different calibration artifact.")
+        raise ValueError(
+            "Abstention policy belongs to a different calibration artifact."
+        )
     if (
         _validate_digest(feature_schema_sha256, "feature_schema_sha256")
         != policy.feature_schema_sha256
