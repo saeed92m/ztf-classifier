@@ -124,7 +124,8 @@ def test_grouped_folds_reject_conflicting_labels_for_one_source() -> None:
 
 def test_grouped_folds_reject_insufficient_groups_per_class() -> None:
     dataset = make_synthetic_dataset()
-    dataset = dataset.loc[~dataset["source_group"].isin(["AGN-02", "AGN-03", "AGN-04", "AGN-05"])].copy()
+    excluded_groups = ["AGN-02", "AGN-03", "AGN-04", "AGN-05"]
+    dataset = dataset.loc[~dataset["source_group"].isin(excluded_groups)].copy()
 
     with pytest.raises(ValueError, match="Not enough independent groups"):
         build_grouped_fold_manifest(
