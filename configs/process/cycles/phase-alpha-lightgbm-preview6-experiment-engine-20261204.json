@@ -32,6 +32,11 @@
       "source": "Gaia DR4 official ESA release documentation and Chornay et al. (2026), arXiv:2612.02893",
       "status": "VERIFIED",
       "detail": "Read-only source prequalification recorded. Gaia DR4 is a candidate weak-label source; its training labels are literature-derived, its published classifier scores are not ground truth, the taxonomy/features differ from ZTF, and training approval remains NOT_GRANTED."
+    },
+    {
+      "source": "Commercial data-rights audit for StarEmbed, Gaia DR4, ZTF public DR24, LEAVES and DESI DR1 (2026-12-05)",
+      "status": "VERIFIED",
+      "detail": "StarEmbed ZTF_40k declares MIT in its HF dataset card, but the upstream Catalina VizieR record has no visible dataset-specific licence and the licence chain for the composite is not established. The StarEmbed paper says DR23 while its public preparation script points to DR14; the split builder is class-stratified but not source-group-aware. Gaia DR4 is CC BY-NC 3.0 IGO and ESA requires prior authorisation for commercial use. ZTF public data at IRSA have no usage restrictions, but DR24 also contains private-survey products. DESI DR1 is CC BY 4.0 with commercial reuse permitted, but its STAR/GALAXY/QSO labels do not map to the 15-class variable/transient taxonomy. No dataset was downloaded and no model was trained."
     }
   ],
   "baseline": {
@@ -83,7 +88,7 @@
   "validation": {
     "status": "NOT_VERIFIED",
     "scientific_gate_affected": true,
-    "blocker": "No approved Preview 6 cohort, rights record, taxonomy, source identity map, feature-schema numerical validation or independent test set is available. The latest CI run's lifecycle gate rejected this cycle record's unsupported metric names; the schema has now been corrected and CI must rerun.",
+    "blocker": "No approved rights-cleared and identity-qualified labelled cohort is available. StarEmbed commercial rights and upstream Catalina licensing are unresolved; Gaia DR4 requires prior ESA commercial authorisation; DESI DR1 is rights-cleared but its STAR/GALAXY/QSO labels do not satisfy the primary variable/transient taxonomy. No astronomical model was trained.",
     "evidence": [
       "CI run 47354306773 completed with 890 passed, 14 skipped and 9 warnings on the prior PR #363 merge ref; this is not validation of the new branch.",
       "The 14 skips: three data-artifact/cache tests; three opt-in DR24/live-browser tests; seven legacy v1.0 artifact tests; one opt-in Zubercal live test. Every skipped test remains NOT_VERIFIED.",
@@ -106,7 +111,13 @@
       "CodeQL run 47393567964 and Product Scope Audit run 47393567996 passed.",
       "Scientific Validation run 47393568061 passed its contract job, but all source-backed jobs were skipped: DR24/ALeRCE evidence, immutable historical ALeRCE verification and source provenance readiness.",
       "Added a temporal group holdout utility. Groups whose observation window crosses the cutoff are excluded as a whole; this is covered by regression tests.",
-      "Gaia DR4 prequalification document added at docs/scientific/GAIA_DR4_LABEL_SOURCE_PREQUALIFICATION_2026-12-04.md. Official ESA terms permit use with ESA/Gaia/DPAC credit; Chornay et al. document literature-derived labels, prior Gaia catalogue inclusion, 158 Gaia-specific features, class-score calibration limitations and absence of a separate independent validation set. No Gaia data were downloaded and no training was performed."
+      "Gaia DR4 prequalification document added at docs/scientific/GAIA_DR4_LABEL_SOURCE_PREQUALIFICATION_2026-12-04.md. Official ESA terms permit use with ESA/Gaia/DPAC credit; Chornay et al. document literature-derived labels, prior Gaia catalogue inclusion, 158 Gaia-specific features, class-score calibration limitations and absence of a separate independent validation set. No Gaia data were downloaded and no training was performed.",
+      "Added docs/scientific/STAR_EMBED_COMMERCIAL_RIGHTS_AUDIT_2026-12-05.md to this PR branch. StarEmbed commercial use and training approval remain NOT_CLEARED / NOT_GRANTED.",
+      "Corrected the earlier Gaia DR4 prequalification: the official ESA Gaia licence is CC BY-NC 3.0 IGO; prior authorisation is required before any commercial use, including direct or indirect financial gain. No authorisation exists.",
+      "The StarEmbed paper describes DR23, but the public preparation script references ztf_dr14/ztf_source. The published build_split.py uses class-stratified random splits without source grouping. Reproducibility and leakage approval remain blocked.",
+      "IRSA terms state that most public datasets have no usage restrictions. DR24 contains private-survey products; the project must restrict to public survey data.",
+      "DESI DR1 is explicitly CC BY 4.0 and allows commercial reuse with attribution. It is an auxiliary spectroscopic source-type dataset, not an equivalent label source for the project's 15 variable/transient classes.",
+      "No external rights holder was contacted or awaited for this decision; the audit uses published licence and source documentation. No rights were created or granted by this audit."
     ]
   },
   "failure_analysis": {
@@ -119,7 +130,10 @@
       "Seven legacy production-inference tests require a legacy v1.0 artifact or shared inputs that are unavailable; they do not validate a new Preview 6 model.",
       "The Starlette TestClient deprecation remains because the current lock installs httpx while the optional development dependencies declare httpx2.",
       "Astropy emits runtime warnings in high-power synthetic Lomb–Scargle false-alarm calculations. The frozen feature definition must not be changed without an independent numerical check.",
-      "The cumulative lifecycle gate rejected this cycle record because it used unsupported metric names and a PARTIAL reproducibility status without before/after values. The record is being corrected to use the lifecycle contract's supported metric names and NOT_MEASURED status."
+      "The cumulative lifecycle gate rejected this cycle record because it used unsupported metric names and a PARTIAL reproducibility status without before/after values. The record is being corrected to use the lifecycle contract's supported metric names and NOT_MEASURED status.",
+      "StarEmbed's MIT dataset-card declaration does not establish the upstream rights chain for the embedded Catalina CSDR1 catalogue. The Catalina VizieR record has no visible dataset-specific licence identifier.",
+      "The StarEmbed paper's stated ZTF DR23 provenance conflicts with the public preparation script's DR14 source URL, and its split builder does not group records by physical source ID.",
+      "Gaia DR4 is non-commercial under CC BY-NC 3.0 IGO unless prior ESA commercial authorisation is obtained; the earlier prequalification note did not distinguish non-commercial openness from commercial permission."
     ]
   },
   "knowledge_extraction": {
@@ -140,7 +154,12 @@
       "The temporal holdout utility is a software foundation only; it has not been applied to an approved astronomical training cohort.",
       "Gaia DR4 is a candidate public weak-label source for cross-survey analysis, not an independent ground-truth set. Keep Gaia catalogue labels, Gaia classifier outputs and independent spectroscopic confirmations separate.",
       "Gaia DR4 uses a different 158-feature schema and a different 36-class published taxonomy; do not map its feature values into the frozen ZTF v0.2.0 42-feature contract or force taxonomy equivalence.",
-      "A deterministic ZTF–Gaia match audit with proper-motion propagation, uncertainty-aware matching, ambiguity handling and object-group leakage controls is required before cohort approval."
+      "A deterministic ZTF–Gaia match audit with proper-motion propagation, uncertainty-aware matching, ambiguity handling and object-group leakage controls is required before cohort approval.",
+      "A licence tag on a composite dataset repository does not establish rights to third-party components. Record the licence claim, rights holder, upstream source licence and permitted activity separately.",
+      "StarEmbed is not approved for commercial training: Catalina's dataset-specific VizieR licence is not displayed, the upstream grant chain is unverified, the paper/script DR23-vs-DR14 provenance differs, and the published split builder is not group-aware.",
+      "Gaia DR4 is CC BY-NC 3.0 IGO. Do not use it in a commercial model or product without prior ESA authorisation/licence; attribution alone is insufficient.",
+      "Use only public-survey DR24 products under IRSA public-data terms. Do not ingest private-survey observations merely because they are present in the same release.",
+      "DESI DR1's CC BY 4.0 terms permit commercial reuse with attribution, but its broad spectroscopic object classes do not satisfy the project's variable/transient class taxonomy."
     ]
   },
   "regression": {
@@ -159,7 +178,12 @@
       "Do not train or claim WKS-05 PASS until all training approvals and locked splits are present.",
       "Apply the temporal group holdout to a rights-cleared, approved cohort and verify the resulting group counts and class coverage.",
       "Run source-backed scientific validation; the current green Scientific Validation workflow skipped all source-backed jobs.",
-      "Run a deterministic, read-only Gaia DR4–ZTF DR24 cross-match pilot and document positional uncertainty, proper-motion propagation, unmatched/ambiguous rates and the source-level evidence type before reconsidering WKS-02."
+      "Run a deterministic, read-only Gaia DR4–ZTF DR24 cross-match pilot and document positional uncertainty, proper-motion propagation, unmatched/ambiguous rates and the source-level evidence type before reconsidering WKS-02.",
+      "Obtain or locate an authoritative dataset-specific licence for Catalina CSDR1 and establish the StarEmbed publisher's rights to license the composite before reconsidering commercial training.",
+      "Reconcile StarEmbed's DR23 paper provenance with the DR14 URL in the public preparation script using pinned source artifacts and generation manifests.",
+      "Re-run StarEmbed duplicate-ID and train/validation/test group-overlap checks against exact pinned files; the public split builder is not source-group-aware.",
+      "Keep Gaia DR4 and Gaia-derived labels out of commercial training unless a prior ESA commercial authorisation/licence is recorded.",
+      "Restrict all DR24 ingestion to public-survey products and record filters that exclude private-survey data."
     ],
     "evidence": []
   },
