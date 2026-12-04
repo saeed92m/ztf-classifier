@@ -330,3 +330,29 @@ def test_audit_archive_streams_labelled_csv_and_records_hash(tmp_path: Path):
     assert result["license_url"] == "https://creativecommons.org/licenses/by/4.0/"
     assert result["license_evidence"]["record_version"] == "v1"
     assert "not invalid" in result["object_id_format_note"]
+
+
+def test_audit_rows_tracks_namespaced_source_id_pairs_and_conflicts():
+    rows = [
+        {"oid": "1001", "classALeRCE": "AGN", "source": "SIMBAD", "id_source": "A"},
+        {"oid": "1002", "classALeRCE": "AGN", "source": "SIMBAD", "id_source": "A"},
+        {"oid": "1003", "classALeRCE": "SNIa", "source": "TNS", "id_source": "A"},
+        {"oid": "1004", "classALeRCE": "SNII", "source": "SIMBAD", "id_source": "B"},
+        {"oid": "1004", "classALeRCE": "SNII", "source": "TNS", "id_source": "C"},
+        {"oid": "1005", "classALeRCE": "SNIa", "source": "SIMBAD", "id_source": "B"},
+        {"oid": "1006", "classALeRCE": "AGN", "source": "", "id_source": "D"},
+        {"oid": "1007", "classALeRCE": "AGN", "source": "SIMBAD", "id_source": ""},
+    ]
+    result = audit_rows(
+        rows,
+        ["oid", "classALeRCE", "source", "id_source"],
+    )
+    crosswalk = result["source_id_pair_crosswalk"]
+
+    assert crosswalk["namespace_field"] == "source"
+    assert crosswalk["identifier_field"] == "id_source"
+    assert crosswalk["unique_nonempty_source_id_pairs"] == 4
+    assert crosswalk["source_id_pairs_with_multiple_alerce_oids"] == 2
+    assert crosswalk["source_id_pairs_with_multiple_classes"] == 1
+    assert crosswalk["alerce_oids_with_multiple_source_id_pairs"] == 1
+    assert "not proof" in crosswalk["interpretation"]
