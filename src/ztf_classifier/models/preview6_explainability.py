@@ -98,9 +98,7 @@ class Preview6SHAPEvidence:
         values = np.asarray(self.values, dtype=np.float64).copy()
         base_values = np.asarray(self.base_values, dtype=np.float64).copy()
         raw_outputs = np.asarray(self.raw_model_outputs, dtype=np.float64).copy()
-        importance = np.asarray(
-            self.mean_absolute_by_feature, dtype=np.float64
-        ).copy()
+        importance = np.asarray(self.mean_absolute_by_feature, dtype=np.float64).copy()
 
         expected_shape = (
             len(self.sample_ids),
@@ -157,10 +155,10 @@ def explain_preview6_tree_model(
 ) -> Preview6SHAPEvidence:
     """Compute TreeSHAP and verify additivity against raw tree outputs.
 
-    The caller must pass the model artifact hash and ordered feature-schema
-    hash from the same immutable experiment manifest. This function checks
-    those declarations and the estimator's output shape. It does not infer
-    or validate astrophysical class meaning.
+    The caller must pass the serialized tree-model content hash and ordered
+    feature-schema hash from the same immutable experiment manifest. This
+    function verifies both against the loaded estimator and input columns.
+    It does not infer or validate astrophysical class meaning.
     """
 
     model_digest = _digest(model_sha256, "model_sha256")
