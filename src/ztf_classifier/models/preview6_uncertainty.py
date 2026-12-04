@@ -41,7 +41,9 @@ def _validate_digest(value: str, field: str) -> str:
     return value.lower()
 
 
-def _validate_class_order(class_order: collections.abc.Sequence[str]) -> tuple[str, ...]:
+def _validate_class_order(
+    class_order: collections.abc.Sequence[str],
+) -> tuple[str, ...]:
     if isinstance(class_order, str):
         raise TypeError("class_order must be a sequence of class labels.")
     result = tuple(class_order)
