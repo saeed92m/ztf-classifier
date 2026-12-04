@@ -5,11 +5,11 @@
 
 ## Reproducible execution
 
-- Workflow: [DR24 API Live Smoke](https://github.com/saeed92m/ztf-classifier/actions/runs/47389712619)
-- Run ID: `47389712619`
-- Code revision: `7e196ddb561d837b2a2ada7db2cec898e952f906`
-- Artifact ID: `15870580267`
-- Artifact archive SHA-256: `676cfdfef0ed8dbbcbd195eb8140c5b5d9710b1d836cf845190a2a1c8439246a`
+- Workflow: [DR24 API Live Smoke](https://github.com/saeed92m/ztf-classifier/actions/runs/47390826816)
+- Run ID: `47390826816`
+- Code revision: `cee8be2309a766f0bb76579f72ed89ef530c5429`
+- Artifact ID: `15870911131`
+- Artifact archive SHA-256: `ee5b4dcfcc3167038621a4163cc532af5883e005dbf81cf08160e2c732d0bacd`
 - Source: IRSA ZTF DR24 Lightcurves HATS
 - Index: `objectid`
 
