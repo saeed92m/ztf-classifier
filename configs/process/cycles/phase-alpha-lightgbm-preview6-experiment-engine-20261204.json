@@ -27,13 +27,18 @@
       "source": "User-provided compute environment",
       "status": "VERIFIED",
       "detail": "Laptop Intel UHD 620; desktop GTX 1050 Ti 4 GB; optional MoLab RTX 6000 96 GB. Current scientific plan remains CPU-only; no GPU was used."
+    },
+    {
+      "source": "Gaia DR4 official ESA release documentation and Chornay et al. (2026), arXiv:2612.02893",
+      "status": "VERIFIED",
+      "detail": "Read-only source prequalification recorded. Gaia DR4 is a candidate weak-label source; its training labels are literature-derived, its published classifier scores are not ground truth, the taxonomy/features differ from ZTF, and training approval remains NOT_GRANTED."
     }
   ],
   "baseline": {
     "repository": "saeed92m/ztf-classifier",
     "branch": "research/alpha-preview6-grouped-engine-20261204",
     "base_commit": "56f502f70e82eaa03c36dc8fa58c643a27da4917",
-    "head_commit_before_cycle_record": "fb25a9d5e4e0a4f740b4aa7157f327ba2cef7b0a",
+    "head_commit_before_cycle_record": "5e149d28d740ffde98180dda4ff155fe5cada6dc",
     "scientific_baseline": "v0.2.0 unchanged; frozen 42-feature contract, model configuration and class order were not modified",
     "desktop_baseline": "Preview 5.5 UI unchanged"
   },
@@ -100,7 +105,8 @@
       "Latest head commit a0eaeeab9166fd67a32851988320824be061be42 passed CI run 47393567860: 902 passed, 14 skipped.",
       "CodeQL run 47393567964 and Product Scope Audit run 47393567996 passed.",
       "Scientific Validation run 47393568061 passed its contract job, but all source-backed jobs were skipped: DR24/ALeRCE evidence, immutable historical ALeRCE verification and source provenance readiness.",
-      "Added a temporal group holdout utility. Groups whose observation window crosses the cutoff are excluded as a whole; this is covered by regression tests."
+      "Added a temporal group holdout utility. Groups whose observation window crosses the cutoff are excluded as a whole; this is covered by regression tests.",
+      "Gaia DR4 prequalification document added at docs/scientific/GAIA_DR4_LABEL_SOURCE_PREQUALIFICATION_2026-12-04.md. Official ESA terms permit use with ESA/Gaia/DPAC credit; Chornay et al. document literature-derived labels, prior Gaia catalogue inclusion, 158 Gaia-specific features, class-score calibration limitations and absence of a separate independent validation set. No Gaia data were downloaded and no training was performed."
     ]
   },
   "failure_analysis": {
@@ -131,7 +137,10 @@
       "WKS-14 is documentary-only. Preserve the submitted four-phase worksheet and record deviations; do not invent phase start/end months or create a replacement internal schedule.",
       "The final Preview 6 acceptance manifest keeps all 15 work-package claims in scope. WKS-11, WKS-12, WKS-13 and WKS-15 are deferred until Phase Alpha passes; they are not removed from final scope.",
       "A temporal holdout must assign every sample from a source group to one role; if the group crosses the cutoff, exclude the whole group to avoid temporal leakage.",
-      "The temporal holdout utility is a software foundation only; it has not been applied to an approved astronomical training cohort."
+      "The temporal holdout utility is a software foundation only; it has not been applied to an approved astronomical training cohort.",
+      "Gaia DR4 is a candidate public weak-label source for cross-survey analysis, not an independent ground-truth set. Keep Gaia catalogue labels, Gaia classifier outputs and independent spectroscopic confirmations separate.",
+      "Gaia DR4 uses a different 158-feature schema and a different 36-class published taxonomy; do not map its feature values into the frozen ZTF v0.2.0 42-feature contract or force taxonomy equivalence.",
+      "A deterministic ZTF–Gaia match audit with proper-motion propagation, uncertainty-aware matching, ambiguity handling and object-group leakage controls is required before cohort approval."
     ]
   },
   "regression": {
@@ -149,7 +158,8 @@
       "Add a prospective time-based holdout and source/survey domain-shift evaluation before making discovery claims.",
       "Do not train or claim WKS-05 PASS until all training approvals and locked splits are present.",
       "Apply the temporal group holdout to a rights-cleared, approved cohort and verify the resulting group counts and class coverage.",
-      "Run source-backed scientific validation; the current green Scientific Validation workflow skipped all source-backed jobs."
+      "Run source-backed scientific validation; the current green Scientific Validation workflow skipped all source-backed jobs.",
+      "Run a deterministic, read-only Gaia DR4–ZTF DR24 cross-match pilot and document positional uncertainty, proper-motion propagation, unmatched/ambiguous rates and the source-level evidence type before reconsidering WKS-02."
     ],
     "evidence": []
   },
