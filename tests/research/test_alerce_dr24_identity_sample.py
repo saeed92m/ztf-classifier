@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+from types import SimpleNamespace
 
+import pandas as pd
 import pytest
 
 from scripts.audit_alerce_dr24_identity_sample import (
@@ -11,6 +13,7 @@ from scripts.audit_alerce_dr24_identity_sample import (
     _candidate_record,
     _classify_candidate_distances,
     _sample_from_audit,
+    run_crossmatch,
 )
 
 
@@ -105,3 +108,83 @@ def test_candidate_record_preserves_both_source_identifiers():
     assert "alerce_oid" not in candidate
     assert candidate["source"] == "TEST"
     assert candidate["id_source"] == "TEST-001"
+
+
+def test_run_crossmatch_emits_validator_compatible_schema(tmp_path, monkeypatch):
+    payload = _sample_payload()
+    audit_path = tmp_path / "audit.json"
+    output_path = tmp_path / "crossmatch.json"
+    audit_path.write_text(json.dumps(payload), encoding="utf-8")
+
+    registry_path = tmp_path / "configs" / "benchmarks"
+    registry_path.mkdir(parents=True)
+    (registry_path / "ztf_dr24_source_subset.json").write_text(
+        json.dumps(
+            {
+                "input_contract": {
+                    "query": {
+                        "bucket": "test-bucket",
+                        "objects_prefix": "test-prefix",
+                        "release": "DR24",
+                        "release_date": "2026-01-22",
+                    }
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.chdir(tmp_path)
+
+    class FakeCatalog:
+        def cone_search(self, ra, dec, radius_arcsec, fine):
+            assert radius_arcsec == 10.0
+            assert fine is True
+            frame = pd.DataFrame(
+                [
+                    {
+                        "oid": 987654321,
+                        "ra": ra,
+                        "dec": dec,
+                        "ngoodobsrel": 42,
+                    }
+                ]
+            )
+            return SimpleNamespace(compute=lambda progress_bar=False: frame)
+
+    fake_lsdb = SimpleNamespace(
+        open_catalog=lambda *args, **kwargs: FakeCatalog()
+    )
+    monkeypatch.setitem(__import__("sys").modules, "lsdb", fake_lsdb)
+    monkeypatch.setattr(
+        "scripts.audit_alerce_dr24_identity_sample.version",
+        lambda _name: "0.11.1",
+    )
+
+    result = run_crossmatch(
+        audit_path,
+        output_path,
+        code_version="a" * 40,
+    )
+
+    expected_oids = {
+        item["oid"] for item in payload["labelled_set"]["identity_sample"]["objects"]
+    }
+    assert {item["oid"] for item in result["per_object"]} == expected_oids
+    assert all(
+        item["identity_interpretation"]
+        == "POSITIONAL_CANDIDATE_ONLY_NOT_CONFIRMED_IDENTITY"
+        for item in result["per_object"]
+    )
+    assert all(item["status"] == "SINGLE_WITHIN_1ARCSEC" for item in result["per_object"])
+    assert all(item["oid"] in expected_oids for item in result["candidate_rows"])
+    assert result["matching"]["epoch_propagation_applied"] is False
+    assert (
+        result["matching"]["identity_interpretation"]
+        == "POSITIONAL_CANDIDATE_ONLY_NOT_CONFIRMED_IDENTITY"
+    )
+    assert result["summary"]["objects_with_candidates_within_1arcsec"] == 100
+    assert result["summary"]["objects_without_candidates_within_10arcsec"] == 0
+    assert output_path.is_file()
+    assert result["result_sha256"] == _sha256_json(
+        {key: value for key, value in result.items() if key != "result_sha256"}
+    )
