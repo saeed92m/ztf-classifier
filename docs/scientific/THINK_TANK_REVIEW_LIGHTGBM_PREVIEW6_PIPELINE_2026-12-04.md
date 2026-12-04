@@ -1,0 +1,182 @@
+# Think-Tank Review — LightGBM and Preview 6 Experiment Pipeline
+
+**Date:** 2026-12-04  
+**Scope:** Phase Alpha, WKS-04 through WKS-10, with supporting WKS-03 controls  
+**Decision status:** Engineering implementation started; scientific training remains BLOCKED  
+**Protected baseline:** v0.2.0 and the accepted Preview 5.5 UI
+
+## 1. Review method
+
+This is a documented, role-based review using the project's 16-role think-tank framework. It is not a claim that external specialists participated or endorsed the decisions.
+
+The review considered these roles:
+
+- Time-domain astronomy and variable/transient astrophysics: class meaning, source identity, and scientific claim limits.
+- ZTF data and cross-match specialists: DR24 release semantics, filter/field/quadrant identity, and source provenance.
+- Time-series statistics: irregular sampling, grouped validation, calibration, and uncertainty.
+- ML science: fair XGBoost/LightGBM comparison and model-selection controls.
+- Benchmark and independent validation: leakage, untouched test data, class support, and confidence intervals.
+- Astroinformatics and scientific software architecture: immutable inputs, feature contracts, and reproducibility.
+- MLOps, QA, security, and red-team review: hash-bound approval, deterministic execution, failure modes, and fail-closed behavior.
+- Product and scientific documentation: Preview 6 claim scope and clear limits.
+
+## 2. Decisions
+
+### 2.1 LightGBM
+
+**Decision: implement LightGBM as a second experimental model family. Do not replace XGBoost.**
+
+Reasons:
+
+1. The repository already pins LightGBM, but it has no separate Preview 6 LightGBM training path.
+2. A second tree-boosting implementation gives a useful algorithmic comparison. It does not prove that either model is scientifically better.
+3. Both models must use the same approved cohort, taxonomy, feature schema, grouped fold assignments, random seed, metric definitions, and evaluation boundary.
+4. Hyperparameter selection must use training and validation data only. Calibration data must fit calibration methods only. The independent test set must remain untouched until the experiment is locked.
+5. The old XGBoostTrainingEngine remains the frozen v0.2.0 engine. Its historical row-level StratifiedKFold behavior must not be silently changed.
+
+The new Preview 6 engine therefore uses explicit class order, source-group-aware stratified folds, deterministic CPU settings, and a hash-bound training gate. LightGBM and XGBoost are separate configurations over the same split contract.
+
+### 2.2 Preview 6 feature and experiment pipeline
+
+**Decision: keep the 42-feature v0.2.0 path and the 56-slot DR24-native path separate.**
+
+The 56-slot path is experimental. It must not be renamed, truncated, imputed into, or passed to the frozen 42-feature model.
+
+The target pipeline is:
+
+1. Acquire source-native DR24 observations and retain the original identifiers.
+2. Record source release, query, schema, timestamp semantics, and input hashes.
+3. Preserve raw rows. Produce normalized observations as a separate versioned output.
+4. Run quality-control diagnostics without deleting source rows silently.
+5. Extract the experimental DR24-native feature vector under a versioned schema.
+6. Validate feature definitions, units, eligibility, numerical references, missingness, and repeatability.
+7. Resolve source identity and assign one stable group ID per astrophysical source. Keep ambiguous and unmatched records separate.
+8. Freeze the source, taxonomy, feature-schema, cohort, and group-split manifests.
+9. Compare XGBoost and LightGBM on identical object-grouped folds.
+10. Fit calibration on a dedicated calibration partition.
+11. Set abstention thresholds on validation/calibration data under a predeclared policy.
+12. Evaluate OOD and astrophysical anomaly detection as separate claims.
+13. Bind SHAP explanations to the exact model and feature-schema hashes.
+14. Evaluate once on an untouched independent test cohort and publish limitations with the results.
+
+The new code implements only the grouped split and model-comparison foundation. It does not claim that all pipeline stages exist or have passed.
+
+### 2.3 Leakage control
+
+The new split builder requires:
+
+- A unique sample identifier for every input row.
+- A non-empty source-group identifier.
+- One target class per source group.
+- At least n_splits independent groups per class.
+- Every declared class in each training and validation fold.
+- No source group in both sides of a fold.
+- Deterministic sorting, random seed, and a canonical SHA-256 split digest.
+
+A fold that cannot satisfy these rules is rejected. It is not repaired by moving records or weakening the class-coverage rule.
+
+### 2.4 Training authorization
+
+The new runner refuses to fit unless its manifest explicitly approves:
+
+- cohort;
+- data rights;
+- source identity;
+- taxonomy;
+- split protocol;
+- calibration split lock;
+- independent test lock;
+- Project Owner training authorization.
+
+It also requires SHA-256 values for the dataset, source manifest, feature schema, taxonomy, and split manifest. The runner recomputes the split digest and compares it with the approved manifest.
+
+**Current decision: no astronomical cohort is approved. No Preview 6 model has been trained.** Synthetic data are used only in unit tests to test software behavior.
+
+## 3. Compute policy
+
+The current scientific plan specifies CPU-only computation. The implementation follows that policy:
+
+- XGBoost uses tree_method=hist and device=cpu.
+- LightGBM uses deterministic CPU execution and one thread by default.
+- No CUDA, OpenCL, GPU dependency, or remote GPU workflow is enabled.
+
+Known hardware context:
+
+- Laptop: Intel UHD 620.
+- Desktop: GTX 1050 Ti, 4 GB VRAM.
+- Optional hosted resource: MoLab RTX 6000, 96 GB VRAM.
+
+The available RTX 6000 is not a reason to use GPU training now. The current datasets are bounded and the immediate work is source qualification, feature validation, and leakage-safe experiment design. A GPU path may be considered only after a measured workload shows a material benefit and the compute plan is reviewed. No GPU use or cost is authorized by this decision.
+
+## 4. CI skip review
+
+The CI run 47354306773 completed with 890 passed, 14 skipped, and 9 warnings. The JUnit artifact 15853235009 was downloaded and inspected.
+
+The 14 skips have these causes:
+
+| Count | Tests | Cause | Disposition |
+|---:|---|---|---|
+| 3 | Feature-pipeline parity, offline feature reproduction, raw-dataset validation integration | Required frozen benchmark artifacts or raw detection cache are not present in the clean CI checkout | Expected for a data-free repository checkout; run in a controlled artifact-backed validation job before scientific acceptance |
+| 3 | DR24 live API, batch live parity, deterministic browser UI integration | Explicit environment opt-in is required; external HATS or browser work is not run in the default unit-test job | Keep opt-in; run the appropriate dedicated workflow when the corresponding source or UI contract is in scope |
+| 7 | Legacy production-inference tests | The legacy v1.0 artifact or shared model inputs are unavailable | Do not fabricate or commit model data. Keep visible; they do not validate a new Preview 6 model. Revisit only if the deferred legacy artifact is recovered under a separate scope decision |
+| 1 | Zubercal DR20 live adapter parity | Explicit live-test opt-in is required | Keep opt-in; not a current Preview 6 acceptance result |
+
+A skipped test is not a pass. The three data-dependent tests remain evidence gaps for WKS-03/WKS-04. The live DR24 test also remains a WKS-01/WKS-03/WKS-04 evidence gap until a bounded source-backed run is attached to the exact candidate build.
+
+The Windows workflow run 47354306746 also skipped its bounded live DR24 smoke because that step runs only on an explicit workflow_dispatch with run_heavy=true. This was intentional. Its installer-upload step skipped because the PR branch name is not in the workflow's allow-list. The Windows build and silent install/uninstall tests passed on the hosted runner, but no Windows installer artifact was uploaded by this run. The separate pre-release job correctly remained skipped.
+
+## 5. CI warning review
+
+The 9 warning events fall into five source categories:
+
+1. **Starlette deprecation:** the installed Starlette TestClient warns that using httpx is deprecated and recommends httpx2. The project already declares httpx2 in the optional development dependencies, but the current CI lock installs httpx. This is a dependency-lock alignment issue, not a current test failure. Do not change the lock until the exact Starlette/httpx2 combination is resolved and tested.
+2. **NumPy sample standard deviation:** two warnings occur when the cross-band diagnostic computes sample standard deviation for a band with one valid observation. The intended result is already NaN; the warning is avoidable. The implementation should return NaN directly for fewer than two observations and preserve the frozen numerical result.
+3. **Astropy Lomb–Scargle false-alarm probability:** runtime warnings arise in high-power synthetic fixtures during the Astropy false-alarm calculation. Do not blanket-suppress them or change the frozen v0.2 feature definition. Keep the issue visible until the returned FAP behavior is checked against an independent numerical reference.
+4. **Scikit-learn single-class confusion matrix:** one warning reports a single class in a confusion-matrix call. The evaluator should pass the complete declared class-label list so the matrix shape is stable. This is a reporting correctness issue, not evidence that the classifier passed a missing-class evaluation.
+5. **No other warning category was reported by the captured test log.**
+
+The NumPy warning has a safe output-preserving correction. The Starlette, Astropy, and scikit-learn warnings require targeted dependency or evaluation changes. No broad warning filter is acceptable.
+
+## 6. Implementation in this branch
+
+Added:
+
+- src/ztf_classifier/models/preview6_experiments.py
+  - CPU-only XGBoost and LightGBM estimator factories.
+  - Explicit class order.
+  - Deterministic StratifiedGroupKFold split construction.
+  - Source-group leakage checks.
+  - Canonical SHA-256 split manifest.
+  - Fail-closed training-approval manifest.
+  - OOF metrics and probabilities for an approved cohort.
+- tests/test_preview6_experiments.py
+  - deterministic fold checks;
+  - group leakage checks;
+  - group-label conflict checks;
+  - insufficient-group checks;
+  - CPU estimator configuration checks;
+  - training-gate checks;
+  - synthetic-only XGBoost and LightGBM smoke tests;
+  - non-finite feature rejection.
+
+No real source data were used. No scientific model was trained. The code still requires CI validation and review.
+
+## 7. Remaining work and stop conditions
+
+The following work remains required before WKS-05 can pass:
+
+- Resolve a rights-cleared, immutable, scientifically suitable labelled cohort.
+- Approve the taxonomy and source identity rules.
+- Validate the 56-feature DR24 schema and independent numerical references.
+- Generate and approve the final group-split manifest.
+- Run a predeclared XGBoost/LightGBM comparison on the same approved cohort.
+- Produce model artifacts, configuration hashes, per-class metrics, uncertainty intervals, and independent evaluation.
+- Validate calibration, abstention, OOD, astrophysical anomaly detection, and SHAP as separate claims.
+
+Do not run the new engine against ALeRCE, StarEmbed, LEAVES, BTS, or DR24 until the applicable source-specific approvals are recorded. Do not promote synthetic test results to astronomical performance claims.
+
+## 8. Review conclusion
+
+The LightGBM implementation gap is addressed at the software-foundation level. The Preview 6 experiment pipeline now has a separate, leakage-safe, CPU-first model-comparison foundation. This is not a complete scientific pipeline and does not clear WKS-05.
+
+Phase Alpha remains BLOCKED by source qualification, label/identity approval, feature validation, and independent evaluation. Preserve the v0.2.0 baseline and the fail-closed acceptance gate.
