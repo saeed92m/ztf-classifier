@@ -1,0 +1,84 @@
+name: Reconstruct frozen v0.2 baseline artifact
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/reconstruct-v0-2-baseline.yml"
+      - "scripts/research/reconstruct_v0_2_baseline.py"
+      - "tests/research/test_reconstruct_v0_2_baseline.py"
+      - "configs/process/cycles/phase-alpha-v0-2-baseline-reconstruction-20261204.json"
+      - "src/ztf_classifier/models/**"
+      - "data/processed/benchmark_v0.2/**"
+      - "reports/tables/final_feature_set_v0.2.parquet"
+      - "reports/tables/final_model_config_v0.2.json"
+      - "reports/tables/xgboost_baseline_v0.2_oof_predictions.parquet"
+  push:
+    branches:
+      - "ci/heavy/baseline-v0.2-reconstruction/**"
+    paths:
+      - ".github/workflows/reconstruct-v0-2-baseline.yml"
+      - "scripts/research/reconstruct_v0_2_baseline.py"
+      - "tests/research/test_reconstruct_v0_2_baseline.py"
+      - "configs/process/cycles/phase-alpha-v0-2-baseline-reconstruction-20261204.json"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: baseline-v0-2-reconstruction-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reconstruct-frozen-baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11.16"
+          cache: pip
+
+      - name: Install frozen project dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.lock
+          python -m pip install -e . --no-deps
+
+      - name: Run reconstruction utility unit tests
+        run: pytest tests/research/test_reconstruct_v0_2_baseline.py -q
+
+      - name: Rebuild frozen v0.2 artifact in a separate candidate directory
+        run: |
+          python scripts/research/reconstruct_v0_2_baseline.py \
+            --output-root runs/model_baseline_v0.2_reconstruction_candidate
+
+      - name: Require exact dataset, schema, OOF and model reproduction
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("runs/model_baseline_v0.2_reconstruction_candidate/reconstruction_report.json")
+          report = json.loads(path.read_text(encoding="utf-8"))
+          assert report["hashes"]["dataset_hash_match"] is True
+          assert report["hashes"]["feature_schema_hash_match"] is True
+          assert report["oof_reproduction"]["matches"] is True
+          assert report["hashes"]["model_hash_match"] is True
+          assert report["artifact"]["integrity_validated"] is True
+          assert report["production_eligible"] is False
+          PY
+
+      - name: Upload baseline reconstruction candidate
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: baseline-v0.2-reconstruction-candidate
+          path: runs/model_baseline_v0.2_reconstruction_candidate/
+          if-no-files-found: warn
+          retention-days: 30
