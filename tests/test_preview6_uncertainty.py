@@ -89,7 +89,9 @@ def test_preview6_calibration_rejects_mismatched_model_contract(
     kwargs[field] = value
 
     with pytest.raises(ValueError, match=message):
-        uncertainty.apply_preview6_temperature_scaling(probabilities, artifact, **kwargs)
+        uncertainty.apply_preview6_temperature_scaling(
+            probabilities, artifact, **kwargs
+        )
 
 
 def test_preview6_calibration_rejects_reserved_cohort_overlap() -> None:
