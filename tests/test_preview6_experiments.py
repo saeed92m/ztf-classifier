@@ -16,6 +16,7 @@ from ztf_classifier.models.preview6_experiments import (
     canonical_feature_schema_sha256,
     canonical_taxonomy_sha256,
     compare_preview6_models,
+    validate_training_manifest,
 )
 
 CLASSES = ("AGN", "SN", "Variable")
@@ -69,7 +70,11 @@ def make_training_manifest(
     digest = "a" * 64
     return {
         "cohort_status": "APPROVED",
-        "rights_status": "APPROVED",
+        "rights_status": "APPROVED",  # Legacy generic flag must not grant a use purpose.
+        "use_purpose": "NONCOMMERCIAL_RESEARCH_PREVIEW",
+        "research_use_status": "APPROVED",
+        "commercial_use_status": "NOT_CLEARED",
+        "rights_basis_reference": "synthetic-test-fixture-only",
         "identity_status": "APPROVED",
         "taxonomy_status": "APPROVED",
         "split_status": "APPROVED",
@@ -186,6 +191,61 @@ def test_estimator_factory_uses_cpu_and_one_thread(model_family: str) -> None:
         assert estimator.get_params()["subsample_freq"] == 1
 
 
+
+def test_research_preview_is_allowed_without_commercial_clearance() -> None:
+    dataset = make_synthetic_dataset()
+    config = make_config("lightgbm")
+    folds = build_grouped_fold_manifest(
+        dataset,
+        config,
+        sample_id_column="sample_id",
+        group_column="source_group",
+        target_column="class",
+    )
+    manifest = make_training_manifest(dataset, config, folds.sha256)
+    manifest["use_purpose"] = "NONCOMMERCIAL_RESEARCH_PREVIEW"
+    manifest["research_use_status"] = "APPROVED"
+    manifest["commercial_use_status"] = "NOT_CLEARED"
+
+    validate_training_manifest(manifest)
+
+
+def test_generic_rights_approval_does_not_authorize_commercial_training() -> None:
+    dataset = make_synthetic_dataset()
+    config = make_config("lightgbm")
+    folds = build_grouped_fold_manifest(
+        dataset,
+        config,
+        sample_id_column="sample_id",
+        group_column="source_group",
+        target_column="class",
+    )
+    manifest = make_training_manifest(dataset, config, folds.sha256)
+    manifest["use_purpose"] = "COMMERCIAL"
+    manifest["research_use_status"] = "APPROVED"
+    manifest["commercial_use_status"] = "NOT_CLEARED"
+
+    with pytest.raises(TrainingGateError, match="commercial use is not approved"):
+        validate_training_manifest(manifest)
+
+
+def test_unresolved_research_rights_block_research_training() -> None:
+    dataset = make_synthetic_dataset()
+    config = make_config("lightgbm")
+    folds = build_grouped_fold_manifest(
+        dataset,
+        config,
+        sample_id_column="sample_id",
+        group_column="source_group",
+        target_column="class",
+    )
+    manifest = make_training_manifest(dataset, config, folds.sha256)
+    manifest["research_use_status"] = "UNRESOLVED"
+
+    with pytest.raises(TrainingGateError, match="research use is not approved"):
+        validate_training_manifest(manifest)
+
+
 def test_runner_fails_closed_without_approved_cohort() -> None:
     dataset = make_synthetic_dataset()
     config = make_config("lightgbm")
@@ -197,7 +257,7 @@ def test_runner_fails_closed_without_approved_cohort() -> None:
         target_column="class",
     )
     manifest = make_training_manifest(dataset, config, folds.sha256)
-    manifest["rights_status"] = "PENDING"
+    manifest["research_use_status"] = "PENDING"
 
     runner = Preview6ExperimentRunner(config)
     with pytest.raises(TrainingGateError, match="approval is not complete"):
