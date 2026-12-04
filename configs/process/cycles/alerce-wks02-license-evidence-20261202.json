@@ -1,0 +1,159 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "alerce-wks02-license-evidence-20261202",
+  "objective": "Record the publisher-declared license for the frozen ALeRCE v1 dataset and correct its source metadata without granting model-training approval.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Zenodo record 4279623, version v1, Rights section",
+      "status": "VERIFIED",
+      "detail": "The published record identifies Creative Commons Attribution 4.0 International as the dataset license."
+    },
+    {
+      "source": "Scientific Validation run 46867842325 and artifact 15593629182",
+      "status": "VERIFIED",
+      "detail": "The immutable archive MD5 matched f0c8c47fb530613718a3cf0c4678a3e4; the labelled CSV contained 123,496 rows, 123,496 unique non-empty OIDs and 15 observed classes."
+    },
+    {
+      "source": "Project acceptance target AP-02-140503 WKS-02",
+      "status": "VERIFIED",
+      "detail": "WKS-02 requires an immutable source version, hashes, license/rights record, label provenance, ambiguity accounting and leakage-safe cohort construction."
+    },
+    {
+      "source": "ALeRCE archive-member audit extension, commits 5a8525eecc9a8bce6475980b46dcfbe1615cde9b and 764f3b73ccb6fc935f23eaa9218d2da8f63284e7",
+      "status": "VERIFIED",
+      "detail": "The audit now streams all three published CSV members, records each schema/row count/null and duplicate identifier summary, and calculates source-table OID set overlaps without treating positional or table overlap as physical identity. Exact-source rerun is pending."
+    },
+    {
+      "source": "Zenodo record 4279623, publisher file-description section",
+      "status": "VERIFIED",
+      "detail": "The paper reports a broader ZTF classification population of 868,371 sources with at least six g- or r-band detections. The archive crosswalk finds every labelled OID in both companion tables; this is a subset relation, not evidence that the labelled and prediction populations are disjoint."
+    },
+    {
+      "source": "GitHub Actions run 46872971435, artifact 15597459896",
+      "status": "VERIFIED",
+      "detail": "The updated audit reacquired the pinned 1,121,636,335-byte Zenodo archive, verified MD5 and SHA-256, and streamed all three CSV members."
+    },
+    {
+      "source": "LSDB stable API documentation for Catalog.crossmatch and open_catalog",
+      "status": "VERIFIED",
+      "detail": "The planned pilot uses exact RA/Dec coordinates, retains all neighbors within 10 arcsec, and applies a 1 arcsec primary review threshold. It records positional candidates only."
+    },
+    {
+      "source": "ALeRCE API and cross-match documentation",
+      "status": "VERIFIED",
+      "detail": "ALeRCE documents RA/Dec in degrees and its cross-match interface accepts RA/Dec columns. The frozen CSV itself does not declare coordinate frame or epoch."
+    },
+    {
+      "source": "Pinned ALeRCE training notebook at commit 6142723aeb886d3adfeccf132c62e9c23ac75bdf and blob defeae12ab7094c343894714222f67b51c0c8385",
+      "status": "VERIFIED",
+      "detail": "The notebook's 29 excluded columns plus Mean_1/Mean_2 removal reconstruct 152 model-input features. It trains hierarchical BalancedRandomForest models; the stratified 80/20 split has no random_state."
+    },
+    {
+      "source": "GitHub Actions run 47072521902, artifact 15704282213",
+      "status": "VERIFIED",
+      "detail": "The HATS 0.11.1 query completed for the fixed 100-object ALeRCE sample and produced 1,332 positional candidate rows. The fail-closed validator then rejected the bundle because the generator used alerce_oid/association_status and shorter identity wording, while the validator requires oid/status and explicit positional-only identity and epoch fields."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "research/alerce-wks02-license-evidence-20261202",
+    "revision": "6517edb708db814007102c1e53062c427ce655f8",
+    "target_main": "0b48c00d291923f1314ef99e3e304cc7d75a550c",
+    "scientific_baseline": "v0.2.0 unchanged",
+    "desktop_baseline": "Preview 5 unchanged"
+  },
+  "expected_improvement": [
+    "correctness",
+    "reproducibility"
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED"
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED"
+      }
+    },
+    "trade_off": "This change records the publisher's explicit CC BY 4.0 declaration and archive size. It does not approve the labelled cohort or authorize training. Traceability improved as a qualitative metadata correction; no quantitative traceability metric was measured."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Zenodo record v1 declares CC BY 4.0; archive MD5 and SHA-256 match the pinned source.",
+      "All three CSV members were streamed and audited in workflow 46872971435; labelled/feature/output row counts are 123,496 / 868,371 / 868,371.",
+      "The labelled CSV has 123,496 unique non-empty OIDs, 15 observed classes, zero duplicate OID groups, zero conflicting labels, zero null OIDs and zero null labels.",
+      "All 123,496 labelled OIDs occur in both companion tables. The full overlap is consistent with the paper's larger 868,371-source ZTF classification population; it is not treated as a contradiction or as independent ground truth.",
+      "The public training notebook is pinned to commit 6142723aeb886d3adfeccf132c62e9c23ac75bdf and blob defeae12ab7094c343894714222f67b51c0c8385.",
+      "The 184-column feature CSV includes the OID. Applying the notebook's 29 excluded columns and dropping Mean_1/Mean_2 reconstructs 152 model-input features, matching the paper.",
+      "The reconstructed ordered 152-feature list has zero exact-name overlap with the frozen v0.2 42-feature schema. This is not a semantic feature mapping.",
+      "The paper reports 142 ZTF-derived and 10 other features. The ten external/metadata field names are inferred from the reconstructed schema and are not independently validated.",
+      "The pinned notebook uses hierarchical imbalanced-learn BalancedRandomForestClassifier, not the Preview 6 XGBoost/LightGBM models. Its stratified 80/20 split has no random_state, so the exact historical split is not reproducible from the notebook alone.",
+      "The notebook source was inspected but not executed. No historical training run or model artifact was reproduced.",
+      "The fixed 100-object class-stratified sample, DR24 HATS positional audit and fail-closed evidence validator are implemented in the research branch. The isolated heavy run has not yet completed.",
+      "The positional audit retains all candidates within 10 arcsec, uses 1 arcsec as the primary review radius, records source/id_source, and never confirms physical identity from position alone.",
+      "Training approval remains NOT_GRANTED. No model training or v0.2 baseline change has occurred.",
+      "Full audit run 47069771072 reached the DR24 HATS read and failed because HATS 0.10.4 forwarded storage_options to a parquet reader that does not accept it. The run did not upload its final evidence artifact.",
+      "Corrected rerun 47072521902 pins LSDB 0.11.1 and HATS 0.11.1. The run is in progress; no WKS-02 training approval is granted.",
+      "Run 47072521902 retrieved 1,332 DR24 positional candidate rows for 100 ALeRCE sample objects; 100/100 had at least one candidate within 10 arcsec, 88/100 within 1 arcsec, and 85/100 had multiple candidates within 1 arcsec.",
+      "The evidence validator failed because the generator and validator disagreed on field names and status values. The generator used alerce_oid, association_status and POSITIONAL_CANDIDATE_ONLY; the validator requires oid, status and POSITIONAL_CANDIDATE_ONLY_NOT_CONFIRMED_IDENTITY, plus explicit epoch_propagation_applied=false and plural summary fields.",
+      "The generator and parser regression tests were updated to match the validator contract. No corrected exact-head run has completed yet; the prior artifact is not a passing evidence bundle."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The frozen Zenodo record's CC BY 4.0 licence was absent from the project registry and has now been recorded with source evidence.",
+      "The registry archive size differed from the exact acquired archive size and has been corrected.",
+      "The labelled set's full OID overlap with the 868,371-row companion tables was initially described as surprising. Reading the paper's population definition shows that this is consistent with the labelled catalogue subset being drawn from the broader ZTF classification population; the old interpretation is superseded.",
+      "The earlier feature comparison used all 184 CSV columns. The pinned training notebook now provides the exact 152 model-input feature reconstruction; exact-name overlap with v0.2 remains zero.",
+      "The original ALeRCE notebook does not specify a random_state for its stratified split, so exact historical training reproduction is not established.",
+      "Several exact-head CI runs stopped on Ruff formatting or lint findings during research-test development. These were corrected without weakening validation criteria; the latest exact-head CI remains pending.",
+      "The first DR24 identity-pilot run exposed an incompatibility between HATS 0.10.4 and the installed parquet reader: storage_options was forwarded as a parquet-reader keyword. The audit workflow now pins LSDB/HATS 0.11.1, which uses the filesystem-aware reader path; corrected execution is pending.",
+      "The HATS 0.11.1 positional search completed, but the evidence validator correctly failed closed because the crossmatch generator emitted a different schema: ALeRCE OIDs were stored under alerce_oid rather than oid; per-object status was stored under association_status rather than status; positional-only identity wording did not match the validator contract; and epoch_propagation_applied plus required summary fields were absent."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "VERIFIED",
+    "findings": [
+      "The frozen ALeRCE Zenodo v1 archive is licensed CC BY 4.0. The public training-code repository declares MIT.",
+      "The archive MD5 and SHA-256 match the pinned publisher source; all three CSV members were audited.",
+      "The labelled CSV contains 123,496 unique OIDs and 15 catalogue-derived classes. These labels are weak reference labels, not independent astrophysical ground truth.",
+      "All 123,496 labelled OIDs occur in both 868,371-row companion tables. The paper describes the larger ZTF classification population as sources with at least six g- or r-band detections; the tables are not disjoint populations.",
+      "The feature CSV contains 184 columns including OID. The pinned training notebook removes 29 columns and then Mean_1/Mean_2, yielding 152 model-input features.",
+      "The reconstructed 152-feature schema has zero exact-name overlap with the frozen v0.2 42-feature schema. No feature mapping is implied.",
+      "The paper reports 142 ZTF-derived features and 10 other features. The ten external/metadata names inferred from the schema require separate provenance verification.",
+      "The historical ALeRCE model is a hierarchical BalancedRandomForest, not XGBoost or LightGBM. Its stratified 80/20 split has no random_state; exact historical split reproduction is not possible from the notebook alone.",
+      "The notebook's label_order is a reporting/confusion-matrix order; model probability columns follow each estimator's classes_ attribute.",
+      "The fixed 100-object sample is an internal diagnostic, not a Park worksheet minimum or an approved training cohort.",
+      "The DR24 positional audit uses one HATS cone search per sample object, retains all candidates within 10 arcsec and applies a 1 arcsec primary review threshold.",
+      "The ALeRCE labelled CSV does not declare coordinate frame or epoch. No proper-motion or epoch propagation is applied.",
+      "Positional candidates are not confirmed physical-source identities. Training remains NOT_GRANTED.",
+      "HATS 0.10.4 failed in the remote parquet path because storage_options reached the parquet reader; the corrected audit workflow pins LSDB/HATS 0.11.1 and requires a successful rerun.",
+      "The 100-object positional pilot returned 1,332 candidate rows; 100/100 objects had candidates within 10 arcsec, 88/100 within 1 arcsec, 85/100 had multiple candidates within 1 arcsec, and only 3/100 had exactly one candidate within 1 arcsec. Positional proximity is not physical identity.",
+      "A source generator/validator schema mismatch is now isolated and corrected in the research branch. The corrected exact-head validation remains pending."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Run the updated ALeRCE DR24 generator and fail-closed validator on the exact current head; inspect the resulting artifact and hashes.",
+      "Complete exact-head Ruff, lint, lifecycle and research unit tests.",
+      "Review unmatched, multiple and close positional candidates. Do not infer physical identity from a positional match alone.",
+      "Verify coordinate frame/epoch and source/id_source catalogue semantics. Apply proper-motion propagation only if source metadata supports it.",
+      "Review label taxonomy, cohort inclusion/exclusion, object grouping and leakage-safe splits before granting WKS-02 training approval.",
+      "Do not train XGBoost/LightGBM until the Preview 6 training cohort and feature contract are approved."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "ALeRCE frozen Zenodo v1 rights are CC BY 4.0; cite the authors and paper.",
+    "All 123,496 labelled OIDs occur in the 868,371-row companion feature and prediction tables; interpret this as full labelled-subset coverage in the larger ZTF classification population.",
+    "The source notebook reconstructs 152 historical model features, but it is a hierarchical BalancedRandomForest workflow with an unseeded split and is not the Preview 6 XGBoost/LightGBM implementation.",
+    "Exact-name overlap between the ALeRCE 152-feature list and the frozen v0.2 42-feature schema is zero.",
+    "ALeRCE labels remain weak catalogue-reference labels, not independent astrophysical ground truth.",
+    "The frozen v0.2.0 baseline and Preview 5 remain unchanged.",
+    "No training approval or WKS-02 PASS is granted."
+  ]
+}
