@@ -187,30 +187,40 @@ def main() -> None:
         coverage_counts = metadata["lccoverage_flag"].fillna("<missing>").astype(str).value_counts().to_dict()
         fit_counts = metadata["fitquality_flag"].fillna("<missing>").astype(str).value_counts().to_dict()
 
-        report.update({
-            "metadata": {
-                "bytes": len(metadata_raw),
-                "sha256": sha256(metadata_raw),
-                "rows": int(len(metadata)),
-                "unique_ztfname": int(metadata["ztfname"].nunique()),
-                "columns": list(metadata.columns),
-                "sn_type_counts": class_counts,
-                "sub_type_counts": subtype_counts,
-                "lccoverage_flag_counts": coverage_counts,
-                "fitquality_flag_counts": fit_counts,
-                "redshift_min": float(pd.to_numeric(metadata["redshift"], errors="coerce").min()),
-                "redshift_median": float(pd.to_numeric(metadata["redshift"], errors="coerce").median()),
-                "redshift_max": float(pd.to_numeric(metadata["redshift"], errors="coerce").max()),
-                "t0_missing_rows": int(pd.to_numeric(metadata["t0"], errors="coerce").isna().sum()),
-                "lightcurve_count_reported_by_release": 3591,
-                "target_count_reported_by_release": 3628,
-            },
-            "sample": {
-                "size": len(sample_ids),
-                "ztfname_sha256": sample_hash,
-                "ztfname": sample_ids,
-            },
-        })
+        report.update(
+            {
+                "metadata": {
+                    "bytes": len(metadata_raw),
+                    "sha256": sha256(metadata_raw),
+                    "rows": int(len(metadata)),
+                    "unique_ztfname": int(metadata["ztfname"].nunique()),
+                    "columns": list(metadata.columns),
+                    "sn_type_counts": class_counts,
+                    "sub_type_counts": subtype_counts,
+                    "lccoverage_flag_counts": coverage_counts,
+                    "fitquality_flag_counts": fit_counts,
+                    "redshift_min": float(
+                        pd.to_numeric(metadata["redshift"], errors="coerce").min()
+                    ),
+                    "redshift_median": float(
+                        pd.to_numeric(metadata["redshift"], errors="coerce").median()
+                    ),
+                    "redshift_max": float(
+                        pd.to_numeric(metadata["redshift"], errors="coerce").max()
+                    ),
+                    "t0_missing_rows": int(
+                        pd.to_numeric(metadata["t0"], errors="coerce").isna().sum()
+                    ),
+                    "lightcurve_count_reported_by_release": 3591,
+                    "target_count_reported_by_release": 3628,
+                },
+                "sample": {
+                    "size": len(sample_ids),
+                    "ztfname_sha256": sample_hash,
+                    "ztfname": sample_ids,
+                },
+            }
+        )
 
         results = []
         failures = []
@@ -228,10 +238,12 @@ def main() -> None:
                 try:
                     results.append(future.result())
                 except Exception as exc:
-                    failures.append({
-                        "ztfname": name,
-                        "error": f"{type(exc).__name__}: {exc}",
-                    })
+                    failures.append(
+                        {
+                            "ztfname": name,
+                            "error": f"{type(exc).__name__}: {exc}",
+                        }
+                    )
         results.sort(key=lambda row: row["ztfname"])
         failures.sort(key=lambda row: row["ztfname"])
         report["lightcurve_sample"] = {
@@ -259,13 +271,20 @@ def main() -> None:
     )
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
         stream.write(f"source_status={report['status']}\n")
-    print(json.dumps({
-        "status": report["status"],
-        "metadata_rows": report.get("metadata", {}).get("rows"),
-        "sample_downloaded": report.get("lightcurve_sample", {}).get("downloaded"),
-        "sample_failed": report.get("lightcurve_sample", {}).get("failed"),
-        "error": report.get("error"),
-    }, indent=2))
+    print(
+        json.dumps(
+            {
+                "status": report["status"],
+                "metadata_rows": report.get("metadata", {}).get("rows"),
+                "sample_downloaded": report.get("lightcurve_sample", {}).get(
+                    "downloaded"
+                ),
+                "sample_failed": report.get("lightcurve_sample", {}).get("failed"),
+                "error": report.get("error"),
+            },
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":
