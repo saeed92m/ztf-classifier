@@ -13,6 +13,7 @@ from scripts.audit_alerce_dr24_identity_sample import (
     _candidate_record,
     _classify_candidate_distances,
     _sample_from_audit,
+    _sha256_json,
     run_crossmatch,
 )
 
@@ -151,9 +152,7 @@ def test_run_crossmatch_emits_validator_compatible_schema(tmp_path, monkeypatch)
             )
             return SimpleNamespace(compute=lambda progress_bar=False: frame)
 
-    fake_lsdb = SimpleNamespace(
-        open_catalog=lambda *args, **kwargs: FakeCatalog()
-    )
+    fake_lsdb = SimpleNamespace(open_catalog=lambda *args, **kwargs: FakeCatalog())
     monkeypatch.setitem(__import__("sys").modules, "lsdb", fake_lsdb)
     monkeypatch.setattr(
         "scripts.audit_alerce_dr24_identity_sample.version",
@@ -175,7 +174,9 @@ def test_run_crossmatch_emits_validator_compatible_schema(tmp_path, monkeypatch)
         == "POSITIONAL_CANDIDATE_ONLY_NOT_CONFIRMED_IDENTITY"
         for item in result["per_object"]
     )
-    assert all(item["status"] == "SINGLE_WITHIN_1ARCSEC" for item in result["per_object"])
+    assert all(
+        item["status"] == "SINGLE_WITHIN_1ARCSEC" for item in result["per_object"]
+    )
     assert all(item["oid"] in expected_oids for item in result["candidate_rows"])
     assert result["matching"]["epoch_propagation_applied"] is False
     assert (
