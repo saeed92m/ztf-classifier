@@ -99,7 +99,7 @@ def test_preview6_calibration_rejects_mismatched_model_contract(
 
 
 def test_preview6_calibration_rejects_reserved_cohort_overlap() -> None:
-    artifact, probabilities, targets, calibration_ids, training_ids, test_ids = (
+    _artifact, probabilities, targets, calibration_ids, training_ids, test_ids = (
         _calibration_fixture()
     )
     with pytest.raises(ValueError, match="overlap a reserved cohort"):
