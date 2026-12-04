@@ -276,6 +276,10 @@ def validate_reports(
         "DR24 summary does not report 100 sample objects",
     )
     require(
+        summary.get("source_level_identity_status") == "NOT_ESTABLISHED",
+        "DR24 summary implies source-level identity has been established",
+    )
+    require(
         summary.get("candidate_rows_within_10arcsec") == len(candidate_rows),
         "DR24 candidate row count does not match retained candidate records",
     )
@@ -314,6 +318,11 @@ def validate_reports(
             isinstance(item.get("candidate_oid_count_by_filter_within_1arcsec"), dict)
             and isinstance(item.get("candidate_oid_count_by_filter_within_10arcsec"), dict),
             f"DR24 result {index} is missing per-filter OID counts",
+        )
+        require(
+            isinstance(item.get("field_ccd_pairs_within_1arcsec"), list)
+            and isinstance(item.get("field_ccd_pairs_within_10arcsec"), list),
+            f"DR24 result {index} is missing field/quadrant grouping metadata",
         )
         require(
             all(field in item for field in required_sample_fields),
