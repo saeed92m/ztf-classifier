@@ -7,6 +7,7 @@ from scripts.research.wks02_asassn_v_dr24_match import (
     build_stratified_sample,
     infer_asassn_columns,
     parse_asassn_v_identifier,
+    read_asassn_v_labels,
     select_best_oids,
 )
 
@@ -41,9 +42,9 @@ def test_asassn_v_identifier_rejects_invalid_coordinates(source_id: str) -> None
 def test_column_inference_uses_asassn_v_rows_only() -> None:
     fieldnames = ["object", "label", "filter"]
     preview = [
-        {"object": "ZTFJ123456.0+123456.0", "label": "UNRELATED", "filter": ""},
+        {"object": "OTHER-SOURCE-1", "label": "UNRELATED", "filter": ""},
         {"object": "ASASSN-V J123456.0+123456.0", "label": "EA", "filter": "g"},
-        {"object": "GAIAID123", "label": "PARENT", "filter": ""},
+        {"object": "OTHER-SOURCE-2", "label": "PARENT", "filter": ""},
     ]
     assert infer_asassn_columns(fieldnames, preview) == {
         "id": "object",
@@ -136,3 +137,23 @@ def test_shared_oid_candidate_excludes_source_selection() -> None:
     assert selected == []
     assert all(item["match_status"] == "SHARED_OID_CANDIDATE" for item in per_source)
     assert summary["shared_primary_oids"] == 1
+
+def test_reader_discards_non_asassn_rows_before_class_and_band_analysis(
+    tmp_path,
+) -> None:
+    path = tmp_path / "labels.csv"
+    path.write_text(
+        "ID,Class,Band\\n"
+        "OTHER-SOURCE-1,invalid,\\n"
+        "ASASSN-V J123456.0+123456.0,EA,g\\n",
+        encoding="utf-8",
+    )
+
+    eligible, stats = read_asassn_v_labels(path)
+
+    assert len(eligible) == 1
+    assert eligible[0]["label_class"] == "EA"
+    assert stats["asassn_v_row_count"] == 1
+    assert stats["eligible_ids"] == 1
+    assert stats["blank_asassn_v_rows"] == 0
+

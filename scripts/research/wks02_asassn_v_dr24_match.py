@@ -15,6 +15,7 @@ import json
 import math
 import random
 import re
+import tempfile
 from collections import Counter, defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
@@ -278,7 +279,7 @@ def read_asassn_v_labels(path: Path) -> tuple[list[dict[str, Any]], dict[str, An
     class_counts = dict(sorted(Counter(item["label_class"] for item in eligible).items()))
     stats = {
         "scope": "ASASSN-V rows only",
-        "non_target_rows": "discarded without class, band or identifier analysis",
+        "non_target_rows": "discarded after a prefix check; no coordinate parsing or class/band analysis",
         "asassn_v_row_count": asassn_row_count,
         "unique_asassn_v_ids": len(id_classes),
         "eligible_ids": len(eligible),
@@ -577,16 +578,17 @@ def main() -> int:
         parser.error("Sample limits must be between 1 and 300.")
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    source_path = args.output_dir / "source.csv"
-    source_manifest = download_source_csv(source_path)
-    eligible, label_stats = read_asassn_v_labels(source_path)
-    sample = build_stratified_sample(
-        eligible,
-        per_class=args.per_class,
-        max_objects=args.max_objects,
-        seed=args.seed,
-    )
-    match_result = run_dr24_candidate_search(sample, args.output_dir)
+    with tempfile.TemporaryDirectory(prefix="asassn-v-audit-") as temp_dir:
+        source_path = Path(temp_dir) / "source.csv"
+        source_manifest = download_source_csv(source_path)
+        eligible, label_stats = read_asassn_v_labels(source_path)
+        sample = build_stratified_sample(
+            eligible,
+            per_class=args.per_class,
+            max_objects=args.max_objects,
+            seed=args.seed,
+        )
+        match_result = run_dr24_candidate_search(sample, args.output_dir)
 
     manifest = {
         "schema_version": "wks02-asassn-v-dr24-candidate-audit-v1",
@@ -594,7 +596,7 @@ def main() -> int:
         "source": source_manifest,
         "source_scope": {
             "processed_rows": "ASASSN-V only",
-            "other_rows": "discarded without class, band or identifier analysis",
+            "other_rows": "discarded after a prefix check; no coordinate parsing or class/band analysis",
             "license_scope": "NADC CC BY 4.0 dataset record; no Gaia-derived rows used",
             "label_semantics": "ASAS-SN catalogue-derived; not spectroscopic ground truth",
         },

@@ -8,6 +8,13 @@ on:
       - ".github/workflows/wks02-asassn-v-dr24-match.yml"
       - "scripts/research/wks02_asassn_v_dr24_match.py"
       - "tests/research/test_wks02_asassn_v_dr24_match.py"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/wks02-asassn-v-dr24-match.yml"
+      - "scripts/research/wks02_asassn_v_dr24_match.py"
+      - "tests/research/test_wks02_asassn_v_dr24_match.py"
 
 permissions:
   contents: read
