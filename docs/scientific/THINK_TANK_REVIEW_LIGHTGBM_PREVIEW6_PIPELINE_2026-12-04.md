@@ -179,7 +179,45 @@ The following work remains required before WKS-05 can pass:
 
 Do not run the new engine against ALeRCE, StarEmbed, LEAVES, BTS, or DR24 until the applicable source-specific approvals are recorded. Do not promote synthetic test results to astronomical performance claims.
 
-## 8. WKS status after this review
+## 8. Reconciliation with the submitted six-month execution worksheet
+
+The submitted worksheet defines four phases with a total duration of six months:
+
+| Worksheet phase | Planned duration | Intended output | Current evidence |
+|---|---:|---|---|
+| Phase 1 — Infrastructure, data and feature engineering | 2 months | Development environment, DR24 access, labelled subset and feature set | INCOMPLETE. Acquisition interfaces and feature code exist. DR24 source-backed smoke, label-source approval, rights, identity and 56-feature numerical validation remain open. |
+| Phase 2 — XGBoost / LightGBM model | 1 month | Baseline and primary model with initial evaluation | FOUNDATION ONLY. The paired model-comparison engine is under review in PR #367. No astronomical cohort is approved and no model has been trained. |
+| Phase 3 — Uncertainty, anomaly and validation | 2 months | Calibrated confidence, abstention, anomaly score and transfer report | BLOCKED. It requires a trained model, locked calibration data and an independent test cohort. |
+| Phase 4 — Dashboard, documentation and commercialization preparation | 1 month | Dashboard, documentation and software-registration package | DEFERRED TO PHASE BETA. Preserve the accepted Preview 5.5 UI until scientific gates pass. |
+
+### Recommended dependency schedule
+
+Use the worksheet's six-month relative schedule. Do not assign calendar dates until the Project Owner confirms the start date.
+
+| Relative month | Main work | Dependency / stop condition |
+|---|---|---|
+| M1 | DR24 access, source qualification, rights review, raw-data contracts and immutable manifests | No model training |
+| M2 | QC, source identity, taxonomy, 42/56 feature validation and labelled-cohort approval | Phase 1 exit gate must pass |
+| M3 | XGBoost/LightGBM comparison on the same approved grouped folds | Stop if cohort, rights, taxonomy or split approval is missing |
+| M4 | Probability calibration, uncertainty and abstention | Requires locked calibration cohort |
+| M5 | OOD/anomaly, SHAP and independent/temporal evaluation | Requires a locked independent test cohort |
+| M6 | Product integration, dashboard, manuals, packaging and commercialization preparation | Start only after scientific acceptance; this is Phase Beta |
+
+Engineering work on the model-comparison foundation may run in parallel with Phase 1. Model fitting may not.
+
+### Worksheet corrections required before it becomes an executable schedule
+
+1. The month-by-month schedule table is blank. It does not show start/end months or task overlap.
+2. The final row repeats a six-month duration in every month column. Replace it with actual schedule bars or explicit start/end month values.
+3. The four phase durations sum to six months, but the worksheet does not state the project start date or calendar deadlines.
+4. The DR24 observation source and the labelled training source must be listed separately. DR24 observations do not, by themselves, provide the labels required for supervised training.
+5. The Phase 2 output must be conditional on Phase 1 scientific acceptance. A model implementation or synthetic software test is not a trained scientific model.
+6. Phase 3 must name separate calibration and independent-test datasets. Do not use the same cohort for calibration and final evaluation.
+7. Phase 4 is product/engineering work. It must not delay or weaken scientific acceptance in Phases 1–3.
+
+The submitted worksheet's six-month plan is a target schedule, not evidence that the work is complete. Current work is still in Phase 1. Phase 2 has a software foundation only.
+
+## 9. WKS status after this review
 
 | Work package | Current status | Verified position |
 |---|---|---|
@@ -196,7 +234,7 @@ Do not run the new engine against ALeRCE, StarEmbed, LEAVES, BTS, or DR24 until 
 
 No WKS item is accepted as complete. A passing software workflow cannot promote a scientific work package to PASS.
 
-## 9. Review conclusion
+## 10. Review conclusion
 
 The LightGBM implementation gap is addressed at the software-foundation level. The Preview 6 experiment pipeline now has a separate, group-leakage-controlled, CPU-first model-comparison foundation. This is not a complete scientific pipeline and does not clear WKS-05.
 
