@@ -8,7 +8,6 @@ astrophysical source identity and does not approve a training cohort.
 from __future__ import annotations
 
 import argparse
-from collections import Counter
 from datetime import UTC, datetime
 import hashlib
 from importlib.metadata import PackageNotFoundError, version
@@ -228,12 +227,26 @@ def run_crossmatch(
             item for item in candidates
             if item["separation_arcsec"] <= SENSITIVITY_RADIUS_ARCSEC
         ]
-        primary_filter_counts = dict(sorted(Counter(
-            item["filtercode"] for item in near_primary if item["filtercode"] is not None
-        ).items()))
-        sensitivity_filter_counts = dict(sorted(Counter(
-            item["filtercode"] for item in near_sensitivity if item["filtercode"] is not None
-        ).items()))
+        primary_filter_oids: dict[str, set[str]] = {}
+        sensitivity_filter_oids: dict[str, set[str]] = {}
+        for item in near_primary:
+            if item["filtercode"] is not None:
+                primary_filter_oids.setdefault(item["filtercode"], set()).add(
+                    item["dr24_oid"]
+                )
+        for item in near_sensitivity:
+            if item["filtercode"] is not None:
+                sensitivity_filter_oids.setdefault(item["filtercode"], set()).add(
+                    item["dr24_oid"]
+                )
+        primary_filter_counts = {
+            filtercode: len(oids)
+            for filtercode, oids in sorted(primary_filter_oids.items())
+        }
+        sensitivity_filter_counts = {
+            filtercode: len(oids)
+            for filtercode, oids in sorted(sensitivity_filter_oids.items())
+        }
         primary_field_ccd_pairs = sorted({
             (item["field"], item["ccdid"])
             for item in near_primary
