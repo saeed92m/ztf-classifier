@@ -124,7 +124,7 @@ def test_grouped_folds_reject_conflicting_labels_for_one_source() -> None:
 
 def test_grouped_folds_reject_insufficient_groups_per_class() -> None:
     dataset = make_synthetic_dataset()
-    dataset = dataset.loc[dataset["source_group"] != "AGN-05"].copy()
+    dataset = dataset.loc[~dataset["source_group"].isin(["AGN-02", "AGN-03", "AGN-04", "AGN-05"])].copy()
 
     with pytest.raises(ValueError, match="Not enough independent groups"):
         build_grouped_fold_manifest(
@@ -215,7 +215,7 @@ def test_runner_rejects_non_finite_features_without_imputation() -> None:
     dataset.loc[0, "f1"] = np.nan
     config = make_config("lightgbm")
     folds = build_grouped_fold_manifest(
-        dataset.fillna({"f1": 0.0}),
+        dataset,
         config,
         sample_id_column="sample_id",
         group_column="source_group",
