@@ -158,6 +158,7 @@ def validate_frozen_dataset_contract(
 def compare_oof_predictions(
     generated: pd.DataFrame,
     stored: pd.DataFrame,
+    dataset: pd.DataFrame,
 ) -> dict[str, Any]:
     """Compare regenerated OOF predictions with the frozen reference table."""
     probability_columns = [f"proba_{name}" for name in MODEL_CLASSES]
@@ -176,26 +177,37 @@ def compare_oof_predictions(
             f"generated_missing={missing_generated}, stored_missing={missing_stored}"
         )
 
-    generated = generated.sort_values("row_index").reset_index(drop=True)
-    stored = stored.sort_values("row_index").reset_index(drop=True)
+    generated = generated.copy()
+    stored = stored.copy()
+    alignment_key = "row_index"
+    if "oid" in stored.columns:
+        row_indices = generated["row_index"].to_numpy(dtype=int)
+        generated["oid"] = dataset.iloc[row_indices]["oid"].astype(str).to_numpy()
+        stored["oid"] = stored["oid"].astype(str)
+        alignment_key = "oid"
+
+    generated = generated.sort_values(alignment_key).reset_index(drop=True)
+    stored = stored.sort_values(alignment_key).reset_index(drop=True)
     if len(generated) != EXPECTED_OBJECT_COUNT or len(stored) != EXPECTED_OBJECT_COUNT:
         raise BaselineReconstructionError("OOF reference must contain 150 predictions.")
+    if alignment_key == "oid" and not np.array_equal(
+        generated["oid"].to_numpy(), stored["oid"].to_numpy()
+    ):
+        raise BaselineReconstructionError(
+            "Generated and stored OOF tables contain different object identifiers."
+        )
 
-    for column in ("row_index", "true_class_index", "predicted_class_index", "fold"):
-        if not np.array_equal(
-            generated[column].to_numpy(),
-            stored[column].to_numpy(),
-        ):
-            raise BaselineReconstructionError(
-                f"Regenerated OOF values differ from frozen reference: {column}."
-            )
+    mismatches = {}
+    for column in ("true_class_index", "predicted_class_index", "fold"):
+        mismatch_mask = generated[column].to_numpy() != stored[column].to_numpy()
+        mismatches[column] = int(mismatch_mask.sum())
 
     generated_probabilities = generated[probability_columns].to_numpy(dtype=np.float64)
     stored_probabilities = stored[probability_columns].to_numpy(dtype=np.float64)
     max_abs_difference = float(
         np.max(np.abs(generated_probabilities - stored_probabilities))
     )
-    matches = bool(
+    probabilities_match = bool(
         np.allclose(
             generated_probabilities,
             stored_probabilities,
@@ -203,21 +215,52 @@ def compare_oof_predictions(
             atol=OOF_PROBABILITY_ATOL,
         )
     )
-    if not matches:
-        raise BaselineReconstructionError(
-            "Regenerated OOF probabilities differ from the frozen reference "
-            f"(max_abs_difference={max_abs_difference:.12g})."
-        )
+    matches = probabilities_match and all(value == 0 for value in mismatches.values())
+
+    mismatch_mask = np.zeros(len(generated), dtype=bool)
+    for column in ("true_class_index", "predicted_class_index", "fold"):
+        mismatch_mask |= generated[column].to_numpy() != stored[column].to_numpy()
+    mismatch_mask |= np.any(
+        np.abs(generated_probabilities - stored_probabilities) > OOF_PROBABILITY_ATOL,
+        axis=1,
+    )
+    mismatch_samples = []
+    for index in np.flatnonzero(mismatch_mask)[:10]:
+        item = {
+            "alignment_key": str(generated.iloc[index][alignment_key]),
+            "generated_true_class_index": int(
+                generated.iloc[index]["true_class_index"]
+            ),
+            "stored_true_class_index": int(stored.iloc[index]["true_class_index"]),
+            "generated_predicted_class_index": int(
+                generated.iloc[index]["predicted_class_index"]
+            ),
+            "stored_predicted_class_index": int(
+                stored.iloc[index]["predicted_class_index"]
+            ),
+            "generated_fold": int(generated.iloc[index]["fold"]),
+            "stored_fold": int(stored.iloc[index]["fold"]),
+        }
+        if alignment_key == "oid":
+            item["true_class_label"] = str(
+                dataset.loc[
+                    dataset["oid"].astype(str) == item["alignment_key"], "class"
+                ].iloc[0]
+            )
+        mismatch_samples.append(item)
 
     return {
-        "matches": matches,
+        "matches": bool(matches),
         "sample_count": len(generated),
+        "alignment_key": alignment_key,
         "probability_columns": probability_columns,
         "max_abs_probability_difference": max_abs_difference,
+        "probabilities_match": probabilities_match,
+        "mismatch_counts": mismatches,
+        "mismatch_sample": mismatch_samples,
         "absolute_tolerance": OOF_PROBABILITY_ATOL,
         "reference_sha256": None,
     }
-
 
 def reconstruct_baseline(output_root: Path, project_root: Path) -> dict[str, Any]:
     """Rebuild the frozen v0.2 model and its diagnostic artifacts."""
@@ -296,6 +339,7 @@ def reconstruct_baseline(output_root: Path, project_root: Path) -> dict[str, Any
     oof_comparison = compare_oof_predictions(
         oof_result.predictions,
         stored_oof,
+        dataset,
     )
     oof_comparison["reference_sha256"] = oof_sha256
 
