@@ -133,9 +133,7 @@ class SourceAuditTests(unittest.TestCase):
             self.assertEqual(result["actual_sample_size"], 1)
             self.assertEqual(result["unique_ids_by_namespace"]["ZTFJ"], 1)
             self.assertEqual(result["ztfj_sample"]["actual_sample_size"], 1)
-            self.assertEqual(
-                result["ztfj_sample"]["sample_class_counts"], {"RRAB": 1}
-            )
+            self.assertEqual(result["ztfj_sample"]["sample_class_counts"], {"RRAB": 1})
             self.assertEqual(result["unique_ids_by_namespace"]["GaiaID"], 1)
             self.assertEqual(result["unique_ids_by_namespace"]["AP"], 1)
             sample_path = output / "wks02_leaves_asassn_sample.csv"
@@ -174,10 +172,7 @@ class SourceAuditTests(unittest.TestCase):
                     source_num = class_index * 10 + index
                     rows.append(
                         (
-                            (
-                                f"ZTFJ1234{source_num:02d}.00"
-                                f"+1234{source_num:02d}.0"
-                            ),
+                            (f"ZTFJ1234{source_num:02d}.00+1234{source_num:02d}.0"),
                             "g",
                             label,
                         )
@@ -211,12 +206,8 @@ class SourceAuditTests(unittest.TestCase):
                 {"EA": 2, "EW": 2, "RRAB": 2},
             )
             self.assertEqual(
-                (
-                    root / "first" / "wks02_leaves_ztfj_sample.csv"
-                ).read_bytes(),
-                (
-                    root / "second" / "wks02_leaves_ztfj_sample.csv"
-                ).read_bytes(),
+                (root / "first" / "wks02_leaves_ztfj_sample.csv").read_bytes(),
+                (root / "second" / "wks02_leaves_ztfj_sample.csv").read_bytes(),
             )
 
     def test_hash_mismatch_is_recorded_without_source_promotion(self) -> None:
