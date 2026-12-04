@@ -382,14 +382,14 @@ def select_best_oids(
                 item for item in primary if item["normalized_filter"] == band
             ]
             if band_candidates:
-                best_by_band[band] = sorted(
+                best_by_band[band] = min(
                     band_candidates,
                     key=lambda item: (
                         float(item["separation_arcsec"]),
                         -int(item["ngoodobsrel"] or 0),
                         int(item["dr24_oid"]),
                     ),
-                )[0]
+                )
 
         status = (
             "BOTH_BANDS"
