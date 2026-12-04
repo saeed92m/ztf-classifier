@@ -70,6 +70,7 @@ def make_training_manifest(
         "identity_status": "APPROVED",
         "taxonomy_status": "APPROVED",
         "split_status": "APPROVED",
+        "dataset_role": "TRAINING_MODEL_SELECTION_ONLY",
         "project_owner_training_authorized": True,
         "calibration_split_locked": True,
         "independent_test_locked": True,
@@ -85,6 +86,8 @@ def make_training_manifest(
         "taxonomy_sha256": canonical_taxonomy_sha256(config.class_order),
         "split_manifest_sha256": split_hash,
         "source_manifest_sha256": "d" * 64,
+        "calibration_manifest_sha256": "e" * 64,
+        "independent_test_manifest_sha256": "f" * 64,
     }
 
 
@@ -274,6 +277,31 @@ def test_runner_rejects_hash_mismatch(hash_field: str) -> None:
     manifest[hash_field] = "f" * 64
 
     with pytest.raises(TrainingGateError, match="hash does not match"):
+        Preview6ExperimentRunner(config).run_oof(
+            dataset,
+            feature_columns=("f1", "f2", "f3"),
+            sample_id_column="sample_id",
+            group_column="source_group",
+            target_column="class",
+            training_manifest=manifest,
+        )
+
+
+
+def test_runner_rejects_calibration_or_test_data_as_oof_input() -> None:
+    dataset = make_synthetic_dataset()
+    config = make_config("lightgbm")
+    folds = build_grouped_fold_manifest(
+        dataset,
+        config,
+        sample_id_column="sample_id",
+        group_column="source_group",
+        target_column="class",
+    )
+    manifest = make_training_manifest(dataset, config, folds.sha256)
+    manifest["dataset_role"] = "CALIBRATION"
+
+    with pytest.raises(TrainingGateError, match="training/model-selection cohort"):
         Preview6ExperimentRunner(config).run_oof(
             dataset,
             feature_columns=("f1", "f2", "f3"),
