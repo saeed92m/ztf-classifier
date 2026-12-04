@@ -272,9 +272,7 @@ def build_grouped_fold_manifest(
     for identifier_column in (sample_id_column, group_column):
         identifiers = dataset[identifier_column].astype(str)
         if identifiers.str.strip().eq("").any():
-            raise ValueError(
-                f"{identifier_column} values must be non-empty."
-            )
+            raise ValueError(f"{identifier_column} values must be non-empty.")
     if dataset[sample_id_column].astype(str).duplicated().any():
         raise ValueError("Sample IDs must be unique.")
 
