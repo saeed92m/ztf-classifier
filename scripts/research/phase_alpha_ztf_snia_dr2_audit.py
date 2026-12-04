@@ -52,7 +52,7 @@ def fetch_bytes(url: str, attempts: int = 4) -> bytes:
             )
             response.raise_for_status()
             return response.content
-        except Exception as exc:
+        except requests.RequestException as exc:
             last_error = exc
             if attempt + 1 < attempts:
                 time.sleep(2**attempt)
@@ -141,7 +141,7 @@ def summarize_lightcurve(name: str, meta: dict[str, Any]) -> dict[str, Any]:
         "status": "DOWNLOADED",
         "bytes": len(raw),
         "sha256": sha256(raw),
-        "rows": int(len(frame)),
+        "rows": len(frame),
         "columns": list(frame.columns),
         "header": header,
         "filters": dict(filters),
@@ -240,7 +240,7 @@ def main() -> None:
                 "metadata": {
                     "bytes": len(metadata_raw),
                     "sha256": sha256(metadata_raw),
-                    "rows": int(len(metadata)),
+                    "rows": len(metadata),
                     "unique_ztfname": int(metadata["ztfname"].nunique()),
                     "columns": list(metadata.columns),
                     "sn_type_counts": class_counts,
@@ -285,7 +285,14 @@ def main() -> None:
                 name = future_map[future]
                 try:
                     results.append(future.result())
-                except Exception as exc:
+                except (
+                    RuntimeError,
+                    ValueError,
+                    OSError,
+                    requests.RequestException,
+                    pd.errors.ParserError,
+                    pd.errors.EmptyDataError,
+                ) as exc:
                     failures.append(
                         {
                             "ztfname": name,
@@ -309,7 +316,16 @@ def main() -> None:
             "Do not use SALT2 fit parameters as model input features. They are derived from the same light curves.",
             "The sample is not a representative test set. Use the complete released cohort or a pre-registered split for formal evaluation.",
         ]
-    except Exception as exc:
+    except (
+        RuntimeError,
+        ValueError,
+        KeyError,
+        TypeError,
+        OSError,
+        requests.RequestException,
+        pd.errors.ParserError,
+        pd.errors.EmptyDataError,
+    ) as exc:
         report["status"] = "SOURCE_UNAVAILABLE"
         report["error"] = f"{type(exc).__name__}: {exc}"
 
