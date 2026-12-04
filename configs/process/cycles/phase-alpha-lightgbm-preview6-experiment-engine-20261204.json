@@ -33,7 +33,7 @@
     "repository": "saeed92m/ztf-classifier",
     "branch": "research/alpha-preview6-grouped-engine-20261204",
     "base_commit": "56f502f70e82eaa03c36dc8fa58c643a27da4917",
-    "head_commit_before_cycle_record": "914d7c5db4471562987d7adc5eccbfc82a9b83ae",
+    "head_commit_before_cycle_record": "96648fae4d4c7b6bdc69ba13d24486142b1998fc",
     "scientific_baseline": "v0.2.0 unchanged; frozen 42-feature contract, model configuration and class order were not modified",
     "desktop_baseline": "Preview 5.5 UI unchanged"
   },
@@ -44,7 +44,8 @@
     "Require approved cohort, rights, identity, taxonomy, split, calibration and independent-test declarations before model fitting.",
     "Use synthetic fixtures only to test software behavior; do not train on unapproved astronomical data.",
     "Remove avoidable NumPy and single-class balanced-accuracy warnings without changing their intended outputs.",
-    "Verify canonical dataset-content, ordered feature-schema and taxonomy hashes at run time, in addition to the source artifact and grouped split hashes."
+    "Verify canonical dataset-content, ordered feature-schema and taxonomy hashes at run time, in addition to the source artifact and grouped split hashes.",
+    "Restrict OOF fitting to a training/model-selection cohort and require separate locked calibration and independent-test manifests."
   ],
   "measurement": {
     "metrics": {
@@ -86,7 +87,9 @@
       "Validation benchmark balanced accuracy now uses macro recall over the labels present in the test fold to avoid the single-class warning while preserving the metric definition.",
       "No model training on ALeRCE, StarEmbed, LEAVES, BTS or DR24 was performed. No GPU was used.",
       "The Preview 6 runner now recomputes canonical dataset-content, ordered feature-schema, taxonomy and grouped split SHA-256 values and rejects mismatches before model fitting.",
-      "Synthetic unit tests now cover mismatched dataset-content, feature-schema, taxonomy and split hashes. These tests are not astronomical validation."
+      "Synthetic unit tests now cover mismatched dataset-content, feature-schema, taxonomy and split hashes. These tests are not astronomical validation.",
+      "The OOF runner now rejects calibration or independent-test data roles and requires separate SHA-256 references for those reserved cohorts.",
+      "Synthetic tests cover the training/model-selection role gate and mismatched canonical dataset, feature-schema, taxonomy and split hashes."
     ]
   },
   "failure_analysis": {
@@ -111,13 +114,14 @@
       "Calibration, abstention, OOD, astrophysical anomaly detection, SHAP and independent evaluation require separate validation evidence.",
       "The current CPU-only policy remains appropriate until a measured workload justifies GPU use. Hardware availability alone is not a scientific reason to use GPU.",
       "Synthetic model runs are software smoke tests only; they must never be reported as astronomical performance.",
-      "The approval manifest binds the exact ordered feature list, class order, canonical sample/group/label/feature content and fold assignments; the source artifact SHA-256 remains a separate provenance field."
+      "The approval manifest binds the exact ordered feature list, class order, canonical sample/group/label/feature content and fold assignments; the source artifact SHA-256 remains a separate provenance field.",
+      "OOF model-selection must not ingest calibration or independent-test rows. The new runner requires a TRAINING_MODEL_SELECTION_ONLY role and separate locked manifest hashes for reserved cohorts."
     ]
   },
   "regression": {
     "status": "BLOCKED",
     "open_blockers": [
-      "Run the latest branch CI after the canonical hash-binding changes and verify all synthetic tests, Ruff checks and package build.",
+      "Run the latest PR #367 CI after the final cohort-role and hash-binding changes; the earlier workflow results apply to older branch heads.",
       "Run CI on this branch and resolve all formatting, lint, test or package failures.",
       "Review the new experiment engine for class-order, group-split and probability-column correctness.",
       "Run the three artifact-dependent tests in a controlled environment with pinned source artifacts.",
