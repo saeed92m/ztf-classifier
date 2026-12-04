@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import warnings
 
 import numpy as np
 import pandas as pd
@@ -124,3 +125,20 @@ def test_diagnostic_honors_historical_cutoff_when_explaining_features() -> None:
         "insufficient_observations_for_basic_features"
     )
     pd.testing.assert_frame_equal(observations, original)
+
+def test_single_observation_sample_std_is_nan_without_runtime_warning() -> None:
+    observations = pd.DataFrame(
+        {
+            "mjd": [60000.0],
+            "fid": [1],
+            "mag": [19.5],
+            "magerr": [0.1],
+        }
+    )
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", RuntimeWarning)
+        features = extract_v0_2_features(observations)
+
+    assert np.isnan(features["g_variability_ratio"])
+

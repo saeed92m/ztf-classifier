@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import numpy as np
+import warnings
 import pandas as pd
 import pytest
 
@@ -197,10 +198,12 @@ def test_evaluate_folds_keeps_train_and_test_disjoint_and_skips_test_only_class(
         "C": 3,
     }
 
-    predictions, metrics = evaluator._evaluate_folds(
-        dataset,
-        fold_map,
-    )
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", UserWarning)
+        predictions, metrics = evaluator._evaluate_folds(
+            dataset,
+            fold_map,
+        )
 
     # Folds 1 and 2 are evaluated.
     assert len(engine.model_calls) == 2

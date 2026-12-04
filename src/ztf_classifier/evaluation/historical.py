@@ -454,6 +454,8 @@ class HistoricalBacktestEvaluator:
 
             y_test = y[test_idx]
 
+            metric_labels = np.unique(np.concatenate((y_test, predicted)))
+
             metric_records.append(
                 {
                     "fold": fold,
@@ -474,6 +476,7 @@ class HistoricalBacktestEvaluator:
                         f1_score(
                             y_test,
                             predicted,
+                            labels=metric_labels,
                             average="macro",
                             zero_division=0,
                         )
@@ -482,6 +485,7 @@ class HistoricalBacktestEvaluator:
                         f1_score(
                             y_test,
                             predicted,
+                            labels=metric_labels,
                             average="weighted",
                             zero_division=0,
                         )
