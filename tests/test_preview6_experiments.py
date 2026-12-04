@@ -191,7 +191,6 @@ def test_estimator_factory_uses_cpu_and_one_thread(model_family: str) -> None:
         assert estimator.get_params()["subsample_freq"] == 1
 
 
-
 def test_research_preview_is_allowed_without_commercial_clearance() -> None:
     dataset = make_synthetic_dataset()
     config = make_config("lightgbm")
