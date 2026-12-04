@@ -1,0 +1,120 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "phase-alpha-v0-2-baseline-reconstruction-20261204",
+  "objective": "Reconstruct the frozen v0.2 XGBoost artifact from the exact accepted benchmark, feature schema and configuration. Verify dataset, schema, OOF predictions and model hashes. Keep the output in a separate reconstruction-candidate path and do not promote or overwrite the canonical production artifact.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Frozen v0.2 benchmark dataset manifest and reproducibility manifest",
+      "status": "VERIFIED",
+      "detail": "The repository records 150 objects, 15 classes, 10 objects per class, 42 features, deterministic OID order, dataset SHA-256 53bbe20bf18bbf955d80563200b06dcc20f9aab94edc5553259a54e1ff7e00f5 and feature-schema SHA-256 fed07fc291070ecbdc7bbc597fad5aac6a3f4a1746feb12a9f4c2407108af329."
+    },
+    {
+      "source": "Frozen v0.2 model configuration and training engine",
+      "status": "VERIFIED",
+      "detail": "The repository contains the fixed XGBoost configuration and fit_full/train_oof implementations. No hyperparameter tuning or feature/class-order changes are introduced."
+    },
+    {
+      "source": "Local artifact audit snapshot",
+      "status": "VERIFIED",
+      "detail": "The canonical model_baseline_v0.2_production/artifact path was absent in the inspected local snapshot. A separate lab-smoke artifact matched the recorded model and feature-schema hashes but was explicitly marked LAB_SMOKE_ONLY_NOT_A_PRODUCTION_SUBSTITUTE."
+    },
+    {
+      "source": "User Phase Alpha scope decision",
+      "status": "VERIFIED",
+      "detail": "Only Phase Alpha is in scope. This work restores reproducibility of the frozen v0.2 baseline; it does not address excluded topics or develop Phase Beta."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "ci/heavy/baseline-v0.2-reconstruction/20261204",
+    "base_commit": "56f502f70e82eaa03c36dc8fa58c643a27da4917",
+    "head_commit_before_cycle_record": "41f076d18afae454ff748caac3516f68384c4f32",
+    "scientific_baseline": "v0.2.0 unchanged; 150 objects, 15 classes, 42 features, frozen XGBoost configuration",
+    "output_scope": "runs/model_baseline_v0.2_reconstruction_candidate/artifact; canonical production path is not overwritten"
+  },
+  "expected_improvement": [
+    "Verify the exact benchmark dataset and feature-schema hashes before training.",
+    "Verify 150 unique objects, 15 frozen classes, 10 objects per class and 42 ordered features.",
+    "Regenerate five-fold OOF predictions and compare all class probabilities with the frozen reference table.",
+    "Fit the historical temperature-scaling and empirical conformal diagnostics from the frozen OOF predictions.",
+    "Rebuild the frozen 42-feature IsolationForest OOD diagnostic.",
+    "Fit the frozen full-data XGBoost model with the exact v0.2 configuration and compare its model.json SHA-256 with the previously recorded expected hash.",
+    "Write and reload the artifact through ModelArtifactWriter and ModelArtifactLoader, then run bounded inference, calibration, conformal and OOD smoke checks.",
+    "Keep the output separate from the canonical production path and mark production_eligible false."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The reconstruction workflow has not yet run. The script and unit tests are committed, but no artifact or hash comparison has completed."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "This is a reproduction of the frozen baseline, not independent scientific validation. Calibration and conformal diagnostics use historical OOF predictions."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "Dataset, schema, OOF and model hash checks are implemented but await the exact-head workflow."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "No new scientific cohort or coverage claim is introduced."
+      },
+      "runtime": {
+        "status": "NOT_MEASURED",
+        "reason": "No workflow runtime measurement is available."
+      }
+    },
+    "trade_off": "The workflow performs the frozen five-fold OOF reproduction and full baseline fit. It uses CPU-only execution and uploads a bounded model artifact candidate, not raw data."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": true,
+    "blocker": "The canonical production artifact is missing from the inspected repository/local snapshot. A reconstructed candidate must match the pinned historical model hash and pass artifact integrity checks before it can be considered an exact reproduction. It remains non-production until the scientific gate and owner approval pass.",
+    "evidence": [
+      "Repository dataset manifest pins dataset SHA-256 53bbe20bf18bbf955d80563200b06dcc20f9aab94edc5553259a54e1ff7e00f5 and 150 objects across 15 classes.",
+      "Repository reproducibility manifest pins feature-schema SHA-256 fed07fc291070ecbdc7bbc597fad5aac6a3f4a1746feb12a9f4c2407108af329 and records Python 3.11.16, XGBoost 3.2.0, scikit-learn 1.9.1, NumPy 2.4.6 and pandas 3.0.6.",
+      "The historical model hash recorded by the local artifact audit is 96bbbd4643d073be574b0bb359062a31219417b2d857ac00e64a8c3f47e21a6c.",
+      "The local artifact audit marked the available lab-smoke artifact LAB_SMOKE_ONLY_NOT_A_PRODUCTION_SUBSTITUTE.",
+      "The new script writes only to a separate reconstruction-candidate directory and does not modify the canonical production path."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The canonical production model artifact is not present in the inspected repository tree or the local snapshot at the expected path.",
+      "The available lab-smoke artifact is not approved as a production substitute, even though its recorded model and schema hashes match the historical expected values.",
+      "The current release assets do not provide a canonical model artifact."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "VERIFIED",
+    "findings": [
+      "The frozen benchmark dataset, feature schema, model configuration and OOF reference predictions are available in the repository and can support an exact reconstruction attempt.",
+      "The recorded expected model hash provides a direct acceptance check for the rebuilt model file.",
+      "A valid artifact package and a scientifically production-eligible model are different states; this reconstruction workflow intentionally does not grant production eligibility.",
+      "Calibration and conformal artifacts built from the historical OOF cohort are diagnostics, not independent calibration evidence.",
+      "The frozen IsolationForest artifact is OOD diagnostics, not an independently validated astrophysical anomaly detector."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "Pass unit tests, formatting, lint and the exact-head reconstruction workflow.",
+      "Require exact dataset, feature-schema, OOF probability and model hashes.",
+      "Verify the artifact loader, calibration, conformal, OOD and inference smoke checks.",
+      "If the model hash differs, identify the root cause before changing any baseline configuration.",
+      "Do not copy the candidate into the canonical production path or publish it without owner authorization.",
+      "Keep independent scientific validation and Phase Alpha acceptance separate from baseline artifact reconstruction."
+    ],
+    "evidence": []
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "The v0.2.0 baseline remains frozen and unchanged.",
+    "The reconstruction candidate is not a production substitute unless all exact hash and integrity checks pass.",
+    "The artifact remains production_eligible false until the scientific gate and owner approval pass.",
+    "No new astronomical cohort is used and no hyperparameter tuning is performed.",
+    "Phase Alpha remains the only active scope."
+  ]
+}
