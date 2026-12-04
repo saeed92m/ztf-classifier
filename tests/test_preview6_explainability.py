@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from lightgbm import LGBMClassifier
 import numpy as np
 import pandas as pd
 import pytest
+from lightgbm import LGBMClassifier
 from xgboost import XGBClassifier
 
 from ztf_classifier.models.preview6_explainability import (
