@@ -77,7 +77,7 @@ A fold that cannot satisfy these rules is rejected. It is not repaired by moving
 
 ### 2.4 Training authorization
 
-The new runner refuses to fit unless its manifest explicitly approves:
+The new OOF runner accepts only a dataset declared as TRAINING_MODEL_SELECTION_ONLY. Calibration and independent-test cohorts remain separate and are referenced by their own locked manifest hashes. The runner refuses to fit unless its manifest explicitly approves:
 
 - cohort;
 - data rights;
@@ -88,7 +88,7 @@ The new runner refuses to fit unless its manifest explicitly approves:
 - independent test lock;
 - Project Owner training authorization.
 
-It also requires SHA-256 values for the source dataset artifact, canonical dataset content, source manifest, ordered feature schema, taxonomy, and split manifest. The runner recomputes the canonical content, feature-schema, taxonomy and split digests and compares them with the approved manifest.
+It also requires SHA-256 values for the source dataset artifact, canonical dataset content, source manifest, ordered feature schema, taxonomy, split manifest, calibration manifest, and independent-test manifest. The runner recomputes the canonical content, feature-schema, taxonomy and split digests and compares them with the approved manifest.
 
 **Current decision: no astronomical cohort is approved. No Preview 6 model has been trained.** Synthetic data are used only in unit tests to test software behavior.
 
