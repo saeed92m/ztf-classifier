@@ -258,8 +258,8 @@ def run_crossmatch(
                 "dec": float(sample_row.dec),
                 "source": str(sample_row.source),
                 "id_source": str(sample_row.id_source),
-                "candidate_count_within_1arcsec": len(within_primary),
-                "candidate_count_within_10arcsec": len(within_sensitivity),
+                "dr24_oid_count_within_1arcsec": len(within_primary),
+                "dr24_oid_count_within_10arcsec": len(within_sensitivity),
                 "nearest_dr24_oid": candidates[0]["dr24_oid"] if candidates else None,
                 "nearest_separation_arcsec": (
                     candidates[0]["separation_arcsec"] if candidates else None
@@ -340,18 +340,18 @@ def run_crossmatch(
         },
         "summary": {
             "sample_objects": len(per_object),
-            "objects_with_candidates_within_1arcsec": sum(
-                item["candidate_count_within_1arcsec"] > 0 for item in per_object
+            "objects_with_dr24_oids_within_1arcsec": sum(
+                item["dr24_oid_count_within_1arcsec"] > 0 for item in per_object
             ),
-            "objects_with_candidates_within_10arcsec": sum(
-                item["candidate_count_within_10arcsec"] > 0 for item in per_object
+            "objects_with_dr24_oids_within_10arcsec": sum(
+                item["dr24_oid_count_within_10arcsec"] > 0 for item in per_object
             ),
-            "objects_without_candidates_within_10arcsec": sum(
-                item["candidate_count_within_10arcsec"] == 0 for item in per_object
+            "objects_without_dr24_oids_within_10arcsec": sum(
+                item["dr24_oid_count_within_10arcsec"] == 0 for item in per_object
             ),
             "candidate_rows_within_10arcsec": len(candidate_rows),
             "objects_with_multiple_dr24_oids_within_1arcsec": sum(
-                item["candidate_count_within_1arcsec"] > 1 for item in per_object
+                item["dr24_oid_count_within_1arcsec"] > 1 for item in per_object
             ),
             "objects_with_multiple_filtercodes_within_1arcsec": sum(
                 len(item["unique_filter_codes_within_1arcsec"]) > 1
@@ -378,11 +378,11 @@ def run_crossmatch(
             {
                 "status": result["status"],
                 "sample_objects": result["summary"]["sample_objects"],
-                "objects_with_candidates_within_1arcsec": result["summary"][
-                    "objects_with_candidates_within_1arcsec"
+                "objects_with_dr24_oids_within_1arcsec": result["summary"][
+                    "objects_with_dr24_oids_within_1arcsec"
                 ],
-                "objects_with_candidates_within_10arcsec": result["summary"][
-                    "objects_with_candidates_within_10arcsec"
+                "objects_with_dr24_oids_within_10arcsec": result["summary"][
+                    "objects_with_dr24_oids_within_10arcsec"
                 ],
                 "candidate_rows_within_10arcsec": result["summary"][
                     "candidate_rows_within_10arcsec"
