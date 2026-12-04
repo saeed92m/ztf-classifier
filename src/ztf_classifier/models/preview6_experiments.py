@@ -145,9 +145,9 @@ def canonical_dataset_content_sha256(
     for position in range(len(ordered)):
         rows.append(
             [
-                str(row[0]),
-                str(row[1]),
-                str(row[2]),
+                str(ordered.iloc[position, 0]),
+                str(ordered.iloc[position, 1]),
+                str(ordered.iloc[position, 2]),
                 *[format(float(value), ".17g") for value in values[position]],
             ]
         )
