@@ -38,8 +38,8 @@
   "measurement": {
     "metrics": {
       "correctness": {
-        "status": "PASS",
-        "reason": "Four regression tests and the exact-head CI suite passed on commit 71f5b03f2035e7c672b975bc964e24e345184a4d."
+        "status": "NOT_MEASURED",
+        "reason": "The four purpose-specific regression tests and full CI passed on earlier code commit 71f5b03f2035e7c672b975bc964e24e345184a4d. The latest commit d71edb90fbe588dd1456d6e7f9664992bfb75915 adds this lifecycle record, and its CI run failed at the cumulative lifecycle contract. No correctness metric with before/after values was defined."
       },
       "scientific_validity": {
         "status": "NOT_MEASURED",
@@ -50,21 +50,22 @@
         "reason": "No model experiment or real data workflow was run."
       },
       "reliability": {
-        "status": "PASS_FOR_ENGINEERING_SCOPE",
-        "reason": "All 8 exact-head CI jobs passed; this does not establish scientific validity."
+        "status": "NOT_MEASURED",
+        "reason": "The earlier code commit passed all 8 CI jobs, but the latest commit failed the cumulative lifecycle gate because this record violated the schema. No before/after reliability measurement was defined."
       }
     },
     "trade_off": "This change removes the unnecessary requirement for commercial clearance from a non-commercial lab prototype, but still requires an affirmative, source-specific research-use decision. Commercial training remains separately gated."
   },
   "validation": {
-    "status": "ENGINEERING_TESTS_PASS",
+    "status": "NOT_VERIFIED",
     "scientific_gate_affected": true,
-    "blocker": "No real labelled Preview 6 training cohort is approved. This change validates the purpose-specific gate only; it does not qualify a real dataset or establish model validity.",
+    "blocker": "No real labelled Preview 6 training cohort is approved. In addition, the latest PR head fails the cumulative lifecycle gate because this cycle record does not satisfy the repository contract. The change does not qualify a real dataset or establish model validity.",
     "evidence": [
-      "Exact-head GitHub Actions push run 47430771025 completed successfully.",
-      "All 8 jobs passed: Format Check, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and CI Gate.",
-      "The Test Suite job passed on commit 71f5b03f2035e7c672b975bc964e24e345184a4d.",
-      "Four regression tests cover research-preview use with commercial clearance absent, denial of commercial use from research-only approval, separately approved commercial use, and rejection of unresolved research permission.",
+      "Earlier code commit 71f5b03f2035e7c672b975bc964e24e345184a4d passed exact-head push run 47430771025 before the lifecycle record was added.",
+      "That earlier run passed all 8 jobs: Format Check, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and CI Gate.",
+      "Four regression tests cover research-preview use with commercial clearance absent, denial of commercial use from research-only approval, separately approved commercial use, and rejection of unresolved research permission. They passed on the earlier code commit.",
+      "Latest PR head d71edb90fbe588dd1456d6e7f9664992bfb75915 failed CI run 47436696662. Format Check and Lint passed; Cumulative Lifecycle Gate failed because this cycle record used unsupported metric statuses, a validation status inconsistent with an explicit blocker, an unsupported regression status and an unsupported decision value. Test Suite and downstream gated jobs were skipped.",
+      "Scientific Validation run 47436702722 passed the contract-validation job. DR24/ALeRCE source-backed evidence, source-provenance readiness and immutable historical-reference jobs were skipped. This is not scientific validation.",
       "The changes are isolated in PR #371, targeting the Preview 6 grouped-engine branch from PR #367. The PR is open and draft; it has not been merged.",
       "No real astronomical dataset was approved and no model training was run."
     ]
@@ -88,25 +89,28 @@
     ]
   },
   "regression": {
-    "status": "PASS_FOR_SCOPE",
+    "status": "BLOCKED",
     "open_blockers": [
+      "Correct this cycle record to comply with the lifecycle schema and rerun CI on the resulting exact head.",
       "Review and merge PR #367 and then PR #371 in dependency order after code review.",
       "Audit all real training-manifest producers before the first Preview 6 training run; each must emit purpose-specific source rights fields.",
       "Qualify a real labelled cohort and its source-specific research-use terms before training."
     ],
     "evidence": [
-      "Four purpose-specific authorization regression tests pass in exact-head CI.",
+      "Four purpose-specific authorization regression tests passed on earlier code commit 71f5b03f2035e7c672b975bc964e24e345184a4d.",
       "Legacy generic rights_status no longer grants research or commercial use in the new validator.",
-      "The test suite includes four new regression cases, not three."
+      "The latest PR head is not green because the cumulative lifecycle record validation failed; the dependent test suite was skipped.",
+      "The test suite includes four new regression cases."
     ]
   },
-  "decision": "ENGINEERING_CHANGE_READY_FOR_REVIEW",
+  "decision": "BLOCKED",
   "knowledge_carried_forward": [
     "Non-commercial scientific research-preview work does not require commercial-use clearance.",
     "Research permission remains source-specific and must be affirmative; no licence or permission is invented.",
     "Commercial training and commercial product use remain blocked unless separately cleared.",
     "This change is not scientific validation and does not approve any dataset.",
     "PR #371 is draft and must be reviewed before merge.",
-    "The first real training run remains blocked until WKS-02 source and cohort qualification passes."
+    "The first real training run remains blocked until WKS-02 source and cohort qualification passes.",
+    "A lifecycle record must not claim PASS when the latest exact-head CI failed or when the schema does not support its status values."
   ]
 }
