@@ -1,6 +1,10 @@
+> **Owner decision — 2026-12-02 (binding for Preview 6):** Preview 6 is the full Windows-installable demonstrator for Park worksheet AP-02-140503, WKS-01–WKS-15. The 11,602-object CPVS discrepancy and all CPVS reconstruction work are explicitly outside Preview 6. They are not release blockers, acceptance criteria, tests, release-note content, installer content, Park-demo content or release evidence. Do not reopen CPVS as a Preview 6 task. Preserve Preview 5 and frozen v0.2.0; do not lower scientific criteria or claim unverified results. WKS-14 is schedule/phase evidence, not a model feature. A skipped check is NOT RUN / NOT VERIFIED, never PASS.
+
+---
+
 # ZTF Classifier — Roadmap
 
-**Revision date:** 2026-11-29  
+**Revision date:** 2026-12-02  
 **Roadmap status:** Current active plan plus explicitly deferred strategic direction  
 **Controlling delivery tracker:** Issue #158
 
@@ -8,7 +12,7 @@
 
 The only active delivery objective is a Windows-installable laboratory prototype that demonstrates the approved Park acceptance worksheet workflow end to end.
 
-The Founder-approved scope freeze remains active until the prototype is tested and presented to the Park and the result is recorded. Each task must map to one or more gates G1–G11. Work without a direct acceptance-gate link remains inactive.
+The Founder-approved scope freeze remains active until the prototype is tested and presented to the Park and the result is recorded. Each task must map to one or more gates WKS-01–WKS-15. Work without a direct acceptance-gate link remains inactive.
 
 This roadmap does not authorize data acquisition, model training, release publication, or scope expansion by itself. Use the repository's approval and review process.
 

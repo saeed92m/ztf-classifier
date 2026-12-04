@@ -1,12 +1,17 @@
+> **Owner decision — 2026-12-02 (binding for Preview 6):** Preview 6 is the full Windows-installable demonstrator for Park worksheet AP-02-140503, WKS-01–WKS-15. The 11,602-object CPVS discrepancy and all CPVS reconstruction work are explicitly outside Preview 6. They are not release blockers, acceptance criteria, tests, release-note content, installer content, Park-demo content or release evidence. Do not reopen CPVS as a Preview 6 task. Preserve Preview 5 and frozen v0.2.0; do not lower scientific criteria or claim unverified results. WKS-14 is schedule/phase evidence, not a model feature. A skipped check is NOT RUN / NOT VERIFIED, never PASS.
+
+---
+
 # ZTF Classifier — Documentation Index
 
-**Updated:** 2026-11-29  
-**Current handbook:** [Handbook v3.1](HANDBOOK_UPDATED_v3.1.md)
+**Updated:** 2026-12-02  
+**Current handbook:** [Handbook v3.2](HANDBOOK_UPDATED_v3.1.md)
 
 ## Current operational documents
 
 - [README](../README.md) — product summary, current status and usage.
-- [Handbook v3.1](HANDBOOK_UPDATED_v3.1.md) — operating rules, baseline, current blockers and release policy.
+- [Handbook v3.2](HANDBOOK_UPDATED_v3.1.md) — operating rules, baseline, current blockers and release policy.
+- [Preview 6 owner decision (2026-12-02)](acceptance/PREVIEW6_CPVS_EXCLUSION_DECISION_2026-12-02.md) — binding scope and release boundary.
 - [Project Status & Execution Ledger](PROJECT_STATUS_AND_EXECUTION_LEDGER_2026-11-29.md) — exact evidence, PR state and next actions.
 - [Park Preview 6 Roadmap](roadmap/PLATFORM_EXPANSION_ROADMAP.md) — active acceptance path and deferred strategic work.
 - [Think Tank Session 14](THINK_TANK_SESSION_2026-11-29_DOCUMENTATION_AND_SCOPE_REVIEW.md) — simulated 16-seat review and Red Team findings.

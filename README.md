@@ -1,3 +1,7 @@
+> **Owner decision — 2026-12-02 (binding for Preview 6):** Preview 6 is the full Windows-installable demonstrator for Park worksheet AP-02-140503, WKS-01–WKS-15. The 11,602-object CPVS discrepancy and all CPVS reconstruction work are explicitly outside Preview 6. They are not release blockers, acceptance criteria, tests, release-note content, installer content, Park-demo content or release evidence. Do not reopen CPVS as a Preview 6 task. Preserve Preview 5 and frozen v0.2.0; do not lower scientific criteria or claim unverified results. WKS-14 is schedule/phase evidence, not a model feature. A skipped check is NOT RUN / NOT VERIFIED, never PASS.
+
+---
+
 # ZTF Classifier
 
 A CPU-first Astronomical Data Analysis & Discovery Platform for Zwicky Transient Facility (ZTF) data, scientific feature generation, machine-learning and statistical analysis, uncertainty/OOD diagnostics, provenance, and discovery-oriented workflows.
@@ -42,7 +46,6 @@ The current benchmark contains **150 ZTF objects across 15 ALeRCE classes**. ALe
 - The current DR24-native 56-slot feature schema is experimental and is not compatible with the frozen v0.2 42-feature schema.
 - WKS-02 labelled-data rights, source identity and cohort acceptance remain incomplete. The LEAVES audit is not an approved training cohort.
 - Model training on an approved DR24 cohort, calibrated uncertainty, abstention, scientific anomaly detection, SHAP and independent evaluation are not yet demonstrated end-to-end in the installed application.
-- The CPVS membership discrepancy remains a separate unresolved scientific validation issue.
 
 The frozen scientific baseline v0.2.0 and Windows Preview 5 remain unchanged. A passing engineering workflow does not establish scientific validity or Park acceptance.
 
@@ -355,28 +358,11 @@ The project is evolving from a classifier-centered research pipeline into an **A
 
 A benchmark is evidence about this system; it is not the system's architecture.
 
-### Current CPVS reconstruction finding
-
-| Population | Objects |
-|---|---:|
-| CPVS parent | 781,602 rows |
-| Published membership | 730,184 |
-| Current Seq-based candidates | 741,786 |
-| Published ∩ candidate | 730,184 |
-| Published-only | 0 |
-| Candidate-only | 11,602 |
-| Duplicate / unmapped published names | 0 / 0 |
-
-The Seq-based heavy run [#38121913146](https://github.com/saeed92m/ztf-classifier/actions/runs/38121913146) has completed derivation and an independent membership audit. All 730,184 published names map to actual Table2 Seq/SourceID values; the candidate set contains all published objects but 11,602 additional objects, so exact reconstruction remains **UNRESOLVED**. Earlier metrics 725,101 / 16,686 / 5,083 were invalid because they mapped names to row ordinals. The official CPVS ReadMe defines Table2 `Seq` at bytes 24–29 as the internal source identifier used by the lightcurve attachments. Source: https://cdsarc.cds.unistra.fr/viz-bin/ReadMe/J/ApJS/249/18?format=html&tex=true
-
-No threshold or predicate is to be introduced solely to force the candidate cardinality to 730,184 without independent scientific evidence.
-
 ### Scientific gate architecture
 
 The repository separates:
 
 - **Product Scientific Gate — release blocking:** validates the actual ingestion/analysis/inference product and its declared evidence contracts.
-- **External CPVS Reproduction Evidence — claim-specific fail-closed:** exact historical 730,184/781,602 reproduction remains unresolved until source evidence proves the selection semantics.
 
 An unresolved external reproduction claim must not silently become a product failure. Conversely, the project must not claim exact historical reproduction without exact evidence.
 
@@ -386,8 +372,6 @@ An unresolved external reproduction claim must not silently become a product fai
 - Release infrastructure is event-driven from successful Scientific Validation and no longer depends on manual dispatch.
 - Curated release notes are mandatory for every future release.
 - The frozen scientific baseline remains v0.2.0 and the production model remains baseline_v0.2.
-- Exact CPVS reconstruction remains UNRESOLVED: the current Seq-based run finds 741,786 candidates, all 730,184 published objects, and 11,602 candidate-only objects with zero published-only or unmapped names. Selection semantics for the extra candidates remain under investigation; no threshold or flag rule may be tuned solely to force the published cardinality.
-- This reconstruction discrepancy is not an ML or production failure and must not be hidden or forced away by threshold tuning.
 
 The v1.0.1 software release is published and immutable. The broader discovery platform continues through documented product expansion and independent scientific benchmarking.
 
