@@ -126,6 +126,21 @@ def test_grouped_folds_are_deterministic_and_leakage_safe() -> None:
         assert set(fold_rows["class_label"]) == set(CLASSES)
 
 
+@pytest.mark.parametrize("column", ["sample_id", "source_group"])
+def test_grouped_folds_reject_empty_identifiers(column: str) -> None:
+    dataset = make_synthetic_dataset()
+    dataset.loc[0, column] = "   "
+
+    with pytest.raises(ValueError, match="values must be non-empty"):
+        build_grouped_fold_manifest(
+            dataset,
+            make_config("lightgbm"),
+            sample_id_column="sample_id",
+            group_column="source_group",
+            target_column="class",
+        )
+
+
 def test_grouped_folds_reject_conflicting_labels_for_one_source() -> None:
     dataset = make_synthetic_dataset()
     dataset.loc[1, "class"] = "SN"
