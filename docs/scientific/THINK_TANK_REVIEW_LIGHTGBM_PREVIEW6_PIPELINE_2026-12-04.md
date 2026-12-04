@@ -59,7 +59,7 @@ The target pipeline is:
 13. Bind SHAP explanations to the exact model and feature-schema hashes.
 14. Evaluate once on an untouched independent test cohort and publish limitations with the results.
 
-The new code implements only the grouped split and model-comparison foundation. It does not claim that all pipeline stages exist or have passed.
+The new code implements grouped splits, paired XGBoost/LightGBM OOF comparison and the model-selection gate. It does not claim that all pipeline stages exist or have passed.
 
 ### 2.3 Leakage control
 
@@ -149,6 +149,7 @@ Added:
   - Canonical SHA-256 split manifest.
   - Fail-closed training-approval manifest.
   - OOF metrics and probabilities for an approved cohort.
+  - Paired XGBoost/LightGBM comparison that recomputes and verifies the same grouped split digest for both model families.
 - tests/test_preview6_experiments.py
   - deterministic fold checks;
   - group leakage checks;
