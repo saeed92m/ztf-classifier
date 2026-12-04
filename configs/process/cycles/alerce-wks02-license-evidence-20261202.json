@@ -72,6 +72,11 @@
       "source": "ALeRCE fixed 100-object identity sample in artifact 15704282213",
       "status": "VERIFIED",
       "detail": "All 100 sample rows have unique (source, id_source) catalogue-namespace pairs, with no repeated pair and no class conflict. This is sample-only evidence; full-dataset pair-level uniqueness has not yet been measured."
+    },
+    {
+      "source": "GitHub Actions run 47307351766; artifact 15827973520",
+      "status": "VERIFIED",
+      "detail": "Exact-head ALeRCE source audit completed successfully. Archive size 1,121,636,335 bytes; pinned MD5 and SHA-256 both matched. Three expected members verified. Labelled set: 123,496 unique OIDs, 15 classes, no duplicate OID rows/groups, null labels/OIDs or conflicting labels. 117,587 nonempty (source,id_source) pairs; 5,699 pairs link to multiple ALeRCE OIDs; zero class conflicts; zero OIDs link to multiple external source pairs. All labelled OIDs appear in both 868,371-row companion tables. DR24 100-object diagnostic: 1,332 candidate OID rows, 100/100 objects within 10 arcsec, 88/100 within 1 arcsec. Validator status STRUCTURE_VALID_REVIEW_REQUIRED; training approval NOT_GRANTED."
     }
   ],
   "baseline": {
@@ -124,7 +129,11 @@
       "The corrected exact-head workflow has not yet completed. The initial OID-level artifact remains provisional and is not an accepted source-identity result.",
       "Run 47305851142 passed the ALeRCE audit contract tests but failed at source acquisition with a transient TLS EOF. No archive hash verification or source-backed audit was completed in that run.",
       "The ALeRCE oid field contains ZTF alert objectId strings. Official ZSDS documentation describes positional 1.5-arcsec assignment and warns that objectId reuse/splitting can occur; unique alert IDs are not physical-source identifiers.",
-      "The fixed 100-object sample contains 100 unique (source, id_source) pairs, with no repeated pair or class conflict. The full dataset audit now computes pair-to-multiple-OID, pair-to-multiple-class and OID-to-multiple-source-pair counts."
+      "The fixed 100-object sample contains 100 unique (source, id_source) pairs, with no repeated pair or class conflict. The full dataset audit now computes pair-to-multiple-OID, pair-to-multiple-class and OID-to-multiple-source-pair counts.",
+      "Full exact-head archive acquisition and integrity verification completed; MD5 f0c8c47fb530613718a3cf0c4678a3e4 and SHA-256 427c258d7c53d8709845818add42af71968887f81271b39e568ba7e384952878 matched pinned values.",
+      "The full namespaced external catalogue identity audit found 117,587 unique (source,id_source) pairs; 5,699 pairs link to multiple ALeRCE OIDs; zero pair-level class conflicts; and zero ALeRCE OIDs link to multiple external source pairs.",
+      "All 123,496 labelled OIDs occur in both companion tables with 868,371 unique OIDs; 744,875 companion OIDs are outside the labelled subset.",
+      "Exact-head WKS-02 evidence validator returned STRUCTURE_VALID_REVIEW_REQUIRED and explicitly withheld training approval."
     ]
   },
   "failure_analysis": {
@@ -165,19 +174,24 @@
       "DR24 OID counts are not astrophysical-source counts. Multiple OIDs can be expected across filters and field/quadrant boundaries. The audit must preserve filtercode, fid, field and ccdid, and must not infer source identity until a validated source-grouping method is established.",
       "The source-level grouping state remains NOT_ESTABLISHED. The updated generator and validator require this limitation to remain explicit.",
       "The 100-object sample has 100 unique (source, id_source) pairs, but this does not establish full-dataset uniqueness. The audit now measures external source-pair multiplicity and class conflicts across the full labelled set.",
-      "Neither ALeRCE ZTF alert objectIds nor DR24 per-filter/field/quadrant OIDs are physical-source truth. Identity requires a validated crosswalk that considers alert assignment, external catalogue provenance, filter, field, quadrant, epoch and astrometric uncertainty."
+      "Neither ALeRCE ZTF alert objectIds nor DR24 per-filter/field/quadrant OIDs are physical-source truth. Identity requires a validated crosswalk that considers alert assignment, external catalogue provenance, filter, field, quadrant, epoch and astrometric uncertainty.",
+      "The 5,699 external source/id_source pairs linked to multiple ALeRCE OIDs make ALeRCE OID unsafe as the sole object-level split key. A reviewed source-aware group key is required before any split.",
+      "No pair-level class conflicts were observed across the 117,587 external pairs, and no ALeRCE OID mapped to multiple external pairs. These catalogue diagnostics do not establish physical identity or label truth.",
+      "The pinned historical ALeRCE notebook reconstructs 152 features but has no fixed random seed and was not executed. Exact historical split reproduction is unavailable from the public notebook.",
+      "The exact 152-feature schema contains 10 external/metadata names inferred from source names; their upstream provenance remains unvalidated.",
+      "The historical notebook trains hierarchical BalancedRandomForest components, not XGBoost or LightGBM."
     ]
   },
   "regression": {
     "status": "NOT_VERIFIED",
     "open_blockers": [
-      "Run the current exact-head archive audit and filter-aware DR24 crossmatch; verify the archive MD5/SHA-256 and inspect the evidence artifact.",
-      "Review full-dataset (source, id_source) pair multiplicity, pair-level class conflicts and ALeRCE OIDs linked to multiple external source pairs.",
-      "Resolve source-level identity across ZTF alert objectIds and DR24 per-filter/field/quadrant OIDs. Do not treat OID counts or catalogue pairs as physical identity.",
-      "Verify coordinate frame/epoch and source/id_source catalogue semantics. Apply proper-motion propagation only if source metadata supports it.",
-      "Complete exact-head Ruff, lint, lifecycle and research unit tests.",
-      "Review label taxonomy, cohort inclusion/exclusion, object grouping and leakage-safe splits before granting WKS-02 training approval.",
-      "Do not train XGBoost/LightGBM until the Preview 6 training cohort and feature contract are approved."
+      "Review all 5,699 namespaced (source,id_source) pairs that map to multiple ALeRCE OIDs and define a traceable source-aware grouping policy before splitting.",
+      "Resolve coordinate frame and epoch for ALeRCE catalogue positions; validate physical-source identity against DR24 with proper-motion propagation only where supported.",
+      "Validate the provenance of the 10 inferred external/metadata inputs in the historical 152-feature schema.",
+      "Review class taxonomy and imbalance, including the 24-object SLSN class, before defining an eligible training cohort.",
+      "Reconstruct a deterministic leakage-safe train/validation/test policy; the historical public notebook uses an unseeded stratified 80/20 split.",
+      "Decide and document whether ALeRCE catalogue-derived labels are suitable as weak reference labels for each intended task; they are not independent ground truth.",
+      "Complete WKS-02 review and explicit cohort/feature approval before any XGBoost/LightGBM training."
     ]
   },
   "decision": "REVISE",
