@@ -37,6 +37,8 @@ _REQUIRED_HASHES = (
     "taxonomy_sha256",
     "split_manifest_sha256",
     "source_manifest_sha256",
+    "calibration_manifest_sha256",
+    "independent_test_manifest_sha256",
 )
 
 
@@ -175,6 +177,10 @@ def validate_training_manifest(manifest: Mapping[str, object]) -> None:
         details = {key: manifest[key] for key in unapproved}
         raise TrainingGateError(f"Training approval is not complete: {details}")
 
+    if manifest.get("dataset_role") != "TRAINING_MODEL_SELECTION_ONLY":
+        raise TrainingGateError(
+            "OOF training accepts only the training/model-selection cohort."
+        )
     if manifest.get("project_owner_training_authorized") is not True:
         raise TrainingGateError("Project Owner training authorization is not explicit.")
     if manifest.get("calibration_split_locked") is not True:
@@ -550,6 +556,13 @@ class Preview6ExperimentRunner:
                 "taxonomy_sha256": training_manifest["taxonomy_sha256"],
                 "split_manifest_sha256": folds.sha256,
                 "source_manifest_sha256": training_manifest["source_manifest_sha256"],
+                "calibration_manifest_sha256": training_manifest[
+                    "calibration_manifest_sha256"
+                ],
+                "independent_test_manifest_sha256": training_manifest[
+                    "independent_test_manifest_sha256"
+                ],
+                "dataset_role": training_manifest["dataset_role"],
                 "training_status": "COMPLETED_ON_APPROVED_COHORT",
             },
         )
