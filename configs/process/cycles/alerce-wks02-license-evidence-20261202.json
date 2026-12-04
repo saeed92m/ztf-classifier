@@ -57,6 +57,11 @@
       "source": "IRSA DR24 HATS tutorial, sections 4–5 (accessed 2026-12-04)",
       "status": "VERIFIED",
       "detail": "ZTF DR24 objects are defined per filter, field, and quadrant. One astrophysical source can therefore have multiple DR24 OIDs across filters and additional OIDs near field/quadrant boundaries. The earlier OID-only multiplicity counts cannot be interpreted as independent-source ambiguity."
+    },
+    {
+      "source": "GitHub Actions run 47305851142",
+      "status": "FAILED",
+      "detail": "All 25 ALeRCE audit contract tests passed. The Zenodo archive download then failed with curl TLS connect error 35 (unexpected EOF after approximately 58 seconds). Archive verification, dataset audit, DR24 crossmatch and evidence validation were skipped; no new scientific result was produced. The workflow now uses HTTP/1.1, resumable downloads and retry-all-errors."
     }
   ],
   "baseline": {
@@ -106,7 +111,8 @@
       "The generator and parser regression tests were updated to match the validator contract. No corrected exact-head run has completed yet; the prior artifact is not a passing evidence bundle.",
       "The initial 100-object crossmatch returned 1,332 DR24 OID rows. The OID-only output did not include filtercode, fid, field or ccdid; therefore 85 sample rows with multiple OIDs within 1 arcsec is not a source-level ambiguity count.",
       "The generator now records filtercode, fid, field and ccdid; counts unique OIDs by filter; labels all counts as DR24 OID-level; and sets source-level identity to NOT_ESTABLISHED. The validator now requires these fields and the explicit DR24 per-filter/field/quadrant granularity statement.",
-      "The corrected exact-head workflow has not yet completed. The initial OID-level artifact remains provisional and is not an accepted source-identity result."
+      "The corrected exact-head workflow has not yet completed. The initial OID-level artifact remains provisional and is not an accepted source-identity result.",
+      "Run 47305851142 passed the ALeRCE audit contract tests but failed at source acquisition with a transient TLS EOF. No archive hash verification or source-backed audit was completed in that run."
     ]
   },
   "failure_analysis": {
@@ -120,7 +126,8 @@
       "Several exact-head CI runs stopped on Ruff formatting or lint findings during research-test development. These were corrected without weakening validation criteria; the latest exact-head CI remains pending.",
       "The first DR24 identity-pilot run exposed an incompatibility between HATS 0.10.4 and the installed parquet reader: storage_options was forwarded as a parquet-reader keyword. The audit workflow now pins LSDB/HATS 0.11.1, which uses the filesystem-aware reader path; corrected execution is pending.",
       "The HATS 0.11.1 positional search completed, but the evidence validator correctly failed closed because the crossmatch generator emitted a different schema: ALeRCE OIDs were stored under alerce_oid rather than oid; per-object status was stored under association_status rather than status; positional-only identity wording did not match the validator contract; and epoch_propagation_applied plus required summary fields were absent.",
-      "The first DR24 crossmatch audit treated every DR24 OID as if it represented an independent astrophysical source. IRSA documentation states that DR24 objects are defined per filter, field and quadrant, so one astrophysical source may produce multiple OIDs. The initial query omitted filtercode, fid, field and ccdid. This made the OID multiplicity statistics unsuitable as source-level ambiguity metrics."
+      "The first DR24 crossmatch audit treated every DR24 OID as if it represented an independent astrophysical source. IRSA documentation states that DR24 objects are defined per filter, field and quadrant, so one astrophysical source may produce multiple OIDs. The initial query omitted filtercode, fid, field and ccdid. This made the OID multiplicity statistics unsuitable as source-level ambiguity metrics.",
+      "The exact-head source audit run encountered a transient Zenodo TLS connection EOF during archive download. This is a transport failure, not a dataset-integrity or scientific-validation result. The workflow has been changed to use HTTP/1.1, resume partial downloads and retry all transport errors."
     ]
   },
   "knowledge_extraction": {
@@ -154,7 +161,8 @@
       "Verify coordinate frame/epoch and source/id_source catalogue semantics. Apply proper-motion propagation only if source metadata supports it.",
       "Complete exact-head Ruff, lint, lifecycle and research unit tests.",
       "Review label taxonomy, cohort inclusion/exclusion, object grouping and leakage-safe splits before granting WKS-02 training approval.",
-      "Do not train XGBoost/LightGBM until the Preview 6 training cohort and feature contract are approved."
+      "Do not train XGBoost/LightGBM until the Preview 6 training cohort and feature contract are approved.",
+      "Rerun the full source audit after the Zenodo transport retry change; verify archive MD5/SHA-256 before interpreting any new result."
     ]
   },
   "decision": "REVISE",
