@@ -20,7 +20,6 @@ from sklearn.metrics import accuracy_score, balanced_accuracy_score, f1_score, l
 from sklearn.model_selection import StratifiedGroupKFold
 from xgboost import XGBClassifier
 
-
 ModelFamily = Literal["xgboost", "lightgbm"]
 
 _REQUIRED_APPROVALS = (
