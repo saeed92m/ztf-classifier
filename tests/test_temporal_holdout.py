@@ -231,9 +231,7 @@ def test_temporal_holdout_excludes_all_samples_when_a_group_crosses_cutoff() -> 
         result.assignments["group_id"] == "source-train"
     ]
     assert set(group_rows["role"]) == {"excluded"}
-    assert set(group_rows["exclusion_reason"]) == {
-        "OBSERVATION_WINDOW_CROSSES_CUTOFF"
-    }
+    assert set(group_rows["exclusion_reason"]) == {"OBSERVATION_WINDOW_CROSSES_CUTOFF"}
 
 
 def test_temporal_holdout_rejects_string_class_order() -> None:
