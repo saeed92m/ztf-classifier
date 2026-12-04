@@ -236,6 +236,7 @@ def build_preview6_estimator(config: Preview6ExperimentConfig):
         max_depth=config.max_depth,
         num_leaves=config.num_leaves,
         subsample=0.8,
+        subsample_freq=1,
         colsample_bytree=0.8,
         reg_lambda=1.0,
         random_state=config.random_state,
