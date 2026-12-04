@@ -230,7 +230,6 @@ def test_generic_rights_approval_does_not_authorize_commercial_training() -> Non
         validate_training_manifest(manifest)
 
 
-
 def test_commercial_training_requires_separate_commercial_approval() -> None:
     dataset = make_synthetic_dataset()
     config = make_config("lightgbm")
