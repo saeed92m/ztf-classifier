@@ -430,9 +430,7 @@ def audit_source_csv(
     ztfj_unparseable_ids = 0
     ztfj_non_leaf_ids = 0
     ztfj_ids = [
-        source_id
-        for source_id in id_classes
-        if source_namespace(source_id) == "ZTFJ"
+        source_id for source_id in id_classes if source_namespace(source_id) == "ZTFJ"
     ]
     for source_id in ztfj_ids:
         labels = id_classes[source_id]
@@ -561,7 +559,9 @@ def audit_source_csv(
         "conflict_ids": ztfj_conflict_ids,
         "unparseable_ids": ztfj_unparseable_ids,
         "non_leaf_or_non_variable_ids": ztfj_non_leaf_ids,
-        "eligible_leaf_ids": sum(len(items) for items in ztfj_eligible_by_class.values()),
+        "eligible_leaf_ids": sum(
+            len(items) for items in ztfj_eligible_by_class.values()
+        ),
         "sample_class_counts": ztfj_sample_class_counts,
         "sample_file": ztfj_sample_path.name,
         "sample_ids": [item["source_id"] for item in ztfj_sample],
