@@ -77,12 +77,8 @@ def test_stratified_sample_is_deterministic_and_bounded() -> None:
         for label in sorted(ASASSN_V_LEAF_CLASSES)
         for i in range(50)
     ]
-    first = build_stratified_sample(
-        eligible, per_class=5, max_objects=50, seed=17
-    )
-    second = build_stratified_sample(
-        eligible, per_class=5, max_objects=50, seed=17
-    )
+    first = build_stratified_sample(eligible, per_class=5, max_objects=50, seed=17)
+    second = build_stratified_sample(eligible, per_class=5, max_objects=50, seed=17)
     assert first == second
     assert len(first) == 50
 
@@ -97,9 +93,7 @@ def test_stratified_sample_rejects_exceeding_object_cap() -> None:
 
 
 def test_best_oid_selection_uses_nearest_then_observation_count() -> None:
-    sample = [
-        {"source_id": "ASASSN-V J000000.0+000000.0", "label_class": "EA"}
-    ]
+    sample = [{"source_id": "ASASSN-V J000000.0+000000.0", "label_class": "EA"}]
     candidates = [
         {
             "source_id": sample[0]["source_id"],
@@ -159,9 +153,7 @@ def test_reader_discards_non_asassn_rows_before_class_and_band_analysis(
 ) -> None:
     path = tmp_path / "labels.csv"
     path.write_text(
-        "ID,Class,Band\n"
-        "OTHER-SOURCE-1,invalid,\n"
-        "ASASSN-V J123456.0+123456.0,EA,g\n",
+        "ID,Class,Band\nOTHER-SOURCE-1,invalid,\nASASSN-V J123456.0+123456.0,EA,g\n",
         encoding="utf-8",
     )
 
@@ -172,4 +164,3 @@ def test_reader_discards_non_asassn_rows_before_class_and_band_analysis(
     assert stats["asassn_v_row_count"] == 1
     assert stats["eligible_ids"] == 1
     assert stats["blank_asassn_v_rows"] == 0
-

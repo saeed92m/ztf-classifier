@@ -26,7 +26,9 @@ import requests
 NADC_CSV = "https://nadc.china-vo.org/res/file_upload/download?id=47413"
 NADC_DOI = "10.12149/100962"
 NADC_LICENSE = "CC BY 4.0"
-EXPECTED_SOURCE_SHA256 = "ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8"
+EXPECTED_SOURCE_SHA256 = (
+    "ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8"
+)
 MAX_SOURCE_BYTES = 50 * 1024 * 1024
 DR24_OBJECTS_HATS = (
     "s3://ipac-irsa-ztf/ztf/enhanced/dr24/objects/hats/ztf_dr24_objects-hats"
@@ -98,10 +100,9 @@ def angular_separation_arcsec(
     dec1 = math.radians(dec1_deg)
     ra2 = math.radians(ra2_deg)
     dec2 = math.radians(dec2_deg)
-    cosine = (
-        math.sin(dec1) * math.sin(dec2)
-        + math.cos(dec1) * math.cos(dec2) * math.cos(ra1 - ra2)
-    )
+    cosine = math.sin(dec1) * math.sin(dec2) + math.cos(dec1) * math.cos(
+        dec2
+    ) * math.cos(ra1 - ra2)
     return math.degrees(math.acos(max(-1.0, min(1.0, cosine)))) * 3600.0
 
 
@@ -159,7 +160,9 @@ def infer_asassn_columns(
             raise SourceAuditError("Could not identify the ASASSN-V class column.")
         class_col = max(class_scores, key=class_scores.get)
         if class_scores[class_col] == 0:
-            raise SourceAuditError("Could not identify the ASASSN-V class column safely.")
+            raise SourceAuditError(
+                "Could not identify the ASASSN-V class column safely."
+            )
 
     remaining = [name for name in fieldnames if name not in {id_col, class_col}]
     if len(remaining) != 1:
@@ -180,7 +183,9 @@ def download_source_csv(path: Path) -> dict[str, Any]:
                     continue
                 byte_count += len(chunk)
                 if byte_count > MAX_SOURCE_BYTES:
-                    raise SourceAuditError("Source CSV exceeded the 50 MiB download cap.")
+                    raise SourceAuditError(
+                        "Source CSV exceeded the 50 MiB download cap."
+                    )
                 digest.update(chunk)
                 stream.write(chunk)
 
@@ -276,7 +281,9 @@ def read_asassn_v_labels(path: Path) -> tuple[list[dict[str, Any]], dict[str, An
             }
         )
 
-    class_counts = dict(sorted(Counter(item["label_class"] for item in eligible).items()))
+    class_counts = dict(
+        sorted(Counter(item["label_class"] for item in eligible).items())
+    )
     stats = {
         "scope": "ASASSN-V rows only",
         "non_target_rows": "discarded after a prefix check; no coordinate parsing or class/band analysis",
@@ -528,8 +535,7 @@ def run_dr24_candidate_search(
             writer.writerows(rows)
 
     sample_rows = [
-        {**item, "bands": ";".join(item.get("bands", []))}
-        for item in sample
+        {**item, "bands": ";".join(item.get("bands", []))} for item in sample
     ]
     write_csv(candidate_path, candidates)
     write_csv(selected_path, selected)
@@ -543,9 +549,7 @@ def run_dr24_candidate_search(
         "primary_radius_arcsec": PRIMARY_RADIUS_ARCSEC,
         "sensitivity_radius_arcsec": SENSITIVITY_RADIUS_ARCSEC,
         "candidate_row_count": len(candidates),
-        "sources_with_any_candidate": len(
-            {item["source_id"] for item in candidates}
-        ),
+        "sources_with_any_candidate": len({item["source_id"] for item in candidates}),
         "candidate_oids": len({int(item["dr24_oid"]) for item in candidates}),
         "query_error_count": len(query_errors),
         "query_errors": query_errors,
