@@ -153,6 +153,7 @@ def test_grouped_folds_reject_insufficient_groups_per_class() -> None:
             target_column="class",
         )
 
+
 @pytest.mark.parametrize("model_family", ["xgboost", "lightgbm"])
 def test_estimator_factory_uses_cpu_and_one_thread(model_family: str) -> None:
     estimator = build_preview6_estimator(make_config(model_family))
@@ -250,6 +251,7 @@ def test_runner_rejects_non_finite_features_without_imputation() -> None:
             target_column="class",
             training_manifest=manifest,
         )
+
 
 @pytest.mark.parametrize(
     "hash_field",
