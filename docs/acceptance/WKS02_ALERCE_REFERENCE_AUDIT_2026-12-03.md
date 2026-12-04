@@ -77,7 +77,7 @@ The first validator failure had two causes:
 
 The generator now records those four metadata fields and counts unique DR24 OIDs by filter. It labels its results as OID-level evidence. It also sets source-level identity to `NOT_ESTABLISHED`. The validator now requires these fields and rejects any claim that the current OID counts establish astrophysical-source identity.
 
-The updated workflow must rerun the fixed 100-object sample. The previous artifact is not a passing validation bundle. Source-level grouping remains unresolved. No proper-motion or epoch propagation is applied.
+The updated workflow must rerun the fixed 100-object sample. The first exact-head attempt on 2026-12-04 (run 47305851142) passed all audit contract tests but failed during archive acquisition with a transient TLS EOF from Zenodo; the archive audit and crossmatch steps did not run. The workflow now uses HTTP/1.1, resumable downloads, and retries for all transport errors. The previous artifact is not a passing validation bundle. Source-level grouping remains unresolved. No proper-motion or epoch propagation is applied.
 
 ## 6. WKS-02 decision
 
