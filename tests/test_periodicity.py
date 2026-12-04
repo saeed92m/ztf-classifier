@@ -100,7 +100,6 @@ def test_lomb_scargle_rejects_invalid_period_range():
         lomb_scargle_features(lc, "g")
 
 
-
 def test_lomb_scargle_unit_power_has_zero_fap_without_runtime_warning():
     t = np.linspace(0.0, 100.0, 40)
     mag = 20.0 + 0.5 * np.sin(2.0 * np.pi * t / 5.0)
