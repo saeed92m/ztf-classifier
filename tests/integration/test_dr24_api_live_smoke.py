@@ -6,12 +6,11 @@ import hashlib
 import json
 import math
 import os
-
-import numpy as np
 from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 
+import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
