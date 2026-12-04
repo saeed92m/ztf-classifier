@@ -629,3 +629,47 @@ A separate engineering foundation is under review in PR #367:
 - The user-provided hardware context is recorded. The current CPU-only policy remains in force; no GPU or hosted GPU resource has been used.
 
 **Status:** implementation submitted for review; CI validation pending. WKS-05 remains BLOCKED. No astronomical model training is authorized until the cohort and experiment gates pass.
+
+
+## 25. Execution addendum — Preview 6 uncertainty and explainability primitives (2026-12-04)
+
+A separate engineering extension is under review in PR #367. It does not change the frozen v0.2.0 calibration, conformal, or inference paths.
+
+### WKS-06 — Calibration
+
+- Added a Preview 6 temperature-scaling primitive for an arbitrary declared class order.
+- Calibration state records model-content, ordered feature-schema, calibration dataset, sample-ID and prediction hashes.
+- The fitter requires a locked calibration split and rejects overlap with the supplied training and independent-test sample IDs.
+- The artifact records raw and calibrated log loss, multiclass Brier score and top-label ECE.
+- Applying the artifact checks model, feature-schema and class-order identity.
+
+**Evidence status:** software primitive and synthetic tests submitted; no astronomical model or calibration cohort has been approved or evaluated. WKS-06 remains NOT_VERIFIED.
+
+### WKS-07 — Abstention
+
+- Added a Preview 6 confidence-threshold policy.
+- Threshold selection uses a separately locked policy-selection cohort.
+- The selection routine rejects overlap with training, calibration and independent-test sample IDs.
+- The policy records the predeclared maximum risk and minimum coverage targets, observed selection-set coverage/risk, model hash, calibration artifact hash and feature-schema hash.
+- Inference abstains for low confidence or invalid scientific evidence.
+
+**Evidence status:** software primitive and synthetic tests submitted; no real-model coverage-risk curve or independent abstention evaluation exists. WKS-07 remains NOT_VERIFIED.
+
+### WKS-09 — Explainability
+
+- Added TreeSHAP evidence for XGBoost and LightGBM.
+- The implementation hashes the serialized tree ensemble and verifies the ordered feature-schema digest.
+- It checks the TreeSHAP reconstruction against raw model outputs and records the maximum absolute additivity error.
+- The evidence records sample IDs, class order, feature order and a canonical evidence hash.
+
+**Evidence status:** synthetic XGBoost and LightGBM tests submitted. No approved astronomical model has been explained. SHAP stability, class-wise interpretation and astrophysical review remain outstanding. WKS-09 remains NOT_VERIFIED.
+
+### Remaining scientific blockers
+
+- WKS-02: no approved rights-cleared and identity-qualified labelled cohort.
+- WKS-05: no astronomical training run is authorized.
+- WKS-06/07/09: code foundations only; no model-bound scientific evidence.
+- WKS-08: no independently evaluated OOD detector or astrophysical anomaly method.
+- WKS-10: no untouched independent astronomical test cohort or independent evaluation report.
+
+**Decision:** these additions are engineering progress only. They do not change the Phase Alpha exit decision. Phase Alpha remains OPEN. No synthetic result may be described as astronomical performance, and no training gate may be bypassed.
