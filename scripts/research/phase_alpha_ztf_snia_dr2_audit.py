@@ -67,7 +67,7 @@ def parse_header(raw: bytes) -> dict[str, Any]:
         if match:
             result[key] = match.group(1)
             if key == "mjd_max_init":
-                numeric = re.match(r"^([+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?)", match.group(1))
+                numeric = re.match(r"^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)", match.group(1))
                 result["mjd_max_init_numeric"] = (
                     float(numeric.group(1)) if numeric else None
                 )
