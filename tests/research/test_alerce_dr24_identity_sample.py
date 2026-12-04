@@ -21,11 +21,11 @@ from scripts.audit_alerce_dr24_identity_sample import (
 @pytest.mark.parametrize(
     ("distances", "expected"),
     [
-        ([], "NO_CANDIDATE_WITHIN_10ARCSEC"),
-        ([0.2], "SINGLE_WITHIN_1ARCSEC"),
-        ([0.2, 0.8], "MULTIPLE_WITHIN_1ARCSEC"),
-        ([2.0], "SINGLE_WITHIN_10ARCSEC_ONLY"),
-        ([2.0, 8.0], "AMBIGUOUS_WITHIN_10ARCSEC"),
+        ([], "NO_DR24_OID_WITHIN_10ARCSEC"),
+        ([0.2], "SINGLE_DR24_OID_WITHIN_1ARCSEC"),
+        ([0.2, 0.8], "MULTIPLE_DR24_OIDS_WITHIN_1ARCSEC"),
+        ([2.0], "SINGLE_DR24_OID_WITHIN_10ARCSEC_ONLY"),
+        ([2.0, 8.0], "MULTIPLE_DR24_OIDS_WITHIN_10ARCSEC_ONLY"),
     ],
 )
 def test_candidate_distance_classification(distances, expected):
@@ -90,8 +90,6 @@ def test_sample_from_audit_rejects_hash_mismatch():
 
 
 def test_candidate_record_preserves_both_source_identifiers():
-    from types import SimpleNamespace
-
     sample_row = SimpleNamespace(
         oid="ZTF18abc123",
         classALeRCE="AGN",
@@ -102,7 +100,16 @@ def test_candidate_record_preserves_both_source_identifiers():
     )
     candidate = _candidate_record(
         sample_row,
-        {"oid": 123456789, "ra": 120.0, "dec": 30.0, "ngoodobsrel": 12},
+        {
+            "oid": 123456789,
+            "ra": 120.0,
+            "dec": 30.0,
+            "filtercode": "zg",
+            "fid": 1,
+            "field": 123,
+            "ccdid": 4,
+            "ngoodobsrel": 12,
+        },
     )
 
     assert candidate["oid"] == "ZTF18abc123"
@@ -110,6 +117,10 @@ def test_candidate_record_preserves_both_source_identifiers():
     assert "alerce_oid" not in candidate
     assert candidate["source"] == "TEST"
     assert candidate["id_source"] == "TEST-001"
+    assert candidate["filtercode"] == "zg"
+    assert candidate["fid"] == 1
+    assert candidate["field"] == 123
+    assert candidate["ccdid"] == 4
 
 
 def test_run_crossmatch_emits_validator_compatible_schema(tmp_path, monkeypatch):
@@ -148,6 +159,10 @@ def test_run_crossmatch_emits_validator_compatible_schema(tmp_path, monkeypatch)
                         "oid": 987654321,
                         "ra": ra,
                         "dec": dec,
+                        "filtercode": "zg",
+                        "fid": 1,
+                        "field": 123,
+                        "ccdid": 4,
                         "ngoodobsrel": 42,
                     }
                 ]
@@ -177,16 +192,28 @@ def test_run_crossmatch_emits_validator_compatible_schema(tmp_path, monkeypatch)
         for item in result["per_object"]
     )
     assert all(
-        item["status"] == "SINGLE_WITHIN_1ARCSEC" for item in result["per_object"]
+        item["status"] == "SINGLE_DR24_OID_WITHIN_1ARCSEC"
+        for item in result["per_object"]
     )
     assert all(item["oid"] in expected_oids for item in result["candidate_rows"])
     assert result["matching"]["epoch_propagation_applied"] is False
+    assert result["matching"]["source_level_grouping_status"].startswith(
+        "NOT_ESTABLISHED"
+    )
+    assert all(
+        item["source_level_identity_status"] == "NOT_ESTABLISHED"
+        for item in result["per_object"]
+    )
+    assert all(
+        item["candidate_oid_count_by_filter_within_1arcsec"] == {"zg": 1}
+        for item in result["per_object"]
+    )
     assert (
         result["matching"]["identity_interpretation"]
         == "POSITIONAL_CANDIDATE_ONLY_NOT_CONFIRMED_IDENTITY"
     )
-    assert result["summary"]["objects_with_candidates_within_1arcsec"] == 100
-    assert result["summary"]["objects_without_candidates_within_10arcsec"] == 0
+    assert result["summary"]["objects_with_dr24_oids_within_1arcsec"] == 100
+    assert result["summary"]["objects_without_dr24_oids_within_10arcsec"] == 0
     assert output_path.is_file()
     assert result["result_sha256"] == _sha256_json(
         {key: value for key, value in result.items() if key != "result_sha256"}
