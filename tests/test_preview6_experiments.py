@@ -166,6 +166,7 @@ def test_estimator_factory_uses_cpu_and_one_thread(model_family: str) -> None:
     else:
         assert estimator.get_params()["deterministic"] is True
         assert estimator.get_params()["force_col_wise"] is True
+        assert estimator.get_params()["subsample_freq"] == 1
 
 
 def test_runner_fails_closed_without_approved_cohort() -> None:
