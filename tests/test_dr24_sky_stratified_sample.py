@@ -42,7 +42,7 @@ class FakeCellCatalog:
 
 
 class FakeCatalog:
-    all_columns = set(OBJECT_COLUMNS)
+    all_columns = frozenset(OBJECT_COLUMNS)
 
     def __init__(self, cells):
         self.cells = cells
