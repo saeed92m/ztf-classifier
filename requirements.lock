@@ -29,7 +29,9 @@ fonttools==4.66.0
 h11==0.16.0
 html5lib==1.1
 httpcore==1.0.9
+httpcore2==2.17.1
 httpx==0.28.1
+httpx2==2.17.1
 idna==3.20
 importlib_metadata==9.0.1
 iniconfig==2.3.0
@@ -104,6 +106,7 @@ tomli_w==1.2.0
 tomli==2.4.1
 tqdm==4.70.1
 traitlets==5.16.1
+truststore==0.10.5
 typing_extensions==4.16.0
 typing-inspection==0.4.4
 urllib3==2.8.0
