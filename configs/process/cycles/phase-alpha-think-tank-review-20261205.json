@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "phase-alpha-think-tank-review-20261205",
+  "objective": "Record the evidence-led Phase Alpha source review, claim matrix update, and scientific completion plan. Preserve the v0.2.0 baseline and Preview 5.5 UI. Do not approve a training cohort, train a model, merge to main, or release Preview 6.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "docs/scientific/PHASE_ALPHA_SCIENTIFIC_COMPLETION_PLAN.md",
+      "status": "VERIFIED",
+      "detail": "Reviewed the Alpha gate definitions, source roles, data governance, time-series semantics, QC requirements, feature validation, experiment registration, and ordered closure plan."
+    },
+    {
+      "source": "docs/scientific/PHASE_ALPHA_CLAIM_EVIDENCE_MATRIX.md",
+      "status": "VERIFIED",
+      "detail": "Reviewed WKS-01 through WKS-10 statuses and acceptance evidence. No claim was promoted to PASS."
+    },
+    {
+      "source": "docs/scientific/PHASE_ALPHA_SOURCE_QUALIFICATION_REGISTER.md",
+      "status": "VERIFIED",
+      "detail": "Reviewed pinned source evidence, rights constraints, label semantics, identity ambiguity, and source-specific stop conditions."
+    },
+    {
+      "source": "Phase Alpha Think-Tank Decision Review, 2026-12-05",
+      "status": "VERIFIED",
+      "detail": "Reviewed role-based desk-review decisions. This is not evidence of participation or endorsement by external specialists."
+    },
+    {
+      "source": "PR #372 exact-head CI run 47503517558",
+      "status": "VERIFIED",
+      "detail": "Format, lint, lifecycle record validation, tests, runtime smoke, package build, dependency audit, and CI gate passed on the tested revision. This run did not include the new cycle record."
+    },
+    {
+      "source": "PR #372 subsequent CI run 47503521881",
+      "status": "VERIFIED",
+      "detail": "Format and lint passed. The lifecycle gate failed because the meaningful PR did not include a cycle record. Downstream tests, package and audit jobs were skipped. This is a process-contract failure, not a scientific result."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "base_branch": "main",
+    "base_commit": "56f502f70e82eaa03c36dc8fa58c643a27da4917",
+    "working_branch": "research/phase-alpha-think-tank-review-20261205",
+    "head_commit_before_cycle_record": "84dd2c215b14f19598ab6eff188acfdc7c2ebebc",
+    "pull_request": 372,
+    "scientific_baseline": "v0.2.0 preserved; no benchmark, model, 42-feature schema, class order, or historical cutoff changed",
+    "desktop_baseline": "Preview 5.5 UI/UX remains frozen; no UI change"
+  },
+  "expected_improvement": [
+    "Make the Phase Alpha review branch satisfy the existing cumulative lifecycle contract without weakening CI.",
+    "Keep scientific claim statuses aligned with available evidence.",
+    "Keep source roles, rights restrictions, taxonomy limits, identity ambiguity, and independent-evaluation requirements explicit.",
+    "Provide a traceable record of decisions and unresolved Alpha blockers."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "This documentation and governance update does not execute a scientific analysis or model evaluation."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "The review records existing pinned evidence; it does not rerun source acquisition or reproduce a complete model experiment."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "No approved labelled cohort or independent model evaluation exists."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "No runtime, inference, or production workflow was changed."
+      },
+      "lifecycle_contract_coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "The new cycle record must be validated by the exact-head CI run after this commit."
+      }
+    },
+    "trade_off": "This update adds only a machine-readable process record. It does not trigger heavy data acquisition, add dependencies, alter model behavior, or change scientific acceptance criteria."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": true,
+    "blocker": "Phase Alpha remains open. WKS-02 and WKS-05 are BLOCKED; WKS-10 is NOT_VERIFIED; WKS-01, WKS-03 and WKS-04 are PARTIAL; calibration, abstention, OOD/anomaly and SHAP evidence remain incomplete. Named scientific sign-offs and an approved independent cohort are absent.",
+    "evidence": [
+      "PR #372 records DR24 as the observation source, not a class-label source; ALeRCE remains historical/reference-only.",
+      "Gaia DR4 is a conditional non-commercial weak-label lane, not independent truth. BTS/TNS is a candidate spectroscopic transient-only reference lane with unresolved rights, identity and selection effects. OGLE is conditional non-commercial research. PLAsTiCC is simulation-only.",
+      "StarEmbed and LEAVES remain conditional. Their lineage, upstream rights, identity and label limitations prevent approval as a Preview 6 training cohort.",
+      "The 150-row lexicographic DR24 Objects Table sample is a connectivity/schema smoke only; it is not representative and does not validate full light-curve retrieval, QC or feature behavior.",
+      "The PR review is a role-based desk review and does not establish that 16 external specialists participated or endorsed its decisions.",
+      "No Alpha gate is promoted to PASS by this record."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The PR changes scientific documentation but initially omitted the machine-readable cumulative cycle record required by the existing CI workflow.",
+      "A push-triggered CI run skipped the pull-request-only cycle-record requirement, while the subsequent pull_request run correctly enforced it and failed.",
+      "The failure is resolved only when a valid cycle record is added and the exact updated PR head passes the lifecycle gate."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "A successful CI run on an earlier revision does not validate a later revision.",
+      "The cumulative lifecycle gate is a mandatory repository contract for meaningful pull requests.",
+      "A process-contract failure must be fixed by adding accurate evidence, not by weakening the gate.",
+      "Source retrieval, metadata smoke tests, catalogue labels, model outputs and CI success are distinct evidence types.",
+      "No source is approved for Preview 6 model training until source rights, label semantics, physical identity, taxonomy, split integrity and independent evaluation requirements are satisfied."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Run and inspect exact-head CI after adding this cycle record.",
+      "Obtain named scientific sign-offs and independent review of source rights, identity, taxonomy and statistical acceptance.",
+      "Qualify a rights-cleared labelled cohort and locked independent test cohort before authorising real-data training."
+    ],
+    "evidence": [
+      "Prior tested revision 84dd2c215b14f19598ab6eff188acfdc7c2ebebc passed all eight engineering CI jobs in run 47503517558.",
+      "Subsequent pull_request run 47503521881 failed only at the meaningful-PR cycle-record requirement after format and lint passed; downstream jobs were skipped."
+    ]
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "Phase Alpha remains OPEN until its scientific gates pass with exact, inspectable evidence.",
+    "Do not train on StarEmbed, LEAVES, BTS, Gaia, OGLE or ALeRCE labels until the source-specific approval and experiment gates pass.",
+    "Keep DR24 observations separate from label sources and preserve native time, photometry and quality semantics.",
+    "Keep physical-source association probabilistic, auditable and explicit about ambiguity.",
+    "Preserve the frozen v0.2.0 baseline and Preview 5.5 UI/UX.",
+    "Do not merge this PR, modify main, publish a release or claim scientific validation without explicit acceptance and evidence."
+  ]
+}
