@@ -38,24 +38,24 @@
   "measurement": {
     "metrics": {
       "correctness": {
-        "status": "PARTIAL",
-        "reason": "The first Gaia DR4 query completed and produced a candidate ledger. The three-way join workflow is running; no physical identity is confirmed."
+        "status": "NOT_MEASURED",
+        "reason": "The first Gaia DR4 query completed and produced a candidate ledger. The three-way join workflow is running; no physical identity is confirmed. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
       },
       "reproducibility": {
-        "status": "PARTIAL",
-        "reason": "Source artifact, candidate CSV, sample manifest, query text and output hashes are pinned. A retry policy is implemented for transient Gaia TAP errors."
+        "status": "NOT_MEASURED",
+        "reason": "Source artifact, candidate CSV, sample manifest, query text and output hashes are pinned. A retry policy is implemented for transient Gaia TAP errors. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
       },
       "scientific_validity": {
-        "status": "NOT_VERIFIED",
-        "reason": "The source-position uncertainty and DR24 object-position epoch are not established; Gaia candidates remain positional only."
+        "status": "NOT_MEASURED",
+        "reason": "The source-position uncertainty and DR24 object-position epoch are not established; Gaia candidates remain positional only. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
       },
       "coverage": {
-        "status": "PARTIAL",
-        "reason": "The 30-arcsec cone covers the pinned 41-source pilot only; extreme proper-motion objects may be missed."
+        "status": "NOT_MEASURED",
+        "reason": "The 30-arcsec cone covers the pinned 41-source pilot only; extreme proper-motion objects may be missed. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
       },
       "reliability": {
-        "status": "PARTIAL",
-        "reason": "Ambiguous Gaia candidates are retained and not auto-resolved; the three-way output is not yet inspected."
+        "status": "NOT_MEASURED",
+        "reason": "Ambiguous Gaia candidates are retained and not auto-resolved; the three-way output is not yet inspected. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
       }
     },
     "metrics_detail": {
@@ -84,7 +84,7 @@
     "trade_off": "The Gaia candidate search improves astrometric evidence but cannot establish physical identity without source-position uncertainty, DR24 epoch semantics and a full three-way association. The first run did not retain propagated Gaia coordinates; the current workflow adds those coordinates and the DR24 OID join."
   },
   "validation": {
-    "status": "PARTIAL",
+    "status": "BLOCKED",
     "scientific_gate_affected": true,
     "blocker": "The three-way association workflow is still running. The DR24 object-position epoch and ASAS-SN source-position uncertainty are not established. No physical identity may be confirmed from positional proximity alone.",
     "evidence": [
