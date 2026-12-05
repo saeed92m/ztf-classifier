@@ -25,10 +25,10 @@
 | # | Role | Evidence-based finding | Required action | Review status |
 |---:|---|---|---|---|
 | 1 | Chief Scientist / PI | The project has a clear time-domain astronomy objective. Current StarEmbed labels are catalogue labels, not independent physical truth. The seven-class experiment cannot support a 15-class scientific claim. | Keep all scientific claims bounded to the exact source, taxonomy, split and experiment. Do not call the experiment a validated astronomical classifier. | PARTIAL |
-| 2 | ZTF survey-data specialist | The five-OID smoke validates connectivity and payload shape only. It contains filterid=1 only. The 129-OID full retrieval is still running. DR24 HMJD, released counts and catflags require source-native handling. | Inspect the complete 129-OID artifact; verify filter mapping, HMJD, magnitude, uncertainty, catflags and catalogue epoch counts. Then build a separate sky-stratified DR24 population sample. | PARTIAL |
+| 2 | ZTF survey-data specialist | The 129-OID full-lightcurve pilot completed: 52,347 epochs, 129/129 payload counts match catalogue nepochs, both g/r filters are present, and all raw HMJD/mag/magerr values are finite with positive magerr. Strict-clean retention is 87.33%; bit-15-clear retention is 89.34%. The sample is class-stratified, not sky-stratified. | Build a deterministic sky-stratified DR24 population sample. Validate feature-specific catflags semantics and measure class/cadence/magnitude selection bias on that sample. | PARTIAL |
 | 3 | Variable/transient astrophysicist | The current benchmark is periodic-variable focused. The OOD split is not an astrophysical anomaly catalogue. No evidence supports rare-transient discovery claims. | Define the astrophysical anomaly hypothesis and a qualified evaluation population before making discovery claims. | NOT_MET |
 | 4 | Astronomical statistics / time-series specialist | The experiment handles irregular g/r observations and positive uncertainties. Three seeds now show stable overall metrics on the fixed split. RRd test F1 and class-conditional conformal coverage remain weak. | Inspect cadence and magnitude bias; evaluate class-conditional calibration and conformal coverage; retain the three-seed variability report. | PARTIAL |
-| 5 | Astroinformatics / big-data specialist | The DR24 workflow uses the HATS objectid index. The initial 129-OID single query was too slow and was replaced with 13 batches of at most ten OIDs. Data and model outputs remain outside Git. | Complete batch retrieval and QC; retain source, batch, missing-ID and checksum manifests. Do not infer full-survey coverage from the pilot. | PARTIAL |
+| 5 | Astroinformatics / big-data specialist | The DR24 workflow uses the HATS objectid index. Thirteen batches of at most ten OIDs completed: 129/129 OIDs returned, 52,347 epochs and no missing IDs. Data and model outputs remain outside Git. | Retain source, batch, missing-ID and checksum manifests. Build a representative sky-stratified sample and do not infer full-survey coverage from the pilot. | PARTIAL |
 | 6 | Cross-matching / catalogue specialist | Gaia DR4 produced 554 candidates for 41 sources. Forty sources have one candidate within 1 arcsec; one source has multiple candidates. The three-way pilot found 123 of 129 DR24 OID rows within 1 arcsec of a unique Gaia candidate propagated to J2000; six rows remain ambiguous for one source. These are positional candidates, not confirmed physical identities. | Complete the Gaia–ASAS-SN–DR24 positional ledger; include propagated coordinates, uncertainties, epoch semantics, crowded-field ambiguity and manual-review flags. | PARTIAL |
 | 7 | AI / machine-learning scientist | Across three seeds, XGBoost Macro F1 is 0.7871 ± 0.0068 and balanced accuracy is 0.8080 ± 0.0068. LightGBM Macro F1 is 0.7829 ± 0.0025 and balanced accuracy is 0.7812 ± 0.0026. EW is 67.85% of training data. RRd remains weak. | Investigate RRd class-wise performance and conformal undercoverage. Keep the 52-feature experiment separate from v0.2.0. | PARTIAL |
 | 8 | Benchmark / scientific-validation specialist | Object-level source-ID overlap was removed. Temperature, abstention and conformal roles are disjoint. Three-seed overall metrics are stable, but RRd class coverage is poor. No independent cross-survey test exists. | Complete temporal and independent cross-source holdouts. Qualify labels and taxonomy mapping. Do not use the test set for threshold selection. | BLOCKED |
@@ -63,7 +63,7 @@ The evidence supports a controlled experimental model run and bounded data-acqui
 
 ## 5. Required next evidence
 
-1. Complete and inspect the 129-OID DR24 full-lightcurve QC artifact.
+1. Build a deterministic sky-stratified DR24 population sample and repeat the raw-preserving QC analysis.
 2. Complete and inspect the Gaia–ASAS-SN–DR24 three-way positional association.
 3. Investigate RRd class-wise performance and conformal undercoverage; retain the completed three-seed comparison as experimental evidence.
 4. Resolve the StarEmbed source-generation lineage and upstream rights or keep the dataset restricted to the current bounded experiment.
@@ -88,3 +88,15 @@ Follow-up PR #379 completed model seeds 43 and 44. Seed 42 was already complete.
 - SHAP global-rank stability is 0.9979–0.9990 across seeds.
 
 The full metrics and artifact hashes are in PR #379 and PHASE_ALPHA_STAREMBED_MULTI_SEED_REPORT_2026-12-05.md. This improves seed stability evidence for the fixed experiment. It does not establish independent scientific validity or close the source-lineage, DR24, physical-identity or cross-survey blockers.
+
+
+## Post-review evidence update — DR24 full-lightcurve QC
+
+Workflow 47551108668 completed successfully. Artifact 15946711240; ZIP SHA-256 3da31936abe7170c442d4845a83377ad70d14e92e730825f94ff6e1f74d027f6.
+
+- 129 OIDs from 41 sources; 52,347 epochs.
+- 129/129 payload row counts match catalogue nepochs; zero missing OIDs.
+- All HMJD, magnitude and magerr values are finite; all magerr values are positive.
+- filterid 1 = g and filterid 2 = r; 65 g OIDs and 64 r OIDs.
+- Strict-clean catflags==0 retention: 87.33%. Bit-15-clear likely-usable retention: 89.34%.
+- The sample is class-stratified, not a representative sky-stratified DR24 sample. QC thresholds remain diagnostic only.
