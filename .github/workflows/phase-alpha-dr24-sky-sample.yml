@@ -6,7 +6,7 @@ on:
     branches:
       - "ci/heavy/dr24-sky-sample/**"
     paths:
-      - "scripts/experimental/build_dr24_sky_stratified_sample.py"
+      - "scripts/research/build_dr24_sky_stratified_sample.py"
       - "scripts/probe_ztf_dr24_stratified90_qc.py"
       - "tests/test_dr24_sky_stratified_sample.py"
       - ".github/workflows/phase-alpha-dr24-sky-sample.yml"
@@ -65,7 +65,7 @@ jobs:
           GITHUB_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          python scripts/experimental/build_dr24_sky_stratified_sample.py \
+          python scripts/research/build_dr24_sky_stratified_sample.py \
             --sample-size 200 \
             --seed 20261205 \
             --output reports/dr24_sky_stratified200/dr24_sky_stratified200_sample.json
