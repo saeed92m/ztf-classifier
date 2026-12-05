@@ -76,7 +76,7 @@ WKS-14 is documentary traceability to the original worksheet. It is not a scient
 
 ## Review record
 
-This matrix is a role-based 16-specialty review plan. It is not a record of external expert participation. Each claim must receive named reviewer sign-off and evidence links before its status changes.
+This matrix is a role-based 16-specialty internal review plan. It is not a record of external expert participation. A role-based internal reviewer must challenge each claim and link evidence before a status changes. The Project Owner records the disposition. External specialist sign-off is not a prerequisite for delivery of the Preview 6 laboratory prototype; external review may follow prototype delivery.
 
 
 ## Source qualification update — 2026-12-03
