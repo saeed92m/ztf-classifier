@@ -1,0 +1,91 @@
+name: Phase Alpha StarEmbed Multi-Seed Stability
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "ci/heavy/model-training-multiseed/**"
+    paths:
+      - "scripts/experimental/train_starembed_phase_alpha.py"
+      - "configs/scientific/phase_alpha_starembed_source.json"
+      - ".github/workflows/phase-alpha-starembed-multiseed.yml"
+      - "requirements.lock"
+      - "pyproject.toml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase-alpha-starembed-multiseed
+  cancel-in-progress: false
+
+jobs:
+  contract-tests:
+    name: Validate experimental training contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11.16"
+          cache: pip
+      - name: Install locked project dependencies
+        run: |
+          python -m pip install --upgrade pip==26.2 setuptools==84.1.0 wheel==0.48.0
+          python -m pip install -r requirements.lock
+          python -m pip install -e .
+      - name: Run experiment contract tests
+        run: python -m pytest -q tests/test_starembed_phase_alpha_experiment.py
+
+  train:
+    name: Train and evaluate model seed ${{ matrix.seed }}
+    needs: contract-tests
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [43, 44]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
+      NUMEXPR_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11.16"
+          cache: pip
+      - name: Install locked project dependencies
+        run: |
+          python -m pip install --upgrade pip==26.2 setuptools==84.1.0 wheel==0.48.0
+          python -m pip install -r requirements.lock
+          python -m pip install -e .
+      - name: Download immutable snapshot, verify hashes, train and evaluate
+        run: |
+          set -euo pipefail
+          python scripts/experimental/train_starembed_phase_alpha.py \
+            --manifest configs/scientific/phase_alpha_starembed_source.json \
+            --data-dir "${{ runner.temp }}/starembed-data" \
+            --output-dir "reports/phase_alpha_starembed_multiseed/seed-${{ matrix.seed }}" \
+            --seed "${{ matrix.seed }}"
+          test -s "reports/phase_alpha_starembed_multiseed/seed-${{ matrix.seed }}/run_manifest.json"
+          test -s "reports/phase_alpha_starembed_multiseed/seed-${{ matrix.seed }}/model_metrics.json"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("reports/phase_alpha_starembed_multiseed/seed-${{ matrix.seed }}/run_manifest.json")
+          data = json.loads(p.read_text())
+          assert data["model_seed"] == ${{ matrix.seed }}
+          assert data["status"] == "EXPERIMENTAL_NOT_PRODUCTION"
+          PY
+      - name: Upload seed-specific model and evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: phase-alpha-starembed-seed-${{ matrix.seed }}
+          path: reports/phase_alpha_starembed_multiseed/seed-${{ matrix.seed }}/
+          if-no-files-found: error
+          retention-days: 30
