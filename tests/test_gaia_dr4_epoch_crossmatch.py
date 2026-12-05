@@ -96,3 +96,117 @@ def test_match_sources_keeps_multiple_candidates_as_ambiguous():
     assert set(candidates["identity_status"]) == {"NOT_CONFIRMED"}
     assert "gaia_ra_j2000_deg" in candidates.columns
     assert "gaia_dec_j2000_deg" in candidates.columns
+
+
+
+def test_three_way_association_preserves_positional_only_status():
+    from scripts.experimental.crossmatch_gaia_dr4_epoch import (
+        build_three_way_association,
+    )
+
+    candidate_frame = pd.DataFrame(
+        [
+            {
+                "source_id": "ASASSN-V TEST",
+                "source_class": "EW",
+                "dr24_oid": 123456,
+                "dr24_ra_deg": 100.0001,
+                "dr24_dec_deg": 20.0,
+                "filtercode": "zg",
+                "separation_arcsec": 0.5,
+                "ngoodobsrel": 25,
+            }
+        ]
+    )
+    gaia_candidates = pd.DataFrame(
+        [
+            {
+                "source_id": "ASASSN-V TEST",
+                "gaia_source_id": 999,
+                "gaia_ra_j2000_deg": 100.0,
+                "gaia_dec_j2000_deg": 20.0,
+                "separation_after_propagation_to_j2000_arcsec": 0.4,
+            }
+        ]
+    )
+    gaia_summary = pd.DataFrame(
+        [
+            {
+                "source_id": "ASASSN-V TEST",
+                "gaia_candidates_within_1_arcsec": 1,
+                "positional_candidate_status": "SINGLE_CANDIDATE_WITHIN_1_ARCSEC",
+            }
+        ]
+    )
+    triad, summary = build_three_way_association(
+        candidate_frame,
+        gaia_candidates,
+        gaia_summary,
+        expected_oid_rows=1,
+        expected_source_count=1,
+    )
+    assert len(triad) == 1
+    assert triad.iloc[0]["three_way_positional_status"] == (
+        "THREE_WAY_POSITIONAL_CONSISTENCY_WITHIN_1_ARCSEC"
+    )
+    assert not bool(triad.iloc[0]["physical_identity_confirmed"])
+    assert summary.iloc[0]["dr24_oids_within_1_arcsec_of_gaia_j2000"] == 1
+
+
+def test_three_way_association_does_not_resolve_multiple_gaia_matches():
+    from scripts.experimental.crossmatch_gaia_dr4_epoch import (
+        build_three_way_association,
+    )
+
+    candidate_frame = pd.DataFrame(
+        [
+            {
+                "source_id": "ASASSN-V TEST",
+                "source_class": "EW",
+                "dr24_oid": 123456,
+                "dr24_ra_deg": 100.0001,
+                "dr24_dec_deg": 20.0,
+                "filtercode": "zr",
+                "separation_arcsec": 0.5,
+                "ngoodobsrel": 25,
+            }
+        ]
+    )
+    gaia_candidates = pd.DataFrame(
+        [
+            {
+                "source_id": "ASASSN-V TEST",
+                "gaia_source_id": 999,
+                "gaia_ra_j2000_deg": 100.0,
+                "gaia_dec_j2000_deg": 20.0,
+                "separation_after_propagation_to_j2000_arcsec": 0.4,
+            },
+            {
+                "source_id": "ASASSN-V TEST",
+                "gaia_source_id": 1000,
+                "gaia_ra_j2000_deg": 100.00001,
+                "gaia_dec_j2000_deg": 20.0,
+                "separation_after_propagation_to_j2000_arcsec": 0.5,
+            },
+        ]
+    )
+    gaia_summary = pd.DataFrame(
+        [
+            {
+                "source_id": "ASASSN-V TEST",
+                "gaia_candidates_within_1_arcsec": 2,
+                "positional_candidate_status": "MULTIPLE_CANDIDATES_WITHIN_1_ARCSEC",
+            }
+        ]
+    )
+    triad, _ = build_three_way_association(
+        candidate_frame,
+        gaia_candidates,
+        gaia_summary,
+        expected_oid_rows=1,
+        expected_source_count=1,
+    )
+    assert triad.iloc[0]["three_way_positional_status"] == (
+        "AMBIGUOUS_MULTIPLE_GAIA_CANDIDATES"
+    )
+    assert not bool(triad.iloc[0]["physical_identity_confirmed"])
