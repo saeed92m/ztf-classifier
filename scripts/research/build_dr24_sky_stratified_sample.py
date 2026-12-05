@@ -194,6 +194,13 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
             raise ValueError(
                 f"OID {oid} does not belong to its declared HEALPix stratum {cell}."
             )
+        expected_partition_pixel = healpix29_index >> (
+            2 * (29 - selected_partition["order"])
+        )
+        if expected_partition_pixel != selected_partition["pixel"]:
+            raise ValueError(
+                f"OID {oid} does not belong to its selected HATS partition."
+            )
         selected.append(
             {
                 "oid": oid,
