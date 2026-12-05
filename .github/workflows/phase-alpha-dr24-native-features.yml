@@ -1,0 +1,127 @@
+name: Phase Alpha DR24 Native Feature Evaluation
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "ci/heavy/dr24-lightcurve/**"
+    paths:
+      - "scripts/experimental/evaluate_dr24_native_features.py"
+      - "src/ztf_classifier/features/dr24_native.py"
+      - "src/ztf_classifier/features/basic.py"
+      - "src/ztf_classifier/features/periodicity.py"
+      - ".github/workflows/phase-alpha-dr24-native-features.yml"
+      - "requirements.lock"
+      - "pyproject.toml"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: phase-alpha-dr24-native-features
+  cancel-in-progress: false
+
+jobs:
+  contract-tests:
+    name: Validate DR24 native feature contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11.16"
+          cache: pip
+      - name: Install locked dependencies
+        run: |
+          python -m pip install --upgrade pip==26.2 setuptools==84.1.0 wheel==0.48.0
+          python -m pip install -r requirements.lock
+          python -m pip install -e .
+      - name: Run DR24 native feature tests
+        run: python -m pytest -q tests/test_dr24_native_features.py
+
+  evaluate:
+    name: Extract DR24 native features under both QC policies
+    needs: contract-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11.16"
+          cache: pip
+      - name: Install locked dependencies
+        run: |
+          python -m pip install --upgrade pip==26.2 setuptools==84.1.0 wheel==0.48.0
+          python -m pip install -r requirements.lock
+          python -m pip install -e .
+      - name: Download and verify pinned source artifacts
+        run: |
+          python - <<'PY'
+          import hashlib
+          import os
+          from pathlib import Path
+          import requests
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          token = os.environ["GITHUB_TOKEN"]
+          artifacts = {
+              15946711240: (
+                  Path("${{ runner.temp }}/dr24-lightcurves.zip"),
+                  "3da31936abe7170c442d4845a83377ad70d14e92e730825f94ff6e1f74d027f6",
+              ),
+              15459359384: (
+                  Path("${{ runner.temp }}/dr24-source-candidates.zip"),
+                  "72a3c88c325bd81a46ef9890434ee696ba32a9d4da0f13c6f84cba47c6f26f7a",
+              ),
+          }
+          for artifact_id, (path, expected_sha256) in artifacts.items():
+              url = f"https://api.github.com/repos/{repo}/actions/artifacts/{artifact_id}/zip"
+              response = requests.get(
+                  url,
+                  headers={
+                      "Authorization": f"Bearer {token}",
+                      "Accept": "application/vnd.github+json",
+                      "X-GitHub-Api-Version": "2022-11-28",
+                  },
+                  timeout=180,
+              )
+              response.raise_for_status()
+              path.write_bytes(response.content)
+              actual = hashlib.sha256(path.read_bytes()).hexdigest()
+              if actual != expected_sha256:
+                  raise SystemExit(
+                      f"Artifact {artifact_id} checksum mismatch: {actual}"
+                  )
+              print(f"verified artifact={artifact_id} sha256={actual} bytes={path.stat().st_size}")
+          PY
+      - name: Extract source-native features and compare QC policies
+        run: |
+          python scripts/experimental/evaluate_dr24_native_features.py \
+            --lightcurve-archive "${{ runner.temp }}/dr24-lightcurves.zip" \
+            --source-archive "${{ runner.temp }}/dr24-source-candidates.zip" \
+            --output-dir "reports/phase_alpha_dr24_native_features"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("reports/phase_alpha_dr24_native_features/dr24_native_feature_evaluation_manifest.json")
+          manifest = json.loads(path.read_text())
+          assert manifest["status"] == "COMPLETE_BOUNDED_EXPERIMENTAL_FEATURE_EXTRACTION"
+          assert manifest["object_count"] == 129
+          assert manifest["feature_run_count"] == 258
+          assert manifest["classification_status"] == "NOT_EVALUATED"
+          assert manifest["model_inference_performed"] is False
+          assert manifest["physical_identity_confirmed"] is False
+          PY
+      - name: Upload feature and QC evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: phase-alpha-dr24-native-feature-evaluation
+          path: reports/phase_alpha_dr24_native_features/
+          if-no-files-found: error
+          retention-days: 30
