@@ -1,9 +1,16 @@
 name: Phase Alpha StarEmbed Experimental Training
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - "ci/heavy/model-training/**"
+    paths:
+      - "scripts/experimental/train_starembed_phase_alpha.py"
+      - "configs/scientific/phase_alpha_starembed_source.json"
+      - "tests/test_starembed_phase_alpha_experiment.py"
+      - "requirements.lock"
+      - "pyproject.toml"
 
 permissions:
   contents: read
