@@ -4,6 +4,11 @@
   "objective": "Reassess the 16-role internal Phase Alpha review against the latest PRs and independently inspected DR24, Gaia and three-seed StarEmbed workflow artifacts. Record claim-level decisions and the next evidence-producing action without changing the v0.2.0 baseline.",
   "previous_knowledge_consumed": [
     {
+      "source": "Project file: تعیین اعضای اتاق فکر.txt",
+      "status": "VERIFIED",
+      "detail": "Read the complete 113-line charter. The second-round table now uses the exact 16 role titles and preserves the charter's rule that the purpose is critical review, not mutual agreement. Role 16 is not represented as an external human review."
+    },
+    {
       "source": "docs/scientific/PHASE_ALPHA_16_ROLE_INTERNAL_REVIEW_2026-12-05.md",
       "status": "VERIFIED",
       "detail": "Re-read the first 16-role review and its post-review evidence updates. This second round updates the role findings against the latest pinned artifacts."
