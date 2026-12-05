@@ -34,7 +34,7 @@
     {
       "path": "data/test-00000-of-00001.parquet",
       "size_bytes": 107760087,
-      "sha256": "4ef77d676d399f8ceb2d6ab9c9aa652206309e590ebf7196f4477443fb8fe7d2c"
+      "sha256": "4ef77d676d399f8ceb2d6ab9caa652206309e590ebf7196f4477443fb8fe7d2c"
     },
     {
       "path": "data/anom-00000-of-00001.parquet",
