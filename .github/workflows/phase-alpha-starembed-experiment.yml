@@ -8,7 +8,6 @@ on:
     paths:
       - "scripts/experimental/train_starembed_phase_alpha.py"
       - "configs/scientific/phase_alpha_starembed_source.json"
-      - "tests/test_starembed_phase_alpha_experiment.py"
       - "requirements.lock"
       - "pyproject.toml"
 
