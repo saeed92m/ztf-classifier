@@ -12,7 +12,9 @@ from ztf_classifier.features.dr24_native import (
     build_dr24_feature_parameters,
 )
 from ztf_classifier.features.engine import ScientificFeatureEngine
-from scripts.experimental.evaluate_dr24_native_features import validate_retrieval_manifest
+from scripts.experimental.evaluate_dr24_native_features import (
+    validate_retrieval_manifest,
+)
 
 
 def _frame(count: int = 40) -> pd.DataFrame:
