@@ -24,7 +24,7 @@ A CI job that is skipped is not a PASS. A test fixture is not external scientifi
 | WKS-02 — labelled data and provenance | Are labels valid for the stated scientific target and legally usable? | BLOCKED | Qualify StarEmbed and LEAVES separately; reconcile source lineage, rights, taxonomy, duplicates and label semantics; keep ALeRCE as reference lane | Approved source and rights decision, exact revision/hashes, taxonomy, label provenance, exclusions, ambiguity ledger and independent source review |
 | WKS-03 — preprocessing and QC | Do QC rules reject invalid measurements without creating unacceptable scientific selection bias? | PARTIAL | Validate DR24 flag semantics; compare strict and permissive policies; study missingness, cadence, calibration and class-dependent exclusions | Raw-preserving audit, QC policy version, per-reason counts, sensitivity report, numerical edge tests and selection-bias analysis |
 | WKS-04 — feature engineering | Are features mathematically correct, reproducible and appropriate for the declared observation regime? | PARTIAL | Validate frozen 42-feature baseline and experimental 56-slot DR24 schema independently; check units, cutoffs, eligibility and numerical stability | Feature definitions, source columns, units, reference implementation/fixtures, temporal leakage audit, output hashes and per-feature validation report |
-| WKS-05 — XGBoost/LightGBM | Do models generalize on an approved labelled cohort under a fair experiment? | BLOCKED for an accepted cohort; exploratory run completed | Approve labelled cohort first; register split and search protocol; compare both models on identical inputs and tuning budget | Approved cohort, split hashes, leakage report, model hashes, class-wise metrics, confidence intervals and independent test report |
+| WKS-05 — XGBoost/LightGBM | Do models generalize on an approved labelled cohort under a fair experiment? | BLOCKED for an accepted cohort; three-seed experiment completed | Approve labelled cohort first; retain the three-seed result; complete independent cross-survey evaluation | Approved cohort, split hashes, leakage report, model hashes, class-wise metrics, confidence intervals and independent test report |
 | WKS-06 — calibration and uncertainty | Do predicted probabilities and uncertainty estimates correspond to observed outcomes? | PARTIAL — experimental evidence only | Complete class-wise and subgroup calibration; evaluate under temporal/source shift; validate on an accepted cohort | Locked calibration split, reliability diagrams, Brier/log-loss, calibration uncertainty and shift analysis |
 | WKS-07 — abstention | Can the system safely reject predictions when evidence is insufficient? | PARTIAL — experimental risk/coverage measured | Test sparse, noisy, missing-band and OOD inputs; validate policy on an accepted independent cohort | Versioned policy, coverage-risk curves, per-class results, failure cases and independent test evidence |
 | WKS-08 — anomaly detection | Does a distinct method identify scientifically meaningful anomalies rather than merely unfamiliar inputs? | NOT_MET | Define anomaly hypothesis and evaluation population; compare statistical baselines and candidate methods; quantify false-positive burden; require follow-up evidence | Distinct anomaly method, labelled/expert-reviewed evaluation, false-positive analysis, robustness study and case-level evidence |
@@ -148,7 +148,7 @@ This update records the completed owner-authorized non-commercial StarEmbed expe
 | WKS-02 | BLOCKED for accepted cohort | Owner-authorized non-commercial experiment completed. Gaia–DR24 pilot now shows 123/129 OID rows within 1 arcsec of a unique Gaia candidate propagated to J2000; six rows remain ambiguous for one source. This is positional consistency only. StarEmbed source-generation lineage and upstream rights remain unresolved; labels are catalogue-derived; no physical identity is confirmed. |
 | WKS-03 | PARTIAL | StarEmbed feature extraction has numerical tests. DR24 strict/permissive QC sensitivity and selection-bias analysis remain open. |
 | WKS-04 | PARTIAL | Experimental 52-feature model input is validated for this dataset. The frozen 42-feature baseline and DR24-native schema remain separate. |
-| WKS-05 | BLOCKED for accepted cohort | XGBoost and LightGBM have one-seed experimental results. No approved production cohort, multi-seed stability or independent test exists. |
+| WKS-05 | BLOCKED for accepted cohort | XGBoost and LightGBM have three-seed experimental results with stable overall metrics. No approved production cohort or independent cross-survey test exists. |
 | WKS-06 | PARTIAL | Temperature scaling, bootstrap intervals and split-conformal marginal coverage are measured. RRd class-conditional coverage is poor. |
 | WKS-07 | PARTIAL | Experimental risk/coverage is measured on a separate validation threshold subset. End-to-end sparse/noisy/OOD policy validation remains open. |
 | WKS-08 | NOT_MET | The Isolation Forest and classifier-confidence results are OOD diagnostics only. They do not demonstrate astrophysical anomaly discovery. |
@@ -170,3 +170,19 @@ Workflow 47550860542 generated artifact 15946081968 (ZIP SHA-256 53873e24f35134d
 - This result does not establish physical identity. The DR24 OID position epoch and ASAS-SN source-coordinate uncertainty remain unresolved.
 
 WKS-02 remains BLOCKED for an accepted cohort. No source is marked identity_confirmed.
+
+
+### Three-seed stability update — 2026-12-05
+
+Follow-up PR #379 completed seeds 43 and 44 against the seed-42 experiment. The source revision, source-manifest hash, 52-feature schema hash, cohort counts, object-level split and validation-role hashes were identical across all three runs.
+
+- XGBoost Macro F1: 0.7871 ± 0.0068; balanced accuracy: 0.8080 ± 0.0068.
+- LightGBM Macro F1: 0.7829 ± 0.0025; balanced accuracy: 0.7812 ± 0.0026.
+- RRd remains weak: mean F1 0.4848 for XGBoost and 0.4278 for LightGBM.
+- At target miscoverage 10%, marginal conformal coverage is near 90%, but RRd class coverage is only 42.2–44.6% for XGBoost and 27.7–31.3% for LightGBM.
+- Isolation Forest OOD ROC-AUC remains weak at 0.628–0.638.
+- SHAP global-rank stability is 0.9979–0.9990; additivity error is below 8.2e-6.
+
+The complete report and artifact hashes are in PR #379 and docs/scientific/PHASE_ALPHA_STAREMBED_MULTI_SEED_REPORT_2026-12-05.md.
+
+This closes the one-seed stability gap for this fixed dataset and split. It does not establish source-independent reproducibility, independent astrophysical truth or cross-survey generalization. WKS-05 remains BLOCKED for an accepted cohort. No WKS claim is PASS.
