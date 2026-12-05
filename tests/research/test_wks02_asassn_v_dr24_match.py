@@ -178,4 +178,3 @@ def test_angular_separation_handles_right_ascension_wraparound() -> None:
 
 def test_angular_separation_is_zero_for_identical_coordinates() -> None:
     assert angular_separation_arcsec(123.456, -45.678, 123.456, -45.678) == 0.0
-
