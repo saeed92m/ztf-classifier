@@ -1,0 +1,390 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "phase-alpha-starembed-multiseed-stability-20261205",
+  "objective": "Evaluate model-seed sensitivity on the same pinned seven-class StarEmbed cohort. Keep the data split, feature schema, calibration-role allocation, bootstrap and SHAP evaluation samples fixed. Compare seeds 42, 43 and 44 without changing the v0.2.0 baseline.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Seed-42 StarEmbed training workflow 47550493219 and artifact 15945303762",
+      "status": "VERIFIED",
+      "detail": "Downloaded and inspected. Establishes seed-42 model metrics, calibration, conformal, abstention, OOD and SHAP evidence."
+    },
+    {
+      "source": "PR #377 experimental training code and source manifest",
+      "status": "VERIFIED",
+      "detail": "Pinned dataset revision 33046797fb619f93a991aa4e38a9dc36f27e2d24, five Parquet hashes, group-safe source-ID exclusions and 52-feature schema."
+    },
+    {
+      "source": "Phase Alpha 16-role internal review",
+      "status": "VERIFIED",
+      "detail": "Identified one-seed stability as an open blocker."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "ci/heavy/model-training-multiseed/phase-alpha-starembed-20261205",
+    "base_commit": "b2d50f1206999fd89b2e881533914d420d8084f2",
+    "upstream_main_base_commit": "56f502f70e82eaa03c36dc8fa58c643a27da4917",
+    "head_commit_before_cycle_record": "e2329a8d491e6cce648f7a6a51d6ec4e9a27396d",
+    "upstream_pull_request": 377,
+    "scientific_baseline": "v0.2.0 remains unchanged.",
+    "desktop_baseline": "Preview 5.5 remains unchanged."
+  },
+  "expected_improvement": [
+    "Run the same cohort with model seeds 43 and 44 in addition to the completed seed-42 run.",
+    "Keep source split and validation role hashes identical across seeds.",
+    "Compare test macro-F1, balanced accuracy, class-wise metrics, calibration, abstention, conformal coverage, OOD metrics and SHAP stability.",
+    "Record each run's model seed and artifact hashes."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The three-seed comparison is measured and recorded in metrics_detail. This lifecycle metric has no before/after delta claim."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "The three seeds share the same source revision, source-manifest hash, feature-schema hash, cohort counts and validation-role hashes. This is fixed-split seed stability, not cross-source reproducibility."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "Multi-seed stability does not resolve source-generation lineage or provide independent astrophysical ground truth. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "Marginal conformal coverage is stable across seeds; RRd class-conditional coverage remains poor. Numerical results are in metrics_detail."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "All three artifacts were generated and inspected. The seed-43/44 workflow exited non-zero only after training because of an incorrect post-run status assertion; the workflow check was corrected."
+      }
+    },
+    "metrics_detail": {
+      "dataset_revision": "33046797fb619f93a991aa4e38a9dc36f27e2d24",
+      "seed_42_run_id": 47550493219,
+      "seed_42_artifact_id": 15945303762,
+      "seed_42_artifact_sha256": "b0f8e5affbe65387b33fe269f0c6403e54c3be81403d0980c666696001028b39",
+      "model_seeds_requested": [
+        43,
+        44
+      ],
+      "multi_seed_workflow_run_id": 47552155565,
+      "multi_seed_workflow_status": "TRAINING_COMPLETED_AND_ARTIFACTS_UPLOADED; POST_RUN_ASSERTION_FAILED_DUE_TO_EXPECTED_STATUS_MISMATCH; ASSERTION_FIXED_IN_WORKFLOW_COMMIT_5E8A243",
+      "validation_roles_fixed": true,
+      "source_split_fixed": true,
+      "feature_schema": "StarEmbed 52-feature, seven-class experimental schema",
+      "model_seeds_completed": [
+        42,
+        43,
+        44
+      ],
+      "seed_artifacts": [
+        {
+          "seed": 42,
+          "workflow_run_id": 47550493219,
+          "artifact_id": 15945303762,
+          "zip_sha256": "b0f8e5affbe65387b33fe269f0c6403e54c3be81403d0980c666696001028b39"
+        },
+        {
+          "seed": 43,
+          "workflow_run_id": 47552155565,
+          "artifact_id": 15946760478,
+          "zip_sha256": "4453070d95b428b60a034a8aeb43b54b5958c34e089e1378e8c7bb1f8be39410"
+        },
+        {
+          "seed": 44,
+          "workflow_run_id": 47552155565,
+          "artifact_id": 15946351980,
+          "zip_sha256": "b827f3c921bb84860b97995d293078bb590c7e6e4e95416c3c9ecf188a8cae89"
+        }
+      ],
+      "source_manifest_sha256": "2c117947af8fc2c137fd948235208a4bfa97a9f3123b5bd48acd1ed3dae3efd6",
+      "feature_schema_sha256": "f86eb4dd5f081d93be7b56a4db02b8b1d34643e2110d34e5bc6a47264671379d",
+      "validation_role_hashes_identical_across_seeds": true,
+      "cohort_counts_identical_across_seeds": true,
+      "between_seed_summary": {
+        "xgboost": {
+          "accuracy": {
+            "mean": 0.896517,
+            "sd": 0.001213,
+            "range": [
+              0.895637,
+              0.8979
+            ]
+          },
+          "balanced_accuracy": {
+            "mean": 0.808039,
+            "sd": 0.006842,
+            "range": [
+              0.801434,
+              0.815096
+            ]
+          },
+          "macro_f1": {
+            "mean": 0.787105,
+            "sd": 0.006779,
+            "range": [
+              0.779737,
+              0.793077
+            ]
+          },
+          "weighted_f1": {
+            "mean": 0.899768,
+            "sd": 0.00116,
+            "range": [
+              0.898828,
+              0.901065
+            ]
+          },
+          "log_loss": {
+            "mean": 0.310393,
+            "sd": 0.000246,
+            "range": [
+              0.310136,
+              0.310626
+            ]
+          },
+          "multiclass_brier": {
+            "mean": 0.159616,
+            "sd": 0.000378,
+            "range": [
+              0.159355,
+              0.16005
+            ]
+          },
+          "ece_15_bins": {
+            "mean": 0.007747,
+            "sd": 0.001918,
+            "range": [
+              0.005788,
+              0.009621
+            ]
+          },
+          "rr_d_f1": {
+            "mean": 0.4848,
+            "sd": 0.0422,
+            "range": [
+              0.4361,
+              0.5109
+            ]
+          },
+          "abstention_80_test_coverage": [
+            0.7903,
+            0.7832,
+            0.7961
+          ],
+          "abstention_80_test_risk": [
+            0.0436,
+            0.0411,
+            0.0445
+          ],
+          "conformal_alpha_0_1_marginal_coverage": [
+            0.9051,
+            0.902,
+            0.9029
+          ],
+          "conformal_alpha_0_1_rrd_coverage": [
+            0.4337,
+            0.4458,
+            0.4217
+          ],
+          "conformal_alpha_0_05_rrd_coverage": [
+            0.6024,
+            0.6265,
+            0.6265
+          ]
+        },
+        "lightgbm": {
+          "accuracy": {
+            "mean": 0.9036,
+            "sd": 0.000645,
+            "range": [
+              0.903055,
+              0.904313
+            ]
+          },
+          "balanced_accuracy": {
+            "mean": 0.781248,
+            "sd": 0.002647,
+            "range": [
+              0.778192,
+              0.782835
+            ]
+          },
+          "macro_f1": {
+            "mean": 0.782904,
+            "sd": 0.002468,
+            "range": [
+              0.78011,
+              0.784791
+            ]
+          },
+          "weighted_f1": {
+            "mean": 0.904174,
+            "sd": 0.000679,
+            "range": [
+              0.903633,
+              0.904936
+            ]
+          },
+          "log_loss": {
+            "mean": 0.291184,
+            "sd": 0.002371,
+            "range": [
+              0.288471,
+              0.292856
+            ]
+          },
+          "multiclass_brier": {
+            "mean": 0.145548,
+            "sd": 0.001476,
+            "range": [
+              0.143877,
+              0.146677
+            ]
+          },
+          "ece_15_bins": {
+            "mean": 0.005716,
+            "sd": 0.001098,
+            "range": [
+              0.004667,
+              0.006858
+            ]
+          },
+          "rr_d_f1": {
+            "mean": 0.4278,
+            "sd": 0.0096,
+            "range": [
+              0.4167,
+              0.4333
+            ]
+          },
+          "abstention_80_test_coverage": [
+            0.7983,
+            0.7854,
+            0.7947
+          ],
+          "abstention_80_test_risk": [
+            0.038,
+            0.036,
+            0.0366
+          ],
+          "conformal_alpha_0_1_marginal_coverage": [
+            0.8964,
+            0.8979,
+            0.9004
+          ],
+          "conformal_alpha_0_1_rrd_coverage": [
+            0.2771,
+            0.3012,
+            0.3133
+          ],
+          "conformal_alpha_0_05_rrd_coverage": [
+            0.4458,
+            0.4578,
+            0.5301
+          ]
+        },
+        "ood": {
+          "isolation_forest_roc_auc": {
+            "mean": 0.634398,
+            "sd": 0.00579,
+            "range": [
+              0.627716,
+              0.637926
+            ]
+          },
+          "isolation_forest_average_precision": {
+            "mean": 0.17171,
+            "sd": 0.000751,
+            "range": [
+              0.171229,
+              0.172575
+            ]
+          },
+          "xgboost_confidence_roc_auc": {
+            "mean": 0.655608,
+            "sd": 0.001136,
+            "range": [
+              0.654331,
+              0.656506
+            ]
+          },
+          "lightgbm_confidence_roc_auc": {
+            "mean": 0.666126,
+            "sd": 0.001496,
+            "range": [
+              0.664561,
+              0.667542
+            ]
+          }
+        },
+        "shap": {
+          "rank_spearman_range": [
+            0.997866,
+            0.998975
+          ],
+          "max_absolute_additivity_error_range": [
+            0.000006676,
+            0.000008106
+          ]
+        }
+      }
+    },
+    "trade_off": "Changing model seeds measures model stochasticity, not dataset/source shift or independent scientific validity. The source lineage and OOD limitations remain."
+  },
+  "validation": {
+    "status": "BLOCKED",
+    "scientific_gate_affected": true,
+    "blocker": "The three-seed comparison is complete for this fixed StarEmbed cohort. Phase Alpha remains blocked by unresolved source-generation lineage and upstream rights, weak RRd class-conditional conformal coverage, weak OOD discrimination and lack of independent cross-survey evaluation.",
+    "evidence": [
+      "Seed-42 completed in workflow 47550493219.",
+      "The multi-seed workflow runs seeds 43 and 44 in separate matrix jobs.",
+      "The script records model_seed in run_manifest.json and changes model random_state only; the source split, validation-role split, bootstrap and SHAP sample seeds remain fixed.",
+      "Seeds 42, 43 and 44 all completed model training and produced artifacts. Seed-43/44 jobs uploaded artifacts before a post-run assertion failed on an incorrect expected status string.",
+      "The three runs share the same dataset revision, source manifest SHA-256, feature schema SHA-256, cohort counts and validation-role source-ID hashes.",
+      "XGBoost macro-F1 mean across seeds is 0.7871 (SD 0.0068); balanced accuracy mean is 0.8080 (SD 0.0068).",
+      "LightGBM macro-F1 mean across seeds is 0.7829 (SD 0.0025); balanced accuracy mean is 0.7812 (SD 0.0026).",
+      "RRd F1 remains weak: XGBoost mean 0.4848 (SD 0.0422); LightGBM mean 0.4278 (SD 0.0096).",
+      "Marginal conformal coverage is near nominal across seeds, but RRd class coverage remains poor: 42.2–44.6% for XGBoost and 27.7–31.3% for LightGBM at target miscoverage 10%.",
+      "Isolation Forest OOD ROC-AUC remains weak at 0.6277–0.6379. SHAP rank stability remains high at 0.9979–0.9990 with additivity error below 8.2e-6.",
+      "A separate report records the full metrics: docs/scientific/PHASE_ALPHA_STAREMBED_MULTI_SEED_REPORT_2026-12-05.md."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "Overall metrics show low between-seed variation on the fixed dataset and split.",
+      "RRd remains a weak class with lower F1 and severe class-conditional conformal undercoverage.",
+      "OOD discrimination remains weak across all three seeds.",
+      "The multi-seed workflow post-run assertion expected EXPERIMENTAL_NOT_PRODUCTION while the training manifest correctly recorded EXPERIMENTAL_MODEL_RUN_COMPLETE. The workflow assertion was corrected; model artifacts were already uploaded."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "The model's overall test metrics are reasonably stable across seeds 42, 43 and 44 on the same fixed source revision, cohort and test split.",
+      "XGBoost has higher balanced accuracy; LightGBM has higher accuracy and weighted F1. Macro F1 is close.",
+      "RRd remains weak across all seeds; its class-conditional conformal coverage is not acceptable.",
+      "Marginal conformal coverage is near nominal, but this does not imply class-conditional coverage.",
+      "OOD discrimination is weak across all seeds and does not support astrophysical anomaly detection.",
+      "The 52-feature schema and all validation-role hashes are identical across seeds."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "Address RRd class-wise performance and conformal undercoverage without weakening the acceptance criteria.",
+      "Improve or explicitly retain the weak OOD detector as experimental only.",
+      "Do not mark multi_seed_reproducibility true until all three seeds complete and the aggregate comparison passes its predeclared criteria.",
+      "Source-generation lineage and independent cross-survey evaluation remain separate blockers."
+    ],
+    "evidence": []
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "No model-seed stability claim until seeds 42, 43 and 44 are compared.",
+    "Keep the 52-feature seven-class model separate from the 42-feature 15-class production registry.",
+    "Do not weaken acceptance criteria to obtain a PASS.",
+    "No merge, release, tag or main-branch modification is authorized."
+  ]
+}

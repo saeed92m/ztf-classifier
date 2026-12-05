@@ -506,7 +506,9 @@ def mean_absolute_shap(values: Any) -> np.ndarray:
     raise ValueError(f"Unexpected SHAP output shape: {array.shape}")
 
 
-def train_models(curated: dict[str, pd.DataFrame], output_dir: Path) -> dict[str, Any]:
+def train_models(
+    curated: dict[str, pd.DataFrame], output_dir: Path, model_seed: int
+) -> dict[str, Any]:
     from lightgbm import LGBMClassifier
     from xgboost import XGBClassifier
     import xgboost as xgb
@@ -565,13 +567,13 @@ def train_models(curated: dict[str, pd.DataFrame], output_dir: Path) -> dict[str
             subsample=0.9, colsample_bytree=0.9, reg_lambda=1.0,
             objective="multi:softprob", num_class=len(CLASS_ORDER),
             eval_metric="mlogloss", tree_method="hist", n_jobs=2,
-            random_state=42,
+            random_state=model_seed,
         ),
         "lightgbm": LGBMClassifier(
             n_estimators=400, num_leaves=31, learning_rate=0.05,
             subsample=0.9, subsample_freq=1, colsample_bytree=0.9,
             class_weight="balanced", objective="multiclass",
-            random_state=42, n_jobs=2, verbosity=-1,
+            random_state=model_seed, n_jobs=2, verbosity=-1,
         ),
     }
     outputs: dict[str, Any] = {}
@@ -628,7 +630,7 @@ def train_models(curated: dict[str, pd.DataFrame], output_dir: Path) -> dict[str
 
     # OOD detection: fit an unsupervised detector on in-distribution train only.
     detector = IsolationForest(
-        n_estimators=300, contamination="auto", random_state=42, n_jobs=2
+        n_estimators=300, contamination="auto", random_state=model_seed, n_jobs=2
     )
     detector.fit(x_train)
     x_ood_eval = pd.concat([x_test, x_anom], ignore_index=True)
@@ -732,13 +734,15 @@ def train_models(curated: dict[str, pd.DataFrame], output_dir: Path) -> dict[str
     }
 
 
-def run(manifest_path: Path, data_dir: Path, output_dir: Path) -> dict[str, Any]:
+def run(
+    manifest_path: Path, data_dir: Path, output_dir: Path, model_seed: int = 42
+) -> dict[str, Any]:
     manifest = load_source_manifest(manifest_path)
     hashes = download_pinned_files(manifest, data_dir)
     splits = load_publisher_splits(manifest, data_dir)
     curated, quality = curate_splits(splits)
     output_dir.mkdir(parents=True, exist_ok=True)
-    metrics = train_models(curated, output_dir)
+    metrics = train_models(curated, output_dir, model_seed)
 
     # Save a compact, reproducible feature contract; no source IDs or raw data.
     (output_dir / "feature_schema.json").write_text(
@@ -753,6 +757,7 @@ def run(manifest_path: Path, data_dir: Path, output_dir: Path) -> dict[str, Any]
         "schema_version": "phase-alpha-starembed-experiment-v1",
         "status": "EXPERIMENTAL_MODEL_RUN_COMPLETE",
         "created_at_utc": datetime.now(UTC).isoformat(),
+        "model_seed": model_seed,
         "source_manifest_sha256": sha256_file(manifest_path),
         "dataset": manifest["source"],
         "dataset_revision": manifest["source"]["revision"],
@@ -805,11 +810,13 @@ def main() -> int:
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--data-dir", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
-    report = run(args.manifest, args.data_dir, args.output_dir)
+    report = run(args.manifest, args.data_dir, args.output_dir, args.seed)
     print(
-        "status={status} counts={counts} features={features}".format(
+        "status={status} seed={seed} counts={counts} features={features}".format(
             status=report["status"],
+            seed=report["model_seed"],
             counts=report["cohort_counts"],
             features=report["feature_count"],
         )
