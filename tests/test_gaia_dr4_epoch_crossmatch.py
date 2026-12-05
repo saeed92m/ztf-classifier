@@ -98,7 +98,6 @@ def test_match_sources_keeps_multiple_candidates_as_ambiguous():
     assert "gaia_dec_j2000_deg" in candidates.columns
 
 
-
 def test_three_way_association_preserves_positional_only_status():
     from scripts.experimental.crossmatch_gaia_dr4_epoch import (
         build_three_way_association,
