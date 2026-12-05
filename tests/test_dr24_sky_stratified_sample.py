@@ -35,7 +35,7 @@ class FakeCellCatalog:
                     "dec": 0.0,
                     "filtercode": "zg",
                     "ngoodobsrel": 5,
-                    "_healpix_29": 1000000000000000 + self.cell,
+                    "_healpix_29": (self.cell << 52) + 1,
                 }
             ]
         )
@@ -51,10 +51,9 @@ class FakeCatalog:
     def get_healpix_pixels(self):
         return [Pixel(3, cell) for cell in self.cells]
 
-    def pixel_search(self, pixels, fine=True):
-        assert fine is True
-        assert len(pixels) == 1
-        return FakeCellCatalog(pixels[0][1])
+    def get_partition(self, order, pixel):
+        assert order == 3
+        return FakeCellCatalog(pixel)
 
 
 def test_parent_cells_maps_nested_healpix_to_equal_area_parent():
