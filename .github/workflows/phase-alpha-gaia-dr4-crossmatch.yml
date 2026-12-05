@@ -8,7 +8,6 @@ on:
     paths:
       - "scripts/experimental/crossmatch_gaia_dr4_epoch.py"
       - "configs/scientific/phase_alpha_asassn41_gaia_crossmatch.json"
-      - "tests/test_gaia_dr4_epoch_crossmatch.py"
       - "requirements.lock"
       - "pyproject.toml"
 
