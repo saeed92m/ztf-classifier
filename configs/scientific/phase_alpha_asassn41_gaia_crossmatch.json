@@ -1,0 +1,257 @@
+{
+  "schema_version": "asassn-41-gaia-crossmatch-sample-v1",
+  "source_sample_artifact_id": 15459359384,
+  "source_sample_artifact_sha256": "72a3c88c325bd81a46ef9890434ee696ba32a9d4da0f13c6f84cba47c6f26f7a",
+  "candidate_csv_sha256": "586fd71159409b95275446673ae8cf8f21addfdf1f89fe69d12aa1ebdb4309f1",
+  "coordinate_epoch": "J2000",
+  "selection": "One row per source_id from the 90-object class-stratified sample, selected from DR24 g/r candidates with separation <= 1 arcsec and ngoodobsrel > 0.",
+  "search_radius_arcsec": 30,
+  "sources": [
+    {
+      "source_id": "ASASSN-V J014935.82+435239.8",
+      "source_class": "EW",
+      "ra_j2000_deg": 27.39925,
+      "dec_j2000_deg": 43.877722222222225
+    },
+    {
+      "source_id": "ASASSN-V J020732.81+100523.8",
+      "source_class": "RRAB",
+      "ra_j2000_deg": 31.886708333333335,
+      "dec_j2000_deg": 10.089944444444445
+    },
+    {
+      "source_id": "ASASSN-V J021701.36+364528.0",
+      "source_class": "EW",
+      "ra_j2000_deg": 34.25566666666666,
+      "dec_j2000_deg": 36.757777777777775
+    },
+    {
+      "source_id": "ASASSN-V J024805.61+575604.1",
+      "source_class": "CEP",
+      "ra_j2000_deg": 42.023375,
+      "dec_j2000_deg": 57.93447222222222
+    },
+    {
+      "source_id": "ASASSN-V J030129.20+032604.4",
+      "source_class": "DSCT",
+      "ra_j2000_deg": 45.37166666666666,
+      "dec_j2000_deg": 3.434555555555556
+    },
+    {
+      "source_id": "ASASSN-V J045518.11+395847.0",
+      "source_class": "CEP",
+      "ra_j2000_deg": 73.82545833333334,
+      "dec_j2000_deg": 39.97972222222222
+    },
+    {
+      "source_id": "ASASSN-V J054604.52+344528.1",
+      "source_class": "CEP",
+      "ra_j2000_deg": 86.51883333333333,
+      "dec_j2000_deg": 34.75780555555556
+    },
+    {
+      "source_id": "ASASSN-V J071827.32-110009.9",
+      "source_class": "RRC",
+      "ra_j2000_deg": 109.61383333333333,
+      "dec_j2000_deg": -11.00275
+    },
+    {
+      "source_id": "ASASSN-V J072056.32-193911.8",
+      "source_class": "ROT",
+      "ra_j2000_deg": 110.23466666666667,
+      "dec_j2000_deg": -19.653277777777777
+    },
+    {
+      "source_id": "ASASSN-V J074618.34-090506.4",
+      "source_class": "DSCT",
+      "ra_j2000_deg": 116.57641666666666,
+      "dec_j2000_deg": -9.085111111111111
+    },
+    {
+      "source_id": "ASASSN-V J075022.03+005317.2",
+      "source_class": "EW",
+      "ra_j2000_deg": 117.59179166666667,
+      "dec_j2000_deg": 0.8881111111111111
+    },
+    {
+      "source_id": "ASASSN-V J080443.74+481341.6",
+      "source_class": "RRAB",
+      "ra_j2000_deg": 121.18225,
+      "dec_j2000_deg": 48.22822222222222
+    },
+    {
+      "source_id": "ASASSN-V J080445.96+163421.7",
+      "source_class": "EA",
+      "ra_j2000_deg": 121.19149999999999,
+      "dec_j2000_deg": 16.572694444444444
+    },
+    {
+      "source_id": "ASASSN-V J091143.65+320228.4",
+      "source_class": "RRC",
+      "ra_j2000_deg": 137.931875,
+      "dec_j2000_deg": 32.04122222222222
+    },
+    {
+      "source_id": "ASASSN-V J104839.41+740224.3",
+      "source_class": "EW",
+      "ra_j2000_deg": 162.16420833333336,
+      "dec_j2000_deg": 74.04008333333333
+    },
+    {
+      "source_id": "ASASSN-V J115457.15-124621.8",
+      "source_class": "RRAB",
+      "ra_j2000_deg": 178.738125,
+      "dec_j2000_deg": -12.772722222222223
+    },
+    {
+      "source_id": "ASASSN-V J130713.93-294055.0",
+      "source_class": "RRAB",
+      "ra_j2000_deg": 196.80804166666667,
+      "dec_j2000_deg": -29.681944444444447
+    },
+    {
+      "source_id": "ASASSN-V J152442.75-135954.1",
+      "source_class": "DSCT",
+      "ra_j2000_deg": 231.178125,
+      "dec_j2000_deg": -13.99836111111111
+    },
+    {
+      "source_id": "ASASSN-V J162444.26-264618.6",
+      "source_class": "ROT",
+      "ra_j2000_deg": 246.1844166666666,
+      "dec_j2000_deg": -26.771833333333333
+    },
+    {
+      "source_id": "ASASSN-V J163459.61-013945.7",
+      "source_class": "ROT",
+      "ra_j2000_deg": 248.74837499999998,
+      "dec_j2000_deg": -1.6626944444444443
+    },
+    {
+      "source_id": "ASASSN-V J163706.32+633921.6",
+      "source_class": "EA",
+      "ra_j2000_deg": 249.27633333333333,
+      "dec_j2000_deg": 63.656
+    },
+    {
+      "source_id": "ASASSN-V J164413.93+371041.3",
+      "source_class": "RRC",
+      "ra_j2000_deg": 251.05804166666667,
+      "dec_j2000_deg": 37.17813888888889
+    },
+    {
+      "source_id": "ASASSN-V J165104.15+421110.9",
+      "source_class": "RRC",
+      "ra_j2000_deg": 252.76729166666672,
+      "dec_j2000_deg": 42.18636111111111
+    },
+    {
+      "source_id": "ASASSN-V J165723.08-094836.8",
+      "source_class": "SR",
+      "ra_j2000_deg": 254.34616666666665,
+      "dec_j2000_deg": -9.810222222222222
+    },
+    {
+      "source_id": "ASASSN-V J171037.04-245214.2",
+      "source_class": "SR",
+      "ra_j2000_deg": 257.6543333333334,
+      "dec_j2000_deg": -24.87061111111111
+    },
+    {
+      "source_id": "ASASSN-V J185307.33+131838.5",
+      "source_class": "M",
+      "ra_j2000_deg": 283.28054166666664,
+      "dec_j2000_deg": 13.310694444444445
+    },
+    {
+      "source_id": "ASASSN-V J191314.74-232855.3",
+      "source_class": "RRAB",
+      "ra_j2000_deg": 288.3114166666666,
+      "dec_j2000_deg": -23.482027777777777
+    },
+    {
+      "source_id": "ASASSN-V J192520.33-200534.7",
+      "source_class": "SR",
+      "ra_j2000_deg": 291.33470833333337,
+      "dec_j2000_deg": -20.092972222222222
+    },
+    {
+      "source_id": "ASASSN-V J192819.29+063511.8",
+      "source_class": "ROT",
+      "ra_j2000_deg": 292.080375,
+      "dec_j2000_deg": 6.586611111111111
+    },
+    {
+      "source_id": "ASASSN-V J193256.76-142325.8",
+      "source_class": "SR",
+      "ra_j2000_deg": 293.23650000000004,
+      "dec_j2000_deg": -14.3905
+    },
+    {
+      "source_id": "ASASSN-V J193438.47-010311.4",
+      "source_class": "SR",
+      "ra_j2000_deg": 293.66029166666664,
+      "dec_j2000_deg": -1.0531666666666668
+    },
+    {
+      "source_id": "ASASSN-V J193848.74-150929.8",
+      "source_class": "EA",
+      "ra_j2000_deg": 294.7030833333333,
+      "dec_j2000_deg": -15.158277777777778
+    },
+    {
+      "source_id": "ASASSN-V J194401.50+721238.1",
+      "source_class": "DSCT",
+      "ra_j2000_deg": 296.00625,
+      "dec_j2000_deg": 72.21058333333333
+    },
+    {
+      "source_id": "ASASSN-V J195132.57+035737.5",
+      "source_class": "EA",
+      "ra_j2000_deg": 297.88570833333335,
+      "dec_j2000_deg": 3.9604166666666667
+    },
+    {
+      "source_id": "ASASSN-V J195204.22+391058.6",
+      "source_class": "SR",
+      "ra_j2000_deg": 298.01758333333333,
+      "dec_j2000_deg": 39.182944444444445
+    },
+    {
+      "source_id": "ASASSN-V J202648.22+045712.2",
+      "source_class": "EW",
+      "ra_j2000_deg": 306.70091666666667,
+      "dec_j2000_deg": 4.953388888888889
+    },
+    {
+      "source_id": "ASASSN-V J213522.33-220044.4",
+      "source_class": "RRC",
+      "ra_j2000_deg": 323.84304166666664,
+      "dec_j2000_deg": -22.012333333333334
+    },
+    {
+      "source_id": "ASASSN-V J214006.92-265320.0",
+      "source_class": "RRC",
+      "ra_j2000_deg": 325.02883333333335,
+      "dec_j2000_deg": -26.88888888888889
+    },
+    {
+      "source_id": "ASASSN-V J223836.78+145914.6",
+      "source_class": "DSCT",
+      "ra_j2000_deg": 339.65325,
+      "dec_j2000_deg": 14.987388888888889
+    },
+    {
+      "source_id": "ASASSN-V J225844.97-062116.9",
+      "source_class": "RRC",
+      "ra_j2000_deg": 344.687375,
+      "dec_j2000_deg": -6.354694444444444
+    },
+    {
+      "source_id": "ASASSN-V J233752.45+222654.5",
+      "source_class": "EA",
+      "ra_j2000_deg": 354.4685416666667,
+      "dec_j2000_deg": 22.44847222222222
+    }
+  ]
+}
