@@ -1,6 +1,4 @@
 import numpy as np
-import pandas as pd
-import pytest
 
 from scripts.experimental.train_starembed_phase_alpha import (
     abstention_metrics,
