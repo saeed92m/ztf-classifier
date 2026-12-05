@@ -150,15 +150,23 @@ def feature_record(
         value = float(values[name])
         ordered_values[name] = value if math.isfinite(value) else None
 
+    input_hash = canonical_input_hash(frame)
     feature_payload = {
         "schema_version": DR24_FEATURE_SCHEMA_VERSION,
         "objectid": int(frame["objectid"].iloc[0]),
+        "source_id": identity["source_id"],
+        "source_class": identity["source_class"],
+        "filtercode": identity["filtercode"],
+        "fieldid": int(frame["fieldid"].iloc[0]),
+        "rcid": int(frame["rcid"].iloc[0]),
+        "filterid": int(frame["filterid"].iloc[0]),
+        "canonical_input_sha256": input_hash,
+        "physical_identity_confirmed": False,
         "parameters": parameters,
         "feature_order_sha256": diagnostics["feature_order_sha256"],
         "feature_names": names,
         "values": ordered_values,
     }
-    input_hash = canonical_input_hash(frame)
     output_hash = canonical_json_sha256(feature_payload)
     filter_id = int(frame["filterid"].iloc[0])
     band = DR24_FILTERS[filter_id]
@@ -190,6 +198,7 @@ def feature_record(
         "classification_status": "NOT_EVALUATED",
         "model_inference_performed": False,
         "source_mapping_ambiguous": bool(identity["source_mapping_ambiguous"]),
+        "physical_identity_confirmed": False,
     }
     record.update(ordered_values)
 
@@ -203,9 +212,11 @@ def feature_record(
         "raw_epochs_mutated": diagnostics["raw_epochs_mutated"],
         "raw_epochs_deleted": diagnostics["raw_epochs_deleted"],
         "classification_status": diagnostics["classification_status"],
-        "g": diagnostics["bands"]["g"],
-        "r": diagnostics["bands"]["r"],
+        "physical_identity_confirmed": False,
     }
+    for band, band_diagnostics in diagnostics["bands"].items():
+        for key, value in band_diagnostics.items():
+            diag_record[f"{band}_{key}"] = value
     return record, diag_record
 
 
@@ -227,7 +238,14 @@ def evaluate(lightcurve_archive: Path, source_archive: Path, output_dir: Path) -
     if missing:
         raise ValueError(f"Epoch table missing columns: {sorted(missing)}")
 
+    retrieval_manifest = provenance["retrieval_manifest"]
+    if retrieval_manifest.get("objects_returned") != 129:
+        raise ValueError("Retrieval manifest does not report 129 returned OIDs.")
+    if retrieval_manifest.get("missing_oids"):
+        raise ValueError("Retrieval manifest reports missing OIDs.")
     object_ids = set(epochs["objectid"].astype("int64").unique().tolist())
+    if len(epochs) != 52347:
+        raise ValueError(f"Expected 52,347 epoch rows, received {len(epochs)}.")
     identity_map = source_mapping(candidates, object_ids)
     if len(object_ids) != 129:
         raise ValueError(f"Expected 129 OIDs, received {len(object_ids)}.")
@@ -332,7 +350,7 @@ def evaluate(lightcurve_archive: Path, source_archive: Path, output_dir: Path) -
         "status": "COMPLETE_BOUNDED_EXPERIMENTAL_FEATURE_EXTRACTION",
         "source": "IRSA ZTF DR24 Lightcurves HATS",
         "source_release": "DR24",
-        "source_artifact_sha256": provenance["lightcurve_archive_sha256"],
+        "lightcurve_artifact_sha256": provenance["lightcurve_archive_sha256"],
         "candidate_artifact_sha256": provenance["source_archive_sha256"],
         "candidate_csv_sha256": provenance["candidate_csv_sha256"],
         "epochs_csv_sha256": provenance["epochs_csv_sha256"],
