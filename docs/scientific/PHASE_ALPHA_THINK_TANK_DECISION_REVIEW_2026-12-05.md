@@ -592,3 +592,34 @@ Primary and authoritative sources reviewed on 2026-12-05:
 **Phase Alpha remains OPEN.** The scientifically defensible path is now explicit. The next critical actions are: (1) obtain an immutable and rights-reviewed BTS/TNS snapshot, (2) establish DR24 reference-image epochs and object identity groups, and (3) replace the biased lexicographic smoke sample with an auditable sky-stratified light-curve sample.
 
 No scientific gate is marked PASS by source retrieval alone. No real-data training should begin until the cohort and experiment-registration gates pass. No baseline, production model, main branch, or release is changed by this review.
+
+
+## 2.1 Think-tank operating model from the supplied project source
+
+The supplied 16-seat proposal defines capacity for 16 specialist roles; it does not require all 16 roles to attend every working session. Its recommended meeting pattern is:
+
+- 7–9 roles for recurring decisions and project priority;
+- 3–5 roles for focused specialist reviews;
+- 6–10 roles for cross-disciplinary brainstorming;
+- all 16 roles for stage reviews and red-team evaluation.
+
+The Founder / Project Owner is a separate decision role, not one of the 16 specialist seats. This review follows that separation: scientific specialists advise on scientific validity, engineering roles advise on implementation, and the Project Owner retains scope, resource, and rights decisions.
+
+## 2.2 CIN cannot replace source qualification in Alpha
+
+The supplied Cosmic Intelligence Network architecture is a proposed independent subsystem. Its specification separates:
+
+1. raw individual contributions;
+2. quality-controlled contributions;
+3. aggregated community assessments;
+4. expert annotations and adjudications;
+5. research-ready annotations;
+6. scientifically validated evidence.
+
+Its minimum quality controls include independently validated gold-standard tasks, repeated independent assessments, blind presentation where practical, task-specific contributor calibration, and preservation of disagreement. Consensus algorithms must be evaluated against expert-reviewed references. A fixed number of votes does not guarantee reliability.
+
+The CIN specification explicitly states that community consensus does not automatically become scientific ground truth and that annotations must not be introduced into the frozen benchmark merely because the community agrees.
+
+**Alpha decision:** do not implement CIN, use community voting, or generate new human labels as a shortcut to close A1/A2/A5/A11. CIN may later create a separately governed annotation source. Before any model use, it needs its own validation study against appropriate independent references, with reliability, task-presentation sensitivity, selection bias, correlated errors, and generalisation measured. Raw contributions and aggregated results must remain separate and traceable.
+
+This respects the source document's stated relationship: ZTF Classifier and CIN must remain independently useful, and neither may treat the other as an unquestionable source of truth.
