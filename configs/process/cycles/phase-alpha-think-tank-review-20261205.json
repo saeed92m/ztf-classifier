@@ -103,7 +103,8 @@
       "The cumulative lifecycle gate is a mandatory repository contract for meaningful pull requests.",
       "A process-contract failure must be fixed by adding accurate evidence, not by weakening the gate.",
       "Source retrieval, metadata smoke tests, catalogue labels, model outputs and CI success are distinct evidence types.",
-      "No source is approved for Preview 6 model training until source rights, label semantics, physical identity, taxonomy, split integrity and independent evaluation requirements are satisfied."
+      "No source is approved for Preview 6 model training until source rights, label semantics, physical identity, taxonomy, split integrity and independent evaluation requirements are satisfied.",
+      "PR #369 artifact 15923740873 was downloaded and independently re-hashed against GitHub digest 08ebbf8d239188e2b23fa687d387002c5b13198635144833bc126e1a8df7d63f. The 270-object ASASSN-V sample contains 30 objects in each of nine classes; DR24 returned 1,714 candidate rows and 202 selected OIDs across 117 source groups. Identity and training approvals remain NOT_GRANTED; no light curves or model training were performed."
     ]
   },
   "regression": {
