@@ -184,19 +184,20 @@
 
 | Task | Status | Evidence / blocker |
 |---|---|---|
-| 1. Lifecycle contract | NOT_STARTED | CI failure reproduced in PR #380; current validator rejects PARTIAL and IN_PROGRESS states |
-| 2. Dependency remediation | IN_PROGRESS | PR #381; Ruff import-order failure identified |
-| 3. DR24 sample/QC | IN_PROGRESS | PR #380; 200-OID retrieval/QC artifact and exact-head CI need completion |
-| 4. Labelled cohort | BLOCKED | No accepted cohort manifest; candidate source lanes have unresolved scientific qualification |
-| 5. Identity/splits | PARTIAL | Gaia/DR24 candidates exist; physical identity is not confirmed |
-| 6. Real-data models | BLOCKED | Three-seed StarEmbed experiment exists; no accepted Preview 6 cohort |
-| 7. Scientific validation | BLOCKED | Calibration, abstention, anomaly and independent evaluation are not accepted end-to-end |
-| 8. Product workflow | PARTIAL | Preview 5.5 and DR24 feature pilot exist; full installed scientific workflow is not evidenced |
-| 9. Final acceptance | BLOCKED | No WKS claim is PASS; clean Windows and Park demonstration evidence are outstanding |
+| 1. Lifecycle contract | IN_PROGRESS | PR #380 adds `PARTIAL` metrics with reasons and `IN_PROGRESS` regression state. Scientific Validation contract job passed on commit `2275dcad`; full CI test suite is still running. |
+| 2. Dependency remediation | IN_PROGRESS | PR #381: format, lint, lifecycle gate, test suite (918 passed, 14 skipped), runtime smoke and package build passed. Dependency audit is still running. |
+| 3. DR24 sample/QC | IN_PROGRESS | Workflow #47567080228 completed: 200/200 OIDs, 22,713 raw epochs, 20/20 batches, no missing OIDs or catalogue/payload mismatches. Artifact SHA-256 `d3689c3a3231e82a63a52eb95acbe9121229ec7242aa9da21f1d2537f812e088`. Supplemental zero-release/empty, crowded-field, HATS-boundary and independent-repeat evidence remains outstanding. |
+| 4. Labelled cohort | IN_PROGRESS | PR #363 adds source-group diagnostics for `(source, id_source)`; full source-backed audit run #47571818704 is in progress. ALeRCE remains weak/reference-labelled; no cohort approval is granted. |
+| 5. Identity/splits | PARTIAL | Gaia/DR24 positional candidates exist; 6 ambiguous cases in the 41-source pilot. No physical identity is confirmed. |
+| 6. Real-data models | BLOCKED | StarEmbed three-seed experiment exists but is not an accepted Preview 6 cohort. ALeRCE source-group counts and split feasibility are pending. |
+| 7. Scientific validation | BLOCKED | Calibration, abstention, anomaly detection and independent evaluation are not accepted end-to-end. |
+| 8. Product workflow | PARTIAL | Preview 5.5 and DR24 feature pilot exist; full installed scientific workflow and clean-machine acceptance are not evidenced. |
+| 9. Final acceptance | BLOCKED | No WKS claim is PASS; clean Windows acceptance and Park demonstration evidence are outstanding. |
 
-## Stop Conditions and Owner Inputs
+## Execution Notes
 
-- Stop before merge to `main`, release publication, tag creation, or changes to frozen artifacts.
-- Stop before any dataset use if its published terms conflict with the intended non-commercial research use.
-- Request the owner's decision only where the choice changes taxonomy, scientific interpretation, product scope or external distribution terms.
-- A task is complete only after its acceptance evidence is attached and independently inspectable.
+- All current changes are isolated in existing PR branches. No PR has been merged to `main`.
+- The 200-OID DR24 artifact is a bounded diagnostic, not a population sample, physical-source catalogue, or training cohort.
+- The ALeRCE audit must report group counts before we decide whether a 3-fold or 5-fold split is feasible. A catalogue group is a leakage-control proxy, not physical identity.
+- The CPVS discrepancy remains in its separate audit lane and is not silently closed by Preview 6 work.
+
