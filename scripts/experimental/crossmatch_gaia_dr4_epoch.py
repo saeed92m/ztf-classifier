@@ -376,37 +376,62 @@ def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
     if not 1.0 <= radius <= 60.0:
         raise ValueError("Search radius must be between 1 and 60 arcsec.")
 
+    candidate_frame, artifact_sha, candidate_csv_sha = download_candidate_csv(sample)
     adql = build_adql(sources, radius)
     gaia = query_gaia(adql)
     candidates, summaries = match_sources(sources, gaia, radius)
+    triad_candidates, triad_summaries = build_three_way_association(
+        candidate_frame, candidates, summaries
+    )
     output_dir.mkdir(parents=True, exist_ok=True)
     candidates_path = output_dir / "gaia_dr4_epoch2000_candidates.csv"
     summaries_path = output_dir / "gaia_dr4_epoch2000_match_summary.csv"
+    triad_candidates_path = output_dir / "dr24_oid_gaia_three_way_candidates.csv"
+    triad_summaries_path = output_dir / "dr24_oid_gaia_three_way_summary.csv"
     adql_path = output_dir / "gaia_dr4_crossmatch.adql"
     candidates.to_csv(candidates_path, index=False, lineterminator="\n")
     summaries.to_csv(summaries_path, index=False, lineterminator="\n")
+    triad_candidates.to_csv(triad_candidates_path, index=False, lineterminator="\n")
+    triad_summaries.to_csv(triad_summaries_path, index=False, lineterminator="\n")
     adql_path.write_text(adql + "\n", encoding="utf-8")
 
     report = {
-        "schema_version": "gaia-dr4-epoch-aware-crossmatch-v1",
+        "schema_version": "gaia-dr4-epoch-aware-crossmatch-v2",
         "retrieved_at_utc": datetime.now(UTC).isoformat(),
         "source_sample": sample,
         "source_sample_sha256": sha256_file(sample_path),
+        "source_candidate_artifact": {
+            "artifact_id": sample["source_sample_artifact_id"],
+            "archive_sha256": artifact_sha,
+            "candidate_csv_path": sample["candidate_csv_path"],
+            "candidate_csv_sha256": candidate_csv_sha,
+            "selected_rows": int(len(triad_candidates)),
+            "distinct_dr24_oids": int(triad_candidates["dr24_oid"].nunique()),
+            "distinct_asassn_sources": int(triad_candidates["source_id"].nunique()),
+        },
         "gaia_release": GAIA_RELEASE,
         "gaia_license": GAIA_LICENSE,
         "gaia_attribution": "Gaia Collaboration, Gaia DR4; ESA/Gaia; use under CC BY-NC 3.0 IGO terms.",
         "tap_endpoint": GAIA_TAP,
         "query_sha256": hashlib.sha256(adql.encode("utf-8")).hexdigest(),
         "query_rows": int(len(gaia)),
-        "candidate_rows": int(len(candidates)),
-        "source_rows": int(len(summaries)),
+        "gaia_candidate_rows": int(len(candidates)),
+        "gaia_source_rows": int(len(summaries)),
+        "dr24_oid_candidate_rows": int(len(triad_candidates)),
+        "three_way_source_rows": int(len(triad_summaries)),
         "proper_motion_propagation": "Gaia astrometry propagated from each row's ref_epoch to J2000.0 with Astropy SkyCoord.apply_space_motion when both PM components are present.",
-        "uncertainty_note": "Propagated coordinate uncertainties are approximate diagonal quadrature only. Covariance terms and ASAS-SN source-position uncertainties are not available in this sample.",
-        "identity_limit": "All Gaia rows are positional candidates only. No source is assigned a confirmed physical identity. The 30-arcsec search radius can miss extreme proper-motion objects.",
+        "uncertainty_note": "Propagated Gaia coordinate uncertainties are approximate diagonal quadrature only. Covariance terms and ASAS-SN source-position uncertainties are not available in this sample.",
+        "identity_limit": "All associations are positional candidates only. DR24 object-position epoch is not established by the candidate table. No source is assigned a confirmed physical identity. The 30-arcsec search radius can miss extreme proper-motion objects.",
         "classifier_labels_used": False,
         "outputs": {},
     }
-    for path in (candidates_path, summaries_path, adql_path):
+    for path in (
+        candidates_path,
+        summaries_path,
+        triad_candidates_path,
+        triad_summaries_path,
+        adql_path,
+    ):
         report["outputs"][path.name] = {
             "size_bytes": path.stat().st_size,
             "sha256": sha256_file(path),
