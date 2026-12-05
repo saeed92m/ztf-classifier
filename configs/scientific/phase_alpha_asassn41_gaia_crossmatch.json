@@ -253,5 +253,6 @@
       "ra_j2000_deg": 354.4685416666667,
       "dec_j2000_deg": 22.44847222222222
     }
-  ]
+  ],
+  "candidate_csv_path": "stratified/wks02_leaves_dr24_oid_candidates.csv"
 }
