@@ -88,6 +88,9 @@ def test_build_sample_is_deterministic_and_has_one_oid_per_stratum(monkeypatch):
     assert len(set(first["oids"])) == 5
     assert len(first["sampling_design"]["selected_strata"]) == 5
     assert first["sampling_design"]["population_prevalence_estimation"] is False
+    assert len(first["sampling_design"]["catalog_schema_sha256"]) == 64
+    assert len(first["sampling_design"]["partition_pixels_sha256"]) == 64
+    assert len(first["sampling_design"]["available_strata_sha256"]) == 64
     assert first["classification_status"] == "NOT_EVALUATED"
     assert first["physical_identity_confirmed"] is False
 
