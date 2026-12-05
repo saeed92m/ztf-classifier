@@ -38,24 +38,24 @@
   "measurement": {
     "metrics": {
       "correctness": {
-        "status": "IN_PROGRESS",
-        "reason": "The seed-43 and seed-44 workflow matrix is running."
+        "status": "NOT_MEASURED",
+        "reason": "The seed-43 and seed-44 workflow matrix is running. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
       },
       "reproducibility": {
-        "status": "PARTIAL",
-        "reason": "Seed-42 is complete. The same dataset and validation roles are pinned for seeds 43 and 44."
+        "status": "NOT_MEASURED",
+        "reason": "Seed-42 is complete. The same dataset and validation roles are pinned for seeds 43 and 44. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
       },
       "scientific_validity": {
-        "status": "NOT_VERIFIED",
-        "reason": "Multi-seed stability does not resolve source-generation lineage or provide independent astrophysical ground truth."
+        "status": "NOT_MEASURED",
+        "reason": "Multi-seed stability does not resolve source-generation lineage or provide independent astrophysical ground truth. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
       },
       "coverage": {
-        "status": "IN_PROGRESS",
-        "reason": "Class-wise and conformal coverage comparisons across seeds are pending."
+        "status": "NOT_MEASURED",
+        "reason": "Class-wise and conformal coverage comparisons across seeds are pending. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
       },
       "reliability": {
-        "status": "IN_PROGRESS",
-        "reason": "The multi-seed workflow and artifact upload have not completed."
+        "status": "NOT_MEASURED",
+        "reason": "The multi-seed workflow and artifact upload have not completed. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
       }
     },
     "metrics_detail": {
@@ -76,7 +76,7 @@
     "trade_off": "Changing model seeds measures model stochasticity, not dataset/source shift or independent scientific validity. The source lineage and OOD limitations remain."
   },
   "validation": {
-    "status": "IN_PROGRESS",
+    "status": "BLOCKED",
     "scientific_gate_affected": true,
     "blocker": "Seed-43 and seed-44 artifacts have not yet completed. No multi-seed stability conclusion is available.",
     "evidence": [
@@ -90,8 +90,10 @@
     "root_causes": []
   },
   "knowledge_extraction": {
-    "status": "PENDING",
-    "findings": []
+    "status": "UNRESOLVED",
+    "findings": [
+      "Seed-43 and seed-44 training artifacts are pending. No three-seed stability conclusion is available."
+    ]
   },
   "regression": {
     "status": "BLOCKED",
