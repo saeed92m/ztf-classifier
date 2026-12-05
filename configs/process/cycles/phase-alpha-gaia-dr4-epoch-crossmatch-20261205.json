@@ -80,7 +80,7 @@
       "gaia_release": "Gaia DR4",
       "gaia_terms": "CC BY-NC 3.0 IGO",
       "identity_status": "NOT_CONFIRMED",
-      "three_way_workflow_status": "ARTIFACT_GENERATED; JOB_FAILED_AFTER_OUTPUT_DUE_TO_REPORT_SUMMARY_KEY_ERROR",
+      "three_way_workflow_status": "SUCCESS_ON_FINAL_RERUN",
       "three_way_artifact_id": 15946081968,
       "three_way_artifact_zip_sha256": "53873e24f35134d2c6e586d67d58d5c783c17d0ee8daa8854995b696a581a877",
       "three_way_candidate_rows": 129,
@@ -97,7 +97,18 @@
       "gaia_query_attempts": 1,
       "gaia_query_http_statuses": [
         200
-      ]
+      ],
+      "final_three_way_workflow_run_id": 47552521812,
+      "final_three_way_artifact_id": 15946551424,
+      "final_three_way_artifact_zip_sha256": "78de8872e686bcb8ab9d9ddc41f4df517311059618e57431e371074412e34ece",
+      "final_three_way_run_status": "SUCCESS",
+      "final_three_way_output_hashes": {
+        "dr24_oid_gaia_three_way_candidates.csv": "977a87d0243f7e36d604502fbaab61f02bbaa59c2786e7c83b5bd30b0f544260",
+        "dr24_oid_gaia_three_way_summary.csv": "52b817a350937b0a471354ae518ee9982889953b3922909c5226df10160c7588",
+        "gaia_dr4_crossmatch.adql": "ac467e99ec8783420ec31dc8d7f0b97e2317d0bedbaa15ff3db6c656d708b57a",
+        "gaia_dr4_epoch2000_candidates.csv": "c830399824956cda1363cefbb9e9fcedc7fa63eff23a2e9b5dcdb0a5ef0a6e67",
+        "gaia_dr4_epoch2000_match_summary.csv": "b8db9562085ebd84bd4affc1995cd639f436f62f5973ff0f1a0b05aaed765201"
+      }
     },
     "trade_off": "The Gaia candidate search improves astrometric evidence but cannot establish physical identity without source-position uncertainty, DR24 epoch semantics and a full three-way association. The first run did not retain propagated Gaia coordinates; the current workflow adds those coordinates and the DR24 OID join."
   },
@@ -115,7 +126,10 @@
       "The three-way workflow 47550860542 generated artifact 15946081968; ZIP SHA-256 53873e24f35134d2c6e586d67d58d5c783c17d0ee8daa8854995b696a581a877.",
       "The artifact contains 129 DR24 OID rows across 41 sources. 123 OID rows have a unique Gaia candidate and are within 1 arcsec of its propagated J2000 position; six OID rows remain ambiguous because one ASAS-SN source has multiple Gaia candidates within 1 arcsec.",
       "The Gaia TAP request succeeded on HTTP 200. The job failed only after writing the complete output because the final console summary referenced obsolete report keys; a code fix was committed to print the current manifest counters.",
-      "These are J2000 positional-consistency results only. DR24 OID position epoch and ASAS-SN coordinate uncertainty remain unresolved; physical_identity_confirmed remains false."
+      "These are J2000 positional-consistency results only. DR24 OID position epoch and ASAS-SN coordinate uncertainty remain unresolved; physical_identity_confirmed remains false.",
+      "The fixed final rerun completed successfully in workflow 47552521812; artifact 15946551424; ZIP SHA-256 78de8872e686bcb8ab9d9ddc41f4df517311059618e57431e371074412e34ece.",
+      "The final artifact independently reproduces 129 DR24 OID rows across 41 sources: 123 rows are within 1 arcsec of a unique Gaia candidate propagated to J2000, and six rows remain ambiguous for one source.",
+      "All 129 rows retain physical_identity_confirmed=false. Gaia TAP returned HTTP 200 on the first attempt."
     ]
   },
   "failure_analysis": {
@@ -143,7 +157,8 @@
   "regression": {
     "status": "BLOCKED",
     "open_blockers": [
-      "Verify the rerun of the fixed summary step and compare its output hashes with the already inspected artifact 15946081968.",
+      "Establish DR24 OID position epoch semantics and ASAS-SN source-coordinate uncertainties before confirming physical identity.",
+      "Review the six ambiguous OID rows for the source with multiple Gaia candidates.",
       "Establish DR24 object-position epoch semantics and ASAS-SN source-coordinate uncertainty before identity decisions.",
       "Review crowded-field and multiple-candidate cases individually.",
       "Do not use these candidate matches as confirmed training identities until the identity ledger passes."
