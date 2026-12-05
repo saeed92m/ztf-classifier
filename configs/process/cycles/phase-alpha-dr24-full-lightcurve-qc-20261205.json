@@ -39,23 +39,23 @@
     "metrics": {
       "correctness": {
         "status": "NOT_MEASURED",
-        "reason": "The five-OID smoke passed. The 129-OID batched full-lightcurve retrieval is in progress. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
+        "reason": "The 129-OID payload was retrieved and validated against catalogue nepochs. This is a bounded class-stratified pilot, not a population-level correctness claim."
       },
       "reproducibility": {
         "status": "NOT_MEASURED",
-        "reason": "The 129-OID list, source artifact and candidate CSV hashes are pinned. Retrieval is divided into deterministic ten-OID batches. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
+        "reason": "All 13 indexed batches completed on the pinned OID list. The artifact, sample manifest and output hashes are recorded."
       },
       "scientific_validity": {
         "status": "NOT_MEASURED",
-        "reason": "The 129-OID full retrieval and QC result has not yet been inspected; this is a class-stratified pilot, not a representative sky-stratified DR24 sample. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
+        "reason": "Source-native QC diagnostics are complete for the pilot; population representativeness, identity, feature-selection bias and independent validation remain open."
       },
       "coverage": {
         "status": "NOT_MEASURED",
-        "reason": "The pilot covers 41 ASAS-SN sources and 129 g/r OID candidates. It does not represent the full DR24 object population. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
+        "reason": "Both filter IDs are present, but the sample is class-stratified and not sky-stratified. Per-class observation counts and quality retention differ."
       },
       "reliability": {
         "status": "NOT_MEASURED",
-        "reason": "The workflow writes progress after each batch and preserves partial artifacts on failure. Full completion remains pending. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
+        "reason": "All 129 OIDs returned with no missing IDs, failed batches or epoch-count mismatches. No raw row filtering was applied."
       }
     },
     "metrics_detail": {
@@ -80,8 +80,135 @@
         1
       ],
       "129_oid_batched_workflow_run_id": 47551108668,
-      "129_oid_batched_workflow_status": "IN_PROGRESS",
-      "sample_design_limit": "Class-stratified ASAS-SN/DR24 identity pilot; not a sky-stratified sample of the full DR24 population."
+      "129_oid_batched_workflow_status": "SUCCESS",
+      "sample_design_limit": "Class-stratified ASAS-SN/DR24 identity pilot; not a sky-stratified sample of the full DR24 population.",
+      "129_oid_artifact_id": 15946711240,
+      "129_oid_artifact_zip_sha256": "3da31936abe7170c442d4845a83377ad70d14e92e730825f94ff6e1f74d027f6",
+      "sample_manifest_sha256": "e3d74baeae0350806031183224a278189c4e2285c23205d483ebfc1cc7fa082d",
+      "returned_oids": 129,
+      "missing_oids": 0,
+      "epoch_rows": 52347,
+      "payload_rows_match_catalog_nepochs": {
+        "matched": 129,
+        "total": 129
+      },
+      "all_hmjd_finite": true,
+      "all_mag_finite": true,
+      "all_magerr_finite": true,
+      "all_magerr_positive": true,
+      "duplicate_hmjd_rows": 0,
+      "filterid_mapping": {
+        "1": "g",
+        "2": "r"
+      },
+      "filterid_oid_counts": {
+        "1": 65,
+        "2": 64
+      },
+      "filterid_epoch_counts": {
+        "1": 22068,
+        "2": 30279
+      },
+      "catflags": {
+        "total_rows": 52347,
+        "zero": 45715,
+        "nonzero": 6632,
+        "bit15_set": 5582,
+        "bit15_clear": 46765,
+        "other_nonzero_flags_with_bit15_clear": 1050,
+        "strict_clean_fraction": 0.873307,
+        "likely_usable_fraction": 0.893365,
+        "flag_values": {
+          "0": 45715,
+          "1": 12,
+          "16": 3,
+          "32": 56,
+          "256": 977,
+          "516": 1,
+          "532": 1,
+          "32768": 5503,
+          "32769": 9,
+          "32800": 7,
+          "33024": 44,
+          "65535": 19
+        }
+      },
+      "row_count_per_oid": {
+        "min": 6,
+        "median": 255,
+        "mean": 405.790698,
+        "max": 2007,
+        "under_20": 8,
+        "under_50": 28,
+        "under_100": 51,
+        "under_200": 60,
+        "under_500": 90
+      },
+      "time_coverage_days": {
+        "min": 52.94898,
+        "median": 2654.84503,
+        "mean": 2275.78253,
+        "max": 2771.59554
+      },
+      "cadence_days": {
+        "median_of_per_oid_medians": 2.002785,
+        "median_of_per_oid_max_gaps": 243.35815,
+        "max_gap": 1445.10215
+      },
+      "source_class_counts": {
+        "RRC": {
+          "sources": 7,
+          "oids": 31,
+          "epochs": 13168
+        },
+        "EA": {
+          "sources": 5,
+          "oids": 18,
+          "epochs": 9946
+        },
+        "EW": {
+          "sources": 5,
+          "oids": 20,
+          "epochs": 8450
+        },
+        "RRAB": {
+          "sources": 5,
+          "oids": 12,
+          "epochs": 5543
+        },
+        "CEP": {
+          "sources": 3,
+          "oids": 12,
+          "epochs": 5351
+        },
+        "SR": {
+          "sources": 6,
+          "oids": 11,
+          "epochs": 3102
+        },
+        "M": {
+          "sources": 1,
+          "oids": 4,
+          "epochs": 2680
+        },
+        "DSCT": {
+          "sources": 5,
+          "oids": 11,
+          "epochs": 2096
+        },
+        "ROT": {
+          "sources": 4,
+          "oids": 10,
+          "epochs": 2011
+        }
+      },
+      "shared_oid_mappings": 0,
+      "row_filtering_performed": false,
+      "outputs": {
+        "epochs_sha256": "922033b22542c5831c1c514a7b687fee0df86373ae81db1fd78896e153d2e80d",
+        "qc_summary_sha256": "e8f8e11c41555ff0710bae2024a789c0cf692a3c09cea2711581bd9b7afe588b",
+        "payload_summary_sha256": "60652f05b84b8bf6be04d984bc4b8caf698eeaab07d0ba9a588e2e1ea8b7a294"
+      }
     },
     "trade_off": "Small OID batches reduce query size and preserve progress, but they do not make the selected 41-source pilot representative of DR24. The first 5-OID smoke had only filterid=1; two-band and filter semantics require inspection in the 129-OID result."
   },
@@ -95,32 +222,44 @@
       "All five smoke OIDs used filterid=1; no two-band conclusion was drawn.",
       "The 129-OID source candidate table contains 129 distinct OIDs from 41 sources under the pinned g/r, <=1 arcsec, ngoodobsrel>0 selection.",
       "The initial single-query 129-OID attempt was cancelled after excessive runtime; the replacement uses 13 deterministic indexed batches of at most ten OIDs.",
-      "The current batch workflow writes dr24_retrieval_progress.json after each batch and retains partial evidence if a later batch fails."
+      "The current batch workflow writes dr24_retrieval_progress.json after each batch and retains partial evidence if a later batch fails.",
+      "The 129-OID batched workflow 47551108668 completed successfully and uploaded artifact 15946711240; ZIP SHA-256 3da31936abe7170c442d4845a83377ad70d14e92e730825f94ff6e1f74d027f6.",
+      "All 13 indexed batches completed. 129/129 OIDs returned; no missing OIDs; 52,347 epoch rows; all 129 payload row counts match catalogue nepochs.",
+      "All 52,347 rows have finite HMJD, finite magnitude, finite positive magerr; no duplicate HMJD rows were found within OIDs.",
+      "filterid 1 maps to g and filterid 2 maps to r. The sample has 65 g OIDs and 64 r OIDs; 22,068 g epochs and 30,279 r epochs.",
+      "catflags strict-clean count is 45,715/52,347 (87.33%). Bit-15-clear likely-usable count is 46,765/52,347 (89.34%). These are diagnostics; raw rows were not filtered.",
+      "The sample includes 41 sources in nine classes. OID counts and quality retention vary by class. 28 OIDs have fewer than 50 epochs and 51 have fewer than 100.",
+      "Median HMJD baseline is 2,654.85 days; median per-OID median cadence is 2.00 days; median per-OID maximum gap is 243.36 days. The sample is class-stratified, not a sky-stratified DR24 population sample.",
+      "All 129 selected OIDs map to one source each in this candidate table; no shared OID mapping was found."
     ]
   },
   "failure_analysis": {
     "status": "SUPPORTED",
     "root_causes": [
-      "The original 129-OID single id_search query was too large for the observed HATS retrieval latency and did not produce a timely artifact.",
-      "The five-OID smoke sample was too small and included only filterid=1; it could not validate two-band semantics.",
-      "The 90-source candidate pilot is class-stratified and not a representative sky-stratified DR24 population sample."
+      "The initial 129-OID single query was too slow; deterministic ten-OID batches completed successfully.",
+      "The 129-OID class-stratified pilot has uneven epoch counts and time coverage. Some OIDs have fewer than 20 observations or short baselines.",
+      "Quality retention differs across source classes. Strict-clean and bit-15-clear policies produce different retention rates.",
+      "The pilot is not a representative sky-stratified sample, so class/cadence/quality results cannot be generalized to all DR24."
     ]
   },
   "knowledge_extraction": {
     "status": "SUPPORTED",
     "findings": [
-      "DR24 full-lightcurve retrieval must use the objectid index; do not scan the full HATS table.",
-      "The observed five-OID retrieval validates connectivity and payload structure only.",
-      "Catalogue nepochs and payload row counts must be compared per OID.",
-      "Filter IDs, HMJD semantics and catflags must be validated from source-native metadata, not inferred from a small sample.",
-      "Batch-level progress and missing-ID ledgers are required for long HATS retrievals."
+      "The HATS objectid index supports successful bounded retrieval of all 129 pinned OIDs in 13 batches.",
+      "All payload epoch counts match catalogue nepochs for the 129 OIDs.",
+      "Raw HMJD, magnitude, magnitude error and catflags values are finite for all 52,347 rows; all magnitude errors are positive.",
+      "filterid 1 maps to g and 2 maps to r; both bands are represented.",
+      "Strict-clean catflags==0 retains 87.33% of rows; bit-15-clear likely-usable retains 89.34%. The difference is 1,050 rows with nonzero flags but bit 15 clear.",
+      "Observation counts, time baselines, cadence gaps and QC retention vary by class. This is a selection-bias warning, not a representative population estimate.",
+      "No raw rows were filtered or modified; the artifact is diagnostic only."
     ]
   },
   "regression": {
     "status": "BLOCKED",
     "open_blockers": [
-      "Inspect the completed 129-OID artifact and verify all requested OIDs, epoch counts, filters, HMJD, mag, magerr and catflags.",
-      "Calculate strict and permissive QC sensitivity and per-reason exclusion counts.",
+      "Build a deterministic sky-stratified DR24 population sample and repeat QC.",
+      "Quantify class/cadence/magnitude/quality selection bias on a representative population sample.",
+      "Validate how each catflags bit affects each planned feature; do not use the pilot thresholds as a production acceptance policy.",
       "Evaluate cadence, magnitude, filter and source-class selection bias.",
       "Build a deterministic sky-stratified DR24 population sample after the pilot validates the retrieval method.",
       "Join Gaia candidates to DR24 OIDs without promoting positional proximity to physical identity."
