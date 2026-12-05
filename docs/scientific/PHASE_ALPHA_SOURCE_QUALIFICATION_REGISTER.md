@@ -670,3 +670,42 @@ The OCVS index exposes distinct catalogue directories, identification tables, cl
 **Scientific disposition:** SMC RR Lyrae is a candidate for a small, class-specific identity and time-series semantics pilot only after rights clearance. It is not representative of the full 15-class taxonomy, and it cannot by itself satisfy WKS-02 or WKS-10.
 
 This section supersedes any broader interpretation of Section 17. The Atlas and OCVS must remain separate source records.
+
+
+## 23. Project Owner source-use and execution correction — 2026-12-05
+
+**Authority:** Project Owner instruction and `PHASE_ALPHA_OWNER_EXECUTION_ADDENDUM_2026-12-05.md`.
+
+This section supersedes earlier blanket wording in Sections 21–22 only where that wording requires a separate affirmative permission artifact for every public/free source or blocks non-commercial research by default. It does not erase a concrete licence restriction, unresolved upstream lineage, scientific eligibility requirement or redistribution restriction.
+
+### 23.1 Public-source rule
+
+- Use public/free astronomical data for the stated non-commercial research and laboratory prototype when published terms support that use.
+- Do not require a separate affirmative permission artifact for each source by default.
+- Record the exact release/revision, retrieval, source URL/DOI, file names, sizes, hashes, identifiers, published terms, attribution and intended use.
+- Do not infer commercial rights or redistribution rights from permission to conduct non-commercial research.
+- Keep a source excluded from an accepted cohort when its physical identity, taxonomy, quality, split or lineage evidence is insufficient. This is a scientific gate, not a per-source permission gate.
+
+### 23.2 Updated source dispositions
+
+| Source lane | Published terms and use in this cycle | Current disposition |
+|---|---|---|
+| ZTF DR24 public observations | Public archive observations for non-commercial scientific research; retain IRSA acknowledgement and exact release/provenance. Do not assume these terms cover third-party catalogues or classifier tables. | **RESEARCH USE ALLOWED** subject to exact release and acknowledgement; full-lightcurve QC and identity remain in progress. |
+| Gaia DR4 astrometry | Declared CC BY-NC 3.0 IGO terms; used only for non-commercial positional/astrometric diagnostics in this cycle. Gaia classifier labels are not used. Attribute Gaia Collaboration and ESA/Gaia. | **NON-COMMERCIAL ASTROMETRY USE ALLOWED** under the published terms; no commercial use or redistribution is authorized here. |
+| StarEmbed / ZTF_40k | Dataset card declares MIT. The Project Owner authorizes a non-commercial experimental run under that declared licence. The source-generation lineage and upstream CSDR1/VizieR terms are not independently reconstructed. | **EXPERIMENTAL NON-COMMERCIAL RUN AUTHORIZED**. Keep lineage/rights risk open. Do not call it an accepted production cohort, independent ground truth or commercially cleared model. |
+| ASAS-SN candidate identifiers and positions | Pinned derivative candidate table from artifact 15459359384. The derivative artifact does not embed a complete source licence statement. Record original source attribution and hashes. Use only for non-commercial identity diagnostics; do not redistribute the source table. | **BOUNDED RESEARCH DIAGNOSTIC**. Positional candidates only; no physical identity approval. |
+| LEAVES DR1 | Aggregate CC BY 4.0 statement does not resolve every upstream component. Gaia-derived components retain their separate NC terms. | No change: component-level provenance and identity review remain required before use in an accepted cohort. |
+| BTS/TNS | Exact snapshot and dataset-specific reuse terms remain unverified. | No change: candidate reference lane only; do not download or train until the exact source terms and identity are established. |
+| ALeRCE | Live classifier output and frozen historical reference retain separate provenance. Labels are catalogue-derived, not independent ground truth. | Reference/benchmark lane only unless a separate, documented scientific role is qualified. |
+
+### 23.3 Approval and scientific status
+
+- Per-source affirmative permission: **NOT REQUIRED BY DEFAULT** for public/free sources whose published terms support the stated non-commercial research use.
+- StarEmbed experimental training: **AUTHORIZED FOR NON-COMMERCIAL RESEARCH**, with the upstream lineage and rights caveat above.
+- Gaia DR4 astrometric candidate search: **AUTHORIZED FOR NON-COMMERCIAL RESEARCH** under the published CC BY-NC 3.0 IGO terms.
+- Accepted production cohort: **NOT APPROVED**. Source lineage, identity, taxonomy and independent evaluation remain open.
+- Commercial model training, commercial deployment and redistribution: **NOT AUTHORIZED BY THIS DECISION**.
+- External specialist sign-off: **NOT A PREVIEW 6 PROTOTYPE PREREQUISITE**. Use the internal 16-role review now; external review may follow prototype delivery.
+- CPVS membership discrepancy: **SEPARATE SCIENTIFIC AUDIT**. It does not block Preview 6 acceptance, but it remains open until a reproducible root cause is established.
+
+Historical statements in Sections 21–22 remain part of the audit trail. Where they conflict with this owner decision, this Section 23 and the dated Owner Execution Addendum control the current execution scope.
