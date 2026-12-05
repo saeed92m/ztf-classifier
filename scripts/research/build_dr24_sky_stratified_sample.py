@@ -98,7 +98,9 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
         json.dumps(schema_columns, separators=(",", ":")).encode("utf-8")
     ).hexdigest()
     partition_pixels_sha256 = hashlib.sha256(
-        json.dumps(partition_pixels, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        json.dumps(partition_pixels, sort_keys=True, separators=(",", ":")).encode(
+            "utf-8"
+        )
     ).hexdigest()
     strata_sha256 = hashlib.sha256(
         json.dumps(cells, separators=(",", ":")).encode("utf-8")
@@ -158,8 +160,7 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
             continue
         if len(frame) != 1:
             raise RuntimeError(
-                f"Expected at most one row in stratum {cell}; "
-                f"received {len(frame)}."
+                f"Expected at most one row in stratum {cell}; received {len(frame)}."
             )
 
         raw = frame.iloc[0].to_dict()
@@ -184,8 +185,7 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
         selected_oids.add(oid)
         healpix29_index = (
             int(raw["_healpix_29"])
-            if raw.get("_healpix_29") is not None
-            and pd.notna(raw.get("_healpix_29"))
+            if raw.get("_healpix_29") is not None and pd.notna(raw.get("_healpix_29"))
             else None
         )
         if healpix29_index is None:
@@ -245,9 +245,7 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
             "release": "ZTF DR24",
             "catalog": "IRSA ZTF DR24 Objects Table HATS",
             "catalog_uri": OBJECTS_HATS,
-            "lightcurve_catalog_uri": (
-                "s3://ipac-irsa-ztf/ztf/enhanced/dr24/lc/hats"
-            ),
+            "lightcurve_catalog_uri": ("s3://ipac-irsa-ztf/ztf/enhanced/dr24/lc/hats"),
             "source_url": "https://irsa.ipac.caltech.edu/cloud_access/index.html",
             "terms_url": "https://irsa.ipac.caltech.edu/data_use_terms.html",
             "object_id_column": "oid",
@@ -272,9 +270,7 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
             "seed": seed,
             "sample_size": sample_size,
             "healpix_order": TARGET_ORDER,
-            "stratum_area_deg2_approx": (
-                41252.96124941927 / (12 * (4 ** TARGET_ORDER))
-            ),
+            "stratum_area_deg2_approx": (41252.96124941927 / (12 * (4**TARGET_ORDER))),
             "one_oid_per_stratum": True,
             "selection_rule": (
                 "Shuffle the populated equal-area order-3 HEALPix cells with "
@@ -306,9 +302,7 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
         "classification_status": "NOT_EVALUATED",
         "model_inference_performed": False,
         "physical_identity_confirmed": False,
-        "scientific_status": (
-            "BOUNDED_SKY_STRATIFIED_DIAGNOSTIC_NOT_COHORT_APPROVAL"
-        ),
+        "scientific_status": ("BOUNDED_SKY_STRATIFIED_DIAGNOSTIC_NOT_COHORT_APPROVAL"),
     }
 
 
