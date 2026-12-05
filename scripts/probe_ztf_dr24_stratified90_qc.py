@@ -521,8 +521,9 @@ def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
         or filtercode_filterid_mismatch_oids
         or zero_epoch_oids
         or ngoodobsrel_exceeds_payload_oids
-        or set(retrieval["returned_oids"]).isdisjoint(retrieval["missing_oids"])
-        is False
+        or not set(retrieval["returned_oids"]).isdisjoint(
+            retrieval["missing_oids"]
+        )
         or set(retrieval["returned_oids"]) | set(retrieval["missing_oids"])
         != set(oids)
     ):
