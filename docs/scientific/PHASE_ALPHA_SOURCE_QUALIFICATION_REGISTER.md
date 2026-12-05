@@ -653,3 +653,20 @@ Before using NC-licensed material in a company-owned workflow, document the actu
 This control applies in particular to Gaia DR4 classifier outputs and any Gaia-derived LEAVES component. OGLE's own terms also limit the Atlas to non-commercial scientific or educational activities. No source-specific permission is expanded by this section.
 
 **Disposition:** NC-source ingestion into a company-owned Preview 6 training pipeline remains **ON HOLD** until the specific activity is documented and its licence fit is reviewed. This does not block rights-compatible public observation data or clearly simulation-only engineering tests, subject to their own terms. WKS-02 and WKS-05 remain **BLOCKED**.
+
+
+## 24. OGLE Atlas versus OGLE Collection of Variable Stars — scope correction (2026-12-05)
+
+The earlier OGLE rights entry cited the **OGLE Atlas of Variable Star Light Curves** terms. Those terms explicitly restrict use of Atlas content to non-commercial scientific or educational activities. They must not be treated as proof that every downloadable dataset in the separate **OGLE Collection of Variable Stars (OCVS)** has identical terms.
+
+Official collection index:
+- https://ogle.astrouw.edu.pl/main/collections.html
+- https://ogle.astrouw.edu.pl/ogle/ogle4/OCVS/
+
+The OCVS index exposes distinct catalogue directories, identification tables, class-parameter tables, photometry files and paper/README records. The SMC RR Lyrae directory, for example, lists separate RRab, RRc and RRd catalogue files, an identification table and a 24 MB photometry archive. This is a technically bounded candidate for a future identity pilot. The directory listing and file sizes do not establish reuse rights.
+
+**Rights disposition:** OCVS dataset-specific terms remain **NOT VERIFIED**. Do not infer the Atlas terms apply to all OCVS files. Inspect the exact OCVS README and paper for the selected release and obtain written clarification if the data-use terms do not explicitly cover the proposed research, derived features, training and artifact retention.
+
+**Scientific disposition:** SMC RR Lyrae is a candidate for a small, class-specific identity and time-series semantics pilot only after rights clearance. It is not representative of the full 15-class taxonomy, and it cannot by itself satisfy WKS-02 or WKS-10.
+
+This section supersedes any broader interpretation of Section 17. The Atlas and OCVS must remain separate source records.
