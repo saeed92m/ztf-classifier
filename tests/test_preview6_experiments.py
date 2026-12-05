@@ -216,6 +216,8 @@ def test_runner_trains_only_synthetic_fixture_and_returns_valid_oof(
     model_family: str,
 ) -> None:
     dataset = make_synthetic_dataset()
+    dataset.loc[0, "f1"] = np.nan
+    dataset.loc[1, "f2"] = np.nan
     config = make_config(model_family)
     folds = build_grouped_fold_manifest(
         dataset,
@@ -245,30 +247,82 @@ def test_runner_trains_only_synthetic_fixture_and_returns_valid_oof(
     assert np.allclose(probabilities.sum(axis=1), 1.0, atol=1e-6)
     assert result.metadata["compute_device"] == "cpu"
     assert result.metadata["model_family"] == model_family
+    assert result.metadata["feature_missing_value_policy"] == (
+        "native_tree_missing_values_no_imputation"
+    )
+    assert result.metadata["feature_missing_value_count"] == 2
+    assert result.metadata["feature_missing_value_fraction"] == pytest.approx(
+        2 / (len(dataset) * 3)
+    )
+    assert result.metadata["feature_missing_value_counts_by_feature"] == {
+        "f1": 1,
+        "f2": 1,
+        "f3": 0,
+    }
 
 
-def test_runner_rejects_non_finite_features_without_imputation() -> None:
+def test_dataset_hash_distinguishes_missing_values_from_finite_values() -> None:
     dataset = make_synthetic_dataset()
-    dataset.loc[0, "f1"] = np.nan
-    config = make_config("lightgbm")
-    folds = build_grouped_fold_manifest(
+    missing_dataset = dataset.copy()
+    missing_dataset.loc[0, "f1"] = np.nan
+
+    finite_hash = canonical_dataset_content_sha256(
         dataset,
-        config,
+        feature_columns=("f1", "f2", "f3"),
         sample_id_column="sample_id",
         group_column="source_group",
         target_column="class",
     )
-    manifest_dataset = make_synthetic_dataset()
-    manifest = make_training_manifest(manifest_dataset, config, folds.sha256)
+    missing_hash = canonical_dataset_content_sha256(
+        missing_dataset,
+        feature_columns=("f1", "f2", "f3"),
+        sample_id_column="sample_id",
+        group_column="source_group",
+        target_column="class",
+    )
 
-    with pytest.raises(ValueError, match="must be finite"):
-        Preview6ExperimentRunner(config).run_oof(
+    assert missing_hash != finite_hash
+
+
+def test_dataset_hash_rejects_infinite_feature_values() -> None:
+    dataset = make_synthetic_dataset()
+    dataset.loc[0, "f1"] = np.inf
+
+    with pytest.raises(ValueError, match="infinite values"):
+        canonical_dataset_content_sha256(
             dataset,
             feature_columns=("f1", "f2", "f3"),
             sample_id_column="sample_id",
             group_column="source_group",
             target_column="class",
-            training_manifest=manifest,
+        )
+
+
+def test_dataset_hash_rejects_non_numeric_non_null_feature_values() -> None:
+    dataset = make_synthetic_dataset()
+    dataset.loc[0, "f1"] = "not-a-number"
+
+    with pytest.raises(ValueError, match="Non-numeric non-null"):
+        canonical_dataset_content_sha256(
+            dataset,
+            feature_columns=("f1", "f2", "f3"),
+            sample_id_column="sample_id",
+            group_column="source_group",
+            target_column="class",
+        )
+
+
+def test_dataset_hash_rejects_entirely_missing_feature_columns() -> None:
+    dataset = make_synthetic_dataset()
+    dataset["f1"] = np.nan
+
+    with pytest.raises(ValueError, match="entirely missing"):
+        canonical_dataset_content_sha256(
+            dataset,
+            feature_columns=("f1", "f2", "f3"),
+            sample_id_column="sample_id",
+            group_column="source_group",
+            target_column="class",
         )
 
 

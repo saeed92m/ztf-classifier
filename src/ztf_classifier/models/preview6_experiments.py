@@ -111,10 +111,45 @@ def _canonical_sha256(payload: object) -> str:
     return hashlib.sha256(encoded).hexdigest()
 
 
+def _numeric_feature_matrix(
+    dataset: pd.DataFrame,
+    feature_columns: Sequence[str],
+) -> tuple[pd.DataFrame, np.ndarray]:
+    """Preserve native missing values; reject invalid or unusable feature matrices."""
+    columns = list(feature_columns)
+    raw = dataset.loc[:, columns]
+    numeric = raw.apply(pd.to_numeric, errors="coerce")
+    invalid = raw.notna() & numeric.isna()
+    if invalid.any().any():
+        invalid_columns = sorted(invalid.columns[invalid.any()].tolist())
+        raise ValueError(
+            f"Non-numeric non-null feature values in columns: {invalid_columns}"
+        )
+
+    values = numeric.to_numpy(dtype=float, na_value=np.nan)
+    if np.isinf(values).any():
+        raise ValueError("Feature matrix contains infinite values.")
+    all_missing_columns = [
+        columns[index]
+        for index in np.flatnonzero(np.isnan(values).all(axis=0))
+    ]
+    if all_missing_columns:
+        raise ValueError(
+            f"Feature columns are entirely missing: {all_missing_columns}"
+        )
+    if np.isnan(values).all(axis=1).any():
+        raise ValueError("Feature rows with all values missing are not allowed.")
+    return numeric, values
+
+
 def canonical_feature_schema_sha256(feature_columns: Sequence[str]) -> str:
-    """Hash the ordered feature names used by one Preview 6 experiment."""
+    """Hash ordered features and the declared native missing-value policy."""
     return _canonical_sha256(
-        {"schema": "preview6-feature-schema-v1", "features": list(feature_columns)}
+        {
+            "schema": "preview6-feature-schema-v2",
+            "features": list(feature_columns),
+            "missing_value_policy": "native_tree_missing_values_no_imputation",
+        }
     )
 
 
@@ -133,7 +168,7 @@ def canonical_dataset_content_sha256(
     group_column: str,
     target_column: str,
 ) -> str:
-    """Hash canonical sample, group, label and finite numeric feature values."""
+    """Hash sample, group, label, finite values and explicit nulls for missing features."""
     columns = [sample_id_column, group_column, target_column, *feature_columns]
     missing = sorted(set(columns) - set(dataset.columns))
     if missing:
@@ -143,12 +178,7 @@ def canonical_dataset_content_sha256(
     ordered[group_column] = ordered[group_column].astype(str)
     ordered[target_column] = ordered[target_column].astype(str)
     ordered = ordered.sort_values(sample_id_column, kind="mergesort")
-    numeric = ordered.loc[:, list(feature_columns)].apply(
-        pd.to_numeric, errors="coerce"
-    )
-    values = numeric.to_numpy(dtype=float)
-    if not np.isfinite(values).all():
-        raise ValueError("Cannot hash a dataset with non-finite feature values.")
+    numeric, values = _numeric_feature_matrix(ordered, feature_columns)
     rows = []
     for position in range(len(ordered)):
         rows.append(
@@ -156,12 +186,15 @@ def canonical_dataset_content_sha256(
                 str(ordered.iloc[position, 0]),
                 str(ordered.iloc[position, 1]),
                 str(ordered.iloc[position, 2]),
-                *[format(float(value), ".17g") for value in values[position]],
+                *[
+                    None if np.isnan(value) else format(float(value), ".17g")
+                    for value in values[position]
+                ],
             ]
         )
     return _canonical_sha256(
         {
-            "schema": "preview6-dataset-content-v1",
+            "schema": "preview6-dataset-content-v2",
             "columns": columns,
             "rows": rows,
         }
@@ -407,13 +440,14 @@ class Preview6ExperimentRunner:
         if missing:
             raise ValueError(f"Dataset is missing model features: {missing}")
 
-        X = dataset.loc[:, features].apply(pd.to_numeric, errors="coerce")
-        values = X.to_numpy(dtype=float)
-        if not np.isfinite(values).all():
-            raise ValueError(
-                "Preview 6 training features must be finite; "
-                "no implicit imputation is allowed."
-            )
+        X, values = _numeric_feature_matrix(dataset, features)
+        missing_feature_mask = np.isnan(values)
+        missing_feature_value_count = int(missing_feature_mask.sum())
+        missing_feature_value_fraction = float(missing_feature_mask.mean())
+        missing_feature_value_counts_by_feature = {
+            feature: int(missing_feature_mask[:, index].sum())
+            for index, feature in enumerate(features)
+        }
 
         y_labels = dataset[target_column].astype(str)
         class_to_index = {
@@ -583,7 +617,7 @@ class Preview6ExperimentRunner:
             predictions=predictions,
             fold_metrics=pd.DataFrame(metric_rows),
             metadata={
-                "schema": "preview6-oof-result-v1",
+                "schema": "preview6-oof-result-v2",
                 "model_family": self.config.model_family,
                 "class_order": list(self.config.class_order),
                 "feature_columns": features,
@@ -591,6 +625,10 @@ class Preview6ExperimentRunner:
                 "random_state": self.config.random_state,
                 "compute_device": "cpu",
                 "n_jobs": self.config.n_jobs,
+                "feature_missing_value_policy": "native_tree_missing_values_no_imputation",
+                "feature_missing_value_count": missing_feature_value_count,
+                "feature_missing_value_fraction": missing_feature_value_fraction,
+                "feature_missing_value_counts_by_feature": missing_feature_value_counts_by_feature,
                 "dataset_sha256": training_manifest["dataset_sha256"],
                 "dataset_content_sha256": computed_dataset_hash,
                 "feature_schema_sha256": computed_schema_hash,
