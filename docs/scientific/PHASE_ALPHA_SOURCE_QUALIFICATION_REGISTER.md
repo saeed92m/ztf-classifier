@@ -581,3 +581,58 @@ This table records the current evidence and does not replace a source-specific l
 - WKS-10: **NOT_VERIFIED**.
 
 The purpose decision does not change the frozen v0.2.0 baseline, the Preview 5.5 UI baseline, source acceptance criteria, or any scientific claim status. Phase Alpha remains **OPEN**.
+
+
+## 22. Non-commercial source-rights recheck — official records (2026-12-05)
+
+This section records a fresh public-source check after the Project Owner fixed the Preview 6 purpose to `NONCOMMERCIAL_RESEARCH_PREVIEW`. It does not replace legal advice or source-owner permission.
+
+### 22.1 Gaia DR4 variability-classifier table
+
+The Gaia@AIP metadata record for `gaiadr4.vari_classifier_result` explicitly declares **CC BY-NC 3.0 IGO**. It reports 315,099,329 rows and 54 columns. The schema includes `source_id`, `classifier_name`, `classifier_best_class_name`, `classifier_best_class_prob` and `used_in_training`.
+
+Source: https://gaia.aip.de/metadata/gaiadr4/vari_classifier_result/
+
+**Rights disposition:** consistent with the project's non-commercial research purpose, subject to licence conditions, attribution and any applicable upstream terms. Do not use for commercial activity. Do not redistribute extracts or derived artifacts without checking the licence and the exact proposed use.
+
+**Scientific disposition:** weak-label/candidate-prioritisation only. Preserve classifier identity and version. Keep `used_in_training=true` out of held-out evaluation. A Gaia classifier output is not independent ground truth. The table's large size also requires a bounded query plan; do not download the full table for this phase.
+
+### 22.2 OGLE Atlas
+
+The official OGLE terms state that the Atlas content may be used only for non-commercial scientific or educational activities. They request source attribution in presentations and citation of the relevant OGLE Collection of Variable Stars paper when light curves are used in scientific work.
+
+Source: https://ogle.astrouw.edu.pl/atlas/terms.html
+
+**Rights disposition:** the stated purpose is compatible with the project's non-commercial research scope, subject to those terms and any additional conditions from the data provider.
+
+**Scientific disposition:** conditional variable-star reference lane. Pin the exact catalogue/release, preserve native classes, qualify source identity and taxonomy, and keep it separate from any unrelated source split.
+
+### 22.3 ZTF/IRSA public-data terms
+
+IRSA states that most hosted public datasets have no usage restrictions. It also distinguishes proprietary/exclusive-access data and copyrighted datasets. It recommends appropriate acknowledgements and citations in publications.
+
+Source: https://irsa.ipac.caltech.edu/data_use_terms.html
+
+**Rights disposition:** public DR24 observations may be considered for non-commercial research, subject to the status of the exact dataset and required acknowledgements. The general IRSA statement is not a blanket licence for third-party catalogues or classification tables.
+
+**Scientific disposition:** DR24 remains the observation source. It does not provide class labels. Preserve release, table, time, photometry, quality and provenance semantics.
+
+### 22.4 Catalina Surveys periodic-variable catalogue (CSDR1)
+
+The CDS ReadMe identifies the Catalina Surveys periodic-variable catalogue, its publication, table files and catalogue class codes. The accessible record does not state a clear dataset-specific licence grant for reuse, redistribution or model training.
+
+Sources:
+- https://cdsarc.cds.unistra.fr/viz-bin/ReadMe/J/ApJS/213/9?format=html&tex=true
+- https://cds.unistra.fr/legals/
+
+**Rights disposition:** unresolved. The StarEmbed dataset card's MIT declaration does not, by itself, prove that all upstream CSDR1 catalogue material is cleared for every proposed use. Keep the StarEmbed/CSDR1 lane excluded from training until the dataset-specific rights are established.
+
+### 22.5 Result of the recheck
+
+- Gaia DR4: **CONDITIONAL — NON-COMMERCIAL WEAK-LABEL RESEARCH ONLY**.
+- OGLE: **CONDITIONAL — NON-COMMERCIAL SCIENTIFIC/EDUCATIONAL USE ONLY**.
+- ZTF DR24: **CONDITIONAL — PUBLIC OBSERVATION DATA; preserve dataset-specific terms and attribution**.
+- CSDR1/StarEmbed: **RIGHTS UNRESOLVED — NOT APPROVED**.
+- No source is approved as a Preview 6 training cohort by this recheck.
+- No data were downloaded and no training or model evaluation was performed.
+- WKS-02 remains **BLOCKED**; WKS-05 remains **BLOCKED**; WKS-10 remains **NOT_VERIFIED**.
