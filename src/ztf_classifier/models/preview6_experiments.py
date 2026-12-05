@@ -185,7 +185,7 @@ def canonical_dataset_content_sha256(
     ordered[group_column] = ordered[group_column].astype(str)
     ordered[target_column] = ordered[target_column].astype(str)
     ordered = ordered.sort_values(sample_id_column, kind="mergesort")
-    numeric, values = _numeric_feature_matrix(ordered, feature_columns)
+    _, values = _numeric_feature_matrix(ordered, feature_columns)
     rows = []
     for position in range(len(ordered)):
         rows.append(
