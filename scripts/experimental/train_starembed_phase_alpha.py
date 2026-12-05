@@ -302,7 +302,7 @@ def calibration_temperature(probabilities: np.ndarray, y_true: np.ndarray) -> fl
     def objective(log_temperature: float) -> float:
         temperature = float(np.exp(log_temperature))
         scaled = softmax(logits / temperature, axis=1)
-        return float(log_loss(y_true, scaled, labels=np.arange(len(CLASS_ORDER))))
+        return float(log_loss(y_true, scaled, labels=np.arange(probabilities.shape[1])))
 
     result = minimize_scalar(objective, bounds=(-3.0, 3.0), method="bounded")
     if not result.success or not math.isfinite(float(result.fun)):
