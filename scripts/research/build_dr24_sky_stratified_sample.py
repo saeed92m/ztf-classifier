@@ -7,6 +7,7 @@ population sample and it does not identify unique astrophysical sources.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import random
@@ -74,7 +75,25 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
             "DR24 Objects Table schema missing columns: " + ", ".join(missing)
         )
 
-    cells = available_strata(catalog.get_healpix_pixels())
+    catalog_pixels = catalog.get_healpix_pixels()
+    partition_pixels = sorted(
+        [
+            {"order": int(pixel.order), "pixel": int(pixel.pixel)}
+            for pixel in catalog_pixels
+        ],
+        key=lambda item: (item["order"], item["pixel"]),
+    )
+    cells = available_strata(catalog_pixels)
+    schema_columns = sorted(str(column) for column in catalog.all_columns)
+    schema_sha256 = hashlib.sha256(
+        json.dumps(schema_columns, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    partition_pixels_sha256 = hashlib.sha256(
+        json.dumps(partition_pixels, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    strata_sha256 = hashlib.sha256(
+        json.dumps(cells, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
     if len(cells) < sample_size:
         raise RuntimeError(
             f"Only {len(cells)} populated order-{TARGET_ORDER} cells; "
@@ -225,9 +244,12 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
                 "the fixed seed; select one LSDB random_sample(n=1) OID per "
                 "successful cell."
             ),
-            "available_strata_count": len(
-                available_strata(catalog.get_healpix_pixels())
-            ),
+            "available_strata_count": len(cells),
+            "catalog_partition_count": len(partition_pixels),
+            "catalog_schema_columns": schema_columns,
+            "catalog_schema_sha256": schema_sha256,
+            "partition_pixels_sha256": partition_pixels_sha256,
+            "available_strata_sha256": strata_sha256,
             "attempted_strata": attempted,
             "empty_strata": empty,
             "failed_strata": failed,
