@@ -21,7 +21,9 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import minimize_scalar
 from scipy.special import softmax
+from scipy.stats import spearmanr
 from sklearn.ensemble import IsolationForest
+from sklearn.model_selection import train_test_split
 from sklearn.metrics import (
     accuracy_score,
     average_precision_score,
@@ -378,6 +380,130 @@ def abstention_metrics(
             "test_accuracy_when_accepted": None if not accepted.any() else float(accuracy_score(y_true[accepted], predictions[accepted])),
         }
     return result
+
+
+def conformal_prediction_metrics(
+    y_calibration: np.ndarray,
+    p_calibration: np.ndarray,
+    y_test: np.ndarray,
+    p_test: np.ndarray,
+    alphas: tuple[float, ...] = (0.05, 0.1, 0.2),
+) -> dict[str, Any]:
+    """Split-conformal prediction sets with a separate calibration subset."""
+    row_index = np.arange(len(y_calibration))
+    nonconformity = 1.0 - p_calibration[row_index, y_calibration]
+    result = {}
+    for alpha in alphas:
+        quantile_level = min(
+            1.0,
+            math.ceil((len(nonconformity) + 1) * (1.0 - alpha)) / len(nonconformity),
+        )
+        quantile = float(np.quantile(nonconformity, quantile_level, method="higher"))
+        prediction_sets = (1.0 - p_test) <= quantile
+        covered = prediction_sets[np.arange(len(y_test)), y_test]
+        set_sizes = prediction_sets.sum(axis=1)
+        per_class = {}
+        for class_index, class_name in enumerate(CLASS_ORDER):
+            mask = y_test == class_index
+            per_class[class_name] = (
+                None if not mask.any() else float(covered[mask].mean())
+            )
+        result[str(alpha)] = {
+            "target_miscoverage": alpha,
+            "calibration_count": int(len(nonconformity)),
+            "finite_sample_quantile_level": quantile_level,
+            "nonconformity_quantile": quantile,
+            "test_marginal_coverage": float(covered.mean()),
+            "test_mean_prediction_set_size": float(set_sizes.mean()),
+            "test_singleton_rate": float(np.mean(set_sizes == 1)),
+            "test_empty_set_rate": float(np.mean(set_sizes == 0)),
+            "test_per_class_coverage": per_class,
+        }
+    return {
+        "method": "split_conformal_nonconformity_1_minus_calibrated_probability",
+        "exchangeability_assumption": "Required for the marginal coverage guarantee; not established across surveys or populations.",
+        "results": result,
+    }
+
+
+def bootstrap_metric_intervals(
+    y_true: np.ndarray,
+    probabilities: np.ndarray,
+    repetitions: int = 200,
+    seed: int = 42,
+) -> dict[str, Any]:
+    rng = np.random.default_rng(seed)
+    labels = np.arange(probabilities.shape[1])
+    values: dict[str, list[float]] = {
+        "accuracy": [],
+        "balanced_accuracy": [],
+        "macro_f1": [],
+        "log_loss": [],
+        "multiclass_brier": [],
+        "ece_15_bins": [],
+    }
+    for _ in range(repetitions):
+        sample = rng.integers(0, len(y_true), size=len(y_true))
+        y_sample = y_true[sample]
+        p_sample = probabilities[sample]
+        prediction = p_sample.argmax(axis=1)
+        one_hot = np.eye(probabilities.shape[1])[y_sample]
+        values["accuracy"].append(float(accuracy_score(y_sample, prediction)))
+        values["balanced_accuracy"].append(
+            float(balanced_accuracy_score(y_sample, prediction))
+        )
+        values["macro_f1"].append(
+            float(f1_score(y_sample, prediction, labels=labels, average="macro", zero_division=0))
+        )
+        values["log_loss"].append(float(log_loss(y_sample, p_sample, labels=labels)))
+        values["multiclass_brier"].append(
+            float(np.mean(np.sum((p_sample - one_hot) ** 2, axis=1)))
+        )
+        values["ece_15_bins"].append(
+            expected_calibration_error(y_sample, p_sample, bins=15)
+        )
+    return {
+        metric: {
+            "lower_95": float(np.quantile(samples, 0.025)),
+            "upper_95": float(np.quantile(samples, 0.975)),
+            "bootstrap_repetitions": repetitions,
+            "seed": seed,
+        }
+        for metric, samples in values.items()
+    }
+
+
+def bootstrap_temperature_interval(
+    probabilities: np.ndarray,
+    y_true: np.ndarray,
+    repetitions: int = 100,
+    seed: int = 42,
+) -> dict[str, Any]:
+    rng = np.random.default_rng(seed)
+    temperatures = []
+    for _ in range(repetitions):
+        sample = rng.integers(0, len(y_true), size=len(y_true))
+        temperatures.append(
+            calibration_temperature(probabilities[sample], y_true[sample])
+        )
+    return {
+        "lower_95": float(np.quantile(temperatures, 0.025)),
+        "upper_95": float(np.quantile(temperatures, 0.975)),
+        "bootstrap_repetitions": repetitions,
+        "seed": seed,
+    }
+
+
+def mean_absolute_shap(values: Any) -> np.ndarray:
+    if isinstance(values, list):
+        array = np.stack([np.asarray(item) for item in values], axis=-1)
+    else:
+        array = np.asarray(values)
+    if array.ndim == 3:
+        return np.mean(np.abs(array), axis=(0, 2))
+    if array.ndim == 2:
+        return np.mean(np.abs(array), axis=0)
+    raise ValueError(f"Unexpected SHAP output shape: {array.shape}")
 
 
 def train_models(curated: dict[str, pd.DataFrame], output_dir: Path) -> dict[str, Any]:
