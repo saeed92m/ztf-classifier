@@ -93,6 +93,44 @@ def load_inputs(lightcurve_archive: Path, source_archive: Path) -> tuple[pd.Data
     }
 
 
+def validate_retrieval_manifest(
+    retrieval_manifest: dict[str, Any],
+    expected_oid_count: int = 129,
+    expected_epoch_count: int = 52347,
+) -> None:
+    requested_oids = retrieval_manifest.get("requested_oids")
+    returned_oids = retrieval_manifest.get("returned_oids")
+    if not isinstance(requested_oids, list) or len(requested_oids) != expected_oid_count:
+        raise ValueError(
+            f"Retrieval manifest must list {expected_oid_count} requested OIDs."
+        )
+    if not isinstance(returned_oids, list) or len(returned_oids) != expected_oid_count:
+        raise ValueError(
+            f"Retrieval manifest must list {expected_oid_count} returned OIDs."
+        )
+    try:
+        requested_set = {int(oid) for oid in requested_oids}
+        returned_set = {int(oid) for oid in returned_oids}
+    except (TypeError, ValueError) as exc:
+        raise ValueError("Retrieval manifest OIDs must be integer identifiers.") from exc
+    if len(requested_set) != expected_oid_count or len(returned_set) != expected_oid_count:
+        raise ValueError("Retrieval manifest contains duplicate OIDs.")
+    if requested_set != returned_set:
+        raise ValueError("Requested and returned OID sets do not match.")
+    if retrieval_manifest.get("missing_oids"):
+        raise ValueError("Retrieval manifest reports missing OIDs.")
+    if retrieval_manifest.get("failed_batches"):
+        raise ValueError("Retrieval manifest reports failed batches.")
+    if retrieval_manifest.get("summary_count") != expected_oid_count:
+        raise ValueError("Retrieval manifest summary_count does not match the OID count.")
+    if retrieval_manifest.get("qc_summary_count") != expected_oid_count:
+        raise ValueError("Retrieval manifest qc_summary_count does not match the OID count.")
+    if retrieval_manifest.get("epoch_row_count") != expected_epoch_count:
+        raise ValueError(
+            f"Retrieval manifest must report {expected_epoch_count} epoch rows."
+        )
+
+
 def source_mapping(candidates: pd.DataFrame, object_ids: set[int]) -> dict[int, dict[str, Any]]:
     required = {"dr24_oid", "source_id", "source_class", "filtercode"}
     missing = required - set(candidates.columns)
@@ -239,10 +277,7 @@ def evaluate(lightcurve_archive: Path, source_archive: Path, output_dir: Path) -
         raise ValueError(f"Epoch table missing columns: {sorted(missing)}")
 
     retrieval_manifest = provenance["retrieval_manifest"]
-    if retrieval_manifest.get("objects_returned") != 129:
-        raise ValueError("Retrieval manifest does not report 129 returned OIDs.")
-    if retrieval_manifest.get("missing_oids"):
-        raise ValueError("Retrieval manifest reports missing OIDs.")
+    validate_retrieval_manifest(retrieval_manifest)
     object_ids = set(epochs["objectid"].astype("int64").unique().tolist())
     if len(epochs) != 52347:
         raise ValueError(f"Expected 52,347 epoch rows, received {len(epochs)}.")

@@ -12,6 +12,7 @@ from ztf_classifier.features.dr24_native import (
     build_dr24_feature_parameters,
 )
 from ztf_classifier.features.engine import ScientificFeatureEngine
+from scripts.experimental.evaluate_dr24_native_features import validate_retrieval_manifest
 
 
 def _frame(count: int = 40) -> pd.DataFrame:
@@ -246,3 +247,41 @@ def test_dr24_backend_rejects_thresholds_below_shared_feature_minima() -> None:
             _frame(),
             parameters={"min_periodicity_observations": 20},
         )
+
+
+def _valid_retrieval_manifest():
+    oids = list(range(1000, 1129))
+    return {
+        "requested_oids": oids,
+        "returned_oids": oids.copy(),
+        "missing_oids": [],
+        "failed_batches": [],
+        "summary_count": 129,
+        "qc_summary_count": 129,
+        "epoch_row_count": 52347,
+    }
+
+
+def test_retrieval_manifest_accepts_published_oid_lists():
+    validate_retrieval_manifest(_valid_retrieval_manifest())
+
+
+def test_retrieval_manifest_rejects_duplicate_returned_oids():
+    manifest = _valid_retrieval_manifest()
+    manifest["returned_oids"][-1] = manifest["returned_oids"][0]
+    with pytest.raises(ValueError, match="duplicate OIDs"):
+        validate_retrieval_manifest(manifest)
+
+
+def test_retrieval_manifest_rejects_mismatched_requested_and_returned_sets():
+    manifest = _valid_retrieval_manifest()
+    manifest["returned_oids"][-1] += 1
+    with pytest.raises(ValueError, match="sets do not match"):
+        validate_retrieval_manifest(manifest)
+
+
+def test_retrieval_manifest_rejects_missing_or_incomplete_counts():
+    manifest = _valid_retrieval_manifest()
+    manifest["summary_count"] = 128
+    with pytest.raises(ValueError, match="summary_count"):
+        validate_retrieval_manifest(manifest)
