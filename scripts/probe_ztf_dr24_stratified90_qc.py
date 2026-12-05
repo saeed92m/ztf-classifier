@@ -319,7 +319,12 @@ def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
     summary_path = output_dir / "dr24_lightcurve_payload_summary.json"
     epoch_path = output_dir / "dr24_lightcurve_payload_epochs.csv"
     qc_path = output_dir / "dr24_lightcurve_qc_summary.json"
-    manifest_path = output_dir / "dr24_stratified90_retrieval_manifest.json"
+    sky_sample = sample.get("schema_version") == "dr24-sky-stratified-200-lightcurve-sample-v1"
+    manifest_name = (
+        "dr24_sky_stratified200_retrieval_manifest.json"
+        if sky_sample else "dr24_stratified90_retrieval_manifest.json"
+    )
+    manifest_path = output_dir / manifest_name
 
     summary_path.write_text(
         json.dumps(summaries, indent=2, sort_keys=True, allow_nan=False) + "\n",
@@ -355,7 +360,10 @@ def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
     )
 
     manifest = {
-        "schema_version": "dr24-stratified90-retrieval-manifest-v1",
+        "schema_version": (
+            "dr24-sky-stratified200-retrieval-manifest-v1"
+            if sky_sample else "dr24-stratified90-retrieval-manifest-v1"
+        ),
         "sample": sample,
         "sample_manifest_sha256": sha256_file(sample_path),
         "retrieved_at_utc": datetime.now(UTC).isoformat(),
