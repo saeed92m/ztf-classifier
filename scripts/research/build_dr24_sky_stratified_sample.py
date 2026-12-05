@@ -12,10 +12,10 @@ import json
 import os
 import random
 import sys
+from collections.abc import Iterable
 from datetime import UTC, datetime
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
-from collections.abc import Iterable
 from typing import Any
 
 import pandas as pd
