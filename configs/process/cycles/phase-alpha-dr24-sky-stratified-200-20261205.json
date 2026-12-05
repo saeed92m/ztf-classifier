@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "phase-alpha-dr24-sky-stratified-200-20261205",
+  "objective": "Build a reproducible 200-OID spatially balanced ZTF DR24 diagnostic sample and retrieve full light curves. Preserve source provenance and account for every OID. Do not claim population representativeness, physical identity, cohort approval or model readiness.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Issue #375 — DR24 full-lightcurve QC acceptance",
+      "status": "VERIFIED",
+      "detail": "Requires a reproducible sample, full payload accounting, raw-preserving QC, and explicit coverage of edge-case classes where available."
+    },
+    {
+      "source": "PR #376 — bounded DR24 full-lightcurve retrieval",
+      "status": "VERIFIED",
+      "detail": "Provides the existing batched Lightcurves HATS retrieval and raw-payload QC helper used by this stacked PR."
+    },
+    {
+      "source": "IRSA ZTF DR24 HATS documentation",
+      "status": "VERIFIED",
+      "detail": "Objects Table rows use OIDs defined per filter, field and quadrant; adaptive HATS partitions are not equal-area sample strata. The sampler maps leaf partitions to fixed order-3 equal-area cells."
+    },
+    {
+      "source": "IRSA DR24 Objects Table and Lightcurves HATS source layout",
+      "status": "VERIFIED",
+      "detail": "The sample frame uses ngoodobsrel > 0 and records OID, coordinates, filtercode, release-good observation count and selected HATS partition."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "ci/heavy/dr24-sky-sample/phase-alpha-200-20261205",
+    "base_commit": "e4e37b58928f8024536efad8fe1ec7c2805c29fd",
+    "head_commit_before_cycle_record": "74c4b6afba129bdf21f3f5f7e8eb9b7e8f7052d1",
+    "pull_request": 380,
+    "scientific_baseline": "v0.2.0 preserved. No production features, class order, taxonomy, historical cutoff or model artifact changed.",
+    "desktop_baseline": "Preview 5.5 UI and API behavior unchanged."
+  },
+  "expected_improvement": [
+    "Select 200 unique OIDs from 200 distinct equal-area HEALPix order-3 sky cells using a fixed seed.",
+    "Record source release, source URI, sample IDs, OID metadata, HATS partition mapping, catalog schema hash and partition-coverage hash.",
+    "Retrieve full DR24 Lightcurves payloads in bounded batches and preserve raw epochs.",
+    "Compare payload row counts with catalogue nepochs, Objects Table filtercode with Lightcurves filterid, and ngoodobsrel with payload row counts.",
+    "Account for every requested OID as returned or missing; fail on unaccounted requests, failed batches or source/payload inconsistencies."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The source-backed 200-OID retrieval has not completed; no scientific correctness result is claimed."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "The fixed-seed sample design and provenance hashes are implemented, but the source-backed sample has not yet been generated and independently repeated."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "The sample is diagnostic only; it does not establish labels, physical identity, population representativeness or an accepted training cohort."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "The 200-cell sample has not yet been generated. Supplemental empty/zero-release, sparse, multi-band, crowded-field and HATS-margin boundary cases remain open."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "Contract tests and source-backed acquisition are pending exact-head CI; no reliability improvement is claimed yet."
+      }
+    },
+    "trade_off": "One OID per equal-area order-3 cell gives broad spatial coverage but is not a population-probability sample. HATS leaf partitions are selected within each cell. OIDs are not unique astrophysical sources. The ngoodobsrel > 0 frame does not certify every epoch. No population prevalence or physical identity inference is permitted."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": true,
+    "blocker": "Exact-head contract tests and source-backed DR24 sample/retrieval/QC workflow are pending.",
+    "evidence": [
+      "Added scripts/research/build_dr24_sky_stratified_sample.py with fixed-seed order-3 sampling, HATS partition provenance and SHA-256 hashes.",
+      "Added tests/test_dr24_sky_stratified_sample.py for deterministic selection, one-OID-per-stratum, partition provenance and filtercode/filterid consistency.",
+      "Added .github/workflows/phase-alpha-dr24-sky-sample.yml for bounded source-backed acquisition and full-lightcurve QC.",
+      "The workflow records missing OIDs and distinguishes them from failed retrieval batches; it does not claim scientific cohort approval.",
+      "No model training, model inference, production data mutation, baseline change, release or tag was performed."
+    ]
+  },
+  "failure_analysis": {
+    "status": "NOT_MEASURED",
+    "root_causes": []
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Adaptive HATS leaf partitions must be mapped to fixed-order equal-area cells before using them as spatial strata.",
+      "ZTF OID uniqueness is not physical-source uniqueness because OIDs are defined per filter, field and quadrant.",
+      "A spatially balanced diagnostic sample must not be used to estimate population prevalence without a valid probability design and weights.",
+      "Missing OIDs must be explicitly accounted for; they are not interchangeable with failed network batches."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "Run exact-head CI, lint, tests, runtime and package checks.",
+      "Complete the 200-OID source-backed sample and full-lightcurve retrieval.",
+      "Inspect the artifact for missing OIDs, payload-count mismatches, filtercode/filterid mismatches, ngoodobsrel inconsistencies and QC distributions.",
+      "Add supplemental zero-release/empty, sparse, positional multi-band, crowded-field and HATS-margin boundary cases where available.",
+      "Do not close Issue #375 until every acceptance criterion is evidenced."
+    ],
+    "evidence": []
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "This PR is a diagnostic data-acquisition stage, not a Preview 6 completion claim.",
+    "Do not infer physical identity from positional grouping.",
+    "Do not use the spatially balanced sample for population prevalence estimates.",
+    "Do not train or change the v0.2.0 baseline from this sample.",
+    "Do not merge, tag or release without explicit authorization."
+  ]
+}
