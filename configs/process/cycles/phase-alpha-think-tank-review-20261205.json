@@ -114,6 +114,7 @@
       "Qualify a rights-cleared labelled cohort and locked independent test cohort before authorising real-data training."
     ],
     "evidence": [
+      "Push CI run 47541993349 on commit 74d0becab21e1666840dd9fe7e1f716da318443d completed Format Check, Lint, and Cumulative Lifecycle Gate successfully. The pull_request-only cycle-record enforcement step was skipped because this run used the push event; exact PR-event validation is still required.",
       "Prior tested revision 84dd2c215b14f19598ab6eff188acfdc7c2ebebc passed all eight engineering CI jobs in run 47503517558.",
       "Subsequent pull_request run 47503521881 failed only at the meaningful-PR cycle-record requirement after format and lint passed; downstream jobs were skipped."
     ]
