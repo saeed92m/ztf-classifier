@@ -306,16 +306,21 @@ def retrieve_batched(
     return summaries, epoch_rows, retrieval
 
 
+def object_metadata_by_oid(sample: dict[str, Any]) -> dict[int, dict[str, Any]]:
+    """Index Objects Table metadata by OID for joins with Lightcurves payloads."""
+    return {
+        int(item["oid"]): item
+        for item in sample.get("objects", [])
+        if isinstance(item, dict) and item.get("oid") is not None
+    }
+
+
 def enrich_payload_summaries(
     summaries: list[dict[str, Any]],
     sample: dict[str, Any],
 ) -> list[dict[str, Any]]:
     """Join Objects Table metadata and check its filter code against payload filterid."""
-    object_metadata = {
-        int(item["oid"]): item
-        for item in sample.get("objects", [])
-        if isinstance(item, dict) and item.get("oid") is not None
-    }
+    object_metadata = object_metadata_by_oid(sample)
     filter_to_id = {"zg": 1, "zr": 2, "zi": 3}
     for summary in summaries:
         metadata = object_metadata.get(int(summary["objectid"]))
@@ -338,6 +343,7 @@ def enrich_payload_summaries(
 
 def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
     sample, oids = load_sample(sample_path)
+    object_metadata = object_metadata_by_oid(sample)
     summaries, epochs, retrieval = retrieve_batched(oids, output_dir)
     summaries = enrich_payload_summaries(summaries, sample)
 
