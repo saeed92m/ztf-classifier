@@ -249,9 +249,9 @@ jobs:
       - name: Run group-safe XGBoost and LightGBM experiment
         run: |
           set -euo pipefail
-          python scripts/research/evaluate_star_embed_group_safe.py \\
-            --data-dir reports/scientific_validation/ztf_star_embed \\
-            --audit-report reports/scientific_validation/ztf_star_embed.audit.json \\
+          python scripts/research/evaluate_star_embed_group_safe.py \
+            --data-dir reports/scientific_validation/ztf_star_embed \
+            --audit-report reports/scientific_validation/ztf_star_embed.audit.json \
             --output-dir reports/scientific_validation/ztf_star_embed_model_evaluation
 
       - name: Remove downloaded Parquet payloads from compact release evidence
