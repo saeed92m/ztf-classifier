@@ -67,7 +67,7 @@
       "search_radius_arcsec": 30,
       "first_gaia_workflow_run_id": 47549471858,
       "first_gaia_artifact_id": 15945671016,
-      "first_gaia_artifact_zip_sha256": "6b80e4e8ed1a6c2a6bda5c7d6a9872c3e9b3c61f4dbec7d5c6dbb2a45f4c3a18",
+      "first_gaia_artifact_zip_sha256": "97a85d2593deede65a9047be9459ece608a91213d7806f9826eab17fb8d0be20",
       "first_gaia_candidate_rows": 554,
       "first_gaia_source_rows": 41,
       "gaia_candidates_within_1_arcsec": {
