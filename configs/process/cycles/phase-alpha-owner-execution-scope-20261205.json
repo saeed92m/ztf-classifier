@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "phase-alpha-owner-execution-scope-20261205",
+  "objective": "Align the Phase Alpha plan, claim/evidence matrix and source qualification register with the Project Owner's explicit 2026-12-05 execution instructions. Authorize non-commercial public-source research without a blanket per-source permission gate; keep actual licence restrictions and scientific acceptance gates intact; remove external expert sign-off as a prototype prerequisite; keep CPVS separate.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Exact AP-02-140503 application form 261007-091750-354.docx",
+      "status": "VERIFIED",
+      "detail": "Re-read the 10-page form. It defines six technical process steps and four implementation phases; it does not literally define WKS-01 through WKS-10."
+    },
+    {
+      "source": "Phase Alpha plan, claim/evidence matrix and source qualification register before owner correction",
+      "status": "VERIFIED",
+      "detail": "Identified conflicts between earlier blanket source approval language, training restrictions and external sign-off wording."
+    },
+    {
+      "source": "Project Owner execution instructions dated 2026-12-05",
+      "status": "VERIFIED",
+      "detail": "Owner clarified non-commercial public-source use, required technical execution, internal 16-role review, external review after prototype and CPVS separation."
+    },
+    {
+      "source": "Issue #374 and PR #372 owner-scope comment",
+      "status": "VERIFIED",
+      "detail": "Public-source provenance requirements and Preview 6 scope corrections recorded."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "research/phase-alpha-think-tank-review-20261205",
+    "base_commit": "56f502f70e82eaa03c36dc8fa58c643a27da4917",
+    "head_commit_before_cycle_record": "eaabf9e37089a8f43be92c56a40e0220d910fd11",
+    "pull_request": 372,
+    "scientific_baseline": "v0.2.0 unchanged; no model artifact, feature schema, taxonomy or class order changed.",
+    "desktop_baseline": "Preview 5.5 UI unchanged."
+  },
+  "expected_improvement": [
+    "Make the Owner's public-source non-commercial research rule explicit in the Phase Alpha plan and source register.",
+    "Keep source-specific terms, upstream rights and attribution visible without requiring a separate permission artifact by default.",
+    "Clarify that internal 16-role review is required now and external expert sign-off may follow prototype delivery.",
+    "Keep CPVS membership reconciliation separate from Preview 6 acceptance.",
+    "Correct the interpretation of AP-02-140503 and distinguish its six technical steps/four implementation phases from the internal WKS evidence matrix."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "This cycle changes governance and evidence wording only; it does not measure model performance."
+      },
+      "reproducibility": {
+        "status": "PARTIAL",
+        "reason": "Exact source documents, project instructions and branch commits are identified. The new addendum is version-controlled."
+      },
+      "scientific_validity": {
+        "status": "NOT_VERIFIED",
+        "reason": "The scope correction does not close source lineage, physical identity, independent evaluation or model validation."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "No population or class coverage measurement was performed in this documentation cycle."
+      },
+      "reliability": {
+        "status": "PARTIAL",
+        "reason": "The owner decision and evidence boundaries are now explicit; technical workflows continue on isolated branches."
+      }
+    },
+    "trade_off": "This cycle removes procedural blockers that the Owner explicitly rejected. It does not relax actual licence restrictions, source lineage, identity, quality, split, independent evaluation or scientific acceptance criteria."
+  },
+  "validation": {
+    "status": "PARTIAL",
+    "scientific_gate_affected": true,
+    "blocker": "Phase Alpha remains open. The documentation correction authorizes bounded non-commercial research but does not establish an accepted training cohort, independent scientific validation, or a working Preview 6 prototype.",
+    "evidence": [
+      "Added PHASE_ALPHA_OWNER_EXECUTION_ADDENDUM_2026-12-05.md.",
+      "Updated PHASE_ALPHA_SCIENTIFIC_COMPLETION_PLAN.md: public-source research rule, A12 internal red-team/owner disposition and prototype review boundary.",
+      "Updated PHASE_ALPHA_CLAIM_EVIDENCE_MATRIX.md: internal 16-role review is not external expert participation; external sign-off is not a prototype prerequisite.",
+      "Updated PHASE_ALPHA_SOURCE_QUALIFICATION_REGISTER.md with Section 23 source dispositions for ZTF DR24, Gaia DR4, StarEmbed, ASAS-SN, LEAVES, BTS/TNS and ALeRCE.",
+      "The exact AP-02-140503 form was re-read. The internal WKS matrix is not verbatim text from the form.",
+      "No main-branch changes, merges, releases or tags were made."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "Earlier governance wording imposed blanket source permission and external sign-off conditions that the Project Owner explicitly rejected.",
+      "The exact application form and the internal WKS evidence matrix had been conflated in prior status wording.",
+      "Source terms and upstream lineage are separate from scientific validity; a public source or declared licence does not prove physical identity, label truth or independent evaluation."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Public/free data may be used for non-commercial research when published terms support the intended use; a separate affirmative permission artifact is not required by default.",
+      "Concrete restrictions, upstream rights gaps, attribution and redistribution limits remain binding.",
+      "StarEmbed is authorized only for a non-commercial experimental run under its declared MIT terms; upstream CSDR1 lineage and rights remain unresolved.",
+      "Gaia DR4 astrometry may be used for non-commercial research under its declared CC BY-NC 3.0 IGO terms with attribution; no Gaia classifier labels were used in the current astrometric pilot.",
+      "External expert sign-off is not a prerequisite for the Preview 6 laboratory prototype. Internal role-based red-team review and owner disposition remain required.",
+      "CPVS reconciliation remains an independent audit and is not a Preview 6 gate.",
+      "AP-02-140503 defines six technical process steps and four implementation phases; WKS-01 through WKS-10 are an internal evidence mapping."
+    ]
+  },
+  "regression": {
+    "status": "PARTIAL",
+    "open_blockers": [
+      "Complete the DR24 full-lightcurve QC pilot and validate photometric/time/quality semantics.",
+      "Complete the Gaia-DR24 three-way positional association and keep all ambiguous identities unresolved.",
+      "Complete multi-seed model stability and independent cross-survey evaluation.",
+      "Evaluate RRd class-conditional conformal undercoverage and weak OOD discrimination.",
+      "Build and test a separate experimental API/workbench path without changing the production 42-feature registry.",
+      "Complete the internal 16-role red-team review and record owner disposition.",
+      "Keep the CPVS 11,602 excess-ID audit open until a reproducible root cause is found."
+    ],
+    "evidence": []
+  },
+  "decision": "PARTIAL",
+  "knowledge_carried_forward": [
+    "This addendum supersedes conflicting blanket source-permission and external-signoff wording.",
+    "No blanket source-rights waiver is granted. Actual published terms and upstream restrictions remain in force.",
+    "No production scientific PASS is granted by this documentation cycle.",
+    "No merge, release, tag or main-branch modification is authorized.",
+    "Phase Alpha remains OPEN until its scientific and product exit criteria are verified."
+  ]
+}
