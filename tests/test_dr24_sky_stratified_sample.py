@@ -131,3 +131,31 @@ def test_filtercode_is_checked_against_lightcurve_filterid():
     assert enriched[0]["objects_table_ngoodobsrel"] == 7
     assert enriched[1]["filtercode_filterid_match"] is False
     assert enriched[2]["filtercode_filterid_match"] is None
+
+
+def test_object_metadata_by_oid_preserves_objects_table_fields():
+    from scripts.probe_ztf_dr24_stratified90_qc import object_metadata_by_oid
+
+    sample = {
+        "objects": [
+            {
+                "oid": 101,
+                "filtercode": "zg",
+                "ngoodobsrel": 7,
+                "stratum_order": 3,
+                "stratum_pixel": 12,
+            }
+        ]
+    }
+
+    metadata = object_metadata_by_oid(sample)
+
+    assert metadata == {
+        101: {
+            "oid": 101,
+            "filtercode": "zg",
+            "ngoodobsrel": 7,
+            "stratum_order": 3,
+            "stratum_pixel": 12,
+        }
+    }
