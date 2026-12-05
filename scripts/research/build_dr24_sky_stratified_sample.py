@@ -3,6 +3,7 @@
 The output is an OID-level diagnostic sample. It is not a probability-weighted
 population sample and it does not identify unique astrophysical sources.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -31,7 +32,11 @@ def _version(name: str) -> str:
         return "not-installed"
 
 
-def parent_cells(order: int, pixel: int, target_order: int = TARGET_ORDER) -> set[int]:
+def parent_cells(
+    order: int,
+    pixel: int,
+    target_order: int = TARGET_ORDER,
+) -> set[int]:
     """Return all fixed-order NESTED HEALPix cells overlapped by a HATS pixel."""
     order, pixel = int(order), int(pixel)
     if order < target_order:
@@ -65,15 +70,23 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
     )
     missing = sorted(set(OBJECT_COLUMNS) - set(catalog.all_columns))
     if missing:
-        raise ValueError("DR24 Objects Table schema missing columns: " + ", ".join(missing))
+        raise ValueError(
+            "DR24 Objects Table schema missing columns: " + ", ".join(missing)
+        )
 
     cells = available_strata(catalog.get_healpix_pixels())
     if len(cells) < sample_size:
-        raise RuntimeError(f"Only {len(cells)} populated order-{TARGET_ORDER} cells; {sample_size} required.")
+        raise RuntimeError(
+            f"Only {len(cells)} populated order-{TARGET_ORDER} cells; "
+            f"{sample_size} required."
+        )
 
     rng = random.Random(seed)
     rng.shuffle(cells)
-    attempt_limit = min(len(cells), sample_size + max(20, sample_size // 4))
+    attempt_limit = min(
+        len(cells),
+        sample_size + max(20, sample_size // 4),
+    )
     selected: list[dict[str, Any]] = []
     selected_oids: set[int] = set()
     attempted: list[int] = []
@@ -83,16 +96,31 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
     for cell in cells[:attempt_limit]:
         attempted.append(cell)
         try:
-            region = catalog.pixel_search(pixels=[(TARGET_ORDER, cell)], fine=True)
-            frame = sample_frame(region.random_sample(n=1, seed=seed + cell))
+            region = catalog.pixel_search(
+                pixels=[(TARGET_ORDER, cell)],
+                fine=True,
+            )
+            frame = sample_frame(
+                region.random_sample(n=1, seed=seed + cell)
+            )
         except Exception as exc:
-            failed.append({"stratum_pixel": cell, "error_type": type(exc).__name__, "error": str(exc)[:400]})
+            failed.append(
+                {
+                    "stratum_pixel": cell,
+                    "error_type": type(exc).__name__,
+                    "error": str(exc)[:400],
+                }
+            )
             continue
+
         if frame.empty:
             empty.append(cell)
             continue
         if len(frame) != 1:
-            raise RuntimeError(f"Expected at most one row in stratum {cell}; received {len(frame)}.")
+            raise RuntimeError(
+                f"Expected at most one row in stratum {cell}; "
+                f"received {len(frame)}."
+            )
 
         raw = frame.iloc[0].to_dict()
         oid_value = float(raw["oid"])
@@ -107,30 +135,37 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
             raise ValueError(f"OID {int(oid_value)} failed ngoodobsrel > 0.")
         if not filtercode:
             raise ValueError(f"OID {int(oid_value)} has no filtercode.")
+
         oid = int(oid_value)
         if oid in selected_oids:
-            raise RuntimeError(f"Duplicate OID {oid} selected in more than one stratum.")
+            raise RuntimeError(
+                f"Duplicate OID {oid} selected in more than one stratum."
+            )
         selected_oids.add(oid)
-        selected.append({
-            "oid": oid,
-            "ra_deg": ra,
-            "dec_deg": dec,
-            "filtercode": filtercode,
-            "ngoodobsrel": int(ngood),
-            "stratum_order": TARGET_ORDER,
-            "stratum_pixel": cell,
-            "healpix29_index": (
-                int(raw["_healpix_29"])
-                if raw.get("_healpix_29") is not None and pd.notna(raw.get("_healpix_29"))
-                else None
-            ),
-        })
+        selected.append(
+            {
+                "oid": oid,
+                "ra_deg": ra,
+                "dec_deg": dec,
+                "filtercode": filtercode,
+                "ngoodobsrel": int(ngood),
+                "stratum_order": TARGET_ORDER,
+                "stratum_pixel": cell,
+                "healpix29_index": (
+                    int(raw["_healpix_29"])
+                    if raw.get("_healpix_29") is not None
+                    and pd.notna(raw.get("_healpix_29"))
+                    else None
+                ),
+            }
+        )
         if len(selected) == sample_size:
             break
 
     if len(selected) != sample_size:
         raise RuntimeError(
-            f"Selected {len(selected)}/{sample_size} OIDs after {len(attempted)} cell attempts; "
+            f"Selected {len(selected)}/{sample_size} OIDs after "
+            f"{len(attempted)} cell attempts; "
             f"empty={len(empty)} failed={len(failed)}."
         )
 
@@ -140,49 +175,71 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
         raise RuntimeError("The generated sample contains duplicate OIDs.")
     selected_cells = [item["stratum_pixel"] for item in selected]
     if len(set(selected_cells)) != sample_size:
-        raise RuntimeError("The generated sample does not contain one OID per unique stratum.")
+        raise RuntimeError(
+            "The generated sample does not contain one OID per unique stratum."
+        )
 
     return {
         "schema_version": SAMPLE_SCHEMA,
-        "sample_id": f"ztf-dr24-equal-area-order{TARGET_ORDER}-{sample_size}-seed{seed}",
+        "sample_id": (
+            f"ztf-dr24-equal-area-order{TARGET_ORDER}-{sample_size}-seed{seed}"
+        ),
         "created_at_utc": datetime.now(UTC).isoformat(),
         "source": {
             "release": "ZTF DR24",
             "catalog": "IRSA ZTF DR24 Objects Table HATS",
             "catalog_uri": OBJECTS_HATS,
-            "lightcurve_catalog_uri": "s3://ipac-irsa-ztf/ztf/enhanced/dr24/lc/hats",
+            "lightcurve_catalog_uri": (
+                "s3://ipac-irsa-ztf/ztf/enhanced/dr24/lc/hats"
+            ),
             "source_url": "https://irsa.ipac.caltech.edu/cloud_access/index.html",
             "terms_url": "https://irsa.ipac.caltech.edu/data_use_terms.html",
             "object_id_column": "oid",
             "lightcurve_object_id_column": "objectid",
-            "oid_semantics": "ZTF OIDs are defined per filter, field and quadrant. Multiple OIDs can represent one astrophysical source. This sample is OID-level, not a unique-physical-source sample."
+            "oid_semantics": (
+                "ZTF OIDs are defined per filter, field and quadrant. "
+                "Multiple OIDs can represent one astrophysical source. "
+                "This sample is OID-level, not a unique-physical-source sample."
+            ),
         },
         "sampling_frame": {
             "columns": list(OBJECT_COLUMNS),
             "row_filter": "ngoodobsrel > 0",
-            "eligibility_note": "Positive ngoodobsrel is the sampling-frame filter. Compare it with each Lightcurves payload nepochs; this filter alone does not certify every returned epoch."
+            "eligibility_note": (
+                "Positive ngoodobsrel is the sampling-frame filter. Compare it "
+                "with each Lightcurves payload nepochs; this filter alone does "
+                "not certify every returned epoch."
+            ),
         },
         "sampling_design": {
             "type": "spatially_balanced_equal_area_diagnostic_sample",
             "seed": seed,
             "sample_size": sample_size,
             "healpix_order": TARGET_ORDER,
-            "stratum_area_deg2_approx": 41252.96124941927 / (12 * (4 ** TARGET_ORDER)),
+            "stratum_area_deg2_approx": (
+                41252.96124941927 / (12 * (4 ** TARGET_ORDER))
+            ),
             "one_oid_per_stratum": True,
-            "selection_rule": "Shuffle the populated equal-area order-3 HEALPix cells with the fixed seed; select one LSDB random_sample(n=1) OID per successful cell.",
-            "available_strata_count": len(available_strata(catalog.get_healpix_pixels())),
+            "selection_rule": (
+                "Shuffle the populated equal-area order-3 HEALPix cells with "
+                "the fixed seed; select one LSDB random_sample(n=1) OID per "
+                "successful cell."
+            ),
+            "available_strata_count": len(
+                available_strata(catalog.get_healpix_pixels())
+            ),
             "attempted_strata": attempted,
             "empty_strata": empty,
             "failed_strata": failed,
             "selected_strata": sorted(selected_cells),
             "sampling_weights": None,
-            "population_prevalence_estimation": False
+            "population_prevalence_estimation": False,
         },
         "code_revision": os.environ.get("GITHUB_SHA", "unknown"),
         "runtime": {
             "python": sys.version.split()[0],
             "lsdb": _version("lsdb"),
-            "pandas": pd.__version__
+            "pandas": pd.__version__,
         },
         "oid_count": len(oids),
         "oids": oids,
@@ -190,7 +247,9 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
         "classification_status": "NOT_EVALUATED",
         "model_inference_performed": False,
         "physical_identity_confirmed": False,
-        "scientific_status": "BOUNDED_SKY_STRATIFIED_DIAGNOSTIC_NOT_COHORT_APPROVAL"
+        "scientific_status": (
+            "BOUNDED_SKY_STRATIFIED_DIAGNOSTIC_NOT_COHORT_APPROVAL"
+        ),
     }
 
 
@@ -202,9 +261,13 @@ def main() -> int:
     args = parser.parse_args()
     if not 1 <= args.sample_size <= 200:
         parser.error("--sample-size must be between 1 and 200.")
+
     manifest = build_sample(args.sample_size, args.seed)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(manifest, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
+    args.output.write_text(
+        json.dumps(manifest, indent=2, sort_keys=True, allow_nan=False) + "\n",
+        encoding="utf-8",
+    )
     print(
         f"sample={manifest['sample_id']} oids={manifest['oid_count']} "
         f"strata={len(manifest['sampling_design']['selected_strata'])} "
