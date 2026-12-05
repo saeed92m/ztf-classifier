@@ -1,0 +1,94 @@
+from __future__ import annotations
+
+import sys
+from types import SimpleNamespace
+
+import pandas as pd
+import pytest
+
+from scripts.experimental.build_dr24_sky_stratified_sample import (
+    OBJECT_COLUMNS,
+    SAMPLE_SCHEMA,
+    available_strata,
+    build_sample,
+    parent_cells,
+)
+
+
+class Pixel:
+    def __init__(self, order: int, pixel: int):
+        self.order = order
+        self.pixel = pixel
+
+
+class FakeCellCatalog:
+    def __init__(self, cell: int):
+        self.cell = cell
+
+    def random_sample(self, n: int, seed: int):
+        assert n == 1
+        return pd.DataFrame([{
+            "oid": 100000 + self.cell,
+            "ra": float(self.cell) % 360,
+            "dec": 0.0,
+            "filtercode": "zg",
+            "ngoodobsrel": 5,
+            "_healpix_29": 1000000000000000 + self.cell,
+        }])
+
+
+class FakeCatalog:
+    all_columns = set(OBJECT_COLUMNS)
+
+    def __init__(self, cells):
+        self.cells = cells
+        self.npartitions = len(cells)
+
+    def get_healpix_pixels(self):
+        return [Pixel(3, cell) for cell in self.cells]
+
+    def pixel_search(self, pixels, fine=True):
+        assert fine is True
+        assert len(pixels) == 1
+        return FakeCellCatalog(pixels[0][1])
+
+
+def test_parent_cells_maps_nested_healpix_to_equal_area_parent():
+    assert parent_cells(5, 1234, 3) == {1234 >> 4}
+
+
+def test_parent_cells_expands_coarse_healpix_to_children():
+    assert parent_cells(2, 7, 3) == {28, 29, 30, 31}
+
+
+def test_available_strata_deduplicates_overlapping_hats_partitions():
+    assert available_strata([Pixel(4, 10), Pixel(4, 11), Pixel(3, 3)]) == sorted({10 >> 2, 11 >> 2, 3})
+
+
+def test_build_sample_is_deterministic_and_has_one_oid_per_stratum(monkeypatch):
+    fake_catalog = FakeCatalog(range(12))
+    monkeypatch.setitem(sys.modules, "lsdb", SimpleNamespace(
+        open_catalog=lambda *args, **kwargs: fake_catalog
+    ))
+
+    first = build_sample(sample_size=5, seed=20261205)
+    second = build_sample(sample_size=5, seed=20261205)
+
+    assert first["schema_version"] == SAMPLE_SCHEMA
+    assert first["oids"] == second["oids"]
+    assert first["objects"] == second["objects"]
+    assert len(first["oids"]) == 5
+    assert len(set(first["oids"])) == 5
+    assert len(first["sampling_design"]["selected_strata"]) == 5
+    assert first["sampling_design"]["population_prevalence_estimation"] is False
+    assert first["classification_status"] == "NOT_EVALUATED"
+    assert first["physical_identity_confirmed"] is False
+
+
+def test_build_sample_fails_when_not_enough_strata(monkeypatch):
+    fake_catalog = FakeCatalog([1])
+    monkeypatch.setitem(sys.modules, "lsdb", SimpleNamespace(
+        open_catalog=lambda *args, **kwargs: fake_catalog
+    ))
+    with pytest.raises(RuntimeError, match="populated order-3 cells"):
+        build_sample(sample_size=2, seed=1)
