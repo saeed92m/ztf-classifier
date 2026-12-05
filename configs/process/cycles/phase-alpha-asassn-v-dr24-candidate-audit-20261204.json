@@ -1,0 +1,116 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "phase-alpha-asassn-v-dr24-candidate-audit-20261204",
+  "objective": "Create an isolated WKS-02 source-qualification path for the ASASSN-V catalogue-label subset and assess a bounded positional association to DR24 Objects. Do not process other source subsets, retrieve light curves, train a model or claim physical identity.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "LEAVES DR1 source audit and NADC record",
+      "status": "VERIFIED",
+      "detail": "The ASASSN-V component contains catalogue-derived variable-star labels. The dataset record lists CC BY 4.0. The label source is not uniform spectroscopic ground truth."
+    },
+    {
+      "source": "Existing ASASSN-V to DR24 candidate search",
+      "status": "VERIFIED",
+      "detail": "The prior bounded sample demonstrated that multiple DR24 OIDs can occur near one ASASSN-V coordinate. Candidate association is not physical-source identity confirmation."
+    },
+    {
+      "source": "User Phase Alpha scope decision",
+      "status": "VERIFIED",
+      "detail": "Only Phase Alpha and the Park acceptance worksheet remain in scope. This new path isolates the permitted ASASSN-V subset and discards all other source rows before label and band analysis."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "ci/heavy/wks02-asassn-v/stratified-20261204",
+    "base_commit": "56f502f70e82eaa03c36dc8fa58c643a27da4917",
+    "head_commit_before_cycle_record": "acaf10c32d374268d803e0f7703ec2e4121e8584",
+    "scientific_baseline": "v0.2.0 unchanged; no model, feature schema or class order modified",
+    "scope": "WKS-02 source qualification and bounded DR24 candidate search only"
+  },
+  "expected_improvement": [
+    "Pin the official NADC CSV by SHA-256 and download it to a temporary directory.",
+    "Process only ASASSN-V rows; discard all other rows after a simple prefix check and do not parse their classes, bands, coordinates or identifiers.",
+    "Exclude ASASSN-V class conflicts and unsupported labels.",
+    "Parse coordinate seconds exactly equal to 60.0 by carrying to the next minute or degree; reject values above 60.0.",
+    "Build a deterministic stratified sample of up to 30 objects per class, with a hard maximum of 300.",
+    "Query DR24 Objects HATS at 1 arcsec and 10 arcsec, select at most one nearest g/r OID per source group and flag OIDs shared across source groups.",
+    "Keep source identity and training approval explicitly NOT_GRANTED until the candidate association and rights are independently reviewed.",
+    "Do not upload the raw source CSV or any raw light curves."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The first PR run failed during test collection because the research script directory is not an importable package. The test now loads the script by exact file path; CI and the bounded source workflow must rerun."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "No candidate search result has completed. Positional candidate associations are not physical-source identity proof."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "The source hash and deterministic sample are implemented but have not yet been verified by a completed workflow."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "The stratified 300-object sample has not yet been acquired or matched."
+      },
+      "runtime": {
+        "status": "NOT_MEASURED",
+        "reason": "No source-query runtime measurement is available."
+      }
+    },
+    "trade_off": "This isolates a single permitted label component and adds a bounded 300-object query. It does not retrieve photometry or train models; the audit is designed to reduce scope and licensing risk."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": true,
+    "blocker": "The exact-head source workflow has not completed. Rights interpretation, candidate association, physical-source identity and a usable DR24 feature cohort remain open.",
+    "evidence": [
+      "The first custom workflow run 47393102261 failed at test collection with ModuleNotFoundError for the scripts directory; no source download or DR24 query was performed.",
+      "The test now loads the research utility by its exact file path. The corrected commit is acaf10c32d374268d803e0f7703ec2e4121e8584.",
+      "The script pins the NADC CSV SHA-256 ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8.",
+      "The source file is downloaded to a temporary directory and is not included in the output artifact.",
+      "The candidate search uses a fixed seed, up to 30 records per class and a maximum of 300 records.",
+      "No model training, calibration, anomaly detection or production ingestion is included."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The repository's scripts directory is not a Python package, so the first test import failed. The test now loads the script by file path.",
+      "The prior source parser rejected rounded coordinate seconds equal to 60.0. The new parser explicitly normalizes this boundary and rejects values above 60.0.",
+      "A broad source audit is not appropriate for the user's current scope. This path limits parsing and label analysis to the ASASSN-V component."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "The ASASSN-V catalogue labels can support a bounded variable-star source-qualification task, but they are catalogue labels rather than uniform spectroscopic truth.",
+      "A 1 arcsec cone can return multiple OIDs for one catalogue coordinate. A deterministic best-per-band selection is a candidate mapping only.",
+      "A source-group ID can be used to prevent candidate OIDs from crossing evaluation folds, but it does not prove physical identity.",
+      "A source file should be downloaded outside the artifact directory and deleted after the audit; only compact manifests and candidate tables should be retained.",
+      "Coordinate seconds exactly equal to 60.0 can be normalized by carry-forward when the resulting coordinate remains within valid bounds."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "Pass the ASASSN-V-only unit tests and full repository CI.",
+      "Complete the exact-head 300-object source hash and DR24 candidate search with zero query errors.",
+      "Review class-stratified candidate yield, shared OIDs and per-band coverage.",
+      "Review the NADC licence scope and label provenance before any training approval.",
+      "Do not treat positional associations as confirmed source identity.",
+      "Do not train a model until the labelled cohort, rights, taxonomy and source-group protocol are approved."
+    ],
+    "evidence": []
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "This audit is limited to the ASASSN-V subset and the Phase Alpha WKS-02 requirement.",
+    "Other source rows are discarded before class and band analysis.",
+    "No physical identity or training approval is granted by a successful candidate search.",
+    "No model training, model promotion, release or baseline change is authorized by this cycle record.",
+    "Phase Alpha remains the only active scope."
+  ]
+}
