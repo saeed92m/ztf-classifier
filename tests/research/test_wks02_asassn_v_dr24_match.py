@@ -166,6 +166,7 @@ def test_reader_discards_non_asassn_rows_before_class_and_band_analysis(
     assert stats["eligible_ids"] == 1
     assert stats["blank_asassn_v_rows"] == 0
 
+
 def test_angular_separation_is_stable_for_sub_arcsecond_offsets() -> None:
     separation = angular_separation_arcsec(10.0, 0.0, 10.0 + 0.01 / 3600.0, 0.0)
     assert separation == pytest.approx(0.01, abs=1e-8)
