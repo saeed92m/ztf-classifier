@@ -78,9 +78,12 @@
 - Existing: `tests/test_dr24_stratified90_qc_probe.py`
 - Add/update: scientific evidence report and cycle record under `docs/scientific/` and `configs/process/cycles/`.
 
-- [ ] Complete the 200-OID source-backed workflow and inspect the resulting artifact ZIP.
-- [ ] Verify all requested OIDs are accounted for as retrieved, empty, missing or failed.
-- [ ] Verify raw epoch preservation, payload hashes, epoch counts, filtercode/filterid consistency, released-observation counts and QC summaries.
+- [x] Complete the first 200-OID source-backed workflow and inspect the resulting artifact ZIP.
+- [x] Verify all 200 requested OIDs were retrieved, with no missing/failed OIDs or catalogue/payload mismatches.
+- [x] Verify raw epoch preservation, payload hashes, epoch counts, filtercode/filterid consistency, released-observation counts and QC summaries.
+- [x] Complete and repeat the 129-OID DR24 retrieval; both runs returned the same 129 OIDs and byte-identical epoch CSV, summary and QC payloads.
+- [x] Extract 56 native features for 129 OIDs under two QC policies (258 runs); retain NOT_EVALUATED classification status.
+- [ ] Complete the independent repeat comparison for the 200-OID sample (run #47572752148 is in progress).
 - [ ] Add supplemental zero-release/empty, sparse, single-band, multi-band, crowded-field and HATS-boundary cases where the source provides them.
 - [ ] Repeat the fixed-seed acquisition or perform an independent controlled repeat.
 - [ ] Validate experimental DR24 feature values against independent numerical references.
@@ -187,12 +190,12 @@
 
 | Task | Status | Evidence / blocker |
 |---|---|---|
-| 1. Lifecycle contract | IN_PROGRESS | PR #380 adds `PARTIAL` metrics with reasons and `IN_PROGRESS` regression state. Scientific Validation contract job passed on commit `2275dcad`; full CI test suite passed: 879 passed, 14 skipped, 9 warnings. Runtime smoke is still running. |
-| 2. Dependency remediation | IN_PROGRESS | PR #381: format, lint, lifecycle gate, test suite (865 passed, 14 skipped, 9 warnings), runtime smoke, package build and dependency audit passed. The exact-head CI Gate passed; no known vulnerabilities were found. |
-| 3. DR24 sample/QC | IN_PROGRESS | Workflow #47567080228 completed: 200/200 OIDs, 22,713 raw epochs, 20/20 batches, no missing OIDs or catalogue/payload mismatches. Artifact SHA-256 `d3689c3a3231e82a63a52eb95acbe9121229ec7242aa9da21f1d2537f812e088`. Supplemental zero-release/empty, crowded-field, HATS-boundary and independent-repeat evidence remains outstanding. |
-| 4. Labelled cohort | IN_PROGRESS | PR #363 adds source-group diagnostics for `(source, id_source)`; full source-backed audit run #47571818704 is in progress. ALeRCE remains weak/reference-labelled; no cohort approval is granted. |
-| 5. Identity/splits | PARTIAL | Gaia/DR24 positional candidates exist; 6 ambiguous cases in the 41-source pilot. No physical identity is confirmed. |
-| 6. Real-data models | BLOCKED | StarEmbed three-seed experiment exists but is not an accepted Preview 6 cohort. ALeRCE source-group counts and split feasibility are pending. |
+| 1. Lifecycle contract | READY_FOR_REVIEW | PR #380 supports reasoned `PARTIAL` metrics and `IN_PROGRESS` regression state while retaining fail-closed acceptance. Exact-head Format, Lint, Lifecycle Gate, 879-test suite (14 skipped, 9 warnings), Runtime Smoke, Package Build and Dependency Audit all passed. A second 200-OID acquisition is still running. |
+| 2. Dependency remediation | READY_FOR_REVIEW | PR #381 is ready for human review: Format, Lint, Lifecycle Gate, 865-test suite (14 skipped, 9 warnings), Runtime Smoke, Package Build, Dependency Audit, CodeQL, Product Scope Audit and CI Gate passed. The audit found no known vulnerabilities with `filelock==4.3.3`. The fix is backported to active code branches; `main` remains unchanged until merge. |
+| 3. DR24 sample/QC | IN_PROGRESS | 200-OID run #47567080228: 200/200 OIDs, 22,713 raw epochs, 20/20 batches, no missing OIDs or catalogue/payload mismatches; artifact SHA-256 `d3689c3a3231e82a63a52eb95acbe9121229ec7242aa9da21f1d2537f812e088`. Repeat run #47572752148 is in progress. Separate 129-OID retrieval repeat is byte-identical across 52,347 epoch rows. Native-feature artifact #15955561220 contains 258 runs, 56 features, 41 source IDs and 9 classes; no classification or physical-identity claim. Zero-release/empty, crowded-field and HATS-boundary controls remain outstanding. |
+| 4. Labelled cohort | IN_PROGRESS | PR #363 adds `(source, id_source)` group diagnostics and class-level group counts. Full source-backed audit run #47571818704 is in progress (rerun attempt 2). ALeRCE remains weak/reference-labelled; no cohort approval is granted. |
+| 5. Identity/splits | PARTIAL | Gaia/DR24 pilot has 6 ambiguous Gaia candidates. In the separate 129-OID ASAS-SN candidate sample, all 129 have one positional candidate within 1 arcsec, but no physical identity is confirmed. Multiple OIDs map to the same catalogue source; source-level grouping is mandatory. |
+| 6. Real-data models | BLOCKED | StarEmbed three-seed experiment is not an accepted Preview 6 cohort. ALeRCE source-group counts and split feasibility are pending. PR #367/#371 now add native NaN handling for XGBoost/LightGBM, explicit missingness hashes and metadata, and fail-closed checks for infinities/invalid values; exact-head CI is running. No real-data model has been trained. |
 | 7. Scientific validation | BLOCKED | Calibration, abstention, anomaly detection and independent evaluation are not accepted end-to-end. |
 | 8. Product workflow | PARTIAL | Preview 5.5 and DR24 feature pilot exist; full installed scientific workflow and clean-machine acceptance are not evidenced. |
 | 9. Final acceptance | BLOCKED | No WKS claim is PASS; clean Windows acceptance and Park demonstration evidence are outstanding. |
@@ -201,6 +204,7 @@
 
 - All current changes are isolated in existing PR branches. No PR has been merged to `main`.
 - The 200-OID DR24 artifact is a bounded diagnostic, not a population sample, physical-source catalogue, or training cohort.
+- The 129-OID feature pilot is also a bounded diagnostic: 41 source IDs, 9 classes, 56 filter-specific features, and no grouping or classification. Its 52.8% null fraction is largely expected because each OID is single-filter; the model engine must preserve missingness and group by source.
 - The ALeRCE audit must report group counts before we decide whether a 3-fold or 5-fold split is feasible. A catalogue group is a leakage-control proxy, not physical identity.
 - The CPVS discrepancy remains in its separate audit lane and is not silently closed by Preview 6 work.
 
