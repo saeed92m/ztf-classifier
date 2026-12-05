@@ -91,7 +91,8 @@
       "The 150-row lexicographic DR24 Objects Table sample is a connectivity/schema smoke only; it is not representative and does not validate full light-curve retrieval, QC or feature behavior.",
       "The PR review is a role-based desk review and does not establish that 16 external specialists participated or endorsed its decisions.",
       "No Alpha gate is promoted to PASS by this record.",
-      "The source qualification register now records the Project Owner's non-commercial purpose, project-level restrictions and an official-source rights recheck. This narrows the intended-use scope but does not approve any dataset or training cohort."
+      "The source qualification register now records the Project Owner's non-commercial purpose, project-level restrictions and an official-source rights recheck. This narrows the intended-use scope but does not approve any dataset or training cohort.",
+      "The source register adds an activity-specific NC licence control for company-owned use. Gaia/OGLE/LEAVES NC materials are not cleared for training by the project-purpose selection alone."
     ]
   },
   "failure_analysis": {
@@ -117,6 +118,7 @@
   "regression": {
     "status": "NOT_VERIFIED",
     "open_blockers": [
+      "Run exact-head CI after the company-context NonCommercial control is recorded.",
       "Verify exact-head CI for the latest source-rights and purpose-policy documentation commits.",
       "Run and inspect exact-head CI after recording the non-commercial research-preview purpose and rights restrictions.",
       "Obtain named scientific sign-offs and independent review of source rights, identity, taxonomy and statistical acceptance.",
@@ -138,7 +140,8 @@
     "Keep physical-source association probabilistic, auditable and explicit about ambiguity.",
     "Preserve the frozen v0.2.0 baseline and Preview 5.5 UI/UX.",
     "Do not merge this PR, modify main, publish a release or claim scientific validation without explicit acceptance and evidence.",
-    "Project Owner fixed Preview 6 use purpose to NONCOMMERCIAL_RESEARCH_PREVIEW. This narrows the project intent but does not approve any dataset, grant rights, authorise training, or change source-specific licence obligations."
+    "Project Owner fixed Preview 6 use purpose to NONCOMMERCIAL_RESEARCH_PREVIEW. This narrows the project intent but does not approve any dataset, grant rights, authorise training, or change source-specific licence obligations.",
+    "Creative Commons NonCommercial is purpose-based, not determined solely by whether the reuser is a company or non-profit. For company-owned Preview 6 use, NC-source ingestion remains on hold until the specific activity and any downstream commercial purpose are reviewed; obtain written permission if commercial intent or ambiguity exists."
   ],
   "governance": {
     "use_purpose": "NONCOMMERCIAL_RESEARCH_PREVIEW",
@@ -154,6 +157,9 @@
     "training_approval": "NOT_GRANTED",
     "baseline_change": false,
     "evidence_register_commit": "7ed241335eee2c9bdf5d81dd280f0945c8ae7d70",
-    "rights_recheck": "RECORDED — official Gaia@AIP, OGLE, IRSA and CDS pages reviewed; source-specific approvals remain conditional or unresolved."
+    "rights_recheck": "RECORDED — official Gaia@AIP, OGLE, IRSA and CDS pages reviewed; NC licence interpretation and company-context hold recorded; source-specific approvals remain conditional or unresolved.",
+    "noncommercial_licence_interpretation": "NC is purpose-based, not determined only by the reuser's legal form. Company-owned use requires activity-specific assessment. If primarily directed toward commercial advantage or unclear, obtain written permission or a separate licence before training, model-artifact creation or distribution.",
+    "nc_source_training_disposition": "ON_HOLD_PENDING_ACTIVITY_SPECIFIC_RIGHTS_REVIEW",
+    "legal_review_required": true
   }
 }
