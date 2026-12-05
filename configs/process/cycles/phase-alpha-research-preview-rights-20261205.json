@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1",
   "stage_id": "phase-alpha-research-preview-rights-20261205",
-  "objective": "Separate non-commercial scientific research-preview authorization from commercial-use authorization in the Preview 6 training gate. Preserve fail-closed source-specific rights, identity, cohort, taxonomy, split, calibration and independent-test controls. Do not grant rights or approve any real dataset in this engineering change.",
+  "objective": "Gate Preview 6 research training on published terms compatibility for the selected use purpose. A separate permission letter is not required when published terms already permit non-commercial research. Commercial use remains separately authorized. Preserve fail-closed cohort, taxonomy, split, calibration and independent-test controls. Do not grant rights or approve any real dataset in this engineering change.",
   "previous_knowledge_consumed": [
     {
       "source": "Park acceptance worksheet AP-02-140503 uploaded by Project Owner",
@@ -17,6 +17,11 @@
       "source": "Project Owner's explicit scope correction on 2026-12-05",
       "status": "VERIFIED",
       "detail": "The science-park deliverable is a non-commercial experimental prototype. Research permission and commercial permission must be represented separately. A commercial-rights clearance must not be required for a valid non-commercial research experiment."
+    },
+    {
+      "source": "Project Owner's explicit data-use decision in Issue #374 on 2026-12-05",
+      "status": "VERIFIED",
+      "detail": "Public/free datasets may be used for non-commercial research when their published terms permit it. A separate source-specific permission letter is not required by default. Source, revision, terms, attribution and restrictions must still be recorded. Commercial distribution remains a separate decision."
     }
   ],
   "baseline": {
@@ -29,17 +34,18 @@
   },
   "expected_improvement": [
     "Require an explicit use_purpose field for every Preview 6 training manifest.",
-    "Allow NONCOMMERCIAL_RESEARCH_PREVIEW only when research_use_status is APPROVED and a rights-basis reference is recorded.",
-    "Allow COMMERCIAL only when commercial_use_status is APPROVED; a research-only approval must not grant commercial training.",
-    "Record research and commercial permission separately, even when one is NOT_CLEARED or NOT_APPLICABLE.",
-    "Keep all non-rights scientific gates, source-manifest hashes, dataset-content hashes, feature-schema hashes, taxonomy hashes, split hashes, calibration and independent-test locks unchanged.",
+    "Require a source-published terms reference, a concise compatibility basis and a compatibility status for the selected use purpose.",
+    "Allow NONCOMMERCIAL_RESEARCH_PREVIEW when published terms are COMPATIBLE; do not require a separate source-specific permission letter or approval artifact.",
+    "Allow COMMERCIAL only when published terms are COMPATIBLE and the Project Owner has separately authorized commercial use.",
+    "Do not allow a legacy generic rights_status=APPROVED value to override missing, unresolved or incompatible published terms.",
+    "Keep cohort, source-grouping, taxonomy, split, hashes, calibration and independent-test controls unchanged.",
     "Do not grant permission to any real dataset, alter source records or start a model training run in this cycle."
   ],
   "measurement": {
     "metrics": {
       "correctness": {
         "status": "NOT_MEASURED",
-        "reason": "The exact-head test suite passed on commit 40795b33d107aff8451d4d1e05ec94b617758b53 (918 passed, 14 skipped, 3 warnings). The four purpose-specific authorization regression cases are included in the test suite. No quantitative before/after correctness metric was defined."
+        "reason": "The exact-head test suite passed on commit 9a81926782d9d2d557750637018f1e8faecae58c: 918 passed, 14 skipped and 3 warnings. This verifies the training-gate semantics only; no quantitative before/after correctness metric was defined."
       },
       "scientific_validity": {
         "status": "NOT_MEASURED",
@@ -51,66 +57,65 @@
       },
       "reliability": {
         "status": "NOT_MEASURED",
-        "reason": "All 8 exact-head CI jobs passed on commit 40795b33d107aff8451d4d1e05ec94b617758b53. This is engineering evidence only; no quantitative before/after reliability metric was defined."
+        "reason": "Format Check, Ruff Lint and Cumulative Lifecycle Gate passed on the updated branch. The exact-head test suite passed with 918 passed, 14 skipped and 3 warnings. Runtime smoke and package checks are still running; no quantitative before/after reliability metric was defined."
       }
     },
-    "trade_off": "This change removes the unnecessary requirement for commercial clearance from a non-commercial lab prototype, but still requires an affirmative, source-specific research-use decision. Commercial training remains separately gated."
+    "trade_off": "The non-commercial research gate now relies on evidence from the source's published terms, not an extra permission letter. It still fails closed when terms are missing, unresolved or incompatible. Commercial use remains separately gated by Project Owner authorization and published terms compatibility."
   },
   "validation": {
     "status": "NOT_VERIFIED",
     "scientific_gate_affected": true,
-    "blocker": "No real labelled Preview 6 training cohort is approved. The purpose-specific authorization code and lifecycle record pass engineering CI, but the scientific validation workflow did not execute source-backed readiness, DR24/ALeRCE evidence acquisition, or immutable historical-reference checks. This change does not qualify a real dataset or establish model validity.",
+    "blocker": "No real labelled Preview 6 training cohort is approved. The updated code and test suite establish the correct research-versus-commercial gate semantics, but they do not qualify any dataset, label, model or scientific claim. Runtime smoke and package checks are still running.",
     "evidence": [
-      "Earlier code commit 71f5b03f2035e7c672b975bc964e24e345184a4d passed exact-head push run 47430771025 before the lifecycle record was added.",
-      "Intermediate commit d71edb90fbe588dd1456d6e7f9664992bfb75915 failed CI run 47436696662 because the lifecycle record violated the repository contract; dependent test jobs were skipped.",
-      "Corrective commit 40795b33d107aff8451d4d1e05ec94b617758b53 passed exact-head CI run 47437907836: all 8 jobs passed, including lifecycle validation, test suite, runtime smoke tests, package build, dependency audit and CI gate.",
-      "The exact-head test suite reported 918 passed, 14 skipped and 3 warnings.",
-      "Scientific Validation run 47437913873 passed the benchmark and cumulative lifecycle contract job (4 tests passed). Source provenance readiness, DR24/ALeRCE source-backed evidence and immutable historical-reference jobs were skipped; this is not scientific validation.",
-      "The changes remain isolated in draft PR #371, targeting the Preview 6 grouped-engine branch from PR #367. No PR was merged.",
-      "No real astronomical dataset was approved and no model training was run."
+      "Issue #374 records the Project Owner's decision: non-commercial research use is permitted when published source terms allow it; no separate permission letter is required by default.",
+      "Test-first commit 4b18b47a04892f6926ddf6e12b11d56eb61a8bc2 failed 14 tests because the old validator still required research_use_status, commercial_use_status and rights_basis_reference.",
+      "Implementation commit 9a81926782d9d2d557750637018f1e8faecae58c replaces the permission-letter gate with published_terms_status, published_terms_reference and published_terms_basis; COMMERCIAL additionally requires commercial_use_authorized=true.",
+      "Exact-head CI run 47571547665 passed Format Check, Ruff Lint, Cumulative Lifecycle Gate and the test suite: 918 passed, 14 skipped and 3 warnings. Runtime smoke is still in progress.",
+      "The code does not approve any real dataset and no model training was run."
     ]
   },
   "failure_analysis": {
     "status": "SUPPORTED",
     "root_causes": [
-      "The existing generic rights_status field does not say whether permission covers non-commercial research, commercial training, redistribution or another activity.",
-      "The generic APPROVED value therefore cannot express the Project Owner's separation between laboratory research and commercial release.",
-      "Keeping one generic status creates two opposing risks: blocking legitimate research because commercial clearance is missing, or allowing commercial use because a broad research approval was misread."
+      "The old gate required research_use_status=APPROVED and rights_basis_reference for non-commercial research, even when a public dataset's published licence already permits the intended research use.",
+      "The old generic rights_status=APPROVED value did not identify the activity or scope it covered and could be misread as commercial authorization.",
+      "The old design coupled research use and commercial use to separate source-specific approval fields instead of evaluating the published terms for the selected use purpose."
     ]
   },
   "knowledge_extraction": {
     "status": "SUPPORTED",
     "findings": [
-      "Research-use and commercial-use permission are separate dimensions and must not share one ambiguous approval value.",
-      "A research-only approval must not be promoted to commercial approval.",
-      "An unresolved or missing research-use basis must fail closed even when a legacy generic flag says APPROVED.",
-      "This gate change does not itself assess licence text or grant rights; the source manifest must contain the source-specific licence, terms, activity and citation basis.",
-      "Cohort, identity, taxonomy, split, calibration, independent-test and Project Owner controls remain mandatory."
+      "For public/free sources, non-commercial research is permitted when the published terms support it; a separate permission letter is not required by default.",
+      "The source record must still preserve the exact source revision, published licence/terms reference, attribution, restrictions and a documented compatibility basis.",
+      "A legacy generic rights_status value cannot override missing, unresolved or incompatible published terms.",
+      "Commercial use requires both compatible published terms and separate Project Owner authorization; commercial redistribution remains a separate assessment.",
+      "This gate change does not approve a dataset or establish label quality, physical identity, taxonomy validity or model performance.",
+      "Cohort, source-grouping, taxonomy, split, calibration and independent-test controls remain mandatory."
     ]
   },
   "regression": {
     "status": "BLOCKED",
     "open_blockers": [
-      "Review and merge PR #367 and then PR #371 in dependency order after code review.",
-      "Audit all real training-manifest producers before the first Preview 6 training run; each must emit purpose-specific source rights fields.",
-      "Qualify a real labelled cohort and its source-specific research-use terms before training."
+      "Complete runtime smoke, package build and dependency audit on the exact updated head.",
+      "Audit all real training-manifest producers and update them to emit published_terms_status, published_terms_reference and published_terms_basis.",
+      "Qualify a real labelled cohort and its source-specific scientific eligibility before the first training run.",
+      "Review PR #367 and then PR #371 in dependency order; do not merge without required review."
     ],
     "evidence": [
-      "Four purpose-specific authorization regression tests were added to the test suite; the exact-head test suite passed with 918 passed, 14 skipped and 3 warnings.",
-      "Legacy generic rights_status no longer grants research or commercial use in the new validator.",
-      "The intermediate lifecycle-record schema failure was corrected in commit 40795b33d107aff8451d4d1e05ec94b617758b53; exact-head CI run 47437907836 passed all 8 jobs.",
-      "Scientific Validation run 47437913873 passed 4 contract tests, while all source-backed evidence jobs were skipped.",
-      "The first real training run remains blocked until WKS-02 source, rights, label and cohort qualification passes."
+      "The test-first change exposed 14 failures against the old permission-letter gate; the failures are recorded in CI run 47570969528.",
+      "The revised gate uses published-terms compatibility for the selected purpose and keeps commercial use separately authorized.",
+      "Exact-head test suite passed: 918 passed, 14 skipped and 3 warnings.",
+      "Format Check, Ruff Lint and Cumulative Lifecycle Gate passed. Runtime smoke remains in progress.",
+      "No real astronomical dataset was approved and no model training was run."
     ]
   },
   "decision": "BLOCKED",
   "knowledge_carried_forward": [
-    "Non-commercial scientific research-preview work does not require commercial-use clearance.",
-    "Research permission remains source-specific and must be affirmative; no licence or permission is invented.",
-    "Commercial training and commercial product use remain blocked unless separately cleared.",
-    "This change is not scientific validation and does not approve any dataset.",
-    "PR #371 is draft and must be reviewed before merge.",
-    "The first real training run remains blocked until WKS-02 source and cohort qualification passes.",
-    "A lifecycle record must not claim PASS when the latest exact-head CI failed or when the schema does not support its status values."
+    "Non-commercial scientific research-preview work does not require a separate permission letter when the source's published terms already permit the intended use.",
+    "Every real source still requires exact revision, terms reference, attribution, restrictions and a documented compatibility basis.",
+    "Commercial use requires compatible published terms plus separate Project Owner authorization.",
+    "This engineering change is not scientific validation and does not approve any dataset.",
+    "PR #371 is still draft pending runtime/package verification and review; it depends on PR #367.",
+    "The first real training run remains blocked until WKS-02 source and cohort qualification passes."
   ]
 }
