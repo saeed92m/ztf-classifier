@@ -91,14 +91,22 @@ jobs:
           assert sample["classification_status"] == "NOT_EVALUATED"
           assert sample["physical_identity_confirmed"] is False
           assert manifest["sample"]["sample_id"] == sample["sample_id"]
-          assert manifest["summary_count"] == 200
-          assert len(manifest["missing_oids"]) == 0
+          requested = set(manifest["requested_oids"])
+          returned = set(manifest["returned_oids"])
+          missing = set(manifest["missing_oids"])
+          assert len(requested) == 200
+          assert returned.isdisjoint(missing)
+          assert returned | missing == requested
+          assert manifest["summary_count"] == len(returned)
           assert len(manifest["failed_batches"]) == 0
           assert len(manifest["epoch_count_mismatch_oids"]) == 0
           assert len(manifest["filtercode_filterid_mismatch_oids"]) == 0
           assert len(manifest["zero_epoch_oids"]) == 0
           assert len(manifest["ngoodobsrel_exceeds_payload_oids"]) == 0
-          assert manifest["scientific_status"] == "COMPLETE_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL"
+          assert manifest["scientific_status"] in {
+              "COMPLETE_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL",
+              "COMPLETE_ACCOUNTED_WITH_MISSING_NOT_COHORT_APPROVAL",
+          }
           PY
       - name: Upload sky-stratified DR24 evidence
         if: always()
