@@ -47,30 +47,30 @@
   "measurement": {
     "metrics": {
       "correctness": {
-        "status": "PARTIAL",
-        "reason": "The review accurately reflects the inspected artifacts and workflow states. Some source-backed jobs remain in progress."
+        "status": "NOT_MEASURED",
+        "reason": "The review accurately reflects the inspected artifacts and workflow states. Some source-backed jobs remain in progress. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
       },
       "reproducibility": {
-        "status": "PARTIAL",
-        "reason": "The review references exact run IDs, artifact IDs, source hashes and branch PRs. It is a role-based internal analysis, not an independent external review."
+        "status": "NOT_MEASURED",
+        "reason": "The review references exact run IDs, artifact IDs, source hashes and branch PRs. It is a role-based internal analysis, not an independent external review. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
       },
       "scientific_validity": {
-        "status": "NOT_VERIFIED",
-        "reason": "The review identifies open scientific blockers and does not approve a cohort or model."
+        "status": "NOT_MEASURED",
+        "reason": "The review identifies open scientific blockers and does not approve a cohort or model. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
       },
       "coverage": {
-        "status": "PARTIAL",
-        "reason": "All 16 role areas were assessed, but several technical evidence tasks remain incomplete."
+        "status": "NOT_MEASURED",
+        "reason": "All 16 role areas were assessed, but several technical evidence tasks remain incomplete. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
       },
       "reliability": {
-        "status": "PARTIAL",
-        "reason": "The review preserves limitations and prevents unsupported PASS claims; owner disposition remains pending."
+        "status": "NOT_MEASURED",
+        "reason": "The review preserves limitations and prevents unsupported PASS claims; owner disposition remains pending. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
       }
     },
     "trade_off": "The 16-role framework provides structured internal challenge without delaying the prototype for external sign-off. It does not substitute for independent scientific evaluation or external human review."
   },
   "validation": {
-    "status": "PARTIAL",
+    "status": "BLOCKED",
     "scientific_gate_affected": true,
     "blocker": "Phase Alpha remains OPEN. The DR24 full-lightcurve pilot, Gaia–DR24 identity ledger, multi-seed evaluation, independent cross-survey validation and OOD/anomaly work remain incomplete.",
     "evidence": [
