@@ -58,6 +58,9 @@ jobs:
       - name: Run StarEmbed source audit regression tests
         run: python -m pytest -q tests/test_star_embed_source_audit.py
 
+      - name: Run StarEmbed experimental feature adapter tests
+        run: python -m pytest -q tests/test_star_embed_group_safe_experiment.py
+
   external-source-evidence:
     name: Execute DR24 and ALeRCE source-backed evidence
     if: >-
@@ -243,6 +246,14 @@ jobs:
             --data-dir reports/scientific_validation/ztf_star_embed \
             --output reports/scientific_validation/ztf_star_embed.audit.json
 
+      - name: Run group-safe XGBoost and LightGBM experiment
+        run: |
+          set -euo pipefail
+          python scripts/research/evaluate_star_embed_group_safe.py \\
+            --data-dir reports/scientific_validation/ztf_star_embed \\
+            --audit-report reports/scientific_validation/ztf_star_embed.audit.json \\
+            --output-dir reports/scientific_validation/ztf_star_embed_model_evaluation
+
       - name: Remove downloaded Parquet payloads from compact release evidence
         if: always()
         run: |
@@ -268,5 +279,7 @@ jobs:
             reports/scientific_validation/ztf_star_embed/ztf_star_embed.evidence.query.json
             reports/scientific_validation/ztf_star_embed.acquisition.json
             reports/scientific_validation/ztf_star_embed.audit.json
+            reports/scientific_validation/ztf_star_embed_model_evaluation/experiment_report.json
+            reports/scientific_validation/ztf_star_embed_model_evaluation/test_predictions.csv
           if-no-files-found: warn
           retention-days: 30
