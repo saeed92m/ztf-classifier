@@ -143,6 +143,8 @@ def match_sources(
                 "gaia_source_id": int(row["source_id"]),
                 "gaia_ra_at_ref_epoch_deg": ra,
                 "gaia_dec_at_ref_epoch_deg": dec,
+                "gaia_ra_j2000_deg": propagated_ra,
+                "gaia_dec_j2000_deg": propagated_dec,
                 "gaia_ref_epoch_jyear": None if pd.isna(row["ref_epoch"]) else float(row["ref_epoch"]),
                 "gaia_pmra_mas_per_year": None if pd.isna(row["pmra"]) else float(row["pmra"]),
                 "gaia_pmdec_mas_per_year": None if pd.isna(row["pmdec"]) else float(row["pmdec"]),
