@@ -63,37 +63,25 @@
   ],
   "measurement": {
     "metrics": {
-      "artifact_integrity": {
-        "status": "VERIFIED",
-        "reason": "Local SHA-256 checks matched GitHub artifact metadata for DR24 artifact 15946711240, Gaia artifact 15946551424, and StarEmbed artifacts 15945303762, 15946760478 and 15946351980."
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "Artifact integrity and numerical results were independently inspected. This cycle is a review, not a before/after implementation measurement."
       },
-      "dr24_bounded_retrieval": {
-        "status": "VERIFIED",
-        "reason": "129/129 OIDs returned in 13 indexed batches; 52,347 epoch rows; all 129 payload counts matched catalogue nepochs; finite HMJD/magnitude/magerr; positive magerr; zero duplicate HMJD rows. The sample is class-stratified and cross-match-selected, not population-representative."
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "The review records exact artifact hashes, source revisions, run IDs and validation states. It does not measure a before/after reproducibility delta."
       },
-      "gaia_positional_association": {
-        "status": "PARTIAL",
-        "reason": "123/129 DR24 OID rows are within 1 arcsec of a unique Gaia candidate propagated to J2000; six remain ambiguous. All 129 rows retain physical_identity_confirmed=false. DR24 position epoch and source-position uncertainties remain unresolved."
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "Scientific validity remains blocked by source lineage, identity, label semantics and independent evaluation. No scientific gate is passed."
       },
-      "fixed_split_three_seed_stability": {
-        "status": "VERIFIED_BOUNDED",
-        "reason": "Seeds 42, 43 and 44 share the same pinned source revision, source-manifest hash, 52-feature schema, class order, cohort counts and validation-role hashes. Aggregate means and sample standard deviations were recalculated from the three artifacts. This is model-seed sensitivity on one fixed split, not source-independent reproducibility."
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "The review assessed all 16 roles, but no before/after coverage delta is claimed."
       },
-      "independent_scientific_validity": {
-        "status": "NOT_VERIFIED",
-        "reason": "StarEmbed labels are catalogue-derived, source-generation lineage remains unresolved, no physical identity is confirmed across the pilot, and no independent cross-survey test has been completed."
-      },
-      "class_conditional_coverage": {
-        "status": "NOT_MET",
-        "reason": "At target miscoverage 10%, RRd conformal coverage remains 42.2–44.6% for XGBoost and 27.7–31.3% for LightGBM."
-      },
-      "astrophysical_anomaly_detection": {
-        "status": "NOT_MET",
-        "reason": "Isolation Forest OOD ROC-AUC is 0.6277–0.6379. The StarEmbed held-out anomaly split is a known-class OOD experiment, not a qualified astrophysical anomaly reference."
-      },
-      "engineering_workflow_validation": {
-        "status": "PARTIAL",
-        "reason": "PRs #372, #376, #377 and #378 passed their observed CI, CodeQL, Product Scope Audit and contract workflows. Their source-backed scientific jobs were skipped. PR #379 has an exact-head Scientific Validation contract pass only; no exact-head CI, CodeQL or Product Scope Audit run was found."
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "The review identifies workflow and scientific blockers; it does not claim a before/after reliability improvement."
       }
     },
     "metrics_detail": {
@@ -129,12 +117,40 @@
         "dataset_revision": "33046797fb619f93a991aa4e38a9dc36f27e2d24",
         "source_manifest_sha256": "2c117947af8fc2c137fd948235208a4bfa97a9f3123b5bd48acd1ed3dae3efd6",
         "feature_count": 52,
-        "class_order": ["EA", "EW", "LPV", "RRab", "RRc", "RRd", "RS CVn"],
-        "cohort_counts": {"train": 27996, "validation": 3967, "test": 7953, "anom": 1039},
+        "class_order": [
+          "EA",
+          "EW",
+          "LPV",
+          "RRab",
+          "RRc",
+          "RRd",
+          "RS CVn"
+        ],
+        "cohort_counts": {
+          "train": 27996,
+          "validation": 3967,
+          "test": 7953,
+          "anom": 1039
+        },
         "seed_artifacts": [
-          {"seed": 42, "workflow_run_id": 47550493219, "artifact_id": 15945303762, "zip_sha256": "b0f8e5affbe65387b33fe269f0c6403e54c3be81403d0980c666696001028b39"},
-          {"seed": 43, "workflow_run_id": 47552155565, "artifact_id": 15946760478, "zip_sha256": "4453070d95b428b60a034a8aeb43b54b5958c34e089e1378e8c7bb1f8be39410"},
-          {"seed": 44, "workflow_run_id": 47552155565, "artifact_id": 15946351980, "zip_sha256": "b827f3c921bb84860b97995d293078bb590c7e6e4e95416c3c9ecf188a8cae89"}
+          {
+            "seed": 42,
+            "workflow_run_id": 47550493219,
+            "artifact_id": 15945303762,
+            "zip_sha256": "b0f8e5affbe65387b33fe269f0c6403e54c3be81403d0980c666696001028b39"
+          },
+          {
+            "seed": 43,
+            "workflow_run_id": 47552155565,
+            "artifact_id": 15946760478,
+            "zip_sha256": "4453070d95b428b60a034a8aeb43b54b5958c34e089e1378e8c7bb1f8be39410"
+          },
+          {
+            "seed": 44,
+            "workflow_run_id": 47552155565,
+            "artifact_id": 15946351980,
+            "zip_sha256": "b827f3c921bb84860b97995d293078bb590c7e6e4e95416c3c9ecf188a8cae89"
+          }
         ],
         "xgboost_macro_f1_mean": 0.787105,
         "xgboost_macro_f1_sample_sd": 0.006779,
@@ -146,23 +162,58 @@
         "lightgbm_balanced_accuracy_sample_sd": 0.002647,
         "xgboost_rrd_f1_mean": 0.484834,
         "lightgbm_rrd_f1_mean": 0.427778,
-        "xgboost_rrd_conformal_coverage_at_10pct_range": [0.421687, 0.445783],
-        "lightgbm_rrd_conformal_coverage_at_10pct_range": [0.277108, 0.313253],
-        "isolation_forest_ood_roc_auc_range": [0.627716, 0.637926],
-        "shap_rank_spearman_range": [0.997866, 0.998975],
-        "shap_max_absolute_additivity_error_range": [0.000006676, 0.000008106],
+        "xgboost_rrd_conformal_coverage_at_10pct_range": [
+          0.421687,
+          0.445783
+        ],
+        "lightgbm_rrd_conformal_coverage_at_10pct_range": [
+          0.277108,
+          0.313253
+        ],
+        "isolation_forest_ood_roc_auc_range": [
+          0.627716,
+          0.637926
+        ],
+        "shap_rank_spearman_range": [
+          0.997866,
+          0.998975
+        ],
+        "shap_max_absolute_additivity_error_range": [
+          0.000006676,
+          0.000008106
+        ],
         "per_run_multi_seed_reproducibility_flag": false,
         "per_run_flag_interpretation": "The immutable run manifests were created independently and retain multi_seed_reproducibility=false. The aggregate report is separate evidence. Do not rewrite historical run artifacts."
       },
       "workflow_validation": {
         "pr372_head": "7699d668f005edcf0683da45115c40529841ea5a",
-        "pr372_runs": [47553459942, 47553459920, 47553459932, 47553459933],
+        "pr372_runs": [
+          47553459942,
+          47553459920,
+          47553459932,
+          47553459933
+        ],
         "pr376_head": "e4e37b58928f8024536efad8fe1ec7c2805c29fd",
-        "pr376_runs": [47554164075, 47554164284, 47554164020, 47554164019],
+        "pr376_runs": [
+          47554164075,
+          47554164284,
+          47554164020,
+          47554164019
+        ],
         "pr377_head": "4c58a7e015239747327f7d5c202cd42acebe3dae",
-        "pr377_runs": [47552356053, 47552356130, 47552356095, 47552356125],
+        "pr377_runs": [
+          47552356053,
+          47552356130,
+          47552356095,
+          47552356125
+        ],
         "pr378_head": "c2121120f6508a9fd5b3f6c1551942e4cf3d499e",
-        "pr378_runs": [47553262739, 47553262743, 47553262704, 47553262635],
+        "pr378_runs": [
+          47553262739,
+          47553262743,
+          47553262704,
+          47553262635
+        ],
         "pr379_head": "2c59e0357cd6bb9848171c4b2d5f1c470fe825c9",
         "pr379_scientific_validation_run": 47553598815,
         "source_backed_jobs_skipped": true
