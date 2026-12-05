@@ -1,4 +1,3 @@
-import numpy as np
 import pandas as pd
 
 from scripts.experimental.crossmatch_gaia_dr4_epoch import (
