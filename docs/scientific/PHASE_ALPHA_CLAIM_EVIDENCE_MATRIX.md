@@ -144,9 +144,9 @@ This update records the completed owner-authorized non-commercial StarEmbed expe
 
 | Claim | Current status | Reason |
 |---|---|---|
-| WKS-01 | PARTIAL | 150-object DR24 metadata smoke and a five-OID full-lightcurve smoke exist. The 129-OID full-lightcurve QC pilot is still running; the sample is not yet a representative full-DR24 population study. |
+| WKS-01 | PARTIAL | The 129-OID full-lightcurve QC pilot completed: 129/129 OIDs returned, 52,347 epochs, and 129/129 payload counts match catalogue nepochs. Both g/r filters are represented. The sample remains class-stratified, not a representative sky-stratified DR24 population sample. |
 | WKS-02 | BLOCKED for accepted cohort | Owner-authorized non-commercial experiment completed. Gaia–DR24 pilot now shows 123/129 OID rows within 1 arcsec of a unique Gaia candidate propagated to J2000; six rows remain ambiguous for one source. This is positional consistency only. StarEmbed source-generation lineage and upstream rights remain unresolved; labels are catalogue-derived; no physical identity is confirmed. |
-| WKS-03 | PARTIAL | StarEmbed feature extraction has numerical tests. DR24 strict/permissive QC sensitivity and selection-bias analysis remain open. |
+| WKS-03 | PARTIAL | DR24 strict-clean and bit-15-clear QC sensitivity is measured: 87.33% and 89.34% retention in the pilot. Per-class retention varies. Population-level selection-bias analysis and feature-specific flag validation remain open. |
 | WKS-04 | PARTIAL | Experimental 52-feature model input is validated for this dataset. The frozen 42-feature baseline and DR24-native schema remain separate. |
 | WKS-05 | BLOCKED for accepted cohort | XGBoost and LightGBM have three-seed experimental results with stable overall metrics. No approved production cohort or independent cross-survey test exists. |
 | WKS-06 | PARTIAL | Temperature scaling, bootstrap intervals and split-conformal marginal coverage are measured. RRd class-conditional coverage is poor. |
@@ -186,3 +186,22 @@ Follow-up PR #379 completed seeds 43 and 44 against the seed-42 experiment. The 
 The complete report and artifact hashes are in PR #379 and docs/scientific/PHASE_ALPHA_STAREMBED_MULTI_SEED_REPORT_2026-12-05.md.
 
 This closes the one-seed stability gap for this fixed dataset and split. It does not establish source-independent reproducibility, independent astrophysical truth or cross-survey generalization. WKS-05 remains BLOCKED for an accepted cohort. No WKS claim is PASS.
+
+
+### DR24 129-OID full-lightcurve QC result — 2026-12-05
+
+Workflow 47551108668 completed successfully. Artifact 15946711240; ZIP SHA-256 3da31936abe7170c442d4845a83377ad70d14e92e730825f94ff6e1f74d027f6.
+
+- 129/129 OIDs returned; no missing OIDs; 13 indexed batches completed.
+- 52,347 epoch rows. All 129 payload row counts match catalogue nepochs.
+- All rows have finite HMJD, finite magnitude and finite positive magerr. No duplicate HMJD rows were found within OIDs.
+- filterid 1 = g and filterid 2 = r. There are 65 g OIDs and 64 r OIDs; 22,068 g epochs and 30,279 r epochs.
+- Strict clean (catflags = 0): 45,715/52,347 rows (87.33%).
+- Likely usable (bit 15 not set): 46,765/52,347 rows (89.34%).
+- 5,582 rows (10.66%) have bit 15 set. A further 1,050 rows have nonzero flags while bit 15 is clear.
+- Median per-OID epoch count: 255. The range is 6–2,007. Twenty-eight OIDs have fewer than 50 epochs.
+- Median HMJD baseline: 2,654.85 days. Median per-OID median cadence: 2.00 days. Median per-OID maximum gap: 243.36 days.
+- The 129 OIDs map to 41 sources in nine classes. Per-class epoch counts and QC retention differ.
+- No raw row filtering or normalization was applied.
+
+The result validates the bounded retrieval and raw-payload QC path. It does not validate the full DR24 population. The sample is class-stratified, not sky-stratified. The 129-OID pilot does not establish a production QC policy or a representative feature-selection policy.
