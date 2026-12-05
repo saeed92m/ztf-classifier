@@ -83,7 +83,16 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
         ],
         key=lambda item: (item["order"], item["pixel"]),
     )
-    cells = available_strata(catalog_pixels)
+    strata_partitions: dict[int, list[tuple[int, int]]] = {}
+    for pixel in catalog_pixels:
+        order, pixel_index = int(pixel.order), int(pixel.pixel)
+        if order < TARGET_ORDER:
+            raise ValueError(
+                f"HATS partition order {order} is below fixed stratum order {TARGET_ORDER}."
+            )
+        cell = pixel_index >> (2 * (order - TARGET_ORDER))
+        strata_partitions.setdefault(cell, []).append((order, pixel_index))
+    cells = sorted(strata_partitions)
     schema_columns = sorted(str(column) for column in catalog.all_columns)
     schema_sha256 = hashlib.sha256(
         json.dumps(schema_columns, separators=(",", ":")).encode("utf-8")
@@ -114,23 +123,35 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
 
     for cell in cells[:attempt_limit]:
         attempted.append(cell)
-        try:
-            region = catalog.pixel_search(
-                pixels=[(TARGET_ORDER, cell)],
-                fine=True,
-            )
-            frame = sample_frame(
-                region.random_sample(n=1, seed=seed + cell)
-            )
-        except Exception as exc:
-            failed.append(
-                {
-                    "stratum_pixel": cell,
-                    "error_type": type(exc).__name__,
-                    "error": str(exc)[:400],
-                }
-            )
-            continue
+        frame = pd.DataFrame()
+        selected_partition = None
+        partitions = strata_partitions[cell].copy()
+        rng.shuffle(partitions)
+        for order, pixel_index in partitions:
+            try:
+                partition_catalog = catalog.get_partition(order, pixel_index)
+                candidate_frame = sample_frame(
+                    partition_catalog.random_sample(
+                        n=1,
+                        seed=seed + pixel_index,
+                    )
+                )
+            except Exception as exc:
+                failed.append(
+                    {
+                        "stratum_pixel": cell,
+                        "partition_order": order,
+                        "partition_pixel": pixel_index,
+                        "error_type": type(exc).__name__,
+                        "error": str(exc)[:400],
+                    }
+                )
+                continue
+            if candidate_frame.empty:
+                continue
+            frame = candidate_frame
+            selected_partition = {"order": order, "pixel": pixel_index}
+            break
 
         if frame.empty:
             empty.append(cell)
@@ -161,6 +182,18 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
                 f"Duplicate OID {oid} selected in more than one stratum."
             )
         selected_oids.add(oid)
+        healpix29_index = (
+            int(raw["_healpix_29"])
+            if raw.get("_healpix_29") is not None
+            and pd.notna(raw.get("_healpix_29"))
+            else None
+        )
+        if healpix29_index is None:
+            raise ValueError(f"OID {oid} has no HATS _healpix_29 index.")
+        if (healpix29_index >> (2 * (29 - TARGET_ORDER))) != cell:
+            raise ValueError(
+                f"OID {oid} does not belong to its declared HEALPix stratum {cell}."
+            )
         selected.append(
             {
                 "oid": oid,
@@ -170,12 +203,9 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
                 "ngoodobsrel": int(ngood),
                 "stratum_order": TARGET_ORDER,
                 "stratum_pixel": cell,
-                "healpix29_index": (
-                    int(raw["_healpix_29"])
-                    if raw.get("_healpix_29") is not None
-                    and pd.notna(raw.get("_healpix_29"))
-                    else None
-                ),
+                "selected_partition_order": selected_partition["order"],
+                "selected_partition_pixel": selected_partition["pixel"],
+                "healpix29_index": healpix29_index,
             }
         )
         if len(selected) == sample_size:
