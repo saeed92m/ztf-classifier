@@ -97,6 +97,7 @@ jobs:
           assert len(manifest["epoch_count_mismatch_oids"]) == 0
           assert len(manifest["filtercode_filterid_mismatch_oids"]) == 0
           assert len(manifest["zero_epoch_oids"]) == 0
+          assert len(manifest["ngoodobsrel_exceeds_payload_oids"]) == 0
           assert manifest["scientific_status"] == "COMPLETE_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL"
           PY
       - name: Upload sky-stratified DR24 evidence
