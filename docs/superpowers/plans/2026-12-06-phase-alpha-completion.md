@@ -19,6 +19,7 @@
 - Catalogue-derived labels are weak/reference labels, not independent astrophysical ground truth.
 - Do not merge source taxonomies or treat OIDs, nearest-neighbour matches, hashes or catalogue aliases as physical identity proof.
 - Training, calibration and independent evaluation groups must be disjoint; record immutable manifests and hashes.
+- Preserve scientifically meaningful missing feature values. XGBoost/LightGBM may use native missing-value routing; do not silently impute. Reject infinities and non-numeric non-null values, and include missingness in the dataset hash and model report.
 - OOD detection is not astrophysical anomaly detection.
 - Do not report calibrated probabilities before fitting and validating calibration on a held-out cohort.
 - Do not infer missing phase-month allocations from the blank worksheet schedule.
@@ -132,6 +133,8 @@
 - [ ] Run XGBoost and LightGBM on the same approved cohort and fixed group-safe splits.
 - [ ] Exclude IDs, coordinates, labels, split metadata and leakage proxies from model inputs.
 - [ ] Record model, dataset, taxonomy, feature schema, split and environment hashes.
+- [ ] Preserve NaN values for native XGBoost/LightGBM missing-value handling; reject infinities and invalid non-numeric values; do not silently impute.
+- [ ] Include missing-value counts/fractions and the missing-value policy in dataset/model manifests.
 - [ ] Report per-class precision/recall/F1, macro and weighted metrics, confusion matrices and confidence intervals.
 - [ ] Preserve weak-label semantics in all reports.
 - [ ] Do not promote the experiment to the v0.2.0 production artifact.
