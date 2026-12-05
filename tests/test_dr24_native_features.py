@@ -5,6 +5,9 @@ import pandas as pd
 import pytest
 from astropy.timeseries import LombScargle
 
+from scripts.experimental.evaluate_dr24_native_features import (
+    validate_retrieval_manifest,
+)
 from ztf_classifier.features.dr24_native import (
     DR24_FEATURE_QC_POLICY_ID,
     DR24_FEATURE_SCHEMA_VERSION,
@@ -12,9 +15,6 @@ from ztf_classifier.features.dr24_native import (
     build_dr24_feature_parameters,
 )
 from ztf_classifier.features.engine import ScientificFeatureEngine
-from scripts.experimental.evaluate_dr24_native_features import (
-    validate_retrieval_manifest,
-)
 
 
 def _frame(count: int = 40) -> pd.DataFrame:
