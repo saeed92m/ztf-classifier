@@ -38,24 +38,24 @@
   "measurement": {
     "metrics": {
       "correctness": {
-        "status": "PARTIAL",
-        "reason": "The five-OID smoke passed. The 129-OID batched full-lightcurve retrieval is in progress."
+        "status": "NOT_MEASURED",
+        "reason": "The five-OID smoke passed. The 129-OID batched full-lightcurve retrieval is in progress. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
       },
       "reproducibility": {
-        "status": "PARTIAL",
-        "reason": "The 129-OID list, source artifact and candidate CSV hashes are pinned. Retrieval is divided into deterministic ten-OID batches."
+        "status": "NOT_MEASURED",
+        "reason": "The 129-OID list, source artifact and candidate CSV hashes are pinned. Retrieval is divided into deterministic ten-OID batches. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
       },
       "scientific_validity": {
-        "status": "NOT_VERIFIED",
-        "reason": "The 129-OID full retrieval and QC result has not yet been inspected; this is a class-stratified pilot, not a representative sky-stratified DR24 sample."
+        "status": "NOT_MEASURED",
+        "reason": "The 129-OID full retrieval and QC result has not yet been inspected; this is a class-stratified pilot, not a representative sky-stratified DR24 sample. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
       },
       "coverage": {
-        "status": "PARTIAL",
-        "reason": "The pilot covers 41 ASAS-SN sources and 129 g/r OID candidates. It does not represent the full DR24 object population."
+        "status": "NOT_MEASURED",
+        "reason": "The pilot covers 41 ASAS-SN sources and 129 g/r OID candidates. It does not represent the full DR24 object population. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
       },
       "reliability": {
-        "status": "PARTIAL",
-        "reason": "The workflow writes progress after each batch and preserves partial artifacts on failure. Full completion remains pending."
+        "status": "NOT_MEASURED",
+        "reason": "The workflow writes progress after each batch and preserves partial artifacts on failure. Full completion remains pending. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
       }
     },
     "metrics_detail": {
@@ -86,7 +86,7 @@
     "trade_off": "Small OID batches reduce query size and preserve progress, but they do not make the selected 41-source pilot representative of DR24. The first 5-OID smoke had only filterid=1; two-band and filter semantics require inspection in the 129-OID result."
   },
   "validation": {
-    "status": "PARTIAL",
+    "status": "BLOCKED",
     "scientific_gate_affected": true,
     "blocker": "The 129-OID full-lightcurve retrieval and QC job is still running. The pilot is not a representative sky-stratified DR24 population sample. Strict/permissive QC sensitivity and selection-bias analysis remain open.",
     "evidence": [
