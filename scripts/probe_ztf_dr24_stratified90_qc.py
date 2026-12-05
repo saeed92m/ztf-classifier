@@ -16,7 +16,10 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from scripts.probe_ztf_dr24_lightcurve_payload import probe
+try:
+    from scripts.probe_ztf_dr24_lightcurve_payload import probe
+except ModuleNotFoundError:
+    from probe_ztf_dr24_lightcurve_payload import probe
 
 
 def sha256_file(path: Path) -> str:
