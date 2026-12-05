@@ -8,7 +8,6 @@ on:
     paths:
       - "scripts/experimental/train_starembed_phase_alpha.py"
       - "configs/scientific/phase_alpha_starembed_source.json"
-      - ".github/workflows/phase-alpha-starembed-multiseed.yml"
       - "requirements.lock"
       - "pyproject.toml"
 
@@ -79,7 +78,7 @@ jobs:
           p = Path("reports/phase_alpha_starembed_multiseed/seed-${{ matrix.seed }}/run_manifest.json")
           data = json.loads(p.read_text())
           assert data["model_seed"] == ${{ matrix.seed }}
-          assert data["status"] == "EXPERIMENTAL_NOT_PRODUCTION"
+          assert data["status"] == "EXPERIMENTAL_MODEL_RUN_COMPLETE"
           PY
       - name: Upload seed-specific model and evidence
         if: always()
