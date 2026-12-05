@@ -57,6 +57,12 @@ def load_source_manifest(path: Path) -> dict[str, Any]:
         raise ValueError("Unsupported StarEmbed source manifest schema.")
     if manifest["source"]["revision"] != "33046797fb619f93a991aa4e38a9dc36f27e2d24":
         raise ValueError("Unexpected StarEmbed dataset revision.")
+    for item in manifest.get("files", []):
+        digest = item.get("sha256", "")
+        if len(digest) != 64 or any(character not in "0123456789abcdef" for character in digest):
+            raise ValueError(f"Invalid SHA-256 declaration for {item.get('path')}.")
+    if len(manifest.get("files", [])) != 5:
+        raise ValueError("StarEmbed source manifest must pin exactly five Parquet files.")
     return manifest
 
 
