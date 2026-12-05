@@ -24,11 +24,11 @@ A CI job that is skipped is not a PASS. A test fixture is not external scientifi
 | WKS-02 — labelled data and provenance | Are labels valid for the stated scientific target and legally usable? | BLOCKED | Qualify StarEmbed and LEAVES separately; reconcile source lineage, rights, taxonomy, duplicates and label semantics; keep ALeRCE as reference lane | Approved source and rights decision, exact revision/hashes, taxonomy, label provenance, exclusions, ambiguity ledger and independent source review |
 | WKS-03 — preprocessing and QC | Do QC rules reject invalid measurements without creating unacceptable scientific selection bias? | PARTIAL | Validate DR24 flag semantics; compare strict and permissive policies; study missingness, cadence, calibration and class-dependent exclusions | Raw-preserving audit, QC policy version, per-reason counts, sensitivity report, numerical edge tests and selection-bias analysis |
 | WKS-04 — feature engineering | Are features mathematically correct, reproducible and appropriate for the declared observation regime? | PARTIAL | Validate frozen 42-feature baseline and experimental 56-slot DR24 schema independently; check units, cutoffs, eligibility and numerical stability | Feature definitions, source columns, units, reference implementation/fixtures, temporal leakage audit, output hashes and per-feature validation report |
-| WKS-05 — XGBoost/LightGBM | Do models generalize on an approved labelled cohort under a fair experiment? | BLOCKED | Approve labelled cohort first; register split and search protocol; compare both models on identical inputs and tuning budget | Approved cohort, split hashes, leakage report, model hashes, class-wise metrics, confidence intervals and independent test report |
-| WKS-06 — calibration and uncertainty | Do predicted probabilities and uncertainty estimates correspond to observed outcomes? | NOT_VERIFIED for Preview 6 | Separate calibration from test data; measure class-wise and subgroup calibration; evaluate under temporal/source shift | Locked calibration split, reliability diagrams, Brier/log-loss, calibration uncertainty and shift analysis |
-| WKS-07 — abstention | Can the system safely reject predictions when evidence is insufficient? | NOT_VERIFIED end-to-end | Predeclare abstention rule; measure accepted-prediction risk against coverage; test sparse, noisy, missing-band and OOD inputs | Versioned policy, coverage-risk curves, per-class results, failure cases and independent test evidence |
+| WKS-05 — XGBoost/LightGBM | Do models generalize on an approved labelled cohort under a fair experiment? | BLOCKED for an accepted cohort; exploratory run completed | Approve labelled cohort first; register split and search protocol; compare both models on identical inputs and tuning budget | Approved cohort, split hashes, leakage report, model hashes, class-wise metrics, confidence intervals and independent test report |
+| WKS-06 — calibration and uncertainty | Do predicted probabilities and uncertainty estimates correspond to observed outcomes? | PARTIAL — experimental evidence only | Complete class-wise and subgroup calibration; evaluate under temporal/source shift; validate on an accepted cohort | Locked calibration split, reliability diagrams, Brier/log-loss, calibration uncertainty and shift analysis |
+| WKS-07 — abstention | Can the system safely reject predictions when evidence is insufficient? | PARTIAL — experimental risk/coverage measured | Test sparse, noisy, missing-band and OOD inputs; validate policy on an accepted independent cohort | Versioned policy, coverage-risk curves, per-class results, failure cases and independent test evidence |
 | WKS-08 — anomaly detection | Does a distinct method identify scientifically meaningful anomalies rather than merely unfamiliar inputs? | NOT_MET | Define anomaly hypothesis and evaluation population; compare statistical baselines and candidate methods; quantify false-positive burden; require follow-up evidence | Distinct anomaly method, labelled/expert-reviewed evaluation, false-positive analysis, robustness study and case-level evidence |
-| WKS-09 — explainability/SHAP | Are explanations faithful, stable and correctly limited to model behavior? | NOT_VERIFIED | Evaluate exact accepted model/schema; run sanity, additivity, perturbation and stability checks; inspect correlated features | Reproducible SHAP artifacts, sanity/stability reports, subgroup analysis and interpretation limits |
+| WKS-09 — explainability/SHAP | Are explanations faithful, stable and correctly limited to model behavior? | PARTIAL — experimental additivity/stability measured | Evaluate the accepted model/schema; complete sanity, perturbation and subgroup checks; inspect correlated features | Reproducible SHAP artifacts, sanity/stability reports, subgroup analysis and interpretation limits |
 | WKS-10 — independent evaluation | Does performance hold on objects and observations not used in training, selection or calibration? | NOT_VERIFIED | Use object-grouped, temporal and source/survey holdouts; assess label quality and population shift | Locked independent cohort, group/time leakage report, per-class metrics, confidence intervals and reproducible report |
 
 ## Cross-cutting scientific controls
@@ -60,7 +60,7 @@ WKS-14 is documentary traceability to the original worksheet. It is not a scient
 5. DR24 QC policies are diagnostic, not production-approved.
 6. The DR24-native feature schema has not been independently validated as a model input.
 7. No Preview 6 independent model evaluation is established.
-8. Calibration, abstention, anomaly and SHAP evidence is incomplete or absent.
+8. Calibration, abstention and SHAP have bounded experimental evidence but are not accepted for Preview 6. The current OOD detector is weak and does not satisfy the distinct astrophysical anomaly claim (WKS-08 remains NOT_MET).
 
 ## Prohibited shortcuts
 
@@ -112,7 +112,7 @@ Important limitations discovered:
 - The frozen archive manifest verifies the archive hash and expected file names. The workflow artifact did not include the full archive for a new row-level audit.
 - The current DR24 acquisition smoke retrieved Objects Table metadata, not the full HATS light-curve arrays.
 
-**Status decision:** WKS-01 remains PARTIAL. WKS-02 remains BLOCKED. WKS-05 remains BLOCKED. WKS-10 remains NOT_VERIFIED. No model training or independent scientific validation is established.
+**Status decision at the time of workflow 47499531414:** WKS-01 remained PARTIAL. WKS-02 remained BLOCKED. WKS-05 remained BLOCKED. WKS-10 remained NOT_VERIFIED. That workflow did not establish model training or independent scientific validation.
 
 ### New source-lane decisions
 
@@ -122,3 +122,37 @@ Important limitations discovered:
 - PLAsTiCC: approved for `SIMULATION_ONLY` software/method tests under its CC BY 4.0 dataset record; not real ZTF validation.
 
 No new status is PASS. The source register and review document contain the detailed acceptance conditions.
+
+
+## Experimental model evidence update — 2026-12-05
+
+This update records the completed owner-authorized non-commercial StarEmbed experiment. It does not approve StarEmbed as a production cohort, change the frozen 15-class v0.2.0 baseline or establish independent astrophysical truth.
+
+**Primary evidence:** workflow [47550493219](https://github.com/saeed92m/ztf-classifier/actions/runs/47550493219), artifact 15945303762, ZIP SHA-256 b0f8e5affbe65387b33fe269f0c6403e54c3be81403d0980c666696001028b39. The artifact was downloaded and inspected. Its manifest records the pinned dataset revision, five Parquet hashes, object-level split exclusions, validation-role hashes and output hashes.
+
+- Cohort: 27,996 train; 3,967 validation; 7,953 test; 1,039 OOD/anomaly.
+- Taxonomy: seven classes. Experimental feature schema: 52 features. This is not the 42-feature v0.2.0 schema.
+- Duplicate/cross-split source IDs: one within-split duplicate and one train/test overlap. Both were excluded. No source-ID overlap remains in the curated cohort.
+- Test Macro F1: LightGBM 0.7801; XGBoost 0.7797.
+- Test balanced accuracy: LightGBM 0.7782; XGBoost 0.8014.
+- Temperature scaling, bootstrap uncertainty, disjoint validation roles, split-conformal prediction and abstention risk/coverage were measured.
+- At target miscoverage 10%, test marginal conformal coverage: LightGBM 89.64%; XGBoost 90.51%. Class-conditional coverage is not uniform. RRd coverage is only 27.7% for LightGBM and 43.4% for XGBoost.
+- SHAP global-importance rank correlation across two disjoint 512-object test samples: 0.9979. Additivity maximum absolute error on 128 rows: 8.11 × 10^-6.
+- OOD detection remains weak: Isolation Forest ROC-AUC 0.6277; confidence-based ROC-AUC 0.6543–0.6646. This is not an astrophysical anomaly detector.
+
+### Updated claim dispositions
+
+| Claim | Current status | Reason |
+|---|---|---|
+| WKS-01 | PARTIAL | 150-object DR24 metadata smoke and a five-OID full-lightcurve smoke exist. The 129-OID full-lightcurve QC pilot is still running; the sample is not yet a representative full-DR24 population study. |
+| WKS-02 | BLOCKED for accepted cohort | Owner-authorized non-commercial experiment completed, but StarEmbed source-generation lineage and upstream rights remain unresolved; labels are catalogue-derived; Gaia/DR24 physical identity is not yet confirmed. |
+| WKS-03 | PARTIAL | StarEmbed feature extraction has numerical tests. DR24 strict/permissive QC sensitivity and selection-bias analysis remain open. |
+| WKS-04 | PARTIAL | Experimental 52-feature model input is validated for this dataset. The frozen 42-feature baseline and DR24-native schema remain separate. |
+| WKS-05 | BLOCKED for accepted cohort | XGBoost and LightGBM have one-seed experimental results. No approved production cohort, multi-seed stability or independent test exists. |
+| WKS-06 | PARTIAL | Temperature scaling, bootstrap intervals and split-conformal marginal coverage are measured. RRd class-conditional coverage is poor. |
+| WKS-07 | PARTIAL | Experimental risk/coverage is measured on a separate validation threshold subset. End-to-end sparse/noisy/OOD policy validation remains open. |
+| WKS-08 | NOT_MET | The Isolation Forest and classifier-confidence results are OOD diagnostics only. They do not demonstrate astrophysical anomaly discovery. |
+| WKS-09 | PARTIAL | SHAP additivity and two-sample rank stability are measured. Sanity, perturbation, subgroup and correlated-feature checks remain open. |
+| WKS-10 | NOT_VERIFIED | No independent cross-survey evaluation with a qualified reference has been completed. |
+
+**Important:** WKS-05 remains BLOCKED for an accepted cohort even though an exploratory model run completed. The Owner's public-source decision removes the blanket permission gate; it does not waive source lineage, label, identity, split or independent-evaluation requirements. No WKS claim is PASS.
