@@ -24,11 +24,21 @@ ModelFamily = Literal["xgboost", "lightgbm"]
 
 _REQUIRED_APPROVALS = (
     "cohort_status",
-    "rights_status",
     "identity_status",
     "taxonomy_status",
     "split_status",
 )
+_REQUIRED_USE_FIELDS = (
+    "use_purpose",
+    "published_terms_status",
+    "published_terms_reference",
+    "published_terms_basis",
+)
+_VALID_TERMS_COMPATIBILITY_STATUSES = {
+    "COMPATIBLE",
+    "INCOMPATIBLE",
+    "UNRESOLVED",
+}
 _REQUIRED_HASHES = (
     "dataset_sha256",
     "dataset_content_sha256",
@@ -199,11 +209,10 @@ def canonical_dataset_content_sha256(
 
 
 def validate_training_manifest(manifest: Mapping[str, object]) -> None:
-    """Fail closed unless all scientific and owner approvals are explicit."""
+    """Fail closed for the selected use purpose and all scientific approvals."""
 
-    missing = [
-        key for key in (*_REQUIRED_APPROVALS, *_REQUIRED_HASHES) if key not in manifest
-    ]
+    required_fields = (*_REQUIRED_APPROVALS, *_REQUIRED_USE_FIELDS, *_REQUIRED_HASHES)
+    missing = [key for key in required_fields if key not in manifest]
     if missing:
         raise TrainingGateError(f"Training manifest is missing fields: {missing}")
 
@@ -211,6 +220,35 @@ def validate_training_manifest(manifest: Mapping[str, object]) -> None:
     if unapproved:
         details = {key: manifest[key] for key in unapproved}
         raise TrainingGateError(f"Training approval is not complete: {details}")
+
+    use_purpose = manifest["use_purpose"]
+    terms_status = manifest["published_terms_status"]
+    terms_reference = manifest["published_terms_reference"]
+    terms_basis = manifest["published_terms_basis"]
+
+    if terms_status not in _VALID_TERMS_COMPATIBILITY_STATUSES:
+        raise TrainingGateError("published_terms_status is invalid.")
+    if not isinstance(terms_reference, str) or not terms_reference.strip():
+        raise TrainingGateError("Published terms reference is missing.")
+    if not isinstance(terms_basis, str) or not terms_basis.strip():
+        raise TrainingGateError("Published terms compatibility basis is missing.")
+
+    if use_purpose == "NONCOMMERCIAL_RESEARCH_PREVIEW":
+        pass
+    elif use_purpose == "COMMERCIAL":
+        if manifest.get("commercial_use_authorized") is not True:
+            raise TrainingGateError(
+                "commercial use is not authorized by the Project Owner."
+            )
+    else:
+        raise TrainingGateError(
+            "use_purpose must be NONCOMMERCIAL_RESEARCH_PREVIEW or COMMERCIAL."
+        )
+
+    if terms_status != "COMPATIBLE":
+        raise TrainingGateError(
+            f"published terms are not verified compatible: {terms_status}"
+        )
 
     if manifest.get("dataset_role") != "TRAINING_MODEL_SELECTION_ONLY":
         raise TrainingGateError(
