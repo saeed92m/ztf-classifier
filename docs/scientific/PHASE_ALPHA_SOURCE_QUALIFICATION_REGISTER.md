@@ -636,3 +636,20 @@ Sources:
 - No source is approved as a Preview 6 training cohort by this recheck.
 - No data were downloaded and no training or model evaluation was performed.
 - WKS-02 remains **BLOCKED**; WKS-05 remains **BLOCKED**; WKS-10 remains **NOT_VERIFIED**.
+
+
+## 23. NonCommercial licence interpretation and company context (2026-12-05)
+
+Creative Commons explains that NonCommercial use is use not primarily intended for or directed toward commercial advantage or monetary compensation. Its guidance also states that the analysis depends on the purpose of the use, not simply on whether the reuser is an individual, non-profit or for-profit entity.
+
+Sources:
+- https://creativecommons.org/licenses/by-nc/3.0/igo/deed.en
+- https://wiki.creativecommons.org/NonCommercial_interpretation
+
+**Project control:** the Project Owner's `NONCOMMERCIAL_RESEARCH_PREVIEW` selection records the intended scope. It is not a legal ruling that every activity by the company or every future use of Preview 6 is non-commercial.
+
+Before using NC-licensed material in a company-owned workflow, document the actual purpose, beneficiaries, funding, access, distribution, and any intended downstream product or monetisation. If the work is primarily directed toward commercial advantage, or if the purpose is ambiguous, do not rely on the NC licence alone. Obtain written permission or a separate licence from the rights holder before ingestion for training, model-artifact creation, or distribution.
+
+This control applies in particular to Gaia DR4 classifier outputs and any Gaia-derived LEAVES component. OGLE's own terms also limit the Atlas to non-commercial scientific or educational activities. No source-specific permission is expanded by this section.
+
+**Disposition:** NC-source ingestion into a company-owned Preview 6 training pipeline remains **ON HOLD** until the specific activity is documented and its licence fit is reviewed. This does not block rights-compatible public observation data or clearly simulation-only engineering tests, subject to their own terms. WKS-02 and WKS-05 remain **BLOCKED**.
