@@ -335,7 +335,7 @@
   "validation": {
     "status": "BLOCKED",
     "scientific_gate_affected": true,
-    "blocker": "Seed-43 and seed-44 artifacts have not yet completed. No multi-seed stability conclusion is available.",
+    "blocker": "The three-seed comparison is complete for this fixed StarEmbed cohort. Phase Alpha remains blocked by unresolved source-generation lineage and upstream rights, weak RRd class-conditional conformal coverage, weak OOD discrimination and lack of independent cross-survey evaluation.",
     "evidence": [
       "Seed-42 completed in workflow 47550493219.",
       "The multi-seed workflow runs seeds 43 and 44 in separate matrix jobs.",
