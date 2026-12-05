@@ -1,0 +1,140 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "phase-alpha-dr24-stratified90-full-lightcurve-qc-20261205",
+  "objective": "Retrieve full ZTF DR24 light curves for a pinned 129-OID pilot, validate source-native payload fields and epoch counts, and calculate quality diagnostics with bounded indexed batches. Preserve the raw source payload and every missing/error record.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Pinned DR24/ASAS-SN candidate artifact ID 15459359384",
+      "status": "VERIFIED",
+      "detail": "Archive SHA-256 72a3c88c325bd81a46ef9890434ee696ba32a9d4da0f13c6f84cba47c6f26f7a; candidate CSV SHA-256 586fd71159409b95275446673ae8cf8f21addfdf1f89fe69d12aa1ebdb4309f1."
+    },
+    {
+      "source": "Existing DR24 five-OID full-lightcurve smoke workflow 47548653762",
+      "status": "VERIFIED",
+      "detail": "Five OIDs, 2,069 epoch rows, no missing OIDs; payload row counts matched catalogue nepochs. All five were filterid=1, so this was not a two-band sample."
+    },
+    {
+      "source": "DR24 source semantics audit and Phase Alpha source register",
+      "status": "VERIFIED",
+      "detail": "DR24 HMJD is heliocentric and exposure-midpoint; catflags must remain bit-aware; Objects Table counts distinguish released from all-program observations."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "ci/heavy/dr24-lightcurve/phase-alpha-stratified-90-20261205",
+    "base_commit": "56f502f70e82eaa03c36dc8fa58c643a27da4917",
+    "head_commit_before_cycle_record": "df7b3fd0aa65ae9e78bcf5851d180eaae518957f",
+    "pull_request": 376,
+    "scientific_baseline": "v0.2.0 unchanged.",
+    "desktop_baseline": "Preview 5.5 unchanged."
+  },
+  "expected_improvement": [
+    "Retrieve all 129 pinned OIDs using the HATS objectid index, in batches of at most ten.",
+    "Preserve source-native epoch values and quality flags.",
+    "Verify returned OIDs, missing OIDs, duplicate rows, payload row counts and catalogue nepochs.",
+    "Calculate per-OID photometry, time, filter and quality diagnostics.",
+    "Record per-batch progress and retries so partial retrieval remains inspectable."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "PARTIAL",
+        "reason": "The five-OID smoke passed. The 129-OID batched full-lightcurve retrieval is in progress."
+      },
+      "reproducibility": {
+        "status": "PARTIAL",
+        "reason": "The 129-OID list, source artifact and candidate CSV hashes are pinned. Retrieval is divided into deterministic ten-OID batches."
+      },
+      "scientific_validity": {
+        "status": "NOT_VERIFIED",
+        "reason": "The 129-OID full retrieval and QC result has not yet been inspected; this is a class-stratified pilot, not a representative sky-stratified DR24 sample."
+      },
+      "coverage": {
+        "status": "PARTIAL",
+        "reason": "The pilot covers 41 ASAS-SN sources and 129 g/r OID candidates. It does not represent the full DR24 object population."
+      },
+      "reliability": {
+        "status": "PARTIAL",
+        "reason": "The workflow writes progress after each batch and preserves partial artifacts on failure. Full completion remains pending."
+      }
+    },
+    "metrics_detail": {
+      "source_sample_artifact_id": 15459359384,
+      "source_archive_sha256": "72a3c88c325bd81a46ef9890434ee696ba32a9d4da0f13c6f84cba47c6f26f7a",
+      "candidate_csv_sha256": "586fd71159409b95275446673ae8cf8f21addfdf1f89fe69d12aa1ebdb4309f1",
+      "sample_source_count": 41,
+      "requested_dr24_oid_count": 129,
+      "candidate_filtercodes": [
+        "zg",
+        "zr"
+      ],
+      "candidate_selection": "separation_arcsec <= 1 and ngoodobsrel > 0",
+      "retrieval_batch_size": 10,
+      "retrieval_batch_count": 13,
+      "first_full_lightcurve_smoke_run_id": 47548653762,
+      "first_smoke_oids": 5,
+      "first_smoke_epoch_rows": 2069,
+      "first_smoke_missing_oids": 0,
+      "first_smoke_catalog_nepochs_match": true,
+      "first_smoke_filterids": [
+        1
+      ],
+      "129_oid_batched_workflow_run_id": 47551108668,
+      "129_oid_batched_workflow_status": "IN_PROGRESS",
+      "sample_design_limit": "Class-stratified ASAS-SN/DR24 identity pilot; not a sky-stratified sample of the full DR24 population."
+    },
+    "trade_off": "Small OID batches reduce query size and preserve progress, but they do not make the selected 41-source pilot representative of DR24. The first 5-OID smoke had only filterid=1; two-band and filter semantics require inspection in the 129-OID result."
+  },
+  "validation": {
+    "status": "PARTIAL",
+    "scientific_gate_affected": true,
+    "blocker": "The 129-OID full-lightcurve retrieval and QC job is still running. The pilot is not a representative sky-stratified DR24 population sample. Strict/permissive QC sensitivity and selection-bias analysis remain open.",
+    "evidence": [
+      "Five-OID smoke workflow 47548653762 completed with 2,069 epoch rows and zero missing OIDs.",
+      "All five smoke payload row counts matched the corresponding catalogue nepochs.",
+      "All five smoke OIDs used filterid=1; no two-band conclusion was drawn.",
+      "The 129-OID source candidate table contains 129 distinct OIDs from 41 sources under the pinned g/r, <=1 arcsec, ngoodobsrel>0 selection.",
+      "The initial single-query 129-OID attempt was cancelled after excessive runtime; the replacement uses 13 deterministic indexed batches of at most ten OIDs.",
+      "The current batch workflow writes dr24_retrieval_progress.json after each batch and retains partial evidence if a later batch fails."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The original 129-OID single id_search query was too large for the observed HATS retrieval latency and did not produce a timely artifact.",
+      "The five-OID smoke sample was too small and included only filterid=1; it could not validate two-band semantics.",
+      "The 90-source candidate pilot is class-stratified and not a representative sky-stratified DR24 population sample."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "DR24 full-lightcurve retrieval must use the objectid index; do not scan the full HATS table.",
+      "The observed five-OID retrieval validates connectivity and payload structure only.",
+      "Catalogue nepochs and payload row counts must be compared per OID.",
+      "Filter IDs, HMJD semantics and catflags must be validated from source-native metadata, not inferred from a small sample.",
+      "Batch-level progress and missing-ID ledgers are required for long HATS retrievals."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "Inspect the completed 129-OID artifact and verify all requested OIDs, epoch counts, filters, HMJD, mag, magerr and catflags.",
+      "Calculate strict and permissive QC sensitivity and per-reason exclusion counts.",
+      "Evaluate cadence, magnitude, filter and source-class selection bias.",
+      "Build a deterministic sky-stratified DR24 population sample after the pilot validates the retrieval method.",
+      "Join Gaia candidates to DR24 OIDs without promoting positional proximity to physical identity."
+    ],
+    "evidence": []
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "The 129-OID pilot is not a full DR24 population validation.",
+    "The five-OID smoke is connectivity/schema evidence only.",
+    "Keep HMJD source semantics and catflags bit-aware.",
+    "Do not infer released-public sample counts from all-program nepochs.",
+    "Do not use DR24 OID positions as confirmed physical identity without epoch and uncertainty evidence.",
+    "No changes to v0.2.0 or Preview 5.5.",
+    "No merge, release, tag or main-branch modification is authorized."
+  ]
+}
