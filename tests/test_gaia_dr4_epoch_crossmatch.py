@@ -55,23 +55,44 @@ def test_match_sources_keeps_multiple_candidates_as_ambiguous():
     gaia = pd.DataFrame(
         [
             {
-                "source_id": 1001, "ra": 100.00001, "dec": 20.0,
-                "ra_error": 0.2, "dec_error": 0.2, "parallax": 1.0,
-                "parallax_error": 0.1, "pmra": 0.0, "pmra_error": 0.1,
-                "pmdec": 0.0, "pmdec_error": 0.1, "ref_epoch": 2016.0, "ruwe": 1.0,
+                "source_id": 1001,
+                "ra": 100.00001,
+                "dec": 20.0,
+                "ra_error": 0.2,
+                "dec_error": 0.2,
+                "parallax": 1.0,
+                "parallax_error": 0.1,
+                "pmra": 0.0,
+                "pmra_error": 0.1,
+                "pmdec": 0.0,
+                "pmdec_error": 0.1,
+                "ref_epoch": 2016.0,
+                "ruwe": 1.0,
             },
             {
-                "source_id": 1002, "ra": 100.00002, "dec": 20.0,
-                "ra_error": 0.2, "dec_error": 0.2, "parallax": 1.1,
-                "parallax_error": 0.1, "pmra": 0.0, "pmra_error": 0.1,
-                "pmdec": 0.0, "pmdec_error": 0.1, "ref_epoch": 2016.0, "ruwe": 1.1,
+                "source_id": 1002,
+                "ra": 100.00002,
+                "dec": 20.0,
+                "ra_error": 0.2,
+                "dec_error": 0.2,
+                "parallax": 1.1,
+                "parallax_error": 0.1,
+                "pmra": 0.0,
+                "pmra_error": 0.1,
+                "pmdec": 0.0,
+                "pmdec_error": 0.1,
+                "ref_epoch": 2016.0,
+                "ruwe": 1.1,
             },
         ]
     )
     candidates, summary = match_sources([source], gaia, 30.0)
     assert len(candidates) == 2
     assert summary.iloc[0]["gaia_candidates_within_1_arcsec"] == 2
-    assert summary.iloc[0]["positional_candidate_status"] == "MULTIPLE_CANDIDATES_WITHIN_1_ARCSEC"
+    assert (
+        summary.iloc[0]["positional_candidate_status"]
+        == "MULTIPLE_CANDIDATES_WITHIN_1_ARCSEC"
+    )
     assert set(candidates["identity_status"]) == {"NOT_CONFIRMED"}
     assert "gaia_ra_j2000_deg" in candidates.columns
     assert "gaia_dec_j2000_deg" in candidates.columns
