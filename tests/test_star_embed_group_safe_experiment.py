@@ -62,6 +62,7 @@ def test_feature_adapter_rejects_nonpositive_uncertainty_only_when_no_valid_poin
 def test_id_hash_is_order_independent_and_keeps_identifier_strings():
     assert sha256_ids(["CSS_B", "CSS_A"]) == sha256_ids(["CSS_A", "CSS_B"])
 
+
 def test_workflow_uses_single_shell_continuation_for_experiment_command():
     workflow = Path(".github/workflows/scientific-validation.yml").read_text(
         encoding="utf-8"
@@ -86,6 +87,6 @@ def test_workflow_uses_single_shell_continuation_for_experiment_command():
 
     assert len(command_lines) == 4
     for line in command_lines[:-1]:
-        assert line.endswith("\\\\") is False
+        assert not line.endswith("\\\\")
         assert line.endswith("\\")
     assert not command_lines[-1].endswith("\\")
