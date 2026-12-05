@@ -78,7 +78,7 @@
   "validation": {
     "status": "NOT_VERIFIED",
     "scientific_gate_affected": true,
-    "blocker": "Phase Alpha remains open. WKS-02 and WKS-05 are BLOCKED; WKS-10 is NOT_VERIFIED; WKS-01, WKS-03 and WKS-04 are PARTIAL; calibration, abstention, OOD/anomaly and SHAP evidence remain incomplete. Named scientific sign-offs and an approved independent cohort are absent.",
+    "blocker": "Phase Alpha remains open. The non-commercial research-preview purpose is recorded, but WKS-02 and WKS-05 remain BLOCKED; WKS-10 is NOT_VERIFIED; WKS-01, WKS-03 and WKS-04 are PARTIAL; calibration, abstention, OOD/anomaly and SHAP evidence remain incomplete. No source-specific training approval or named scientific sign-off exists.",
     "evidence": [
       "PR #372 records DR24 as the observation source, not a class-label source; ALeRCE remains historical/reference-only.",
       "Gaia DR4 is a conditional non-commercial weak-label lane, not independent truth. BTS/TNS is a candidate spectroscopic transient-only reference lane with unresolved rights, identity and selection effects. OGLE is conditional non-commercial research. PLAsTiCC is simulation-only.",
@@ -110,14 +110,15 @@
   "regression": {
     "status": "NOT_VERIFIED",
     "open_blockers": [
-      "Run and inspect exact-head CI after adding this cycle record.",
+      "Run and inspect exact-head CI after recording the non-commercial research-preview purpose and rights restrictions.",
       "Obtain named scientific sign-offs and independent review of source rights, identity, taxonomy and statistical acceptance.",
       "Qualify a rights-cleared labelled cohort and locked independent test cohort before authorising real-data training."
     ],
     "evidence": [
       "Push CI run 47541993349 on commit 74d0becab21e1666840dd9fe7e1f716da318443d completed Format Check, Lint, and Cumulative Lifecycle Gate successfully. The pull_request-only cycle-record enforcement step was skipped because this run used the push event; exact PR-event validation is still required.",
       "Prior tested revision 84dd2c215b14f19598ab6eff188acfdc7c2ebebc passed all eight engineering CI jobs in run 47503517558.",
-      "Subsequent pull_request run 47503521881 failed only at the meaningful-PR cycle-record requirement after format and lint passed; downstream jobs were skipped."
+      "Subsequent pull_request run 47503521881 failed only at the meaningful-PR cycle-record requirement after format and lint passed; downstream jobs were skipped.",
+      "On the preceding PR head 62cee2ad037d1b48f73e4bdfc8dabb1446d97c15, CI run 47542482232 passed all eight jobs, including format, lint, lifecycle gate, test suite, runtime smoke, package build, dependency audit and CI gate. Scientific Validation run 47542482159 passed benchmark/lifecycle contract tests; the historical ALeRCE, DR24/ALeRCE source-backed and source-provenance jobs were skipped. These results do not validate the subsequent purpose-policy documentation commit."
     ]
   },
   "decision": "BLOCKED",
@@ -127,6 +128,21 @@
     "Keep DR24 observations separate from label sources and preserve native time, photometry and quality semantics.",
     "Keep physical-source association probabilistic, auditable and explicit about ambiguity.",
     "Preserve the frozen v0.2.0 baseline and Preview 5.5 UI/UX.",
-    "Do not merge this PR, modify main, publish a release or claim scientific validation without explicit acceptance and evidence."
-  ]
+    "Do not merge this PR, modify main, publish a release or claim scientific validation without explicit acceptance and evidence.",
+    "Project Owner fixed Preview 6 use purpose to NONCOMMERCIAL_RESEARCH_PREVIEW. This narrows the project intent but does not approve any dataset, grant rights, authorise training, or change source-specific licence obligations."
+  ],
+  "governance": {
+    "use_purpose": "NONCOMMERCIAL_RESEARCH_PREVIEW",
+    "decision_source": "Explicit Project Owner decision in the 2026-12-05 conversation",
+    "scope": "Preview 6 is limited to non-commercial scientific research and evaluation.",
+    "restrictions": [
+      "Do not use the Preview 6 research-preview workflow for paid services, commercial customer delivery, monetized outputs, or commercial model training.",
+      "Do not redistribute source datasets, derived datasets, model weights, or model artifacts unless the exact applicable licence or written permission allows that action.",
+      "Do not infer that this project-level purpose overrides dataset-specific, upstream, institutional, or third-party terms.",
+      "Keep every source in its own rights and provenance lane. Non-commercial permission does not establish scientific validity, identity, taxonomy, or training approval."
+    ],
+    "source_approval": "UNCHANGED — no dataset or label source is approved by this purpose decision.",
+    "training_approval": "NOT_GRANTED",
+    "baseline_change": false
+  }
 }
