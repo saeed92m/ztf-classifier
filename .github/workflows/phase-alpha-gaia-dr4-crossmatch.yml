@@ -1,0 +1,66 @@
+name: Phase Alpha Gaia DR4 Epoch-Aware Crossmatch
+
+on:
+  push:
+    branches:
+      - "ci/heavy/gaia-crossmatch/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase-alpha-gaia-dr4-crossmatch
+  cancel-in-progress: false
+
+jobs:
+  contract-tests:
+    name: Validate Gaia astrometry and ambiguity handling
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11.16"
+          cache: pip
+      - name: Install locked project dependencies
+        run: |
+          python -m pip install --upgrade pip==26.2 setuptools==84.1.0 wheel==0.48.0
+          python -m pip install -r requirements.lock
+          python -m pip install -e .
+      - name: Run Gaia crossmatch contract tests
+        run: python -m pytest -q tests/test_gaia_dr4_epoch_crossmatch.py
+
+  crossmatch:
+    name: Query Gaia DR4 and propagate astrometry to J2000
+    needs: contract-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11.16"
+          cache: pip
+      - name: Install locked project dependencies
+        run: |
+          python -m pip install --upgrade pip==26.2 setuptools==84.1.0 wheel==0.48.0
+          python -m pip install -r requirements.lock
+          python -m pip install -e .
+      - name: Query Gaia DR4 and create candidate ledger
+        run: |
+          set -euo pipefail
+          python scripts/experimental/crossmatch_gaia_dr4_epoch.py \
+            --sample configs/scientific/phase_alpha_asassn41_gaia_crossmatch.json \
+            --output-dir reports/phase_alpha_gaia_dr4_crossmatch
+          test -s reports/phase_alpha_gaia_dr4_crossmatch/gaia_dr4_crossmatch_manifest.json
+          test -s reports/phase_alpha_gaia_dr4_crossmatch/gaia_dr4_epoch2000_candidates.csv
+          test -s reports/phase_alpha_gaia_dr4_crossmatch/gaia_dr4_epoch2000_match_summary.csv
+      - name: Upload Gaia DR4 crossmatch evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: phase-alpha-gaia-dr4-crossmatch
+          path: reports/phase_alpha_gaia_dr4_crossmatch/
+          if-no-files-found: error
+          retention-days: 30
