@@ -119,7 +119,4 @@ def test_accept_rejects_in_progress_regression():
 
     errors = validate_cycle_record(record)
 
-    assert (
-        "ACCEPT decisions require regression.status=PASS and no open blockers"
-        in errors
-    )
+    assert "ACCEPT decisions require regression.status=PASS and no open blockers" in errors
