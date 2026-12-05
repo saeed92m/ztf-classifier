@@ -129,24 +129,24 @@ The StarEmbed source manifest declares MIT for the pinned dataset. It also recor
 
 ## 3. Second-round role findings
 
-| # | Role | Second-round finding | Decision |
+| # | Exact role from the think-tank charter | Second-round finding | Decision |
 |---:|---|---|---|
-| 1 | Chief Scientist / PI | The evidence supports a seven-class catalogue-labelled variable-star experiment. It does not support the 15-class production claim or transient-discovery claims. | PARTIAL |
-| 2 | ZTF Survey/Data Specialist | HATS indexed retrieval and raw payload checks passed for 129 OIDs. Public-release eligibility, representative sky coverage and population selection bias remain open. | PARTIAL |
-| 3 | Variable/Transient Astrophysicist | The StarEmbed OOD split is not a scientifically defined rare-transient/anomaly set. | NOT_MET |
-| 4 | Time-Series Statistician | Overall model-seed variation is small. RRd performance and class-conditional conformal coverage are poor. Test support is imbalanced. | PARTIAL |
-| 5 | Astroinformatics/Data Engineer | Artifact hashes, OID counts, batch records and payload row counts are reproducible for the bounded pilots. The DR24 sample design is not population-representative. | PARTIAL |
-| 6 | Cross-Match/Catalog Specialist | 123/129 positional matches are unique within 1 arcsec after Gaia propagation; six remain ambiguous. Epoch and uncertainty evidence is insufficient for identity confirmation. | BLOCKED |
-| 7 | ML Scientist | XGBoost leads in balanced accuracy and macro F1; LightGBM leads in accuracy, weighted F1, log loss and Brier score. No universal winner is established. | PARTIAL |
-| 8 | Benchmark/Scientific Validation Specialist | Fixed-split, three-seed comparison is verified. Source lineage, label semantics and independent cross-survey evaluation are not. | BLOCKED |
-| 9 | Scientific Software Architect | The 52-feature, seven-class experiment remains separate from the frozen 42-feature, 15-class production registry. This is the correct architecture boundary. | PASS — architecture separation only |
-| 10 | Backend / Platform Engineer | No accepted Preview 6 model endpoint or integrated inference workflow is demonstrated by these experiments. | NOT_VERIFIED |
-| 11 | MLOps / Security Specialist | Artifact hashes and isolated branches are sound. The corrected multi-seed heavy workflow has not been rerun; PR #379 has only a Scientific Validation workflow at its exact head. | PARTIAL |
-| 12 | QA / Reliability Engineer | Contract tests pass. Source-backed jobs are skipped in the PR validation workflows. A skipped job is not scientific validation. | PARTIAL |
-| 13 | Scientific UX/UI Specialist | No new model result is integrated into the frozen Preview 5.5 workbench. Uncertainty and provenance presentation remain unverified. | NOT_VERIFIED |
-| 14 | Product Manager | The work is useful laboratory evidence, but the usable Preview 6 prototype and worksheet acceptance remain incomplete. | PARTIAL |
-| 15 | Scientific Documentation Specialist | The evidence and limitations are now recorded. The second-round review must remain linked to exact artifacts and workflow runs. | PARTIAL |
-| 16 | Independent Red Team | The main risks remain source-lineage ambiguity, unconfirmed identities, nonrepresentative DR24 sampling, RRd undercoverage, weak OOD detection and no independent cross-survey evaluation. | BLOCKED |
+| 1 | Chief Scientist / PI | Evidence supports a seven-class catalogue-labelled variable-star experiment. It does not support the 15-class production claim or transient-discovery claims. | PARTIAL |
+| 2 | ZTF Survey & Data Specialist | HATS indexed retrieval and raw-payload checks passed for 129 OIDs. Public-release eligibility, representative sky coverage and population selection bias remain open. | PARTIAL |
+| 3 | Variable & Transient Astrophysicist | The StarEmbed OOD split is not a scientifically defined rare-transient/anomaly set. | NOT_MET |
+| 4 | Astronomical Statistics & Time-Series Specialist | Overall model-seed variation is small. RRd performance and class-conditional conformal coverage are poor. Test support is imbalanced. | PARTIAL |
+| 5 | Astroinformatics & Big-Data Engineer | Artifact hashes, OID counts, batch records and payload row counts are reproducible for the bounded pilots. The DR24 sample design is not population-representative. | PARTIAL |
+| 6 | Cross-Matching & Astronomical Catalog Specialist | 123/129 positional matches are unique within 1 arcsec after Gaia propagation; six remain ambiguous. Epoch and uncertainty evidence is insufficient for identity confirmation. | BLOCKED |
+| 7 | Senior AI & Machine Learning Scientist | XGBoost leads in balanced accuracy and macro F1; LightGBM leads in accuracy, weighted F1, log loss and Brier score. No universal winner is established. | PARTIAL |
+| 8 | Scientific Validation & Benchmark Design Specialist | Fixed-split, three-seed comparison is verified. Source lineage, label semantics and independent cross-survey evaluation are not. | BLOCKED |
+| 9 | Senior Scientific Software Architect | The 52-feature, seven-class experiment remains separate from the frozen 42-feature, 15-class production registry. This is the correct architecture boundary. | PASS — architecture separation only |
+| 10 | Senior Backend & Platform Engineer | No accepted Preview 6 model endpoint or integrated inference workflow is demonstrated by these experiments. | NOT_VERIFIED |
+| 11 | MLOps, DevOps & Infrastructure Security Specialist | Artifact hashes and isolated branches are sound. The corrected multi-seed heavy workflow has not been rerun; PR #379 has only a Scientific Validation workflow at its exact head. | PARTIAL |
+| 12 | QA & Reliability Engineer | Contract tests pass. Source-backed jobs are skipped in the PR validation workflows. A skipped job is not scientific validation. | PARTIAL |
+| 13 | Scientific UX/UI Designer | No new model result is integrated into the frozen Preview 5.5 workbench. Uncertainty and provenance presentation remain unverified. | NOT_VERIFIED |
+| 14 | Product Manager & Commercialization Strategist | The work is useful laboratory evidence, but the usable Preview 6 prototype and worksheet acceptance remain incomplete. | PARTIAL |
+| 15 | Scientific Documentation & Technical Communication Specialist | The evidence and limitations are now recorded. The second-round review must remain linked to exact artifacts and workflow runs. | PARTIAL |
+| 16 | Independent Evaluator & Red Team Member | The main risks remain source-lineage ambiguity, unconfirmed identities, nonrepresentative DR24 sampling, RRd undercoverage, weak OOD detection and no independent cross-survey evaluation. No independent external review has occurred. | BLOCKED |
 
 ## 4. CI and repository state
 
