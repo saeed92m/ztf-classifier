@@ -39,7 +39,7 @@
     "metrics": {
       "correctness": {
         "status": "NOT_MEASURED",
-        "reason": "The four purpose-specific regression tests and full CI passed on earlier code commit 71f5b03f2035e7c672b975bc964e24e345184a4d. The latest commit d71edb90fbe588dd1456d6e7f9664992bfb75915 adds this lifecycle record, and its CI run failed at the cumulative lifecycle contract. No correctness metric with before/after values was defined."
+        "reason": "The exact-head test suite passed on commit 40795b33d107aff8451d4d1e05ec94b617758b53 (918 passed, 14 skipped, 3 warnings). The four purpose-specific authorization regression cases are included in the test suite. No quantitative before/after correctness metric was defined."
       },
       "scientific_validity": {
         "status": "NOT_MEASURED",
@@ -51,7 +51,7 @@
       },
       "reliability": {
         "status": "NOT_MEASURED",
-        "reason": "The earlier code commit passed all 8 CI jobs, but the latest commit failed the cumulative lifecycle gate because this record violated the schema. No before/after reliability measurement was defined."
+        "reason": "All 8 exact-head CI jobs passed on commit 40795b33d107aff8451d4d1e05ec94b617758b53. This is engineering evidence only; no quantitative before/after reliability metric was defined."
       }
     },
     "trade_off": "This change removes the unnecessary requirement for commercial clearance from a non-commercial lab prototype, but still requires an affirmative, source-specific research-use decision. Commercial training remains separately gated."
@@ -59,14 +59,14 @@
   "validation": {
     "status": "NOT_VERIFIED",
     "scientific_gate_affected": true,
-    "blocker": "No real labelled Preview 6 training cohort is approved. In addition, the latest PR head fails the cumulative lifecycle gate because this cycle record does not satisfy the repository contract. The change does not qualify a real dataset or establish model validity.",
+    "blocker": "No real labelled Preview 6 training cohort is approved. The purpose-specific authorization code and lifecycle record pass engineering CI, but the scientific validation workflow did not execute source-backed readiness, DR24/ALeRCE evidence acquisition, or immutable historical-reference checks. This change does not qualify a real dataset or establish model validity.",
     "evidence": [
       "Earlier code commit 71f5b03f2035e7c672b975bc964e24e345184a4d passed exact-head push run 47430771025 before the lifecycle record was added.",
-      "That earlier run passed all 8 jobs: Format Check, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and CI Gate.",
-      "Four regression tests cover research-preview use with commercial clearance absent, denial of commercial use from research-only approval, separately approved commercial use, and rejection of unresolved research permission. They passed on the earlier code commit.",
-      "Latest PR head d71edb90fbe588dd1456d6e7f9664992bfb75915 failed CI run 47436696662. Format Check and Lint passed; Cumulative Lifecycle Gate failed because this cycle record used unsupported metric statuses, a validation status inconsistent with an explicit blocker, an unsupported regression status and an unsupported decision value. Test Suite and downstream gated jobs were skipped.",
-      "Scientific Validation run 47436702722 passed the contract-validation job. DR24/ALeRCE source-backed evidence, source-provenance readiness and immutable historical-reference jobs were skipped. This is not scientific validation.",
-      "The changes are isolated in PR #371, targeting the Preview 6 grouped-engine branch from PR #367. The PR is open and draft; it has not been merged.",
+      "Intermediate commit d71edb90fbe588dd1456d6e7f9664992bfb75915 failed CI run 47436696662 because the lifecycle record violated the repository contract; dependent test jobs were skipped.",
+      "Corrective commit 40795b33d107aff8451d4d1e05ec94b617758b53 passed exact-head CI run 47437907836: all 8 jobs passed, including lifecycle validation, test suite, runtime smoke tests, package build, dependency audit and CI gate.",
+      "The exact-head test suite reported 918 passed, 14 skipped and 3 warnings.",
+      "Scientific Validation run 47437913873 passed the benchmark and cumulative lifecycle contract job (4 tests passed). Source provenance readiness, DR24/ALeRCE source-backed evidence and immutable historical-reference jobs were skipped; this is not scientific validation.",
+      "The changes remain isolated in draft PR #371, targeting the Preview 6 grouped-engine branch from PR #367. No PR was merged.",
       "No real astronomical dataset was approved and no model training was run."
     ]
   },
@@ -91,16 +91,16 @@
   "regression": {
     "status": "BLOCKED",
     "open_blockers": [
-      "Correct this cycle record to comply with the lifecycle schema and rerun CI on the resulting exact head.",
       "Review and merge PR #367 and then PR #371 in dependency order after code review.",
       "Audit all real training-manifest producers before the first Preview 6 training run; each must emit purpose-specific source rights fields.",
       "Qualify a real labelled cohort and its source-specific research-use terms before training."
     ],
     "evidence": [
-      "Four purpose-specific authorization regression tests passed on earlier code commit 71f5b03f2035e7c672b975bc964e24e345184a4d.",
+      "Four purpose-specific authorization regression tests were added to the test suite; the exact-head test suite passed with 918 passed, 14 skipped and 3 warnings.",
       "Legacy generic rights_status no longer grants research or commercial use in the new validator.",
-      "The latest PR head is not green because the cumulative lifecycle record validation failed; the dependent test suite was skipped.",
-      "The test suite includes four new regression cases."
+      "The intermediate lifecycle-record schema failure was corrected in commit 40795b33d107aff8451d4d1e05ec94b617758b53; exact-head CI run 47437907836 passed all 8 jobs.",
+      "Scientific Validation run 47437913873 passed 4 contract tests, while all source-backed evidence jobs were skipped.",
+      "The first real training run remains blocked until WKS-02 source, rights, label and cohort qualification passes."
     ]
   },
   "decision": "BLOCKED",
