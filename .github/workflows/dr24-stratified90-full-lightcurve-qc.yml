@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: dr24-stratified90-full-lightcurve-qc
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   contract-tests:
