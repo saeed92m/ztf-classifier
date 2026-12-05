@@ -122,3 +122,15 @@ def test_accept_rejects_in_progress_regression():
     assert (
         "ACCEPT decisions require regression.status=PASS and no open blockers" in errors
     )
+
+
+def test_not_measured_status_preserves_legacy_placeholder_values():
+    record = valid_record()
+    record["measurement"]["metrics"]["correctness"] = {
+        "status": "NOT_MEASURED",
+        "before": "not-recorded",
+        "after": "not-recorded",
+        "reason": "Legacy cycle placeholder; no numeric measurement was made.",
+    }
+
+    assert validate_cycle_record(record) == []
