@@ -639,3 +639,49 @@ The latest Project Owner decisions recorded in Issue #158 on 2026-12-02 and 2026
 - No capability passes because a UI label, mock, detached notebook, fixture-only test, or green CI exists. Exact-version end-to-end evidence is required.
 
 This review addresses the scientific Phase Alpha prerequisites and decision gates only. It does **not** close the complete Preview 6 acceptance target, change the worksheet, alter the UI baseline, or authorise release. External source lanes in this review are conditional options for a worksheet-required claim; they are not a separate data-expansion programme. Do not download or adopt a source until its use is necessary, its exact rights and version are verified, and its role is recorded.
+
+
+## 3.6 Existing LEAVES / ASASSN-V evidence — important prior work
+
+The repository's current source register contains a more advanced bounded association audit than the 2026-12-05 metadata smoke described above. This prior evidence must be retained and used as the starting point for the next identity work; it must not be replaced by the 150-row metadata probe.
+
+### Pinned source file and label limits
+
+- NADC LEAVES DR1 record declares CC BY 4.0.
+- The audited label CSV is 34,523,288 bytes with SHA-256 \`ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8\`.
+- The published collection combines ASAS-SN, Gaia DR3 and ZTF DR2. Its label construction is catalogue-based and uses source-specific classifier/selection criteria; it is not a homogeneous spectroscopic truth set.
+- The Gaia DR3 component is separately labelled CC BY-NC 3.0 IGO. The aggregate LEAVES CC BY 4.0 statement does not resolve the upstream Gaia component rights. Keep GaiaID records out of a commercial lane pending written rights clarification.
+- The CSV has 1,112,515 ID/band label rows and 1,100,564 unique IDs. The publisher's total of 1,112,545 light curves uses a different count grain. The 30-count difference is unresolved and must not be described as 30 missing physical sources.
+- The file audit retains 81 conflicted ASASSN-V IDs and 409 unparseable source designations. The current register records 474,813 eligible ASASSN-V IDs after these exclusions. Preserve all excluded IDs and reason codes.
+
+### Stratified 90-source cross-match pilot
+
+The previous PR #338 audit ran a fixed sample of 90 ASASSN-V sources, ten per each of nine variable-star leaf classes: CEP, DSCT, EA, EW, M, ROT, RRAB, RRC, and SR.
+
+- 470 unique DR24 OID candidates were returned.
+- There were zero query errors and zero shared OIDs across the 90 sampled source IDs.
+- 47/90 sources had at least one candidate within 10 arcsec.
+- 41/90 had at least one candidate within 1 arcsec.
+- 38 of those 41 had multiple candidates within 1 arcsec.
+- Six sources had candidates only in the 1–10 arcsec interval.
+- 43 sources had no candidate within 10 arcsec.
+
+This is a balanced pilot across nine catalogue leaf classes, not a representative sky sample and not a full 15-class dataset. The high rate of multiple close candidates is direct evidence that nearest-neighbour matching is not adequate.
+
+### Fixed 100-source pilot and light-curve retrieval
+
+A separate fixed sample of 100 ASASSN-V IDs (seed \`20261130\`) was deliberately not stratified. It returned 701 DR24 candidate OIDs:
+
+- 64/100 source IDs had at least one candidate within 10 arcsec.
+- 50/100 had a candidate within 1 arcsec.
+- 44 of those 50 had multiple candidates within 1 arcsec.
+- Only six had exactly one candidate within 1 arcsec; five of these also had additional candidates in the 1–10 arcsec interval.
+- 146 eligible g/r candidates within 1 arcsec had \`ngoodobsrel > 0\`; 16 i-band candidates were excluded from that g/r probe.
+
+A bounded light-curve probe retrieved 10/10 selected OIDs and 3,668 epochs. Of these, 3,096 had \`catflags == 0\`. Epoch counts matched Objects Table metadata. All pilot records retained \`identity_confirmed=false\`.
+
+A same-filter diagnostic retrieved two \`zg\` OIDs for each of five sources. Each pair had different field/rcid values and 0.034–0.133 arcsec separation. This confirms that OID multiplicity must be handled; it does not prove a physical association.
+
+**Disposition:** these results raise the existing WKS-02 evidence from a metadata-only smoke to a documented, bounded source audit and light-curve retrieval pilot. They do not approve the cohort. Physical identity is not confirmed, proper motion was not propagated, label conflicts and parse failures remain excluded, sample selection is incomplete, and source-native catalogue labels remain weaker than spectroscopic confirmation.
+
+**Next correct action:** use the stratified 90-source result as the fixed validation set for a new, epoch-aware probabilistic association method. Retain the existing 100-source result only as a separate, non-representative diagnostic. Compare match reliability and completeness across crowding and class strata. Preserve ambiguous/multiple/unmatched cases. Do not train until rights, label semantics, identity groups and leakage-safe splits all pass.
