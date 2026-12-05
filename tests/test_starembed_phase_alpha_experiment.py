@@ -91,7 +91,6 @@ def test_abstention_thresholds_are_selected_from_validation_only():
         assert value["validation_confidence_threshold"] >= 0.5
 
 
-
 def test_split_conformal_reports_coverage_and_prediction_set_size():
     calibration_probabilities = np.array(
         [
