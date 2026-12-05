@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -59,3 +61,31 @@ def test_feature_adapter_rejects_nonpositive_uncertainty_only_when_no_valid_poin
 
 def test_id_hash_is_order_independent_and_keeps_identifier_strings():
     assert sha256_ids(["CSS_B", "CSS_A"]) == sha256_ids(["CSS_A", "CSS_B"])
+
+def test_workflow_uses_single_shell_continuation_for_experiment_command():
+    workflow = Path(".github/workflows/scientific-validation.yml").read_text(
+        encoding="utf-8"
+    )
+    start = workflow.index(
+        "      - name: Run group-safe XGBoost and LightGBM experiment"
+    )
+    end = workflow.index("      - name:", start + 10)
+    block = workflow[start:end]
+    command_lines = [
+        line
+        for line in block.splitlines()
+        if line.lstrip().startswith(
+            (
+                "python scripts/research/evaluate_star_embed_group_safe.py",
+                "--data-dir",
+                "--audit-report",
+                "--output-dir",
+            )
+        )
+    ]
+
+    assert len(command_lines) == 4
+    for line in command_lines[:-1]:
+        assert line.endswith("\\\\") is False
+        assert line.endswith("\\")
+    assert not command_lines[-1].endswith("\\")
