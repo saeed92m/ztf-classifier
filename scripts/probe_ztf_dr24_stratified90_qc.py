@@ -493,6 +493,7 @@ def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
                 and not epoch_count_mismatch_oids
                 and not filtercode_filterid_mismatch_oids
                 and not zero_epoch_oids
+                and not ngoodobsrel_exceeds_payload_oids
             )
             else "PARTIAL_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL"
         ),
@@ -507,6 +508,7 @@ def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
         or epoch_count_mismatch_oids
         or filtercode_filterid_mismatch_oids
         or zero_epoch_oids
+        or ngoodobsrel_exceeds_payload_oids
     ):
         raise RuntimeError(
             "DR24 retrieval failed an accounting check; partial evidence was written."
