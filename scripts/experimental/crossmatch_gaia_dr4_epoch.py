@@ -11,6 +11,7 @@ import io
 import json
 import math
 import os
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 import zipfile
@@ -80,25 +81,52 @@ def build_adql(sources: list[dict[str, Any]], radius_arcsec: float) -> str:
     )
 
 
-def query_gaia(adql: str, timeout: int = 300) -> pd.DataFrame:
-    response = requests.post(
-        GAIA_TAP,
-        data={
-            "REQUEST": "doQuery",
-            "LANG": "ADQL",
-            "FORMAT": "csv",
-            "QUERY": adql,
-        },
-        headers={"User-Agent": "ztf-classifier-phase-alpha/1.0"},
-        timeout=timeout,
-    )
-    response.raise_for_status()
+def query_gaia(
+    adql: str,
+    timeout: int = 300,
+    max_attempts: int = 5,
+) -> tuple[pd.DataFrame, int, list[int]]:
+    statuses: list[int] = []
+    response = None
+    for attempt in range(1, max_attempts + 1):
+        try:
+            response = requests.post(
+                GAIA_TAP,
+                data={
+                    "REQUEST": "doQuery",
+                    "LANG": "ADQL",
+                    "FORMAT": "csv",
+                    "QUERY": adql,
+                },
+                headers={"User-Agent": "ztf-classifier-phase-alpha/1.0"},
+                timeout=timeout,
+            )
+            statuses.append(response.status_code)
+            if response.status_code in {429, 500, 502, 503, 504}:
+                if attempt == max_attempts:
+                    response.raise_for_status()
+                retry_after = response.headers.get("Retry-After")
+                delay = (
+                    min(120, max(1, int(retry_after)))
+                    if retry_after and retry_after.isdigit()
+                    else min(60, 5 * (2 ** (attempt - 1)))
+                )
+                time.sleep(delay)
+                continue
+            response.raise_for_status()
+            break
+        except requests.RequestException:
+            if attempt == max_attempts:
+                raise
+            time.sleep(min(60, 5 * (2 ** (attempt - 1))))
+    if response is None:
+        raise RuntimeError("Gaia TAP request did not return a response.")
     content = response.text
     if not content.strip() or content.lstrip().startswith("<?xml"):
         raise RuntimeError(f"Gaia TAP returned a non-CSV response: {content[:1000]}")
     from io import StringIO
-    return pd.read_csv(StringIO(content))
 
+    return pd.read_csv(StringIO(content)), len(statuses), statuses
 
 def match_sources(
     sources: list[dict[str, Any]],
@@ -380,7 +408,7 @@ def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
 
     candidate_frame, artifact_sha, candidate_csv_sha = download_candidate_csv(sample)
     adql = build_adql(sources, radius)
-    gaia = query_gaia(adql)
+    gaia, query_attempts, query_http_statuses = query_gaia(adql)
     candidates, summaries = match_sources(sources, gaia, radius)
     triad_candidates, triad_summaries = build_three_way_association(
         candidate_frame, candidates, summaries
@@ -416,6 +444,8 @@ def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
         "gaia_attribution": "Gaia Collaboration, Gaia DR4; ESA/Gaia; use under CC BY-NC 3.0 IGO terms.",
         "tap_endpoint": GAIA_TAP,
         "query_sha256": hashlib.sha256(adql.encode("utf-8")).hexdigest(),
+        "query_attempts": query_attempts,
+        "query_http_statuses": query_http_statuses,
         "query_rows": int(len(gaia)),
         "gaia_candidate_rows": int(len(candidates)),
         "gaia_source_rows": int(len(summaries)),
