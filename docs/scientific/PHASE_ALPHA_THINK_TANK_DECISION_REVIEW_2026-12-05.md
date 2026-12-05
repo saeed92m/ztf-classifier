@@ -2,8 +2,8 @@
 
 **Document ID:** ZTF-ALPHA-REVIEW-2026-12-05  
 **Review date:** 2026-12-05  
-**Review branch:** \`research/phase-alpha-think-tank-review-20261205\`  
-**Repository baseline inspected:** \`main\` at \`56f502f70e82eaa03c36dc8fa58c643a27da4917\`  
+**Review branch:** `research/phase-alpha-think-tank-review-20261205`  
+**Repository baseline inspected:** `main` at `56f502f70e82eaa03c36dc8fa58c643a27da4917`  
 **Purpose:** define the scientifically valid route to close Phase Alpha.  
 **Disposition:** **OPEN — critical evidence gates remain blocked.**  
 **Authority:** this document records a role-based technical review. It does not claim that 16 external specialists participated or endorsed the conclusions.
@@ -61,7 +61,7 @@ The uploaded Cosmic Intelligence Network specification is consistent with this r
 
 ### 3.1 Workflow run 47499531414
 
-The source-backed Scientific Validation workflow ran against main commit \`56f502f70e82eaa03c36dc8fa58c643a27da4917\`. All four jobs completed successfully:
+The source-backed Scientific Validation workflow ran against main commit `56f502f70e82eaa03c36dc8fa58c643a27da4917`. All four jobs completed successfully:
 
 - benchmark and cumulative lifecycle contracts;
 - DR24 and ALeRCE source-backed acquisition;
@@ -74,13 +74,13 @@ This establishes that the tested acquisition and contract jobs ran successfully.
 
 The job retrieved 150 unique rows from the IRSA DR24 Objects Table HATS OID index.
 
-- Response SHA-256: \`4cc5827cd077252ceca99af587e4091e5cb5b4e7ca00a45d0d3a07bbfaaa52c7\`
-- Query manifest SHA-256: \`99523518e0e395a1f980d4e1c77c4305abf2757ea0199a3822bb71d28c2c30ae\`
-- Partition manifest SHA-256: \`6e3a51185fede2660bd0d0479fc85270fcb6215e50b75c6c5d781b1341122806\`
+- Response SHA-256: `4cc5827cd077252ceca99af587e4091e5cb5b4e7ca00a45d0d3a07bbfaaa52c7`
+- Query manifest SHA-256: `99523518e0e395a1f980d4e1c77c4305abf2757ea0199a3822bb71d28c2c30ae`
+- Partition manifest SHA-256: `6e3a51185fede2660bd0d0479fc85270fcb6215e50b75c6c5d781b1341122806`
 - Selection: first 150 OIDs in lexicographic order.
-- All 150 rows came from one spatial partition: \`Norder=3, Npix=257\`.
+- All 150 rows came from one spatial partition: `Norder=3, Npix=257`.
 - The sample covers approximately RA 3.87–4.85 degrees and Dec -29.61 to -29.54 degrees.
-- The \`ngoodobsrel\` median is 1; 75% of rows have at most 42 good released observations.
+- The `ngoodobsrel` median is 1; 75% of rows have at most 42 good released observations.
 
 **Disposition:** valid connectivity and schema-smoke evidence only. It is not sky-representative, cadence-representative, or a scientific feature sample. Do not use it to estimate coverage, class performance, or survey-wide distributions.
 
@@ -101,9 +101,9 @@ The live query returned 150 unique OIDs and eight predicted classes:
 | CV/Nova | 3 |
 | SNIa | 1 |
 
-The response contains two classifier-version values: \`lc_classifier_1.1.13\` (143 rows) and \`hierarchical_rf_1.1.0\` (7 rows).
+The response contains two classifier-version values: `lc_classifier_1.1.13` (143 rows) and `hierarchical_rf_1.1.0` (7 rows).
 
-Response SHA-256: \`5ecdeff0edc52bd7ba920acdf2a28847aa0ed7826d48c15671b1c3db493b8e7d\`.
+Response SHA-256: `5ecdeff0edc52bd7ba920acdf2a28847aa0ed7826d48c15671b1c3db493b8e7d`.
 
 **Disposition:** live reference-system monitoring only. The response is not ground truth. The mixed version values need explanation and a version-pinned query before any model/reference comparison. The eight observed classes do not provide a complete 15-class cohort.
 
@@ -111,19 +111,19 @@ Response SHA-256: \`5ecdeff0edc52bd7ba920acdf2a28847aa0ed7826d48c15671b1c3db493b
 
 The historical archive download passed the declared MD5 check and its SHA-256 was recorded:
 
-- Archive: \`files_for_lc_classifier_SanchezSaez2020.tar.gz\`
-- MD5: \`f0c8c47fb530613718a3cf0c4678a3e4\`
-- SHA-256: \`427c258d7c53d8709845818add42af71968887f81271b39e568ba7e384952878\`
+- Archive: `files_for_lc_classifier_SanchezSaez2020.tar.gz`
+- MD5: `f0c8c47fb530613718a3cf0c4678a3e4`
+- SHA-256: `427c258d7c53d8709845818add42af71968887f81271b39e568ba7e384952878`
 - Required archive members were present:
-  - \`labeled_set_lc_classifier_SanchezSaez_2020.csv\`
-  - \`features_for_lc_classifier_20200609.csv\`
-  - \`ALeRCE_lc_classifier_outputs_ZTF_unlabeled_set_20200609.csv\`
+  - `labeled_set_lc_classifier_SanchezSaez_2020.csv`
+  - `features_for_lc_classifier_20200609.csv`
+  - `ALeRCE_lc_classifier_outputs_ZTF_unlabeled_set_20200609.csv`
 
 The workflow artifact contains the archive manifest, not the full historical archive contents. This run therefore verifies the pinned download and required member names. It does not re-audit the row contents or prove scientific label validity.
 
 ### 3.5 DR24 identity constraint
 
-The IRSA DR24 tutorial states that ZTF object IDs are defined per filter, field, and quadrant. A single astrophysical source can therefore appear as multiple ZTF object IDs. The \`ObjRA\` and \`ObjDec\` coordinates are inherited from the input reference-image seed catalogue for the corresponding field, readout channel, and filter.
+The IRSA DR24 tutorial states that ZTF object IDs are defined per filter, field, and quadrant. A single astrophysical source can therefore appear as multiple ZTF object IDs. The `ObjRA` and `ObjDec` coordinates are inherited from the input reference-image seed catalogue for the corresponding field, readout channel, and filter.
 
 This means:
 
@@ -139,7 +139,7 @@ This means:
 | ZTF DR24 public light curves | Real observation input | No class labels | IRSA public-data terms apply only to eligible public products; exclude private/proprietary observations | **Admit as observation source** after exact public-sample pinning and source-semantic QC |
 | Frozen ALeRCE v0.2.0 | Historical benchmark/reference | Weak/reference labels | Exact redistribution and downstream use terms need to remain recorded separately | **Keep frozen and reference-only**; do not use as independent test truth |
 | Live ALeRCE TAP | Reference-system monitoring | Classifier outputs | Public endpoint does not itself prove redistribution rights | **Reference-only**; pin classifier version and query |
-| Gaia DR4 \`vari_classifier_result\` | Weak-label/candidate-prioritisation source | Supervised classifier scores; not independent truth | CC BY-NC 3.0 IGO | **Conditional research-only lane**; exclude from commercial training unless rights are separately granted |
+| Gaia DR4 `vari_classifier_result` | Weak-label/candidate-prioritisation source | Supervised classifier scores; not independent truth | CC BY-NC 3.0 IGO | **Conditional research-only lane**; exclude from commercial training unless rights are separately granted |
 | ZTF BTS/TNS | Independent transient reference candidate | Spectroscopic classifications for supported events; not complete for all source classes | Public availability does not settle reuse rights for every TNS classification table or third-party export | **Prioritise a transient-only independent test lane** after exact snapshot, terms, identity, and taxonomy checks |
 | OGLE variable-star catalogues | Specialist variable-star reference | Catalogue and survey classifications; strength differs by class | OGLE Atlas terms specify non-commercial scientific or educational use only | **Conditional non-commercial research lane**; not commercial training data |
 | PLAsTiCC | Simulation and software-method benchmark | Known simulated labels | Zenodo record declares CC BY 4.0 | **Use only for simulation tests**; never report as real ZTF validation |
@@ -148,21 +148,21 @@ This means:
 
 ### 4.1 Gaia DR4: permitted and prohibited roles
 
-Gaia DR4 documentation describes supervised scores for 48 variability classes and subclasses, produced by up to four classifiers for nearly 278 million candidate variables. The \`vari_classifier_result\` table contains 315,099,329 rows and 54 columns. A source may appear in multiple rows because multiple classifiers are used. Only a subset of approximately 26 million sources receives a single best-class assignment.
+Gaia DR4 documentation describes supervised scores for 48 variability classes and subclasses, produced by up to four classifiers for nearly 278 million candidate variables. The `vari_classifier_result` table contains 315,099,329 rows and 54 columns. A source may appear in multiple rows because multiple classifiers are used. Only a subset of approximately 26 million sources receives a single best-class assignment.
 
-The table exposes \`classifier_name\`, \`classifier_best_class_name\`, \`classifier_best_class_prob\`, and \`used_in_training\`.
+The table exposes `classifier_name`, `classifier_best_class_name`, `classifier_best_class_prob`, and `used_in_training`.
 
 Use policy:
 
-- retain the exact \`classifier_name\` and source release;
-- filter out \`used_in_training=true\` for any held-out comparison;
+- retain the exact `classifier_name` and source release;
+- filter out `used_in_training=true` for any held-out comparison;
 - choose one documented classifier/version per experiment;
 - preserve all source-level probabilities and native Gaia taxonomy;
 - deduplicate only after classifier and source identity are explicit;
 - do not map class labels to the project's 15 classes without a reviewed ontology;
 - do not use Gaia's own classifier output as independent truth for a model trained or tuned against it.
 
-Filtering \`used_in_training=false\` is necessary for a less contaminated comparison. It does not make the output independent astrophysical truth. The Gaia paper documents training-label inheritance, class imbalance, classifier memorisation for small classes, and calibration limitations.
+Filtering `used_in_training=false` is necessary for a less contaminated comparison. It does not make the output independent astrophysical truth. The Gaia paper documents training-label inheritance, class imbalance, classifier memorisation for small classes, and calibration limitations.
 
 The table's CC BY-NC 3.0 IGO licence prevents treating it as a generally commercially reusable source. Any non-commercial experiment must remain separated from commercial training artifacts, and any future use must pass a source-specific rights review.
 
@@ -202,7 +202,7 @@ Use it to test:
 - calibration and selective-prediction tooling;
 - anomaly and SHAP software behavior.
 
-Do not use it to claim ZTF performance, real-sky anomaly discovery, or transferability to DR24. Any experiment must be labelled \`SIMULATION_ONLY\` in its registry and output.
+Do not use it to claim ZTF performance, real-sky anomaly discovery, or transferability to DR24. Any experiment must be labelled `SIMULATION_ONLY` in its registry and output.
 
 ## 5. Label ontology: frozen classes and mapping rules
 
@@ -231,7 +231,7 @@ A separate, versioned crosswalk must record, for each source-native label:
 - source and release;
 - source-native class string and hierarchy;
 - evidence type (spectroscopic, expert, catalogue, classifier, or simulation);
-- target project class, or \`UNMAPPED\`;
+- target project class, or `UNMAPPED`;
 - mapping rationale and reviewer;
 - ambiguity and quality flags;
 - rights status;
@@ -239,13 +239,13 @@ A separate, versioned crosswalk must record, for each source-native label:
 
 Rules:
 
-- An exact spectroscopic Type Ia label may map to \`SNIa\` after identity and quality review.
-- A secure Type II spectrum may map to \`SNII\`; preserve IIb/IIn and other subtype strings as source metadata.
-- Secure Type Ib/Ic labels may map to \`SNIbc\`; preserve the subtype.
-- SLSN labels may map to \`SLSN\` only after the source's subtype definition is checked.
-- Gaia or OGLE variable-star labels may map to \`CEP\`, \`DSCT\`, \`E\`, \`LPV\`, \`RRL\`, \`YSO\`, or another class only when the source-native definition supports an exact scientific match.
-- Generic \`AGN\`, \`QSO\`, and \`Blazar\` labels are related but not interchangeable. Preserve their hierarchy.
-- Generic \`variable\`, \`transient\`, \`other\`, ambiguous, or low-confidence labels remain \`UNMAPPED\` or \`UNKNOWN\`.
+- An exact spectroscopic Type Ia label may map to `SNIa` after identity and quality review.
+- A secure Type II spectrum may map to `SNII`; preserve IIb/IIn and other subtype strings as source metadata.
+- Secure Type Ib/Ic labels may map to `SNIbc`; preserve the subtype.
+- SLSN labels may map to `SLSN` only after the source's subtype definition is checked.
+- Gaia or OGLE variable-star labels may map to `CEP`, `DSCT`, `E`, `LPV`, `RRL`, `YSO`, or another class only when the source-native definition supports an exact scientific match.
+- Generic `AGN`, `QSO`, and `Blazar` labels are related but not interchangeable. Preserve their hierarchy.
+- Generic `variable`, `transient`, `other`, ambiguous, or low-confidence labels remain `UNMAPPED` or `UNKNOWN`.
 - No label is created from a ZTF light curve alone, an ALeRCE prediction, a Gaia classifier prediction, or a community majority vote.
 
 Do not force complete 15-class coverage if the sources do not provide defensible labels. Report class support and unsupported classes. Any narrower accepted claim requires an explicit Project Owner scope decision and a revised claim matrix.
@@ -256,7 +256,7 @@ Do not force complete 15-class coverage if the sources do not provide defensible
 
 Before matching Gaia to ZTF:
 
-1. Identify the precise reference-image seed catalogue and epoch used for each DR24 \`fieldid\`, \`rcid\`, and \`filterid\`.
+1. Identify the precise reference-image seed catalogue and epoch used for each DR24 `fieldid`, `rcid`, and `filterid`.
 2. Verify the frame, coordinate convention, and positional uncertainty for that seed catalogue.
 3. Propagate Gaia astrometry to that reference-image epoch. Use the source's proper motion and the available covariance information. Include parallax and radial velocity only when the source and the required parameters support them.
 4. Do not substitute the light-curve observation times for the reference-image epoch. The DR24 object coordinates are seed-catalogue coordinates.
@@ -319,7 +319,7 @@ The current 150-row Objects Table sample is metadata-only. It does not complete 
 The next source-backed test must retrieve actual rows from the DR24 Lightcurves HATS catalogue and preserve:
 
 - OID, filter, field, and readout channel;
-- the original \`hmjd\`, \`mag\`, \`magerr\`, \`clrcoeff\`, and \`catflags\` arrays;
+- the original `hmjd`, `mag`, `magerr`, `clrcoeff`, and `catflags` arrays;
 - row and epoch counts;
 - query text, source release, retrieval time, and payload hash;
 - missing and failed retrievals;
@@ -349,7 +349,7 @@ Report exclusion counts by reason, class where labels exist, sky region, filter,
 
 Keep two feature paths distinct:
 
-- frozen v0.2.0: 42 features in \`final_feature_set_v0.2\`;
+- frozen v0.2.0: 42 features in `final_feature_set_v0.2`;
 - experimental DR24-native feature schema: 56 slots.
 
 Validate the 42-feature contract against its frozen source artifact. Validate the experimental schema independently against DR24-native inputs, with units, time cutoffs, missing-value rules, and numerical reference tests. Never align the two schemas by position, renaming, or imputation.
@@ -543,7 +543,7 @@ The current source-backed run does not change these statuses to PASS. It proves 
 | ZTF OID treated as astrophysical identity | Same source can cross data partitions | Build physical-source groups across filter, field, and quadrant |
 | Survey selection bias | Misleading population performance | Report per-source and per-stratum results; use independent samples |
 | Non-commercial data enters a commercial path | Rights breach and unusable commercial artifact | Separate registries and enforce operation-specific rights gates |
-| Synthetic data reported as observational validation | False scientific claim | Enforce \`SIMULATION_ONLY\` lineage |
+| Synthetic data reported as observational validation | False scientific claim | Enforce `SIMULATION_ONLY` lineage |
 | Small class support | Unstable recall, precision, and calibration | Predeclare power and confidence-interval targets |
 | UI exposes uncalibrated confidence | Misleading scientific interpretation | Gate display by model/calibration artifact identity |
 | Human consensus treated as truth | Correlated annotation bias | Blind tasks, repeated independent responses, expert review, preserved disagreement |
@@ -576,7 +576,7 @@ Primary and authoritative sources reviewed on 2026-12-05:
 
 1. [Gaia DR4 documentation, release 1.0 (30 November 2026)](https://gea.esac.esa.int/archive/documentation/GDR4/).
 2. [Gaia DR4 Section 15.4 — General classification](https://gea.esac.esa.int/archive/documentation/GDR4/Data_analysis/chap_cu7var/sec_cu7var_cls/).
-3. [Gaia DR4 \`vari_classifier_result\` table metadata, columns, row count, DOI, and licence](https://gaia.aip.de/metadata/gaiadr4/vari_classifier_result/).
+3. [Gaia DR4 `vari_classifier_result` table metadata, columns, row count, DOI, and licence](https://gaia.aip.de/metadata/gaiadr4/vari_classifier_result/).
 4. Chornay et al., [Gaia Data Release 4: Supervised Classification of Variable Sources](https://arxiv.org/abs/2612.02893).
 5. [IRSA ZTF DR24 HATS light-curve tutorial](https://caltech-ipac.github.io/irsa-tutorials/ztf-lightcurves/).
 6. [ZTF DR24 release notes](https://irsa.ipac.caltech.edu/data/ZTF/docs/releases/dr24/ztf_release_notes_dr24.pdf).
