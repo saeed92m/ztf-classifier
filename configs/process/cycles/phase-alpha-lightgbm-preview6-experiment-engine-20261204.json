@@ -117,7 +117,12 @@
       "The StarEmbed paper describes DR23, but the public preparation script references ztf_dr14/ztf_source. The published build_split.py uses class-stratified random splits without source grouping. Reproducibility and leakage approval remain blocked.",
       "IRSA terms state that most public datasets have no usage restrictions. DR24 contains private-survey products; the project must restrict to public survey data.",
       "DESI DR1 is explicitly CC BY 4.0 and allows commercial reuse with attribution. It is an auxiliary spectroscopic source-type dataset, not an equivalent label source for the project's 15 variable/transient classes.",
-      "No external rights holder was contacted or awaited for this decision; the audit uses published licence and source documentation. No rights were created or granted by this audit."
+      "No external rights holder was contacted or awaited for this decision; the audit uses published licence and source documentation. No rights were created or granted by this audit.",
+      "Source-backed Scientific Validation run 47499531414 on main commit 56f502f70e82eaa03c36dc8fa58c643a27da4917: benchmark/lifecycle contracts passed; DR24+ALeRCE source-backed acquisition passed; source provenance readiness passed. Immutable historical ALeRCE reference acquisition was still in progress at the time of this record update.",
+      "Run 47499531414 acquired 150 DR24 Objects Table rows from the official IRSA HATS OID index. Response SHA-256 4cc5827cd077252ceca99af587e4091e5cb5b4e7ca00a45d0d3a07bbfaaa52c7; evidence manifest and query manifest are content-addressed. Returned columns are oid, ra, dec and ngoodobsrel. This is metadata-only and contains no class labels.",
+      "The DR24 smoke sample uses deterministic lexicographic OID selection. All 150 selected OIDs came from one HATS spatial partition (Norder=3, Npix=257). It is suitable for connectivity and schema checks only; it is not a sky-representative sample and must not support coverage or performance claims.",
+      "Run 47499531414 acquired 150 live ALeRCE lc_classifier top-ranked reference outputs. Response SHA-256 5ecdeff0edc52bd7ba920acdf2a28847aa0ed7826d48c15671b1c3db493b8e7d. These are classifier predictions, not ground truth or an independent evaluation set.",
+      "Source provenance probe in run 47499531414 returned HTTP 200 for the official ZTF DR24 documentation endpoint and ALeRCE TAP capabilities endpoint. Reachability and response hashes establish endpoint availability only; they do not establish scientific validation."
     ]
   },
   "failure_analysis": {
@@ -159,7 +164,9 @@
       "StarEmbed is not approved for commercial training: Catalina's dataset-specific VizieR licence is not displayed, the upstream grant chain is unverified, the paper/script DR23-vs-DR14 provenance differs, and the published split builder is not group-aware.",
       "Gaia DR4 is CC BY-NC 3.0 IGO. Do not use it in a commercial model or product without prior ESA authorisation/licence; attribution alone is insufficient.",
       "Use only public-survey DR24 products under IRSA public-data terms. Do not ingest private-survey observations merely because they are present in the same release.",
-      "DESI DR1's CC BY 4.0 terms permit commercial reuse with attribution, but its broad spectroscopic object classes do not satisfy the project's variable/transient class taxonomy."
+      "DESI DR1's CC BY 4.0 terms permit commercial reuse with attribution, but its broad spectroscopic object classes do not satisfy the project's variable/transient class taxonomy.",
+      "The 2026-12-05 source-backed run proves that the IRSA DR24 HATS adapter and live ALeRCE TAP adapter can retrieve bounded, content-addressed responses. The DR24 150-row sample is lexicographic and confined to one Norder=3/Npix=257 partition; it is not representative.",
+      "The live ALeRCE 150-row sample is an ordered classifier-output reference. It cannot serve as ground truth, training labels or independent evaluation."
     ]
   },
   "regression": {
@@ -177,13 +184,14 @@
       "Add a prospective time-based holdout and source/survey domain-shift evaluation before making discovery claims.",
       "Do not train or claim WKS-05 PASS until all training approvals and locked splits are present.",
       "Apply the temporal group holdout to a rights-cleared, approved cohort and verify the resulting group counts and class coverage.",
-      "Run source-backed scientific validation; the current green Scientific Validation workflow skipped all source-backed jobs.",
+      "Complete and inspect immutable historical-reference acquisition in run 47499531414; do not treat the live DR24/ALeRCE smoke as a qualified labelled cohort.",
       "Run a deterministic, read-only Gaia DR4–ZTF DR24 cross-match pilot and document positional uncertainty, proper-motion propagation, unmatched/ambiguous rates and the source-level evidence type before reconsidering WKS-02.",
       "Obtain or locate an authoritative dataset-specific licence for Catalina CSDR1 and establish the StarEmbed publisher's rights to license the composite before reconsidering commercial training.",
       "Reconcile StarEmbed's DR23 paper provenance with the DR14 URL in the public preparation script using pinned source artifacts and generation manifests.",
       "Re-run StarEmbed duplicate-ID and train/validation/test group-overlap checks against exact pinned files; the public split builder is not source-group-aware.",
       "Keep Gaia DR4 and Gaia-derived labels out of commercial training unless a prior ESA commercial authorisation/licence is recorded.",
-      "Restrict all DR24 ingestion to public-survey products and record filters that exclude private-survey data."
+      "Restrict all DR24 ingestion to public-survey products and record filters that exclude private-survey data.",
+      "Replace the first-150 lexicographic DR24 smoke subset with a predeclared deterministic sky-stratified sample before using DR24 rows for source-level feature validation."
     ],
     "evidence": []
   },
