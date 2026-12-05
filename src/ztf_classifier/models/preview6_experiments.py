@@ -30,20 +30,13 @@ _REQUIRED_APPROVALS = (
 )
 _REQUIRED_USE_FIELDS = (
     "use_purpose",
-    "research_use_status",
-    "commercial_use_status",
-    "rights_basis_reference",
+    "published_terms_status",
+    "published_terms_reference",
+    "published_terms_basis",
 )
-_VALID_RESEARCH_USE_STATUSES = {
-    "APPROVED",
-    "NOT_APPROVED",
-    "NOT_APPLICABLE",
-    "UNRESOLVED",
-}
-_VALID_COMMERCIAL_USE_STATUSES = {
-    "APPROVED",
-    "NOT_CLEARED",
-    "NOT_APPLICABLE",
+_VALID_TERMS_COMPATIBILITY_STATUSES = {
+    "COMPATIBLE",
+    "INCOMPATIBLE",
     "UNRESOLVED",
 }
 _REQUIRED_HASHES = (
@@ -199,35 +192,32 @@ def validate_training_manifest(manifest: Mapping[str, object]) -> None:
         raise TrainingGateError(f"Training approval is not complete: {details}")
 
     use_purpose = manifest["use_purpose"]
-    research_status = manifest["research_use_status"]
-    commercial_status = manifest["commercial_use_status"]
-    rights_reference = manifest["rights_basis_reference"]
+    terms_status = manifest["published_terms_status"]
+    terms_reference = manifest["published_terms_reference"]
+    terms_basis = manifest["published_terms_basis"]
 
-    if research_status not in _VALID_RESEARCH_USE_STATUSES:
-        raise TrainingGateError("research_use_status is invalid.")
-    if commercial_status not in _VALID_COMMERCIAL_USE_STATUSES:
-        raise TrainingGateError("commercial_use_status is invalid.")
-    if not isinstance(rights_reference, str) or not rights_reference.strip():
-        raise TrainingGateError("Source-specific rights-basis reference is missing.")
+    if terms_status not in _VALID_TERMS_COMPATIBILITY_STATUSES:
+        raise TrainingGateError("published_terms_status is invalid.")
+    if not isinstance(terms_reference, str) or not terms_reference.strip():
+        raise TrainingGateError("Published terms reference is missing.")
+    if not isinstance(terms_basis, str) or not terms_basis.strip():
+        raise TrainingGateError("Published terms compatibility basis is missing.")
 
     if use_purpose == "NONCOMMERCIAL_RESEARCH_PREVIEW":
-        if research_status != "APPROVED":
-            raise TrainingGateError(f"research use is not approved: {research_status}")
-        rights_basis = manifest.get("research_use_basis")
+        pass
     elif use_purpose == "COMMERCIAL":
-        if commercial_status != "APPROVED":
+        if manifest.get("commercial_use_authorized") is not True:
             raise TrainingGateError(
-                f"commercial use is not approved: {commercial_status}"
+                "commercial use is not authorized by the Project Owner."
             )
-        rights_basis = manifest.get("commercial_use_basis")
     else:
         raise TrainingGateError(
             "use_purpose must be NONCOMMERCIAL_RESEARCH_PREVIEW or COMMERCIAL."
         )
 
-    if not isinstance(rights_basis, str) or not rights_basis.strip():
+    if terms_status != "COMPATIBLE":
         raise TrainingGateError(
-            f"A source-specific rights basis is required for {use_purpose}."
+            f"published terms are not verified compatible: {terms_status}"
         )
 
     if manifest.get("dataset_role") != "TRAINING_MODEL_SELECTION_ONLY":
