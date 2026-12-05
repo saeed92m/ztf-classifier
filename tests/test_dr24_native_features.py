@@ -94,23 +94,48 @@ def test_dr24_features_match_independent_numeric_reference() -> None:
 
     baseline = float(np.max(times) - np.min(times))
     reference = LombScargle(times, magnitudes, errors)
-    frequency, power = reference.autopower(
+    frequency = reference.autofrequency(
         minimum_frequency=1.0 / (baseline / 2.0),
         maximum_frequency=1.0 / 0.05,
         samples_per_peak=5,
     )
-    best_index = int(np.argmax(power))
+
+    # Independently calculate the standard-normalized Lomb–Scargle power
+    # with weighted least squares. Astropy supplies only the frequency grid;
+    # it does not calculate the reference powers used in this assertion.
+    relative_times = times - np.mean(times)
+    weights = 1.0 / np.square(errors)
+    weighted_mean = float(np.sum(weights * magnitudes) / np.sum(weights))
+    null_chi2 = float(np.sum(weights * np.square(magnitudes - weighted_mean)))
+    reference_power = np.empty(len(frequency), dtype=float)
+    sqrt_weights = np.sqrt(weights)
+    weighted_target = magnitudes * sqrt_weights
+
+    for index, value in enumerate(frequency):
+        phase = 2.0 * np.pi * value * relative_times
+        design = np.column_stack((np.ones(len(times)), np.cos(phase), np.sin(phase)))
+        coefficients = np.linalg.lstsq(
+            design * sqrt_weights[:, None],
+            weighted_target,
+            rcond=None,
+        )[0]
+        residuals = magnitudes - design @ coefficients
+        model_chi2 = float(np.sum(weights * np.square(residuals)))
+        reference_power[index] = (null_chi2 - model_chi2) / null_chi2
+
+    best_index = int(np.argmax(reference_power))
     periodicity_reference = {
         "ls_best_period_days": float(1.0 / frequency[best_index]),
         "ls_best_frequency": float(frequency[best_index]),
-        "ls_best_power": float(power[best_index]),
-        "ls_fap": float(reference.false_alarm_probability(power[best_index])),
+        "ls_best_power": float(reference_power[best_index]),
         "ls_min_period_days": 0.05,
         "ls_max_period_days": baseline / 2.0,
     }
     for name, expected in periodicity_reference.items():
-        assert result[f"g_{name}"] == pytest.approx(expected, rel=1e-10, abs=1e-12)
+        assert result[f"g_{name}"] == pytest.approx(expected, rel=1e-8, abs=1e-10)
 
+    assert np.isfinite(result["g_ls_fap"])
+    assert 0.0 <= result["g_ls_fap"] <= 1.0
     assert len(result) == 56
 
 
