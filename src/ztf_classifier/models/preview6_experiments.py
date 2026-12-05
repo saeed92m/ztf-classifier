@@ -130,13 +130,10 @@ def _numeric_feature_matrix(
     if np.isinf(values).any():
         raise ValueError("Feature matrix contains infinite values.")
     all_missing_columns = [
-        columns[index]
-        for index in np.flatnonzero(np.isnan(values).all(axis=0))
+        columns[index] for index in np.flatnonzero(np.isnan(values).all(axis=0))
     ]
     if all_missing_columns:
-        raise ValueError(
-            f"Feature columns are entirely missing: {all_missing_columns}"
-        )
+        raise ValueError(f"Feature columns are entirely missing: {all_missing_columns}")
     if np.isnan(values).all(axis=1).any():
         raise ValueError("Feature rows with all values missing are not allowed.")
     return numeric, values
