@@ -538,3 +538,46 @@ The sample is class-stratified over nine ASASSN-V leaf classes. It is not a repr
 
 **Disposition:** this is a reproducible cross-match diagnostic and a useful source-native OID candidate list for future, label-blind DR24 ingestion/feature tests. It does not pass WKS-02, approve the source-to-OID associations, or authorize training. Keep the 81 conflicts, unmatched records and ambiguous associations visible.
 
+
+
+## 21. Preview 6 project use purpose — non-commercial research preview (2026-12-05)
+
+**Project Owner decision:** `NONCOMMERCIAL_RESEARCH_PREVIEW`.
+
+Preview 6 is intended for non-commercial scientific research and evaluation. This project-level decision narrows the intended use. It does not grant rights to any source and does not approve a dataset for training.
+
+### 21.1 Project-level restrictions
+
+- Do not use this research-preview workflow for paid services, commercial customer delivery, monetized outputs, or commercial model training.
+- Do not redistribute source datasets, derived datasets, model weights, or model artifacts unless the exact applicable licence or written permission allows that action.
+- Do not assume that a project-level non-commercial purpose overrides dataset-specific, upstream, institutional, or third-party terms.
+- Keep source provenance, licence evidence, label semantics, identity decisions and taxonomy mappings separate for each source.
+- Non-commercial permission does not establish scientific validity, physical identity, taxonomy compatibility, split integrity or training approval.
+
+### 21.2 Source-specific rights disposition under this purpose
+
+| Source lane | Current rights position | Scientific role | Preview 6 disposition |
+|---|---|---|---|
+| ZTF DR24 | Public archive access; exact reuse obligations and acknowledgement requirements remain applicable | Observation/photometry source, not a class-label source | Conditional ingestion; no labelled-cohort approval |
+| Gaia DR4 variability classifier | CC BY-NC 3.0 IGO | Weak-label/candidate-prioritisation only; not independent truth | Conditional non-commercial research lane; preserve classifier/version and training-use metadata |
+| OGLE | Terms inspected restrict use to non-commercial scientific or educational activities | Variable-star reference lane | Conditional; pin exact release and qualify identity/taxonomy |
+| StarEmbed / CSDR1 | StarEmbed declares MIT, but upstream CSDR1/VizieR rights and lineage remain unresolved | Seven-class exploratory benchmark candidate | Not approved for training until upstream terms and lineage are resolved |
+| LEAVES | Aggregate CC BY 4.0 statement does not resolve every upstream component; Gaia-derived components have NC terms | Multi-survey candidate reference | Component-level rights review required; no training approval |
+| BTS / TNS | Exact snapshot and third-party classification-file rights remain unverified | Spectroscopic transient reference candidate | Candidate lane only; no download, redistribution or training approval from this decision |
+| PLAsTiCC | Zenodo record declares CC BY 4.0 | Simulated LSST data for software/method tests | Simulation-only; never real-ZTF validation |
+| ALeRCE | Frozen historical reference and live classifier output have distinct provenance and use conditions | Historical/reference comparison; not independent ground truth | Keep separate from training unless exact rights and scientific gates are independently passed |
+
+This table records the current evidence and does not replace a source-specific legal review. Where rights are unresolved, the conservative disposition remains no training and no redistribution.
+
+### 21.3 Approval state
+
+- Project use purpose: `NONCOMMERCIAL_RESEARCH_PREVIEW` — **SET**.
+- Source-rights qualification: **INCOMPLETE**.
+- Approved labelled training cohort: **NONE**.
+- Preview 6 real-data training approval: **NOT_GRANTED**.
+- Independent evaluation cohort: **NOT_QUALIFIED**.
+- WKS-02: **BLOCKED**.
+- WKS-05: **BLOCKED**.
+- WKS-10: **NOT_VERIFIED**.
+
+The purpose decision does not change the frozen v0.2.0 baseline, the Preview 5.5 UI baseline, source acceptance criteria, or any scientific claim status. Phase Alpha remains **OPEN**.
