@@ -73,3 +73,5 @@ def test_match_sources_keeps_multiple_candidates_as_ambiguous():
     assert summary.iloc[0]["gaia_candidates_within_1_arcsec"] == 2
     assert summary.iloc[0]["positional_candidate_status"] == "MULTIPLE_CANDIDATES_WITHIN_1_ARCSEC"
     assert set(candidates["identity_status"]) == {"NOT_CONFIRMED"}
+    assert "gaia_ra_j2000_deg" in candidates.columns
+    assert "gaia_dec_j2000_deg" in candidates.columns
