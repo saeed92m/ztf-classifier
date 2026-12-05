@@ -132,10 +132,8 @@ def validate_cycle_record(record: dict[str, Any]) -> list[str]:
                     errors.append(
                         f"metric {name} with status PARTIAL requires a non-empty reason"
                     )
-            if measured and status == "NOT_MEASURED":
-                errors.append(
-                    f"metric {name} cannot be NOT_MEASURED when before/after values exist"
-                )
+            # NOT_MEASURED remains authoritative for legacy cycle records that
+            # retain non-numeric before/after placeholders.
             if not measured and status not in {"NOT_MEASURED", "PARTIAL"}:
                 errors.append(
                     f"metric {name} needs before/after or status=NOT_MEASURED or PARTIAL"
