@@ -246,6 +246,8 @@ def build_three_way_association(
     candidate_frame: pd.DataFrame,
     gaia_candidates: pd.DataFrame,
     gaia_summary: pd.DataFrame,
+    expected_oid_rows: int = 129,
+    expected_source_count: int = 41,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     required = {
         "source_id", "source_class", "dr24_oid", "dr24_ra_deg",
@@ -260,12 +262,12 @@ def build_three_way_association(
         & (pd.to_numeric(candidate_frame["ngoodobsrel"], errors="coerce") > 0)
     ].copy()
     if (
-        len(selected) != 129
-        or selected["dr24_oid"].nunique() != 129
-        or selected["source_id"].nunique() != 41
+        len(selected) != expected_oid_rows
+        or selected["dr24_oid"].nunique() != expected_oid_rows
+        or selected["source_id"].nunique() != expected_source_count
     ):
         raise ValueError(
-            "Pinned DR24 candidate selection changed: expected 129 rows, 129 OIDs and 41 sources; "
+            "Pinned DR24 candidate selection changed: expected the configured row, OID and source counts; "
             f"got {len(selected)} rows, {selected['dr24_oid'].nunique()} OIDs and "
             f"{selected['source_id'].nunique()} sources."
         )
