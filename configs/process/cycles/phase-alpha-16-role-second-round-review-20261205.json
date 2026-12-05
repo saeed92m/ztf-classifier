@@ -1,0 +1,249 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "phase-alpha-16-role-second-round-review-20261205",
+  "objective": "Reassess the 16-role internal Phase Alpha review against the latest PRs and independently inspected DR24, Gaia and three-seed StarEmbed workflow artifacts. Record claim-level decisions and the next evidence-producing action without changing the v0.2.0 baseline.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "docs/scientific/PHASE_ALPHA_16_ROLE_INTERNAL_REVIEW_2026-12-05.md",
+      "status": "VERIFIED",
+      "detail": "Re-read the first 16-role review and its post-review evidence updates. This second round updates the role findings against the latest pinned artifacts."
+    },
+    {
+      "source": "docs/scientific/PHASE_ALPHA_CLAIM_EVIDENCE_MATRIX.md",
+      "status": "VERIFIED",
+      "detail": "Rechecked WKS-01 through WKS-10 status vocabulary, evidence requirements and prohibitions. No WKS claim is promoted to PASS."
+    },
+    {
+      "source": "docs/scientific/PHASE_ALPHA_OWNER_EXECUTION_ADDENDUM_2026-12-05.md and Issue #374",
+      "status": "VERIFIED",
+      "detail": "Preserved the Project Owner's NONCOMMERCIAL_RESEARCH_PREVIEW decision. Public/free sources may be used when published terms support the intended use; source provenance, concrete restrictions, label validity and scientific gates remain mandatory."
+    },
+    {
+      "source": "PR #376 workflow artifact 15946711240",
+      "status": "VERIFIED",
+      "detail": "Downloaded the full DR24 lightcurve QC ZIP. Local SHA-256 matched GitHub artifact metadata. Inspected the retrieval manifest, raw epoch CSV, payload summaries and per-OID QC output."
+    },
+    {
+      "source": "PR #378 workflow artifact 15946551424",
+      "status": "VERIFIED",
+      "detail": "Downloaded the Gaia DR4 three-way association ZIP. Local SHA-256 matched GitHub artifact metadata. Inspected the manifest and source-level positional summary."
+    },
+    {
+      "source": "PR #377 seed-42 artifact 15945303762 and PR #379 seed-43/44 artifacts 15946760478 and 15946351980",
+      "status": "VERIFIED",
+      "detail": "Downloaded all three ZIP artifacts. Local SHA-256 values matched GitHub metadata. Recalculated the three-seed means and sample standard deviations from each model_metrics.json and compared source revision, source-manifest hash, feature count, class order, cohort counts and validation-role hashes."
+    },
+    {
+      "source": "GitHub exact-head workflow runs for PRs #372, #376, #377, #378 and #379",
+      "status": "VERIFIED",
+      "detail": "Inspected exact-head run lists and job-level outcomes. Distinguished successful contract jobs from skipped source-backed jobs. PR #379 has only an exact-head Scientific Validation workflow; its source-backed jobs were skipped."
+    },
+    {
+      "source": "Issue #375 — deterministic sky-stratified DR24 validation sample",
+      "status": "VERIFIED",
+      "detail": "Confirmed that the next population-sampling task already exists. The current 129-OID sample does not satisfy its representative sky-stratified acceptance criteria."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "base_branch": "main",
+    "base_commit": "56f502f70e82eaa03c36dc8fa58c643a27da4917",
+    "working_branch": "research/phase-alpha-think-tank-review-20261205",
+    "head_commit_before_review": "7699d668f005edcf0683da45115c40529841ea5a",
+    "review_pull_request": 372,
+    "scientific_baseline": "v0.2.0 unchanged; 42-feature production contract, class order and historical cutoff are preserved.",
+    "desktop_baseline": "Preview 5.5 unchanged."
+  },
+  "expected_improvement": [
+    "Reassess all 16 internal roles against independently inspected artifacts.",
+    "Verify the DR24, Gaia and three-seed artifact hashes and key numerical outputs.",
+    "Identify any discrepancy between aggregate reports, per-run manifests and workflow validation.",
+    "Set a clear evidence-led execution order for the remaining Phase Alpha blockers.",
+    "Keep CPVS separate and preserve the non-commercial research-preview scope."
+  ],
+  "measurement": {
+    "metrics": {
+      "artifact_integrity": {
+        "status": "VERIFIED",
+        "reason": "Local SHA-256 checks matched GitHub artifact metadata for DR24 artifact 15946711240, Gaia artifact 15946551424, and StarEmbed artifacts 15945303762, 15946760478 and 15946351980."
+      },
+      "dr24_bounded_retrieval": {
+        "status": "VERIFIED",
+        "reason": "129/129 OIDs returned in 13 indexed batches; 52,347 epoch rows; all 129 payload counts matched catalogue nepochs; finite HMJD/magnitude/magerr; positive magerr; zero duplicate HMJD rows. The sample is class-stratified and cross-match-selected, not population-representative."
+      },
+      "gaia_positional_association": {
+        "status": "PARTIAL",
+        "reason": "123/129 DR24 OID rows are within 1 arcsec of a unique Gaia candidate propagated to J2000; six remain ambiguous. All 129 rows retain physical_identity_confirmed=false. DR24 position epoch and source-position uncertainties remain unresolved."
+      },
+      "fixed_split_three_seed_stability": {
+        "status": "VERIFIED_BOUNDED",
+        "reason": "Seeds 42, 43 and 44 share the same pinned source revision, source-manifest hash, 52-feature schema, class order, cohort counts and validation-role hashes. Aggregate means and sample standard deviations were recalculated from the three artifacts. This is model-seed sensitivity on one fixed split, not source-independent reproducibility."
+      },
+      "independent_scientific_validity": {
+        "status": "NOT_VERIFIED",
+        "reason": "StarEmbed labels are catalogue-derived, source-generation lineage remains unresolved, no physical identity is confirmed across the pilot, and no independent cross-survey test has been completed."
+      },
+      "class_conditional_coverage": {
+        "status": "NOT_MET",
+        "reason": "At target miscoverage 10%, RRd conformal coverage remains 42.2–44.6% for XGBoost and 27.7–31.3% for LightGBM."
+      },
+      "astrophysical_anomaly_detection": {
+        "status": "NOT_MET",
+        "reason": "Isolation Forest OOD ROC-AUC is 0.6277–0.6379. The StarEmbed held-out anomaly split is a known-class OOD experiment, not a qualified astrophysical anomaly reference."
+      },
+      "engineering_workflow_validation": {
+        "status": "PARTIAL",
+        "reason": "PRs #372, #376, #377 and #378 passed their observed CI, CodeQL, Product Scope Audit and contract workflows. Their source-backed scientific jobs were skipped. PR #379 has an exact-head Scientific Validation contract pass only; no exact-head CI, CodeQL or Product Scope Audit run was found."
+      }
+    },
+    "metrics_detail": {
+      "dr24": {
+        "workflow_run_id": 47551108668,
+        "artifact_id": 15946711240,
+        "artifact_sha256": "3da31936abe7170c442d4845a83377ad70d14e92e730825f94ff6e1f74d027f6",
+        "requested_oids": 129,
+        "returned_oids": 129,
+        "missing_oids": 0,
+        "epoch_rows": 52347,
+        "payload_counts_matching_nepochs": 129,
+        "finite_hmjd_mag_magerr": true,
+        "positive_magerr": true,
+        "duplicate_hmjd_rows": 0,
+        "strict_clean_fraction": 0.873307,
+        "bit15_clear_fraction": 0.893365,
+        "sample_design": "90 ASAS-SN sources stratified across nine classes; 129 DR24 OIDs across 41 source IDs; not a representative sky-stratified population sample."
+      },
+      "gaia": {
+        "workflow_run_id": 47552521812,
+        "artifact_id": 15946551424,
+        "artifact_sha256": "78de8872e686bcb8ab9d9ddc41f4df517311059618e57431e371074412e34ece",
+        "source_count": 41,
+        "gaia_candidate_rows": 554,
+        "dr24_oid_rows": 129,
+        "unique_positional_candidates_within_1_arcsec": 123,
+        "ambiguous_oid_rows": 6,
+        "physical_identity_confirmed": 0,
+        "classifier_labels_used": false
+      },
+      "starembed": {
+        "dataset_revision": "33046797fb619f93a991aa4e38a9dc36f27e2d24",
+        "source_manifest_sha256": "2c117947af8fc2c137fd948235208a4bfa97a9f3123b5bd48acd1ed3dae3efd6",
+        "feature_count": 52,
+        "class_order": ["EA", "EW", "LPV", "RRab", "RRc", "RRd", "RS CVn"],
+        "cohort_counts": {"train": 27996, "validation": 3967, "test": 7953, "anom": 1039},
+        "seed_artifacts": [
+          {"seed": 42, "workflow_run_id": 47550493219, "artifact_id": 15945303762, "zip_sha256": "b0f8e5affbe65387b33fe269f0c6403e54c3be81403d0980c666696001028b39"},
+          {"seed": 43, "workflow_run_id": 47552155565, "artifact_id": 15946760478, "zip_sha256": "4453070d95b428b60a034a8aeb43b54b5958c34e089e1378e8c7bb1f8be39410"},
+          {"seed": 44, "workflow_run_id": 47552155565, "artifact_id": 15946351980, "zip_sha256": "b827f3c921bb84860b97995d293078bb590c7e6e4e95416c3c9ecf188a8cae89"}
+        ],
+        "xgboost_macro_f1_mean": 0.787105,
+        "xgboost_macro_f1_sample_sd": 0.006779,
+        "xgboost_balanced_accuracy_mean": 0.808039,
+        "xgboost_balanced_accuracy_sample_sd": 0.006842,
+        "lightgbm_macro_f1_mean": 0.782904,
+        "lightgbm_macro_f1_sample_sd": 0.002468,
+        "lightgbm_balanced_accuracy_mean": 0.781248,
+        "lightgbm_balanced_accuracy_sample_sd": 0.002647,
+        "xgboost_rrd_f1_mean": 0.484834,
+        "lightgbm_rrd_f1_mean": 0.427778,
+        "xgboost_rrd_conformal_coverage_at_10pct_range": [0.421687, 0.445783],
+        "lightgbm_rrd_conformal_coverage_at_10pct_range": [0.277108, 0.313253],
+        "isolation_forest_ood_roc_auc_range": [0.627716, 0.637926],
+        "shap_rank_spearman_range": [0.997866, 0.998975],
+        "shap_max_absolute_additivity_error_range": [0.000006676, 0.000008106],
+        "per_run_multi_seed_reproducibility_flag": false,
+        "per_run_flag_interpretation": "The immutable run manifests were created independently and retain multi_seed_reproducibility=false. The aggregate report is separate evidence. Do not rewrite historical run artifacts."
+      },
+      "workflow_validation": {
+        "pr372_head": "7699d668f005edcf0683da45115c40529841ea5a",
+        "pr372_runs": [47553459942, 47553459920, 47553459932, 47553459933],
+        "pr376_head": "e4e37b58928f8024536efad8fe1ec7c2805c29fd",
+        "pr376_runs": [47554164075, 47554164284, 47554164020, 47554164019],
+        "pr377_head": "4c58a7e015239747327f7d5c202cd42acebe3dae",
+        "pr377_runs": [47552356053, 47552356130, 47552356095, 47552356125],
+        "pr378_head": "c2121120f6508a9fd5b3f6c1551942e4cf3d499e",
+        "pr378_runs": [47553262739, 47553262743, 47553262704, 47553262635],
+        "pr379_head": "2c59e0357cd6bb9848171c4b2d5f1c470fe825c9",
+        "pr379_scientific_validation_run": 47553598815,
+        "source_backed_jobs_skipped": true
+      }
+    },
+    "trade_off": "This review downloads and inspects existing workflow artifacts and records a second-round internal opinion. It does not launch more model training, modify data, change model behavior or incur new scientific acquisition costs."
+  },
+  "validation": {
+    "status": "BLOCKED",
+    "scientific_gate_affected": true,
+    "blocker": "Phase Alpha remains open. The bounded DR24 and Gaia pilots do not establish representative population quality or physical identity. The StarEmbed experiment remains catalogue-labelled and source-lineage-limited; RRd class-conditional conformal coverage is poor; OOD detection is weak; independent cross-survey evaluation is absent.",
+    "evidence": [
+      "The DR24 artifact ZIP SHA-256 matches GitHub artifact metadata and the 129-OID raw payload was inspected.",
+      "The Gaia artifact ZIP SHA-256 matches GitHub artifact metadata and all 129 rows remain physically unconfirmed.",
+      "All three StarEmbed model artifacts were downloaded and re-hashed. Their source revision, source-manifest hash, feature count, class order, cohort counts and validation-role hashes match.",
+      "The three-seed aggregate metrics were independently recalculated from the model_metrics.json files and match the report.",
+      "The source manifest declares MIT for the pinned StarEmbed dataset but records an unresolved DR23/DR14 generation-lineage discrepancy.",
+      "The per-run StarEmbed manifests retain multi_seed_reproducibility=false; the aggregate report is separate evidence and does not alter those historical manifests.",
+      "The seed-43/44 workflow uploaded artifacts before a post-run assertion failure. The assertion fix is present in the current workflow source, but the corrected heavy workflow was not rerun.",
+      "Exact-head PR #379 has a Scientific Validation contract pass only. Its source-backed jobs were skipped; CI, CodeQL and Product Scope Audit were not found at that exact head.",
+      "Issue #375 already defines the deterministic sky-stratified DR24 sample as the next evidence-producing task."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The current DR24 sample is selected through an ASAS-SN class-stratified cross-match. It is not a probability sample of the public DR24 sky population.",
+      "The Gaia three-way result compares positions propagated to J2000, but the DR24 object-position epoch and ASAS-SN coordinate uncertainty are not established.",
+      "The StarEmbed experiment uses catalogue-derived labels and an unresolved source-generation lineage path.",
+      "The StarEmbed model has weak RRd performance and severe RRd class-conditional conformal undercoverage.",
+      "The StarEmbed OOD experiment does not define or validate astrophysical anomalies.",
+      "The seed-43/44 heavy workflow failed after artifact upload because of a post-run manifest-status assertion. The code was corrected but the heavy workflow was not rerun.",
+      "PR #379 exact-head workflow evidence is incomplete because only Scientific Validation contract checks were observed and source-backed jobs were skipped."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "The 129-OID DR24 workflow proves bounded indexed retrieval and raw-payload accounting, not population representativeness.",
+      "A positional Gaia match remains a candidate until coordinate epoch, uncertainty and multiplicity are resolved.",
+      "Three seeds on one fixed split measure model-seed sensitivity, not independent sampling or source-shift robustness.",
+      "A model comparison must use a predeclared primary metric. XGBoost leads in balanced accuracy and macro F1; LightGBM leads in accuracy, weighted F1, log loss and Brier score.",
+      "Marginal conformal coverage near 90 percent does not establish class-conditional coverage. RRd undercoverage remains severe.",
+      "The held-out StarEmbed anom split is known-class OOD evidence, not a generic astrophysical anomaly reference.",
+      "The next best scientific action is the existing Issue #375 sky-stratified DR24 sample, not another unplanned model seed."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "Complete Issue #375 with a deterministic, equal-area sky-stratified public DR24 sampling frame, inclusion metadata and pinned object manifest.",
+      "Retrieve a bounded full-lightcurve sample and report raw-preserving QC by spatial stratum, filter, field/quadrant, cadence, magnitude and observation count.",
+      "Establish DR24 public/released epoch semantics for every selected observation.",
+      "Resolve Gaia/DR24 coordinate epoch and uncertainty semantics; retain all ambiguous associations.",
+      "Define a validation-only RRd diagnostic plan. Do not use the locked test set for tuning.",
+      "Reconcile StarEmbed source-generation lineage and record the exact scope supported by the declared MIT dataset terms.",
+      "Define an astrophysical anomaly hypothesis and independent reference population before building another anomaly detector.",
+      "Complete independent cross-survey evaluation with a qualified reference.",
+      "Verify exact-head CI and workflow validation for the updated second-round review record."
+    ],
+    "evidence": []
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "Phase Alpha remains OPEN. No WKS claim is PASS.",
+    "The internal 16-role review is a role simulation and not external specialist endorsement.",
+    "Use Issue #375 as the next execution priority.",
+    "Do not run more StarEmbed seeds or tune against the test set without a predeclared scientific question and validation-only plan.",
+    "Keep the StarEmbed 52-feature seven-class experiment separate from the frozen v0.2.0 42-feature 15-class production contract.",
+    "Keep Gaia/DR24 associations as positional candidates; no physical identity is confirmed.",
+    "Keep OOD detection separate from astrophysical anomaly discovery.",
+    "Keep Preview 6 use purpose NONCOMMERCIAL_RESEARCH_PREVIEW and record actual source terms and provenance.",
+    "Do not merge, release, tag, change main, or modify production data."
+  ],
+  "governance": {
+    "use_purpose": "NONCOMMERCIAL_RESEARCH_PREVIEW",
+    "source_approval": "No accepted Preview 6 training cohort is approved by this review.",
+    "training_approval": "No new training or production promotion is authorized by this review; the completed StarEmbed runs remain exploratory.",
+    "baseline_change": false,
+    "preview_5_5_change": false,
+    "cpvs_scope": "Separate audit; not a Preview 6 blocker.",
+    "next_action": "Execute existing Issue #375 under its bounded WKS-01/WKS-03/WKS-04 scope."
+  }
+}
