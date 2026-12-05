@@ -98,7 +98,7 @@ These findings refine the source plan. They do not change any claim to PASS. WKS
 
 Review record: [Phase Alpha Think-Tank Decision Review](PHASE_ALPHA_THINK_TANK_DECISION_REVIEW_2026-12-05.md).
 
-Workflow \`47499531414\` completed all four jobs on main commit \`56f502f70e82eaa03c36dc8fa58c643a27da4917\`. The run verified bounded retrieval and manifest checks for:
+Workflow `47499531414` completed all four jobs on main commit `56f502f70e82eaa03c36dc8fa58c643a27da4917`. The run verified bounded retrieval and manifest checks for:
 - 150 unique DR24 Objects Table OIDs;
 - 150 live ALeRCE classifier outputs;
 - the pinned frozen ALeRCE archive hash and expected member names;
@@ -107,7 +107,7 @@ Workflow \`47499531414\` completed all four jobs on main commit \`56f502f70e82ea
 This evidence does not qualify a labelled cohort.
 
 Important limitations discovered:
-- The DR24 sample used lexicographic OID selection. All 150 records were in one HATS spatial partition (\`Norder=3, Npix=257\`). It is a connectivity/schema smoke only.
+- The DR24 sample used lexicographic OID selection. All 150 records were in one HATS spatial partition (`Norder=3, Npix=257`). It is a connectivity/schema smoke only.
 - The live ALeRCE sample contains eight predicted classes and two classifier-version values. It is reference output, not ground truth.
 - The frozen archive manifest verifies the archive hash and expected file names. The workflow artifact did not include the full archive for a new row-level audit.
 - The current DR24 acquisition smoke retrieved Objects Table metadata, not the full HATS light-curve arrays.
@@ -116,9 +116,9 @@ Important limitations discovered:
 
 ### New source-lane decisions
 
-- Gaia DR4 \`vari_classifier_result\`: conditional non-commercial weak-label/candidate-prioritisation lane only; supervised scores are not independent truth; CC BY-NC 3.0 IGO.
+- Gaia DR4 `vari_classifier_result`: conditional non-commercial weak-label/candidate-prioritisation lane only; supervised scores are not independent truth; CC BY-NC 3.0 IGO.
 - BTS/TNS: prioritised candidate for a spectroscopic transient-only independent reference lane; exact snapshot, rights, source identity and selection effects still require qualification.
 - OGLE: conditional variable-star research lane; inspected Atlas terms restrict use to non-commercial scientific or educational activities.
-- PLAsTiCC: approved for \`SIMULATION_ONLY\` software/method tests under its CC BY 4.0 dataset record; not real ZTF validation.
+- PLAsTiCC: approved for `SIMULATION_ONLY` software/method tests under its CC BY 4.0 dataset record; not real ZTF validation.
 
 No new status is PASS. The source register and review document contain the detailed acceptance conditions.
