@@ -421,7 +421,7 @@ def conformal_prediction_metrics(
         }
     return {
         "method": "split_conformal_nonconformity_1_minus_calibrated_probability",
-        "exchangeability_assumption": "Required for the marginal coverage guarantee; not established across surveys or populations.",
+        "exchangeability_assumption": "The exchangeability assumption is required for the marginal coverage guarantee; it is not established across surveys or populations.",
         "results": result,
     }
 
