@@ -145,7 +145,7 @@ This update records the completed owner-authorized non-commercial StarEmbed expe
 | Claim | Current status | Reason |
 |---|---|---|
 | WKS-01 | PARTIAL | 150-object DR24 metadata smoke and a five-OID full-lightcurve smoke exist. The 129-OID full-lightcurve QC pilot is still running; the sample is not yet a representative full-DR24 population study. |
-| WKS-02 | BLOCKED for accepted cohort | Owner-authorized non-commercial experiment completed, but StarEmbed source-generation lineage and upstream rights remain unresolved; labels are catalogue-derived; Gaia/DR24 physical identity is not yet confirmed. |
+| WKS-02 | BLOCKED for accepted cohort | Owner-authorized non-commercial experiment completed. Gaia–DR24 pilot now shows 123/129 OID rows within 1 arcsec of a unique Gaia candidate propagated to J2000; six rows remain ambiguous for one source. This is positional consistency only. StarEmbed source-generation lineage and upstream rights remain unresolved; labels are catalogue-derived; no physical identity is confirmed. |
 | WKS-03 | PARTIAL | StarEmbed feature extraction has numerical tests. DR24 strict/permissive QC sensitivity and selection-bias analysis remain open. |
 | WKS-04 | PARTIAL | Experimental 52-feature model input is validated for this dataset. The frozen 42-feature baseline and DR24-native schema remain separate. |
 | WKS-05 | BLOCKED for accepted cohort | XGBoost and LightGBM have one-seed experimental results. No approved production cohort, multi-seed stability or independent test exists. |
@@ -156,3 +156,17 @@ This update records the completed owner-authorized non-commercial StarEmbed expe
 | WKS-10 | NOT_VERIFIED | No independent cross-survey evaluation with a qualified reference has been completed. |
 
 **Important:** WKS-05 remains BLOCKED for an accepted cohort even though an exploratory model run completed. The Owner's public-source decision removes the blanket permission gate; it does not waive source lineage, label, identity, split or independent-evaluation requirements. No WKS claim is PASS.
+
+
+### Gaia–DR24 three-way positional evidence update — 2026-12-05
+
+Workflow 47550860542 generated artifact 15946081968 (ZIP SHA-256 53873e24f35134d2c6e586d67d58d5c783c17d0ee8daa8854995b696a581a877). The artifact was downloaded and inspected.
+
+- 41 ASAS-SN sources and 129 DR24 OID rows were included.
+- 40 sources had one Gaia candidate within 1 arcsec; one source had multiple Gaia candidates within 1 arcsec.
+- 123 of 129 DR24 OID rows had a unique Gaia candidate and were within 1 arcsec of its propagated J2000 position.
+- Six OID rows remain ambiguous because they belong to the source with multiple Gaia candidates.
+- Gaia TAP returned HTTP 200. The workflow exited non-zero after artifact generation because the final console summary referenced obsolete report keys. The key defect was fixed in the follow-up branch commit.
+- This result does not establish physical identity. The DR24 OID position epoch and ASAS-SN source-coordinate uncertainty remain unresolved.
+
+WKS-02 remains BLOCKED for an accepted cohort. No source is marked identity_confirmed.
