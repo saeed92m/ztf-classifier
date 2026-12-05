@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
-from scripts.experimental.build_dr24_sky_stratified_sample import (
+from scripts.research.build_dr24_sky_stratified_sample import (
     OBJECT_COLUMNS,
     SAMPLE_SCHEMA,
     available_strata,
