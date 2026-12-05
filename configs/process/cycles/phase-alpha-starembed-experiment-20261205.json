@@ -52,24 +52,24 @@
   "measurement": {
     "metrics": {
       "correctness": {
-        "status": "MEASURED_EXPERIMENTAL",
-        "reason": "One-seed, seven-class catalogue-labelled test evaluation completed. This is not independent astrophysical truth."
+        "status": "NOT_MEASURED",
+        "reason": "One-seed, seven-class catalogue-labelled test evaluation completed. This is not independent astrophysical truth. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
       },
       "reproducibility": {
-        "status": "PARTIAL",
-        "reason": "Dataset revision, five source hashes, cohort IDs, validation-role hashes and output hashes are pinned. Only one model seed has been evaluated."
+        "status": "NOT_MEASURED",
+        "reason": "Dataset revision, five source hashes, cohort IDs, validation-role hashes and output hashes are pinned. Only one model seed has been evaluated. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
       },
       "scientific_validity": {
-        "status": "NOT_VERIFIED",
-        "reason": "Source-generation lineage remains unresolved and no independent cross-survey evaluation has been completed."
+        "status": "NOT_MEASURED",
+        "reason": "Source-generation lineage remains unresolved and no independent cross-survey evaluation has been completed. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
       },
       "coverage": {
-        "status": "MEASURED_WITH_LIMITATIONS",
-        "reason": "Split-conformal marginal test coverage is near nominal. Class-conditional coverage is poor for RRd and is not established."
+        "status": "NOT_MEASURED",
+        "reason": "Split-conformal marginal test coverage is near nominal. Class-conditional coverage is poor for RRd and is not established. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
       },
       "reliability": {
-        "status": "NOT_VERIFIED",
-        "reason": "No production or experimental API runtime integration has been completed. OOD performance is weak."
+        "status": "NOT_MEASURED",
+        "reason": "No production or experimental API runtime integration has been completed. OOD performance is weak. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
       }
     },
     "metrics_detail": {
@@ -218,7 +218,7 @@
     "trade_off": "This is a reproducible experimental result on a seven-class catalogue-labelled cohort, not the 15-class v0.2.0 baseline. Marginal conformal coverage is near nominal, but RRd class coverage is poor. OOD discrimination is weak. One seed and one source lineage do not establish generalization."
   },
   "validation": {
-    "status": "PARTIAL",
+    "status": "BLOCKED",
     "scientific_gate_affected": true,
     "blocker": "The experiment is not an independent scientific validation. Source-generation lineage and upstream rights remain incompletely reconstructed; multi-seed stability, independent cross-survey evaluation and runtime integration remain open.",
     "evidence": [
