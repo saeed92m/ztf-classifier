@@ -32,6 +32,11 @@
       "source": "PR #372 subsequent CI run 47503521881",
       "status": "VERIFIED",
       "detail": "Format and lint passed. The lifecycle gate failed because the meaningful PR did not include a cycle record. Downstream tests, package and audit jobs were skipped. This is a process-contract failure, not a scientific result."
+    },
+    {
+      "source": "Official source-rights recheck, 2026-12-05",
+      "status": "VERIFIED",
+      "detail": "Rechecked Gaia DR4 classifier metadata (CC BY-NC 3.0 IGO and used_in_training field), OGLE official non-commercial terms, IRSA public/proprietary/copyright distinctions, and the CDS CSDR1 ReadMe/legal entry. Gaia and OGLE remain conditional non-commercial lanes; CSDR1/StarEmbed upstream rights remain unresolved."
     }
   ],
   "baseline": {
@@ -85,7 +90,8 @@
       "StarEmbed and LEAVES remain conditional. Their lineage, upstream rights, identity and label limitations prevent approval as a Preview 6 training cohort.",
       "The 150-row lexicographic DR24 Objects Table sample is a connectivity/schema smoke only; it is not representative and does not validate full light-curve retrieval, QC or feature behavior.",
       "The PR review is a role-based desk review and does not establish that 16 external specialists participated or endorsed its decisions.",
-      "No Alpha gate is promoted to PASS by this record."
+      "No Alpha gate is promoted to PASS by this record.",
+      "The source qualification register now records the Project Owner's non-commercial purpose, project-level restrictions and an official-source rights recheck. This narrows the intended-use scope but does not approve any dataset or training cohort."
     ]
   },
   "failure_analysis": {
@@ -104,12 +110,14 @@
       "A process-contract failure must be fixed by adding accurate evidence, not by weakening the gate.",
       "Source retrieval, metadata smoke tests, catalogue labels, model outputs and CI success are distinct evidence types.",
       "No source is approved for Preview 6 model training until source rights, label semantics, physical identity, taxonomy, split integrity and independent evaluation requirements are satisfied.",
-      "PR #369 artifact 15923740873 was downloaded and independently re-hashed against GitHub digest 08ebbf8d239188e2b23fa687d387002c5b13198635144833bc126e1a8df7d63f. The 270-object ASASSN-V sample contains 30 objects in each of nine classes; DR24 returned 1,714 candidate rows and 202 selected OIDs across 117 source groups. Identity and training approvals remain NOT_GRANTED; no light curves or model training were performed."
+      "PR #369 artifact 15923740873 was downloaded and independently re-hashed against GitHub digest 08ebbf8d239188e2b23fa687d387002c5b13198635144833bc126e1a8df7d63f. The 270-object ASASSN-V sample contains 30 objects in each of nine classes; DR24 returned 1,714 candidate rows and 202 selected OIDs across 117 source groups. Identity and training approvals remain NOT_GRANTED; no light curves or model training were performed.",
+      "The Project Owner selected NONCOMMERCIAL_RESEARCH_PREVIEW. Gaia DR4 classifier metadata declares CC BY-NC 3.0 IGO and exposes used_in_training; OGLE terms limit Atlas use to non-commercial scientific or educational activities; IRSA terms distinguish public, proprietary and copyrighted data; the accessible CSDR1 catalogue ReadMe does not establish a clear dataset-specific reuse licence."
     ]
   },
   "regression": {
     "status": "NOT_VERIFIED",
     "open_blockers": [
+      "Verify exact-head CI for the latest source-rights and purpose-policy documentation commits.",
       "Run and inspect exact-head CI after recording the non-commercial research-preview purpose and rights restrictions.",
       "Obtain named scientific sign-offs and independent review of source rights, identity, taxonomy and statistical acceptance.",
       "Qualify a rights-cleared labelled cohort and locked independent test cohort before authorising real-data training."
@@ -118,7 +126,8 @@
       "Push CI run 47541993349 on commit 74d0becab21e1666840dd9fe7e1f716da318443d completed Format Check, Lint, and Cumulative Lifecycle Gate successfully. The pull_request-only cycle-record enforcement step was skipped because this run used the push event; exact PR-event validation is still required.",
       "Prior tested revision 84dd2c215b14f19598ab6eff188acfdc7c2ebebc passed all eight engineering CI jobs in run 47503517558.",
       "Subsequent pull_request run 47503521881 failed only at the meaningful-PR cycle-record requirement after format and lint passed; downstream jobs were skipped.",
-      "On the preceding PR head 62cee2ad037d1b48f73e4bdfc8dabb1446d97c15, CI run 47542482232 passed all eight jobs, including format, lint, lifecycle gate, test suite, runtime smoke, package build, dependency audit and CI gate. Scientific Validation run 47542482159 passed benchmark/lifecycle contract tests; the historical ALeRCE, DR24/ALeRCE source-backed and source-provenance jobs were skipped. These results do not validate the subsequent purpose-policy documentation commit."
+      "On the preceding PR head 62cee2ad037d1b48f73e4bdfc8dabb1446d97c15, CI run 47542482232 passed all eight jobs, including format, lint, lifecycle gate, test suite, runtime smoke, package build, dependency audit and CI gate. Scientific Validation run 47542482159 passed benchmark/lifecycle contract tests; the historical ALeRCE, DR24/ALeRCE source-backed and source-provenance jobs were skipped. These results do not validate the subsequent purpose-policy documentation commit.",
+      "The source-rights recheck and purpose policy were committed to the PR branch after the prior exact-head CI run. A new exact-head CI result is required for this revision."
     ]
   },
   "decision": "BLOCKED",
@@ -143,6 +152,8 @@
     ],
     "source_approval": "UNCHANGED — no dataset or label source is approved by this purpose decision.",
     "training_approval": "NOT_GRANTED",
-    "baseline_change": false
+    "baseline_change": false,
+    "evidence_register_commit": "7ed241335eee2c9bdf5d81dd280f0945c8ae7d70",
+    "rights_recheck": "RECORDED — official Gaia@AIP, OGLE, IRSA and CDS pages reviewed; source-specific approvals remain conditional or unresolved."
   }
 }
