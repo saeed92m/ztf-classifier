@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: phase-alpha-gaia-dr4-crossmatch
@@ -48,6 +49,8 @@ jobs:
           python -m pip install -r requirements.lock
           python -m pip install -e .
       - name: Query Gaia DR4 and create candidate ledger
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           python scripts/experimental/crossmatch_gaia_dr4_epoch.py \
@@ -56,6 +59,8 @@ jobs:
           test -s reports/phase_alpha_gaia_dr4_crossmatch/gaia_dr4_crossmatch_manifest.json
           test -s reports/phase_alpha_gaia_dr4_crossmatch/gaia_dr4_epoch2000_candidates.csv
           test -s reports/phase_alpha_gaia_dr4_crossmatch/gaia_dr4_epoch2000_match_summary.csv
+          test -s reports/phase_alpha_gaia_dr4_crossmatch/dr24_oid_gaia_three_way_candidates.csv
+          test -s reports/phase_alpha_gaia_dr4_crossmatch/dr24_oid_gaia_three_way_summary.csv
       - name: Upload Gaia DR4 crossmatch evidence
         if: always()
         uses: actions/upload-artifact@v6
