@@ -623,3 +623,19 @@ The CIN specification explicitly states that community consensus does not automa
 **Alpha decision:** do not implement CIN, use community voting, or generate new human labels as a shortcut to close A1/A2/A5/A11. CIN may later create a separately governed annotation source. Before any model use, it needs its own validation study against appropriate independent references, with reliability, task-presentation sensitivity, selection bias, correlated errors, and generalisation measured. Raw contributions and aggregated results must remain separate and traceable.
 
 This respects the source document's stated relationship: ZTF Classifier and CIN must remain independently useful, and neither may treat the other as an unquestionable source of truth.
+
+
+## 2.3 Binding Park scope and the Phase Alpha boundary
+
+The submitted Technology Park worksheet AP-02-140503 was inspected directly (Section 2-10). It describes public ZTF observations, public labelled data with provenance, preprocessing and feature engineering, XGBoost/LightGBM, calibrated confidence and abstention, anomaly assessment, SHAP, independent validation, and a reproducible software workflow. The worksheet does not approve a particular third-party label source or imply rights to any external dataset.
+
+The latest Project Owner decisions recorded in Issue #158 on 2026-12-02 and 2026-12-03 bind the Preview 6 target as follows:
+
+- Preview 6 must implement and demonstrate all 15 worksheet claims in the actual installable Windows application.
+- WKS-14 is documentary traceability to the submitted worksheet's phases, outputs, durations, and actual deviations. It is not a new software feature or an internal schedule.
+- The submitted worksheet must remain unchanged. Do not invent phase start/end dates or overlaps.
+- The accepted Preview 5.5 UI/UX is frozen as the reference baseline.
+- The older 100,000-light-curve target is not a Preview 6 worksheet acceptance gate.
+- No capability passes because a UI label, mock, detached notebook, fixture-only test, or green CI exists. Exact-version end-to-end evidence is required.
+
+This review addresses the scientific Phase Alpha prerequisites and decision gates only. It does **not** close the complete Preview 6 acceptance target, change the worksheet, alter the UI baseline, or authorise release. External source lanes in this review are conditional options for a worksheet-required claim; they are not a separate data-expansion programme. Do not download or adopt a source until its use is necessary, its exact rights and version are verified, and its role is recorded.
