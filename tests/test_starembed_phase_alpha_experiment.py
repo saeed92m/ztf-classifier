@@ -54,7 +54,9 @@ def test_extract_features_requires_both_bands_and_32_valid_points():
     assert len(features) == 52
     assert all(np.isfinite(value) for value in features.values())
     assert "g_minus_r_median" in features
-    assert not any(name in features for name in ("period", "ra", "dec", "sourceid", "class_str"))
+    assert not any(
+        name in features for name in ("period", "ra", "dec", "sourceid", "class_str")
+    )
 
 
 def test_extract_features_rejects_missing_band_or_short_total_series():
@@ -78,9 +80,7 @@ def test_abstention_thresholds_are_selected_from_validation_only():
     validation = np.array(
         [[0.9, 0.1], [0.8, 0.2], [0.7, 0.3], [0.6, 0.4], [0.55, 0.45]]
     )
-    test = np.array(
-        [[0.95, 0.05], [0.65, 0.35], [0.51, 0.49], [0.8, 0.2]]
-    )
+    test = np.array([[0.95, 0.05], [0.65, 0.35], [0.51, 0.49], [0.8, 0.2]])
     y_true = np.array([0, 0, 1, 0])
     result = abstention_metrics(y_true, test, validation)
     assert set(result) == {"0.9", "0.8", "0.7"}
