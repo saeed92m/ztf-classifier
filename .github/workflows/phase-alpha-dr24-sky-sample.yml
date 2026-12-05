@@ -18,7 +18,7 @@ permissions:
 
 concurrency:
   group: dr24-sky-stratified-200-full-lightcurve-qc
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   contract-tests:
