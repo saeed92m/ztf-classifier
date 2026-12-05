@@ -92,7 +92,8 @@
       "The PR review is a role-based desk review and does not establish that 16 external specialists participated or endorsed its decisions.",
       "No Alpha gate is promoted to PASS by this record.",
       "The source qualification register now records the Project Owner's non-commercial purpose, project-level restrictions and an official-source rights recheck. This narrows the intended-use scope but does not approve any dataset or training cohort.",
-      "The source register adds an activity-specific NC licence control for company-owned use. Gaia/OGLE/LEAVES NC materials are not cleared for training by the project-purpose selection alone."
+      "The source register adds an activity-specific NC licence control for company-owned use. Gaia/OGLE/LEAVES NC materials are not cleared for training by the project-purpose selection alone.",
+      "The source register now separates OGLE Atlas terms from OCVS dataset rights. OCVS remains NOT_VERIFIED; no OGLE data were downloaded."
     ]
   },
   "failure_analysis": {
@@ -112,12 +113,14 @@
       "Source retrieval, metadata smoke tests, catalogue labels, model outputs and CI success are distinct evidence types.",
       "No source is approved for Preview 6 model training until source rights, label semantics, physical identity, taxonomy, split integrity and independent evaluation requirements are satisfied.",
       "PR #369 artifact 15923740873 was downloaded and independently re-hashed against GitHub digest 08ebbf8d239188e2b23fa687d387002c5b13198635144833bc126e1a8df7d63f. The 270-object ASASSN-V sample contains 30 objects in each of nine classes; DR24 returned 1,714 candidate rows and 202 selected OIDs across 117 source groups. Identity and training approvals remain NOT_GRANTED; no light curves or model training were performed.",
-      "The Project Owner selected NONCOMMERCIAL_RESEARCH_PREVIEW. Gaia DR4 classifier metadata declares CC BY-NC 3.0 IGO and exposes used_in_training; OGLE terms limit Atlas use to non-commercial scientific or educational activities; IRSA terms distinguish public, proprietary and copyrighted data; the accessible CSDR1 catalogue ReadMe does not establish a clear dataset-specific reuse licence."
+      "The Project Owner selected NONCOMMERCIAL_RESEARCH_PREVIEW. Gaia DR4 classifier metadata declares CC BY-NC 3.0 IGO and exposes used_in_training; OGLE terms limit Atlas use to non-commercial scientific or educational activities; IRSA terms distinguish public, proprietary and copyrighted data; the accessible CSDR1 catalogue ReadMe does not establish a clear dataset-specific reuse licence.",
+      "The OGLE Atlas terms page does not establish the licence for every downloadable OGLE Collection of Variable Stars dataset. OCVS must be qualified at the exact directory/release level. SMC RR Lyrae is only a bounded pilot candidate after rights clearance."
     ]
   },
   "regression": {
     "status": "NOT_VERIFIED",
     "open_blockers": [
+      "Verify the latest OGLE scope-correction documentation in exact-head CI.",
       "Run exact-head CI after the company-context NonCommercial control is recorded.",
       "Verify exact-head CI for the latest source-rights and purpose-policy documentation commits.",
       "Run and inspect exact-head CI after recording the non-commercial research-preview purpose and rights restrictions.",
@@ -160,6 +163,8 @@
     "rights_recheck": "RECORDED — official Gaia@AIP, OGLE, IRSA and CDS pages reviewed; NC licence interpretation and company-context hold recorded; source-specific approvals remain conditional or unresolved.",
     "noncommercial_licence_interpretation": "NC is purpose-based, not determined only by the reuser's legal form. Company-owned use requires activity-specific assessment. If primarily directed toward commercial advantage or unclear, obtain written permission or a separate licence before training, model-artifact creation or distribution.",
     "nc_source_training_disposition": "ON_HOLD_PENDING_ACTIVITY_SPECIFIC_RIGHTS_REVIEW",
-    "legal_review_required": true
+    "legal_review_required": true,
+    "ogle_ocvs_rights": "NOT_VERIFIED — Atlas terms are not assumed to cover OCVS downloadable files.",
+    "ogle_pilot_candidate": "SMC RR Lyrae catalogue and photometry; candidate only, no acquisition until exact release rights are confirmed."
   }
 }
