@@ -44,29 +44,29 @@
     "metrics": {
       "correctness": {
         "status": "NOT_MEASURED",
-        "reason": "This cycle changes governance and evidence wording only; it does not measure model performance."
+        "reason": "This cycle changes governance and evidence wording only; it does not measure model performance. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
       },
       "reproducibility": {
-        "status": "PARTIAL",
-        "reason": "Exact source documents, project instructions and branch commits are identified. The new addendum is version-controlled."
+        "status": "NOT_MEASURED",
+        "reason": "Exact source documents, project instructions and branch commits are identified. The new addendum is version-controlled. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
       },
       "scientific_validity": {
-        "status": "NOT_VERIFIED",
-        "reason": "The scope correction does not close source lineage, physical identity, independent evaluation or model validation."
+        "status": "NOT_MEASURED",
+        "reason": "The scope correction does not close source lineage, physical identity, independent evaluation or model validation. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
       },
       "coverage": {
         "status": "NOT_MEASURED",
-        "reason": "No population or class coverage measurement was performed in this documentation cycle."
+        "reason": "No population or class coverage measurement was performed in this documentation cycle. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
       },
       "reliability": {
-        "status": "PARTIAL",
-        "reason": "The owner decision and evidence boundaries are now explicit; technical workflows continue on isolated branches."
+        "status": "NOT_MEASURED",
+        "reason": "The owner decision and evidence boundaries are now explicit; technical workflows continue on isolated branches. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
       }
     },
     "trade_off": "This cycle removes procedural blockers that the Owner explicitly rejected. It does not relax actual licence restrictions, source lineage, identity, quality, split, independent evaluation or scientific acceptance criteria."
   },
   "validation": {
-    "status": "PARTIAL",
+    "status": "BLOCKED",
     "scientific_gate_affected": true,
     "blocker": "Phase Alpha remains open. The documentation correction authorizes bounded non-commercial research but does not establish an accepted training cohort, independent scientific validation, or a working Preview 6 prototype.",
     "evidence": [
@@ -99,7 +99,7 @@
     ]
   },
   "regression": {
-    "status": "PARTIAL",
+    "status": "BLOCKED",
     "open_blockers": [
       "Complete the DR24 full-lightcurve QC pilot and validate photometric/time/quality semantics.",
       "Complete the Gaia-DR24 three-way positional association and keep all ambiguous identities unresolved.",
@@ -111,7 +111,7 @@
     ],
     "evidence": []
   },
-  "decision": "PARTIAL",
+  "decision": "REVISE",
   "knowledge_carried_forward": [
     "This addendum supersedes conflicting blanket source-permission and external-signoff wording.",
     "No blanket source-rights waiver is granted. Actual published terms and upstream restrictions remain in force.",
