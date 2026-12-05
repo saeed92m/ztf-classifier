@@ -79,7 +79,25 @@
       "three_way_run_status": "IN_PROGRESS",
       "gaia_release": "Gaia DR4",
       "gaia_terms": "CC BY-NC 3.0 IGO",
-      "identity_status": "NOT_CONFIRMED"
+      "identity_status": "NOT_CONFIRMED",
+      "three_way_workflow_status": "ARTIFACT_GENERATED; JOB_FAILED_AFTER_OUTPUT_DUE_TO_REPORT_SUMMARY_KEY_ERROR",
+      "three_way_artifact_id": 15946081968,
+      "three_way_artifact_zip_sha256": "53873e24f35134d2c6e586d67d58d5c783c17d0ee8daa8854995b696a581a877",
+      "three_way_candidate_rows": 129,
+      "three_way_source_rows": 41,
+      "three_way_positional_status_counts": {
+        "THREE_WAY_POSITIONAL_CONSISTENCY_WITHIN_1_ARCSEC": 123,
+        "AMBIGUOUS_MULTIPLE_GAIA_CANDIDATES": 6
+      },
+      "unique_gaia_source_count": 40,
+      "ambiguous_gaia_source_count": 1,
+      "dr24_oid_rows_with_unique_gaia_candidate": 123,
+      "dr24_oid_rows_within_1_arcsec_of_propagated_gaia_j2000": 123,
+      "source_archive_and_candidate_csv_hashes_verified": true,
+      "gaia_query_attempts": 1,
+      "gaia_query_http_statuses": [
+        200
+      ]
     },
     "trade_off": "The Gaia candidate search improves astrometric evidence but cannot establish physical identity without source-position uncertainty, DR24 epoch semantics and a full three-way association. The first run did not retain propagated Gaia coordinates; the current workflow adds those coordinates and the DR24 OID join."
   },
@@ -93,7 +111,11 @@
       "The first Gaia artifact ZIP SHA-256 is 6b80e4e8ed1a6c2a6bda5c7d6a9872c3e9b3c61f4dbec7d5c6dbb2a45f4c3a18.",
       "The current workflow adds propagated Gaia J2000 coordinates, verifies the pinned source artifact and candidate CSV hashes, and computes DR24-OID-to-Gaia positional consistency.",
       "Unit tests cover proper-motion propagation, missing proper motion, ADQL cone construction, ambiguity preservation and three-way positional status.",
-      "No candidate is labelled as confirmed physical identity."
+      "No candidate is labelled as confirmed physical identity.",
+      "The three-way workflow 47550860542 generated artifact 15946081968; ZIP SHA-256 53873e24f35134d2c6e586d67d58d5c783c17d0ee8daa8854995b696a581a877.",
+      "The artifact contains 129 DR24 OID rows across 41 sources. 123 OID rows have a unique Gaia candidate and are within 1 arcsec of its propagated J2000 position; six OID rows remain ambiguous because one ASAS-SN source has multiple Gaia candidates within 1 arcsec.",
+      "The Gaia TAP request succeeded on HTTP 200. The job failed only after writing the complete output because the final console summary referenced obsolete report keys; a code fix was committed to print the current manifest counters.",
+      "These are J2000 positional-consistency results only. DR24 OID position epoch and ASAS-SN coordinate uncertainty remain unresolved; physical_identity_confirmed remains false."
     ]
   },
   "failure_analysis": {
@@ -102,7 +124,8 @@
       "The initial Gaia candidate output did not retain propagated Gaia J2000 coordinates, so it could not support a direct DR24-to-Gaia positional comparison.",
       "The Gaia TAP service returned HTTP 503 on one attempt; a bounded retry policy is now implemented.",
       "One ASAS-SN source has multiple Gaia candidates within 1 arcsec and remains ambiguous.",
-      "ASAS-SN source-coordinate uncertainties and DR24 OID position epochs are not established by the current artifacts."
+      "ASAS-SN source-coordinate uncertainties and DR24 OID position epochs are not established by the current artifacts.",
+      "The three-way workflow generated its full artifact but exited non-zero because main() printed obsolete report keys (source_rows/candidate_rows). The output manifest and CSVs were successfully uploaded; the summary-key defect is fixed in commit d0ac9cbb7084dd43693b441e8351e0ef7f1937fb."
     ]
   },
   "knowledge_extraction": {
@@ -112,13 +135,15 @@
       "Proper motion must be propagated to a common epoch before comparing positions.",
       "The Gaia candidate ledger must retain all candidates and their uncertainties, not only the nearest row.",
       "The three-way DR24/ASAS-SN/Gaia comparison is a positional consistency test, not a physical identity proof.",
-      "Gaia DR4 astrometry is used under CC BY-NC 3.0 IGO for non-commercial research with attribution."
+      "Gaia DR4 astrometry is used under CC BY-NC 3.0 IGO for non-commercial research with attribution.",
+      "For this 41-source pilot, 123 of 129 DR24 OID rows are within 1 arcsec of the unique Gaia candidate propagated to J2000. Six OID rows are kept ambiguous because one source has multiple Gaia candidates within 1 arcsec.",
+      "The 123/129 positional-consistency result does not prove physical identity because the DR24 OID position epoch and ASAS-SN source-coordinate uncertainty are not established."
     ]
   },
   "regression": {
     "status": "BLOCKED",
     "open_blockers": [
-      "Inspect the completed three-way artifact and verify all 129 DR24 OID associations.",
+      "Verify the rerun of the fixed summary step and compare its output hashes with the already inspected artifact 15946081968.",
       "Establish DR24 object-position epoch semantics and ASAS-SN source-coordinate uncertainty before identity decisions.",
       "Review crowded-field and multiple-candidate cases individually.",
       "Do not use these candidate matches as confirmed training identities until the identity ledger passes."
