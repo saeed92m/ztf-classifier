@@ -483,8 +483,11 @@ def main() -> int:
     args = parser.parse_args()
     report = run(args.sample, args.output_dir)
     print(
-        f"source_rows={report['source_rows']} gaia_rows={report['query_rows']} "
-        f"candidate_rows={report['candidate_rows']}"
+        f"source_rows={report['three_way_source_rows']} "
+        f"gaia_source_rows={report['gaia_source_rows']} "
+        f"gaia_rows={report['query_rows']} "
+        f"gaia_candidate_rows={report['gaia_candidate_rows']} "
+        f"dr24_oid_rows={report['dr24_oid_candidate_rows']}"
     )
     return 0
 
