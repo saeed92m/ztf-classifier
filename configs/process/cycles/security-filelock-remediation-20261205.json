@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "security-filelock-remediation-20261205",
+  "objective": "Remediate the vulnerable filelock lockfile pin. Preserve the rest of the dependency lock and scientific baseline. Require full exact-head CI and dependency-audit evidence before the security PR is considered ready.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Main dependency lock at base commit 56f502f70e82eaa03c36dc8fa58c643a27da4917",
+      "status": "VERIFIED",
+      "detail": "requirements.lock pinned filelock==4.2.1."
+    },
+    {
+      "source": "PR #372 dependency audit run 47558395867",
+      "status": "VERIFIED",
+      "detail": "pip-audit reported 30 known vulnerabilities in filelock 4.2.1; the reported fixed baseline was 4.3.0."
+    },
+    {
+      "source": "Official PyPI filelock release history",
+      "status": "VERIFIED",
+      "detail": "filelock 4.3.3 was published 2026-12-04 with PyPI build provenance; current Python requirement is compatible with the project's Python 3.11 target."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "fix/security/filelock-4.3.3-20261205",
+    "base_commit": "56f502f70e82eaa03c36dc8fa58c643a27da4917",
+    "head_commit_before_cycle_record": "17c4ec0cbc622edaf194ed50a439e53a2d6a0429",
+    "pull_request": 381,
+    "scientific_baseline": "v0.2.0 preserved; no model artifact, feature schema, taxonomy, class order or historical cutoff changed.",
+    "desktop_baseline": "Preview 5.5 UI unchanged."
+  },
+  "expected_improvement": [
+    "Remove the vulnerable filelock 4.2.1 pin from the project lock.",
+    "Prevent future lockfile regression below filelock 4.3.0.",
+    "Verify full dependency compatibility, tests, runtime smoke, package build and pip-audit on the exact PR head."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "No scientific predictions or accuracy metrics are affected by this dependency-only change."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "No dataset or model reproducibility measurement was performed."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "No scientific method, cohort, model or validation criterion was changed."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "No scientific population or class coverage was measured."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "The lockfile change is pending exact-head CI and security-audit verification; no reliability improvement is claimed yet."
+      }
+    },
+    "trade_off": "filelock 4.3.0 introduced upstream API and behavior changes. The lock is advanced to 4.3.3, and full tests, runtime smoke, package build and dependency audit must pass before acceptance. No unrelated dependency versions are changed."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "blocker": "Exact-head CI, package compatibility and pip-audit for filelock 4.3.3 are pending.",
+    "evidence": [
+      "The base lock pinned filelock==4.2.1.",
+      "Dependency audit run 47558395867 reported 30 known vulnerabilities in that package and identified 4.3.0 as the fixed baseline for the reported advisories.",
+      "requirements.lock now pins filelock==4.3.3; no other lock entries were changed.",
+      "A regression test requires the locked filelock version to be at least 4.3.0.",
+      "No model training, scientific data acquisition, production-data mutation, baseline change, release or tag was performed."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The main requirements.lock retained filelock==4.2.1, below the fixed version for the advisories reported by pip-audit.",
+      "The lockfile had no regression test that enforced the minimum fixed filelock version."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Keep filelock at or above 4.3.0; the selected pin is 4.3.3.",
+      "Retain pip-audit as the authoritative dependency vulnerability gate.",
+      "Add a lockfile regression test so a future dependency refresh cannot silently restore a vulnerable filelock pin."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "Run the full exact-head CI workflow.",
+      "Verify pip-audit reports no known vulnerabilities in the locked environment.",
+      "Verify package build, installation, runtime smoke tests and full test suite after the filelock upgrade."
+    ],
+    "evidence": []
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "Do not weaken or skip dependency-audit acceptance criteria.",
+    "Do not treat the security fix as scientific validation.",
+    "Keep v0.2.0 and Preview 5.5 unchanged.",
+    "Do not merge, tag or release without explicit authorization."
+  ]
+}
