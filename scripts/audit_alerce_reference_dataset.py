@@ -304,6 +304,39 @@ def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
         for oid, pairs in sorted(oid_source_id_pairs.items())
         if len(pairs) > 1
     ]
+    source_group_counts_by_class: Counter[str] = Counter()
+    for labels in source_id_pair_classes.values():
+        if len(labels) == 1:
+            source_group_counts_by_class[next(iter(labels))] += 1
+    groups_by_class = {
+        class_name: int(source_group_counts_by_class.get(class_name, 0))
+        for class_name in sorted(observed_classes)
+    }
+    group_size_distribution = Counter(
+        len(oids) for oids in source_id_pair_oids.values()
+    )
+    minimum_groups_per_class = (
+        min(groups_by_class.values()) if groups_by_class else 0
+    )
+    source_grouping_diagnostics = {
+        "group_key": ["source", "id_source"],
+        "unique_groups": len(source_id_pair_oids),
+        "groups_by_class": groups_by_class,
+        "group_size_distribution_oids_per_group": {
+            str(size): count for size, count in sorted(group_size_distribution.items())
+        },
+        "groups_with_multiple_oids": len(multiple_oid_pairs),
+        "groups_with_conflicting_labels": len(conflicting_source_pairs),
+        "oids_with_multiple_groups": len(oids_with_multiple_source_pairs),
+        "minimum_groups_per_class": minimum_groups_per_class,
+        "max_folds_by_group_count_only": minimum_groups_per_class,
+        "interpretation": (
+            "The (source, id_source) pair is a conservative catalogue-group key "
+            "for split isolation only. It is not proof of physical-source identity. "
+            "The fold ceiling is a necessary group-count bound, not a guarantee "
+            "that stratified group folds will contain every class."
+        ),
+    }
     source_id_pair_crosswalk = {
         "namespace_field": "source",
         "identifier_field": "id_source",
@@ -336,6 +369,7 @@ def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
         "source_counts": dict(sorted(source_counts.items())),
         "id_source_counts": dict(sorted(id_source_counts.items())),
         "source_id_pair_crosswalk": source_id_pair_crosswalk,
+        "source_grouping_diagnostics": source_grouping_diagnostics,
         "blank_source_rows": blank_source_rows,
         "blank_id_source_rows": blank_id_source_rows,
         "observed_class_count": len(observed_classes),

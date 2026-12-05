@@ -356,3 +356,31 @@ def test_audit_rows_tracks_namespaced_source_id_pairs_and_conflicts():
     assert crosswalk["source_id_pairs_with_multiple_classes"] == 1
     assert crosswalk["alerce_oids_with_multiple_source_id_pairs"] == 1
     assert "not proof" in crosswalk["interpretation"]
+
+
+def test_source_group_diagnostics_support_group_split_planning_without_identity_claims():
+    rows = [
+        {"oid": "1001", "classALeRCE": "RR", "source": "ASASSN", "id_source": "x"},
+        {"oid": "1002", "classALeRCE": "RR", "source": "ASASSN", "id_source": "x"},
+        {"oid": "1003", "classALeRCE": "RR", "source": "ASASSN", "id_source": "y"},
+        {"oid": "2001", "classALeRCE": "SN", "source": "TNS", "id_source": "z"},
+        {"oid": "2002", "classALeRCE": "SN", "source": "TNS", "id_source": "z"},
+        {"oid": "2003", "classALeRCE": "SN", "source": "TNS", "id_source": "w"},
+    ]
+    result = audit_rows(
+        rows,
+        ["oid", "classALeRCE", "source", "id_source"],
+    )
+
+    grouping = result["source_grouping_diagnostics"]
+
+    assert grouping["group_key"] == ["source", "id_source"]
+    assert grouping["unique_groups"] == 4
+    assert grouping["groups_by_class"] == {"RR": 2, "SN": 2}
+    assert grouping["group_size_distribution_oids_per_group"] == {"1": 2, "2": 2}
+    assert grouping["groups_with_multiple_oids"] == 2
+    assert grouping["groups_with_conflicting_labels"] == 0
+    assert grouping["oids_with_multiple_groups"] == 0
+    assert grouping["minimum_groups_per_class"] == 2
+    assert grouping["max_folds_by_group_count_only"] == 2
+    assert "not proof of physical-source identity" in grouping["interpretation"]
