@@ -1,9 +1,17 @@
 name: DR24 Stratified 90 Full Lightcurve QC
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - "ci/heavy/dr24-lightcurve/**"
+    paths:
+      - "scripts/probe_ztf_dr24_stratified90_qc.py"
+      - "configs/scientific/phase_alpha_dr24_stratified90_oids.json"
+      - "tests/test_dr24_stratified90_qc_probe.py"
+      - "tests/test_dr24_lightcurve_payload_probe.py"
+      - "requirements.lock"
+      - "pyproject.toml"
 
 permissions:
   contents: read
