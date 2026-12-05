@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "phase-alpha-execution-20261205",
+  "objective": "Execute the remaining evidence-generating Phase Alpha work under the Project Owner's 2026-12-05 scope correction. Use public/free astronomical sources when their published terms support non-commercial research. Do not require a separate permission artifact by default. Keep CPVS reconciliation separate from Preview 6 acceptance. Preserve v0.2.0 and do not merge or release.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Project Owner instruction in ChatGPT, 2026-12-05",
+      "status": "VERIFIED",
+      "detail": "Proceed with safe technical execution. Public/free data may be used for non-commercial research subject to actual published terms and complete provenance. No separate blanket permission gate."
+    },
+    {
+      "source": "docs/acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md at main 56f502f",
+      "status": "VERIFIED",
+      "detail": "WKS-01 through WKS-15 define full Preview 6 acceptance. WKS-14 is documentary-only. Functional claims require exact-release evidence."
+    },
+    {
+      "source": "PR #372 at head 4a39f7d85d93f17bb44a5ef742eb4718eaddacc2",
+      "status": "VERIFIED",
+      "detail": "Current Phase Alpha evidence and open blockers were reviewed. Latest exact-head CI, Scientific Validation contract, Product Scope Audit and CodeQL passed; source-backed jobs were skipped on pull_request."
+    },
+    {
+      "source": "Issue #374",
+      "status": "VERIFIED",
+      "detail": "Public-source provenance and published-terms controls supersede a blanket source-specific permission requirement."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "base_branch": "main",
+    "base_commit": "56f502f70e82eaa03c36dc8fa58c643a27da4917",
+    "working_branch": "ci/heavy/scientific-validation/phase-alpha-execution-20261205",
+    "scientific_baseline": "v0.2.0 preserved; no baseline model, 42-feature schema, class order or historical cutoff changed",
+    "preview_baseline": "Preview 5.5 remains unchanged"
+  },
+  "expected_improvement": [
+    "Run source-backed DR24 and ALeRCE evidence acquisition on a dedicated heavy branch.",
+    "Verify the immutable historical ALeRCE reference archive and record hashes.",
+    "Use resulting source evidence to replace assumptions with measurable acquisition results.",
+    "Continue DR24 light-curve QC and object-identity work without nearest-neighbour-only matching.",
+    "Keep training conditional on scientifically eligible labels, physical identity, group-safe splits and actual published source terms.",
+    "Do not treat CI success or retrieval as scientific validation."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED"
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED"
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED"
+      },
+      "reliability": {
+        "status": "NOT_MEASURED"
+      },
+      "lifecycle_contract_coverage": {
+        "status": "NOT_MEASURED"
+      }
+    },
+    "trade_off": "This branch triggers bounded public-source acquisition and historical-reference verification. It does not commit raw data, modify main, train a model, or claim Alpha completion."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": true,
+    "blocker": "Source-backed workflow has been triggered by this branch push. Acquisition outputs, full DR24 light-curve QC, qualified labelled cohort, model training, calibration, abstention, anomaly, SHAP and independent evaluation remain pending until their evidence is inspected.",
+    "evidence": [
+      "The controlling Preview 6 worksheet was read from the repository.",
+      "The heavy Scientific Validation workflow runs only on ci/heavy/scientific-validation/** pushes or explicit workflow_dispatch with run_heavy=true.",
+      "No CPVS membership result is used as a Preview 6 acceptance gate.",
+      "No external specialist participation or endorsement is claimed."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The previous lightweight PR workflow skipped source-backed acquisition jobs by design.",
+      "Existing Alpha records still contain superseded blanket permission and external sign-off blockers.",
+      "Current source acquisition only covers bounded DR24 Objects Table metadata and live ALeRCE reference metadata; it does not retrieve full DR24 light curves or qualify a labelled cohort."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "A source-backed run must be inspected at the exact commit and its artifact hashes must be verified.",
+      "DR24 Objects Table metadata is not a substitute for full light-curve QC.",
+      "ALeRCE labels remain reference/weak labels and cannot be treated as independent astrophysical ground truth.",
+      "Physical-source identity requires epoch-aware astrometry, uncertainties, proper motion where relevant, crowding and ambiguity handling.",
+      "CPVS reconciliation remains an independent audit."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Heavy workflow results and source artifacts are pending.",
+      "No full DR24 representative light-curve sample has yet been validated by this cycle.",
+      "No approved leakage-safe labelled cohort or independent evaluation has yet been demonstrated."
+    ],
+    "evidence": [
+      "The branch is isolated from main.",
+      "No raw astronomical data are committed to Git.",
+      "The v0.2.0 baseline and Preview 5.5 are unchanged."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Do not treat public data as requiring blanket individual permission; check actual published terms and record them.",
+    "Do not ignore concrete licence restrictions, including non-commercial limitations.",
+    "Do not require external specialist sign-off before producing the Preview 6 laboratory prototype.",
+    "Do not claim Phase Alpha complete until the scientific evidence gates pass.",
+    "Do not merge, release, or modify main without explicit authorization."
+  ]
+}
