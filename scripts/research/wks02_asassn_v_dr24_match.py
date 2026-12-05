@@ -111,9 +111,7 @@ def angular_separation_arcsec(
         + math.cos(dec1) * math.cos(dec2) * math.sin(delta_ra / 2.0) ** 2
     )
     haversine = max(0.0, min(1.0, haversine))
-    central_angle = 2.0 * math.atan2(
-        math.sqrt(haversine), math.sqrt(1.0 - haversine)
-    )
+    central_angle = 2.0 * math.atan2(math.sqrt(haversine), math.sqrt(1.0 - haversine))
     return math.degrees(central_angle) * 3600.0
 
 
