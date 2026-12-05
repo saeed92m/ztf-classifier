@@ -8,8 +8,6 @@ on:
     paths:
       - "scripts/probe_ztf_dr24_stratified90_qc.py"
       - "configs/scientific/phase_alpha_dr24_stratified90_oids.json"
-      - "tests/test_dr24_stratified90_qc_probe.py"
-      - "tests/test_dr24_lightcurve_payload_probe.py"
       - "requirements.lock"
       - "pyproject.toml"
 
