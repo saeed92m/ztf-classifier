@@ -184,8 +184,8 @@
 
 | Task | Status | Evidence / blocker |
 |---|---|---|
-| 1. Lifecycle contract | IN_PROGRESS | PR #380 adds `PARTIAL` metrics with reasons and `IN_PROGRESS` regression state. Scientific Validation contract job passed on commit `2275dcad`; full CI test suite is still running. |
-| 2. Dependency remediation | IN_PROGRESS | PR #381: format, lint, lifecycle gate, test suite (918 passed, 14 skipped), runtime smoke and package build passed. Dependency audit is still running. |
+| 1. Lifecycle contract | IN_PROGRESS | PR #380 adds `PARTIAL` metrics with reasons and `IN_PROGRESS` regression state. Scientific Validation contract job passed on commit `2275dcad`; full CI test suite passed: 879 passed, 14 skipped, 9 warnings. Runtime smoke is still running. |
+| 2. Dependency remediation | IN_PROGRESS | PR #381: format, lint, lifecycle gate, test suite (865 passed, 14 skipped, 9 warnings), runtime smoke, package build and dependency audit passed. The exact-head CI Gate passed; no known vulnerabilities were found. |
 | 3. DR24 sample/QC | IN_PROGRESS | Workflow #47567080228 completed: 200/200 OIDs, 22,713 raw epochs, 20/20 batches, no missing OIDs or catalogue/payload mismatches. Artifact SHA-256 `d3689c3a3231e82a63a52eb95acbe9121229ec7242aa9da21f1d2537f812e088`. Supplemental zero-release/empty, crowded-field, HATS-boundary and independent-repeat evidence remains outstanding. |
 | 4. Labelled cohort | IN_PROGRESS | PR #363 adds source-group diagnostics for `(source, id_source)`; full source-backed audit run #47571818704 is in progress. ALeRCE remains weak/reference-labelled; no cohort approval is granted. |
 | 5. Identity/splits | PARTIAL | Gaia/DR24 positional candidates exist; 6 ambiguous cases in the 41-source pilot. No physical identity is confirmed. |
