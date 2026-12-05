@@ -14,9 +14,9 @@
       "detail": "Owner authorized non-commercial research on public/free datasets where published terms support the use; removed per-source affirmative permission and external expert sign-off as blanket prerequisites; CPVS remains separate."
     },
     {
-      "source": "StarEmbed source audit artifact from workflow 475489...",
+      "source": "StarEmbed source audit artifact ID 15459359384",
       "status": "VERIFIED",
-      "detail": "Pinned immutable dataset revision and five Parquet hashes. One duplicate source ID and one train/test overlap were excluded in the group-safe cohort."
+      "detail": "Downloaded and inspected. The exact pinned dataset revision and five Parquet SHA-256 values were compared with the audit report."
     },
     {
       "source": "Issue #374 and PR #372 owner-scope comment",
