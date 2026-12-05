@@ -15,7 +15,8 @@ import sys
 from datetime import UTC, datetime
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
-from typing import Any, Iterable
+from collections.abc import Iterable
+from typing import Any
 
 import pandas as pd
 
@@ -138,7 +139,8 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
                         seed=seed + pixel_index,
                     )
                 )
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
+                # LSDB, Dask, Parquet and S3 failures use heterogeneous exception types.
                 failed.append(
                     {
                         "stratum_pixel": cell,
