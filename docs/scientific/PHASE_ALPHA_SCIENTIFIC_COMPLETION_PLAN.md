@@ -608,6 +608,8 @@ Phase Beta owns the remaining engineering work required to make scientifically a
 
 ## 23. Current decision
 
+See the [2026-12-05 multidisciplinary decision review](PHASE_ALPHA_THINK_TANK_DECISION_REVIEW_2026-12-05.md) for the updated source portfolio, identity/cross-match protocol, source-backed workflow evidence, and execution plan. The review does not change any scientific gate to PASS.
+
 **Phase Alpha is OPEN. Scientific validation is not complete.**
 
 The immediate critical path is source qualification, label provenance, source semantics, QC and feature validation. The original v0.2.0 production-artifact recovery is explicitly deferred until after Preview 6 under issue #282; it is not an Alpha acceptance prerequisite. WKS-05 requires a separately identified model trained only after an approved labelled cohort and experiment protocol exist.
