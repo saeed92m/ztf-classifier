@@ -1,7 +1,7 @@
 """Exploratory StarEmbed benchmark experiment with publisher split isolation.
 
 The source audit is authoritative for eligibility. This experiment uses a separate
-41-feature time-series summary schema. It does not modify v0.2.0 or claim DR24
+47-feature time-series summary schema. It does not modify v0.2.0 or claim DR24
 transfer, astrophysical ground truth, or generic anomaly discovery.
 """
 from __future__ import annotations
@@ -28,6 +28,8 @@ from sklearn.metrics import (
     balanced_accuracy_score,
     f1_score,
     log_loss,
+    precision_recall_fscore_support,
+    confusion_matrix,
     roc_auc_score,
 )
 from xgboost import XGBClassifier
@@ -115,7 +117,7 @@ def _band_features(prefix: str, band: Any) -> dict[str, float]:
     dt = np.diff(t)
     t_center = t - t.mean()
     denom = float(np.dot(t_center, t_center))
-    slope = float(np.dot(t_center, mag - mag.mean()) / denom) if denom > 0 else 0.0
+    slope = float(np.dot(t_center, y - y.mean()) / denom) if denom > 0 else 0.0
     return {
         f"{prefix}_n": float(len(mag)),
         f"{prefix}_mean": float(mag.mean()),
@@ -206,12 +208,28 @@ def _eligible_rows(data_dir: Path, audit: dict[str, Any]) -> dict[str, pd.DataFr
 
 def _metrics(y_true: np.ndarray, pred: np.ndarray, proba: np.ndarray, classes: list[str]) -> dict:
     labels = np.arange(len(classes))
+    precision, recall, class_f1, support = precision_recall_fscore_support(
+        y_true, pred, labels=labels, zero_division=0
+    )
     return {
         "accuracy": float(accuracy_score(y_true, pred)),
         "balanced_accuracy": float(balanced_accuracy_score(y_true, pred)),
         "macro_f1": float(f1_score(y_true, pred, labels=labels, average="macro", zero_division=0)),
         "weighted_f1": float(f1_score(y_true, pred, labels=labels, average="weighted", zero_division=0)),
         "log_loss": float(log_loss(y_true, proba, labels=labels)),
+        "class_order": classes,
+        "per_class": {
+            name: {
+                "precision": float(precision[index]),
+                "recall": float(recall[index]),
+                "f1": float(class_f1[index]),
+                "support": int(support[index]),
+            }
+            for index, name in enumerate(classes)
+        },
+        "confusion_matrix_rows_true_columns_predicted": confusion_matrix(
+            y_true, pred, labels=labels
+        ).tolist(),
     }
 
 
