@@ -507,3 +507,34 @@ The live ALeRCE response contains eight classes and two classifier-version value
 **Status impact:** these results verify retrieval and content-addressed evidence only. They do not change WKS-01 from PARTIAL or WKS-02/WKS-05/WKS-10 from BLOCKED/NOT_VERIFIED. They do not approve training.
 
 See [Phase Alpha Think-Tank Decision Review — 2026-12-05](PHASE_ALPHA_THINK_TANK_DECISION_REVIEW_2026-12-05.md) for the complete decision, cross-match protocol, cohort criteria, and ordered execution plan.
+
+## 20. ASASSN-V 270-object DR24 association pilot — artifact reinspection (2026-12-05)
+
+Source PR: [#369](https://github.com/saeed92m/ztf-classifier/pull/369).  
+Workflow: [47496965657](https://github.com/saeed92m/ztf-classifier/actions/runs/47496965657).  
+Artifact: `wks02-asassn-v-dr24-candidate-audit`, ID `15923740873`, SHA-256 `08ebbf8d239188e2b23fa687d387002c5b13198635144833bc126e1a8df7d63f`.
+
+The artifact ZIP was downloaded again and its SHA-256 matched the GitHub artifact digest. All four contained files were independently hashed:
+
+| File | SHA-256 |
+|---|---|
+| `asassn_v_sample.csv` | `f42672d616f2e9103ad2580f8fd88534ec3e7c516a96b63da30ad2c0ce9a6f42` |
+| `dr24_candidate_rows.csv` | `470b4d8d629a6aab5a2b209e9ff78331fd4a07c15d7b69e2d5e175735b4d42e9` |
+| `dr24_selected_oid_candidates.csv` | `1bdded3d92b5d5a1d009c9f88e0b86f6aa2b0e2c4ebdebc94b913c0e1d4155d8` |
+| `manifest.json` | `1f34c1b20fe1bccead513c475eb664535eaac4faff57b65d04de7140c2b965f5` |
+
+Reinspection confirms:
+
+- The source scope is ASASSN-V only: 487,254 rows and 475,303 unique source IDs.
+- The audit excludes 81 IDs with conflicting class labels, leaving 475,222 eligible IDs.
+- The fixed sample contains 270 objects: 30 each from CEP, DSCT, EA, EW, M, ROT, RRAB, RRC and SR. Seed: `20261204`. Sample-ID SHA-256: `b89a539409f40516f23c8261d202ea1566fb3e6793cdf09019cd2ad3cc801a03`.
+- DR24 returned 1,714 candidate rows and 1,714 unique OIDs; query errors: zero.
+- 159/270 sources had a positional candidate within 10 arcsec. 120/270 had at least one candidate within 1 arcsec.
+- The primary selection retained 202 unique OIDs across 117 source groups: 113 g-band and 89 r-band OIDs. No selected OID was shared by multiple sampled source IDs.
+- Every selected association remains `POSITIONAL_CANDIDATE_NOT_CONFIRMED`. The manifest records `identity_approval=NOT_GRANTED` and `training_approval=NOT_GRANTED`.
+- No DR24 light curves were retrieved. No training, calibration or model evaluation was performed.
+
+The sample is class-stratified over nine ASASSN-V leaf classes. It is not a representative sample of all DR24 objects or the full 15-class project taxonomy. Positional agreement does not prove physical identity. No proper-motion propagation or independent astrophysical adjudication was performed.
+
+**Disposition:** this is a reproducible cross-match diagnostic and a useful source-native OID candidate list for future, label-blind DR24 ingestion/feature tests. It does not pass WKS-02, approve the source-to-OID associations, or authorize training. Keep the 81 conflicts, unmatched records and ambiguous associations visible.
+
