@@ -436,3 +436,74 @@ The official BTS page and TNS FAQ establish public access paths, but the pages i
 
 **Disposition:** high-value candidate for a transient-only independent test set; not approved for download, redistribution, training or Preview 6 acceptance until exact file rights, source identity and taxonomy are verified. No BTS data were downloaded or admitted in this review.
 
+
+
+## 15. Gaia DR4 variability classifier — new conditional weak-label lane (2026-12-05)
+
+Primary sources:
+- [Gaia DR4 documentation, release 1.0](https://gea.esac.esa.int/archive/documentation/GDR4/)
+- [Gaia DR4 Section 15.4 — General classification](https://gea.esac.esa.int/archive/documentation/GDR4/Data_analysis/chap_cu7var/sec_cu7var_cls/)
+- [Gaia@AIP table metadata: `gaiadr4.vari_classifier_result`](https://gaia.aip.de/metadata/gaiadr4/vari_classifier_result/)
+- Chornay et al., [Gaia Data Release 4: Supervised Classification of Variable Sources](https://arxiv.org/abs/2612.02893)
+
+Gaia DR4 documentation release 1.0 is dated 2026-11-30. Section 15.4 describes supervised classifier scores for 48 variability classes and subclasses for nearly 278 million candidate variables. A subset of approximately 26 million sources receives a single best-class assignment. The table has multiple rows per source where multiple classifiers are used. The Gaia@AIP metadata reports 315,099,329 rows, 54 columns, and a size of 69.9 GB.
+
+Relevant columns include `source_id`, `classifier_name`, `classifier_best_class_name`, `classifier_best_class_prob`, and `used_in_training`. The table is licensed CC BY-NC 3.0 IGO.
+
+**Correct role:** a separate weak-label/candidate-prioritisation lane for permitted non-commercial research. Preserve classifier identity, source-native class probabilities, and `used_in_training`. Exclude `used_in_training=true` from held-out comparison. Use one documented classifier/version per experiment. Do not treat `used_in_training=false` outputs as independent ground truth: the outputs remain supervised classifier results with inherited training-label and class-imbalance limitations.
+
+**Rights:** do not use these records in commercial training, product distributions, or a commercial model artifact unless the rights holder grants a separate applicable permission. The dataset's NC licence requires a separate rights lane.
+
+**Taxonomy:** Gaia's 48 class/subclass scheme does not map one-to-one to the frozen 15-class ALeRCE reference taxonomy. Store source-native labels and probabilities. Add a target class only after a domain specialist reviews the exact definition. Otherwise use `UNMAPPED`.
+
+**Disposition:** CONDITIONAL — weak-label/research only. Not independent evaluation and not a qualified training cohort for the current product.
+
+## 16. PLAsTiCC unblinded data — simulation-only lane (2026-12-05)
+
+Primary sources:
+- [PLAsTiCC unblinded dataset, Zenodo DOI 10.5281/zenodo.2539456](https://zenodo.org/records/2539456)
+- [PLAsTiCC challenge overview](https://plasticc.org/)
+- [PLAsTiCC dataset paper](https://arxiv.org/abs/1810.00001)
+
+The Zenodo record declares CC BY 4.0. The challenge describes realistic LSST simulations of transient and variable phenomena. It is not a set of observed ZTF sources.
+
+**Correct role:** test data adapters, feature/model interfaces, experiment manifests, grouped-split code, calibration, abstention, anomaly and explainability tooling in a simulation environment. Register every such experiment as `SIMULATION_ONLY`.
+
+**Prohibited claims:** do not use PLAsTiCC to claim real ZTF model performance, observational selection correction, real-sky anomaly discovery, or independent generalisation to DR24. Keep its taxonomy separate from the frozen 15-class project taxonomy unless a reviewed mapping exists.
+
+**Disposition:** APPROVED for clearly labelled software/method tests only. Not a real-data cohort and not a substitute for WKS-02 or WKS-10.
+
+## 17. OGLE variable-star catalogue terms — limited non-commercial lane (2026-12-05)
+
+Primary source:
+- [OGLE Atlas of Variable Star Light Curves — Terms of Use](https://ogle.astrouw.edu.pl/atlas/terms.html)
+
+The inspected terms state that content may be used only for non-commercial scientific or educational activities.
+
+**Correct role:** a separate specialist variable-star reference lane after exact catalogue/release pinning, label semantics review, object identity validation, and an applicable project-level non-commercial-use decision.
+
+Do not mix OGLE records into a commercial training cohort. Preserve the original OGLE class names and literature references. Map only exact, reviewed class definitions to the project's frozen taxonomy; otherwise use `UNMAPPED`.
+
+**Disposition:** CONDITIONAL — non-commercial scientific/educational use only. No OGLE rows were downloaded or admitted in this review.
+
+## 18. BTS dynamic-count update (2026-12-05)
+
+The official BTS overview is a dynamic page. The indexed result retrieved on 2026-12-05 reports 11,871 spectroscopically confirmed transients brighter than 19 mag: 11,727 supernovae and 144 other transients. This replaces the older approximate count in this register for current context only. It does not identify a frozen data release or prove that the current table may be redistributed or used for model training.
+
+The sample remains selection-limited and transient-focused. Use an immutable BTS/TNS snapshot for any experiment. Keep the spectroscopic classification lane separate from variable-star and ALeRCE reference lanes.
+
+## 19. Evidence update — source-backed workflow 47499531414 (2026-12-05)
+
+The following retrievals succeeded on main commit `56f502f70e82eaa03c36dc8fa58c643a27da4917`:
+
+- DR24 Objects Table: 150 unique OIDs, response SHA-256 `4cc5827cd077252ceca99af587e4091e5cb5b4e7ca00a45d0d3a07bbfaaa52c7`.
+- Live ALeRCE: 150 unique OIDs, response SHA-256 `5ecdeff0edc52bd7ba920acdf2a28847aa0ed7826d48c15671b1c3db493b8e7d`.
+- Frozen historical ALeRCE archive: MD5 `f0c8c47fb530613718a3cf0c4678a3e4`, SHA-256 `427c258d7c53d8709845818add42af71968887f81271b39e568ba7e384952878`; the three expected archive members were present.
+
+The DR24 smoke sample was selected lexicographically. All 150 rows came from one HATS spatial partition (`Norder=3, Npix=257`). The sample is suitable only for connectivity/schema checks. It is not sky-representative or suitable for population, feature, or model-performance claims.
+
+The live ALeRCE response contains eight classes and two classifier-version values (143 rows `lc_classifier_1.1.13`, 7 rows `hierarchical_rf_1.1.0`). It remains reference-system output and is not ground truth. The mixed versions require source interpretation before comparative use.
+
+**Status impact:** these results verify retrieval and content-addressed evidence only. They do not change WKS-01 from PARTIAL or WKS-02/WKS-05/WKS-10 from BLOCKED/NOT_VERIFIED. They do not approve training.
+
+See [Phase Alpha Think-Tank Decision Review — 2026-12-05](PHASE_ALPHA_THINK_TANK_DECISION_REVIEW_2026-12-05.md) for the complete decision, cross-match protocol, cohort criteria, and ordered execution plan.
