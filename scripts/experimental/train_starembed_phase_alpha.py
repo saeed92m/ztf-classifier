@@ -509,6 +509,7 @@ def mean_absolute_shap(values: Any) -> np.ndarray:
 def train_models(curated: dict[str, pd.DataFrame], output_dir: Path) -> dict[str, Any]:
     from lightgbm import LGBMClassifier
     from xgboost import XGBClassifier
+    import xgboost as xgb
 
     feature_columns = sorted(
         column for column in curated["train"].columns
@@ -521,6 +522,41 @@ def train_models(curated: dict[str, pd.DataFrame], output_dir: Path) -> dict[str
     y_train = curated["train"]["class_str"].map(CLASS_TO_INDEX).to_numpy(dtype=int)
     y_val = curated["validation"]["class_str"].map(CLASS_TO_INDEX).to_numpy(dtype=int)
     y_test = curated["test"]["class_str"].map(CLASS_TO_INDEX).to_numpy(dtype=int)
+
+    all_val_indices = np.arange(len(y_val))
+    calibration_indices, remainder_indices = train_test_split(
+        all_val_indices,
+        test_size=0.5,
+        random_state=42,
+        stratify=y_val,
+    )
+    abstention_indices, conformal_indices = train_test_split(
+        remainder_indices,
+        test_size=0.5,
+        random_state=43,
+        stratify=y_val[remainder_indices],
+    )
+    validation_roles = {
+        "temperature_calibration": {
+            "count": int(len(calibration_indices)),
+            "sourceid_sha256": hashlib.sha256(
+                "\n".join(sorted(curated["validation"].iloc[calibration_indices]["sourceid"])).encode("utf-8")
+            ).hexdigest(),
+        },
+        "abstention_threshold": {
+            "count": int(len(abstention_indices)),
+            "sourceid_sha256": hashlib.sha256(
+                "\n".join(sorted(curated["validation"].iloc[abstention_indices]["sourceid"])).encode("utf-8")
+            ).hexdigest(),
+        },
+        "conformal_quantile": {
+            "count": int(len(conformal_indices)),
+            "sourceid_sha256": hashlib.sha256(
+                "\n".join(sorted(curated["validation"].iloc[conformal_indices]["sourceid"])).encode("utf-8")
+            ).hexdigest(),
+        },
+        "split_policy": "Stratified 50/25/25 validation roles; random_state 42 then 43.",
+    }
 
     sample_weights = compute_sample_weight(class_weight="balanced", y=y_train)
     models = {
@@ -546,16 +582,44 @@ def train_models(curated: dict[str, pd.DataFrame], output_dir: Path) -> dict[str
             model.fit(x_train, y_train)
         val_raw = model.predict_proba(x_val)
         test_raw = model.predict_proba(x_test)
-        temperature = calibration_temperature(val_raw, y_val)
+        calibration_raw = val_raw[calibration_indices]
+        calibration_y = y_val[calibration_indices]
+        temperature = calibration_temperature(calibration_raw, calibration_y)
         val_calibrated = apply_temperature(val_raw, temperature)
         test_calibrated = apply_temperature(test_raw, temperature)
         outputs[name] = {
             "temperature": temperature,
-            "validation_raw": classification_metrics(y_val, val_raw),
-            "validation_calibrated": classification_metrics(y_val, val_calibrated),
+            "temperature_bootstrap_95ci": bootstrap_temperature_interval(
+                calibration_raw, calibration_y, repetitions=100, seed=42
+            ),
+            "validation_role_counts": {
+                "temperature_calibration": int(len(calibration_indices)),
+                "abstention_threshold": int(len(abstention_indices)),
+                "conformal_quantile": int(len(conformal_indices)),
+            },
+            "validation_temperature_calibration_fit": classification_metrics(
+                calibration_y, val_calibrated[calibration_indices]
+            ),
+            "validation_abstention_subset": classification_metrics(
+                y_val[abstention_indices], val_calibrated[abstention_indices]
+            ),
+            "validation_conformal_subset": classification_metrics(
+                y_val[conformal_indices], val_calibrated[conformal_indices]
+            ),
             "test_raw": classification_metrics(y_test, test_raw),
             "test_calibrated": classification_metrics(y_test, test_calibrated),
-            "abstention": abstention_metrics(y_test, test_calibrated, val_calibrated),
+            "test_metric_bootstrap_95ci": bootstrap_metric_intervals(
+                y_test, test_calibrated, repetitions=200, seed=42
+            ),
+            "abstention": abstention_metrics(
+                y_test, test_calibrated, val_calibrated[abstention_indices]
+            ),
+            "conformal_prediction": conformal_prediction_metrics(
+                y_val[conformal_indices],
+                val_calibrated[conformal_indices],
+                y_test,
+                test_calibrated,
+            ),
             "validation_probabilities": val_calibrated,
             "test_probabilities": test_calibrated,
             "model": model,
@@ -588,27 +652,71 @@ def train_models(curated: dict[str, pd.DataFrame], output_dir: Path) -> dict[str
             roc_auc_score(y_ood, confidence_scores)
         )
 
-    # SHAP: calculate global multiclass mean absolute contribution for XGBoost.
+    # SHAP: global attribution, additivity and stability across disjoint test samples.
     import shap
 
-    shap_sample = x_test.sample(n=min(512, len(x_test)), random_state=42)
-    explainer = shap.TreeExplainer(outputs["xgboost"]["model"].get_booster())
-    shap_values = explainer.shap_values(shap_sample)
-    if isinstance(shap_values, list):
-        mean_abs = np.mean([np.mean(np.abs(values), axis=0) for values in shap_values], axis=0)
+    xgb_model = outputs["xgboost"]["model"]
+    explainer = shap.TreeExplainer(xgb_model.get_booster())
+    shap_sample_a = x_test.sample(n=min(512, len(x_test) // 2), random_state=42)
+    shap_sample_b = x_test.drop(index=shap_sample_a.index).sample(
+        n=min(512, len(x_test) - len(shap_sample_a)), random_state=43
+    )
+    shap_values_a = explainer.shap_values(shap_sample_a, check_additivity=True)
+    shap_values_b = explainer.shap_values(shap_sample_b, check_additivity=True)
+    mean_abs_a = mean_absolute_shap(shap_values_a)
+    mean_abs_b = mean_absolute_shap(shap_values_b)
+    rank_result = spearmanr(mean_abs_a, mean_abs_b)
+
+    additivity_sample = shap_sample_a.iloc[: min(128, len(shap_sample_a))]
+    additivity_values = explainer.shap_values(additivity_sample, check_additivity=True)
+    if isinstance(additivity_values, list):
+        additivity_tensor = np.stack(
+            [np.asarray(value) for value in additivity_values], axis=-1
+        )
     else:
-        values = np.asarray(shap_values)
-        if values.ndim == 3:
-            mean_abs = np.mean(np.abs(values), axis=(0, 2))
-        elif values.ndim == 2:
-            mean_abs = np.mean(np.abs(values), axis=0)
-        else:
-            raise ValueError(f"Unexpected SHAP output shape: {values.shape}")
+        additivity_tensor = np.asarray(additivity_values)
+        if additivity_tensor.ndim == 2:
+            additivity_tensor = additivity_tensor[:, :, np.newaxis]
+    expected_value = np.asarray(explainer.expected_value).reshape(1, -1)
+    reconstructed_margin = additivity_tensor.sum(axis=1) + expected_value
+    raw_margin = xgb_model.get_booster().predict(
+        xgb.DMatrix(additivity_sample), output_margin=True
+    )
+    if raw_margin.ndim == 1:
+        raw_margin = raw_margin.reshape(-1, 1)
+    max_additivity_error = float(
+        np.max(np.abs(reconstructed_margin - raw_margin))
+    )
+
     shap_frame = pd.DataFrame({
         "feature": feature_columns,
-        "mean_absolute_shap": mean_abs,
-    }).sort_values("mean_absolute_shap", ascending=False)
+        "mean_absolute_shap_sample_a": mean_abs_a,
+        "mean_absolute_shap_sample_b": mean_abs_b,
+    })
+    shap_frame["rank_sample_a"] = shap_frame["mean_absolute_shap_sample_a"].rank(
+        ascending=False, method="average"
+    )
+    shap_frame["rank_sample_b"] = shap_frame["mean_absolute_shap_sample_b"].rank(
+        ascending=False, method="average"
+    )
+    shap_frame = shap_frame.sort_values(
+        "mean_absolute_shap_sample_a", ascending=False
+    )
     shap_frame.to_csv(output_dir / "xgboost_shap_feature_importance.csv", index=False)
+    shap_diagnostics = {
+        "method": "SHAP TreeExplainer, multiclass XGBoost",
+        "sample_a_rows": int(len(shap_sample_a)),
+        "sample_b_rows": int(len(shap_sample_b)),
+        "global_importance_rank_spearman": (
+            None if not np.isfinite(rank_result.statistic) else float(rank_result.statistic)
+        ),
+        "global_importance_rank_spearman_pvalue": (
+            None if not np.isfinite(rank_result.pvalue) else float(rank_result.pvalue)
+        ),
+        "additivity_check_rows": int(len(additivity_sample)),
+        "max_absolute_additivity_error": max_additivity_error,
+        "interpretation_limit": "SHAP describes model attribution. It is not causal evidence or astrophysical explanation.",
+    }
 
     for name, item in outputs.items():
         item.pop("model")
@@ -618,6 +726,8 @@ def train_models(curated: dict[str, pd.DataFrame], output_dir: Path) -> dict[str
         "models": outputs,
         "ood_detection": ood_metrics,
         "feature_columns": feature_columns,
+        "validation_role_manifest": validation_roles,
+        "shap_diagnostics": shap_diagnostics,
         "shap_top_20": shap_frame.head(20).to_dict(orient="records"),
     }
 
