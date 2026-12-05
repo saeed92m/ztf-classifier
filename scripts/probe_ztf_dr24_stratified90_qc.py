@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 from datetime import UTC, datetime
 from pathlib import Path
 import time
@@ -290,7 +291,14 @@ def retrieve_batched(
         },
     }
     summaries.sort(key=lambda item: item["objectid"])
-    epoch_rows.sort(key=lambda item: (item["objectid"], item["hmjd"]))
+    def epoch_sort_key(item: dict[str, Any]) -> tuple[int, float]:
+        value = item.get("hmjd")
+        numeric = float(value) if value is not None else float("inf")
+        if not np.isfinite(numeric):
+            numeric = float("inf")
+        return int(item["objectid"]), numeric
+
+    epoch_rows.sort(key=epoch_sort_key)
     return summaries, epoch_rows, retrieval
 
 
