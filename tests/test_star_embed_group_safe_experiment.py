@@ -43,6 +43,25 @@ def test_feature_adapter_emits_finite_47_feature_schema_without_identity_or_labe
     assert all(np.isfinite(value) for value in features.values())
 
 
+def test_slope_is_invariant_to_joint_time_magnitude_ordering():
+    row = _row()
+    original = extract_features(row)
+    for band in row["bands_data"].values():
+        if band is None:
+            continue
+        order = list(reversed(range(band["length"])))
+        for key in ("target", "past_feat_dynamic_real", "feat_dynamic_real", "mjd"):
+            band[key] = [band[key][index] for index in order]
+    reordered = extract_features(row)
+
+    assert reordered["g_slope_mag_per_day"] == pytest.approx(
+        original["g_slope_mag_per_day"]
+    )
+    assert reordered["r_slope_mag_per_day"] == pytest.approx(
+        original["r_slope_mag_per_day"]
+    )
+
+
 def test_feature_adapter_rejects_invalid_period():
     row = _row()
     row["period"] = 0.0
