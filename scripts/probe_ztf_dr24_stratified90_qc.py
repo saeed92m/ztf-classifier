@@ -309,11 +309,90 @@ def retrieve_batched(
 def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
     sample, oids = load_sample(sample_path)
     summaries, epochs, retrieval = retrieve_batched(oids, output_dir)
+    object_metadata = {
+        int(item["oid"]): item
+        for item in sample.get("objects", [])
+        if isinstance(item, dict) and item.get("oid") is not None
+    }
+    filter_to_id = {"zg": 1, "zr": 2, "zi": 3}
+    for summary in summaries:
+        metadata = object_metadata.get(int(summary["objectid"]))
+        if metadata is None:
+            summary["filtercode_filterid_match"] = None
+            continue
+        filtercode = str(metadata.get("filtercode", "")).strip()
+        expected_filterid = filter_to_id.get(filtercode)
+        summary["objects_table_filtercode"] = filtercode
+        summary["objects_table_ngoodobsrel"] = metadata.get("ngoodobsrel")
+        summary["objects_table_stratum_order"] = metadata.get("stratum_order")
+        summary["objects_table_stratum_pixel"] = metadata.get("stratum_pixel")
+        summary["filtercode_filterid_match"] = (
+            None
+            if expected_filterid is None
+            else int(summary["filterid"]) == expected_filterid
+        )
+
     epoch_frame = pd.DataFrame(epochs)
-    qc_rows = [
-        summarize_lightcurve_qc(int(oid), group)
-        for oid, group in epoch_frame.groupby("objectid", sort=True)
-    ] if not epoch_frame.empty else []
+    epoch_groups = (
+        {
+            int(oid): group
+            for oid, group in epoch_frame.groupby("objectid", sort=True)
+        }
+        if not epoch_frame.empty
+        else {}
+    )
+    empty_epoch_frame = pd.DataFrame(
+        columns=["hmjd", "mag", "magerr", "clrcoeff", "catflags"]
+    )
+    summary_by_oid = {
+        int(item["objectid"]): item
+        for item in summaries
+    }
+    qc_rows = []
+    for oid in oids:
+        qc_row = summarize_lightcurve_qc(
+            int(oid),
+            epoch_groups.get(int(oid), empty_epoch_frame),
+        )
+        payload_summary = summary_by_oid.get(int(oid), {})
+        metadata = object_metadata.get(int(oid), {})
+        qc_row.update(
+            {
+                "fieldid": payload_summary.get("fieldid"),
+                "rcid": payload_summary.get("rcid"),
+                "filterid": payload_summary.get("filterid"),
+                "payload_rows": payload_summary.get("payload_rows"),
+                "catalog_nepochs": payload_summary.get("catalog_nepochs"),
+                "epoch_count_matches": payload_summary.get("epoch_count_matches"),
+                "filtercode": metadata.get("filtercode"),
+                "ngoodobsrel": metadata.get("ngoodobsrel"),
+                "stratum_order": metadata.get("stratum_order"),
+                "stratum_pixel": metadata.get("stratum_pixel"),
+            }
+        )
+        qc_rows.append(qc_row)
+
+    epoch_count_mismatch_oids = [
+        int(item["objectid"])
+        for item in summaries
+        if not item["epoch_count_matches"]
+    ]
+    filtercode_filterid_mismatch_oids = [
+        int(item["objectid"])
+        for item in summaries
+        if item["filtercode_filterid_match"] is False
+    ]
+    zero_epoch_oids = [
+        int(item["objectid"])
+        for item in summaries
+        if int(item["payload_rows"]) == 0
+    ]
+    ngoodobsrel_exceeds_payload_oids = [
+        int(item["objectid"])
+        for item in summaries
+        if item.get("objects_table_ngoodobsrel") is not None
+        and int(item["objects_table_ngoodobsrel"]) > int(item["payload_rows"])
+    ]
 
     output_dir.mkdir(parents=True, exist_ok=True)
     summary_path = output_dir / "dr24_lightcurve_payload_summary.json"
@@ -344,6 +423,10 @@ def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
         "retrieval_batch_count": retrieval["batch_count"],
         "retrieval_batch_size": retrieval["batch_size"],
         "retrieval_failed_batches": retrieval["failed_batches"],
+        "epoch_count_mismatch_oids": epoch_count_mismatch_oids,
+        "filtercode_filterid_mismatch_oids": filtercode_filterid_mismatch_oids,
+        "zero_epoch_oids": zero_epoch_oids,
+        "ngoodobsrel_exceeds_payload_oids": ngoodobsrel_exceeds_payload_oids,
         "per_oid": qc_rows,
         "limitations": [
             "Positional DR24 OID candidates are not confirmed physical-source identities.",
@@ -383,6 +466,10 @@ def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
         "batch_count": retrieval["batch_count"],
         "batch_statuses": retrieval["batch_statuses"],
         "failed_batches": retrieval["failed_batches"],
+        "epoch_count_mismatch_oids": epoch_count_mismatch_oids,
+        "filtercode_filterid_mismatch_oids": filtercode_filterid_mismatch_oids,
+        "zero_epoch_oids": zero_epoch_oids,
+        "ngoodobsrel_exceeds_payload_oids": ngoodobsrel_exceeds_payload_oids,
         "runtime": retrieval["runtime"],
         "outputs": {
             "summary": {"path": summary_path.name, "sha256": sha256_file(summary_path)},
@@ -391,7 +478,13 @@ def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
         },
         "scientific_status": (
             "COMPLETE_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL"
-            if not retrieval["missing_oids"] and not retrieval["failed_batches"]
+            if (
+                not retrieval["missing_oids"]
+                and not retrieval["failed_batches"]
+                and not epoch_count_mismatch_oids
+                and not filtercode_filterid_mismatch_oids
+                and not zero_epoch_oids
+            )
             else "PARTIAL_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL"
         ),
     }
@@ -399,9 +492,15 @@ def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
         json.dumps(manifest, indent=2, sort_keys=True, allow_nan=False) + "\n",
         encoding="utf-8",
     )
-    if retrieval["missing_oids"] or retrieval["failed_batches"]:
+    if (
+        retrieval["missing_oids"]
+        or retrieval["failed_batches"]
+        or epoch_count_mismatch_oids
+        or filtercode_filterid_mismatch_oids
+        or zero_epoch_oids
+    ):
         raise RuntimeError(
-            "DR24 retrieval incomplete; partial progress and evidence were written."
+            "DR24 retrieval failed an accounting check; partial evidence was written."
         )
     return manifest
 
