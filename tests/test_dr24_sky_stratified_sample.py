@@ -27,14 +27,18 @@ class FakeCellCatalog:
 
     def random_sample(self, n: int, seed: int):
         assert n == 1
-        return pd.DataFrame([{
-            "oid": 100000 + self.cell,
-            "ra": float(self.cell) % 360,
-            "dec": 0.0,
-            "filtercode": "zg",
-            "ngoodobsrel": 5,
-            "_healpix_29": 1000000000000000 + self.cell,
-        }])
+        return pd.DataFrame(
+            [
+                {
+                    "oid": 100000 + self.cell,
+                    "ra": float(self.cell) % 360,
+                    "dec": 0.0,
+                    "filtercode": "zg",
+                    "ngoodobsrel": 5,
+                    "_healpix_29": 1000000000000000 + self.cell,
+                }
+            ]
+        )
 
 
 class FakeCatalog:
@@ -62,14 +66,17 @@ def test_parent_cells_expands_coarse_healpix_to_children():
 
 
 def test_available_strata_deduplicates_overlapping_hats_partitions():
-    assert available_strata([Pixel(4, 10), Pixel(4, 11), Pixel(3, 3)]) == sorted({10 >> 2, 11 >> 2, 3})
+    pixels = [Pixel(4, 10), Pixel(4, 11), Pixel(3, 3)]
+    assert available_strata(pixels) == sorted({10 >> 2, 11 >> 2, 3})
 
 
 def test_build_sample_is_deterministic_and_has_one_oid_per_stratum(monkeypatch):
     fake_catalog = FakeCatalog(range(12))
-    monkeypatch.setitem(sys.modules, "lsdb", SimpleNamespace(
-        open_catalog=lambda *args, **kwargs: fake_catalog
-    ))
+    monkeypatch.setitem(
+        sys.modules,
+        "lsdb",
+        SimpleNamespace(open_catalog=lambda *args, **kwargs: fake_catalog),
+    )
 
     first = build_sample(sample_size=5, seed=20261205)
     second = build_sample(sample_size=5, seed=20261205)
@@ -87,8 +94,10 @@ def test_build_sample_is_deterministic_and_has_one_oid_per_stratum(monkeypatch):
 
 def test_build_sample_fails_when_not_enough_strata(monkeypatch):
     fake_catalog = FakeCatalog([1])
-    monkeypatch.setitem(sys.modules, "lsdb", SimpleNamespace(
-        open_catalog=lambda *args, **kwargs: fake_catalog
-    ))
+    monkeypatch.setitem(
+        sys.modules,
+        "lsdb",
+        SimpleNamespace(open_catalog=lambda *args, **kwargs: fake_catalog),
+    )
     with pytest.raises(RuntimeError, match="populated order-3 cells"):
         build_sample(sample_size=2, seed=1)
