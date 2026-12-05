@@ -306,9 +306,11 @@ def retrieve_batched(
     return summaries, epoch_rows, retrieval
 
 
-def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
-    sample, oids = load_sample(sample_path)
-    summaries, epochs, retrieval = retrieve_batched(oids, output_dir)
+def enrich_payload_summaries(
+    summaries: list[dict[str, Any]],
+    sample: dict[str, Any],
+) -> list[dict[str, Any]]:
+    """Join Objects Table metadata and check its filter code against payload filterid."""
     object_metadata = {
         int(item["oid"]): item
         for item in sample.get("objects", [])
@@ -331,6 +333,13 @@ def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
             if expected_filterid is None
             else int(summary["filterid"]) == expected_filterid
         )
+    return summaries
+
+
+def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
+    sample, oids = load_sample(sample_path)
+    summaries, epochs, retrieval = retrieve_batched(oids, output_dir)
+    summaries = enrich_payload_summaries(summaries, sample)
 
     epoch_frame = pd.DataFrame(epochs)
     epoch_groups = (
