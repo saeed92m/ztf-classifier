@@ -101,3 +101,26 @@ def test_build_sample_fails_when_not_enough_strata(monkeypatch):
     )
     with pytest.raises(RuntimeError, match="populated order-3 cells"):
         build_sample(sample_size=2, seed=1)
+
+
+def test_filtercode_is_checked_against_lightcurve_filterid():
+    from scripts.probe_ztf_dr24_stratified90_qc import enrich_payload_summaries
+
+    summaries = [
+        {"objectid": 101, "filterid": 1},
+        {"objectid": 102, "filterid": 3},
+        {"objectid": 103, "filterid": 2},
+    ]
+    sample = {
+        "objects": [
+            {"oid": 101, "filtercode": "zg", "ngoodobsrel": 7},
+            {"oid": 102, "filtercode": "zr", "ngoodobsrel": 9},
+        ]
+    }
+
+    enriched = enrich_payload_summaries(summaries, sample)
+
+    assert enriched[0]["filtercode_filterid_match"] is True
+    assert enriched[0]["objects_table_ngoodobsrel"] == 7
+    assert enriched[1]["filtercode_filterid_match"] is False
+    assert enriched[2]["filtercode_filterid_match"] is None
