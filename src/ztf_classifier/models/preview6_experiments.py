@@ -24,11 +24,28 @@ ModelFamily = Literal["xgboost", "lightgbm"]
 
 _REQUIRED_APPROVALS = (
     "cohort_status",
-    "rights_status",
     "identity_status",
     "taxonomy_status",
     "split_status",
 )
+_REQUIRED_USE_FIELDS = (
+    "use_purpose",
+    "research_use_status",
+    "commercial_use_status",
+    "rights_basis_reference",
+)
+_VALID_RESEARCH_USE_STATUSES = {
+    "APPROVED",
+    "NOT_APPROVED",
+    "NOT_APPLICABLE",
+    "UNRESOLVED",
+}
+_VALID_COMMERCIAL_USE_STATUSES = {
+    "APPROVED",
+    "NOT_CLEARED",
+    "NOT_APPLICABLE",
+    "UNRESOLVED",
+}
 _REQUIRED_HASHES = (
     "dataset_sha256",
     "dataset_content_sha256",
@@ -169,11 +186,10 @@ def canonical_dataset_content_sha256(
 
 
 def validate_training_manifest(manifest: Mapping[str, object]) -> None:
-    """Fail closed unless all scientific and owner approvals are explicit."""
+    """Fail closed for the selected use purpose and all scientific approvals."""
 
-    missing = [
-        key for key in (*_REQUIRED_APPROVALS, *_REQUIRED_HASHES) if key not in manifest
-    ]
+    required_fields = (*_REQUIRED_APPROVALS, *_REQUIRED_USE_FIELDS, *_REQUIRED_HASHES)
+    missing = [key for key in required_fields if key not in manifest]
     if missing:
         raise TrainingGateError(f"Training manifest is missing fields: {missing}")
 
@@ -181,6 +197,38 @@ def validate_training_manifest(manifest: Mapping[str, object]) -> None:
     if unapproved:
         details = {key: manifest[key] for key in unapproved}
         raise TrainingGateError(f"Training approval is not complete: {details}")
+
+    use_purpose = manifest["use_purpose"]
+    research_status = manifest["research_use_status"]
+    commercial_status = manifest["commercial_use_status"]
+    rights_reference = manifest["rights_basis_reference"]
+
+    if research_status not in _VALID_RESEARCH_USE_STATUSES:
+        raise TrainingGateError("research_use_status is invalid.")
+    if commercial_status not in _VALID_COMMERCIAL_USE_STATUSES:
+        raise TrainingGateError("commercial_use_status is invalid.")
+    if not isinstance(rights_reference, str) or not rights_reference.strip():
+        raise TrainingGateError("Source-specific rights-basis reference is missing.")
+
+    if use_purpose == "NONCOMMERCIAL_RESEARCH_PREVIEW":
+        if research_status != "APPROVED":
+            raise TrainingGateError(f"research use is not approved: {research_status}")
+        rights_basis = manifest.get("research_use_basis")
+    elif use_purpose == "COMMERCIAL":
+        if commercial_status != "APPROVED":
+            raise TrainingGateError(
+                f"commercial use is not approved: {commercial_status}"
+            )
+        rights_basis = manifest.get("commercial_use_basis")
+    else:
+        raise TrainingGateError(
+            "use_purpose must be NONCOMMERCIAL_RESEARCH_PREVIEW or COMMERCIAL."
+        )
+
+    if not isinstance(rights_basis, str) or not rights_basis.strip():
+        raise TrainingGateError(
+            f"A source-specific rights basis is required for {use_purpose}."
+        )
 
     if manifest.get("dataset_role") != "TRAINING_MODEL_SELECTION_ONLY":
         raise TrainingGateError(
