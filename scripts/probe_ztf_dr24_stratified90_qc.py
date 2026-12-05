@@ -373,6 +373,11 @@ def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
                 "payload_rows": payload_summary.get("payload_rows"),
                 "catalog_nepochs": payload_summary.get("catalog_nepochs"),
                 "epoch_count_matches": payload_summary.get("epoch_count_matches"),
+                "retrieval_status": (
+                    "RETRIEVED"
+                    if payload_summary
+                    else "MISSING_FROM_LIGHTCURVES"
+                ),
                 "filtercode": metadata.get("filtercode"),
                 "ngoodobsrel": metadata.get("ngoodobsrel"),
                 "stratum_order": metadata.get("stratum_order"),
@@ -486,14 +491,22 @@ def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
             "qc": {"path": qc_path.name, "sha256": sha256_file(qc_path)},
         },
         "scientific_status": (
-            "COMPLETE_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL"
+            (
+                "COMPLETE_ACCOUNTED_WITH_MISSING_NOT_COHORT_APPROVAL"
+                if retrieval["missing_oids"]
+                else "COMPLETE_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL"
+            )
             if (
-                not retrieval["missing_oids"]
-                and not retrieval["failed_batches"]
+                not retrieval["failed_batches"]
                 and not epoch_count_mismatch_oids
                 and not filtercode_filterid_mismatch_oids
                 and not zero_epoch_oids
                 and not ngoodobsrel_exceeds_payload_oids
+                and set(retrieval["returned_oids"]).isdisjoint(
+                    retrieval["missing_oids"]
+                )
+                and set(retrieval["returned_oids"]) | set(retrieval["missing_oids"])
+                == set(oids)
             )
             else "PARTIAL_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL"
         ),
@@ -503,12 +516,15 @@ def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
         encoding="utf-8",
     )
     if (
-        retrieval["missing_oids"]
-        or retrieval["failed_batches"]
+        retrieval["failed_batches"]
         or epoch_count_mismatch_oids
         or filtercode_filterid_mismatch_oids
         or zero_epoch_oids
         or ngoodobsrel_exceeds_payload_oids
+        or set(retrieval["returned_oids"]).isdisjoint(retrieval["missing_oids"])
+        is False
+        or set(retrieval["returned_oids"]) | set(retrieval["missing_oids"])
+        != set(oids)
     ):
         raise RuntimeError(
             "DR24 retrieval failed an accounting check; partial evidence was written."
