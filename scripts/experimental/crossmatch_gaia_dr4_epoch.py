@@ -7,10 +7,13 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import math
+import os
 from datetime import UTC, datetime
 from pathlib import Path
+import zipfile
 from typing import Any
 
 import numpy as np
@@ -198,6 +201,168 @@ def match_sources(
             "identity_status": "NOT_CONFIRMED",
         })
     return pd.DataFrame(candidates), pd.DataFrame(summaries)
+
+
+def download_candidate_csv(sample: dict[str, Any]) -> tuple[pd.DataFrame, str, str]:
+    artifact_id = int(sample["source_sample_artifact_id"])
+    expected_archive_sha = sample["source_sample_artifact_sha256"]
+    expected_csv_sha = sample["candidate_csv_sha256"]
+    token = os.environ.get("GITHUB_TOKEN")
+    if not token:
+        raise RuntimeError("GITHUB_TOKEN is required to retrieve the pinned source artifact.")
+    url = (
+        "https://api.github.com/repos/saeed92m/ztf-classifier/actions/"
+        f"artifacts/{artifact_id}/zip"
+    )
+    response = requests.get(
+        url,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": "ztf-classifier-phase-alpha/1.0",
+        },
+        timeout=180,
+    )
+    response.raise_for_status()
+    archive_bytes = response.content
+    archive_sha = hashlib.sha256(archive_bytes).hexdigest()
+    if archive_sha != expected_archive_sha:
+        raise ValueError(
+            f"Source artifact SHA-256 mismatch: expected {expected_archive_sha}, got {archive_sha}."
+        )
+    with zipfile.ZipFile(io.BytesIO(archive_bytes)) as archive:
+        csv_bytes = archive.read(sample["candidate_csv_path"])
+    csv_sha = hashlib.sha256(csv_bytes).hexdigest()
+    if csv_sha != expected_csv_sha:
+        raise ValueError(
+            f"Candidate CSV SHA-256 mismatch: expected {expected_csv_sha}, got {csv_sha}."
+        )
+    frame = pd.read_csv(io.BytesIO(csv_bytes))
+    return frame, archive_sha, csv_sha
+
+
+def build_three_way_association(
+    candidate_frame: pd.DataFrame,
+    gaia_candidates: pd.DataFrame,
+    gaia_summary: pd.DataFrame,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    required = {
+        "source_id", "source_class", "dr24_oid", "dr24_ra_deg",
+        "dr24_dec_deg", "filtercode", "separation_arcsec", "ngoodobsrel",
+    }
+    missing = sorted(required - set(candidate_frame.columns))
+    if missing:
+        raise ValueError("DR24 candidate table missing columns: " + ", ".join(missing))
+    selected = candidate_frame[
+        candidate_frame["filtercode"].isin(["zg", "zr"])
+        & (pd.to_numeric(candidate_frame["separation_arcsec"], errors="coerce") <= 1.0)
+        & (pd.to_numeric(candidate_frame["ngoodobsrel"], errors="coerce") > 0)
+    ].copy()
+    if (
+        len(selected) != 129
+        or selected["dr24_oid"].nunique() != 129
+        or selected["source_id"].nunique() != 41
+    ):
+        raise ValueError(
+            "Pinned DR24 candidate selection changed: expected 129 rows, 129 OIDs and 41 sources; "
+            f"got {len(selected)} rows, {selected['dr24_oid'].nunique()} OIDs and "
+            f"{selected['source_id'].nunique()} sources."
+        )
+
+    summary_lookup = gaia_summary.set_index("source_id").to_dict(orient="index")
+    gaia_by_source = {
+        source_id: group.sort_values(
+            "separation_after_propagation_to_j2000_arcsec"
+        )
+        for source_id, group in gaia_candidates.groupby("source_id", sort=False)
+    }
+    output_rows = []
+    for row in selected.to_dict(orient="records"):
+        source_id = row["source_id"]
+        gaia_info = summary_lookup.get(source_id, {})
+        local_gaia = gaia_by_source.get(source_id, pd.DataFrame())
+        within_one = (
+            local_gaia[
+                local_gaia["separation_after_propagation_to_j2000_arcsec"] <= 1.0
+            ]
+            if not local_gaia.empty
+            else pd.DataFrame()
+        )
+        item = dict(row)
+        item.update({
+            "gaia_candidates_within_1_arcsec": int(
+                gaia_info.get("gaia_candidates_within_1_arcsec", 0)
+            ),
+            "gaia_positional_status": gaia_info.get(
+                "positional_candidate_status", "NO_GAIA_CANDIDATE"
+            ),
+            "gaia_source_id_used_for_position_check": None,
+            "gaia_j2000_separation_to_dr24_oid_arcsec": None,
+            "three_way_positional_status": "GAIA_ASSOCIATION_UNRESOLVED",
+            "physical_identity_confirmed": False,
+        })
+        if len(within_one) == 1:
+            gaia_row = within_one.iloc[0]
+            item["gaia_source_id_used_for_position_check"] = int(
+                gaia_row["gaia_source_id"]
+            )
+            item["gaia_j2000_separation_to_dr24_oid_arcsec"] = angular_separation_arcsec(
+                float(row["dr24_ra_deg"]),
+                float(row["dr24_dec_deg"]),
+                float(gaia_row["gaia_ra_j2000_deg"]),
+                float(gaia_row["gaia_dec_j2000_deg"]),
+            )
+            distance = item["gaia_j2000_separation_to_dr24_oid_arcsec"]
+            if distance <= 1.0:
+                status = "THREE_WAY_POSITIONAL_CONSISTENCY_WITHIN_1_ARCSEC"
+            elif distance <= 2.0:
+                status = "THREE_WAY_POSITIONAL_CONSISTENCY_WITHIN_2_ARCSEC"
+            elif distance <= 5.0:
+                status = "THREE_WAY_POSITIONAL_CONSISTENCY_WITHIN_5_ARCSEC"
+            else:
+                status = "DR24_GAIA_POSITION_DIFFERENCE_OVER_5_ARCSEC"
+            item["three_way_positional_status"] = status
+        elif len(within_one) > 1:
+            item["three_way_positional_status"] = "AMBIGUOUS_MULTIPLE_GAIA_CANDIDATES"
+        elif gaia_info.get("positional_candidate_status") == "NO_CANDIDATE_WITHIN_5_ARCSEC":
+            item["three_way_positional_status"] = "NO_GAIA_CANDIDATE_WITHIN_5_ARCSEC"
+        else:
+            item["three_way_positional_status"] = "NO_UNIQUE_GAIA_CANDIDATE_WITHIN_1_ARCSEC"
+        output_rows.append(item)
+
+    result = pd.DataFrame(output_rows)
+    summaries = []
+    for source_id, group in result.groupby("source_id", sort=True):
+        gaia_info = summary_lookup.get(source_id, {})
+        distances = pd.to_numeric(
+            group["gaia_j2000_separation_to_dr24_oid_arcsec"], errors="coerce"
+        ).dropna()
+        summaries.append({
+            "source_id": source_id,
+            "source_class": group.iloc[0]["source_class"],
+            "dr24_candidate_rows": int(len(group)),
+            "dr24_unique_oids": int(group["dr24_oid"].nunique()),
+            "gaia_candidates_within_1_arcsec": int(
+                gaia_info.get("gaia_candidates_within_1_arcsec", 0)
+            ),
+            "gaia_positional_status": gaia_info.get(
+                "positional_candidate_status", "NO_GAIA_CANDIDATE"
+            ),
+            "dr24_oids_with_unique_gaia_candidate": int(distances.notna().sum()),
+            "dr24_oids_within_1_arcsec_of_gaia_j2000": int((distances <= 1.0).sum()),
+            "dr24_oids_within_2_arcsec_of_gaia_j2000": int((distances <= 2.0).sum()),
+            "dr24_oids_within_5_arcsec_of_gaia_j2000": int((distances <= 5.0).sum()),
+            "median_dr24_gaia_j2000_separation_arcsec": (
+                None if distances.empty else float(distances.median())
+            ),
+            "maximum_dr24_gaia_j2000_separation_arcsec": (
+                None if distances.empty else float(distances.max())
+            ),
+            "physical_identity_confirmed": False,
+            "epoch_limit": "DR24 object-position epoch is not established by this candidate table; this is a positional consistency diagnostic only.",
+        })
+    return result, pd.DataFrame(summaries)
 
 
 def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
