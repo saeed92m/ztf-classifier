@@ -3,7 +3,7 @@ name: Phase Alpha ALeRCE WKS-02 Audit
 on:
   workflow_dispatch:
   pull_request:
-    branches: [main, research/alpha-wks02-binary64-id-recovery-20261206]
+    branches: [main, research/alpha-wks02-binary64-id-recovery-20261206, research/alpha-wks02-binary64-id-recovery-final-20261206]
     types: [opened, synchronize, reopened]
     paths:
       - "configs/benchmarks/alerce_reference_frozen_20200609.json"
