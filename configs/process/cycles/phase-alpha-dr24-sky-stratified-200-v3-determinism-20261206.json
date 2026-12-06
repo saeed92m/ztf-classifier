@@ -51,7 +51,8 @@
       "scientific_validity": {
         "status": "NOT_MEASURED"
       }
-    }
+    },
+    "dependency_audit": "RERUN_PENDING_ON_UPDATED_MAIN"
   },
   "failure_analysis": {
     "status": "SUPPORTED_CODE_LEVEL_DEFECT",
@@ -81,7 +82,8 @@
     "evidence": [
       "scripts/research/build_dr24_sky_stratified_sample.py",
       "tests/test_dr24_sky_stratified_sample.py",
-      "configs/process/cycles/phase-alpha-dr24-sky-stratified-200-v3-determinism-20261206.json"
+      "configs/process/cycles/phase-alpha-dr24-sky-stratified-200-v3-determinism-20261206.json",
+      "main commit 71ff2db08a21cab533a42497ad01ba257988609b: requirements.lock pins filelock==4.3.3"
     ]
   },
   "regression": {
@@ -96,7 +98,8 @@
       "Complete the v3 source-backed retrieval and QC.",
       "Repeat the same exact-head source-backed run and compare all deterministic manifests.",
       "Inspect the final artifacts and update Issue #375 only with verified results.",
-      "Keep Issue #375 open until all acceptance criteria are evidenced."
+      "Keep Issue #375 open until all acceptance criteria are evidenced.",
+      "Verify the dependency audit on the updated main base."
     ]
   },
   "decision": "BLOCKED",
@@ -112,7 +115,8 @@
     "Earlier 200-OID runs each returned 200 OIDs and completed all 20 batches.",
     "The earlier runs used different sampler revisions and therefore do not prove same-code repeatability.",
     "HATS partition enumeration order is not guaranteed to be stable.",
-    "ZTF OIDs are integer identifiers and must not be routed through binary floating point."
+    "ZTF OIDs are integer identifiers and must not be routed through binary floating point.",
+    "PR #381 was merged to main at 71ff2db08a21cab533a42497ad01ba257988609b; requirements.lock now pins filelock 4.3.3. The previous dependency-audit failure was on the old base and must be rerun."
   ],
   "knowledge_extraction": {
     "status": "SUPPORTED",
