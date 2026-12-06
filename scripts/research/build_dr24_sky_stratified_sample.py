@@ -175,7 +175,9 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
                 partition_catalog = catalog.get_partition(order, pixel_index)
                 partition_seed = int(
                     hashlib.sha256(
-                        f"ztf-dr24-sample-v3|{seed}|{order}|{pixel_index}".encode("ascii")
+                        f"ztf-dr24-sample-v3|{seed}|{order}|{pixel_index}".encode(
+                            "ascii"
+                        )
                     ).hexdigest()[:8],
                     16,
                 )
