@@ -1,0 +1,136 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "phase-alpha-alerce-id-fidelity-review-20261206",
+  "objective": "Investigate whether the frozen ALeRCE source identifier tokens preserve sufficient lexical fidelity for catalogue grouping and leakage-safe splitting. Add source-wise numeric-format and potential binary64 precision diagnostics without coercing identifiers.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "PR #363 workflow artifact 15844802155",
+      "status": "VERIFIED",
+      "detail": "Inspected the frozen ALeRCE audit JSON and confirmed that the parser stores published id_source fields as strings using csv.DictReader."
+    },
+    {
+      "source": "Prior complete ALeRCE WKS-02 audit",
+      "status": "VERIFIED",
+      "detail": "123,496 labelled rows, 15 catalogue classes and 117,587 unique non-empty lexical (source,id_source) pairs were reported. 5,699 pairs map to multiple ALeRCE OIDs; zero pairs have multiple catalogue class labels."
+    },
+    {
+      "source": "Independent re-analysis of id_source_counts in the existing audit artifact",
+      "status": "VERIFIED",
+      "detail": "Reclassified the 123,496 row occurrences by their lexical id_source token without numeric conversion. Found 33,901 scientific-notation rows, 42,734 decimal-notation rows ending in .0, and 46,861 non-numeric rows. The two numeric formats total 76,635 rows (62.05%)."
+    },
+    {
+      "source": "Source-level formatting and precision-risk code/tests added in this branch",
+      "status": "VERIFIED",
+      "detail": "Added Decimal-based lexical classification and source-wise counts. Tokens remain strings. Values above 2**53 are flagged as a potential binary64 integer precision risk only; the code does not claim that precision was lost."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "base_branch": "main",
+    "base_commit": "56f502f70e82eaa03c36dc8fa58c643a27da4917",
+    "working_branch": "research/alpha-wks02-alerce-audit-20261204",
+    "cross_reference_pull_request": 363,
+    "scientific_baseline": "v0.2.0 unchanged; no benchmark, model, class order, feature schema or historical cutoff changed.",
+    "purpose": "NONCOMMERCIAL_RESEARCH_PREVIEW"
+  },
+  "expected_improvement": [
+    "Measure the lexical format of external catalogue identifiers per source namespace.",
+    "Flag large numeric identifiers that may be vulnerable to binary64 precision loss if converted upstream.",
+    "Preserve exact published tokens and avoid silent coercion or normalization.",
+    "Keep any unverified identifiers out of accepted leakage-group decisions."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "No before/after correctness delta is claimed. The code adds an explicit source identifier fidelity diagnostic."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "The updated source-backed audit has not yet completed on this branch."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "The current result is a lexical-format risk audit, not a physical identity or training-cohort validation."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "No runtime reliability delta is claimed."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "Per-source precision-risk counts await the exact-head source-backed archive audit."
+      }
+    },
+    "metrics_detail": {
+      "labelled_rows": 123496,
+      "unique_nonempty_id_source_tokens": 117587,
+      "scientific_notation_rows": 33901,
+      "scientific_notation_unique_tokens": 33206,
+      "decimal_notation_rows": 42734,
+      "decimal_notation_unique_tokens": 39434,
+      "non_numeric_rows": 46861,
+      "non_numeric_unique_tokens": 44947,
+      "numeric_format_rows_total": 76635,
+      "numeric_format_row_fraction": 0.6205,
+      "source_wise_numeric_precision_risk_counts": "PENDING_EXACT_HEAD_SOURCE_AUDIT",
+      "precision_loss_confirmed": false,
+      "source_native_fidelity_verified": false
+    },
+    "trade_off": "The audit preserves source-native lexical tokens and may conservatively flag identifiers that are exact in the published file. This is a risk screen, not proof of corruption."
+  },
+  "validation": {
+    "status": "BLOCKED",
+    "scientific_gate_affected": true,
+    "blocker": "The current published ALeRCE CSV uses multiple numeric identifier formats. The existing aggregate report does not quantify source-wise risks or establish whether upstream conversion through binary64 occurred. No affected (source,id_source) pair is approved as a leakage split key until the source-native identifier is verified or a safe exclusion policy is approved.",
+    "evidence": [
+      "The existing parser uses csv.DictReader and preserves the published id_source token as a string.",
+      "The current audit artifact's id_source_counts contains 33,901 scientific-notation row occurrences, 42,734 decimal-format row occurrences, and 46,861 non-numeric row occurrences.",
+      "Numeric-format identifier strings account for 76,635/123,496 row occurrences (62.05%).",
+      "The current aggregate id_source_counts does not preserve the source namespace alongside each token; a new source-wise audit is required.",
+      "A lexical token that is already rounded in the published CSV cannot be repaired by downstream string parsing."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The original audit counted exact lexical (source,id_source) pairs but did not check whether the published id_source serialization could have originated from floating-point conversion.",
+      "The current audit output's id_source_counts is aggregated across source namespaces, so it cannot identify the affected sources.",
+      "Reading a numeric-looking identifier as a string preserves the token as published but does not restore digits that may have been lost before publication."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Identifier namespaces must remain attached to external IDs during provenance analysis.",
+      "IDs are categorical keys, not measurements; do not convert them to float, int or normalized decimal values.",
+      "For an integer-valued token above 2**53, binary64 conversion can create a precision risk. A risk flag is not proof of an actual lossy conversion.",
+      "The existing lexical group mapping is not an approved source-group split until identifier fidelity is verified.",
+      "The audit must distinguish source-native fidelity, lexical formatting and physical-source identity."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Run the updated ALeRCE WKS-02 audit on the exact branch head and inspect source-wise identifier format counts and precision-risk counts.",
+      "Add or retrieve source-native identifiers for affected catalogue systems where possible; otherwise exclude affected IDs from accepted source-group splits or retain them as unresolved.",
+      "Update the WKS-02 evidence validator and tests to require the identifier-fidelity diagnostic and keep training approval NOT_GRANTED.",
+      "Do not call numeric-form (source,id_source) keys approved leakage groups until their fidelity is verified.",
+      "Review the 1.1 GB archive acquisition and audit artifact output; preserve only compact JSON evidence in GitHub Actions."
+    ],
+    "evidence": [
+      "Added classify_external_identifier() using Decimal and no numeric coercion.",
+      "Added per-source format row counts, unique token counts and potential binary64 precision-risk counts.",
+      "Added regression tests for scientific notation, decimal .0 identifiers, plain numeric strings, large integers, non-numeric identifiers and blank values.",
+      "Updated validator checks so it rejects a claimed source-native fidelity verification or split-key approval without evidence."
+    ]
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "The 62.05% numeric-format observation is a risk indicator only. It does not prove that the publisher's identifiers are corrupted.",
+    "The published tokens remain preserved as strings. Do not normalize them.",
+    "Do not accept source-group splits until exact source identifier fidelity is established or a defensible exclusion policy is recorded.",
+    "No model training is authorized by this audit.",
+    "No main branch, release, tag or baseline artifact change is made."
+  ]
+}
