@@ -11,7 +11,9 @@ on:
       - "scripts/audit_alerce_dr24_identity_sample.py"
       - "scripts/validate_alerce_wks02_evidence.py"
       - "scripts/research/verify_alerce_numeric_source_ids.py"
+      - "scripts/research/reconcile_alerce_binary64_ids.py"
       - "tests/research/test_alerce_numeric_source_id_fidelity.py"
+      - "tests/research/test_alerce_binary64_id_reconciliation.py"
       - "tests/research/test_alerce_reference_dataset_audit.py"
       - "tests/research/test_alerce_dr24_identity_sample.py"
       - "tests/research/test_alerce_wks02_evidence_validation.py"
@@ -54,7 +56,8 @@ jobs:
             tests/research/test_alerce_reference_dataset_audit.py \
             tests/research/test_alerce_dr24_identity_sample.py \
             tests/research/test_alerce_wks02_evidence_validation.py \
-            tests/research/test_alerce_numeric_source_id_fidelity.py
+            tests/research/test_alerce_numeric_source_id_fidelity.py \
+            tests/research/test_alerce_binary64_id_reconciliation.py
 
       - name: Acquire and verify frozen publisher archive
         run: |
@@ -121,13 +124,19 @@ jobs:
             --connect-timeout 30 \
             --max-time 600 \
             --user-agent "ZTF-Classifier-WKS02-ID-Fidelity-Audit/1.0" \
-            "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J/ApJS/219/1/table9&-out=objID" \
+            "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J/ApJS/219/1/table9&-out=objID,RAJ2000,DEJ2000" \
             --output "$RUNNER_TEMP/oh2015_table9.dat"
 
           python scripts/research/verify_alerce_numeric_source_ids.py \
             --csv "$RUNNER_TEMP/alerce_labelled_set.csv" \
             --oh2015-table "$RUNNER_TEMP/oh2015_table9.dat" \
             --output "$root/numeric_source_id_fidelity.json"
+
+          python scripts/research/reconcile_alerce_binary64_ids.py \
+            --csv "$RUNNER_TEMP/alerce_labelled_set.csv" \
+            --oh2015-table "$RUNNER_TEMP/oh2015_table9.dat" \
+            --output "$root/binary64_source_id_reconciliation.json" \
+            --numeric-id-fidelity "$root/numeric_source_id_fidelity.json"
 
           rm -f "$RUNNER_TEMP/alerce_labelled_set.csv" "$RUNNER_TEMP/oh2015_table9.dat"
 
