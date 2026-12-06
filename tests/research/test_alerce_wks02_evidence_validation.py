@@ -59,12 +59,29 @@ def _valid_reports() -> tuple[dict, dict, str]:
                 "source_id_pairs_with_multiple_alerce_oids": 0,
                 "source_id_pairs_with_multiple_classes": 0,
                 "alerce_oids_with_multiple_source_id_pairs": 0,
+                "split_key_approval": "NOT_APPROVED_PENDING_SOURCE_NATIVE_ID_FIDELITY",
                 "multiple_oid_pair_examples": [],
                 "conflicting_class_pair_examples": [],
                 "multi_source_oid_examples": [],
                 "interpretation": (
                     "External-catalog namespace/id pair diagnostics only; "
                     "this is not proof of physical-source identity."
+                ),
+            },
+            "numeric_id_format_audit": {
+                "schema_version": "external-id-format-audit-v1",
+                "status": "UNVERIFIED",
+                "row_counts_by_format": {"non_numeric": 100},
+                "unique_tokens_by_format": {"non_numeric": 100},
+                "rows_by_source": {"TEST": {"non_numeric": 100}},
+                "unique_tokens_by_source": {"TEST": {"non_numeric": 100}},
+                "potential_binary64_precision_risk_rows_by_source": {},
+                "potential_binary64_precision_risk_unique_tokens_by_source": {},
+                "precision_loss_confirmed": False,
+                "source_native_fidelity_verified": False,
+                "interpretation": (
+                    "This does not prove that precision was lost. Source-native "
+                    "identifier fidelity remains unverified."
                 ),
             },
             "blank_source_rows": 0,
@@ -213,4 +230,25 @@ def test_wks02_evidence_validator_rejects_confirmed_identity_claim():
     crossmatch["result_sha256"] = _sha256_json(crossmatch)
 
     with pytest.raises(ValueError, match="positional-only interpretation"):
+        validate_reports(audit, crossmatch, code_version=code_version)
+
+
+
+def test_wks02_validator_rejects_claimed_source_native_identifier_fidelity():
+    audit, crossmatch, code_version = _valid_reports()
+    audit["labelled_set"]["numeric_id_format_audit"][
+        "source_native_fidelity_verified"
+    ] = True
+
+    with pytest.raises(ValueError, match="numeric identifier fidelity risk"):
+        validate_reports(audit, crossmatch, code_version=code_version)
+
+
+def test_wks02_validator_rejects_approved_split_key_before_identifier_fidelity():
+    audit, crossmatch, code_version = _valid_reports()
+    audit["labelled_set"]["source_id_pair_crosswalk"][
+        "split_key_approval"
+    ] = "APPROVED"
+
+    with pytest.raises(ValueError, match="namespaced source/id_source"):
         validate_reports(audit, crossmatch, code_version=code_version)
