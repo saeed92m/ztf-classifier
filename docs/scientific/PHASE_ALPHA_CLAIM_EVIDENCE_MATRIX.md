@@ -205,3 +205,41 @@ Workflow 47551108668 completed successfully. Artifact 15946711240; ZIP SHA-256 3
 - No raw row filtering or normalization was applied.
 
 The result validates the bounded retrieval and raw-payload QC path. It does not validate the full DR24 population. The sample is class-stratified, not sky-stratified. The 129-OID pilot does not establish a production QC policy or a representative feature-selection policy.
+
+
+## Source-backed feature validation reassessment — 2026-12-06
+
+Cycle record: [DR24 native-feature independent audit](../process/cycles/phase-alpha-dr24-native-feature-independent-audit-20261206.json).
+
+### WKS-01 — ingestion remains PARTIAL
+
+- PR #376 retrieved 129/129 pinned OIDs in 13 batches and 52,347 epoch rows. The fixed candidate-list acquisition was repeated. The raw epoch CSV SHA-256 is `922033b22542c5831c1c514a7b687fee0df86373ae81db1fd78896e153d2e80d`.
+- PR #380 adds a row-order-invariant selection rule: rank OIDs in each selected HATS partition by seeded SHA-256 and choose the minimum rank. The contract test passed on the updated branch.
+- The previous two same-seed 200-OID runs had no overlapping OIDs despite matching selected cells and HATS partitions. The updated source-backed retrieval is still pending. Do not mark the sampling repeatability gate PASS until two independent acquisitions produce identical selected OID manifests and per-partition candidate hashes.
+- The current 200-OID workflow must validate the new sample schema and candidate-hash fields before its source-backed run is accepted.
+
+### WKS-02 — labelled data remains BLOCKED
+
+- The frozen ALeRCE source audit covers 123,496 labelled objects and 15 catalogue classes. The archive SHA-256 is `427c258d7c53d8709845818add42af71968887f81271b39e568ba7e384952878`; DOI: `10.5281/zenodo.4279623`; the recorded source rights metadata is CC BY 4.0.
+- The namespaced `(source, id_source)` crosswalk contains 117,587 unique non-empty pairs. 5,699 pairs map to multiple ALeRCE OIDs. No pair has conflicting class labels. These pairs can be used as conservative catalogue-group candidates; they are not confirmed physical-source identities.
+- In the 100-object DR24 positional audit, 1,332 candidate OID rows were returned and 88/100 objects had at least one candidate within 1 arcsec. The audit is diagnostic only. It does not confirm physical identity or grant training approval.
+- The source audit disposition remains `STRUCTURE_VALID_REVIEW_REQUIRED`; `training_approval=NOT_GRANTED`. A reproducible inclusion/exclusion ledger, source-identity adjudication and accepted leakage-safe group split are still required.
+
+### WKS-03 — QC remains PARTIAL
+
+- The 129-OID DR24 pilot preserves all raw epochs and applies two separate diagnostic policies: `catflags == 0` and `catflags < 32768`.
+- 33/129 OIDs change selected epoch counts or feature values between policies. The maximum selected-epoch delta is 246.
+- This is not enough to approve a production QC policy. Class-, filter-, cadence-, magnitude- and observation-count sensitivity still requires review.
+
+### WKS-04 — feature validation remains PARTIAL
+
+- The pinned extraction produced 258 feature records (129 OIDs × two QC policies) under the separate 56-slot schema `ztf-dr24-native-feature-v1`. Its source feature CSV SHA-256 is `ff508fdf3a9d4c1543183c449fa7a8961a7db13d712920cf85d52aad0cc2feb5`.
+- An independent calculation from the 52,347 raw epoch rows recomputed 22 basic photometric/cadence values for 251 eligible OID-policy rows. All 5,522 scalar comparisons matched at `rtol=2e-10`, `atol=2e-12`; seven rows were below the basic-feature minimum. This supports the tested basic-feature definitions only.
+- PR #376 adds the independent calculation as a reproducible script and regression tests. It also adds a SciPy weighted floating-mean Lomb–Scargle comparison for one deterministic eligible OID per source class under both QC policies. The exact-head source-backed periodicity audit has not yet completed.
+- The 56-slot matrix is filter-specific and has approximately 52.8% null values. The OIDs map to 41 catalogue source IDs across nine classes. No source grouping or physical identity is applied. This schema is not approved for model input.
+
+### WKS-05 through WKS-10 — no promotion
+
+WKS-05 remains BLOCKED because no labelled Preview 6 cohort and source-group split are approved. WKS-06, WKS-07 and WKS-09 retain experimental-only evidence. WKS-08 remains NOT_MET. WKS-10 remains NOT_VERIFIED. No model training, calibration, abstention acceptance, distinct anomaly validation or independent Preview 6 model evaluation was performed by this reassessment.
+
+**Status decision:** no WKS claim is promoted to PASS. Phase Alpha remains OPEN. Preserve the v0.2.0 baseline, the submitted acceptance criteria and all unresolved limitations.
