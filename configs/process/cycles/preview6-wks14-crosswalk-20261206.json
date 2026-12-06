@@ -43,7 +43,8 @@
     "phase_budgets_sum_to_total": true,
     "month_grid": "BLANK_NO_PHASE_START_OR_END_ASSIGNMENTS",
     "owner_review": "PENDING",
-    "dependency_audit": "RERUN_PENDING_ON_UPDATED_MAIN"
+    "dependency_audit": "PASS",
+    "ci": "PASS"
   },
   "validation": {
     "status": "NOT_VERIFIED",
@@ -51,7 +52,8 @@
     "evidence": [
       "docs/acceptance/PREVIEW6_WKS14_PHASE_CROSSWALK_2026-12-06.md",
       "docs/acceptance/PREVIEW6_WORKSHEET_ACCEPTANCE_EVIDENCE_MATRIX_2026-11-28.md",
-      "main commit 71ff2db08a21cab533a42497ad01ba257988609b: requirements.lock pins filelock==4.3.3"
+      "main commit 71ff2db08a21cab533a42497ad01ba257988609b: requirements.lock pins filelock==4.3.3",
+      "https://github.com/saeed92m/ztf-classifier/actions/runs/47632351859"
     ],
     "decision": "DOCUMENTARY_CROSSWALK_CREATED_NOT_ACCEPTED"
   },
@@ -72,13 +74,12 @@
     ]
   },
   "regression": {
-    "status": "NOT_VERIFIED",
+    "status": "PASS",
     "open_blockers": [
       "Owner review of the phase-to-evidence mapping.",
       "Evidence for all outputs in phases 1 through 4.",
       "Actual completion/deviation records supported by dated project evidence.",
-      "No dates or overlaps may be inferred from the blank month grid.",
-      "Rerun dependency audit on the updated main base and inspect the exact-head result."
+      "No dates or overlaps may be inferred from the blank month grid."
     ]
   },
   "decision": "REVISE",
@@ -88,6 +89,7 @@
     "The stated phase budgets are 1500, 1200, 1600 and 1200 million Rials.",
     "The total duration is 6 months and the total budget is 5500 million Rials.",
     "The month-by-month grid is blank; do not invent allocations.",
-    "WKS-14 remains PARTIAL until owner review and phase-output evidence are complete."
+    "WKS-14 remains PARTIAL until owner review and phase-output evidence are complete.",
+    "Exact-head PR CI, dependency audit, package build, runtime smoke tests and lifecycle gate passed on the updated main base."
   ]
 }
