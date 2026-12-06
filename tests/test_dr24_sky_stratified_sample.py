@@ -98,7 +98,9 @@ def test_build_sample_is_deterministic_and_has_one_oid_per_stratum(monkeypatch):
     )
     assert first["sampling_design"]["population_prevalence_estimation"] is False
     assert all(item["selection_candidate_count"] == 3 for item in first["objects"])
-    assert all(len(item["selection_candidate_oids_sha256"]) == 64 for item in first["objects"])
+    assert all(
+        len(item["selection_candidate_oids_sha256"]) == 64 for item in first["objects"]
+    )
     assert len(first["sampling_design"]["catalog_schema_sha256"]) == 64
     assert len(first["sampling_design"]["partition_pixels_sha256"]) == 64
     assert len(first["sampling_design"]["available_strata_sha256"]) == 64
