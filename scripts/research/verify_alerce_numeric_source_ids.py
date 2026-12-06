@@ -18,7 +18,7 @@ import time
 from collections import defaultdict
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
-from typing import Iterable
+from collections.abc import Iterable
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -258,7 +258,7 @@ def audit_numeric_source_ids(
             "missing_unique_tokens": len(gaia_missing_tokens),
             "missing_token_examples": [
                 {"token": token, "integer_value": value}
-                for token, value in list(sorted(gaia_missing_tokens.items()))[:25]
+                for token, value in sorted(gaia_missing_tokens.items())[:25]
             ],
             "identifier_type": "Gaia DR2 64-bit source_id",
             "source_documentation": (
