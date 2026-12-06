@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import json
-
 from scripts.research import reconcile_alerce_binary64_ids as recovery
 
 
