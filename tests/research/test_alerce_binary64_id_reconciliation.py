@@ -25,6 +25,14 @@ def test_decimal_rounding_interval_contains_original_integer():
     assert low <= source_id <= high
 
 
+def test_interval_includes_combined_decimal_and_binary64_rounding_error():
+    source_id = 1000000000000000512
+    token = "1.000000000000001e+18"
+    low, high = recovery._candidate_interval(token)
+
+    assert low <= source_id <= high
+
+
 def test_ambiguous_signature_is_not_resolved_by_arbitrary_integer_choice():
     token = "5.877425753775803e+17"
     catalogue = [
