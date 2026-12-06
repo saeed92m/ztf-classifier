@@ -333,7 +333,9 @@ def test_wks02_validator_rejects_numeric_id_report_that_overclaims_identity():
     numeric = _valid_numeric_id_fidelity()
     numeric["physical_source_identity"] = "CONFIRMED"
 
-    with pytest.raises(ValueError, match="source-native numeric ID verification report"):
+    with pytest.raises(
+        ValueError, match="source-native numeric ID verification report"
+    ):
         validate_reports(
             audit,
             crossmatch,
