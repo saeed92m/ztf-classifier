@@ -436,3 +436,276 @@ The official BTS page and TNS FAQ establish public access paths, but the pages i
 
 **Disposition:** high-value candidate for a transient-only independent test set; not approved for download, redistribution, training or Preview 6 acceptance until exact file rights, source identity and taxonomy are verified. No BTS data were downloaded or admitted in this review.
 
+
+
+## 15. Gaia DR4 variability classifier — new conditional weak-label lane (2026-12-05)
+
+Primary sources:
+- [Gaia DR4 documentation, release 1.0](https://gea.esac.esa.int/archive/documentation/GDR4/)
+- [Gaia DR4 Section 15.4 — General classification](https://gea.esac.esa.int/archive/documentation/GDR4/Data_analysis/chap_cu7var/sec_cu7var_cls/)
+- [Gaia@AIP table metadata: `gaiadr4.vari_classifier_result`](https://gaia.aip.de/metadata/gaiadr4/vari_classifier_result/)
+- Chornay et al., [Gaia Data Release 4: Supervised Classification of Variable Sources](https://arxiv.org/abs/2612.02893)
+
+Gaia DR4 documentation release 1.0 is dated 2026-11-30. Section 15.4 describes supervised classifier scores for 48 variability classes and subclasses for nearly 278 million candidate variables. A subset of approximately 26 million sources receives a single best-class assignment. The table has multiple rows per source where multiple classifiers are used. The Gaia@AIP metadata reports 315,099,329 rows, 54 columns, and a size of 69.9 GB.
+
+Relevant columns include `source_id`, `classifier_name`, `classifier_best_class_name`, `classifier_best_class_prob`, and `used_in_training`. The table is licensed CC BY-NC 3.0 IGO.
+
+**Correct role:** a separate weak-label/candidate-prioritisation lane for permitted non-commercial research. Preserve classifier identity, source-native class probabilities, and `used_in_training`. Exclude `used_in_training=true` from held-out comparison. Use one documented classifier/version per experiment. Do not treat `used_in_training=false` outputs as independent ground truth: the outputs remain supervised classifier results with inherited training-label and class-imbalance limitations.
+
+**Rights:** do not use these records in commercial training, product distributions, or a commercial model artifact unless the rights holder grants a separate applicable permission. The dataset's NC licence requires a separate rights lane.
+
+**Taxonomy:** Gaia's 48 class/subclass scheme does not map one-to-one to the frozen 15-class ALeRCE reference taxonomy. Store source-native labels and probabilities. Add a target class only after a domain specialist reviews the exact definition. Otherwise use `UNMAPPED`.
+
+**Disposition:** CONDITIONAL — weak-label/research only. Not independent evaluation and not a qualified training cohort for the current product.
+
+## 16. PLAsTiCC unblinded data — simulation-only lane (2026-12-05)
+
+Primary sources:
+- [PLAsTiCC unblinded dataset, Zenodo DOI 10.5281/zenodo.2539456](https://zenodo.org/records/2539456)
+- [PLAsTiCC challenge overview](https://plasticc.org/)
+- [PLAsTiCC dataset paper](https://arxiv.org/abs/1810.00001)
+
+The Zenodo record declares CC BY 4.0. The challenge describes realistic LSST simulations of transient and variable phenomena. It is not a set of observed ZTF sources.
+
+**Correct role:** test data adapters, feature/model interfaces, experiment manifests, grouped-split code, calibration, abstention, anomaly and explainability tooling in a simulation environment. Register every such experiment as `SIMULATION_ONLY`.
+
+**Prohibited claims:** do not use PLAsTiCC to claim real ZTF model performance, observational selection correction, real-sky anomaly discovery, or independent generalisation to DR24. Keep its taxonomy separate from the frozen 15-class project taxonomy unless a reviewed mapping exists.
+
+**Disposition:** APPROVED for clearly labelled software/method tests only. Not a real-data cohort and not a substitute for WKS-02 or WKS-10.
+
+## 17. OGLE variable-star catalogue terms — limited non-commercial lane (2026-12-05)
+
+Primary source:
+- [OGLE Atlas of Variable Star Light Curves — Terms of Use](https://ogle.astrouw.edu.pl/atlas/terms.html)
+
+The inspected terms state that content may be used only for non-commercial scientific or educational activities.
+
+**Correct role:** a separate specialist variable-star reference lane after exact catalogue/release pinning, label semantics review, object identity validation, and an applicable project-level non-commercial-use decision.
+
+Do not mix OGLE records into a commercial training cohort. Preserve the original OGLE class names and literature references. Map only exact, reviewed class definitions to the project's frozen taxonomy; otherwise use `UNMAPPED`.
+
+**Disposition:** CONDITIONAL — non-commercial scientific/educational use only. No OGLE rows were downloaded or admitted in this review.
+
+## 18. BTS dynamic-count update (2026-12-05)
+
+The official BTS overview is a dynamic page. The indexed result retrieved on 2026-12-05 reports 11,871 spectroscopically confirmed transients brighter than 19 mag: 11,727 supernovae and 144 other transients. This replaces the older approximate count in this register for current context only. It does not identify a frozen data release or prove that the current table may be redistributed or used for model training.
+
+The sample remains selection-limited and transient-focused. Use an immutable BTS/TNS snapshot for any experiment. Keep the spectroscopic classification lane separate from variable-star and ALeRCE reference lanes.
+
+## 19. Evidence update — source-backed workflow 47499531414 (2026-12-05)
+
+The following retrievals succeeded on main commit `56f502f70e82eaa03c36dc8fa58c643a27da4917`:
+
+- DR24 Objects Table: 150 unique OIDs, response SHA-256 `4cc5827cd077252ceca99af587e4091e5cb5b4e7ca00a45d0d3a07bbfaaa52c7`.
+- Live ALeRCE: 150 unique OIDs, response SHA-256 `5ecdeff0edc52bd7ba920acdf2a28847aa0ed7826d48c15671b1c3db493b8e7d`.
+- Frozen historical ALeRCE archive: MD5 `f0c8c47fb530613718a3cf0c4678a3e4`, SHA-256 `427c258d7c53d8709845818add42af71968887f81271b39e568ba7e384952878`; the three expected archive members were present.
+
+The DR24 smoke sample was selected lexicographically. All 150 rows came from one HATS spatial partition (`Norder=3, Npix=257`). The sample is suitable only for connectivity/schema checks. It is not sky-representative or suitable for population, feature, or model-performance claims.
+
+The live ALeRCE response contains eight classes and two classifier-version values (143 rows `lc_classifier_1.1.13`, 7 rows `hierarchical_rf_1.1.0`). It remains reference-system output and is not ground truth. The mixed versions require source interpretation before comparative use.
+
+**Status impact:** these results verify retrieval and content-addressed evidence only. They do not change WKS-01 from PARTIAL or WKS-02/WKS-05/WKS-10 from BLOCKED/NOT_VERIFIED. They do not approve training.
+
+See [Phase Alpha Think-Tank Decision Review — 2026-12-05](PHASE_ALPHA_THINK_TANK_DECISION_REVIEW_2026-12-05.md) for the complete decision, cross-match protocol, cohort criteria, and ordered execution plan.
+
+## 20. ASASSN-V 270-object DR24 association pilot — artifact reinspection (2026-12-05)
+
+Source PR: [#369](https://github.com/saeed92m/ztf-classifier/pull/369).  
+Workflow: [47496965657](https://github.com/saeed92m/ztf-classifier/actions/runs/47496965657).  
+Artifact: `wks02-asassn-v-dr24-candidate-audit`, ID `15923740873`, SHA-256 `08ebbf8d239188e2b23fa687d387002c5b13198635144833bc126e1a8df7d63f`.
+
+The artifact ZIP was downloaded again and its SHA-256 matched the GitHub artifact digest. All four contained files were independently hashed:
+
+| File | SHA-256 |
+|---|---|
+| `asassn_v_sample.csv` | `f42672d616f2e9103ad2580f8fd88534ec3e7c516a96b63da30ad2c0ce9a6f42` |
+| `dr24_candidate_rows.csv` | `470b4d8d629a6aab5a2b209e9ff78331fd4a07c15d7b69e2d5e175735b4d42e9` |
+| `dr24_selected_oid_candidates.csv` | `1bdded3d92b5d5a1d009c9f88e0b86f6aa2b0e2c4ebdebc94b913c0e1d4155d8` |
+| `manifest.json` | `1f34c1b20fe1bccead513c475eb664535eaac4faff57b65d04de7140c2b965f5` |
+
+Reinspection confirms:
+
+- The source scope is ASASSN-V only: 487,254 rows and 475,303 unique source IDs.
+- The audit excludes 81 IDs with conflicting class labels, leaving 475,222 eligible IDs.
+- The fixed sample contains 270 objects: 30 each from CEP, DSCT, EA, EW, M, ROT, RRAB, RRC and SR. Seed: `20261204`. Sample-ID SHA-256: `b89a539409f40516f23c8261d202ea1566fb3e6793cdf09019cd2ad3cc801a03`.
+- DR24 returned 1,714 candidate rows and 1,714 unique OIDs; query errors: zero.
+- 159/270 sources had a positional candidate within 10 arcsec. 120/270 had at least one candidate within 1 arcsec.
+- The primary selection retained 202 unique OIDs across 117 source groups: 113 g-band and 89 r-band OIDs. No selected OID was shared by multiple sampled source IDs.
+- Every selected association remains `POSITIONAL_CANDIDATE_NOT_CONFIRMED`. The manifest records `identity_approval=NOT_GRANTED` and `training_approval=NOT_GRANTED`.
+- No DR24 light curves were retrieved. No training, calibration or model evaluation was performed.
+
+The sample is class-stratified over nine ASASSN-V leaf classes. It is not a representative sample of all DR24 objects or the full 15-class project taxonomy. Positional agreement does not prove physical identity. No proper-motion propagation or independent astrophysical adjudication was performed.
+
+**Disposition:** this is a reproducible cross-match diagnostic and a useful source-native OID candidate list for future, label-blind DR24 ingestion/feature tests. It does not pass WKS-02, approve the source-to-OID associations, or authorize training. Keep the 81 conflicts, unmatched records and ambiguous associations visible.
+
+
+
+## 21. Preview 6 project use purpose — non-commercial research preview (2026-12-05)
+
+**Project Owner decision:** `NONCOMMERCIAL_RESEARCH_PREVIEW`.
+
+Preview 6 is intended for non-commercial scientific research and evaluation. This project-level decision narrows the intended use. It does not grant rights to any source and does not approve a dataset for training.
+
+### 21.1 Project-level restrictions
+
+- Do not use this research-preview workflow for paid services, commercial customer delivery, monetized outputs, or commercial model training.
+- Do not redistribute source datasets, derived datasets, model weights, or model artifacts unless the exact applicable licence or written permission allows that action.
+- Do not assume that a project-level non-commercial purpose overrides dataset-specific, upstream, institutional, or third-party terms.
+- Keep source provenance, licence evidence, label semantics, identity decisions and taxonomy mappings separate for each source.
+- Non-commercial permission does not establish scientific validity, physical identity, taxonomy compatibility, split integrity or training approval.
+
+### 21.2 Source-specific rights disposition under this purpose
+
+| Source lane | Current rights position | Scientific role | Preview 6 disposition |
+|---|---|---|---|
+| ZTF DR24 | Public archive access; exact reuse obligations and acknowledgement requirements remain applicable | Observation/photometry source, not a class-label source | Conditional ingestion; no labelled-cohort approval |
+| Gaia DR4 variability classifier | CC BY-NC 3.0 IGO | Weak-label/candidate-prioritisation only; not independent truth | Conditional non-commercial research lane; preserve classifier/version and training-use metadata |
+| OGLE | Terms inspected restrict use to non-commercial scientific or educational activities | Variable-star reference lane | Conditional; pin exact release and qualify identity/taxonomy |
+| StarEmbed / CSDR1 | StarEmbed declares MIT, but upstream CSDR1/VizieR rights and lineage remain unresolved | Seven-class exploratory benchmark candidate | Not approved for training until upstream terms and lineage are resolved |
+| LEAVES | Aggregate CC BY 4.0 statement does not resolve every upstream component; Gaia-derived components have NC terms | Multi-survey candidate reference | Component-level rights review required; no training approval |
+| BTS / TNS | Exact snapshot and third-party classification-file rights remain unverified | Spectroscopic transient reference candidate | Candidate lane only; no download, redistribution or training approval from this decision |
+| PLAsTiCC | Zenodo record declares CC BY 4.0 | Simulated LSST data for software/method tests | Simulation-only; never real-ZTF validation |
+| ALeRCE | Frozen historical reference and live classifier output have distinct provenance and use conditions | Historical/reference comparison; not independent ground truth | Keep separate from training unless exact rights and scientific gates are independently passed |
+
+This table records the current evidence and does not replace a source-specific legal review. Where rights are unresolved, the conservative disposition remains no training and no redistribution.
+
+### 21.3 Approval state
+
+- Project use purpose: `NONCOMMERCIAL_RESEARCH_PREVIEW` — **SET**.
+- Source-rights qualification: **INCOMPLETE**.
+- Approved labelled training cohort: **NONE**.
+- Preview 6 real-data training approval: **NOT_GRANTED**.
+- Independent evaluation cohort: **NOT_QUALIFIED**.
+- WKS-02: **BLOCKED**.
+- WKS-05: **BLOCKED**.
+- WKS-10: **NOT_VERIFIED**.
+
+The purpose decision does not change the frozen v0.2.0 baseline, the Preview 5.5 UI baseline, source acceptance criteria, or any scientific claim status. Phase Alpha remains **OPEN**.
+
+
+## 22. Non-commercial source-rights recheck — official records (2026-12-05)
+
+This section records a fresh public-source check after the Project Owner fixed the Preview 6 purpose to `NONCOMMERCIAL_RESEARCH_PREVIEW`. It does not replace legal advice or source-owner permission.
+
+### 22.1 Gaia DR4 variability-classifier table
+
+The Gaia@AIP metadata record for `gaiadr4.vari_classifier_result` explicitly declares **CC BY-NC 3.0 IGO**. It reports 315,099,329 rows and 54 columns. The schema includes `source_id`, `classifier_name`, `classifier_best_class_name`, `classifier_best_class_prob` and `used_in_training`.
+
+Source: https://gaia.aip.de/metadata/gaiadr4/vari_classifier_result/
+
+**Rights disposition:** consistent with the project's non-commercial research purpose, subject to licence conditions, attribution and any applicable upstream terms. Do not use for commercial activity. Do not redistribute extracts or derived artifacts without checking the licence and the exact proposed use.
+
+**Scientific disposition:** weak-label/candidate-prioritisation only. Preserve classifier identity and version. Keep `used_in_training=true` out of held-out evaluation. A Gaia classifier output is not independent ground truth. The table's large size also requires a bounded query plan; do not download the full table for this phase.
+
+### 22.2 OGLE Atlas
+
+The official OGLE terms state that the Atlas content may be used only for non-commercial scientific or educational activities. They request source attribution in presentations and citation of the relevant OGLE Collection of Variable Stars paper when light curves are used in scientific work.
+
+Source: https://ogle.astrouw.edu.pl/atlas/terms.html
+
+**Rights disposition:** the stated purpose is compatible with the project's non-commercial research scope, subject to those terms and any additional conditions from the data provider.
+
+**Scientific disposition:** conditional variable-star reference lane. Pin the exact catalogue/release, preserve native classes, qualify source identity and taxonomy, and keep it separate from any unrelated source split.
+
+### 22.3 ZTF/IRSA public-data terms
+
+IRSA states that most hosted public datasets have no usage restrictions. It also distinguishes proprietary/exclusive-access data and copyrighted datasets. It recommends appropriate acknowledgements and citations in publications.
+
+Source: https://irsa.ipac.caltech.edu/data_use_terms.html
+
+**Rights disposition:** public DR24 observations may be considered for non-commercial research, subject to the status of the exact dataset and required acknowledgements. The general IRSA statement is not a blanket licence for third-party catalogues or classification tables.
+
+**Scientific disposition:** DR24 remains the observation source. It does not provide class labels. Preserve release, table, time, photometry, quality and provenance semantics.
+
+### 22.4 Catalina Surveys periodic-variable catalogue (CSDR1)
+
+The CDS ReadMe identifies the Catalina Surveys periodic-variable catalogue, its publication, table files and catalogue class codes. The accessible record does not state a clear dataset-specific licence grant for reuse, redistribution or model training.
+
+Sources:
+- https://cdsarc.cds.unistra.fr/viz-bin/ReadMe/J/ApJS/213/9?format=html&tex=true
+- https://cds.unistra.fr/legals/
+
+**Rights disposition:** unresolved. The StarEmbed dataset card's MIT declaration does not, by itself, prove that all upstream CSDR1 catalogue material is cleared for every proposed use. Keep the StarEmbed/CSDR1 lane excluded from training until the dataset-specific rights are established.
+
+### 22.5 Result of the recheck
+
+- Gaia DR4: **CONDITIONAL — NON-COMMERCIAL WEAK-LABEL RESEARCH ONLY**.
+- OGLE: **CONDITIONAL — NON-COMMERCIAL SCIENTIFIC/EDUCATIONAL USE ONLY**.
+- ZTF DR24: **CONDITIONAL — PUBLIC OBSERVATION DATA; preserve dataset-specific terms and attribution**.
+- CSDR1/StarEmbed: **RIGHTS UNRESOLVED — NOT APPROVED**.
+- No source is approved as a Preview 6 training cohort by this recheck.
+- No data were downloaded and no training or model evaluation was performed.
+- WKS-02 remains **BLOCKED**; WKS-05 remains **BLOCKED**; WKS-10 remains **NOT_VERIFIED**.
+
+
+## 23. NonCommercial licence interpretation and company context (2026-12-05)
+
+Creative Commons explains that NonCommercial use is use not primarily intended for or directed toward commercial advantage or monetary compensation. Its guidance also states that the analysis depends on the purpose of the use, not simply on whether the reuser is an individual, non-profit or for-profit entity.
+
+Sources:
+- https://creativecommons.org/licenses/by-nc/3.0/igo/deed.en
+- https://wiki.creativecommons.org/NonCommercial_interpretation
+
+**Project control:** the Project Owner's `NONCOMMERCIAL_RESEARCH_PREVIEW` selection records the intended scope. It is not a legal ruling that every activity by the company or every future use of Preview 6 is non-commercial.
+
+Before using NC-licensed material in a company-owned workflow, document the actual purpose, beneficiaries, funding, access, distribution, and any intended downstream product or monetisation. If the work is primarily directed toward commercial advantage, or if the purpose is ambiguous, do not rely on the NC licence alone. Obtain written permission or a separate licence from the rights holder before ingestion for training, model-artifact creation, or distribution.
+
+This control applies in particular to Gaia DR4 classifier outputs and any Gaia-derived LEAVES component. OGLE's own terms also limit the Atlas to non-commercial scientific or educational activities. No source-specific permission is expanded by this section.
+
+**Disposition:** NC-source ingestion into a company-owned Preview 6 training pipeline remains **ON HOLD** until the specific activity is documented and its licence fit is reviewed. This does not block rights-compatible public observation data or clearly simulation-only engineering tests, subject to their own terms. WKS-02 and WKS-05 remain **BLOCKED**.
+
+
+## 24. OGLE Atlas versus OGLE Collection of Variable Stars — scope correction (2026-12-05)
+
+The earlier OGLE rights entry cited the **OGLE Atlas of Variable Star Light Curves** terms. Those terms explicitly restrict use of Atlas content to non-commercial scientific or educational activities. They must not be treated as proof that every downloadable dataset in the separate **OGLE Collection of Variable Stars (OCVS)** has identical terms.
+
+Official collection index:
+- https://ogle.astrouw.edu.pl/main/collections.html
+- https://ogle.astrouw.edu.pl/ogle/ogle4/OCVS/
+
+The OCVS index exposes distinct catalogue directories, identification tables, class-parameter tables, photometry files and paper/README records. The SMC RR Lyrae directory, for example, lists separate RRab, RRc and RRd catalogue files, an identification table and a 24 MB photometry archive. This is a technically bounded candidate for a future identity pilot. The directory listing and file sizes do not establish reuse rights.
+
+**Rights disposition:** OCVS dataset-specific terms remain **NOT VERIFIED**. Do not infer the Atlas terms apply to all OCVS files. Inspect the exact OCVS README and paper for the selected release and obtain written clarification if the data-use terms do not explicitly cover the proposed research, derived features, training and artifact retention.
+
+**Scientific disposition:** SMC RR Lyrae is a candidate for a small, class-specific identity and time-series semantics pilot only after rights clearance. It is not representative of the full 15-class taxonomy, and it cannot by itself satisfy WKS-02 or WKS-10.
+
+This section supersedes any broader interpretation of Section 17. The Atlas and OCVS must remain separate source records.
+
+
+## 23. Project Owner source-use and execution correction — 2026-12-05
+
+**Authority:** Project Owner instruction and `PHASE_ALPHA_OWNER_EXECUTION_ADDENDUM_2026-12-05.md`.
+
+This section supersedes earlier blanket wording in Sections 21–22 only where that wording requires a separate affirmative permission artifact for every public/free source or blocks non-commercial research by default. It does not erase a concrete licence restriction, unresolved upstream lineage, scientific eligibility requirement or redistribution restriction.
+
+### 23.1 Public-source rule
+
+- Use public/free astronomical data for the stated non-commercial research and laboratory prototype when published terms support that use.
+- Do not require a separate affirmative permission artifact for each source by default.
+- Record the exact release/revision, retrieval, source URL/DOI, file names, sizes, hashes, identifiers, published terms, attribution and intended use.
+- Do not infer commercial rights or redistribution rights from permission to conduct non-commercial research.
+- Keep a source excluded from an accepted cohort when its physical identity, taxonomy, quality, split or lineage evidence is insufficient. This is a scientific gate, not a per-source permission gate.
+
+### 23.2 Updated source dispositions
+
+| Source lane | Published terms and use in this cycle | Current disposition |
+|---|---|---|
+| ZTF DR24 public observations | Public archive observations for non-commercial scientific research; retain IRSA acknowledgement and exact release/provenance. Do not assume these terms cover third-party catalogues or classifier tables. | **RESEARCH USE ALLOWED** subject to exact release and acknowledgement; the 129-OID full-lightcurve pilot is complete, while sky-stratified population QC and physical identity validation remain open. |
+| Gaia DR4 astrometry | Declared CC BY-NC 3.0 IGO terms; used only for non-commercial positional/astrometric diagnostics in this cycle. Gaia classifier labels are not used. Attribute Gaia Collaboration and ESA/Gaia. | **NON-COMMERCIAL ASTROMETRY USE ALLOWED** under the published terms; no commercial use or redistribution is authorized here. |
+| StarEmbed / ZTF_40k | Dataset card declares MIT. The Project Owner authorizes a non-commercial experimental run under that declared licence. The source-generation lineage and upstream CSDR1/VizieR terms are not independently reconstructed. | **EXPERIMENTAL NON-COMMERCIAL RUN AUTHORIZED**. Keep lineage/rights risk open. Do not call it an accepted production cohort, independent ground truth or commercially cleared model. |
+| ASAS-SN candidate identifiers and positions | Pinned derivative candidate table from artifact 15459359384. The derivative artifact does not embed a complete source licence statement. Record original source attribution and hashes. Use only for non-commercial identity diagnostics; do not redistribute the source table. | **BOUNDED RESEARCH DIAGNOSTIC**. Positional candidates only; no physical identity approval. |
+| LEAVES DR1 | Aggregate CC BY 4.0 statement does not resolve every upstream component. Gaia-derived components retain their separate NC terms. | No change: component-level provenance and identity review remain required before use in an accepted cohort. |
+| BTS/TNS | Exact snapshot and dataset-specific reuse terms remain unverified. | No change: candidate reference lane only; do not download or train until the exact source terms and identity are established. |
+| ALeRCE | Live classifier output and frozen historical reference retain separate provenance. Labels are catalogue-derived, not independent ground truth. | Reference/benchmark lane only unless a separate, documented scientific role is qualified. |
+
+### 23.3 Approval and scientific status
+
+- Per-source affirmative permission: **NOT REQUIRED BY DEFAULT** for public/free sources whose published terms support the stated non-commercial research use.
+- StarEmbed experimental training: **AUTHORIZED FOR NON-COMMERCIAL RESEARCH**, with the upstream lineage and rights caveat above.
+- Gaia DR4 astrometric candidate search: **AUTHORIZED FOR NON-COMMERCIAL RESEARCH** under the published CC BY-NC 3.0 IGO terms.
+- Accepted production cohort: **NOT APPROVED**. Source lineage, identity, taxonomy and independent evaluation remain open.
+- Commercial model training, commercial deployment and redistribution: **NOT AUTHORIZED BY THIS DECISION**.
+- External specialist sign-off: **NOT A PREVIEW 6 PROTOTYPE PREREQUISITE**. Use the internal 16-role review now; external review may follow prototype delivery.
+- CPVS membership discrepancy: **SEPARATE SCIENTIFIC AUDIT**. It does not block Preview 6 acceptance, but it remains open until a reproducible root cause is established.
+
+Historical statements in Sections 21–22 remain part of the audit trail. Where they conflict with this owner decision, this Section 23 and the dated Owner Execution Addendum control the current execution scope.

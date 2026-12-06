@@ -1,0 +1,132 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "phase-alpha-16-role-internal-review-20261205",
+  "objective": "Complete the internal 16-role scientific and engineering red-team review using the project's exact role definitions and the current verified repository/workflow evidence. Record findings without implying actual external participation.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Uploaded project source: تعیین اعضای اتاق فکر.txt",
+      "status": "VERIFIED",
+      "detail": "Used the exact 16 role names and responsibilities from the project source."
+    },
+    {
+      "source": "PHASE_ALPHA_16_ROLE_INTERNAL_REVIEW_2026-12-05.md",
+      "status": "VERIFIED",
+      "detail": "Completed the role-by-role review, cross-cutting decisions and evidence-based next actions."
+    },
+    {
+      "source": "StarEmbed training artifact 15945303762",
+      "status": "VERIFIED",
+      "detail": "Downloaded and inspected. Includes one-seed model metrics, calibration, bootstrap intervals, conformal prediction, abstention, OOD and SHAP diagnostics."
+    },
+    {
+      "source": "Gaia DR4 and DR24 workflow records",
+      "status": "PARTIAL",
+      "detail": "Gaia candidate search and DR24 full-lightcurve pilot are running; neither establishes physical identity or representative DR24 QC yet."
+    },
+    {
+      "source": "Phase Alpha owner addendum and source qualification register Section 23",
+      "status": "VERIFIED",
+      "detail": "Applied the Owner's non-commercial public-source rule and external-review boundary."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "research/phase-alpha-think-tank-review-20261205",
+    "base_commit": "56f502f70e82eaa03c36dc8fa58c643a27da4917",
+    "head_commit_before_cycle_record": "77d448bdaba916569de52b9d048a099795f05493",
+    "pull_request": 372,
+    "scientific_baseline": "v0.2.0 unchanged.",
+    "desktop_baseline": "Preview 5.5 unchanged."
+  },
+  "expected_improvement": [
+    "Review all 16 defined scientific, data, ML, software, product, documentation and red-team roles.",
+    "Record exact evidence, limitations and required actions for each role.",
+    "Separate internal simulated role analysis from external human endorsement.",
+    "Give an evidence-based Alpha disposition and preserve unresolved blockers."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The review accurately reflects the inspected artifacts and workflow states. Some source-backed jobs remain in progress. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "The review references exact run IDs, artifact IDs, source hashes and branch PRs. It is a role-based internal analysis, not an independent external review. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "The review identifies open scientific blockers and does not approve a cohort or model. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "All 16 role areas were assessed, but several technical evidence tasks remain incomplete. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "The review preserves limitations and prevents unsupported PASS claims; owner disposition remains pending. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
+      }
+    },
+    "trade_off": "The 16-role framework provides structured internal challenge without delaying the prototype for external sign-off. It does not substitute for independent scientific evaluation or external human review."
+  },
+  "validation": {
+    "status": "BLOCKED",
+    "scientific_gate_affected": true,
+    "blocker": "Phase Alpha remains OPEN. The DR24 full-lightcurve pilot, Gaia–DR24 identity ledger, multi-seed evaluation, independent cross-survey validation and OOD/anomaly work remain incomplete.",
+    "evidence": [
+      "The review uses all 16 role definitions from the uploaded project source.",
+      "The StarEmbed experiment completed in workflow 47550493219 and artifact 15945303762.",
+      "The model is a seven-class, 52-feature experiment; it does not replace the 15-class, 42-feature v0.2.0 baseline.",
+      "RRd class-conditional conformal coverage is poor and OOD detection is weak.",
+      "Gaia DR4 returned 554 candidates for 41 sources; one source remains ambiguous; all are positional candidates.",
+      "The 129-OID DR24 full-lightcurve QC pilot is still running; the five-OID smoke had only filterid=1.",
+      "The production model registry enforces the 42-feature contract; direct registration of the experimental model would violate it.",
+      "The review explicitly states that it is not external human endorsement.",
+      "No WKS claim is promoted to PASS."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The StarEmbed source-generation lineage and upstream rights are not fully reconstructed.",
+      "The experimental training run has only one seed and no independent cross-survey evaluation.",
+      "RRd class-conditional conformal coverage is poor.",
+      "OOD discrimination is weak and does not establish astrophysical anomaly detection.",
+      "DR24 full-lightcurve QC and Gaia–DR24 physical identity work remain in progress.",
+      "No experimental model runtime integration exists; the production registry cannot accept a different feature/class contract."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "The 16-role review is useful as an internal red-team structure; it must not be presented as external participation.",
+      "The experimental StarEmbed model must remain separate from the frozen production model registry.",
+      "A model's marginal conformal coverage does not establish class-conditional coverage.",
+      "OOD detection is distinct from astrophysical anomaly discovery.",
+      "Positional cross-match candidates are not confirmed physical identities.",
+      "The five-OID DR24 smoke validates connectivity only, not population-level QC.",
+      "The Owner's instruction removes blanket per-source permission and external sign-off blockers, but it does not waive scientific evidence."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "Complete the 129-OID DR24 full-lightcurve QC and inspect the artifact.",
+      "Complete the Gaia–ASAS-SN–DR24 three-way positional association and preserve ambiguous cases.",
+      "Run at least two additional model seeds.",
+      "Complete an independent cross-survey evaluation with a traceable reference and taxonomy crosswalk.",
+      "Resolve StarEmbed source-generation lineage and upstream rights, or keep the dataset restricted to the current bounded experiment.",
+      "Investigate RRd class-conditional conformal undercoverage and weak OOD detection.",
+      "Complete the Alpha owner disposition after reviewing this internal report."
+    ],
+    "evidence": []
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "A12 internal role-based red-team review is complete; the Owner's final disposition is still pending.",
+    "The review is not external human endorsement.",
+    "External expert sign-off is not a prerequisite for delivery of the Preview 6 laboratory prototype.",
+    "Phase Alpha remains OPEN; no scientific PASS is granted.",
+    "No merge, release, tag or main-branch modification is authorized."
+  ]
+}
