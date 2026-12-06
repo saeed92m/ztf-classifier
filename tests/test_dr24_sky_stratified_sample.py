@@ -95,11 +95,7 @@ class MultiPartitionCatalog:
         self.reverse_pixels = reverse_pixels
 
     def get_healpix_pixels(self):
-        pixels = [
-            Pixel(4, cell * 4 + child)
-            for cell in range(12)
-            for child in (0, 1)
-        ]
+        pixels = [Pixel(4, cell * 4 + child) for cell in range(12) for child in (0, 1)]
         return list(reversed(pixels)) if self.reverse_pixels else pixels
 
     def get_partition(self, order, pixel):
@@ -187,7 +183,9 @@ def test_exact_positive_integer_preserves_int64_values_without_float_round_trip(
         exact_positive_integer("1.0011889729897435e+18", "OID")
         == 1_001_188_972_989_743_500
     )
-    with pytest.raises(ValueError, match="floating-point value exceeds exact integer range"):
+    with pytest.raises(
+        ValueError, match="floating-point value exceeds exact integer range"
+    ):
         exact_positive_integer(float(10_000_000_000_000_001), "OID")
 
 
