@@ -75,6 +75,34 @@ def test_load_sample_accepts_v3_sky_stratified_manifest(tmp_path):
     assert oids == [101, 102, 103]
 
 
+
+@pytest.mark.parametrize(
+    "schema",
+    [
+        "dr24-sky-stratified-200-lightcurve-sample-v1",
+        "dr24-sky-stratified-200-lightcurve-sample-v2",
+        "dr24-sky-stratified-200-lightcurve-sample-v3",
+    ],
+)
+def test_sky_stratified_schemas_use_sky_manifest(schema):
+    assert (
+        retrieval_manifest_name(schema)
+        == "dr24_sky_stratified200_retrieval_manifest.json"
+    )
+
+
+def test_legacy_stratified90_schema_uses_legacy_manifest():
+    assert (
+        retrieval_manifest_name("dr24-stratified-90-lightcurve-sample-v1")
+        == "dr24_stratified90_retrieval_manifest.json"
+    )
+
+
+def test_unknown_schema_has_no_manifest_name():
+    with pytest.raises(ValueError, match="unsupported DR24 sample schema"):
+        retrieval_manifest_name("unknown-schema")
+
+
 def test_load_sample_accepts_pinned_small_sample(tmp_path):
     payload = {
         "schema_version": "dr24-stratified-90-lightcurve-sample-v1",
