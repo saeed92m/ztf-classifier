@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import random
 import sys
 from types import SimpleNamespace
 
@@ -23,12 +24,11 @@ class Pixel:
 
 
 class FakeCellCatalog:
-    def __init__(self, cell: int, reverse_rows: bool):
+    def __init__(self, cell: int):
         self.cell = cell
-        self.reverse_rows = reverse_rows
 
-    def compute(self, progress_bar: bool = False):
-        assert progress_bar is False
+    def random_sample(self, n: int, seed: int):
+        assert n == 1
         rows = [
             {
                 "oid": oid_base + self.cell,
@@ -40,9 +40,7 @@ class FakeCellCatalog:
             }
             for oid_base in (100000, 200000, 300000)
         ]
-        if self.reverse_rows:
-            rows.reverse()
-        return pd.DataFrame(rows)
+        return pd.DataFrame([random.Random(seed).choice(rows)])
 
 
 class FakeCatalog:
@@ -59,18 +57,17 @@ class FakeCatalog:
     def get_partition(self, order, pixel):
         assert order == 3
         self.partition_calls += 1
-        return FakeCellCatalog(pixel, reverse_rows=self.partition_calls % 2 == 0)
+        return FakeCellCatalog(pixel)
 
 
 class FakeSubpartitionCatalog:
-    def __init__(self, order: int, pixel: int, reverse_rows: bool):
+    def __init__(self, order: int, pixel: int):
         self.order = order
         self.pixel = pixel
-        self.reverse_rows = reverse_rows
         self.cell = pixel >> (2 * (order - 3))
 
-    def compute(self, progress_bar: bool = False):
-        assert progress_bar is False
+    def random_sample(self, n: int, seed: int):
+        assert n == 1
         healpix29 = (self.pixel << (2 * (29 - self.order))) + 1
         rows = [
             {
@@ -83,9 +80,7 @@ class FakeSubpartitionCatalog:
             }
             for oid_base in (10_000_000_000_000_000, 20_000_000_000_000_000)
         ]
-        if self.reverse_rows:
-            rows.reverse()
-        return pd.DataFrame(rows)
+        return pd.DataFrame([random.Random(seed).choice(rows)])
 
 
 class MultiPartitionCatalog:
@@ -100,7 +95,7 @@ class MultiPartitionCatalog:
 
     def get_partition(self, order, pixel):
         assert order == 4
-        return FakeSubpartitionCatalog(order, pixel, reverse_rows=pixel % 2 == 1)
+        return FakeSubpartitionCatalog(order, pixel)
 
 
 def test_parent_cells_maps_nested_healpix_to_equal_area_parent():
@@ -139,10 +134,8 @@ def test_build_sample_is_deterministic_and_has_one_oid_per_stratum(monkeypatch):
         for item in first["objects"]
     )
     assert first["sampling_design"]["population_prevalence_estimation"] is False
-    assert all(item["selection_candidate_count"] == 3 for item in first["objects"])
-    assert all(
-        len(item["selection_candidate_oids_sha256"]) == 64 for item in first["objects"]
-    )
+    assert "random_sample" in first["sampling_design"]["selection_rule"]
+    assert all("selection_candidate_count" not in item for item in first["objects"])
     assert len(first["sampling_design"]["catalog_schema_sha256"]) == 64
     assert len(first["sampling_design"]["partition_pixels_sha256"]) == 64
     assert len(first["sampling_design"]["available_strata_sha256"]) == 64
