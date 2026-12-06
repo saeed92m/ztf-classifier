@@ -231,7 +231,12 @@ def _valid_reports() -> tuple[dict, dict, str]:
 def test_wks02_evidence_validator_accepts_complete_review_only_reports():
     audit, crossmatch, code_version = _valid_reports()
 
-    result = validate_reports(\n        audit,\n        crossmatch,\n        _valid_numeric_id_fidelity(),\n        code_version=code_version,\n    )
+    result = validate_reports(
+        audit,
+        crossmatch,
+        _valid_numeric_id_fidelity(),
+        code_version=code_version,
+    )
 
     assert result["status"] == "STRUCTURE_VALID_REVIEW_REQUIRED"
     assert result["training_approval"] == "NOT_GRANTED"
@@ -243,7 +248,12 @@ def test_wks02_evidence_validator_rejects_incomplete_or_relabelled_evidence():
     audit["published_model_feature_schema"]["model_input_feature_count"] = 151
 
     with pytest.raises(ValueError, match="model input feature count is not 152"):
-        validate_reports(audit, crossmatch, code_version=code_version)
+        validate_reports(
+            audit,
+            crossmatch,
+            _valid_numeric_id_fidelity(),
+            code_version=code_version,
+        )
 
 
 def test_wks02_evidence_validator_rejects_confirmed_identity_claim():
@@ -254,7 +264,12 @@ def test_wks02_evidence_validator_rejects_confirmed_identity_claim():
     crossmatch["result_sha256"] = _sha256_json(crossmatch)
 
     with pytest.raises(ValueError, match="positional-only interpretation"):
-        validate_reports(audit, crossmatch, code_version=code_version)
+        validate_reports(
+            audit,
+            crossmatch,
+            _valid_numeric_id_fidelity(),
+            code_version=code_version,
+        )
 
 
 def test_wks02_validator_rejects_claimed_source_native_identifier_fidelity():
@@ -264,7 +279,12 @@ def test_wks02_validator_rejects_claimed_source_native_identifier_fidelity():
     ] = True
 
     with pytest.raises(ValueError, match="numeric identifier fidelity risk"):
-        validate_reports(audit, crossmatch, code_version=code_version)
+        validate_reports(
+            audit,
+            crossmatch,
+            _valid_numeric_id_fidelity(),
+            code_version=code_version,
+        )
 
 
 def test_wks02_validator_rejects_approved_split_key_before_identifier_fidelity():
@@ -272,7 +292,12 @@ def test_wks02_validator_rejects_approved_split_key_before_identifier_fidelity()
     audit["labelled_set"]["source_id_pair_crosswalk"]["split_key_approval"] = "APPROVED"
 
     with pytest.raises(ValueError, match="namespaced source/id_source"):
-        validate_reports(audit, crossmatch, code_version=code_version)
+        validate_reports(
+            audit,
+            crossmatch,
+            _valid_numeric_id_fidelity(),
+            code_version=code_version,
+        )
 
 
 def test_wks02_numeric_id_value_fidelity_does_not_claim_physical_identity():
