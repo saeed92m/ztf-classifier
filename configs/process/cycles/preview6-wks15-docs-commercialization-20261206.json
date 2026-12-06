@@ -44,7 +44,8 @@
     "software_registration_preparation": "NOT_STARTED",
     "commercialization_preparation": "PARTIAL",
     "preview6_documentation_package": "NOT_COMPLETE",
-    "dependency_audit": "RERUN_PENDING_ON_UPDATED_MAIN"
+    "dependency_audit": "PASS",
+    "ci": "PASS"
   },
   "validation": {
     "status": "NOT_VERIFIED",
@@ -54,7 +55,8 @@
       "docs/DOCUMENTATION_INDEX.md",
       ".github/release-notes/desktop-v0.1.0-preview.6.md",
       "pyproject.toml",
-      "main commit 71ff2db08a21cab533a42497ad01ba257988609b: requirements.lock pins filelock==4.3.3"
+      "main commit 71ff2db08a21cab533a42497ad01ba257988609b: requirements.lock pins filelock==4.3.3",
+      "https://github.com/saeed92m/ztf-classifier/actions/runs/47632356575"
     ],
     "release_authorization": "NOT_GRANTED",
     "commercial_use_authorization": "NOT_GRANTED"
@@ -79,7 +81,7 @@
     ]
   },
   "regression": {
-    "status": "NOT_VERIFIED",
+    "status": "PASS",
     "open_blockers": [
       "Update user and developer documents against the exact accepted Preview 6 build.",
       "Create a Preview 6 data card only after the labelled cohort is accepted.",
@@ -89,8 +91,7 @@
       "Generate a release-specific SBOM.",
       "Complete support, upgrade, rollback and target-machine acceptance instructions.",
       "Prepare and review the software-registration dossier.",
-      "Obtain written distribution and commercialization decisions before publication.",
-      "Rerun dependency audit on the updated main base and inspect the exact-head result."
+      "Obtain written distribution and commercialization decisions before publication."
     ]
   },
   "decision": "REVISE",
@@ -99,6 +100,7 @@
     "The public repository status does not establish a public software licence.",
     "The Preview 6 release-note draft remains NO-GO.",
     "A source-specific data-rights review is required before distribution.",
-    "Do not publish or commercially distribute Preview 6 without owner approval and complete acceptance evidence."
+    "Do not publish or commercially distribute Preview 6 without owner approval and complete acceptance evidence.",
+    "Exact-head PR CI, dependency audit, package build, runtime smoke tests and lifecycle gate passed on the updated main base."
   ]
 }
