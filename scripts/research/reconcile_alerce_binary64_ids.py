@@ -125,11 +125,14 @@ def _resolve_row(row: dict, catalogue: list[dict]) -> tuple[dict | None, dict]:
 
     if math.isfinite(row["ra"]) and math.isfinite(row["dec"]):
         ranked = sorted(
-            (
-                _separation_arcsec(row["ra"], row["dec"], item["ra"], item["dec"]),
-                item,
-            )
-            for item in pool
+            [
+                (
+                    _separation_arcsec(row["ra"], row["dec"], item["ra"], item["dec"]),
+                    item,
+                )
+                for item in pool
+            ],
+            key=lambda pair: pair[0],
         )
     else:
         ranked = []
