@@ -117,7 +117,12 @@ def test_apply_reconciliation_preserves_direct_audit_and_never_approves_physical
     result = recovery.apply_reconciliation(base, reconciliation)
 
     assert result["source_native_numeric_id_value_fidelity"] == "VERIFIED"
-    assert result["source_checks"]["Oh2015"]["direct_exact_membership"]["missing_unique_tokens"] == 2
+    assert (
+        result["source_checks"]["Oh2015"]["direct_exact_membership"][
+            "missing_unique_tokens"
+        ]
+        == 2
+    )
     assert result["source_checks"]["Oh2015"]["matched_unique_tokens"] == 3
     assert result["physical_source_identity"] == "NOT_ESTABLISHED"
     assert result["training_cohort_approval"] == "NOT_GRANTED"
