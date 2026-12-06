@@ -36,7 +36,8 @@ The four phase budgets sum to the worksheet total: 1,500 + 1,200 + 1,600 + 1,200
 
 **Verified or recorded evidence**
 - Public DR24 HATS ingestion and bounded source retrieval code exist.
-- The previous 200-OID retrieval run returned 200/200 OIDs and completed 20/20 batches. Its QC artifact was inspected.
+- A previous bounded 200-OID retrieval run returned 200/200 OIDs and completed 20/20 batches. Treat this as a historical sample result, not evidence for the current sampler revision.
+- PR #385 now contains sampler v3. Its deterministic sampling/QC contract tests pass on the current head; the live DR24 sample-generation and retrieval job is still running.
 - ALeRCE Zenodo v1 archive acquisition and structural audit are recorded in the source audit artifact from workflow run 47588130753.
 - The ALeRCE labelled table contains 123,496 rows and 15 classes.
 - A source-ID audit found 5,699 namespaced external source-ID pairs that map to multiple ALeRCE OIDs.
@@ -46,9 +47,10 @@ The four phase budgets sum to the worksheet total: 1,500 + 1,200 + 1,600 + 1,200
 **Current disposition:** PARTIAL.
 
 **Outstanding evidence**
-- Complete source-native identifier checks and inspect their result artifact.
+- Complete the corrected source-native identifier checks in PR #388 and inspect the resulting evidence artifact.
+- Complete the fixed-sample DR24 identity crossmatch and review ambiguous/unmatched associations.
 - Establish a defensible source-group and ambiguity policy.
-- Complete same-commit repeatability tests for DR24 sampler v3.
+- Complete same-commit repeatability tests and live DR24 QC for sampler v3 in PR #385.
 - Complete real-data QC and feature numerical reference tests.
 - Approve a labelled cohort before model training.
 
@@ -98,5 +100,6 @@ The source worksheet is preserved unchanged in the project records. Its SHA-256 
 
 Relevant evidence locations:
 - Full worksheet acceptance target: docs/acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md
-- Current Phase Alpha source-ID audit continuation: https://github.com/saeed92m/ztf-classifier/pull/384
-- Current Phase Alpha DR24 sampler v3 continuation: https://github.com/saeed92m/ztf-classifier/pull/385
+- Current Phase Alpha source-ID and identity audit: https://github.com/saeed92m/ztf-classifier/pull/388
+- Current Phase Alpha labelled-source rights register: https://github.com/saeed92m/ztf-classifier/pull/389
+- Current Phase Alpha DR24 sampler v3: https://github.com/saeed92m/ztf-classifier/pull/385
