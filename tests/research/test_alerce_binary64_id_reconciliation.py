@@ -1,0 +1,79 @@
+from __future__ import annotations
+
+import json
+
+from scripts.research import reconcile_alerce_binary64_ids as recovery
+
+
+def test_binary64_signature_recovers_exact_source_native_integer():
+    source_id = 587742575377580240
+    token = format(float(source_id), ".17g")
+
+    chosen, diagnostic = recovery._resolve_token(
+        [{"token": token, "ra": 206.619265125281, "dec": 17.616487302809}],
+        [{"id": source_id, "ra": 206.61926, "dec": 17.61650}],
+    )
+
+    assert chosen["id"] == source_id
+    assert diagnostic["status"] == "UNIQUE_BINARY64_SIGNATURE"
+    assert diagnostic["coordinate_corroborated_within_1arcsec"] is True
+
+
+def test_decimal_rounding_interval_contains_original_integer():
+    source_id = 587742575377580240
+    token = "5.877425753775803e+17"
+    low, high = recovery._candidate_interval(token)
+
+    assert low <= source_id <= high
+
+
+def test_ambiguous_signature_is_not_resolved_by_arbitrary_integer_choice():
+    token = "5.877425753775803e+17"
+    catalogue = [
+        {"id": 587742575377580240, "ra": 206.61926, "dec": 17.61650},
+        {"id": 587742575377580241, "ra": 206.61926, "dec": 17.61650},
+    ]
+
+    chosen, diagnostic = recovery._resolve_token(
+        [{"token": token, "ra": 206.619265125281, "dec": 17.616487302809}],
+        catalogue,
+    )
+
+    assert chosen is None
+    assert diagnostic["status"] == "AMBIGUOUS_COORDINATE_MATCH"
+
+
+def test_apply_reconciliation_preserves_direct_audit_and_never_approves_physical_identity():
+    base = {
+        "source_checks": {
+            name: {
+                "status": "MISSING_SOURCE_IDS",
+                "matched_unique_tokens": 1,
+                "missing_unique_tokens": 2,
+                "unparseable_rows": 0,
+            }
+            for name in ("Oh2015", "GAIADR2VS")
+        }
+    }
+    reconciliation = {
+        "schema_version": "alerce-binary64-source-id-reconciliation-v1",
+        "method": "test exact source recovery",
+        "source_reports": {
+            name: {
+                "status": "RECOVERED_ALL_UNIQUE",
+                "recovered_unique_tokens": 3,
+                "unresolved_unique_tokens": 0,
+                "coordinate_corroborated_tokens_within_1arcsec": 2,
+            }
+            for name in ("Oh2015", "GAIADR2VS")
+        },
+        "source_native_numeric_id_value_fidelity": "VERIFIED",
+    }
+
+    result = recovery.apply_reconciliation(base, reconciliation)
+
+    assert result["source_native_numeric_id_value_fidelity"] == "VERIFIED"
+    assert result["source_checks"]["Oh2015"]["direct_exact_membership"]["missing_unique_tokens"] == 2
+    assert result["source_checks"]["Oh2015"]["matched_unique_tokens"] == 3
+    assert result["physical_source_identity"] == "NOT_ESTABLISHED"
+    assert result["training_cohort_approval"] == "NOT_GRANTED"
