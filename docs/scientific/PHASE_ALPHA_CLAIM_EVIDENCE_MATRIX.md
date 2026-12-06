@@ -230,8 +230,11 @@ Cycle record: [DR24 native-feature independent audit](../process/cycles/phase-al
 ### WKS-03 — QC remains PARTIAL
 
 - The 129-OID DR24 pilot preserves all raw epochs and applies two separate diagnostic policies: `catflags == 0` and `catflags < 32768`.
-- 33/129 OIDs change selected epoch counts or feature values between policies. The maximum selected-epoch delta is 246.
-- This is not enough to approve a production QC policy. Class-, filter-, cadence-, magnitude- and observation-count sensitivity still requires review.
+- A checksum-pinned analysis of the QC comparison artifact (cycle `phase-alpha-dr24-qc-policy-sensitivity-reassessment-20261206`) found changes for 33/129 OIDs (25.58%). The median selected-epoch delta is 0; P75 is 1, P90 is 7.4, P95 is 38.8 and the maximum is 246. The summed per-OID epoch delta is 1,050.
+- Sensitivity differs by filter: 23/64 `zr` OIDs (35.94%) changed, compared with 10/65 `zg` OIDs (15.38%). The maximum deltas were 246 (`zr`) and 124 (`zg`).
+- Class-level changed OID counts were CEP 5/12, DSCT 2/11, EA 4/18, EW 6/20, M 2/4, ROT 4/10, RRAB 1/12, RRC 5/31 and SR 4/11. These are descriptive pilot values, not class prevalence estimates.
+- Periodicity eligibility increased from 108/129 under `strict_clean` to 109/129 under `likely_usable`; one OID became eligible and none lost eligibility in this sample.
+- The median delta hides a material upper tail. This diagnostic sample is source-selected, so it cannot approve either production QC policy. Flag-combination, magnitude, cadence, survey-context and broader selection-sensitivity work remains required.
 
 ### WKS-04 — feature validation remains PARTIAL
 
