@@ -7,14 +7,28 @@ def test_binary64_signature_recovers_exact_source_native_integer():
     source_id = 587742575377580240
     token = format(float(source_id), ".17g")
 
-    chosen, diagnostic = recovery._resolve_token(
-        [{"token": token, "ra": 206.619265125281, "dec": 17.616487302809}],
+    chosen, diagnostic = recovery._resolve_row(
+        {"token": token, "ra": 206.619265125281, "dec": 17.616487302809},
         [{"id": source_id, "ra": 206.61926, "dec": 17.61650}],
     )
 
     assert chosen["id"] == source_id
     assert diagnostic["status"] == "UNIQUE_BINARY64_SIGNATURE"
     assert diagnostic["all_rows_coordinate_corroborated_within_1arcsec"] is True
+
+
+def test_unique_binary64_signature_does_not_require_coordinate_fields():
+    source_id = 587742575377580240
+    token = format(float(source_id), ".17g")
+
+    chosen, diagnostic = recovery._resolve_row(
+        {"token": token, "ra": float("nan"), "dec": float("nan")},
+        [{"id": source_id, "ra": 206.61926, "dec": 17.61650}],
+    )
+
+    assert chosen["id"] == source_id
+    assert diagnostic["status"] == "UNIQUE_BINARY64_SIGNATURE"
+    assert diagnostic["coordinate_separation_arcsec_min"] is None
 
 
 def test_decimal_rounding_interval_contains_original_integer():
@@ -40,13 +54,37 @@ def test_ambiguous_signature_is_not_resolved_by_arbitrary_integer_choice():
         {"id": 587742575377580241, "ra": 206.61926, "dec": 17.61650},
     ]
 
-    chosen, diagnostic = recovery._resolve_token(
-        [{"token": token, "ra": 206.619265125281, "dec": 17.616487302809}],
+    chosen, diagnostic = recovery._resolve_row(
+        {"token": token, "ra": 206.619265125281, "dec": 17.616487302809},
         catalogue,
     )
 
     assert chosen is None
     assert diagnostic["status"] == "AMBIGUOUS_COORDINATE_MATCH"
+
+
+def test_identical_rounded_tokens_can_resolve_to_different_source_ids_per_row():
+    token = "5.877425753775803e+17"
+    first_id = 587742575377580240
+    second_id = 587742575377580320
+    catalogue = [
+        {"id": first_id, "ra": 206.61926, "dec": 17.61650},
+        {"id": second_id, "ra": 206.70000, "dec": 17.70000},
+    ]
+
+    first, first_diagnostic = recovery._resolve_row(
+        {"token": token, "ra": 206.619265, "dec": 17.616487},
+        catalogue,
+    )
+    second, second_diagnostic = recovery._resolve_row(
+        {"token": token, "ra": 206.700005, "dec": 17.699987},
+        catalogue,
+    )
+
+    assert first["id"] == first_id
+    assert second["id"] == second_id
+    assert first_diagnostic["status"] == "UNIQUE_COORDINATE_DISAMBIGUATION"
+    assert second_diagnostic["status"] == "UNIQUE_COORDINATE_DISAMBIGUATION"
 
 
 def test_apply_reconciliation_preserves_direct_audit_and_never_approves_physical_identity():
