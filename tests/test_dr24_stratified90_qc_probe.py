@@ -58,6 +58,22 @@ def test_load_sample_rejects_duplicate_or_unsorted_oids(tmp_path):
         load_sample(path)
 
 
+def test_load_sample_accepts_v3_sky_stratified_manifest(tmp_path):
+    payload = {
+        "schema_version": "dr24-sky-stratified-200-lightcurve-sample-v3",
+        "sample_id": "test-v3",
+        "oid_count": 3,
+        "oids": [101, 102, 103],
+    }
+    path = tmp_path / "sample-v3.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+    loaded, oids = load_sample(path)
+
+    assert loaded["schema_version"] == "dr24-sky-stratified-200-lightcurve-sample-v3"
+    assert oids == [101, 102, 103]
+
+
 def test_load_sample_accepts_pinned_small_sample(tmp_path):
     payload = {
         "schema_version": "dr24-stratified-90-lightcurve-sample-v1",
