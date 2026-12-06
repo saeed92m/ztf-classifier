@@ -39,6 +39,17 @@
     "reliability": {
       "status": "NOT_VERIFIED",
       "reason": "The v3 source-backed full-lightcurve QC run and artifact inspection are pending."
+    },
+    "metrics": {
+      "reproducibility": {
+        "status": "NOT_MEASURED"
+      },
+      "coverage": {
+        "status": "NOT_MEASURED"
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED"
+      }
     }
   },
   "failure_analysis": {
@@ -49,7 +60,7 @@
     "correction": "Sort each stratum's (partition_order, partition_pixel) pairs before seeded shuffle. Version the sampling design as v3. Use exact integer parsing for OIDs and ngoodobsrel."
   },
   "validation": {
-    "status": "IN_PROGRESS",
+    "status": "NOT_VERIFIED",
     "scientific_gate_affected": true,
     "required_evidence": [
       "Exact-head unit tests pass, including reversed partition enumeration and row order.",
@@ -64,10 +75,16 @@
       "No labelled-cohort approval.",
       "No model training or inference.",
       "No baseline change, merge, release or publication."
+    ],
+    "blocker": "The v3 source-backed full-lightcurve QC run and a second same-commit run are pending.",
+    "evidence": [
+      "scripts/research/build_dr24_sky_stratified_sample.py",
+      "tests/test_dr24_sky_stratified_sample.py",
+      "configs/process/cycles/phase-alpha-dr24-sky-stratified-200-v3-determinism-20261206.json"
     ]
   },
   "regression": {
-    "status": "IN_PROGRESS",
+    "status": "NOT_VERIFIED",
     "evidence": [
       "Added exact_positive_integer to avoid float round-trips for OIDs.",
       "Canonicalized HATS partition order before seeded shuffle.",
@@ -90,5 +107,20 @@
     "ZTF OIDs are defined per filter, field and quadrant; they are not unique astrophysical sources.",
     "A spatially balanced sample is not a population-probability sample.",
     "No model training or baseline change is authorized from this diagnostic sample."
-  ]
+  ],
+  "previous_knowledge_consumed": [
+    "Earlier 200-OID runs each returned 200 OIDs and completed all 20 batches.",
+    "The earlier runs used different sampler revisions and therefore do not prove same-code repeatability.",
+    "HATS partition enumeration order is not guaranteed to be stable.",
+    "ZTF OIDs are integer identifiers and must not be routed through binary floating point."
+  ],
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "A fixed RNG seed does not guarantee invariant selection if the input partition order is not canonical.",
+      "Sorting the partition tuples before the seeded shuffle removes this provider-order dependency.",
+      "Exact integer parsing prevents silent OID changes through float conversion.",
+      "A source-backed repeat at the same commit is still required to verify the implementation."
+    ]
+  }
 }
