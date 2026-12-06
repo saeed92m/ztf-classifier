@@ -123,6 +123,7 @@ def load_sample(path: Path) -> tuple[dict[str, Any], list[int]]:
         "dr24-stratified-90-lightcurve-sample-v1",
         "dr24-sky-stratified-200-lightcurve-sample-v1",
         "dr24-sky-stratified-200-lightcurve-sample-v2",
+        "dr24-sky-stratified-200-lightcurve-sample-v3",
     }
     if payload.get("schema_version") not in supported_schemas:
         raise ValueError("unsupported DR24 sample manifest schema")
