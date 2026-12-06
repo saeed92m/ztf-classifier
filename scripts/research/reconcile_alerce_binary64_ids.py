@@ -326,16 +326,69 @@ def reconcile(labelled_csv: Path, oh2015_table: Path) -> dict:
     }
 
 
+def apply_reconciliation(base_report: dict, reconciliation: dict) -> dict:
+    """Preserve direct exact-match results and add independently recovered IDs."""
+    source_checks = base_report.get("source_checks", {})
+    recovery_checks = reconciliation.get("source_reports", {})
+    all_verified = bool(recovery_checks)
+    for name in ("Oh2015", "GAIADR2VS"):
+        recovery = recovery_checks.get(name)
+        direct = source_checks.get(name)
+        if not isinstance(recovery, dict) or not isinstance(direct, dict):
+            all_verified = False
+            continue
+        direct["direct_exact_membership"] = {
+            "status": direct.get("status"),
+            "matched_unique_tokens": direct.get("matched_unique_tokens"),
+            "missing_unique_tokens": direct.get("missing_unique_tokens"),
+        }
+        direct["recovery_method"] = reconciliation.get("method")
+        direct["recovered_unique_tokens"] = recovery.get("recovered_unique_tokens", 0)
+        direct["unresolved_unique_tokens_after_recovery"] = recovery.get("unresolved_unique_tokens", 0)
+        direct["coordinate_corroborated_tokens_within_1arcsec"] = recovery.get(
+            "coordinate_corroborated_tokens_within_1arcsec", 0
+        )
+        if recovery.get("status") == "RECOVERED_ALL_UNIQUE":
+            direct["status"] = "MATCHED_ALL"
+            direct["matched_unique_tokens"] = recovery["recovered_unique_tokens"]
+            direct["missing_unique_tokens"] = 0
+        else:
+            direct["status"] = "MISSING_OR_UNPARSEABLE_IDS" if name == "Oh2015" else "MISSING_SOURCE_IDS"
+            direct["matched_unique_tokens"] = recovery.get("recovered_unique_tokens", 0)
+            direct["missing_unique_tokens"] = recovery.get("unresolved_unique_tokens", 0)
+            all_verified = False
+    base_report["source_native_numeric_id_value_fidelity"] = (
+        "VERIFIED" if all_verified else "NOT_VERIFIED"
+    )
+    base_report["physical_source_identity"] = "NOT_ESTABLISHED"
+    base_report["training_cohort_approval"] = "NOT_GRANTED"
+    base_report["binary64_reconciliation"] = {
+        "schema_version": reconciliation.get("schema_version"),
+        "source_native_numeric_id_value_fidelity": reconciliation.get(
+            "source_native_numeric_id_value_fidelity"
+        ),
+        "coordinate_corroboration_is_not_physical_identity": True,
+    }
+    return base_report
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--csv", required=True, type=Path)
     parser.add_argument("--oh2015-table", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--numeric-id-fidelity", required=True, type=Path)
     args = parser.parse_args()
     result = reconcile(args.csv, args.oh2015_table)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    base_report = json.loads(args.numeric_id_fidelity.read_text(encoding="utf-8"))
+    updated_report = apply_reconciliation(base_report, result)
+    args.numeric_id_fidelity.write_text(
+        json.dumps(updated_report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     print(json.dumps({key: value for key, value in result.items() if key != "mappings"}, indent=2, sort_keys=True))
+    print("Updated numeric source-ID fidelity report:", updated_report["source_native_numeric_id_value_fidelity"])
 
 
 if __name__ == "__main__":
