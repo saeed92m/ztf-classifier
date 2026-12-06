@@ -11,7 +11,8 @@ Select the published **ALeRCE Light Curve Classifier labelled set, Zenodo record
 
 Canonical record: https://doi.org/10.5281/zenodo.4279623  
 Record: https://zenodo.org/records/4279623  
-Expected archive: `files_for_lc_classifier_SanchezSaez2020.tar.gz` (publisher record reports 1.1 GB; MD5 on record: `f0c8c47fb530613718a3cf0c4678a3e4`).  
+Expected archive: `files_for_lc_classifier_SanchezSaez2020.tar.gz` (exact publisher size: `1,121,636,335` bytes; MD5: `f0c8c47fb530613718a3cf0c4678a3e4`).  
+Zenodo record metadata: published `2020-11-18`, modified `2021-02-19`, dataset-level licence `CC-BY-4.0`.  
 Relevant member: `labeled_set_lc_classifier_SanchezSaez_2020.csv`.
 
 This is a source-selection decision, **not approval of the downloaded cohort, not a declaration that all labels are ground truth, and not authorization to train before the qualification gates below pass**.
@@ -22,13 +23,13 @@ This is a source-selection decision, **not approval of the downloaded cohort, no
 2. It was built for the ZTF alert stream and is therefore a closer observational match to the DR24 ZTF workflow than a cross-survey-only variable-star collection.
 3. Its published taxonomy contains the 15 ALeRCE leaf classes used by the project's historical scientific baseline: SNIa, SNIbc, SNII, SLSN, AGN, QSO, Blazar, CV/Nova, YSO, DSCT, RRL, CEP, LPV, E and Periodic-Other.
 4. It provides a practical, finite source package for reproducible acquisition, hash pinning, object-level identity audit and class mapping.
-5. The existing v0.2.0 baseline already uses a small 150-object/15-class reference sample. This source is taxonomy-compatible, but baseline objects and any overlapping benchmark records must remain excluded from new training and all independent evaluation splits.
+5. The existing v0.2.0 baseline already uses a small 150-object/15-class reference sample. This source is taxonomy-compatible, but baseline objects and any overlapping benchmark records must remain excluded from new training and all independent evaluation splits.\n6. The paper reports 123,496 labelled objects: 1,718 transient, 34,713 stochastic and 87,065 periodic. It gives a per-class count and source-catalogue table. The set is strongly imbalanced; the four rarest transient subclasses total only 1,718 objects.
 
 Primary publication: Sánchez-Sáez et al., *Alert Classification for the ALeRCE Broker System: The Light Curve Classifier*, Astronomical Journal (2021). The source paper describes labels gathered from published catalogues, including ASAS-SN, CRTS, LINEAR and other reference catalogues, using spectroscopic and/or photometric studies. The exact provenance must be retained per label where supplied.
 
 ## 3. Important limitation
 
-The 2020 labelled set is **not uniformly spectroscopic** and must not be described as a set of independently confirmed ground-truth labels. It is a literature/catalogue-derived labelled set. Use it as a supervised training-label source only after recording the label origin and quality for every object. Report its performance as agreement with the source labels, not as universal astrophysical accuracy.
+The 2020 labelled set is **not uniformly spectroscopic** and must not be described as a set of independently confirmed ground-truth labels. It is a literature/catalogue-derived labelled set. Use it as a supervised training-label source only after recording the label origin and quality for every object. Report its performance as agreement with the source labels, not as universal astrophysical accuracy.\n\nThe Zenodo API record explicitly declares the dataset-level licence as `CC-BY-4.0`. Preserve the dataset citation and attribution. This does not remove the need to retain the upstream catalogue provenance for each label.\n\nThe paper also documents label-quality limitations. For example, its AGN/QSO analysis found 2,420 sources with inconsistent classifications between MILLIQUAS and SIMBAD. This is a concrete reason to retain source-catalogue identity, label confidence and conflict flags. Do not silently resolve these conflicts.
 
 The 2025 ALeRCE expansion paper reports a newer 219,792-source labelled set with 16 subclasses, including 60 TDEs. It is scientifically relevant and must be recorded as a newer-source candidate. However, the reviewed public record does not establish a directly downloadable, version-pinned label archive for this project. Do not silently substitute live ALeRCE predictions or TAP classifications for its underlying labels. Revisit this candidate only if the underlying label table and provenance can be acquired and pinned.
 
@@ -90,7 +91,7 @@ No model performance claim may treat these catalogue-derived labels as independe
 
 ## 6. References
 
-- Zenodo dataset v1: https://doi.org/10.5281/zenodo.4279623
+- Zenodo dataset v1: https://doi.org/10.5281/zenodo.4279623\n- Zenodo record API metadata (licence, file size and checksum): https://zenodo.org/api/records/4279623
 - Original ALeRCE classifier publication: https://doi.org/10.3847/1538-3881/abe9bc
 - ALeRCE 2025 expansion (219,792 labelled sources, 16 subclasses): https://doi.org/10.1051/0004-6361/202451951
 - StarEmbed ZTF_40k (seven periodic-variable classes): https://huggingface.co/datasets/StarEmbed/ZTF_40k
@@ -98,8 +99,9 @@ No model performance claim may treat these catalogue-derived labels as independe
 ## 7. Current status
 
 **Selected source:** ALeRCE Zenodo 4279623 v1.  
-**Acquisition verified in this decision:** No.  
-**Archive hashes verified in this decision:** No.  
+**Zenodo metadata verified:** Yes — `CC-BY-4.0`, 1,121,636,335 bytes, publisher MD5 recorded above.  
+**Archive downloaded and publisher MD5 verified:** No.  
+**Extracted labelled CSV schema and row hashes verified:** No.  
 **Cohort approved for training:** No.  
 **Independent evaluation approved:** No.  
 **WKS-02 status:** BLOCKED pending the qualification work above.
