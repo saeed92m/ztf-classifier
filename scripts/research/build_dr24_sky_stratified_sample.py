@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import random
 import sys
@@ -22,7 +23,7 @@ import pandas as pd
 
 OBJECTS_HATS = "s3://ipac-irsa-ztf/ztf/enhanced/dr24/objects/hats"
 OBJECT_COLUMNS = ("oid", "ra", "dec", "filtercode", "ngoodobsrel")
-SAMPLE_SCHEMA = "dr24-sky-stratified-200-lightcurve-sample-v1"
+SAMPLE_SCHEMA = "dr24-sky-stratified-200-lightcurve-sample-v2"
 TARGET_ORDER = 3
 DEFAULT_SEED = 20261205
 
@@ -60,6 +61,50 @@ def sample_frame(value: Any) -> pd.DataFrame:
     if "_healpix_29" not in frame.columns and frame.index.name == "_healpix_29":
         frame = frame.reset_index()
     return frame
+
+
+def deterministic_partition_sample(
+    value: Any,
+    seed: int,
+) -> tuple[pd.DataFrame, int, str]:
+    """Select the minimum seeded SHA-256 OID rank, independent of row order."""
+    frame = sample_frame(value)
+    if frame.empty:
+        empty_hash = hashlib.sha256(b"[]").hexdigest()
+        return frame, 0, empty_hash
+    if "oid" not in frame.columns:
+        raise ValueError("The HATS partition has no oid column.")
+
+    normalized_oids: list[int] = []
+    for value in frame["oid"].tolist():
+        numeric = float(value)
+        if not math.isfinite(numeric) or not numeric.is_integer() or numeric <= 0:
+            raise ValueError(f"Invalid OID in HATS partition: {value!r}")
+        normalized_oids.append(int(numeric))
+    if len(set(normalized_oids)) != len(normalized_oids):
+        raise ValueError("The HATS partition contains duplicate OIDs.")
+
+    candidate_oids = sorted(normalized_oids)
+    candidate_hash = hashlib.sha256(
+        json.dumps(candidate_oids, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    ranked = frame.copy()
+    ranked["_stable_oid"] = normalized_oids
+    ranked["_stable_rank"] = [
+        hashlib.sha256(
+            f"ztf-dr24-sample-v2|{int(seed)}|{oid}".encode("ascii")
+        ).hexdigest()
+        for oid in normalized_oids
+    ]
+    selected = (
+        ranked.sort_values(
+            ["_stable_rank", "_stable_oid"],
+            kind="mergesort",
+        )
+        .drop(columns=["_stable_oid", "_stable_rank"])
+        .iloc[[0]]
+    )
+    return selected, len(candidate_oids), candidate_hash
 
 
 def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
@@ -128,14 +173,17 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
         attempted.append(cell)
         frame = pd.DataFrame()
         selected_partition = None
+        candidate_count = 0
+        candidate_oids_sha256 = hashlib.sha256(b"[]").hexdigest()
         partitions = strata_partitions[cell].copy()
         rng.shuffle(partitions)
         for order, pixel_index in partitions:
             try:
                 partition_catalog = catalog.get_partition(order, pixel_index)
-                candidate_frame = sample_frame(
-                    partition_catalog.random_sample(
-                        n=1,
+                partition_frame = partition_catalog.compute(progress_bar=False)
+                candidate_frame, candidate_count, candidate_oids_sha256 = (
+                    deterministic_partition_sample(
+                        partition_frame,
                         seed=seed + pixel_index,
                     )
                 )
@@ -214,6 +262,8 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
                 "stratum_pixel": cell,
                 "selected_partition_order": selected_partition["order"],
                 "selected_partition_pixel": selected_partition["pixel"],
+                "selection_candidate_count": candidate_count,
+                "selection_candidate_oids_sha256": candidate_oids_sha256,
                 "healpix29_index": healpix29_index,
             }
         )
@@ -240,7 +290,7 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
     return {
         "schema_version": SAMPLE_SCHEMA,
         "sample_id": (
-            f"ztf-dr24-equal-area-order{TARGET_ORDER}-{sample_size}-seed{seed}"
+            f"ztf-dr24-equal-area-order{TARGET_ORDER}-{sample_size}-seed{seed}-sha256rank-v2"
         ),
         "created_at_utc": datetime.now(UTC).isoformat(),
         "source": {
@@ -275,9 +325,10 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
             "stratum_area_deg2_approx": (41252.96124941927 / (12 * (4**TARGET_ORDER))),
             "one_oid_per_stratum": True,
             "selection_rule": (
-                "Shuffle the populated equal-area order-3 HEALPix cells with "
-                "the fixed seed; select one LSDB random_sample(n=1) OID per "
-                "successful cell."
+                "Shuffle populated equal-area order-3 HEALPix cells with the "
+                "fixed seed. Within each selected HATS partition, rank every "
+                "OID by SHA-256(seed, OID) and select the minimum rank. This "
+                "selection is invariant to partition row ordering."
             ),
             "available_strata_count": len(cells),
             "catalog_partition_count": len(partition_pixels),
