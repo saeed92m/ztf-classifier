@@ -60,7 +60,7 @@
     "confirmed_code_defect": "The initial partition list for each HEALPix stratum inherited provider enumeration order. The code then shuffled that list with a fixed seed. The same seed therefore produced different shuffled orders when the provider enumeration order changed. A second deterministic defect was found in the v3 full-lightcurve path: the QC reader accepted the v3 sample schema but omitted it from the schema set used to select the retrieval-manifest filename. The workflow would therefore write the legacy manifest name and fail its subsequent v3 manifest assertion after acquisition.",
     "real_run_root_cause": "NOT_CONFIRMED",
     "additional_integrity_risk": "OID values were converted through float before integer validation. The v3 code now preserves integer-like values directly and rejects floating-point values above 2^53. The heavy acquisition workflow also ran automatically on every matching branch push. Its push trigger has been removed; full DR24 acquisition now requires explicit workflow_dispatch. The workflow installs s3fs without a version pin; this is a reproducibility risk to resolve after recording a tested compatible version.",
-    "correction": "Sort each stratum's (partition_order, partition_pixel) pairs before seeded shuffle. Derive a 32-bit partition seed from SHA-256(sample_seed, partition_order, partition_pixel), then use LSDB random_sample(n=1). Parse selected OIDs and ngoodobsrel as exact integers. Add a single schema-to-manifest selector that accepts v1/v2/v3 sky-sample schemas, plus regression tests for all supported schemas and unknown-schema rejection. Change the heavy workflow to manual dispatch only to prevent unrequested long acquisitions.",
+    "correction": "Sort each stratum's (partition_order, partition_pixel) pairs before seeded shuffle. Derive a 32-bit partition seed from SHA-256(sample_seed, partition_order, partition_pixel), then use LSDB random_sample(n=1). Parse selected OIDs and ngoodobsrel as exact integers. Add a single schema-to-manifest selector that accepts v1/v2/v3 sky-sample schemas, plus regression tests for all supported schemas and unknown-schema rejection. Change the heavy workflow to manual dispatch only to prevent unrequested long acquisitions. The schema-family predicate is shared by the manifest filename and manifest schema-version selection, so the v3 fix does not leave an undefined or stale schema flag.",
     "full_partition_materialization": "The first v3 experiment called compute() on every candidate HATS partition and ranked all OIDs by SHA-256. The sample-generation step remained in progress for more than 43 minutes. This experiment was removed. The replacement uses LSDB random_sample(n=1) with a bounded SHA-256-derived seed after canonical partition ordering."
   },
   "validation": {
@@ -73,7 +73,8 @@
       "A second run at the exact same commit produces an identical ordered OID manifest, sample hash, selected-strata list, partition coverage hash and schema hash.",
       "Inspect raw-preserving QC summaries, returned/missing OID accounting, epoch-count mismatches, filtercode/filterid mismatches and ngoodobsrel consistency.",
       "Regression test proves v1, v2 and v3 sky-sample schemas select dr24_sky_stratified200_retrieval_manifest.json; the legacy 90-sample schema selects its legacy manifest; unknown schemas fail closed.",
-      "Heavy full-lightcurve acquisition is not triggered by a branch push and requires explicit workflow_dispatch."
+      "Heavy full-lightcurve acquisition is not triggered by a branch push and requires explicit workflow_dispatch.",
+      "The exact-head regression test covers both the v3 manifest filename and the schema-family flag used to write the v3 manifest schema."
     ],
     "no_claims": [
       "No population prevalence estimate.",
@@ -141,8 +142,8 @@
   "evidence": {
     "manifest_naming_fix": {
       "status": "IMPLEMENTED_AWAITING_CI",
-      "code_commit": "885c9f77f4d951f99bae1ae1e1d5b72ca47190a5",
-      "test_commit": "e145e186ddd67d47855796dc5c14f39586a90092",
+      "code_commit": "c391e59c196f646a7a22c6bba8c6af9ac2acc93a",
+      "test_commit": "bdae963fbdc26b1c83f2fd2d5dc75e95032a374b",
       "workflow_manual_dispatch_commit": "a93709030fc9935415ea254f623da009e6521f7b"
     }
   }
