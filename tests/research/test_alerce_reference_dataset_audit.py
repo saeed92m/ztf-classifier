@@ -13,8 +13,78 @@ from scripts.audit_alerce_reference_dataset import (
     _build_identity_sample,
     audit_archive,
     audit_rows,
+    classify_external_identifier,
     reconstruct_model_input_features,
 )
+
+
+def test_external_identifier_format_audit_flags_only_potential_binary64_risk():
+    scientific = classify_external_identifier("4.3025732407413586e+18")
+    decimal = classify_external_identifier("1138071060852.0")
+    text_identifier = classify_external_identifier("SN 2019abc")
+    large_integer = classify_external_identifier("1001188972989743616")
+    blank = classify_external_identifier("")
+
+    assert scientific["format"] == "scientific_notation"
+    assert scientific["potential_binary64_precision_risk"] is True
+    assert decimal["format"] == "decimal_notation"
+    assert decimal["potential_binary64_precision_risk"] is False
+    assert text_identifier["format"] == "non_numeric"
+    assert text_identifier["potential_binary64_precision_risk"] is False
+    assert large_integer["format"] == "integer_notation"
+    assert large_integer["potential_binary64_precision_risk"] is True
+    assert blank["format"] == "blank"
+
+
+def test_audit_rows_preserves_numeric_identifier_tokens_and_reports_source_risk():
+    rows = [
+        {
+            "oid": "1001",
+            "classALeRCE": "AGN",
+            "source": "GAIA",
+            "id_source": "4.3025732407413586e+18",
+        },
+        {
+            "oid": "1002",
+            "classALeRCE": "AGN",
+            "source": "GAIA",
+            "id_source": "4.3025732407413586e+18",
+        },
+        {
+            "oid": "1003",
+            "classALeRCE": "AGN",
+            "source": "CRTS",
+            "id_source": "1138071060852.0",
+        },
+        {
+            "oid": "1004",
+            "classALeRCE": "AGN",
+            "source": "TNS",
+            "id_source": "SN 2019abc",
+        },
+    ]
+    result = audit_rows(
+        rows,
+        ["oid", "classALeRCE", "source", "id_source"],
+    )
+
+    risk = result["numeric_id_format_audit"]
+    assert risk["status"] == "UNVERIFIED"
+    assert risk["row_counts_by_format"] == {
+        "decimal_notation": 1,
+        "non_numeric": 1,
+        "scientific_notation": 2,
+    }
+    assert risk["potential_binary64_precision_risk_rows_by_source"] == {
+        "GAIA": 2,
+    }
+    assert risk["precision_loss_confirmed"] is False
+    assert risk["source_native_fidelity_verified"] is False
+    assert result["id_source_counts"]["4.3025732407413586e+18"] == 2
+    assert (
+        result["source_id_pair_crosswalk"]["split_key_approval"]
+        == "NOT_APPROVED_PENDING_SOURCE_NATIVE_ID_FIDELITY"
+    )
 
 
 def test_audit_rows_counts_unique_ids_and_duplicate_label_conflicts():
@@ -384,3 +454,4 @@ def test_source_group_diagnostics_support_group_split_planning_without_identity_
     assert grouping["minimum_groups_per_class"] == 2
     assert grouping["max_folds_by_group_count_only"] == 2
     assert "not proof of physical-source identity" in grouping["interpretation"]
+    assert "not approved as a split key" in grouping["interpretation"]
