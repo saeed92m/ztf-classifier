@@ -25,7 +25,7 @@ This crosswalk records current repository evidence and gaps. It does not authori
 | Data card | docs/DATA_CARD.md | Describes the historical benchmark. The current Preview 6 labelled-source and DR24 provenance decisions require a separate versioned record | EXISTS — UPDATE REQUIRED |
 | Installation | docs/INSTALLATION.md | Describes v1.0.1 and Preview 5.5. It states Preview 6 is not an official release | EXISTS — UPDATE AFTER ACCEPTANCE |
 | Troubleshooting | docs/TROUBLESHOOTING.md | Contains useful support guidance, but includes dated and duplicated historical material. It requires editorial review before a Preview 6 handover | EXISTS — REVIEW REQUIRED |
-| Release notes | .github/release-notes/desktop-v0.1.0-preview.6.md | Draft is explicitly NO-GO. It contains an older 2026-12-01 scope statement that is superseded by the full worksheet target dated 2026-12-02 | DRAFT — RECONCILIATION REQUIRED |
+| Release notes | .github/release-notes/desktop-v0.1.0-preview.6.md | Draft remains explicitly NO-GO. This PR replaces the superseded 2026-12-01 Phase 1-only scope paragraph with the controlling 2026-12-02 full worksheet target. Exact-head evidence, compatibility and release limitations still require refresh before publication | DRAFT — UPDATED; NOT APPROVED FOR RELEASE |
 | Changelog | CHANGELOG.md | Latest published software entries are v1.0.1 and v1.0.0. No final Preview 6 release entry exists | UPDATE ONLY AFTER RELEASE APPROVAL |
 | Documentation index | docs/DOCUMENTATION_INDEX.md | Last updated 2026-11-29. It does not yet index the new WKS-14 and WKS-15 crosswalks | UPDATE REQUIRED |
 
