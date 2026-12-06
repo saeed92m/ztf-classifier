@@ -493,7 +493,7 @@ The source must be separated into two products:
 
 SCoPe uses 34 binary classifiers across overlapping ontological and phenomenological labels. It is not a mutually exclusive 34-class taxonomy. Its published row-level 81/9/10 split does not establish source-group separation. Multiple light curves can map to one astrophysical source through Gaia, AllWISE or PS1 identifiers.
 
-The Zenodo dataset record states CC BY 4.0. The software's MIT licence is separate. The dataset licence does not establish the rights of every upstream catalogue field.
+The Zenodo record page inspected for this review did not display a data licence. Treat the SCoPe data licence as NOT VERIFIED until a record version with explicit licence metadata or a rights statement from the depositors is obtained. The software's MIT licence is separate and does not license the dataset.
 
 **Disposition:** supplementary training candidate only. Before use, pin the exact record version and file hashes; audit source grouping, duplicate light curves, label provenance and upstream rights; define a versioned mapping to the Preview 6 taxonomy. Do not use the published prediction catalogue or its row-level test split for independent evaluation. Do not use SCoPe's multi-label taxonomy as a substitute for the 15-class ALeRCE lane.
 
@@ -508,7 +508,7 @@ The paper defines 17 classes: non-variable stars and galaxies; SNIa, SN-other an
 
 The labelled set is constructed by cross-matching ZTF DR11 light curves to external photometric and spectroscopic catalogues. It is distinct from the paper's classifier prediction catalogue. The paper reports 741,263 g-band and 936,145 r-band labelled-set rows after filtering and retaining the longest light curve per source and band. These are per-band counts, not unique object counts across both bands. ZTF DR11 spans March 2018 to March 2022. ZTF OIDs encode field/filter/CCD/quadrant context; preserve external source identity separately.
 
-The published 80/20 random split does not establish source-group or time-blocked separation. The Zenodo data-file licence and exact upstream catalogue rights were not verified in this review. The paper's CC BY 4.0 publication licence must not be treated as the data-file licence.
+The published 80/20 random split does not establish source-group or time-blocked separation. The Zenodo record v1 explicitly declares CC BY 4.0 for the deposited dataset. Preserve attribution and record-level citation. This does not remove the need to preserve the upstream catalogue provenance or to check any source-specific restrictions that apply to incorporated catalogue material.
 
 **Disposition:** valuable supplementary candidate for source- and class-coverage analysis. It may support training only after exact file acquisition, record-level licence verification, upstream rights review, taxonomy mapping and source-group deduplication. Its published random split and prediction catalogue are not an independent evaluation set.
 
