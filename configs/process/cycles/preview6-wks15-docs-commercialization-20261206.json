@@ -8,7 +8,8 @@
     "The current user manual and quick start describe Preview 5.5.",
     "The existing model and data cards describe the v0.2.0 historical baseline.",
     "pyproject.toml declares the software licence as Proprietary.",
-    "The Preview 6 release notes are a draft and the release decision is NO-GO."
+    "The Preview 6 release notes are a draft and the release decision is NO-GO.",
+    "PR #381 was merged to main at 71ff2db08a21cab533a42497ad01ba257988609b; requirements.lock now pins filelock 4.3.3. The earlier dependency-audit failure on the old base is not a passing result."
   ],
   "baseline": {
     "repository": "saeed92m/ztf-classifier",
@@ -42,7 +43,8 @@
     "support_and_upgrade_policy": "PARTIAL",
     "software_registration_preparation": "NOT_STARTED",
     "commercialization_preparation": "PARTIAL",
-    "preview6_documentation_package": "NOT_COMPLETE"
+    "preview6_documentation_package": "NOT_COMPLETE",
+    "dependency_audit": "RERUN_PENDING_ON_UPDATED_MAIN"
   },
   "validation": {
     "status": "NOT_VERIFIED",
@@ -51,7 +53,8 @@
       "docs/acceptance/PREVIEW6_WKS15_DOCUMENTATION_AND_COMMERCIALIZATION_CROSSWALK_2026-12-06.md",
       "docs/DOCUMENTATION_INDEX.md",
       ".github/release-notes/desktop-v0.1.0-preview.6.md",
-      "pyproject.toml"
+      "pyproject.toml",
+      "main commit 71ff2db08a21cab533a42497ad01ba257988609b: requirements.lock pins filelock==4.3.3"
     ],
     "release_authorization": "NOT_GRANTED",
     "commercial_use_authorization": "NOT_GRANTED"
@@ -86,7 +89,8 @@
       "Generate a release-specific SBOM.",
       "Complete support, upgrade, rollback and target-machine acceptance instructions.",
       "Prepare and review the software-registration dossier.",
-      "Obtain written distribution and commercialization decisions before publication."
+      "Obtain written distribution and commercialization decisions before publication.",
+      "Rerun dependency audit on the updated main base and inspect the exact-head result."
     ]
   },
   "decision": "REVISE",
