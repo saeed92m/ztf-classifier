@@ -294,3 +294,11 @@ WKS-05 remains BLOCKED because no labelled Preview 6 cohort and source-group spl
 - WKS-05 BLOCKED for an accepted cohort; exploratory StarEmbed model comparison is not acceptance.
 - WKS-06, WKS-07 and WKS-09 have experimental evidence only; WKS-08 remains NOT_MET; WKS-10 is NOT_VERIFIED.
 - WKS-11–WKS-13 are Phase Beta implementation work and must wait for Alpha exit. WKS-14/WKS-15 documentary drafts do not constitute final acceptance.
+
+## A2 Identity Architecture — Required Alpha Deliverable
+
+A2 covers the complete scientific identity model, not only a WKS-02 positional join. The implementation and validation must distinguish physical source, catalogue record, survey identifier, detection, observation and transient event. It must preserve namespaced IDs and support stable internal identity only when evidence justifies it.
+
+The association ledger must retain epoch, astrometric uncertainty, proper motion, matching method, candidate rank, multiplicity, ambiguous/unmatched/rejected/superseded states and append-only decision history. One-to-many and many-to-one associations must remain explicit. A ZTF OID, catalogue ID or positional match must never be treated as proof of physical identity.
+
+**A2 exit:** versioned identity schema/API contract; deterministic edge-case tests; epoch/uncertainty-aware matching; manually adjudicated independent validation sample with precision/recall/ambiguity metrics; provenance-linked identity groups; no forced association. Current Gaia and ALeRCE pilots are positional diagnostics only. A2 remains PARTIAL.
