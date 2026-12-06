@@ -51,6 +51,15 @@ WKS-11 through WKS-13 and WKS-15 are primarily product/engineering acceptance cl
 
 WKS-14 is documentary traceability to the original worksheet. It is not a scientific software feature and does not authorize a new internal execution calendar.
 
+### WKS-14 — documentary crosswalk status (2026-12-06)
+
+- A documentary crosswalk is drafted in [Preview 6 WKS-14 phase-to-evidence crosswalk](../acceptance/PREVIEW6_WKS14_PHASE_TO_EVIDENCE_CROSSWALK_2026-12-06.md).
+- It records the four submitted phase names, durations (2, 1, 2 and 1 months), budgets (1,500, 1,200, 1,600 and 1,200 million Rials), stated outputs and current evidence deviations.
+- The unaltered submitted worksheet remains the controlling source. Its 12-month grid has no phase start/end assignments. No month allocation, overlap or calendar date has been inferred.
+- The submitted four worksheet phases are not the same as the project's internal Phase Alpha.
+- **WKS-14 status: PARTIAL.** The documentary crosswalk is drafted. Project Owner review remains open.
+
+
 ## Immediate blockers
 
 1. No labelled Preview 6 cohort is approved.
