@@ -7,6 +7,7 @@ on:
       - "ci/heavy/dr24-lightcurve/**"
     paths:
       - "scripts/experimental/evaluate_dr24_native_features.py"
+      - "scripts/experimental/validate_dr24_native_basic_features.py"
       - "src/ztf_classifier/features/dr24_native.py"
       - "src/ztf_classifier/features/basic.py"
       - "src/ztf_classifier/features/periodicity.py"
@@ -117,6 +118,12 @@ jobs:
           assert manifest["model_inference_performed"] is False
           assert manifest["physical_identity_confirmed"] is False
           PY
+      - name: Independent numerical audit of basic DR24 features
+        run: |
+          python scripts/experimental/validate_dr24_native_basic_features.py \\
+            --lightcurve-archive "${{ runner.temp }}/dr24-lightcurves.zip" \\
+            --feature-dir reports/phase_alpha_dr24_native_features \\
+            --output reports/phase_alpha_dr24_native_features/dr24_native_basic_independent_audit.json
       - name: Upload feature and QC evidence
         if: always()
         uses: actions/upload-artifact@v6
