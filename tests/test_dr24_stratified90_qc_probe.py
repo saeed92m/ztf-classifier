@@ -5,6 +5,7 @@ import pytest
 
 from scripts.probe_ztf_dr24_stratified90_qc import (
     load_sample,
+    retrieval_manifest_name,
     summarize_lightcurve_qc,
 )
 
