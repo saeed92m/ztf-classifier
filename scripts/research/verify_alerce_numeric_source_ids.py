@@ -2,9 +2,10 @@
 """Verify numeric ALeRCE external IDs against their source-native catalogues.
 
 The verifier compares exact integer values. It never converts an identifier
-through float. A successful match proves value-level agreement with the
-queried source catalogue, not physical-source identity or label correctness.
-It does not adjudicate the astronomical cross-match or validate the label.
+through float. The source namespace remains part of the identifier key. A
+successful match proves value-level agreement with the queried source
+catalogue, not physical-source identity or label correctness. It does not
+adjudicate the astronomical cross-match or validate the label.
 """
 
 from __future__ import annotations
