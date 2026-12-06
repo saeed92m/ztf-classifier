@@ -14,7 +14,7 @@ def test_binary64_signature_recovers_exact_source_native_integer():
 
     assert chosen["id"] == source_id
     assert diagnostic["status"] == "UNIQUE_BINARY64_SIGNATURE"
-    assert diagnostic["coordinate_corroborated_within_1arcsec"] is True
+    assert diagnostic["all_rows_coordinate_corroborated_within_1arcsec"] is True
 
 
 def test_decimal_rounding_interval_contains_original_integer():
