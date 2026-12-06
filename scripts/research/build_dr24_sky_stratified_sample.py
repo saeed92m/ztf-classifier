@@ -100,47 +100,6 @@ def sample_frame(value: Any) -> pd.DataFrame:
     return frame
 
 
-def deterministic_partition_sample(
-    value: Any,
-    seed: int,
-) -> tuple[pd.DataFrame, int, str]:
-    """Select the minimum seeded SHA-256 OID rank, independent of row order."""
-    frame = sample_frame(value)
-    if frame.empty:
-        empty_hash = hashlib.sha256(b"[]").hexdigest()
-        return frame, 0, empty_hash
-    if "oid" not in frame.columns:
-        raise ValueError("The HATS partition has no oid column.")
-
-    normalized_oids: list[int] = []
-    for raw_oid in frame["oid"].tolist():
-        normalized_oids.append(exact_positive_integer(raw_oid, "OID in HATS partition"))
-    if len(set(normalized_oids)) != len(normalized_oids):
-        raise ValueError("The HATS partition contains duplicate OIDs.")
-
-    candidate_oids = sorted(normalized_oids)
-    candidate_hash = hashlib.sha256(
-        json.dumps(candidate_oids, separators=(",", ":")).encode("utf-8")
-    ).hexdigest()
-    ranked = frame.copy()
-    ranked["_stable_oid"] = normalized_oids
-    ranked["_stable_rank"] = [
-        hashlib.sha256(
-            f"ztf-dr24-sample-v3|{int(seed)}|{oid}".encode("ascii")
-        ).hexdigest()
-        for oid in normalized_oids
-    ]
-    selected = (
-        ranked.sort_values(
-            ["_stable_rank", "_stable_oid"],
-            kind="mergesort",
-        )
-        .drop(columns=["_stable_oid", "_stable_rank"])
-        .iloc[[0]]
-    )
-    return selected, len(candidate_oids), candidate_hash
-
-
 def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
     import lsdb
 
@@ -209,17 +168,14 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
         attempted.append(cell)
         frame = pd.DataFrame()
         selected_partition = None
-        candidate_count = 0
-        candidate_oids_sha256 = hashlib.sha256(b"[]").hexdigest()
         partitions = strata_partitions[cell].copy()
         rng.shuffle(partitions)
         for order, pixel_index in partitions:
             try:
                 partition_catalog = catalog.get_partition(order, pixel_index)
-                partition_frame = partition_catalog.compute(progress_bar=False)
-                candidate_frame, candidate_count, candidate_oids_sha256 = (
-                    deterministic_partition_sample(
-                        partition_frame,
+                candidate_frame = sample_frame(
+                    partition_catalog.random_sample(
+                        n=1,
                         seed=seed + pixel_index,
                     )
                 )
@@ -292,8 +248,6 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
                 "stratum_pixel": cell,
                 "selected_partition_order": selected_partition["order"],
                 "selected_partition_pixel": selected_partition["pixel"],
-                "selection_candidate_count": candidate_count,
-                "selection_candidate_oids_sha256": candidate_oids_sha256,
                 "healpix29_index": healpix29_index,
             }
         )
@@ -320,7 +274,7 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
     return {
         "schema_version": SAMPLE_SCHEMA,
         "sample_id": (
-            f"ztf-dr24-equal-area-order{TARGET_ORDER}-{sample_size}-seed{seed}-sha256rank-v2"
+            f"ztf-dr24-equal-area-order{TARGET_ORDER}-{sample_size}-seed{seed}-canonical-partitions-v3"
         ),
         "created_at_utc": datetime.now(UTC).isoformat(),
         "source": {
@@ -355,10 +309,13 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
             "stratum_area_deg2_approx": (41252.96124941927 / (12 * (4**TARGET_ORDER))),
             "one_oid_per_stratum": True,
             "selection_rule": (
-                "Shuffle populated equal-area order-3 HEALPix cells with the "
-                "fixed seed. Within each selected HATS partition, rank every "
-                "OID by SHA-256(seed, OID) and select the minimum rank. This "
-                "selection is invariant to partition row ordering."
+                "Sort the HATS leaf-partition tuples within each populated "
+                "order-3 HEALPix cell before the seeded shuffle. Shuffle the "
+                "cells and each cell's sorted partition list with the fixed "
+                "seed. Use LSDB random_sample(n=1, seed=seed+partition_pixel) "
+                "for the first partition that returns one row. Repeatability "
+                "is verified by same-commit source-backed reruns against the "
+                "pinned DR24 release."
             ),
             "available_strata_count": len(cells),
             "catalog_partition_count": len(partition_pixels),
