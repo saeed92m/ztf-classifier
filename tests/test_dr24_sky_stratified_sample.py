@@ -29,7 +29,8 @@ class FakeCellCatalog:
 
     def random_sample(self, n: int, seed: int):
         assert n == 1
-        rows = [
+        assert 0 <= seed < 2**32
+        rows = 
             {
                 "oid": oid_base + self.cell,
                 "ra": float(self.cell) % 360,
@@ -68,6 +69,7 @@ class FakeSubpartitionCatalog:
 
     def random_sample(self, n: int, seed: int):
         assert n == 1
+        assert 0 <= seed < 2**32
         healpix29 = (self.pixel << (2 * (29 - self.order))) + 1
         rows = [
             {
