@@ -10,6 +10,7 @@ from scripts.experimental.evaluate_dr24_native_features import (
 )
 from scripts.experimental.validate_dr24_native_basic_features import (
     recompute_basic_features,
+    recompute_lomb_scargle_peak,
     select_epochs,
 )
 from ztf_classifier.features.dr24_native import (
@@ -339,3 +340,46 @@ def test_independent_basic_reference_quality_selection_matches_declared_rules() 
 
     assert strict.index.tolist() == [0]
     assert likely.index.tolist() == [0, 1, 2]
+
+
+
+def test_scipy_periodicity_reference_matches_astropy_peak() -> None:
+    frame = _frame(count=120)
+    index = np.arange(len(frame), dtype=float)
+    elapsed = 0.1 * index + 0.012 * np.sin(index * 0.37)
+    frame["hmjd"] = 60000.0 + elapsed
+    frame["mag"] = (
+        19.1
+        + 0.18 * np.sin(2.0 * np.pi * elapsed / 0.83)
+        + 0.015 * np.cos(2.0 * np.pi * elapsed / 0.29)
+    )
+    frame["magerr"] = 0.03 + 0.002 * (index % 7)
+
+    scipy_result = recompute_lomb_scargle_peak(
+        frame,
+        min_period_days=0.05,
+        samples_per_peak=5,
+        chunk_size=128,
+    )
+    baseline = float(frame["hmjd"].max() - frame["hmjd"].min())
+    astropy = LombScargle(
+        frame["hmjd"].to_numpy(dtype=float),
+        frame["mag"].to_numpy(dtype=float),
+        frame["magerr"].to_numpy(dtype=float),
+    )
+    frequency, power = astropy.autopower(
+        minimum_frequency=1.0 / (baseline / 2.0),
+        maximum_frequency=1.0 / 0.05,
+        samples_per_peak=5,
+    )
+    best = int(np.argmax(power))
+
+    assert scipy_result["best_frequency"] == pytest.approx(
+        float(frequency[best]), rel=2e-8, abs=2e-10
+    )
+    assert scipy_result["best_power"] == pytest.approx(
+        float(power[best]), rel=2e-8, abs=2e-10
+    )
+    assert scipy_result["best_period_days"] == pytest.approx(
+        float(1.0 / frequency[best]), rel=2e-8, abs=2e-10
+    )
