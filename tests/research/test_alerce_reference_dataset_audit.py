@@ -428,6 +428,63 @@ def test_audit_rows_tracks_namespaced_source_id_pairs_and_conflicts():
     assert "not proof" in crosswalk["interpretation"]
 
 
+def test_textual_identifier_candidate_excludes_numeric_tokens_and_stays_unapproved():
+    rows = [
+        {
+            "oid": "1001",
+            "classALeRCE": "CLASS_A",
+            "source": "ASASSN",
+            "id_source": "ASASSN-V J000100.39+602645.5",
+        },
+        {
+            "oid": "1002",
+            "classALeRCE": "CLASS_A",
+            "source": "ASASSN",
+            "id_source": "ASASSN-V J000100.39+602645.5",
+        },
+        {
+            "oid": "1003",
+            "classALeRCE": "CLASS_A",
+            "source": "GAIADR2VS",
+            "id_source": "1.0011889729897435e+18",
+        },
+        {
+            "oid": "2001",
+            "classALeRCE": "CLASS_B",
+            "source": "TNS",
+            "id_source": "SN 2020abc",
+        },
+        {
+            "oid": "2002",
+            "classALeRCE": "CLASS_B",
+            "source": "Oh2015",
+            "id_source": "5.8772830963210657e+17",
+        },
+    ]
+    result = audit_rows(
+        rows,
+        ["oid", "classALeRCE", "source", "id_source"],
+    )
+
+    candidate = result["textual_identifier_candidate"]
+
+    assert candidate["row_count"] == 3
+    assert candidate["unique_oids"] == 3
+    assert candidate["unique_source_id_pairs"] == 2
+    assert candidate["rows_by_class"] == {"CLASS_A": 2, "CLASS_B": 1}
+    assert candidate["groups_by_class"] == {"CLASS_A": 1, "CLASS_B": 1}
+    assert candidate["groups_with_multiple_oids"] == 1
+    assert candidate["observed_class_count"] == 2
+    assert candidate["source_native_fidelity_verified"] is False
+    assert candidate["physical_identity_verified"] is False
+    assert candidate["split_key_approval"] == "NOT_APPROVED"
+    assert candidate["cohort_approval"] == "NOT_APPROVED"
+    assert result["identifier_format_by_class"] == {
+        "CLASS_A": {"non_numeric": 2, "scientific_notation": 1},
+        "CLASS_B": {"non_numeric": 1, "scientific_notation": 1},
+    }
+
+
 def test_source_group_diagnostics_support_group_split_planning_without_identity_claims():
     rows = [
         {"oid": "1001", "classALeRCE": "RR", "source": "ASASSN", "id_source": "x"},
