@@ -246,9 +246,7 @@ def test_wks02_validator_rejects_claimed_source_native_identifier_fidelity():
 
 def test_wks02_validator_rejects_approved_split_key_before_identifier_fidelity():
     audit, crossmatch, code_version = _valid_reports()
-    audit["labelled_set"]["source_id_pair_crosswalk"][
-        "split_key_approval"
-    ] = "APPROVED"
+    audit["labelled_set"]["source_id_pair_crosswalk"]["split_key_approval"] = "APPROVED"
 
     with pytest.raises(ValueError, match="namespaced source/id_source"):
         validate_reports(audit, crossmatch, code_version=code_version)
