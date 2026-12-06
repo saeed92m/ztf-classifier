@@ -40,7 +40,8 @@
       363
     ],
     "scientific_baseline": "v0.2.0 preserved; no 42-feature schema, benchmark, model, class order, or historical cutoff changed.",
-    "desktop_baseline": "Preview 5.5 unchanged."
+    "desktop_baseline": "Preview 5.5 unchanged.",
+    "head_commit_before_cycle_record": "ea2fb6c13c88b9a04debc554eafbc1169a715fd6"
   },
   "expected_improvement": [
     "Record an independent numerical check of the bounded DR24 native-feature pilot.",
@@ -116,7 +117,12 @@
           "maximum_period_days"
         ],
         "false_alarm_probability_checked": false,
-        "exact_head_source_backed_run": "PENDING"
+        "exact_head_source_backed_run": 47586518485,
+        "artifact_id": 15961122528,
+        "artifact_sha256": "4a9b82ed186f3ed2f460931cb5b4356fe519a16d0737eda1128d588e852e2254",
+        "audit_json_sha256": "c187b4d584398ef6e12119b801ee95af4b022fe95f4a95ede05b771a57183d06",
+        "checked_run_count": 18,
+        "mismatch_count": 0
       },
       "feature_null_fraction_approx": 0.528,
       "source_identity_confirmed": false,
@@ -139,7 +145,8 @@
       "No classification, model inference, training or physical-source identity confirmation was performed.",
       "The source qualification audit records 123,496 ALeRCE labelled objects and 15 catalogue classes. 117,587 nonempty namespaced source/id_source pairs exist; 5,699 pairs map to multiple OIDs and have zero cross-class conflicts. These are conservative catalogue grouping keys, not confirmed physical identities.",
       "The 100-object DR24 positional audit returned 1,332 candidate OID rows; 88/100 sampled objects had at least one candidate within 1 arcsec. This is diagnostic only and does not prove physical identity.",
-      "The ALeRCE source audit remains STRUCTURE_VALID_REVIEW_REQUIRED and training_approval=NOT_GRANTED."
+      "The ALeRCE source audit remains STRUCTURE_VALID_REVIEW_REQUIRED and training_approval=NOT_GRANTED.",
+      "The exact-head SciPy periodicity reference audit completed for 18 OID-policy runs with zero mismatches in the five checked fields. False-alarm probability and other untested feature families remain outside this result."
     ]
   },
   "failure_analysis": {
@@ -164,7 +171,7 @@
   "regression": {
     "status": "NOT_VERIFIED",
     "open_blockers": [
-      "Run the exact-head source-backed DR24 feature extraction and independent numerical audit; inspect the uploaded audit JSON and preserve its hashes.",
+      "Review the completed exact-head source-backed feature audit (run 47586518485, artifact 15961122528); extend independent checks beyond the 22 basic/cadence outputs and 18 periodicity runs, including false-alarm probability if accepted by WKS-04.",
       "Run the deterministic 200-cell sample after the sampler schema and workflow checks are aligned; verify same-seed OID manifests and per-partition candidate-set hashes across independent acquisitions.",
       "Complete the source identity adjudication and inclusion/exclusion ledger for the labelled cohort.",
       "Approve the source-group split before any model training.",
@@ -175,7 +182,11 @@
     "evidence": [
       "PR #376 contains scripts/experimental/validate_dr24_native_basic_features.py and tests/test_dr24_native_features.py for the independent numerical audit; run 47586518485 was executing at the time this record was prepared.",
       "PR #376 contains an independent SciPy periodogram audit for one deterministic OID per eligible class under both QC policies; exact-head source-backed results remain pending.",
-      "PR #380 contains row-order-invariant OID sampling with seeded SHA-256 ranking and regression tests; its source-backed run 47585928199 was still processing the catalogue when this record was prepared."
+      "PR #380 contains row-order-invariant OID sampling with seeded SHA-256 ranking and regression tests; its source-backed run 47585928199 was still processing the catalogue when this record was prepared.",
+      "Exact-head source-backed DR24 feature workflow 47586518485 completed successfully on PR #376 commit 2f3a6e4cd88f340bd6091c0b85296459be03533c.",
+      "Uploaded artifact 15961122528 has ZIP SHA-256 4a9b82ed186f3ed2f460931cb5b4356fe519a16d0737eda1128d588e852e2254; audit JSON SHA-256 c187b4d584398ef6e12119b801ee95af4b022fe95f4a95ede05b771a57183d06.",
+      "Independent NumPy audit: 5,522 scalar comparisons over 251 eligible OID-policy rows, 22 basic/cadence outputs, zero mismatches; seven rows below the 10-epoch basic-feature threshold.",
+      "Independent SciPy weighted floating-mean Lomb-Scargle audit: 18 OID-policy runs (one selected OID per source class under both QC policies), zero mismatches for best period, frequency, power, minimum period and maximum period. False-alarm probability was not independently checked."
     ]
   },
   "decision": "BLOCKED",
