@@ -2,8 +2,9 @@ name: Phase Alpha ALeRCE WKS-02 Audit
 
 on:
   workflow_dispatch:
-  push:
-    branches: [research/alpha-wks02-source-id-fidelity-final-20261206]
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
     paths:
       - "configs/benchmarks/alerce_reference_frozen_20200609.json"
       - "scripts/audit_alerce_reference_dataset.py"
@@ -19,18 +20,20 @@ permissions:
   contents: read
 
 concurrency:
-  group: alerce-wks02-${{ github.ref_name }}-${{ github.event_name }}
+  group: alerce-wks02-${{ github.event.pull_request.head.ref || github.ref_name }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
   source-audit:
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     name: Audit frozen ALeRCE source and DR24 positional candidates
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
-      - name: Check out source
+      - name: Check out exact PR head
         uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v7
@@ -135,7 +138,7 @@ jobs:
           python scripts/audit_alerce_dr24_identity_sample.py \
             --audit "$root/alerce_dataset_audit.json" \
             --output "$root/dr24_identity_crossmatch.json" \
-            --code-version "$GITHUB_SHA"
+            --code-version "${{ github.event.pull_request.head.sha || github.sha }}"
 
       - name: Validate source and positional evidence bundle
         run: |
@@ -145,7 +148,7 @@ jobs:
             --audit "$root/alerce_dataset_audit.json" \
             --crossmatch "$root/dr24_identity_crossmatch.json" \
             --numeric-id-fidelity "$root/numeric_source_id_fidelity.json" \
-            --code-version "$GITHUB_SHA" \
+            --code-version "${{ github.event.pull_request.head.sha || github.sha }}" \
             --output "$root/wks02_evidence_validation.json"
 
       - name: Remove source data before upload
