@@ -73,15 +73,19 @@ def test_load_sample_accepts_pinned_small_sample(tmp_path):
 
 
 def test_load_sample_accepts_sky_stratified_manifest(tmp_path):
-    payload = {
-        "schema_version": "dr24-sky-stratified-200-lightcurve-sample-v1",
-        "sample_id": "dr24-sky-stratified-200",
-        "oid_count": 2,
-        "oids": [101, 102],
-        "selection": {"method": "ordered-healpix-partition-sample"},
-    }
-    path = tmp_path / "sample.json"
-    path.write_text(json.dumps(payload), encoding="utf-8")
-    loaded, oids = load_sample(path)
-    assert loaded["sample_id"] == "dr24-sky-stratified-200"
-    assert oids == [101, 102]
+    for schema in (
+        "dr24-sky-stratified-200-lightcurve-sample-v1",
+        "dr24-sky-stratified-200-lightcurve-sample-v2",
+    ):
+        payload = {
+            "schema_version": schema,
+            "sample_id": "dr24-sky-stratified-200",
+            "oid_count": 2,
+            "oids": [101, 102],
+            "selection": {"method": "ordered-healpix-partition-sample"},
+        }
+        path = tmp_path / "sample.json"
+        path.write_text(json.dumps(payload), encoding="utf-8")
+        loaded, oids = load_sample(path)
+        assert loaded["sample_id"] == "dr24-sky-stratified-200"
+        assert oids == [101, 102]
