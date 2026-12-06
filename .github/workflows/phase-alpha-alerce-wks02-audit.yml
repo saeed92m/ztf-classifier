@@ -121,7 +121,7 @@ jobs:
             --connect-timeout 30 \
             --max-time 600 \
             --user-agent "ZTF-Classifier-WKS02-ID-Fidelity-Audit/1.0" \
-            "https://cdsarc.cds.unistra.fr/ftp/J/ApJS/219/1/table9.dat" \
+            "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J/ApJS/219/1/table9&-out=objID" \
             --output "$RUNNER_TEMP/oh2015_table9.dat"
 
           python scripts/research/verify_alerce_numeric_source_ids.py \
