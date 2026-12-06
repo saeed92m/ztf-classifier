@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Verify numeric ALeRCE external IDs against their source-native catalogues.
 
 The verifier compares exact integer values. It never converts an identifier
