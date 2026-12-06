@@ -27,6 +27,34 @@ This is a source-selection decision, **not approval of the downloaded cohort, no
 
 Primary publication: Sánchez-Sáez et al., *Alert Classification for the ALeRCE Broker System: The Light Curve Classifier*, Astronomical Journal (2021). The source paper describes labels gathered from published catalogues, including ASAS-SN, CRTS, LINEAR and other reference catalogues, using spectroscopic and/or photometric studies. The exact provenance must be retained per label where supplied.
 
+### Published class-level label-source map
+
+The paper's Table 1 reports the following source mapping. This is **class-level provenance**. It is not proof of the catalogue used for each individual row. The CSV audit must determine whether the archive contains a per-row source field.
+
+| Class | Published rows | Source catalogue(s) |
+|---|---:|---|
+| SNIa | 1,272 | TNS |
+| SNIbc | 94 | TNS |
+| SNII | 328 | TNS |
+| SLSN | 24 | TNS |
+| QSO | 26,168 | MILLIQUAS class Q |
+| AGN | 4,667 | Oh2015; MILLIQUAS class A |
+| Blazar | 1,267 | ROMABZCAT; MILLIQUAS class B |
+| YSO | 1,740 | SIMBAD |
+| CV/Nova | 871 | TNS; ASAS-SN; JAbril |
+| LPV | 14,076 | CRTS; ASAS-SN; Gaia DR2 |
+| E | 37,901 | CRTS; ASAS-SN; LINEAR |
+| DSCT | 732 | CRTS; ASAS-SN; LINEAR; Gaia DR2 |
+| RRL | 32,482 | CRTS; ASAS-SN; LINEAR; Gaia DR2 |
+| CEP | 618 | CRTS; ASAS-SN |
+| Periodic-Other | 1,256 | CRTS; LINEAR |
+| **Total** | **123,496** | |
+
+The source paper includes only objects with at least six detections in \`g\` or at least six detections in \`r\`, using observations through 2020-06-09. This creates a selection function. It does not represent every ZTF source or every transient.
+
+The paper's original random stratified 80/20 split is not accepted for Preview 6. Rebuild the splits at physical-source group level. Keep all aliases, repeated observations and cross-matches in one group. Do not reuse the paper's test partition as an independent evaluation set.
+
+
 ## 3. Important limitation
 
 The 2020 labelled set is **not uniformly spectroscopic** and must not be described as a set of independently confirmed ground-truth labels. It is a literature/catalogue-derived labelled set. Use it as a supervised training-label source only after recording the label origin and quality for every object. Report its performance as agreement with the source labels, not as universal astrophysical accuracy.\n\nThe Zenodo API record explicitly declares the dataset-level licence as `CC-BY-4.0`. Preserve the dataset citation and attribution. This does not remove the need to retain the upstream catalogue provenance for each label.\n\nThe paper also documents label-quality limitations. For example, its AGN/QSO analysis found 2,420 sources with inconsistent classifications between MILLIQUAS and SIMBAD. This is a concrete reason to retain source-catalogue identity, label confidence and conflict flags. Do not silently resolve these conflicts.
