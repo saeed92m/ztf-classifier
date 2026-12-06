@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "preview6-wks15-docs-commercialization-20261206",
+  "objective": "Inventory existing Preview 6 documentation and record the current software licensing, data-rights, support, registration and commercialization preparation status without making legal or release claims.",
+  "scope": "Preview 6, AP-02-140503, WKS-15",
+  "previous_knowledge_consumed": [
+    "The Preview 6 acceptance target is the full AP-02-140503 worksheet, WKS-01 through WKS-15.",
+    "The current user manual and quick start describe Preview 5.5.",
+    "The existing model and data cards describe the v0.2.0 historical baseline.",
+    "pyproject.toml declares the software licence as Proprietary.",
+    "The Preview 6 release notes are a draft and the release decision is NO-GO.",
+    "PR #381 was merged to main at 71ff2db08a21cab533a42497ad01ba257988609b; requirements.lock now pins filelock 4.3.3. The earlier dependency-audit failure on the old base is not a passing result."
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "software_version": "1.0.1",
+    "desktop_documented_version": "0.1.0-preview.5.5",
+    "software_license_metadata": "Proprietary",
+    "root_license_file": "NOT_FOUND_IN_REPOSITORY_TREE",
+    "registration_dossier": "NOT_FOUND_IN_REPOSITORY_TREE",
+    "release_authorization": "NOT_GRANTED"
+  },
+  "expected_improvement": [
+    "Inventory current user, developer, API, model/data, installation, support and release documents.",
+    "Distinguish Preview 5.5 and v0.2.0 documents from future Preview 6 documents.",
+    "Record the current software licence and distribution evidence gaps.",
+    "Add a source-rights, support, registration and commercialization preparation checklist.",
+    "Align the Preview 6 draft release notes with the full worksheet acceptance target."
+  ],
+  "measurement": {
+    "metrics": {
+      "coverage": {
+        "status": "NOT_MEASURED"
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED"
+      }
+    },
+    "documentation_inventory": "CREATED",
+    "documentation_index": "UPDATED",
+    "release_note_scope": "CORRECTED_IN_THIS_BRANCH",
+    "licensing_and_rights_register": "PARTIAL",
+    "support_and_upgrade_policy": "PARTIAL",
+    "software_registration_preparation": "NOT_STARTED",
+    "commercialization_preparation": "PARTIAL",
+    "preview6_documentation_package": "NOT_COMPLETE",
+    "dependency_audit": "PASS",
+    "ci": "PASS"
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "docs/acceptance/PREVIEW6_WKS15_DOCUMENTATION_AND_COMMERCIALIZATION_CROSSWALK_2026-12-06.md",
+      "docs/DOCUMENTATION_INDEX.md",
+      ".github/release-notes/desktop-v0.1.0-preview.6.md",
+      "pyproject.toml",
+      "main commit 71ff2db08a21cab533a42497ad01ba257988609b: requirements.lock pins filelock==4.3.3",
+      "https://github.com/saeed92m/ztf-classifier/actions/runs/47632356575"
+    ],
+    "release_authorization": "NOT_GRANTED",
+    "commercial_use_authorization": "NOT_GRANTED"
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Current user and quick-start documents identify Preview 5.5, not Preview 6.",
+      "The current model and data cards describe the v0.2.0 baseline.",
+      "No root software licence text or software-registration dossier was found in the repository tree.",
+      "A release-note draft is not release authorization.",
+      "Hosted Windows tests are not Park target-machine acceptance."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "VERIFIED",
+    "findings": [
+      "The public visibility of the repository does not establish an open-source software licence.",
+      "A dataset-level licence does not automatically relicense upstream catalogues.",
+      "Scientific data/model cards must remain version-specific.",
+      "Do not claim commercial rights or scientific capability without source-specific evidence."
+    ]
+  },
+  "regression": {
+    "status": "PASS",
+    "open_blockers": [
+      "Update user and developer documents against the exact accepted Preview 6 build.",
+      "Create a Preview 6 data card only after the labelled cohort is accepted.",
+      "Create a Preview 6 model card only after model training and all model gates pass.",
+      "Complete source-specific licence and attribution review.",
+      "Approve software ownership, proprietary licence text and third-party notices.",
+      "Generate a release-specific SBOM.",
+      "Complete support, upgrade, rollback and target-machine acceptance instructions.",
+      "Prepare and review the software-registration dossier.",
+      "Obtain written distribution and commercialization decisions before publication."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "The current project metadata declares the software proprietary.",
+    "The public repository status does not establish a public software licence.",
+    "The Preview 6 release-note draft remains NO-GO.",
+    "A source-specific data-rights review is required before distribution.",
+    "Do not publish or commercially distribute Preview 6 without owner approval and complete acceptance evidence.",
+    "Exact-head PR CI, dependency audit, package build, runtime smoke tests and lifecycle gate passed on the updated main base."
+  ]
+}
