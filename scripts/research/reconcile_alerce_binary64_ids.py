@@ -109,8 +109,9 @@ def load_alerce(path: Path) -> dict[str, list[dict]]:
     return grouped
 
 
-def _resolve_token(rows: list[dict], catalogue: list[dict]) -> tuple[dict | None, dict]:
-    token = rows[0]["token"]
+def _resolve_row(row: dict, catalogue: list[dict]) -> tuple[dict | None, dict]:
+    """Resolve one ALeRCE row; never assign one rounded token to every row."""
+    token = row["token"]
     interval = _candidate_interval(token)
     signature = _float_signature(token)
     if interval is None or signature is None:
@@ -122,24 +123,24 @@ def _resolve_token(rows: list[dict], catalogue: list[dict]) -> tuple[dict | None
     ]
     pool = signature_candidates or candidates
 
-    coordinate_rows = [
-        row for row in rows
-        if math.isfinite(row["ra"]) and math.isfinite(row["dec"])
-    ]
-    ranked = []
-    for candidate in pool:
-        separations = [
-            _separation_arcsec(row["ra"], row["dec"], candidate["ra"], candidate["dec"])
-            for row in coordinate_rows
-        ]
-        best = min(separations) if separations else None
-        ranked.append((best, candidate))
-    ranked.sort(key=lambda item: (float("inf") if item[0] is None else item[0], item[1]["id"]))
+    if math.isfinite(row["ra"]) and math.isfinite(row["dec"]):
+        ranked = sorted(
+            [
+                (
+                    _separation_arcsec(row["ra"], row["dec"], item["ra"], item["dec"]),
+                    item,
+                )
+                for item in pool
+            ],
+            key=lambda pair: pair[0],
+        )
+    else:
+        ranked = []
 
     if len(pool) == 1:
         chosen = pool[0]
         status = "UNIQUE_BINARY64_SIGNATURE" if signature_candidates else "UNIQUE_DECIMAL_INTERVAL"
-    elif ranked and ranked[0][0] is not None and ranked[0][0] <= 1.0:
+    elif ranked and ranked[0][0] <= 1.0:
         second = ranked[1][0] if len(ranked) > 1 else None
         if second is None or second > 1.0:
             chosen = ranked[0][1]
@@ -151,25 +152,20 @@ def _resolve_token(rows: list[dict], catalogue: list[dict]) -> tuple[dict | None
         chosen = None
         status = "AMBIGUOUS_OR_UNMATCHED"
 
-    coordinate_separations = []
-    if chosen is not None and coordinate_rows:
-        coordinate_separations = [
-            _separation_arcsec(row["ra"], row["dec"], chosen["ra"], chosen["dec"])
-            for row in coordinate_rows
-        ]
-    coordinate_sep = min(coordinate_separations) if coordinate_separations else None
+    separation = (
+        _separation_arcsec(row["ra"], row["dec"], chosen["ra"], chosen["dec"])
+        if chosen is not None and math.isfinite(row["ra"]) and math.isfinite(row["dec"])
+        else None
+    )
     return (
         chosen,
         {
             "status": status,
             "candidate_count": len(pool),
             "binary64_signature_candidate_count": len(signature_candidates),
-            "coordinate_separation_arcsec_min": coordinate_sep,
-            "coordinate_separation_arcsec_max": (
-                max(coordinate_separations) if coordinate_separations else None
-            ),
-            "all_rows_coordinate_corroborated_within_1arcsec": (
-                bool(coordinate_separations) and all(value <= 1.0 for value in coordinate_separations)
+            "coordinate_separation_arcsec": separation,
+            "coordinate_corroborated_within_1arcsec": (
+                separation is not None and separation <= 1.0
             ),
         },
     )
@@ -265,46 +261,60 @@ def reconcile(labelled_csv: Path, oh2015_table: Path) -> dict:
     reports = {}
     mapping_rows = []
     for source, rows in grouped.items():
-        by_token: dict[str, list[dict]] = defaultdict(list)
-        for row in rows:
-            by_token[row["token"]].append(row)
         catalogue = oh_catalogue if source == "Oh2015" else gaia_catalogue
-        recovered = 0
-        ambiguous = 0
-        coordinate_confirmed = 0
-        for token, token_rows in sorted(by_token.items()):
-            chosen, diagnostic = _resolve_token(token_rows, catalogue)
+        recovered_rows = 0
+        unresolved_rows = 0
+        coordinate_confirmed_rows = 0
+        token_to_ids: dict[str, set[int]] = defaultdict(set)
+        token_row_status: dict[str, list[bool]] = defaultdict(list)
+
+        for row in rows:
+            chosen, diagnostic = _resolve_row(row, catalogue)
+            token_row_status[row["token"]].append(chosen is not None)
             if chosen is None:
-                ambiguous += 1
+                unresolved_rows += 1
                 continue
-            recovered += 1
-            if diagnostic["all_rows_coordinate_corroborated_within_1arcsec"]:
-                coordinate_confirmed += 1
-            for row in token_rows:
-                row_separation = (
-                    _separation_arcsec(row["ra"], row["dec"], chosen["ra"], chosen["dec"])
-                    if math.isfinite(row["ra"]) and math.isfinite(row["dec"])
-                    else None
-                )
-                mapping_rows.append({
-                    "source": source,
-                    "alerce_row": row["row"],
-                    "alerce_oid": row["oid"],
-                    "published_token": token,
-                    "recovered_source_native_id": str(chosen["id"]),
-                    "recovery_method": diagnostic["status"],
-                    "coordinate_separation_arcsec": row_separation,
-                    "coordinate_corroborated_within_1arcsec": (
-                        row_separation is not None and row_separation <= 1.0
-                    ),
-                })
+            recovered_rows += 1
+            token_to_ids[row["token"]].add(chosen["id"])
+            if diagnostic["coordinate_corroborated_within_1arcsec"]:
+                coordinate_confirmed_rows += 1
+            mapping_rows.append({
+                "source": source,
+                "alerce_row": row["row"],
+                "alerce_oid": row["oid"],
+                "published_token": row["token"],
+                "recovered_source_native_id": str(chosen["id"]),
+                "recovery_method": diagnostic["status"],
+                "candidate_count": diagnostic["candidate_count"],
+                "binary64_signature_candidate_count": diagnostic["binary64_signature_candidate_count"],
+                "coordinate_separation_arcsec": diagnostic["coordinate_separation_arcsec"],
+                "coordinate_corroborated_within_1arcsec": diagnostic[
+                    "coordinate_corroborated_within_1arcsec"
+                ],
+            })
+
+        by_token: dict[str, list[bool]] = defaultdict(list)
+        for token, outcomes in token_row_status.items():
+            by_token[token].extend(outcomes)
+        recovered_tokens = sum(1 for outcomes in by_token.values() if outcomes and all(outcomes))
+        unresolved_tokens = len(by_token) - recovered_tokens
+        tokens_mapping_to_multiple_ids = sum(
+            1 for token, ids in token_to_ids.items() if len(ids) > 1
+        )
         reports[source] = {
-            "status": "RECOVERED_ALL_UNIQUE" if recovered == len(by_token) and by_token else "REVIEW_REQUIRED",
+            "status": "RECOVERED_ALL_UNIQUE" if recovered_rows == len(rows) and rows else "REVIEW_REQUIRED",
             "alerce_rows": len(rows),
             "unique_published_tokens": len(by_token),
-            "recovered_unique_tokens": recovered,
-            "unresolved_unique_tokens": ambiguous,
-            "coordinate_corroborated_tokens_within_1arcsec": coordinate_confirmed,
+            "recovered_rows": recovered_rows,
+            "unresolved_rows": unresolved_rows,
+            "recovered_unique_tokens": recovered_tokens,
+            "unresolved_unique_tokens": unresolved_tokens,
+            "unique_source_native_ids_recovered": len({
+                int(item["recovered_source_native_id"])
+                for item in mapping_rows if item["source"] == source
+            }),
+            "tokens_mapping_to_multiple_source_native_ids": tokens_mapping_to_multiple_ids,
+            "rows_coordinate_corroborated_within_1arcsec": coordinate_confirmed_rows,
             "coordinate_corroboration_is_not_a_substitute_for_source_id_match": True,
         }
     all_recovered = bool(reports) and all(
@@ -314,9 +324,11 @@ def reconcile(labelled_csv: Path, oh2015_table: Path) -> dict:
         "schema_version": "alerce-binary64-source-id-reconciliation-v1",
         "input_archive_member": "labeled_set_lc_classifier_SanchezSaez_2020.csv",
         "method": (
-            "Recover exact catalogue IDs only from source-native catalogue candidates "
-            "inside the decimal/binary64 rounding interval; require one unique candidate "
-            "or a unique coordinate disambiguation within 1 arcsec. Never round an ID."
+            "Resolve every ALeRCE row independently. Recover exact catalogue IDs only "
+            "from source-native candidates inside the decimal/binary64 rounding interval; "
+            "require one unique candidate or a unique coordinate disambiguation within "
+            "1 arcsec. Repeated rounded tokens may map to different source-native IDs. "
+            "Never round an ID or propagate one token-level match to other rows."
         ),
         "oh2015_catalogue": {
             "name": "VizieR J/ApJS/219/1/table9",
@@ -330,7 +342,7 @@ def reconcile(labelled_csv: Path, oh2015_table: Path) -> dict:
         "training_cohort_approval": "NOT_GRANTED",
         "mappings": mapping_rows,
         "limitations": [
-            "The original lexical numeric token is preserved in each mapping.",
+            "The original lexical numeric token is preserved in each row mapping.",
             "A recovered source-native catalogue ID does not independently prove the historical cross-match was physically correct.",
             "Coordinate agreement is corroborating evidence only; Gaia DR2 epoch/proper-motion effects remain relevant.",
             "Non-numeric catalogue identifiers are outside this reconciliation.",
