@@ -472,3 +472,63 @@ The official BTS page and TNS FAQ establish public access paths, but the pages i
 
 **Disposition:** high-value candidate for a transient-only independent test set; not approved for download, redistribution, training or Preview 6 acceptance until exact file rights, source identity and taxonomy are verified. No BTS data were downloaded or admitted in this review.
 
+
+
+## 15. Supplementary ZTF labelled-source candidates — literature and release audit (2026-12-06)
+
+This section records complementary sources found during the WKS-02 literature review. It does not replace the selected ALeRCE 2020 primary candidate and does not approve any additional training cohort.
+
+### 15.1 SCoPe III — manually reviewed training set versus prediction catalogue
+
+Primary sources:
+- [Healy et al., The ZTF Source Classification Project. III. A Catalog of Variable Sources](https://arxiv.org/abs/2312.00143)
+- [SCoPe data release, Zenodo 14155156](https://zenodo.org/records/14155156)
+- [SCoPe data-release documentation](https://zwickytransientfacility.github.io/scope-docs/zenodo.html)
+- [SCoPe data licence](https://zwickytransientfacility.github.io/scope-docs/license.html)
+
+The source must be separated into two products:
+
+1. `training_set.parquet`: manually reviewed labels for 85,136 sources, associated with 170,632 ZTF light curves. Labels originate from existing catalogues and human classifications, with iterative active-learning review. The feature generation described in the paper uses ZTF DR16.
+2. Wide-field catalogue: DNN/XGBoost predictions for ZTF light curves. These predictions are not independent labels and must not be ingested as ground truth.
+
+SCoPe uses 34 binary classifiers across overlapping ontological and phenomenological labels. It is not a mutually exclusive 34-class taxonomy. Its published row-level 81/9/10 split does not establish source-group separation. Multiple light curves can map to one astrophysical source through Gaia, AllWISE or PS1 identifiers.
+
+The Zenodo dataset record states CC BY 4.0. The software's MIT licence is separate. The dataset licence does not establish the rights of every upstream catalogue field.
+
+**Disposition:** supplementary training candidate only. Before use, pin the exact record version and file hashes; audit source grouping, duplicate light curves, label provenance and upstream rights; define a versioned mapping to the Preview 6 taxonomy. Do not use the published prediction catalogue or its row-level test split for independent evaluation. Do not use SCoPe's multi-label taxonomy as a substitute for the 15-class ALeRCE lane.
+
+### 15.2 ZTF/4MOST DR11 — cross-matched labelled set
+
+Primary sources:
+- [Sánchez-Sáez et al. (2023), Astronomy & Astrophysics](https://www.aanda.org/articles/aa/full_html/2023/07/aa46077-23/aa46077-23.html)
+- [Paper preprint](https://arxiv.org/abs/2304.08519)
+- [Zenodo record 7826045](https://zenodo.org/records/7826045)
+
+The paper defines 17 classes: non-variable stars and galaxies; SNIa, SN-other and CV/Nova; lowz/midz/highz AGN, Blazar and YSO; LPV, EA, EB/EW, DSCT, RRL, CEP and Periodic-other.
+
+The labelled set is constructed by cross-matching ZTF DR11 light curves to external photometric and spectroscopic catalogues. It is distinct from the paper's classifier prediction catalogue. The paper reports 741,263 g-band and 936,145 r-band labelled-set rows after filtering and retaining the longest light curve per source and band. These are per-band counts, not unique object counts across both bands. ZTF DR11 spans March 2018 to March 2022. ZTF OIDs encode field/filter/CCD/quadrant context; preserve external source identity separately.
+
+The published 80/20 random split does not establish source-group or time-blocked separation. The Zenodo data-file licence and exact upstream catalogue rights were not verified in this review. The paper's CC BY 4.0 publication licence must not be treated as the data-file licence.
+
+**Disposition:** valuable supplementary candidate for source- and class-coverage analysis. It may support training only after exact file acquisition, record-level licence verification, upstream rights review, taxonomy mapping and source-group deduplication. Its published random split and prediction catalogue are not an independent evaluation set.
+
+### 15.3 ALeRCE 2025 TDE expansion — taxonomy reference, not a pinned dataset
+
+Primary source:
+- [Pavez-Herrera et al. (2025), ALeRCE light curve classifier: Tidal disruption event expansion pack](https://www.aanda.org/articles/aa/full_html/2025/04/aa51951-24/aa51951-24.html)
+
+The paper reports 219,792 labelled sources across 16 subclasses, including 60 TDEs. Its label sources combine spectroscopic and photometric catalogues; the evidence does not establish that all 219,792 labels are spectroscopic. The paper does not identify a fixed ZTF release/cutoff and does not provide a verified, immutable labelled-file manifest in the Zenodo record cited during this audit.
+
+Zenodo 8410825 resolves to a SCoPe data-release record, not an ALeRCE TDE expansion dataset. Do not use that record as evidence of a downloadable ALeRCE 2025 labelled cohort.
+
+**Disposition:** retain as a TDE taxonomy and source-provenance reference. Do not replace ALeRCE 4279623 v1 or approve a new training cohort until the authors' actual labelled file, stable identifiers, cutoff, checksums and upstream terms are established.
+
+### 15.4 WKS-02 source portfolio decision
+
+- **Primary 15-class baseline candidate:** ALeRCE Zenodo 4279623 v1, subject to the existing exact source-ID, provenance, rights and cohort gates.
+- **Supplementary training candidates:** SCoPe `training_set.parquet` and the ZTF/4MOST DR11 labelled set, each in a separate source lane with its own taxonomy and provenance.
+- **Independent transient evaluation candidate:** BTS, after its existing snapshot, rights, identity and taxonomy gates.
+- **TDE extension:** the 2025 ALeRCE paper is a taxonomy/provenance reference only until a real versioned labelled file is located.
+- **Calibration:** create a separate source-grouped held-out cohort. Do not reuse the published random splits or prediction catalogues from these sources as independent calibration/test evidence.
+
+No new dataset was downloaded, no labels were merged, and no model training was started by this literature review. WKS-02 remains BLOCKED until an exact, rights-reviewed cohort and its source-grouped split manifests pass the project validator.
