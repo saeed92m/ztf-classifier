@@ -105,7 +105,18 @@ Full labelled-set findings:
 - 0 pairs have multiple ALeRCE class labels
 - 0 ALeRCE OIDs link to multiple external source pairs
 
-The 5,699 pair-to-multiple-OID result is material. It means ALeRCE OID uniqueness is not a safe object-level split key. The full audit found no class conflicts within a namespaced external pair, but this does not prove that the external catalogue identifiers are physically correct or independent. Use a reviewed, source-aware group key before splitting; do not silently collapse these rows.
+The 5,699 pair-to-multiple-OID result is material. It means ALeRCE OID uniqueness is not a safe object-level split key. The full audit found no class conflicts within a namespaced external pair, but this does not prove that the external catalogue identifiers are physically correct or independent.
+
+**Identifier-fidelity limitation added on 2026-12-06:** a separate lexical review of the existing `id_source_counts` found 33,901 row occurrences in scientific notation, 42,734 in decimal notation (including `.0` tokens), and 46,861 non-numeric row occurrences. The numeric-format rows total 76,635/123,496 (62.05%). This is a risk indicator only. It does not prove that the publisher converted IDs through floating point or that any precision was lost. The current report aggregates `id_source_counts` across source namespaces, so it cannot identify which source systems account for each format.
+
+The current audit code preserves the published token as a string. That does not restore digits if an upstream export had already rounded a numeric identifier. Therefore, the 117,587 `(source, id_source)` values are **raw lexical crosswalk candidates only**. They are not approved split keys. Do not normalize these tokens or use numeric-form pairs for an accepted leakage-group split until source-native identifier fidelity is verified. Source-wise counts and a conservative binary64 precision-risk indicator have been added to the audit. They require a new exact-head source-backed run.
+
+The audit distinguishes three separate questions:
+1. Is the published lexical token preserved by this parser?
+2. Does the published token match the identifier in its upstream source catalogue?
+3. Does the catalogue key identify the same astrophysical source?
+
+The present evidence supports only the first question. The second and third remain unresolved.
 
 Exact crosswalks to both companion tables were complete: all 123,496 labelled OIDs appear in the 868,371-row feature table and in the 868,371-row classifier-output table. Each companion table has 744,875 OIDs outside the labelled subset. This is expected population coverage, not an inconsistency and not independent ground truth.
 
@@ -149,3 +160,30 @@ Before training approval, the project must:
 6. Record the project owner's training approval and rights decision.
 
 No model training, baseline change, or release claim is authorized by this audit.
+
+
+### Identifier serialization and source-native fidelity — 2026-12-06
+
+The original ALeRCE label CSV contains large numeric-looking `id_source` values. A lexical re-analysis of the previously verified audit artifact found:
+
+| Published token format | Row occurrences | Unique lexical tokens |
+|---|---:|---:|
+| Scientific notation | 33,901 | 33,206 |
+| Decimal notation | 42,734 | 39,434 |
+| Non-numeric text | 46,861 | 44,947 |
+| **Total** | **123,496** | **117,587** |
+
+The decimal-format count includes identifiers written with a decimal suffix such as `.0`. The current artifact does not preserve the source namespace with each aggregate token count. Do not infer source-specific prevalence from this table.
+
+An integer-valued token above (2^{53}) is outside the consecutive-integer exact range of IEEE-754 binary64. If a source identifier passed through binary64, some values can be rounded. The format scan can flag this as a **potential risk**. It cannot prove that the upstream publisher used binary64 or that precision was lost.
+
+The parser uses `csv.DictReader` and keeps the published identifier token as text. It does not convert it to a floating-point number. This protects the exact published string during this audit. It does not recover precision that may have been lost before publication.
+
+A new audit implementation now records:
+- identifier-format row counts by source namespace;
+- unique lexical tokens by source and format;
+- large integer-valued tokens that exceed (2^{53});
+- an explicit `source_native_fidelity_verified=false` status;
+- an explicit `split_key_approval=NOT_APPROVED_PENDING_SOURCE_NATIVE_ID_FIDELITY` status.
+
+The exact-head source-backed rerun is still required. Until that result is available, all numeric-form external identifiers remain unapproved as leakage-group keys. The project must verify these tokens against source-native catalogue records or define a documented exclusion policy. This is a source-fidelity blocker, not proof of corrupted data.
