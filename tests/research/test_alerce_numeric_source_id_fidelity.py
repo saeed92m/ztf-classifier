@@ -33,6 +33,23 @@ def test_load_oh2015_objids_reads_the_publisher_fixed_width_i18_column(tmp_path)
     assert result == {587728309632106568, 587729229300760654}
 
 
+def test_load_oh2015_objids_reads_vizier_tsv_without_float_conversion(tmp_path):
+    path = tmp_path / "oh2015_objids.tsv"
+    path.write_text(
+        "# VizieR catalogue metadata\\n"
+        "#Column objID (I18) SDSS-DR7 object identifier\\n"
+        "objID\\n"
+        "------------------\\n"
+        "587728309632106568\\n"
+        "587729229300760654\\n",
+        encoding="ascii",
+    )
+
+    result = verifier.load_oh2015_objids(path)
+
+    assert result == {587728309632106568, 587729229300760654}
+
+
 def test_numeric_source_id_audit_compares_exact_values_and_keeps_identity_unproven(
     tmp_path, monkeypatch
 ):
