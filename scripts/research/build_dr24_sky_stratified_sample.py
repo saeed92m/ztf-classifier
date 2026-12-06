@@ -1,7 +1,8 @@
 """Create a deterministic spatially balanced sample from the public ZTF DR24 Objects Table.
 
 The output is an OID-level diagnostic sample. It is not a probability-weighted
-population sample and it does not identify unique astrophysical sources.
+population sample and it does not identify unique astrophysical sources. The v3
+sampler canonicalizes HATS partition order and preserves exact integer OIDs.
 """
 
 from __future__ import annotations
