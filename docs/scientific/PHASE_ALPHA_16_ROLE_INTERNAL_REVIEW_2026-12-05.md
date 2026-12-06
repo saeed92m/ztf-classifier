@@ -100,3 +100,39 @@ Workflow 47551108668 completed successfully. Artifact 15946711240; ZIP SHA-256 3
 - filterid 1 = g and filterid 2 = r; 65 g OIDs and 64 r OIDs.
 - Strict-clean catflags==0 retention: 87.33%. Bit-15-clear likely-usable retention: 89.34%.
 - The sample is class-stratified, not a representative sky-stratified DR24 sample. QC thresholds remain diagnostic only.
+
+## Evidence Update — 2026-12-06
+
+This addendum updates the 2026-12-05 role review. It does not change any gate to PASS.
+
+### New exact repository checkpoint
+- Main: `71ff2db08a21cab533a42497ad01ba257988609b`.
+- Branch inventory: 423 refs across five pages.
+- Pull requests: 363 total; 28 open (22 Draft), 188 merged, 147 closed without merge.
+- Issues: 9 open.
+- Latest GitHub Release: `desktop-v0.1.0-preview.5`. Preview 5.5 remains the Owner-accepted local UI baseline from a workflow artifact, not the latest GitHub Release.
+- Main CI, CodeQL and Product Scope Audit passed. Main Scientific Validation passed only the benchmark/lifecycle contract; DR24/ALeRCE source evidence, immutable historical ALeRCE and source-provenance jobs were skipped.
+
+### New source and acquisition evidence
+- DR24 main-branch probe [47548653762](https://github.com/saeed92m/ztf-classifier/actions/runs/47548653762): 5/5 OIDs returned, 2,069 epochs, no missing OIDs; all five OIDs are g-band only. Raw HMJD/mag/magerr retained; no conversion, correction, QC filtering or normalization.
+- PR #376 129-OID diagnostic: 52,347 epochs, 129/129 payload counts match catalogue `nepochs`; 41 external source IDs, 9 classes, 56 experimental feature slots. About 52.8% of feature slots are null. Thirty-three of 129 OIDs change selected epochs/features between QC policies. Sample is class-stratified, not sky-stratified; no physical identity or classification is established.
+- PR #385 200-OID sky-stratified workflow [47634131903](https://github.com/saeed92m/ztf-classifier/actions/runs/47634131903) failed during full-lightcurve acquisition and uploaded no artifact. Job logs were not retrievable. The exact cause is UNKNOWN; do not infer timeout, cancellation or upstream service failure.
+- Previous ALeRCE source audit artifact 16005168367: 123,496 labelled rows, 15 classes, no blank labels and no exact duplicate rows. 5,699 namespaced source-ID pairs map to multiple DR24 OIDs. Exact numeric source-ID fidelity was NOT_VERIFIED: 32,059/32,320 Gaia DR2 rows had coordinate corroboration, while 261 rows/258 tokens remained unresolved after one TAP 503 batch. Oh2015 rows were recovered, but two tokens map to multiple source-native IDs. Physical identity and training approval remain NOT_GRANTED.
+- ALeRCE/DR24 positional pilot: 100/100 within 10 arcsec; 88 within 1 arcsec; 85 with multiple OIDs within 1 arcsec; 80 with multiple filter codes. This is not physical identity.
+- Exact-head PR #388 run [47692714176](https://github.com/saeed92m/ztf-classifier/actions/runs/47692714176) is in progress. Its result must be inspected before source-ID fidelity status changes.
+
+### Updated role dissent and controls
+- **Chief Scientist / Astrophysicist:** reject any claim that catalogue labels or positional matches establish independent astrophysical truth.
+- **ZTF Specialist / Big Data Engineer:** the 129-OID pilot proves bounded retrieval only; the 200-OID population sample has no evidence artifact.
+- **Statistician / ML Scientist:** the StarEmbed three-seed comparison is useful experimental evidence, but RRd class-wise and conformal performance remain weak.
+- **Cross-Match Specialist:** 123/129 Gaia positional matches are candidates; six remain ambiguous. ALeRCE exact numeric ID verification is not complete.
+- **Validation Specialist / Red Team:** no accepted cohort, independent cross-survey evaluation or scientific PASS exists.
+- **Software Architect:** retain 42-feature v0.2.0, 52-feature StarEmbed and 56-slot DR24 schemas as distinct contracts.
+- **MLOps / QA:** a successful main workflow with skipped source-backed jobs is not scientific validation. A failed run without logs cannot be diagnosed by guess.
+- **Product Manager / UX:** Phase Alpha remains first; Beta implementation waits. Preserve the accepted Preview 5.5 UI/UX.
+- **Documentation Specialist:** Notion status and scope pages have been updated to the 2026-12-06 mission order. This PR remains open and unmerged.
+
+### Independent challenge
+The strongest disagreement is between experimental model usefulness and source qualification. StarEmbed can support a bounded seven-class experiment, but its source-generation lineage and upstream rights remain unresolved. It cannot be promoted to the Preview 6 training cohort. Gaia/DR24 proximity remains positional association, not physical identity. Current OOD scores do not satisfy the astrophysical anomaly claim. The 200-OID failure remains unexplained until logs or a reproducible isolated rerun are available.
+
+**Review outcome:** Phase Alpha remains OPEN. No merge, tag, release or main-branch change is authorized by this addendum.
