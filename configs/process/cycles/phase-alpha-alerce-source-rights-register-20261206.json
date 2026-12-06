@@ -9,7 +9,8 @@
     "The ALeRCE labels are catalogue/literature-derived and are not independent astrophysical ground truth.",
     "The ALeRCE paper's class-level source mapping includes TNS, MILLIQUAS, Oh2015, ROMABZCAT, SIMBAD, ASAS-SN, JAbril, CRTS, Gaia DR2 and LINEAR.",
     "CDS terms require compliance with each dataset's specific licence.",
-    "The project-owner decision permits noncommercial research when published source terms support the intended use and provenance is complete."
+    "The project-owner decision permits noncommercial research when published source terms support the intended use and provenance is complete.",
+    "PR #381 was merged to main at 71ff2db08a21cab533a42497ad01ba257988609b; requirements.lock now pins filelock 4.3.3. The earlier dependency-audit failure on the old base is not a passing result."
   ],
   "baseline": {
     "dataset": "ALeRCE Light Curve Classifier labelled set",
@@ -42,7 +43,8 @@
     "cds_vizier_general_terms": "VERIFIED",
     "exact_upstream_catalogue_licences": "PARTIAL",
     "source_register_updated": true,
-    "cohort_approval": "NOT_GRANTED"
+    "cohort_approval": "NOT_GRANTED",
+    "dependency_audit": "RERUN_PENDING_ON_UPDATED_MAIN"
   },
   "validation": {
     "status": "PARTIAL",
@@ -53,7 +55,8 @@
       "https://cds.unistra.fr/legals/",
       "https://gea.esac.esa.int/archive/documentation/GDR2/Miscellaneous/sec_credit_and_citation_instructions/",
       "https://simbad.cds.unistra.fr/simbad/",
-      "https://www.wis-tns.org/content/faq"
+      "https://www.wis-tns.org/content/faq",
+      "main commit 71ff2db08a21cab533a42497ad01ba257988609b: requirements.lock pins filelock==4.3.3"
     ],
     "blocker": "Exact record-level terms for several upstream catalogues and source-ID/identity checks remain unverified."
   },
@@ -82,7 +85,8 @@
       "Inspect the exact ASAS-SN catalogue release and its terms.",
       "Record TNS public-data terms and ensure no proprietary records are present.",
       "Complete exact source-native numeric ID verification and identity review.",
-      "Keep WKS-02 blocked until provenance, rights, identity and split evidence are complete."
+      "Keep WKS-02 blocked until provenance, rights, identity and split evidence are complete.",
+      "Rerun dependency audit on the updated main base and inspect the exact-head result."
     ]
   },
   "decision": "REVISE",
