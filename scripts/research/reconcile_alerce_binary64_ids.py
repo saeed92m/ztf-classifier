@@ -82,7 +82,9 @@ def load_oh2015(path: Path) -> list[dict]:
             except ValueError:
                 continue
     if not records:
-        raise ValueError("VizieR table9 returned no parseable objID/RAJ2000/DEJ2000 rows")
+        raise ValueError(
+            "VizieR table9 returned no parseable objID/RAJ2000/DEJ2000 rows"
+        )
     return records
 
 
@@ -102,13 +104,15 @@ def load_alerce(path: Path) -> dict[str, list[dict]]:
                 ra, dec = float(row["ra"]), float(row["dec"])
             except (TypeError, ValueError):
                 ra, dec = math.nan, math.nan
-            grouped[source].append({
-                "row": row_number,
-                "oid": (row.get("oid") or "").strip(),
-                "token": token,
-                "ra": ra,
-                "dec": dec,
-            })
+            grouped[source].append(
+                {
+                    "row": row_number,
+                    "oid": (row.get("oid") or "").strip(),
+                    "token": token,
+                    "ra": ra,
+                    "dec": dec,
+                }
+            )
     return grouped
 
 
@@ -142,7 +146,11 @@ def _resolve_row(row: dict, catalogue: list[dict]) -> tuple[dict | None, dict]:
 
     if len(pool) == 1:
         chosen = pool[0]
-        status = "UNIQUE_BINARY64_SIGNATURE" if signature_candidates else "UNIQUE_DECIMAL_INTERVAL"
+        status = (
+            "UNIQUE_BINARY64_SIGNATURE"
+            if signature_candidates
+            else "UNIQUE_DECIMAL_INTERVAL"
+        )
     elif ranked and ranked[0][0] <= 1.0:
         second = ranked[1][0] if len(ranked) > 1 else None
         if second is None or second > 1.0:
@@ -174,7 +182,9 @@ def _resolve_row(row: dict, catalogue: list[dict]) -> tuple[dict | None, dict]:
     )
 
 
-def query_gaia_candidates(tokens: list[str], *, retries: int = 4) -> tuple[list[dict], dict]:
+def query_gaia_candidates(
+    tokens: list[str], *, retries: int = 4
+) -> tuple[list[dict], dict]:
     intervals = {}
     for token in tokens:
         interval = _candidate_interval(token)
@@ -186,20 +196,20 @@ def query_gaia_candidates(tokens: list[str], *, retries: int = 4) -> tuple[list[
     completed_batches = 0
 
     for start in range(0, len(ordered), GAIA_BATCH_SIZE):
-        batch = ordered[start:start + GAIA_BATCH_SIZE]
-        predicates = [
-            f"(source_id BETWEEN {low} AND {high})" for low, high in batch
-        ]
+        batch = ordered[start : start + GAIA_BATCH_SIZE]
+        predicates = [f"(source_id BETWEEN {low} AND {high})" for low, high in batch]
         adql = (
             "SELECT source_id, ra, dec FROM gaiadr2.gaia_source WHERE "
             + " OR ".join(predicates)
         )
-        body = urlencode({
-            "REQUEST": "doQuery",
-            "LANG": "ADQL",
-            "FORMAT": "csv",
-            "QUERY": adql,
-        }).encode("ascii")
+        body = urlencode(
+            {
+                "REQUEST": "doQuery",
+                "LANG": "ADQL",
+                "FORMAT": "csv",
+                "QUERY": adql,
+            }
+        ).encode("ascii")
         request = Request(
             GAIA_TAP,
             data=body,
@@ -217,7 +227,9 @@ def query_gaia_candidates(tokens: list[str], *, retries: int = 4) -> tuple[list[
                 reader = csv.DictReader(io.StringIO(payload))
                 required = {"source_id", "ra", "dec"}
                 if not required.issubset(set(reader.fieldnames or [])):
-                    raise ValueError(f"Gaia TAP response has unexpected columns: {reader.fieldnames}")
+                    raise ValueError(
+                        f"Gaia TAP response has unexpected columns: {reader.fieldnames}"
+                    )
                 for row in reader:
                     source_id = (row.get("source_id") or "").strip()
                     if not source_id.isdigit():
@@ -236,13 +248,15 @@ def query_gaia_candidates(tokens: list[str], *, retries: int = 4) -> tuple[list[
             except (HTTPError, URLError, TimeoutError, OSError, ValueError) as error:
                 last_error = f"{type(error).__name__}: {error}"[:500]
                 if attempt + 1 < retries:
-                    time.sleep(2 ** attempt)
+                    time.sleep(2**attempt)
         if last_error is not None:
-            failed_batches.append({
-                "batch_index": start // GAIA_BATCH_SIZE + 1,
-                "interval_count": len(batch),
-                "error": last_error,
-            })
+            failed_batches.append(
+                {
+                    "batch_index": start // GAIA_BATCH_SIZE + 1,
+                    "interval_count": len(batch),
+                    "error": last_error,
+                }
+            )
     return (
         list(catalogue_by_id.values()),
         {
@@ -258,7 +272,9 @@ def query_gaia_candidates(tokens: list[str], *, retries: int = 4) -> tuple[list[
 def reconcile(labelled_csv: Path, oh2015_table: Path) -> dict:
     grouped = load_alerce(labelled_csv)
     oh_catalogue = load_oh2015(oh2015_table)
-    gaia_tokens = sorted({row["token"] for row in grouped.get("GAIADR2VS", []) if row["token"]})
+    gaia_tokens = sorted(
+        {row["token"] for row in grouped.get("GAIADR2VS", []) if row["token"]}
+    )
     gaia_catalogue, gaia_query = query_gaia_candidates(gaia_tokens)
 
     reports = {}
@@ -281,41 +297,54 @@ def reconcile(labelled_csv: Path, oh2015_table: Path) -> dict:
             token_to_ids[row["token"]].add(chosen["id"])
             if diagnostic["coordinate_corroborated_within_1arcsec"]:
                 coordinate_confirmed_rows += 1
-            mapping_rows.append({
-                "source": source,
-                "alerce_row": row["row"],
-                "alerce_oid": row["oid"],
-                "published_token": row["token"],
-                "recovered_source_native_id": str(chosen["id"]),
-                "recovery_method": diagnostic["status"],
-                "candidate_count": diagnostic["candidate_count"],
-                "binary64_signature_candidate_count": diagnostic["binary64_signature_candidate_count"],
-                "coordinate_separation_arcsec": diagnostic["coordinate_separation_arcsec"],
-                "coordinate_corroborated_within_1arcsec": diagnostic[
-                    "coordinate_corroborated_within_1arcsec"
-                ],
-            })
+            mapping_rows.append(
+                {
+                    "source": source,
+                    "alerce_row": row["row"],
+                    "alerce_oid": row["oid"],
+                    "published_token": row["token"],
+                    "recovered_source_native_id": str(chosen["id"]),
+                    "recovery_method": diagnostic["status"],
+                    "candidate_count": diagnostic["candidate_count"],
+                    "binary64_signature_candidate_count": diagnostic[
+                        "binary64_signature_candidate_count"
+                    ],
+                    "coordinate_separation_arcsec": diagnostic[
+                        "coordinate_separation_arcsec"
+                    ],
+                    "coordinate_corroborated_within_1arcsec": diagnostic[
+                        "coordinate_corroborated_within_1arcsec"
+                    ],
+                }
+            )
 
         by_token: dict[str, list[bool]] = defaultdict(list)
         for token, outcomes in token_row_status.items():
             by_token[token].extend(outcomes)
-        recovered_tokens = sum(1 for outcomes in by_token.values() if outcomes and all(outcomes))
+        recovered_tokens = sum(
+            1 for outcomes in by_token.values() if outcomes and all(outcomes)
+        )
         unresolved_tokens = len(by_token) - recovered_tokens
         tokens_mapping_to_multiple_ids = sum(
             1 for token, ids in token_to_ids.items() if len(ids) > 1
         )
         reports[source] = {
-            "status": "RECOVERED_ALL_UNIQUE" if recovered_rows == len(rows) and rows else "REVIEW_REQUIRED",
+            "status": "RECOVERED_ALL_UNIQUE"
+            if recovered_rows == len(rows) and rows
+            else "REVIEW_REQUIRED",
             "alerce_rows": len(rows),
             "unique_published_tokens": len(by_token),
             "recovered_rows": recovered_rows,
             "unresolved_rows": unresolved_rows,
             "recovered_unique_tokens": recovered_tokens,
             "unresolved_unique_tokens": unresolved_tokens,
-            "unique_source_native_ids_recovered": len({
-                int(item["recovered_source_native_id"])
-                for item in mapping_rows if item["source"] == source
-            }),
+            "unique_source_native_ids_recovered": len(
+                {
+                    int(item["recovered_source_native_id"])
+                    for item in mapping_rows
+                    if item["source"] == source
+                }
+            ),
             "tokens_mapping_to_multiple_source_native_ids": tokens_mapping_to_multiple_ids,
             "rows_coordinate_corroborated_within_1arcsec": coordinate_confirmed_rows,
             "coordinate_corroboration_is_not_a_substitute_for_source_id_match": True,
@@ -340,7 +369,9 @@ def reconcile(labelled_csv: Path, oh2015_table: Path) -> dict:
         },
         "gaia_query": gaia_query,
         "source_reports": reports,
-        "source_native_numeric_id_value_fidelity": "VERIFIED" if all_recovered else "NOT_VERIFIED",
+        "source_native_numeric_id_value_fidelity": "VERIFIED"
+        if all_recovered
+        else "NOT_VERIFIED",
         "physical_source_identity": "NOT_ESTABLISHED",
         "training_cohort_approval": "NOT_GRANTED",
         "mappings": mapping_rows,
@@ -370,9 +401,7 @@ def apply_reconciliation(base_report: dict, reconciliation: dict) -> dict:
             "missing_unique_tokens": direct.get("missing_unique_tokens"),
         }
         direct["recovery_method"] = reconciliation.get("method")
-        direct["recovered_unique_tokens"] = recovery.get(
-            "recovered_unique_tokens", 0
-        )
+        direct["recovered_unique_tokens"] = recovery.get("recovered_unique_tokens", 0)
         direct["unresolved_unique_tokens_after_recovery"] = recovery.get(
             "unresolved_unique_tokens", 0
         )
@@ -384,10 +413,12 @@ def apply_reconciliation(base_report: dict, reconciliation: dict) -> dict:
             direct["matched_unique_tokens"] = recovery["recovered_unique_tokens"]
             direct["missing_unique_tokens"] = 0
         else:
-            direct["status"] = "MISSING_OR_UNPARSEABLE_IDS" if name == "Oh2015" else "MISSING_SOURCE_IDS"
-            direct["matched_unique_tokens"] = recovery.get(
-                "recovered_unique_tokens", 0
+            direct["status"] = (
+                "MISSING_OR_UNPARSEABLE_IDS"
+                if name == "Oh2015"
+                else "MISSING_SOURCE_IDS"
             )
+            direct["matched_unique_tokens"] = recovery.get("recovered_unique_tokens", 0)
             direct["missing_unique_tokens"] = recovery.get(
                 "unresolved_unique_tokens", 0
             )
