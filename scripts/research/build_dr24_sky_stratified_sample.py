@@ -76,10 +76,10 @@ def deterministic_partition_sample(
         raise ValueError("The HATS partition has no oid column.")
 
     normalized_oids: list[int] = []
-    for value in frame["oid"].tolist():
-        numeric = float(value)
+    for raw_oid in frame["oid"].tolist():
+        numeric = float(raw_oid)
         if not math.isfinite(numeric) or not numeric.is_integer() or numeric <= 0:
-            raise ValueError(f"Invalid OID in HATS partition: {value!r}")
+            raise ValueError(f"Invalid OID in HATS partition: {raw_oid!r}")
         normalized_oids.append(int(numeric))
     if len(set(normalized_oids)) != len(normalized_oids):
         raise ValueError("The HATS partition contains duplicate OIDs.")
