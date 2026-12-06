@@ -76,7 +76,6 @@ def test_load_sample_accepts_v3_sky_stratified_manifest(tmp_path):
     assert oids == [101, 102, 103]
 
 
-
 @pytest.mark.parametrize(
     "schema",
     [
