@@ -10,11 +10,14 @@ import argparse
 import hashlib
 import json
 import math
+import numbers
+import operator
 import os
 import random
 import sys
 from collections.abc import Iterable
 from datetime import UTC, datetime
+from decimal import Decimal, InvalidOperation
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import Any
@@ -56,6 +59,39 @@ def available_strata(pixels: Iterable[Any]) -> list[int]:
     return sorted(cells)
 
 
+def exact_positive_integer(value: Any, field: str) -> int:
+    """Parse an identifier/count without routing integer values through float."""
+    if isinstance(value, bool):
+        raise ValueError(f"Invalid {field}: boolean values are not integers.")
+
+    try:
+        integer = operator.index(value)
+    except TypeError:
+        if isinstance(value, numbers.Real):
+            numeric_value = float(value)
+            if not math.isfinite(numeric_value):
+                raise ValueError(f"Invalid {field}: value is not finite.")
+            if abs(numeric_value) > 2**53:
+                raise ValueError(
+                    f"Invalid {field}: floating-point value exceeds exact integer range."
+                )
+        try:
+            decimal_value = Decimal(str(value).strip())
+        except (InvalidOperation, ValueError):
+            raise ValueError(f"Invalid {field}: {value!r} is not an integer.") from None
+        if (
+            not decimal_value.is_finite()
+            or decimal_value != decimal_value.to_integral_value()
+        ):
+            raise ValueError(f"Invalid {field}: {value!r} is not an integer.")
+        integer = int(decimal_value)
+
+    integer = int(integer)
+    if integer <= 0:
+        raise ValueError(f"Invalid {field}: value must be positive.")
+    return integer
+
+
 def sample_frame(value: Any) -> pd.DataFrame:
     frame = value.copy() if isinstance(value, pd.DataFrame) else pd.DataFrame(value)
     if "_healpix_29" not in frame.columns and frame.index.name == "_healpix_29":
@@ -77,10 +113,7 @@ def deterministic_partition_sample(
 
     normalized_oids: list[int] = []
     for raw_oid in frame["oid"].tolist():
-        numeric = float(raw_oid)
-        if not math.isfinite(numeric) or not numeric.is_integer() or numeric <= 0:
-            raise ValueError(f"Invalid OID in HATS partition: {raw_oid!r}")
-        normalized_oids.append(int(numeric))
+        normalized_oids.append(exact_positive_integer(raw_oid, "OID in HATS partition"))
     if len(set(normalized_oids)) != len(normalized_oids):
         raise ValueError("The HATS partition contains duplicate OIDs.")
 
@@ -138,6 +171,8 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
             )
         cell = pixel_index >> (2 * (order - TARGET_ORDER))
         strata_partitions.setdefault(cell, []).append((order, pixel_index))
+    for partitions in strata_partitions.values():
+        partitions.sort()
     cells = sorted(strata_partitions)
     schema_columns = sorted(str(column) for column in catalog.all_columns)
     schema_sha256 = hashlib.sha256(
@@ -214,20 +249,14 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
             )
 
         raw = frame.iloc[0].to_dict()
-        oid_value = float(raw["oid"])
+        oid = exact_positive_integer(raw["oid"], "OID")
         ra, dec = float(raw["ra"]), float(raw["dec"])
-        ngood = float(raw["ngoodobsrel"])
+        ngood = exact_positive_integer(raw["ngoodobsrel"], "ngoodobsrel")
         filtercode = str(raw["filtercode"]).strip()
-        if not oid_value.is_integer() or oid_value <= 0:
-            raise ValueError(f"Invalid OID in stratum {cell}.")
         if not (0 <= ra < 360 and -90 <= dec <= 90):
-            raise ValueError(f"Invalid coordinates for OID {int(oid_value)}.")
-        if not ngood.is_integer() or ngood <= 0:
-            raise ValueError(f"OID {int(oid_value)} failed ngoodobsrel > 0.")
+            raise ValueError(f"Invalid coordinates for OID {oid}.")
         if not filtercode:
-            raise ValueError(f"OID {int(oid_value)} has no filtercode.")
-
-        oid = int(oid_value)
+            raise ValueError(f"OID {oid} has no filtercode.")
         if oid in selected_oids:
             raise RuntimeError(
                 f"Duplicate OID {oid} selected in more than one stratum."
