@@ -7,6 +7,7 @@ catalogue and matched by the token's binary64/decimal rounding interval.
 Coordinates provide an independent disambiguation check. No candidate is
 accepted by rounding an ID or by choosing an arbitrary nearest integer.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -71,11 +72,13 @@ def load_oh2015(path: Path) -> list[dict]:
             if len(fields) < 3 or not fields[0].isdigit():
                 continue
             try:
-                records.append({
-                    "id": int(fields[0]),
-                    "ra": float(fields[1]),
-                    "dec": float(fields[2]),
-                })
+                records.append(
+                    {
+                        "id": int(fields[0]),
+                        "ra": float(fields[1]),
+                        "dec": float(fields[2]),
+                    }
+                )
             except ValueError:
                 continue
     if not records:
@@ -367,8 +370,12 @@ def apply_reconciliation(base_report: dict, reconciliation: dict) -> dict:
             "missing_unique_tokens": direct.get("missing_unique_tokens"),
         }
         direct["recovery_method"] = reconciliation.get("method")
-        direct["recovered_unique_tokens"] = recovery.get("recovered_unique_tokens", 0)
-        direct["unresolved_unique_tokens_after_recovery"] = recovery.get("unresolved_unique_tokens", 0)
+        direct["recovered_unique_tokens"] = recovery.get(
+            "recovered_unique_tokens", 0
+        )
+        direct["unresolved_unique_tokens_after_recovery"] = recovery.get(
+            "unresolved_unique_tokens", 0
+        )
         direct["coordinate_corroborated_tokens_within_1arcsec"] = recovery.get(
             "coordinate_corroborated_tokens_within_1arcsec", 0
         )
@@ -378,8 +385,12 @@ def apply_reconciliation(base_report: dict, reconciliation: dict) -> dict:
             direct["missing_unique_tokens"] = 0
         else:
             direct["status"] = "MISSING_OR_UNPARSEABLE_IDS" if name == "Oh2015" else "MISSING_SOURCE_IDS"
-            direct["matched_unique_tokens"] = recovery.get("recovered_unique_tokens", 0)
-            direct["missing_unique_tokens"] = recovery.get("unresolved_unique_tokens", 0)
+            direct["matched_unique_tokens"] = recovery.get(
+                "recovered_unique_tokens", 0
+            )
+            direct["missing_unique_tokens"] = recovery.get(
+                "unresolved_unique_tokens", 0
+            )
             all_verified = False
     base_report["source_native_numeric_id_value_fidelity"] = (
         "VERIFIED" if all_verified else "NOT_VERIFIED"
@@ -405,14 +416,25 @@ def main() -> None:
     args = parser.parse_args()
     result = reconcile(args.csv, args.oh2015_table)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    args.output.write_text(
+        json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     base_report = json.loads(args.numeric_id_fidelity.read_text(encoding="utf-8"))
     updated_report = apply_reconciliation(base_report, result)
     args.numeric_id_fidelity.write_text(
         json.dumps(updated_report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
-    print(json.dumps({key: value for key, value in result.items() if key != "mappings"}, indent=2, sort_keys=True))
-    print("Updated numeric source-ID fidelity report:", updated_report["source_native_numeric_id_value_fidelity"])
+    print(
+        json.dumps(
+            {key: value for key, value in result.items() if key != "mappings"},
+            indent=2,
+            sort_keys=True,
+        )
+    )
+    print(
+        "Updated numeric source-ID fidelity report:",
+        updated_report["source_native_numeric_id_value_fidelity"],
+    )
 
 
 if __name__ == "__main__":
