@@ -17,6 +17,20 @@ def test_binary64_signature_recovers_exact_source_native_integer():
     assert diagnostic["all_rows_coordinate_corroborated_within_1arcsec"] is True
 
 
+def test_unique_binary64_signature_does_not_require_coordinate_fields():
+    source_id = 587742575377580240
+    token = format(float(source_id), ".17g")
+
+    chosen, diagnostic = recovery._resolve_token(
+        [{"token": token, "ra": float("nan"), "dec": float("nan")}],
+        [{"id": source_id, "ra": 206.61926, "dec": 17.61650}],
+    )
+
+    assert chosen["id"] == source_id
+    assert diagnostic["status"] == "UNIQUE_BINARY64_SIGNATURE"
+    assert diagnostic["coordinate_separation_arcsec_min"] is None
+
+
 def test_decimal_rounding_interval_contains_original_integer():
     source_id = 587742575377580240
     token = "5.877425753775803e+17"
