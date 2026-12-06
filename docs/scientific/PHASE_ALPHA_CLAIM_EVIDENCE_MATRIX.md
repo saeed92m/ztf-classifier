@@ -259,3 +259,38 @@ Cycle record: [DR24 native-feature independent audit](../process/cycles/phase-al
 WKS-05 remains BLOCKED because no labelled Preview 6 cohort and source-group split are approved. WKS-06, WKS-07 and WKS-09 retain experimental-only evidence. WKS-08 remains NOT_MET. WKS-10 remains NOT_VERIFIED. No model training, calibration, abstention acceptance, distinct anomaly validation or independent Preview 6 model evaluation was performed by this reassessment.
 
 **Status decision:** no WKS claim is promoted to PASS. Phase Alpha remains OPEN. Preserve the v0.2.0 baseline, the submitted acceptance criteria and all unresolved limitations.
+
+## Owner Mission Addendum — 2026-12-06: Unified Phase Alpha Gate Matrix A0–A12
+
+**Execution order:** Phase Alpha A0–A12 → Phase Beta → Preview 6 acceptance WKS-01–WKS-15. This 2026-12-06 Owner Mission Order supersedes older Preview 6-only scope restrictions where they conflict. CPVS remains a separate scientific audit and is not a Preview 6 blocker under the 2026-12-02 Owner decision.
+
+| Gate | Status | Verified evidence at this checkpoint | Exit evidence still required |
+|---|---|---|---|
+| A0 — Scientific baseline and scope | PARTIAL | v0.2.0 manifest records 150 objects, 15 ALeRCE reference classes, 10/class, 42 features, cutoff 59447.224132, frozen class order and schema 1.1. The original `model_baseline_v0.2_production/artifact` is absent from the current repository tree and is not authenticated. Issue #282 defers recovery until after Preview 6. | Authenticate original artifact and hash before claiming it is available. Preserve the deferral unless the Owner changes it. Never substitute the lab-smoke artifact. |
+| A1 — Data provenance and rights | IN_PROGRESS | DR24/IRSA, ALeRCE, StarEmbed, LEAVES and BTS/TNS source audits are in existing work. ALeRCE previous audit artifact records 123,496 rows and 15 classes. StarEmbed card declares MIT; upstream lineage remains unresolved. LEAVES declares CC BY 4.0; Gaia-derived components have CC BY-NC 3.0 IGO terms. | Pin exact versions/hashes, source-generation lineage, intended use, attribution and restrictions for each source. Resolve upstream component rights and BTS reuse terms before cohort approval. |
+| A2 — Astronomical object identity | PARTIAL | Gaia/ASAS-SN/DR24 pilot: 123/129 OID rows have a unique Gaia positional candidate within 1 arcsec; six remain ambiguous. ALeRCE/DR24 pilot: 100/100 within 10 arcsec, 88 within 1 arcsec, 85 with multiple OIDs within 1 arcsec. All records retain `physical_identity_confirmed=false`. | Validate epoch propagation, uncertainties/covariance, multiplicity and ambiguity. Produce an auditable identity ledger. Positional consistency is not physical identity. |
+| A3 — Data quality and preprocessing | PARTIAL | DR24 five-OID probe returned 2,069 epochs with no missing OIDs and matching catalogue epoch counts. The 129-OID diagnostic returned 52,347 epochs. Strict-clean and likely-usable QC policies produce material differences. | Validate time/photometry semantics, flags and missingness on a deterministic sky-stratified sample. Approve a versioned QC policy only after selection-bias analysis. |
+| A4 — Feature engineering | PARTIAL | Frozen v0.2.0 contract has 42 features. DR24-native experimental schema has 56 slots. The 129-OID experiment reports about 52.8% null feature slots and QC-policy sensitivity. | Numerically validate every feature, unit, missingness rule and eligibility condition. Keep 42- and 56-feature contracts separate. |
+| A5 — Dataset approval | BLOCKED | No Preview 6 training cohort has passed source, rights, label, taxonomy, identity and quality gates. ALeRCE labels are weak/reference labels, not independent astrophysical truth. | Approve a versioned cohort with source terms, label provenance, conflict exclusions, identity groups, hashes and class definitions. |
+| A6 — Leakage prevention and experimental design | PARTIAL | PR #367 provides group-aware split contracts. StarEmbed experiments remove duplicate/cross-split source IDs and use disjoint validation roles. These are exploratory, one-source-lineage results. | Lock object/source-group, temporal and independent-source holdouts on an approved cohort. Record split hashes before final evaluation. |
+| A7 — Model evaluation | BLOCKED for accepted cohort | PR #377/#379 ran three-seed XGBoost/LightGBM experiments on seven-class StarEmbed. Mean Macro F1: XGBoost 0.7871 ± 0.0068; LightGBM 0.7829 ± 0.0025. The cohort and source lineage are not approved. | Compare models on the same approved cohort and locked splits. Report class-wise metrics, confidence intervals, log loss, Brier score and independent test results. |
+| A8 — Calibration and uncertainty | PARTIAL — experimental only | StarEmbed experiment reports temperature calibration and marginal conformal coverage. RRd class-conditional coverage is poor. | Re-evaluate calibration on a separate calibration cohort for the accepted model. Report class/subgroup and shift behavior. |
+| A9 — Abstention | PARTIAL — experimental only | StarEmbed experiment reports selective risk/coverage near 80% coverage. | Validate coverage-risk curves and per-class risk on an accepted independent cohort. |
+| A10 — OOD and anomaly detection | PARTIAL; anomaly NOT_MET | StarEmbed OOD ROC-AUC is weak (0.628–0.638). OOD is not an astrophysical anomaly label or discovery method. | Define a distinct anomaly hypothesis and evaluation population. Validate OOD separately from astrophysical anomaly detection. |
+| A11 — Explainability | PARTIAL — experimental only | StarEmbed experiment reports SHAP rank stability of 0.9979–0.9990 and additivity error below 8.2e-6. | Repeat on the accepted model/schema; perform sanity, perturbation, subgroup and interpretation-limit checks. |
+| A12 — Independent scientific validation | BLOCKED | No independent cross-survey evaluation or approved independent labelled cohort exists. | Run a locked object/source-disjoint and temporally independent evaluation with complete provenance and an independent challenge report. |
+
+### Dependencies and gate rules
+- A1, A2, A3 and A4 are prerequisites for A5.
+- A5 and A6 are prerequisites for accepted A7.
+- A7 is a prerequisite for accepted A8, A9 and A11.
+- A10 requires a separate OOD and anomaly evaluation design; neither can be inferred from classifier confidence.
+- A12 is the final scientific exit gate.
+- No gate is PASS at this checkpoint. No percentage is reported because no approved weighted denominator exists.
+- CPVS remains outside Preview 6 acceptance and is tracked separately.
+
+### Current WKS crosswalk
+- WKS-01 PARTIAL; WKS-02 BLOCKED; WKS-03 PARTIAL; WKS-04 PARTIAL.
+- WKS-05 BLOCKED for an accepted cohort; exploratory StarEmbed model comparison is not acceptance.
+- WKS-06, WKS-07 and WKS-09 have experimental evidence only; WKS-08 remains NOT_MET; WKS-10 is NOT_VERIFIED.
+- WKS-11–WKS-13 are Phase Beta implementation work and must wait for Alpha exit. WKS-14/WKS-15 documentary drafts do not constitute final acceptance.
