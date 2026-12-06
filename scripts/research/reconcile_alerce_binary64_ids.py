@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Recover rounded ALeRCE numeric catalogue IDs against source-native records.
 
 The published ALeRCE tokens are treated as lossy display values, never as
