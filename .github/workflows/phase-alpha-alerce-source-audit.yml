@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: alerce-wks02-source-audit-\${{ github.ref }}
+  group: alerce-wks02-source-audit-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -34,7 +34,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p audit-output "\${RUNNER_TEMP}/alerce-extract"
+          mkdir -p audit-output "${RUNNER_TEMP}/alerce-extract"
           echo "Audit workspace ready."
 
       - name: Download and verify frozen Zenodo archive
@@ -45,7 +45,7 @@ jobs:
           EXPECTED_SIZE: "1121636335"
         run: |
           set -euo pipefail
-          archive="\${RUNNER_TEMP}/files_for_lc_classifier_SanchezSaez2020.tar.gz"
+          archive="${RUNNER_TEMP}/files_for_lc_classifier_SanchezSaez2020.tar.gz"
 
           curl \
             --fail \
@@ -57,41 +57,41 @@ jobs:
             --connect-timeout 30 \
             --max-time 7200 \
             --user-agent "ZTF-Classifier-Phase-Alpha-Source-Audit/1.0" \
-            "\${ARCHIVE_URL}" \
-            --output "\${archive}"
+            "${ARCHIVE_URL}" \
+            --output "${archive}"
 
-          actual_size="$(stat -c '%s' "\${archive}")"
-          test "\${actual_size}" = "\${EXPECTED_SIZE}"
+          actual_size="$(stat -c '%s' "${archive}")"
+          test "${actual_size}" = "${EXPECTED_SIZE}"
 
-          printf '%s  %s\n' "\${EXPECTED_MD5}" "\${archive}" | md5sum --check -
-          sha256sum "\${archive}" | tee audit-output/archive.sha256
-          md5sum "\${archive}" | tee audit-output/archive.md5
+          printf '%s  %s\n' "${EXPECTED_MD5}" "${archive}" | md5sum --check -
+          sha256sum "${archive}" | tee audit-output/archive.sha256
+          md5sum "${archive}" | tee audit-output/archive.md5
 
-          tar -tzf "\${archive}" > audit-output/archive_members.txt
+          tar -tzf "${archive}" > audit-output/archive_members.txt
           member="$(grep -E '(^|/)labeled_set_lc_classifier_SanchezSaez_2020\.csv$' audit-output/archive_members.txt | head -n 1)"
-          if [ -z "\${member}" ]; then
+          if [ -z "${member}" ]; then
             echo "Expected labelled-set CSV was not found in the archive." >&2
             exit 1
           fi
 
-          tar -xzf "\${archive}" -C "\${RUNNER_TEMP}/alerce-extract" "\${member}"
-          csv_path="\${RUNNER_TEMP}/alerce-extract/\${member}"
-          test -s "\${csv_path}"
+          tar -xzf "${archive}" -C "${RUNNER_TEMP}/alerce-extract" "${member}"
+          csv_path="${RUNNER_TEMP}/alerce-extract/${member}"
+          test -s "${csv_path}"
 
           echo "ALeRCE archive MD5 verified."
-          echo "ALeRCE archive size: \${actual_size} bytes."
-          echo "Labelled-set member: \${member}"
-          echo "Labelled-set size: $(stat -c '%s' "\${csv_path}") bytes."
-          sha256sum "\${csv_path}" | tee audit-output/labelled_set.sha256
+          echo "ALeRCE archive size: ${actual_size} bytes."
+          echo "Labelled-set member: ${member}"
+          echo "Labelled-set size: $(stat -c '%s' "${csv_path}") bytes."
+          sha256sum "${csv_path}" | tee audit-output/labelled_set.sha256
 
-          export ARCHIVE_NAME="$(basename "\${archive}")"
-          export ARCHIVE_SIZE="\${actual_size}"
-          export ARCHIVE_SHA256="$(sha256sum "\${archive}" | awk '{print $1}')"
-          export MEMBER_PATH="\${member}"
-          export MEMBER_SIZE="$(stat -c '%s' "\${csv_path}")"
-          export MEMBER_SHA256="$(sha256sum "\${csv_path}" | awk '{print $1}')"
+          export ARCHIVE_NAME="$(basename "${archive}")"
+          export ARCHIVE_SIZE="${actual_size}"
+          export ARCHIVE_SHA256="$(sha256sum "${archive}" | awk '{print $1}')"
+          export MEMBER_PATH="${member}"
+          export MEMBER_SIZE="$(stat -c '%s' "${csv_path}")"
+          export MEMBER_SHA256="$(sha256sum "${csv_path}" | awk '{print $1}')"
           export RETRIEVED_AT="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
-          export SOURCE_COMMIT="\${GITHUB_SHA}"
+          export SOURCE_COMMIT="${GITHUB_SHA}"
 
           python - <<'PY'
           import json
@@ -125,14 +125,14 @@ jobs:
           )
           PY
 
-          rm -f "\${archive}"
+          rm -f "${archive}"
 
       - name: Inspect labelled-set schema
         shell: bash
         run: |
           set -euo pipefail
-          csv_path="$(find "\${RUNNER_TEMP}/alerce-extract" -name 'labeled_set_lc_classifier_SanchezSaez_2020.csv' -type f -print -quit)"
-          python - "\${csv_path}" <<'PY'
+          csv_path="$(find "${RUNNER_TEMP}/alerce-extract" -name 'labeled_set_lc_classifier_SanchezSaez_2020.csv' -type f -print -quit)"
+          python - "${csv_path}" <<'PY'
           import csv
           import sys
 
@@ -145,16 +145,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          csv_path="$(find "\${RUNNER_TEMP}/alerce-extract" -name 'labeled_set_lc_classifier_SanchezSaez_2020.csv' -type f -print -quit)"
+          csv_path="$(find "${RUNNER_TEMP}/alerce-extract" -name 'labeled_set_lc_classifier_SanchezSaez_2020.csv' -type f -print -quit)"
           python scripts/research/audit_alerce_labelled_set.py \
-            --csv "\${csv_path}" \
+            --csv "${csv_path}" \
             --out-dir audit-output
 
       - name: Upload audit evidence only
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: alerce-wks02-source-audit-\${{ github.run_id }}
+          name: alerce-wks02-source-audit-${{ github.run_id }}
           path: audit-output/
           if-no-files-found: warn
           retention-days: 30
