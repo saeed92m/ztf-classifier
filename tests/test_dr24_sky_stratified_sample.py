@@ -22,23 +22,26 @@ class Pixel:
 
 
 class FakeCellCatalog:
-    def __init__(self, cell: int):
+    def __init__(self, cell: int, reverse_rows: bool):
         self.cell = cell
+        self.reverse_rows = reverse_rows
 
-    def random_sample(self, n: int, seed: int):
-        assert n == 1
-        return pd.DataFrame(
-            [
-                {
-                    "oid": 100000 + self.cell,
-                    "ra": float(self.cell) % 360,
-                    "dec": 0.0,
-                    "filtercode": "zg",
-                    "ngoodobsrel": 5,
-                    "_healpix_29": (self.cell << 52) + 1,
-                }
-            ]
-        )
+    def compute(self, progress_bar: bool = False):
+        assert progress_bar is False
+        rows = [
+            {
+                "oid": oid_base + self.cell,
+                "ra": float(self.cell) % 360,
+                "dec": 0.0,
+                "filtercode": "zg",
+                "ngoodobsrel": 5,
+                "_healpix_29": (self.cell << 52) + 1,
+            }
+            for oid_base in (100000, 200000, 300000)
+        ]
+        if self.reverse_rows:
+            rows.reverse()
+        return pd.DataFrame(rows)
 
 
 class FakeCatalog:
@@ -47,13 +50,15 @@ class FakeCatalog:
     def __init__(self, cells):
         self.cells = cells
         self.npartitions = len(cells)
+        self.partition_calls = 0
 
     def get_healpix_pixels(self):
         return [Pixel(3, cell) for cell in self.cells]
 
     def get_partition(self, order, pixel):
         assert order == 3
-        return FakeCellCatalog(pixel)
+        self.partition_calls += 1
+        return FakeCellCatalog(pixel, reverse_rows=self.partition_calls % 2 == 0)
 
 
 def test_parent_cells_maps_nested_healpix_to_equal_area_parent():
@@ -92,6 +97,8 @@ def test_build_sample_is_deterministic_and_has_one_oid_per_stratum(monkeypatch):
         for item in first["objects"]
     )
     assert first["sampling_design"]["population_prevalence_estimation"] is False
+    assert all(item["selection_candidate_count"] == 3 for item in first["objects"])
+    assert all(len(item["selection_candidate_oids_sha256"]) == 64 for item in first["objects"])
     assert len(first["sampling_design"]["catalog_schema_sha256"]) == 64
     assert len(first["sampling_design"]["partition_pixels_sha256"]) == 64
     assert len(first["sampling_design"]["available_strata_sha256"]) == 64
