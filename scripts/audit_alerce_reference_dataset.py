@@ -13,6 +13,7 @@ import io
 import json
 import math
 import tarfile
+from decimal import Decimal, InvalidOperation
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import BinaryIO, Iterable
@@ -153,6 +154,53 @@ def _open_csv_member(archive: tarfile.TarFile, member: tarfile.TarInfo) -> Binar
     return extracted
 
 
+def classify_external_identifier(raw_value: object) -> dict[str, object]:
+    """Describe identifier formatting without converting or normalizing the token.
+
+    Values above 2**53 are flagged only as a potential binary64 integer
+    precision risk. This does not prove that the publisher converted them
+    through binary64 or that any precision was lost.
+    """
+    token = str(raw_value or "").strip()
+    if not token:
+        return {
+            "format": "blank",
+            "numeric_integer": False,
+            "potential_binary64_precision_risk": False,
+        }
+
+    try:
+        numeric = Decimal(token)
+    except (InvalidOperation, ValueError):
+        return {
+            "format": "non_numeric",
+            "numeric_integer": False,
+            "potential_binary64_precision_risk": False,
+        }
+
+    if not numeric.is_finite():
+        return {
+            "format": "non_finite_numeric",
+            "numeric_integer": False,
+            "potential_binary64_precision_risk": False,
+        }
+
+    if "e" in token.lower():
+        identifier_format = "scientific_notation"
+    elif "." in token:
+        identifier_format = "decimal_notation"
+    else:
+        identifier_format = "integer_notation"
+
+    is_integer = numeric == numeric.to_integral_value()
+    precision_risk = bool(is_integer and abs(numeric) > Decimal(2**53))
+    return {
+        "format": identifier_format,
+        "numeric_integer": bool(is_integer),
+        "potential_binary64_precision_risk": precision_risk,
+    }
+
+
 def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
     label_column = next(
         (name for name in LABEL_COLUMN_CANDIDATES if name in fieldnames),
@@ -173,6 +221,14 @@ def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
     class_counts: Counter[str] = Counter()
     source_counts: Counter[str] = Counter()
     id_source_counts: Counter[str] = Counter()
+    id_source_format_rows: Counter[str] = Counter()
+    id_source_format_tokens: dict[str, set[str]] = defaultdict(set)
+    id_source_format_rows_by_source: dict[str, Counter[str]] = defaultdict(Counter)
+    id_source_format_tokens_by_source: dict[str, dict[str, set[str]]] = defaultdict(
+        lambda: defaultdict(set)
+    )
+    id_source_precision_risk_rows_by_source: Counter[str] = Counter()
+    id_source_precision_risk_tokens_by_source: dict[str, set[str]] = defaultdict(set)
     source_id_pair_oids: dict[tuple[str, str], set[str]] = defaultdict(set)
     source_id_pair_classes: dict[tuple[str, str], set[str]] = defaultdict(set)
     oid_source_id_pairs: dict[str, set[tuple[str, str]]] = defaultdict(set)
@@ -221,6 +277,22 @@ def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
             id_source_counts[id_source_value] += 1
         else:
             blank_id_source_rows += 1
+
+        identifier_info = classify_external_identifier(id_source_value)
+        identifier_format = str(identifier_info["format"])
+        source_namespace = source_value or "__BLANK_SOURCE__"
+        id_source_format_rows[identifier_format] += 1
+        id_source_format_tokens[identifier_format].add(id_source_value)
+        id_source_format_rows_by_source[source_namespace][identifier_format] += 1
+        id_source_format_tokens_by_source[source_namespace][identifier_format].add(
+            id_source_value
+        )
+        if identifier_info["potential_binary64_precision_risk"]:
+            id_source_precision_risk_rows_by_source[source_namespace] += 1
+            id_source_precision_risk_tokens_by_source[source_namespace].add(
+                id_source_value
+            )
+
         if oid and source_value and id_source_value:
             source_id_pair = (source_value, id_source_value)
             source_id_pair_oids[source_id_pair].add(oid)
@@ -331,8 +403,11 @@ def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
         "minimum_groups_per_class": minimum_groups_per_class,
         "max_folds_by_group_count_only": minimum_groups_per_class,
         "interpretation": (
-            "The (source, id_source) pair is a conservative catalogue-group key "
-            "for split isolation only. It is not proof of physical-source identity. "
+            "The (source, id_source) pair is a raw lexical catalogue crosswalk "
+            "candidate only. It is not proof of physical-source identity and is "
+            "not approved as a split key until source-native identifier fidelity "
+            "is verified. Numeric identifier tokens above 2**53 have a potential "
+            "binary64 precision risk; this audit does not prove precision loss. "
             "The fold ceiling is a necessary group-count bound, not a guarantee "
             "that stratified group folds will contain every class."
         ),
@@ -349,9 +424,12 @@ def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
         "multiple_oid_pair_examples": multiple_oid_pairs[:25],
         "conflicting_class_pair_examples": conflicting_source_pairs[:25],
         "multi_source_oid_examples": oids_with_multiple_source_pairs[:25],
+        "split_key_approval": "NOT_APPROVED_PENDING_SOURCE_NATIVE_ID_FIDELITY",
         "interpretation": (
             "External-catalog namespace/id pair diagnostics only; this is not proof "
-            "of physical-source identity."
+            "of physical-source identity. Preserve the published lexical token. "
+            "Do not use numeric-form pairs as approved split keys until source-native "
+            "identifier fidelity is verified."
         ),
     }
 
@@ -370,6 +448,44 @@ def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
         "id_source_counts": dict(sorted(id_source_counts.items())),
         "source_id_pair_crosswalk": source_id_pair_crosswalk,
         "source_grouping_diagnostics": source_grouping_diagnostics,
+        "numeric_id_format_audit": {
+            "schema_version": "external-id-format-audit-v1",
+            "status": "UNVERIFIED",
+            "row_counts_by_format": dict(sorted(id_source_format_rows.items())),
+            "unique_tokens_by_format": {
+                key: len(value)
+                for key, value in sorted(id_source_format_tokens.items())
+            },
+            "rows_by_source": {
+                source: dict(sorted(counts.items()))
+                for source, counts in sorted(id_source_format_rows_by_source.items())
+            },
+            "unique_tokens_by_source": {
+                source: {
+                    key: len(tokens)
+                    for key, tokens in sorted(formats.items())
+                }
+                for source, formats in sorted(id_source_format_tokens_by_source.items())
+            },
+            "potential_binary64_precision_risk_rows_by_source": dict(
+                sorted(id_source_precision_risk_rows_by_source.items())
+            ),
+            "potential_binary64_precision_risk_unique_tokens_by_source": {
+                source: len(tokens)
+                for source, tokens in sorted(
+                    id_source_precision_risk_tokens_by_source.items()
+                )
+            },
+            "precision_loss_confirmed": False,
+            "source_native_fidelity_verified": False,
+            "interpretation": (
+                "This is a lexical-format risk diagnostic. Large integer-valued "
+                "numeric tokens can lose identifier precision if converted through "
+                "IEEE-754 binary64. The report does not prove that such conversion "
+                "occurred or that precision was lost. Published tokens are preserved "
+                "as strings. Source-native identifier fidelity remains unverified."
+            ),
+        },
         "blank_source_rows": blank_source_rows,
         "blank_id_source_rows": blank_id_source_rows,
         "observed_class_count": len(observed_classes),
