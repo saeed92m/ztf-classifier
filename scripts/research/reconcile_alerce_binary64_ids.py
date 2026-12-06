@@ -49,7 +49,7 @@ def _candidate_interval(token: str) -> tuple[int, int] | None:
     exponent = decimal_value.as_tuple().exponent
     decimal_half_unit = Decimal(5).scaleb(exponent - 1)
     binary_half_unit = Decimal(str(math.ulp(float_value))) / Decimal(2)
-    uncertainty = max(decimal_half_unit, binary_half_unit)
+    uncertainty = decimal_half_unit + binary_half_unit
     center = Decimal.from_float(float_value)
     radius = int(uncertainty.to_integral_value(rounding="ROUND_CEILING")) + 2
     low = int((center - radius).to_integral_value(rounding="ROUND_FLOOR"))
