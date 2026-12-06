@@ -1,0 +1,382 @@
+"""Create a deterministic spatially balanced sample from the public ZTF DR24 Objects Table.
+
+The output is an OID-level diagnostic sample. It is not a probability-weighted
+population sample and it does not identify unique astrophysical sources. The v3
+sampler canonicalizes HATS partition order and preserves exact integer OIDs.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import numbers
+import operator
+import os
+import random
+import sys
+from collections.abc import Iterable
+from datetime import UTC, datetime
+from decimal import Decimal, InvalidOperation
+from importlib.metadata import PackageNotFoundError, version
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+
+OBJECTS_HATS = "s3://ipac-irsa-ztf/ztf/enhanced/dr24/objects/hats"
+OBJECT_COLUMNS = ("oid", "ra", "dec", "filtercode", "ngoodobsrel")
+SAMPLE_SCHEMA = "dr24-sky-stratified-200-lightcurve-sample-v3"
+TARGET_ORDER = 3
+DEFAULT_SEED = 20261205
+
+
+def _version(name: str) -> str:
+    try:
+        return version(name)
+    except PackageNotFoundError:
+        return "not-installed"
+
+
+def parent_cells(
+    order: int,
+    pixel: int,
+    target_order: int = TARGET_ORDER,
+) -> set[int]:
+    """Return all fixed-order NESTED HEALPix cells overlapped by a HATS pixel."""
+    order, pixel = int(order), int(pixel)
+    if order < target_order:
+        shift = 2 * (target_order - order)
+        start = pixel << shift
+        return set(range(start, start + (1 << shift)))
+    return {pixel >> (2 * (order - target_order))}
+
+
+def available_strata(pixels: Iterable[Any]) -> list[int]:
+    cells: set[int] = set()
+    for pixel in pixels:
+        cells.update(parent_cells(pixel.order, pixel.pixel))
+    return sorted(cells)
+
+
+def exact_positive_integer(value: Any, field: str) -> int:
+    """Parse an identifier/count without routing integer values through float."""
+    if isinstance(value, bool):
+        raise TypeError(f"Invalid {field}: boolean values are not integers.")
+
+    try:
+        integer = operator.index(value)
+    except TypeError:
+        if isinstance(value, numbers.Real):
+            numeric_value = float(value)
+            if not math.isfinite(numeric_value):
+                raise ValueError(f"Invalid {field}: value is not finite.")
+            if abs(numeric_value) > 2**53:
+                raise ValueError(
+                    f"Invalid {field}: floating-point value exceeds exact integer range."
+                )
+        try:
+            decimal_value = Decimal(str(value).strip())
+        except (InvalidOperation, ValueError):
+            raise ValueError(f"Invalid {field}: {value!r} is not an integer.") from None
+        if (
+            not decimal_value.is_finite()
+            or decimal_value != decimal_value.to_integral_value()
+        ):
+            raise ValueError(f"Invalid {field}: {value!r} is not an integer.")
+        integer = int(decimal_value)
+
+    integer = int(integer)
+    if integer <= 0:
+        raise ValueError(f"Invalid {field}: value must be positive.")
+    return integer
+
+
+def sample_frame(value: Any) -> pd.DataFrame:
+    frame = value.copy() if isinstance(value, pd.DataFrame) else pd.DataFrame(value)
+    if "_healpix_29" not in frame.columns and frame.index.name == "_healpix_29":
+        frame = frame.reset_index()
+    return frame
+
+
+def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
+    import lsdb
+
+    catalog = lsdb.open_catalog(
+        OBJECTS_HATS,
+        columns=list(OBJECT_COLUMNS),
+        filters=[("ngoodobsrel", ">", 0)],
+    )
+    missing = sorted(set(OBJECT_COLUMNS) - set(catalog.all_columns))
+    if missing:
+        raise ValueError(
+            "DR24 Objects Table schema missing columns: " + ", ".join(missing)
+        )
+
+    catalog_pixels = catalog.get_healpix_pixels()
+    partition_pixels = sorted(
+        [
+            {"order": int(pixel.order), "pixel": int(pixel.pixel)}
+            for pixel in catalog_pixels
+        ],
+        key=lambda item: (item["order"], item["pixel"]),
+    )
+    strata_partitions: dict[int, list[tuple[int, int]]] = {}
+    for pixel in catalog_pixels:
+        order, pixel_index = int(pixel.order), int(pixel.pixel)
+        if order < TARGET_ORDER:
+            raise ValueError(
+                f"HATS partition order {order} is below fixed stratum order {TARGET_ORDER}."
+            )
+        cell = pixel_index >> (2 * (order - TARGET_ORDER))
+        strata_partitions.setdefault(cell, []).append((order, pixel_index))
+    for partitions in strata_partitions.values():
+        partitions.sort()
+    cells = sorted(strata_partitions)
+    schema_columns = sorted(str(column) for column in catalog.all_columns)
+    schema_sha256 = hashlib.sha256(
+        json.dumps(schema_columns, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    partition_pixels_sha256 = hashlib.sha256(
+        json.dumps(partition_pixels, sort_keys=True, separators=(",", ":")).encode(
+            "utf-8"
+        )
+    ).hexdigest()
+    strata_sha256 = hashlib.sha256(
+        json.dumps(cells, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    if len(cells) < sample_size:
+        raise RuntimeError(
+            f"Only {len(cells)} populated order-{TARGET_ORDER} cells; "
+            f"{sample_size} required."
+        )
+
+    rng = random.Random(seed)
+    rng.shuffle(cells)
+    attempt_limit = min(
+        len(cells),
+        sample_size + max(20, sample_size // 4),
+    )
+    selected: list[dict[str, Any]] = []
+    selected_oids: set[int] = set()
+    attempted: list[int] = []
+    empty: list[int] = []
+    failed: list[dict[str, str | int]] = []
+
+    for cell in cells[:attempt_limit]:
+        attempted.append(cell)
+        frame = pd.DataFrame()
+        selected_partition = None
+        partitions = strata_partitions[cell].copy()
+        rng.shuffle(partitions)
+        for order, pixel_index in partitions:
+            try:
+                partition_catalog = catalog.get_partition(order, pixel_index)
+                partition_seed = int(
+                    hashlib.sha256(
+                        f"ztf-dr24-sample-v3|{seed}|{order}|{pixel_index}".encode(
+                            "ascii"
+                        )
+                    ).hexdigest()[:8],
+                    16,
+                )
+                candidate_frame = sample_frame(
+                    partition_catalog.random_sample(
+                        n=1,
+                        seed=partition_seed,
+                    )
+                )
+            except Exception as exc:  # noqa: BLE001
+                # LSDB, Dask, Parquet and S3 failures use heterogeneous exception types.
+                failed.append(
+                    {
+                        "stratum_pixel": cell,
+                        "partition_order": order,
+                        "partition_pixel": pixel_index,
+                        "error_type": type(exc).__name__,
+                        "error": str(exc)[:400],
+                    }
+                )
+                continue
+            if candidate_frame.empty:
+                continue
+            frame = candidate_frame
+            selected_partition = {"order": order, "pixel": pixel_index}
+            break
+
+        if frame.empty:
+            empty.append(cell)
+            continue
+        if len(frame) != 1:
+            raise RuntimeError(
+                f"Expected at most one row in stratum {cell}; received {len(frame)}."
+            )
+
+        raw = frame.iloc[0].to_dict()
+        oid = exact_positive_integer(raw["oid"], "OID")
+        ra, dec = float(raw["ra"]), float(raw["dec"])
+        ngood = exact_positive_integer(raw["ngoodobsrel"], "ngoodobsrel")
+        filtercode = str(raw["filtercode"]).strip()
+        if not (0 <= ra < 360 and -90 <= dec <= 90):
+            raise ValueError(f"Invalid coordinates for OID {oid}.")
+        if not filtercode:
+            raise ValueError(f"OID {oid} has no filtercode.")
+        if oid in selected_oids:
+            raise RuntimeError(
+                f"Duplicate OID {oid} selected in more than one stratum."
+            )
+        selected_oids.add(oid)
+        healpix29_index = (
+            int(raw["_healpix_29"])
+            if raw.get("_healpix_29") is not None and pd.notna(raw.get("_healpix_29"))
+            else None
+        )
+        if healpix29_index is None:
+            raise ValueError(f"OID {oid} has no HATS _healpix_29 index.")
+        if (healpix29_index >> (2 * (29 - TARGET_ORDER))) != cell:
+            raise ValueError(
+                f"OID {oid} does not belong to its declared HEALPix stratum {cell}."
+            )
+        expected_partition_pixel = healpix29_index >> (
+            2 * (29 - selected_partition["order"])
+        )
+        if expected_partition_pixel != selected_partition["pixel"]:
+            raise ValueError(
+                f"OID {oid} does not belong to its selected HATS partition."
+            )
+        selected.append(
+            {
+                "oid": oid,
+                "ra_deg": ra,
+                "dec_deg": dec,
+                "filtercode": filtercode,
+                "ngoodobsrel": int(ngood),
+                "stratum_order": TARGET_ORDER,
+                "stratum_pixel": cell,
+                "selected_partition_order": selected_partition["order"],
+                "selected_partition_pixel": selected_partition["pixel"],
+                "healpix29_index": healpix29_index,
+            }
+        )
+        if len(selected) == sample_size:
+            break
+
+    if len(selected) != sample_size:
+        raise RuntimeError(
+            f"Selected {len(selected)}/{sample_size} OIDs after "
+            f"{len(attempted)} cell attempts; "
+            f"empty={len(empty)} failed={len(failed)}."
+        )
+
+    selected.sort(key=lambda item: item["oid"])
+    oids = [item["oid"] for item in selected]
+    if len(set(oids)) != sample_size:
+        raise RuntimeError("The generated sample contains duplicate OIDs.")
+    selected_cells = [item["stratum_pixel"] for item in selected]
+    if len(set(selected_cells)) != sample_size:
+        raise RuntimeError(
+            "The generated sample does not contain one OID per unique stratum."
+        )
+
+    return {
+        "schema_version": SAMPLE_SCHEMA,
+        "sample_id": (
+            f"ztf-dr24-equal-area-order{TARGET_ORDER}-{sample_size}-seed{seed}-canonical-partitions-v3"
+        ),
+        "created_at_utc": datetime.now(UTC).isoformat(),
+        "source": {
+            "release": "ZTF DR24",
+            "catalog": "IRSA ZTF DR24 Objects Table HATS",
+            "catalog_uri": OBJECTS_HATS,
+            "lightcurve_catalog_uri": ("s3://ipac-irsa-ztf/ztf/enhanced/dr24/lc/hats"),
+            "source_url": "https://irsa.ipac.caltech.edu/cloud_access/index.html",
+            "terms_url": "https://irsa.ipac.caltech.edu/data_use_terms.html",
+            "object_id_column": "oid",
+            "lightcurve_object_id_column": "objectid",
+            "oid_semantics": (
+                "ZTF OIDs are defined per filter, field and quadrant. "
+                "Multiple OIDs can represent one astrophysical source. "
+                "This sample is OID-level, not a unique-physical-source sample."
+            ),
+        },
+        "sampling_frame": {
+            "columns": list(OBJECT_COLUMNS),
+            "row_filter": "ngoodobsrel > 0",
+            "eligibility_note": (
+                "Positive ngoodobsrel is the sampling-frame filter. Compare it "
+                "with each Lightcurves payload nepochs; this filter alone does "
+                "not certify every returned epoch."
+            ),
+        },
+        "sampling_design": {
+            "type": "spatially_balanced_equal_area_diagnostic_sample",
+            "seed": seed,
+            "sample_size": sample_size,
+            "healpix_order": TARGET_ORDER,
+            "stratum_area_deg2_approx": (41252.96124941927 / (12 * (4**TARGET_ORDER))),
+            "one_oid_per_stratum": True,
+            "selection_rule": (
+                "Sort the HATS leaf-partition tuples within each populated "
+                "order-3 HEALPix cell before the seeded shuffle. Shuffle the "
+                "cells and each cell's sorted partition list with the fixed "
+                "seed. Use LSDB random_sample(n=1, seed=seed+partition_pixel) "
+                "for the first partition that returns one row. Repeatability "
+                "is verified by same-commit source-backed reruns against the "
+                "pinned DR24 release."
+            ),
+            "available_strata_count": len(cells),
+            "catalog_partition_count": len(partition_pixels),
+            "catalog_schema_columns": schema_columns,
+            "catalog_schema_sha256": schema_sha256,
+            "partition_pixels_sha256": partition_pixels_sha256,
+            "available_strata_sha256": strata_sha256,
+            "attempted_strata": attempted,
+            "empty_strata": empty,
+            "failed_strata": failed,
+            "selected_strata": sorted(selected_cells),
+            "sampling_weights": None,
+            "population_prevalence_estimation": False,
+        },
+        "code_revision": os.environ.get("GITHUB_SHA", "unknown"),
+        "runtime": {
+            "python": sys.version.split()[0],
+            "lsdb": _version("lsdb"),
+            "pandas": pd.__version__,
+        },
+        "oid_count": len(oids),
+        "oids": oids,
+        "objects": selected,
+        "classification_status": "NOT_EVALUATED",
+        "model_inference_performed": False,
+        "physical_identity_confirmed": False,
+        "scientific_status": ("BOUNDED_SKY_STRATIFIED_DIAGNOSTIC_NOT_COHORT_APPROVAL"),
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sample-size", type=int, default=200)
+    parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    if not 1 <= args.sample_size <= 200:
+        parser.error("--sample-size must be between 1 and 200.")
+
+    manifest = build_sample(args.sample_size, args.seed)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(
+        json.dumps(manifest, indent=2, sort_keys=True, allow_nan=False) + "\n",
+        encoding="utf-8",
+    )
+    print(
+        f"sample={manifest['sample_id']} oids={manifest['oid_count']} "
+        f"strata={len(manifest['sampling_design']['selected_strata'])} "
+        f"empty={len(manifest['sampling_design']['empty_strata'])} "
+        f"failed={len(manifest['sampling_design']['failed_strata'])}"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

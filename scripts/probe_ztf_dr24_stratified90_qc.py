@@ -1,0 +1,565 @@
+"""Acquire and QC a pinned stratified sample of ZTF DR24 light curves.
+
+This is a bounded scientific diagnostic. It preserves per-OID identity and raw
+photometry fields. It does not infer physical-source identity or approve a
+training cohort.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+from datetime import UTC, datetime
+from pathlib import Path
+import time
+from typing import Any
+
+import numpy as np
+import pandas as pd
+
+try:
+    from scripts.probe_ztf_dr24_lightcurve_payload import (
+        CATALOG_COLUMNS,
+        DR24_LIGHTCURVES_HATS,
+        _nested_frame,
+        _version,
+        summarize_payload,
+    )
+except ModuleNotFoundError:
+    from probe_ztf_dr24_lightcurve_payload import (
+        CATALOG_COLUMNS,
+        DR24_LIGHTCURVES_HATS,
+        _nested_frame,
+        _version,
+        summarize_payload,
+    )
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def summarize_lightcurve_qc(objectid: int, frame: pd.DataFrame) -> dict[str, Any]:
+    """Summarize source-native QC diagnostics without filtering observations."""
+    required = {"hmjd", "mag", "magerr", "clrcoeff", "catflags"}
+    missing = sorted(required - set(frame.columns))
+    if missing:
+        raise ValueError(f"DR24 payload missing QC columns: {', '.join(missing)}")
+
+    hmjd = pd.to_numeric(frame["hmjd"], errors="coerce")
+    mag = pd.to_numeric(frame["mag"], errors="coerce")
+    magerr = pd.to_numeric(frame["magerr"], errors="coerce")
+    flags = pd.to_numeric(frame["catflags"], errors="coerce")
+
+    finite_hmjd = np.isfinite(hmjd.to_numpy(dtype=float))
+    finite_mag = np.isfinite(mag.to_numpy(dtype=float))
+    finite_magerr = np.isfinite(magerr.to_numpy(dtype=float))
+    finite_flags = np.isfinite(flags.to_numpy(dtype=float))
+    positive_error = finite_magerr & (magerr.to_numpy(dtype=float) > 0)
+    negative_error = finite_magerr & (magerr.to_numpy(dtype=float) < 0)
+    zero_error = finite_magerr & (magerr.to_numpy(dtype=float) == 0)
+
+    flag_values = flags.to_numpy(dtype=float)
+    flag_integer = finite_flags & (flag_values == np.floor(np.where(finite_flags, flag_values, 0)))
+    strict_clean = finite_flags & (flag_values == 0)
+    below_bit15 = finite_flags & (flag_values < 32768)
+
+    ordered_times = np.sort(hmjd.to_numpy(dtype=float)[finite_hmjd])
+    intervals = np.diff(ordered_times)
+    positive_intervals = intervals[intervals > 0]
+    unique_flags: dict[str, int] = {}
+    for value, count in flags.value_counts(dropna=False).items():
+        if pd.isna(value):
+            key = "null"
+        elif float(value).is_integer():
+            key = str(int(value))
+        else:
+            key = str(value)
+        unique_flags[key] = int(count)
+
+    return {
+        "objectid": int(objectid),
+        "row_count": int(len(frame)),
+        "hmjd_finite_count": int(finite_hmjd.sum()),
+        "hmjd_nonfinite_count": int((~finite_hmjd).sum()),
+        "mag_finite_count": int(finite_mag.sum()),
+        "mag_nonfinite_count": int((~finite_mag).sum()),
+        "magerr_finite_count": int(finite_magerr.sum()),
+        "magerr_nonfinite_count": int((~finite_magerr).sum()),
+        "magerr_positive_count": int(positive_error.sum()),
+        "magerr_zero_count": int(zero_error.sum()),
+        "magerr_negative_count": int(negative_error.sum()),
+        "catflags_finite_count": int(finite_flags.sum()),
+        "catflags_missing_or_nonfinite_count": int((~finite_flags).sum()),
+        "catflags_integer_count": int(flag_integer.sum()),
+        "catflags_noninteger_count": int((finite_flags & ~flag_integer).sum()),
+        "catflags_zero_count": int(strict_clean.sum()),
+        "catflags_nonzero_count": int((finite_flags & ~strict_clean).sum()),
+        "catflags_below_32768_count": int(below_bit15.sum()),
+        "catflags_at_or_above_32768_count": int((finite_flags & (flag_values >= 32768)).sum()),
+        "catflags_value_counts": unique_flags,
+        "hmjd_min": None if not finite_hmjd.any() else float(np.min(hmjd.to_numpy(dtype=float)[finite_hmjd])),
+        "hmjd_max": None if not finite_hmjd.any() else float(np.max(hmjd.to_numpy(dtype=float)[finite_hmjd])),
+        "hmjd_baseline_days": None if len(ordered_times) < 2 else float(ordered_times[-1] - ordered_times[0]),
+        "duplicate_hmjd_count": int((intervals == 0).sum()),
+        "positive_cadence_interval_count": int(len(positive_intervals)),
+        "median_positive_cadence_days": None if not len(positive_intervals) else float(np.median(positive_intervals)),
+        "min_positive_cadence_days": None if not len(positive_intervals) else float(np.min(positive_intervals)),
+        "max_positive_cadence_days": None if not len(positive_intervals) else float(np.max(positive_intervals)),
+        "diagnostic_strict_clean_positive_error_count": int((strict_clean & positive_error).sum()),
+        "diagnostic_catflags_below_32768_positive_error_count": int((below_bit15 & positive_error).sum()),
+        "qc_disposition": "DIAGNOSTIC_ONLY_NO_ROW_FILTERING",
+    }
+
+
+def load_sample(path: Path) -> tuple[dict[str, Any], list[int]]:
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    supported_schemas = {
+        "dr24-stratified-90-lightcurve-sample-v1",
+        "dr24-sky-stratified-200-lightcurve-sample-v1",
+        "dr24-sky-stratified-200-lightcurve-sample-v2",
+        "dr24-sky-stratified-200-lightcurve-sample-v3",
+    }
+    if payload.get("schema_version") not in supported_schemas:
+        raise ValueError("unsupported DR24 sample manifest schema")
+    oids = payload.get("oids")
+    if not isinstance(oids, list) or not oids:
+        raise ValueError("sample manifest must contain a non-empty OID list")
+    if len(oids) != payload.get("oid_count"):
+        raise ValueError("OID count does not match the sample manifest")
+    if len(oids) > 200:
+        raise ValueError("bounded DR24 sample is limited to 200 OIDs")
+    if any(not isinstance(value, int) or isinstance(value, bool) or value <= 0 for value in oids):
+        raise ValueError("all OIDs must be positive integers")
+    if len(set(oids)) != len(oids):
+        raise ValueError("sample manifest contains duplicate OIDs")
+    if oids != sorted(oids):
+        raise ValueError("sample OIDs must be numerically sorted")
+    return payload, oids
+
+
+def retrieve_batched(
+    oids: list[int],
+    output_dir: Path,
+    *,
+    batch_size: int = 10,
+    max_attempts: int = 3,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
+    """Retrieve the pinned OIDs in small sequential batches with retry and progress evidence."""
+    import lsdb
+
+    if not 1 <= batch_size <= 10:
+        raise ValueError("DR24 payload batches must contain 1 to 10 OIDs.")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    catalog = lsdb.open_catalog(
+        DR24_LIGHTCURVES_HATS,
+        columns=list(CATALOG_COLUMNS),
+    )
+    available = set(catalog.all_columns)
+    missing_columns = sorted(set(CATALOG_COLUMNS) - available)
+    if missing_columns:
+        raise ValueError(
+            "DR24 HATS schema missing columns: " + ", ".join(missing_columns)
+        )
+    indexes = list(catalog.hc_collection.all_indexes.keys())
+    if "objectid" not in indexes:
+        raise ValueError("DR24 Lightcurves has no objectid index; refusing full scan.")
+
+    batches = [
+        oids[index : index + batch_size]
+        for index in range(0, len(oids), batch_size)
+    ]
+    summaries: list[dict[str, Any]] = []
+    epoch_rows: list[dict[str, Any]] = []
+    batch_statuses: list[dict[str, Any]] = []
+    failed_batches: list[dict[str, Any]] = []
+    returned_all: set[int] = set()
+
+    progress_path = output_dir / "dr24_retrieval_progress.json"
+    for batch_index, batch in enumerate(batches, start=1):
+        batch_result = None
+        last_error = None
+        attempts_used = 0
+        for attempt in range(1, max_attempts + 1):
+            attempts_used = attempt
+            try:
+                result = catalog.id_search(values={"objectid": batch}).compute()
+                if "objectid" not in result.columns:
+                    result = result.reset_index()
+                if "objectid" not in result.columns:
+                    raise ValueError("DR24 id_search result has no objectid column.")
+                if result["objectid"].duplicated().any():
+                    raise ValueError("DR24 returned duplicate objectid rows.")
+                batch_result = result
+                break
+            except Exception as exc:
+                last_error = exc
+                if attempt < max_attempts:
+                    time.sleep(min(30, 3 * (2 ** (attempt - 1))))
+        if batch_result is None:
+            failed_batches.append({
+                "batch_index": batch_index,
+                "requested_oids": batch,
+                "attempts": attempts_used,
+                "error_type": type(last_error).__name__ if last_error else "UnknownError",
+                "error": str(last_error) if last_error else "Unknown batch error",
+            })
+            batch_statuses.append({
+                "batch_index": batch_index,
+                "requested_count": len(batch),
+                "returned_count": 0,
+                "missing_oids": batch,
+                "attempts": attempts_used,
+                "status": "FAILED",
+            })
+        else:
+            returned = {int(value) for value in batch_result["objectid"].tolist()}
+            unexpected = sorted(returned - set(batch))
+            if unexpected:
+                raise ValueError(
+                    f"DR24 returned unrequested OIDs in batch {batch_index}: {unexpected}"
+                )
+            for row in batch_result.to_dict(orient="records"):
+                oid = int(row["objectid"])
+                payload = _nested_frame(row["lightcurve"], oid)
+                summary, epochs = summarize_payload(oid, row, payload)
+                summaries.append(summary)
+                epoch_rows.extend(epochs)
+                returned_all.add(oid)
+            batch_missing = sorted(set(batch) - returned)
+            batch_statuses.append({
+                "batch_index": batch_index,
+                "requested_count": len(batch),
+                "returned_count": len(returned),
+                "returned_oids": sorted(returned),
+                "missing_oids": batch_missing,
+                "attempts": attempts_used,
+                "status": "COMPLETE" if not batch_missing else "MISSING_OIDS",
+            })
+
+        progress = {
+            "schema_version": "dr24-retrieval-progress-v1",
+            "batch_size": batch_size,
+            "batch_count": len(batches),
+            "batches_completed": batch_index,
+            "batches_failed": len(failed_batches),
+            "requested_oids": len(oids),
+            "returned_oids": len(returned_all),
+            "epoch_rows": len(epoch_rows),
+            "failed_batches": failed_batches,
+            "batch_statuses": batch_statuses,
+        }
+        progress_path.write_text(
+            json.dumps(progress, indent=2, sort_keys=True, allow_nan=False) + "\n",
+            encoding="utf-8",
+        )
+        print(
+            f"DR24 batch {batch_index}/{len(batches)}: "
+            f"returned={batch_statuses[-1]['returned_count']} "
+            f"total_oids={len(returned_all)}/{len(oids)} "
+            f"epochs={len(epoch_rows)}"
+        )
+
+    returned_sorted = sorted(returned_all)
+    missing_sorted = sorted(set(oids) - returned_all)
+    schema_columns = sorted(str(column) for column in available)
+    schema_bytes = json.dumps(
+        schema_columns, separators=(",", ":"), ensure_ascii=True
+    ).encode("utf-8")
+    retrieval = {
+        "source": "IRSA ZTF DR24 Lightcurves HATS",
+        "catalog_uri": DR24_LIGHTCURVES_HATS,
+        "code_revision": os.environ.get("GITHUB_SHA", "unknown"),
+        "index_column": "objectid",
+        "index_columns": indexes,
+        "catalog_schema": {
+            "available_columns": schema_columns,
+            "column_count": len(schema_columns),
+            "column_names_sha256": hashlib.sha256(schema_bytes).hexdigest(),
+        },
+        "requested_oids": oids,
+        "returned_oids": returned_sorted,
+        "missing_oids": missing_sorted,
+        "batch_size": batch_size,
+        "batch_count": len(batches),
+        "batch_statuses": batch_statuses,
+        "failed_batches": failed_batches,
+        "runtime": {
+            "python": __import__("sys").version.split()[0],
+            "pandas": pd.__version__,
+            "lsdb": _version("lsdb"),
+            "s3fs": _version("s3fs"),
+        },
+    }
+    summaries.sort(key=lambda item: item["objectid"])
+    def epoch_sort_key(item: dict[str, Any]) -> tuple[int, float]:
+        value = item.get("hmjd")
+        numeric = float(value) if value is not None else float("inf")
+        if not np.isfinite(numeric):
+            numeric = float("inf")
+        return int(item["objectid"]), numeric
+
+    epoch_rows.sort(key=epoch_sort_key)
+    return summaries, epoch_rows, retrieval
+
+
+def object_metadata_by_oid(sample: dict[str, Any]) -> dict[int, dict[str, Any]]:
+    """Index Objects Table metadata by OID for joins with Lightcurves payloads."""
+    return {
+        int(item["oid"]): item
+        for item in sample.get("objects", [])
+        if isinstance(item, dict) and item.get("oid") is not None
+    }
+
+
+def enrich_payload_summaries(
+    summaries: list[dict[str, Any]],
+    sample: dict[str, Any],
+) -> list[dict[str, Any]]:
+    """Join Objects Table metadata and check its filter code against payload filterid."""
+    object_metadata = object_metadata_by_oid(sample)
+    filter_to_id = {"zg": 1, "zr": 2, "zi": 3}
+    for summary in summaries:
+        metadata = object_metadata.get(int(summary["objectid"]))
+        if metadata is None:
+            summary["filtercode_filterid_match"] = None
+            continue
+        filtercode = str(metadata.get("filtercode", "")).strip()
+        expected_filterid = filter_to_id.get(filtercode)
+        summary["objects_table_filtercode"] = filtercode
+        summary["objects_table_ngoodobsrel"] = metadata.get("ngoodobsrel")
+        summary["objects_table_stratum_order"] = metadata.get("stratum_order")
+        summary["objects_table_stratum_pixel"] = metadata.get("stratum_pixel")
+        summary["filtercode_filterid_match"] = (
+            None
+            if expected_filterid is None
+            else int(summary["filterid"]) == expected_filterid
+        )
+    return summaries
+
+
+def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
+    sample, oids = load_sample(sample_path)
+    object_metadata = object_metadata_by_oid(sample)
+    summaries, epochs, retrieval = retrieve_batched(oids, output_dir)
+    summaries = enrich_payload_summaries(summaries, sample)
+
+    epoch_frame = pd.DataFrame(epochs)
+    epoch_groups = (
+        {
+            int(oid): group
+            for oid, group in epoch_frame.groupby("objectid", sort=True)
+        }
+        if not epoch_frame.empty
+        else {}
+    )
+    empty_epoch_frame = pd.DataFrame(
+        columns=["hmjd", "mag", "magerr", "clrcoeff", "catflags"]
+    )
+    summary_by_oid = {
+        int(item["objectid"]): item
+        for item in summaries
+    }
+    qc_rows = []
+    for oid in oids:
+        qc_row = summarize_lightcurve_qc(
+            int(oid),
+            epoch_groups.get(int(oid), empty_epoch_frame),
+        )
+        payload_summary = summary_by_oid.get(int(oid), {})
+        metadata = object_metadata.get(int(oid), {})
+        qc_row.update(
+            {
+                "fieldid": payload_summary.get("fieldid"),
+                "rcid": payload_summary.get("rcid"),
+                "filterid": payload_summary.get("filterid"),
+                "payload_rows": payload_summary.get("payload_rows"),
+                "catalog_nepochs": payload_summary.get("catalog_nepochs"),
+                "epoch_count_matches": payload_summary.get("epoch_count_matches"),
+                "retrieval_status": (
+                    "RETRIEVED"
+                    if payload_summary
+                    else "MISSING_FROM_LIGHTCURVES"
+                ),
+                "filtercode": metadata.get("filtercode"),
+                "ngoodobsrel": metadata.get("ngoodobsrel"),
+                "stratum_order": metadata.get("stratum_order"),
+                "stratum_pixel": metadata.get("stratum_pixel"),
+            }
+        )
+        qc_rows.append(qc_row)
+
+    epoch_count_mismatch_oids = [
+        int(item["objectid"])
+        for item in summaries
+        if not item["epoch_count_matches"]
+    ]
+    filtercode_filterid_mismatch_oids = [
+        int(item["objectid"])
+        for item in summaries
+        if item["filtercode_filterid_match"] is False
+    ]
+    zero_epoch_oids = [
+        int(item["objectid"])
+        for item in summaries
+        if int(item["payload_rows"]) == 0
+    ]
+    ngoodobsrel_exceeds_payload_oids = [
+        int(item["objectid"])
+        for item in summaries
+        if item.get("objects_table_ngoodobsrel") is not None
+        and int(item["objects_table_ngoodobsrel"]) > int(item["payload_rows"])
+    ]
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    summary_path = output_dir / "dr24_lightcurve_payload_summary.json"
+    epoch_path = output_dir / "dr24_lightcurve_payload_epochs.csv"
+    qc_path = output_dir / "dr24_lightcurve_qc_summary.json"
+    sky_sample = sample.get("schema_version") in {
+        "dr24-sky-stratified-200-lightcurve-sample-v1",
+        "dr24-sky-stratified-200-lightcurve-sample-v2",
+    }
+    manifest_name = (
+        "dr24_sky_stratified200_retrieval_manifest.json"
+        if sky_sample else "dr24_stratified90_retrieval_manifest.json"
+    )
+    manifest_path = output_dir / manifest_name
+
+    summary_path.write_text(
+        json.dumps(summaries, indent=2, sort_keys=True, allow_nan=False) + "\n",
+        encoding="utf-8",
+    )
+    epoch_frame.to_csv(epoch_path, index=False, lineterminator="\n")
+    qc_payload = {
+        "schema_version": "dr24-lightcurve-qc-diagnostic-v1",
+        "sample_id": sample["sample_id"],
+        "diagnostic_only": True,
+        "row_filtering_performed": False,
+        "objects_requested": len(oids),
+        "objects_returned": len(summaries),
+        "objects_with_qc_summary": len(qc_rows),
+        "missing_oids": retrieval["missing_oids"],
+        "epoch_rows": len(epoch_frame),
+        "retrieval_batch_count": retrieval["batch_count"],
+        "retrieval_batch_size": retrieval["batch_size"],
+        "retrieval_failed_batches": retrieval["failed_batches"],
+        "epoch_count_mismatch_oids": epoch_count_mismatch_oids,
+        "filtercode_filterid_mismatch_oids": filtercode_filterid_mismatch_oids,
+        "zero_epoch_oids": zero_epoch_oids,
+        "ngoodobsrel_exceeds_payload_oids": ngoodobsrel_exceeds_payload_oids,
+        "per_oid": qc_rows,
+        "limitations": [
+            "Positional DR24 OID candidates are not confirmed physical-source identities.",
+            "Multiple OIDs may represent one astrophysical source across field, quadrant or filter.",
+            "No proper-motion propagation or Gaia epoch-aware association is performed by this probe.",
+            "catflags < 32768 is a diagnostic flag policy, not a universal scientific acceptance rule.",
+            "magerr positive/zero/negative counts are diagnostics; no production eligibility decision is made.",
+            "No training, calibration, abstention, anomaly detection or independent evaluation is performed.",
+        ],
+    }
+    qc_path.write_text(
+        json.dumps(qc_payload, indent=2, sort_keys=True, allow_nan=False) + "\n",
+        encoding="utf-8",
+    )
+
+    manifest = {
+        "schema_version": (
+            "dr24-sky-stratified200-retrieval-manifest-v1"
+            if sky_sample else "dr24-stratified90-retrieval-manifest-v1"
+        ),
+        "sample": sample,
+        "sample_manifest_sha256": sha256_file(sample_path),
+        "retrieved_at_utc": datetime.now(UTC).isoformat(),
+        "code_revision": retrieval["code_revision"],
+        "source": retrieval["source"],
+        "catalog_uri": retrieval["catalog_uri"],
+        "index_column": retrieval["index_column"],
+        "index_columns": retrieval["index_columns"],
+        "catalog_schema": retrieval["catalog_schema"],
+        "requested_oids": oids,
+        "returned_oids": retrieval["returned_oids"],
+        "missing_oids": retrieval["missing_oids"],
+        "summary_count": len(summaries),
+        "epoch_row_count": len(epochs),
+        "qc_summary_count": len(qc_rows),
+        "batch_size": retrieval["batch_size"],
+        "batch_count": retrieval["batch_count"],
+        "batch_statuses": retrieval["batch_statuses"],
+        "failed_batches": retrieval["failed_batches"],
+        "epoch_count_mismatch_oids": epoch_count_mismatch_oids,
+        "filtercode_filterid_mismatch_oids": filtercode_filterid_mismatch_oids,
+        "zero_epoch_oids": zero_epoch_oids,
+        "ngoodobsrel_exceeds_payload_oids": ngoodobsrel_exceeds_payload_oids,
+        "runtime": retrieval["runtime"],
+        "outputs": {
+            "summary": {"path": summary_path.name, "sha256": sha256_file(summary_path)},
+            "epochs": {"path": epoch_path.name, "sha256": sha256_file(epoch_path), "rows": len(epoch_frame)},
+            "qc": {"path": qc_path.name, "sha256": sha256_file(qc_path)},
+        },
+        "scientific_status": (
+            (
+                "COMPLETE_ACCOUNTED_WITH_MISSING_NOT_COHORT_APPROVAL"
+                if retrieval["missing_oids"]
+                else "COMPLETE_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL"
+            )
+            if (
+                not retrieval["failed_batches"]
+                and not epoch_count_mismatch_oids
+                and not filtercode_filterid_mismatch_oids
+                and not zero_epoch_oids
+                and not ngoodobsrel_exceeds_payload_oids
+                and set(retrieval["returned_oids"]).isdisjoint(
+                    retrieval["missing_oids"]
+                )
+                and set(retrieval["returned_oids"]) | set(retrieval["missing_oids"])
+                == set(oids)
+            )
+            else "PARTIAL_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL"
+        ),
+    }
+    manifest_path.write_text(
+        json.dumps(manifest, indent=2, sort_keys=True, allow_nan=False) + "\n",
+        encoding="utf-8",
+    )
+    if (
+        retrieval["failed_batches"]
+        or epoch_count_mismatch_oids
+        or filtercode_filterid_mismatch_oids
+        or zero_epoch_oids
+        or ngoodobsrel_exceeds_payload_oids
+        or not set(retrieval["returned_oids"]).isdisjoint(
+            retrieval["missing_oids"]
+        )
+        or set(retrieval["returned_oids"]) | set(retrieval["missing_oids"])
+        != set(oids)
+    ):
+        raise RuntimeError(
+            "DR24 retrieval failed an accounting check; partial evidence was written."
+        )
+    return manifest
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sample", type=Path, required=True)
+    parser.add_argument("--output-dir", type=Path, required=True)
+    args = parser.parse_args()
+    manifest = run(args.sample, args.output_dir)
+    print(
+        "requested={requested} returned={returned} missing={missing} epochs={epochs}".format(
+            requested=len(manifest["requested_oids"]),
+            returned=manifest["summary_count"],
+            missing=len(manifest["missing_oids"]),
+            epochs=manifest["epoch_row_count"],
+        )
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

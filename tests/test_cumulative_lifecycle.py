@@ -79,3 +79,58 @@ def test_scientific_blocker_is_explicitly_allowed():
     }
     record["decision"] = "BLOCKED"
     assert validate_cycle_record(record) == []
+
+
+def test_partial_metric_and_in_progress_regression_are_valid():
+    record = valid_record()
+    record["measurement"]["metrics"]["reproducibility"] = {
+        "status": "PARTIAL",
+        "reason": "A fixed-seed source sample was acquired once; independent repeat is pending.",
+    }
+    record["regression"] = {
+        "status": "IN_PROGRESS",
+        "open_blockers": ["exact-head source-backed QC review"],
+    }
+    record["decision"] = "REVISE"
+
+    assert validate_cycle_record(record) == []
+
+
+def test_partial_metric_requires_a_reason():
+    record = valid_record()
+    record["measurement"]["metrics"]["reproducibility"] = {
+        "status": "PARTIAL",
+    }
+
+    errors = validate_cycle_record(record)
+
+    assert (
+        "metric reproducibility with status PARTIAL requires a non-empty reason"
+        in errors
+    )
+
+
+def test_accept_rejects_in_progress_regression():
+    record = valid_record()
+    record["regression"] = {
+        "status": "IN_PROGRESS",
+        "open_blockers": ["independent repeat pending"],
+    }
+
+    errors = validate_cycle_record(record)
+
+    assert (
+        "ACCEPT decisions require regression.status=PASS and no open blockers" in errors
+    )
+
+
+def test_not_measured_status_preserves_legacy_placeholder_values():
+    record = valid_record()
+    record["measurement"]["metrics"]["correctness"] = {
+        "status": "NOT_MEASURED",
+        "before": "not-recorded",
+        "after": "not-recorded",
+        "reason": "Legacy cycle placeholder; no numeric measurement was made.",
+    }
+
+    assert validate_cycle_record(record) == []

@@ -1,0 +1,107 @@
+import json
+
+import pandas as pd
+import pytest
+
+from scripts.probe_ztf_dr24_stratified90_qc import (
+    load_sample,
+    summarize_lightcurve_qc,
+)
+
+
+def test_qc_summary_counts_invalid_errors_flags_and_cadence():
+    frame = pd.DataFrame(
+        {
+            "objectid": [101] * 5,
+            "filterid": [1] * 5,
+            "fieldid": [123] * 5,
+            "rcid": [4] * 5,
+            "hmjd": [60000.0, 60001.0, 60001.0, float("nan"), 60003.0],
+            "mag": [17.0, 17.1, float("inf"), 17.3, 17.4],
+            "magerr": [0.02, 0.0, -0.1, float("nan"), 0.03],
+            "clrcoeff": [0.1] * 5,
+            "catflags": [0, 32768, 1, float("nan"), 32768.5],
+        }
+    )
+    result = summarize_lightcurve_qc(101, frame)
+
+    assert result["row_count"] == 5
+    assert result["hmjd_finite_count"] == 4
+    assert result["mag_finite_count"] == 4
+    assert result["magerr_positive_count"] == 2
+    assert result["magerr_zero_count"] == 1
+    assert result["magerr_negative_count"] == 1
+    assert result["catflags_zero_count"] == 1
+    assert result["catflags_below_32768_count"] == 2
+    assert result["catflags_at_or_above_32768_count"] == 2
+    assert result["catflags_noninteger_count"] == 1
+    assert result["duplicate_hmjd_count"] == 1
+    assert result["hmjd_baseline_days"] == pytest.approx(3.0)
+    assert result["qc_disposition"] == "DIAGNOSTIC_ONLY_NO_ROW_FILTERING"
+
+
+def test_load_sample_rejects_duplicate_or_unsorted_oids(tmp_path):
+    payload = {
+        "schema_version": "dr24-stratified-90-lightcurve-sample-v1",
+        "sample_id": "test",
+        "oid_count": 2,
+        "oids": [102, 101],
+    }
+    path = tmp_path / "sample.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(ValueError, match="numerically sorted"):
+        load_sample(path)
+
+    payload["oids"] = [101, 101]
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate"):
+        load_sample(path)
+
+
+def test_load_sample_accepts_v3_sky_stratified_manifest(tmp_path):
+    payload = {
+        "schema_version": "dr24-sky-stratified-200-lightcurve-sample-v3",
+        "sample_id": "test-v3",
+        "oid_count": 3,
+        "oids": [101, 102, 103],
+    }
+    path = tmp_path / "sample-v3.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+    loaded, oids = load_sample(path)
+
+    assert loaded["schema_version"] == "dr24-sky-stratified-200-lightcurve-sample-v3"
+    assert oids == [101, 102, 103]
+
+
+def test_load_sample_accepts_pinned_small_sample(tmp_path):
+    payload = {
+        "schema_version": "dr24-stratified-90-lightcurve-sample-v1",
+        "sample_id": "test",
+        "oid_count": 2,
+        "oids": [101, 102],
+    }
+    path = tmp_path / "sample.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    loaded, oids = load_sample(path)
+    assert loaded["sample_id"] == "test"
+    assert oids == [101, 102]
+
+
+def test_load_sample_accepts_sky_stratified_manifest(tmp_path):
+    for schema in (
+        "dr24-sky-stratified-200-lightcurve-sample-v1",
+        "dr24-sky-stratified-200-lightcurve-sample-v2",
+    ):
+        payload = {
+            "schema_version": schema,
+            "sample_id": "dr24-sky-stratified-200",
+            "oid_count": 2,
+            "oids": [101, 102],
+            "selection": {"method": "ordered-healpix-partition-sample"},
+        }
+        path = tmp_path / "sample.json"
+        path.write_text(json.dumps(payload), encoding="utf-8")
+        loaded, oids = load_sample(path)
+        assert loaded["sample_id"] == "dr24-sky-stratified-200"
+        assert oids == [101, 102]
