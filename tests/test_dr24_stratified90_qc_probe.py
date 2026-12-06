@@ -4,6 +4,7 @@ import pandas as pd
 import pytest
 
 from scripts.probe_ztf_dr24_stratified90_qc import (
+    is_sky_sample_schema,
     load_sample,
     retrieval_manifest_name,
     summarize_lightcurve_qc,
@@ -85,6 +86,7 @@ def test_load_sample_accepts_v3_sky_stratified_manifest(tmp_path):
     ],
 )
 def test_sky_stratified_schemas_use_sky_manifest(schema):
+    assert is_sky_sample_schema(schema) is True
     assert (
         retrieval_manifest_name(schema)
         == "dr24_sky_stratified200_retrieval_manifest.json"
@@ -92,6 +94,7 @@ def test_sky_stratified_schemas_use_sky_manifest(schema):
 
 
 def test_legacy_stratified90_schema_uses_legacy_manifest():
+    assert is_sky_sample_schema("dr24-stratified-90-lightcurve-sample-v1") is False
     assert (
         retrieval_manifest_name("dr24-stratified-90-lightcurve-sample-v1")
         == "dr24_stratified90_retrieval_manifest.json"
