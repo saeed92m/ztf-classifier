@@ -63,7 +63,7 @@ def available_strata(pixels: Iterable[Any]) -> list[int]:
 def exact_positive_integer(value: Any, field: str) -> int:
     """Parse an identifier/count without routing integer values through float."""
     if isinstance(value, bool):
-        raise ValueError(f"Invalid {field}: boolean values are not integers.")
+        raise TypeError(f"Invalid {field}: boolean values are not integers.")
 
     try:
         integer = operator.index(value)
