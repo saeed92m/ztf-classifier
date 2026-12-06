@@ -151,12 +151,13 @@ def _resolve_token(rows: list[dict], catalogue: list[dict]) -> tuple[dict | None
         chosen = None
         status = "AMBIGUOUS_OR_UNMATCHED"
 
-    coordinate_sep = None
+    coordinate_separations = []
     if chosen is not None and coordinate_rows:
-        coordinate_sep = min(
+        coordinate_separations = [
             _separation_arcsec(row["ra"], row["dec"], chosen["ra"], chosen["dec"])
             for row in coordinate_rows
-        )
+        ]
+    coordinate_sep = min(coordinate_separations) if coordinate_separations else None
     return (
         chosen,
         {
@@ -164,8 +165,11 @@ def _resolve_token(rows: list[dict], catalogue: list[dict]) -> tuple[dict | None
             "candidate_count": len(pool),
             "binary64_signature_candidate_count": len(signature_candidates),
             "coordinate_separation_arcsec_min": coordinate_sep,
-            "coordinate_corroborated_within_1arcsec": (
-                coordinate_sep is not None and coordinate_sep <= 1.0
+            "coordinate_separation_arcsec_max": (
+                max(coordinate_separations) if coordinate_separations else None
+            ),
+            "all_rows_coordinate_corroborated_within_1arcsec": (
+                bool(coordinate_separations) and all(value <= 1.0 for value in coordinate_separations)
             ),
         },
     )
@@ -274,9 +278,14 @@ def reconcile(labelled_csv: Path, oh2015_table: Path) -> dict:
                 ambiguous += 1
                 continue
             recovered += 1
-            if diagnostic["coordinate_corroborated_within_1arcsec"]:
+            if diagnostic["all_rows_coordinate_corroborated_within_1arcsec"]:
                 coordinate_confirmed += 1
             for row in token_rows:
+                row_separation = (
+                    _separation_arcsec(row["ra"], row["dec"], chosen["ra"], chosen["dec"])
+                    if math.isfinite(row["ra"]) and math.isfinite(row["dec"])
+                    else None
+                )
                 mapping_rows.append({
                     "source": source,
                     "alerce_row": row["row"],
@@ -284,7 +293,10 @@ def reconcile(labelled_csv: Path, oh2015_table: Path) -> dict:
                     "published_token": token,
                     "recovered_source_native_id": str(chosen["id"]),
                     "recovery_method": diagnostic["status"],
-                    "coordinate_separation_arcsec": diagnostic["coordinate_separation_arcsec_min"],
+                    "coordinate_separation_arcsec": row_separation,
+                    "coordinate_corroborated_within_1arcsec": (
+                        row_separation is not None and row_separation <= 1.0
+                    ),
                 })
         reports[source] = {
             "status": "RECOVERED_ALL_UNIQUE" if recovered == len(by_token) and by_token else "REVIEW_REQUIRED",
