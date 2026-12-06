@@ -709,3 +709,40 @@ This section supersedes earlier blanket wording in Sections 21–22 only where t
 - CPVS membership discrepancy: **SEPARATE SCIENTIFIC AUDIT**. It does not block Preview 6 acceptance, but it remains open until a reproducible root cause is established.
 
 Historical statements in Sections 21–22 remain part of the audit trail. Where they conflict with this owner decision, this Section 23 and the dated Owner Execution Addendum control the current execution scope.
+
+## Source Qualification Update — 2026-12-06
+
+This section adds evidence from the current A1 review. It does not approve any source as a training cohort.
+
+### ALeRCE frozen v0.2 snapshot and live reference lane
+- Keep the frozen Zenodo 4279623 snapshot separate from the live ALeRCE TAP service. A live response must be pinned per run; it is not an immutable benchmark.
+- Previous source audit artifact 16005168367 records 123,496 labelled rows and 15 classes. It reports no blank labels and no exact duplicate rows. The 117,587 unique `(source, id_source)` pairs include 5,699 pairs that map to multiple DR24 OIDs. No class conflict was found in the audited source-pair mapping.
+- Numeric source IDs require exact source-native verification. The previous Gaia DR2 verification left 261 rows/258 tokens unresolved after one TAP HTTP 503 batch; direct numeric source-ID fidelity remains NOT_VERIFIED. Oh2015 tokens were recovered, but two tokens map to multiple native IDs.
+- The 100-object DR24 positional audit returned 100/100 within 10 arcsec, 88 within 1 arcsec; 85 rows had multiple OIDs within 1 arcsec and 80 had multiple filter codes. These are positional candidates, not physical identity.
+- Exact-head PR #388 is still running at workflow [47692714176](https://github.com/saeed92m/ztf-classifier/actions/runs/47692714176). Do not use the prior artifact as final exact-head evidence.
+- ALeRCE labels remain reference/weak labels. Training approval remains NOT_GRANTED.
+
+### StarEmbed ZTF_40k
+- The public Hugging Face dataset card declares MIT and reports 42,585 rows, four publisher splits and seven in-distribution variable-star classes.
+- The project experiment has three seeds and group-safe exclusions. It is a seven-class periodic-variable benchmark, not a 15-class transient cohort.
+- The paper describes DR23 while a public preparation script points to DR14. The released-file lineage and exact upstream Catalina catalogue rights remain unresolved. The source manifest records rights/lineage as not fully cleared.
+- Experimental model metrics, calibration, abstention, OOD and SHAP must not be promoted to production or Preview 6 acceptance.
+
+### LEAVES DR1
+- NADC record DOI 10.12149/100962 declares CC BY 4.0. The supplied/pinned CSV audit reports 1,112,515 rows and 1,100,564 unique IDs; the NADC catalogue page reports 1,112,545 light curves, a 30-row discrepancy that remains unresolved.
+- The 13 distinct class strings represent 10 leaf classes plus three Gaia-derived parent labels. Eighty-one ASASSN-V identifiers have conflicting leaf labels across g/v rows; no automatic resolution is permitted.
+- PR #369's ASASSN-V-only audit reports 487,254 rows, 475,303 unique source IDs and 475,222 eligible IDs after excluding the 81 conflicts. A fixed sample of 270 objects across nine classes yielded 159/270 sources with at least one DR24 positional candidate within 10 arcsec. No identity or training approval was granted.
+- Gaia DR3 classifier results are under CC BY-NC 3.0 IGO. Do not treat the top-level LEAVES CC BY 4.0 record as removing upstream component restrictions. Commercial use and redistribution require separate rights review.
+
+### ZTF BTS / TNS
+- BTS is a spectroscopic reference lane, not a representative all-transient training set. The official BTS page states that classifications are mostly from its programs and TNS reports; not all classifications are final or public. The high-quality sample applies magnitude, coverage, visibility and behavior cuts, and subtype completeness is limited.
+- Publicly visible TNS classifications can support source discovery and a bounded reference audit. A complete BTS dataset license/reuse/redistribution grant was not established in this audit. Keep BTS diagnostic/reference-only until exact source terms and per-record public status are recorded.
+- Preserve selection function, classification provenance, spectrum metadata and non-public exclusions. Do not infer missing classes or labels.
+
+### ZTF DR24 / IRSA and Gaia rights
+- DR24 release notes distinguish public survey epochs (program ID 1) from private survey epochs (program IDs 2/3) and their release cutoffs. The DR24 public release includes public observations through 2025-10-22 and private-survey observations through 2024-07-22 after the proprietary period. Record program/release lineage where available; do not describe the release as a homogeneous public-survey sample.
+- IRSA terms state that most public data have no usage restrictions; proprietary/exclusive-access data require explicit rights. Include required acknowledgements/citations.
+- Gaia DR3/DR4 classifier tables declare CC BY-NC 3.0 IGO. The Gaia DR4 association pilot uses astrometry only and does not use Gaia classifier labels. Do not infer commercial rights from public access.
+
+### Source status
+No source in this register is approved as a complete Preview 6 training cohort. The current source decisions are purpose-specific: DR24 raw observations; ALeRCE reference agreement; StarEmbed conditional seven-class experiment; LEAVES conditional cross-survey candidate; BTS/TNS spectroscopic reference lane. Preserve separate source hashes, terms, label ontology, identity and split manifests.
