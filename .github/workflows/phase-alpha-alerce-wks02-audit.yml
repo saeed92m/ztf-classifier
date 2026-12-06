@@ -19,11 +19,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: alerce-wks02-${{ github.ref_name }}
+  group: alerce-wks02-${{ github.ref_name }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
   source-audit:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     name: Audit frozen ALeRCE source and DR24 positional candidates
     runs-on: ubuntu-latest
     timeout-minutes: 150
