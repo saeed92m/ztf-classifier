@@ -87,6 +87,7 @@ jobs:
           assert sample["schema_version"] in {
               "dr24-sky-stratified-200-lightcurve-sample-v1",
               "dr24-sky-stratified-200-lightcurve-sample-v2",
+              "dr24-sky-stratified-200-lightcurve-sample-v3",
           }
           assert sample["oid_count"] == 200
           assert len(set(sample["oids"])) == 200
