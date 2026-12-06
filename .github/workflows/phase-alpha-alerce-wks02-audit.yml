@@ -94,6 +94,7 @@ jobs:
           python scripts/validate_alerce_wks02_evidence.py \
             --audit "$root/alerce_dataset_audit.json" \
             --crossmatch "$root/dr24_identity_crossmatch.json" \
+            --numeric-id-fidelity "$root/numeric_source_id_fidelity.json" \
             --code-version "$GITHUB_SHA" \
             --output "$root/wks02_evidence_validation.json"
 
