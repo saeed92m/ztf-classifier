@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1",
   "stage_id": "phase-alpha-dr24-sky-stratified-200-v3-determinism-20261206",
-  "objective": "Correct and verify deterministic selection of a 200-OID spatially balanced ZTF DR24 diagnostic sample. Preserve exact OID integer values and make selection invariant to HATS partition enumeration order. Do not claim population representativeness, physical identity, cohort approval or model readiness.",
+  "objective": "Correct and verify deterministic selection of a 200-OID spatially balanced ZTF DR24 diagnostic sample. Canonicalize HATS partition enumeration, preserve exact OID integer values, and avoid full-partition materialization. Do not claim population representativeness, physical identity, cohort approval or model readiness.",
   "scope": "Preview 6 Phase Alpha, AP-02-140503, WKS-01",
   "baseline": {
     "repository": "saeed92m/ztf-classifier",
@@ -14,20 +14,21 @@
     "production_data_mutation": false
   },
   "expected_improvement": [
-    "Canonicalize the list of HATS leaf partitions within each order-3 HEALPix cell before applying the seeded shuffle.",
-    "Use SHA-256(seed, OID) ranking to select one OID from each selected leaf partition, independent of dataframe row order.",
-    "Parse OIDs as exact integers and reject floating-point values outside the exact integer range.",
-    "Add regression tests for reversed HATS partition enumeration, reversed row order and large integer OIDs.",
-    "Propagate the v3 sample schema to the full-lightcurve QC reader and workflow acceptance assertions."
+    "Sort the HATS leaf-partition tuples within each order-3 HEALPix cell before the seeded shuffle.",
+    "Use LSDB random_sample(n=1) with a stable seed derived from the sample seed, partition order and partition pixel.",
+    "Parse selected OIDs and ngoodobsrel as exact integers; reject unsafe floating-point identifiers.",
+    "Add regression tests for reversed HATS partition enumeration and exact integer handling.",
+    "Propagate the v3 sample schema to the full-lightcurve QC reader and workflow acceptance assertions.",
+    "Avoid computing every row in each selected HATS partition."
   ],
   "measurement": {
     "correctness": {
       "status": "PARTIAL",
-      "reason": "Earlier source-backed runs returned 200/200 OIDs, but those runs used different sampler revisions and do not establish repeatability of v3."
+      "reason": "The v3 source-backed full-lightcurve run is pending. The first v3 implementation that materialized every row in each HATS partition did not complete sample generation within 43 minutes. It was replaced by the seeded LSDB partition sampler."
     },
     "reproducibility": {
       "status": "NOT_VERIFIED",
-      "reason": "A code-level order-dependence was identified: partitions within each stratum were shuffled before canonical sorting. A fixed RNG seed cannot guarantee the same selection when the provider returns partitions in a different order. The v3 implementation sorts partitions before shuffling. Same-commit source-backed repeat runs are still required."
+      "reason": "A code-level order-dependence was identified: partitions within each stratum were shuffled before canonical sorting. The v3 implementation sorts partitions before shuffling. Same-commit source-backed repeat runs are still required. The real-run root cause is not yet confirmed."
     },
     "scientific_validity": {
       "status": "NOT_MEASURED",
@@ -39,7 +40,7 @@
     },
     "reliability": {
       "status": "NOT_VERIFIED",
-      "reason": "The v3 source-backed full-lightcurve QC run and artifact inspection are pending."
+      "reason": "The optimized v3 source-backed sample and full-lightcurve QC run, followed by a same-commit repeat, are pending."
     },
     "metrics": {
       "reproducibility": {
@@ -59,16 +60,17 @@
     "confirmed_code_defect": "The initial partition list for each HEALPix stratum inherited provider enumeration order. The code then shuffled that list with a fixed seed. The same seed therefore produced different shuffled orders when the provider enumeration order changed.",
     "real_run_root_cause": "NOT_CONFIRMED",
     "additional_integrity_risk": "OID values were converted through float before integer validation. The v3 code now preserves integer-like values directly and rejects floating-point values above 2^53.",
-    "correction": "Sort each stratum's (partition_order, partition_pixel) pairs before seeded shuffle. Version the sampling design as v3. Use exact integer parsing for OIDs and ngoodobsrel."
+    "correction": "Sort each stratum's (partition_order, partition_pixel) pairs before seeded shuffle. Use LSDB random_sample(n=1) with seed + (partition_order << 32) + partition_pixel. Parse selected OIDs and ngoodobsrel as exact integers.",
+    "full_partition_materialization": "The first v3 experiment called compute() on every candidate HATS partition and ranked all OIDs by SHA-256. The sample-generation step remained in progress for more than 43 minutes. This experiment was removed. The replacement uses LSDB random_sample(n=1) with a stable seed after canonical partition ordering."
   },
   "validation": {
     "status": "NOT_VERIFIED",
     "scientific_gate_affected": true,
     "required_evidence": [
-      "Exact-head unit tests pass, including reversed partition enumeration and row order.",
+      "Exact-head unit tests pass, including reversed HATS partition enumeration and exact integer handling.",
       "Exact-head CI, Scientific Validation, CodeQL and Product Scope Audit pass.",
       "A source-backed v3 run completes all 200 selected OIDs and full-lightcurve QC.",
-      "A second run at the exact same commit produces an identical ordered OID manifest, sample hash, partition coverage hash, schema hash and per-partition candidate hashes.",
+      "A second run at the exact same commit produces an identical ordered OID manifest, sample hash, selected-strata list, partition coverage hash and schema hash.",
       "Inspect raw-preserving QC summaries, returned/missing OID accounting, epoch-count mismatches, filtercode/filterid mismatches and ngoodobsrel consistency."
     ],
     "no_claims": [
@@ -78,7 +80,7 @@
       "No model training or inference.",
       "No baseline change, merge, release or publication."
     ],
-    "blocker": "The v3 source-backed full-lightcurve QC run and a second same-commit run are pending.",
+    "blocker": "The optimized v3 source-backed full-lightcurve QC run and a second same-commit run are pending.",
     "evidence": [
       "scripts/research/build_dr24_sky_stratified_sample.py",
       "tests/test_dr24_sky_stratified_sample.py",
@@ -95,9 +97,9 @@
       ".github/workflows/phase-alpha-dr24-sky-sample.yml"
     ],
     "open_blockers": [
-      "Complete the v3 source-backed retrieval and QC.",
-      "Repeat the same exact-head source-backed run and compare all deterministic manifests.",
-      "Inspect the final artifacts and update Issue #375 only with verified results.",
+      "Complete the optimized v3 source-backed retrieval and QC.",
+      "Repeat the same exact-head source-backed run and compare deterministic manifests.",
+      "Inspect final artifacts and update Issue #375 only with verified results.",
       "Keep Issue #375 open until all acceptance criteria are evidenced.",
       "Verify the dependency audit on the updated main base."
     ]
@@ -122,9 +124,10 @@
     "status": "SUPPORTED",
     "findings": [
       "A fixed RNG seed does not guarantee invariant selection if the input partition order is not canonical.",
-      "Sorting the partition tuples before the seeded shuffle removes this provider-order dependency.",
-      "Exact integer parsing prevents silent OID changes through float conversion.",
-      "A source-backed repeat at the same commit is still required to verify the implementation."
+      "Sorting the partition tuples before seeded shuffle removes the provider-order dependency.",
+      "Materializing all rows in every candidate partition is too expensive for this bounded sample and is not required for the current diagnostic objective.",
+      "A seeded LSDB random_sample call is efficient, but its repeatability must be verified against the immutable DR24 partition layout.",
+      "Exact integer parsing prevents silent OID changes through float conversion."
     ]
   }
 }
