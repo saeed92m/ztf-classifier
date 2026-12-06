@@ -15,26 +15,11 @@ on:
       - "tests/research/test_alerce_dr24_identity_sample.py"
       - "tests/research/test_alerce_wks02_evidence_validation.py"
       - ".github/workflows/phase-alpha-alerce-wks02-audit.yml"
-  pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened]
-    paths:
-      - "configs/benchmarks/alerce_reference_frozen_20200609.json"
-      - "scripts/audit_alerce_reference_dataset.py"
-      - "scripts/audit_alerce_dr24_identity_sample.py"
-      - "scripts/validate_alerce_wks02_evidence.py"
-      - "scripts/research/verify_alerce_numeric_source_ids.py"
-      - "tests/research/test_alerce_numeric_source_id_fidelity.py"
-      - "tests/research/test_alerce_reference_dataset_audit.py"
-      - "tests/research/test_alerce_dr24_identity_sample.py"
-      - "tests/research/test_alerce_wks02_evidence_validation.py"
-      - ".github/workflows/phase-alpha-alerce-wks02-audit.yml"
-
 permissions:
   contents: read
 
 concurrency:
-  group: alerce-wks02-${{ github.event.pull_request.head.ref || github.ref_name }}
+  group: alerce-wks02-${{ github.ref_name }}
   cancel-in-progress: true
 
 jobs:
