@@ -153,8 +153,12 @@ def audit_csv(
                     if label:
                         class_source_counts[(label, source_column, source_value)] += 1
 
-            canonical_row = json.dumps(values, ensure_ascii=False, separators=(",", ":"))
-            row_hash_counts[hashlib.sha256(canonical_row.encode("utf-8")).hexdigest()] += 1
+            canonical_row = json.dumps(
+                values, ensure_ascii=False, separators=(",", ":")
+            )
+            row_hash_counts[
+                hashlib.sha256(canonical_row.encode("utf-8")).hexdigest()
+            ] += 1
 
     duplicate_groups = {
         object_id: entries for object_id, entries in id_rows.items() if len(entries) > 1
@@ -167,7 +171,9 @@ def audit_csv(
     missing_id_rows = missing[selected_id]
     missing_label_rows = missing[selected_label]
     duplicate_rows = sum(len(entries) - 1 for entries in duplicate_groups.values())
-    duplicate_exact_rows = sum(count - 1 for count in row_hash_counts.values() if count > 1)
+    duplicate_exact_rows = sum(
+        count - 1 for count in row_hash_counts.values() if count > 1
+    )
 
     write_csv(
         output_dir / "duplicate_ids.csv",
