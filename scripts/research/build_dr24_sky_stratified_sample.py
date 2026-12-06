@@ -176,7 +176,7 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
                 candidate_frame = sample_frame(
                     partition_catalog.random_sample(
                         n=1,
-                        seed=seed + pixel_index,
+                        seed=seed + (order << 32) + pixel_index,
                     )
                 )
             except Exception as exc:  # noqa: BLE001
