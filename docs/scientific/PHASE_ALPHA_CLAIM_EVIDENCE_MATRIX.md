@@ -237,7 +237,9 @@ Cycle record: [DR24 native-feature independent audit](../process/cycles/phase-al
 
 - The pinned extraction produced 258 feature records (129 OIDs × two QC policies) under the separate 56-slot schema `ztf-dr24-native-feature-v1`. Its source feature CSV SHA-256 is `ff508fdf3a9d4c1543183c449fa7a8961a7db13d712920cf85d52aad0cc2feb5`.
 - An independent calculation from the 52,347 raw epoch rows recomputed 22 basic photometric/cadence values for 251 eligible OID-policy rows. All 5,522 scalar comparisons matched at `rtol=2e-10`, `atol=2e-12`; seven rows were below the basic-feature minimum. This supports the tested basic-feature definitions only.
-- PR #376 adds the independent calculation as a reproducible script and regression tests. It also adds a SciPy weighted floating-mean Lomb–Scargle comparison for one deterministic eligible OID per source class under both QC policies. The exact-head source-backed periodicity audit has not yet completed.
+- PR #376 adds the independent calculation as a reproducible script and regression tests. Exact-head source-backed run 47586518485 completed successfully. Artifact 15961122528 (ZIP SHA-256 `4a9b82ed186f3ed2f460931cb5b4356fe519a16d0737eda1128d588e852e2254`) contains the raw-to-feature audit. Its audit JSON SHA-256 is `c187b4d584398ef6e12119b801ee95af4b022fe95f4a95ede05b771a57183d06`.
+- The independent NumPy audit compared 5,522 scalar values across 251 eligible OID-policy rows and 22 basic/cadence outputs. It found zero mismatches at `rtol=2e-10`, `atol=2e-12`; seven rows were below the basic-feature observation threshold.
+- The independent SciPy weighted floating-mean Lomb–Scargle audit compared 18 OID-policy runs (one deterministic OID per source class under both QC policies). It found zero mismatches for best period, frequency, power, minimum period and maximum period. False-alarm probability was not independently checked.
 - The 56-slot matrix is filter-specific and has approximately 52.8% null values. The OIDs map to 41 catalogue source IDs across nine classes. No source grouping or physical identity is applied. This schema is not approved for model input.
 
 ### WKS-05 through WKS-10 — no promotion
