@@ -122,6 +122,7 @@ def load_sample(path: Path) -> tuple[dict[str, Any], list[int]]:
     supported_schemas = {
         "dr24-stratified-90-lightcurve-sample-v1",
         "dr24-sky-stratified-200-lightcurve-sample-v1",
+        "dr24-sky-stratified-200-lightcurve-sample-v2",
     }
     if payload.get("schema_version") not in supported_schemas:
         raise ValueError("unsupported DR24 sample manifest schema")
@@ -418,7 +419,10 @@ def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
     summary_path = output_dir / "dr24_lightcurve_payload_summary.json"
     epoch_path = output_dir / "dr24_lightcurve_payload_epochs.csv"
     qc_path = output_dir / "dr24_lightcurve_qc_summary.json"
-    sky_sample = sample.get("schema_version") == "dr24-sky-stratified-200-lightcurve-sample-v1"
+    sky_sample = sample.get("schema_version") in {
+        "dr24-sky-stratified-200-lightcurve-sample-v1",
+        "dr24-sky-stratified-200-lightcurve-sample-v2",
+    }
     manifest_name = (
         "dr24_sky_stratified200_retrieval_manifest.json"
         if sky_sample else "dr24_stratified90_retrieval_manifest.json"
