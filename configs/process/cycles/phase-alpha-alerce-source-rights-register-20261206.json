@@ -69,7 +69,7 @@
       "TNS documents public and proprietary report access, but the FAQ is not a blanket redistribution licence.",
       "The available evidence does not support a commercial redistribution decision for all upstream source components.",
       "SCoPe and 4MOST provide useful supplementary label lanes but have non-equivalent taxonomies and row-level leakage risks; neither replaces the 15-class ALeRCE snapshot or supplies an independent evaluation set.",
-      "The 4MOST Zenodo data-file licence and the full upstream rights chain for SCoPe and 4MOST remain unverified; a paper licence must not be substituted for a dataset-file licence."
+      "The 4MOST Zenodo v1 data-file licence is CC BY 4.0; however, source provenance and any upstream restrictions still need review. The SCoPe Zenodo record did not display a data licence, so its data rights remain unverified."
     ]
   },
   "knowledge_extraction": {
@@ -81,7 +81,9 @@
       "Public access does not itself establish redistribution rights.",
       "SCoPe training_set.parquet contains manually reviewed labels for 85,136 sources and features for 170,632 associated ZTF light curves; its wide-field catalogue is model predictions, and its published row-level split is not source-group independent (Healy et al. 2024; Zenodo 14155156).",
       "The ZTF/4MOST DR11 labelled sets are separate from the classifier prediction catalogues. The paper reports 741,263 g-band and 936,145 r-band labelled rows across a 17-class taxonomy; its random 80/20 split is not a source-grouped independent test (Sánchez-Sáez et al. 2023; Zenodo 7826045).",
-      "The 2025 ALeRCE TDE paper reports 219,792 labelled sources across 16 subclasses, but no immutable labelled-file manifest was verified; Zenodo 8410825 is a SCoPe record, not an ALeRCE TDE dataset."
+      "The 2025 ALeRCE TDE paper reports 219,792 labelled sources across 16 subclasses, but no immutable labelled-file manifest was verified; Zenodo 8410825 is a SCoPe record, not an ALeRCE TDE dataset.",
+      "Zenodo record 7826045 v1 explicitly declares CC BY 4.0 for the deposited ZTF/4MOST DR11 dataset; preserve attribution and record-level citation.",
+      "The inspected SCoPe Zenodo record 14155156 did not display a data licence. Do not infer the dataset licence from the SCoPe software's MIT licence or from the paper's publication licence."
     ]
   },
   "regression": {
@@ -93,7 +95,7 @@
       "Complete exact source-native numeric ID verification and identity review.",
       "Keep WKS-02 blocked until provenance, rights, identity and split evidence are complete.",
       "Rerun dependency audit on the updated main base and inspect the exact-head result.",
-      "Pin and hash exact SCoPe and 4MOST data-file revisions before any acquisition or training; verify dataset and upstream rights, source identity, taxonomy mapping and source-group-safe splits.",
+      "Pin and hash exact SCoPe and 4MOST data-file revisions before any acquisition or training; obtain a data-rights statement for SCoPe, preserve the 4MOST CC BY 4.0 attribution and verify any upstream restrictions, then complete source identity, taxonomy mapping and source-group-safe splits.",
       "Do not use SCoPe or 4MOST prediction catalogues or published row-random splits as independent calibration/test evidence.",
       "Do not claim a downloadable 2025 ALeRCE TDE labelled cohort until an actual immutable data record and file manifest are located."
     ]
