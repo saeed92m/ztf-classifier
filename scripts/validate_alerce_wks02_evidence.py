@@ -38,6 +38,7 @@ def validate_reports(
     feature_schema = audit.get("published_model_feature_schema", {})
     scientific = audit.get("scientific_interpretation", {})
     source_id_pair_crosswalk = labelled.get("source_id_pair_crosswalk", {})
+    numeric_id_format_audit = labelled.get("numeric_id_format_audit", {})
 
     def require(condition: bool, message: str) -> None:
         if not condition:
@@ -108,8 +109,27 @@ def validate_reports(
             source_id_pair_crosswalk.get("alerce_oids_with_multiple_source_id_pairs"),
             int,
         )
-        and "not proof" in source_id_pair_crosswalk.get("interpretation", "").lower(),
+        and "not proof" in source_id_pair_crosswalk.get("interpretation", "").lower()
+        and source_id_pair_crosswalk.get("split_key_approval")
+        == "NOT_APPROVED_PENDING_SOURCE_NATIVE_ID_FIDELITY",
         "namespaced source/id_source identity diagnostics are missing or overclaim identity",
+    )
+    require(
+        numeric_id_format_audit.get("schema_version") == "external-id-format-audit-v1"
+        and numeric_id_format_audit.get("status") == "UNVERIFIED"
+        and isinstance(numeric_id_format_audit.get("row_counts_by_format"), dict)
+        and isinstance(numeric_id_format_audit.get("unique_tokens_by_format"), dict)
+        and isinstance(numeric_id_format_audit.get("rows_by_source"), dict)
+        and isinstance(
+            numeric_id_format_audit.get(
+                "potential_binary64_precision_risk_rows_by_source"
+            ),
+            dict,
+        )
+        and numeric_id_format_audit.get("precision_loss_confirmed") is False
+        and numeric_id_format_audit.get("source_native_fidelity_verified") is False
+        and "does not prove" in numeric_id_format_audit.get("interpretation", "").lower(),
+        "numeric identifier fidelity risk is missing or overclaimed",
     )
     require(
         population.get("status")
@@ -387,6 +407,19 @@ def validate_reports(
         "source_blank_rows": labelled.get("blank_source_rows"),
         "id_source_blank_rows": labelled.get("blank_id_source_rows"),
         "source_id_pair_crosswalk": source_id_pair_crosswalk,
+        "numeric_id_format_audit": {
+            "status": numeric_id_format_audit.get("status"),
+            "row_counts_by_format": numeric_id_format_audit.get("row_counts_by_format"),
+            "potential_binary64_precision_risk_rows_by_source": numeric_id_format_audit.get(
+                "potential_binary64_precision_risk_rows_by_source"
+            ),
+            "source_native_fidelity_verified": numeric_id_format_audit.get(
+                "source_native_fidelity_verified"
+            ),
+            "precision_loss_confirmed": numeric_id_format_audit.get(
+                "precision_loss_confirmed"
+            ),
+        },
         "dr24_candidate_rows_within_10arcsec": len(candidate_rows),
         "dr24_sample_objects_with_dr24_oids_within_1arcsec": summary.get(
             "objects_with_dr24_oids_within_1arcsec"
