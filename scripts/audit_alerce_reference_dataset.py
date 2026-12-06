@@ -229,9 +229,15 @@ def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
     )
     id_source_precision_risk_rows_by_source: Counter[str] = Counter()
     id_source_precision_risk_tokens_by_source: dict[str, set[str]] = defaultdict(set)
+    class_id_source_format_rows: Counter[tuple[str, str]] = Counter()
+    class_source_id_source_format_rows: Counter[tuple[str, str, str]] = Counter()
     source_id_pair_oids: dict[tuple[str, str], set[str]] = defaultdict(set)
     source_id_pair_classes: dict[tuple[str, str], set[str]] = defaultdict(set)
     oid_source_id_pairs: dict[str, set[tuple[str, str]]] = defaultdict(set)
+    textual_source_id_pair_oids: dict[tuple[str, str], set[str]] = defaultdict(set)
+    textual_source_id_pair_classes: dict[tuple[str, str], set[str]] = defaultdict(set)
+    textual_oid_source_id_pairs: dict[str, set[tuple[str, str]]] = defaultdict(set)
+    textual_rows_by_class: Counter[str] = Counter()
     blank_source_rows = 0
     blank_id_source_rows = 0
     column_nulls: Counter[str] = Counter()
@@ -287,6 +293,13 @@ def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
         id_source_format_tokens_by_source[source_namespace][identifier_format].add(
             id_source_value
         )
+        if label:
+            class_id_source_format_rows[(label, identifier_format)] += 1
+            if source_value:
+                class_source_id_source_format_rows[
+                    (label, source_value, identifier_format)
+                ] += 1
+
         if identifier_info["potential_binary64_precision_risk"]:
             id_source_precision_risk_rows_by_source[source_namespace] += 1
             id_source_precision_risk_tokens_by_source[source_namespace].add(
@@ -299,6 +312,12 @@ def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
             oid_source_id_pairs[oid].add(source_id_pair)
             if label:
                 source_id_pair_classes[source_id_pair].add(label)
+            if identifier_format == "non_numeric":
+                textual_source_id_pair_oids[source_id_pair].add(oid)
+                textual_oid_source_id_pairs[oid].add(source_id_pair)
+                textual_rows_by_class[label] += 1
+                if label:
+                    textual_source_id_pair_classes[source_id_pair].add(label)
 
         if oid and label and not missing_sample_columns:
             try:
@@ -412,6 +431,60 @@ def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
             "that stratified group folds will contain every class."
         ),
     }
+    textual_multiple_oid_pairs = [
+        (pair, oids)
+        for pair, oids in textual_source_id_pair_oids.items()
+        if len(oids) > 1
+    ]
+    textual_conflicting_pairs = [
+        (pair, labels)
+        for pair, labels in textual_source_id_pair_classes.items()
+        if len(labels) > 1
+    ]
+    textual_oids_with_multiple_pairs = [
+        oid for oid, pairs in textual_oid_source_id_pairs.items() if len(pairs) > 1
+    ]
+    textual_groups_by_class: Counter[str] = Counter()
+    for labels in textual_source_id_pair_classes.values():
+        if len(labels) == 1:
+            textual_groups_by_class[next(iter(labels))] += 1
+    textual_classes = set(textual_rows_by_class)
+    textual_minimum_groups = (
+        min(textual_groups_by_class.get(name, 0) for name in textual_classes)
+        if textual_classes
+        else 0
+    )
+    textual_identifier_candidate = {
+        "selection_rule": (
+            "Diagnostic subset only: retain rows whose published id_source token "
+            "is non-numeric text; preserve the exact token and source namespace. "
+            "Exclude integer, decimal and scientific-notation tokens."
+        ),
+        "row_count": sum(textual_rows_by_class.values()),
+        "unique_oids": len(textual_oid_source_id_pairs),
+        "unique_source_id_pairs": len(textual_source_id_pair_oids),
+        "rows_by_class": dict(sorted(textual_rows_by_class.items())),
+        "groups_by_class": {
+            name: int(textual_groups_by_class.get(name, 0))
+            for name in sorted(textual_classes)
+        },
+        "observed_class_count": len(textual_classes),
+        "groups_with_multiple_oids": len(textual_multiple_oid_pairs),
+        "groups_with_conflicting_labels": len(textual_conflicting_pairs),
+        "oids_with_multiple_source_id_pairs": len(textual_oids_with_multiple_pairs),
+        "minimum_groups_per_class": textual_minimum_groups,
+        "max_folds_by_group_count_only": textual_minimum_groups,
+        "source_native_fidelity_verified": False,
+        "physical_identity_verified": False,
+        "split_key_approval": "NOT_APPROVED",
+        "cohort_approval": "NOT_APPROVED",
+        "interpretation": (
+            "This is a conservative lexical-format sensitivity analysis, not an "
+            "accepted cohort. Non-numeric formatting does not prove source-native "
+            "identifier fidelity or physical identity. Group counts are only a "
+            "necessary bound for later leakage-aware split design."
+        ),
+    }
     source_id_pair_crosswalk = {
         "namespace_field": "source",
         "identifier_field": "id_source",
@@ -448,6 +521,26 @@ def audit_rows(rows: Iterable[dict[str, str]], fieldnames: list[str]) -> dict:
         "id_source_counts": dict(sorted(id_source_counts.items())),
         "source_id_pair_crosswalk": source_id_pair_crosswalk,
         "source_grouping_diagnostics": source_grouping_diagnostics,
+        "identifier_format_by_class": {
+            class_name: dict(sorted({
+                format_name: count
+                for (name, format_name), count in class_id_source_format_rows.items()
+                if name == class_name
+            }.items()))
+            for class_name in sorted(class_counts)
+        },
+        "identifier_format_by_class_and_source": {
+            f"{class_name}|{source_name}": {
+                format_name: count
+                for (name, source, format_name), count
+                in class_source_id_source_format_rows.items()
+                if name == class_name and source == source_name
+            }
+            for class_name, source_name in sorted(
+                {(name, source) for name, source, _ in class_source_id_source_format_rows}
+            )
+        },
+        "textual_identifier_candidate": textual_identifier_candidate,
         "numeric_id_format_audit": {
             "schema_version": "external-id-format-audit-v1",
             "status": "UNVERIFIED",
