@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "preview6-wks14-crosswalk-20261206",
+  "objective": "Create a traceable documentary crosswalk from the original AP-02-140503 four-phase plan to actual evidence and outstanding deviations. Preserve the submitted worksheet and do not infer month allocations.",
+  "scope": "Preview 6, AP-02-140503, WKS-14",
+  "source": {
+    "filename": "261007-091750-354.docx",
+    "sha256": "91fe556e2fcc97175f155180cc182d1917c3b4be13c37981167b2d4feb24294f",
+    "size_bytes": 135689,
+    "pages_reviewed": [7, 8],
+    "preservation": "Original source file remains unchanged."
+  },
+  "current_evidence": {
+    "crosswalk": "docs/acceptance/PREVIEW6_WKS14_PHASE_CROSSWALK_2026-12-06.md",
+    "original_phase_count": 4,
+    "total_duration_months": 6,
+    "total_budget_million_rials": 5500,
+    "phase_budgets_sum_to_total": true,
+    "month_grid": "BLANK_NO_PHASE_START_OR_END_ASSIGNMENTS"
+  },
+  "measurement": {
+    "documentary_crosswalk": "CREATED",
+    "phase_1": "PARTIAL",
+    "phase_2": "BLOCKED",
+    "phase_3": "NOT_COMPLETE",
+    "phase_4": "PARTIAL",
+    "owner_review": "PENDING",
+    "schedule_dates_inferred": false,
+    "phase_completion_claimed": false
+  },
+  "validation": {
+    "status": "PARTIAL",
+    "acceptance_item": "WKS-14",
+    "decision": "DOCUMENTARY_CROSSWALK_CREATED_NOT_ACCEPTED",
+    "evidence_rule": "Every phase output requires an inspectable artifact and owner review. No phase is marked complete by this crosswalk."
+  },
+  "open_blockers": [
+    "Owner review of the phase-to-evidence mapping.",
+    "Evidence for all outputs in phases 1 through 4.",
+    "Actual completion/deviation records supported by dated project evidence.",
+    "No dates or overlaps may be inferred from the blank month grid."
+  ],
+  "decision": "PARTIAL",
+  "knowledge_carried_forward": [
+    "Preserve the original worksheet without edits.",
+    "The stated phase durations are 2, 1, 2 and 1 months.",
+    "The stated phase budgets are 1500, 1200, 1600 and 1200 million Rials.",
+    "The total duration is 6 months and the total budget is 5500 million Rials.",
+    "The month-by-month grid is blank; do not invent allocations.",
+    "WKS-14 is documentary-only and does not establish software or scientific acceptance."
+  ]
+}
