@@ -38,7 +38,15 @@ LABEL_ALIASES = {
     "lc_classification",
     "type",
 }
-SOURCE_TOKENS = ("catalog", "catalogue", "label_source", "class_source", "reference")
+SOURCE_TOKENS = (
+    "catalog",
+    "catalogue",
+    "label_source",
+    "class_source",
+    "reference_catalog",
+    "label_origin",
+    "classification_source",
+)
 
 
 def normalise_column(name: str) -> str:
@@ -104,7 +112,8 @@ def audit_csv(
         source_columns = [
             column
             for column in columns
-            if any(token in normalise_column(column) for token in SOURCE_TOKENS)
+            if normalise_column(column) in {"source", "source_name"}
+            or any(token in normalise_column(column) for token in SOURCE_TOKENS)
         ]
 
         missing = Counter()
