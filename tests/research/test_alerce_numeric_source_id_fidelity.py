@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import csv
-from pathlib import Path
 
 from scripts.research import verify_alerce_numeric_source_ids as verifier
 
