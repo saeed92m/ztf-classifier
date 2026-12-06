@@ -30,7 +30,7 @@ class FakeCellCatalog:
     def random_sample(self, n: int, seed: int):
         assert n == 1
         assert 0 <= seed < 2**32
-        rows = 
+        rows = [
             {
                 "oid": oid_base + self.cell,
                 "ra": float(self.cell) % 360,
