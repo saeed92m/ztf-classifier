@@ -3,7 +3,7 @@ name: Phase Alpha ALeRCE WKS-02 Audit
 on:
   workflow_dispatch:
   push:
-    branches: [research/alpha-wks02-source-id-fidelity-20261206]
+    branches: [research/alpha-wks02-source-id-fidelity-final-20261206]
     paths:
       - "configs/benchmarks/alerce_reference_frozen_20200609.json"
       - "scripts/audit_alerce_reference_dataset.py"
