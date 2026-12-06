@@ -294,7 +294,6 @@ def test_retrieval_manifest_rejects_missing_or_incomplete_counts():
         validate_retrieval_manifest(manifest)
 
 
-
 def test_independent_basic_reference_recomputes_all_basic_statistics() -> None:
     frame = pd.DataFrame(
         {
@@ -340,7 +339,6 @@ def test_independent_basic_reference_quality_selection_matches_declared_rules() 
 
     assert strict.index.tolist() == [0]
     assert likely.index.tolist() == [0, 1, 2]
-
 
 
 def test_scipy_periodicity_reference_matches_astropy_peak() -> None:
