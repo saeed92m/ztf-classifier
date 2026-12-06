@@ -27,6 +27,7 @@ def _sha256_json(value: object) -> str:
 def validate_reports(
     audit: dict,
     crossmatch: dict,
+    numeric_id_fidelity: dict,
     *,
     code_version: str,
 ) -> dict:
@@ -39,6 +40,7 @@ def validate_reports(
     scientific = audit.get("scientific_interpretation", {})
     source_id_pair_crosswalk = labelled.get("source_id_pair_crosswalk", {})
     numeric_id_format_audit = labelled.get("numeric_id_format_audit", {})
+    source_checks = numeric_id_fidelity.get("source_checks", {})
 
     def require(condition: bool, message: str) -> None:
         if not condition:
@@ -130,6 +132,22 @@ def validate_reports(
         and numeric_id_format_audit.get("source_native_fidelity_verified") is False
         and "does not prove" in numeric_id_format_audit.get("interpretation", "").lower(),
         "numeric identifier fidelity risk is missing or overclaimed",
+    )
+    require(
+        numeric_id_fidelity.get("schema_version")
+        == "alerce-numeric-source-id-fidelity-v1"
+        and numeric_id_fidelity.get("source_native_numeric_id_value_fidelity")
+        in {"VERIFIED", "NOT_VERIFIED"}
+        and numeric_id_fidelity.get("physical_source_identity") == "NOT_ESTABLISHED"
+        and numeric_id_fidelity.get("training_cohort_approval") == "NOT_GRANTED"
+        and isinstance(source_checks.get("Oh2015"), dict)
+        and isinstance(source_checks.get("GAIADR2VS"), dict)
+        and all(
+            source_checks[name].get("status")
+            in {"MATCHED_ALL", "MISSING_OR_UNPARSEABLE_IDS", "MISSING_SOURCE_IDS", "QUERY_ERROR"}
+            for name in ("Oh2015", "GAIADR2VS")
+        ),
+        "source-native numeric ID verification report is missing, malformed or overclaims identity",
     )
     require(
         population.get("status")
@@ -420,6 +438,31 @@ def validate_reports(
                 "precision_loss_confirmed"
             ),
         },
+        "numeric_source_id_fidelity": {
+            "source_native_numeric_id_value_fidelity": numeric_id_fidelity.get(
+                "source_native_numeric_id_value_fidelity"
+            ),
+            "Oh2015": {
+                "status": source_checks["Oh2015"].get("status"),
+                "matched_unique_tokens": source_checks["Oh2015"].get(
+                    "matched_unique_tokens"
+                ),
+                "missing_unique_tokens": source_checks["Oh2015"].get(
+                    "missing_unique_tokens"
+                ),
+            },
+            "GAIADR2VS": {
+                "status": source_checks["GAIADR2VS"].get("status"),
+                "matched_unique_tokens": source_checks["GAIADR2VS"].get(
+                    "matched_unique_tokens"
+                ),
+                "missing_unique_tokens": source_checks["GAIADR2VS"].get(
+                    "missing_unique_tokens"
+                ),
+                "failed_batches": source_checks["GAIADR2VS"].get("failed_batches"),
+            },
+            "physical_source_identity": "NOT_ESTABLISHED",
+        },
         "dr24_candidate_rows_within_10arcsec": len(candidate_rows),
         "dr24_sample_objects_with_dr24_oids_within_1arcsec": summary.get(
             "objects_with_dr24_oids_within_1arcsec"
@@ -444,13 +487,22 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--audit", required=True, type=Path)
     parser.add_argument("--crossmatch", required=True, type=Path)
+    parser.add_argument("--numeric-id-fidelity", required=True, type=Path)
     parser.add_argument("--code-version", required=True)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
 
     audit = json.loads(args.audit.read_text(encoding="utf-8"))
     crossmatch = json.loads(args.crossmatch.read_text(encoding="utf-8"))
-    result = validate_reports(audit, crossmatch, code_version=args.code_version)
+    numeric_id_fidelity = json.loads(
+        args.numeric_id_fidelity.read_text(encoding="utf-8")
+    )
+    result = validate_reports(
+        audit,
+        crossmatch,
+        numeric_id_fidelity,
+        code_version=args.code_version,
+    )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
         json.dumps(result, indent=2, sort_keys=True) + "\n",
