@@ -51,24 +51,24 @@
   "measurement": {
     "metrics": {
       "correctness": {
-        "status": "PARTIAL",
-        "reason": "All 5,522 independently recomputed basic-feature and sampling-interval values match across 251 eligible OID-policy rows. The periodicity reference audit has been added but has not yet completed on the pinned real-data artifact."
+        "status": "NOT_MEASURED",
+        "reason": "All 5,522 independently recomputed basic-feature and sampling-interval values match across 251 eligible OID-policy rows. The periodicity reference audit has been added but has not yet completed on the pinned real-data artifact. The recorded absolute scientific measurements are in measurement.metrics_detail; no before/after delta is claimed in this cycle."
       },
       "reproducibility": {
-        "status": "PARTIAL",
-        "reason": "The original 129-OID source retrieval was repeated with identical raw epoch, payload-summary, QC-summary and returned-OID content hashes. The newly added independent numerical audit has not yet completed in exact-head CI."
+        "status": "NOT_MEASURED",
+        "reason": "The original 129-OID source retrieval was repeated with identical raw epoch, payload-summary, QC-summary and returned-OID content hashes. The newly added independent numerical audit has not yet completed in exact-head CI. The recorded absolute scientific measurements are in measurement.metrics_detail; no before/after delta is claimed in this cycle."
       },
       "scientific_validity": {
-        "status": "PARTIAL",
-        "reason": "This is a bounded diagnostic set with 129 OIDs from 41 catalogue source IDs and nine classes. Physical-source identity, source grouping, production QC policy and labelled cohort approval are not established."
+        "status": "NOT_MEASURED",
+        "reason": "This is a bounded diagnostic set with 129 OIDs from 41 catalogue source IDs and nine classes. Physical-source identity, source grouping, production QC policy and labelled cohort approval are not established. The recorded absolute scientific measurements are in measurement.metrics_detail; no before/after delta is claimed in this cycle."
       },
       "coverage": {
         "status": "NOT_MEASURED",
-        "reason": "The 129-OID class-stratified pilot does not represent the DR24 population and does not measure survey-wide selection bias."
+        "reason": "The 129-OID class-stratified pilot does not represent the DR24 population and does not measure survey-wide selection bias. The recorded absolute scientific measurements are in measurement.metrics_detail; no before/after delta is claimed in this cycle."
       },
       "reliability": {
-        "status": "PARTIAL",
-        "reason": "The fixed 129-OID retrieval completed twice with matching source payload content. The separate 200-cell spatial sampler remains under repeatability validation."
+        "status": "NOT_MEASURED",
+        "reason": "The fixed 129-OID retrieval completed twice with matching source payload content. The separate 200-cell spatial sampler remains under repeatability validation. The recorded absolute scientific measurements are in measurement.metrics_detail; no before/after delta is claimed in this cycle."
       }
     },
     "metrics_detail": {
@@ -162,7 +162,7 @@
     ]
   },
   "regression": {
-    "status": "IN_PROGRESS",
+    "status": "NOT_VERIFIED",
     "open_blockers": [
       "Run the exact-head source-backed DR24 feature extraction and independent numerical audit; inspect the uploaded audit JSON and preserve its hashes.",
       "Run the deterministic 200-cell sample after the sampler schema and workflow checks are aligned; verify same-seed OID manifests and per-partition candidate-set hashes across independent acquisitions.",
