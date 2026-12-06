@@ -34,7 +34,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: alerce-wks02-${{ github.event.pull_request.head.ref || github.ref_name }}
+  group: alerce-wks02-\${{ github.event.pull_request.head.ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
@@ -92,39 +92,7 @@ jobs:
           set -euo pipefail
           root="reports/scientific_validation/alerce_wks02"
           archive="$root/files_for_lc_classifier_SanchezSaez2020.tar.gz"
-          member="$(tar -tzf "$archive" | grep -E '(^|/)labeled_set_lc_classifier_SanchezSaez_2020\.csv
-          set -euo pipefail
-          root="reports/scientific_validation/alerce_wks02"
-          python scripts/audit_alerce_dr24_identity_sample.py \
-            --audit "$root/alerce_dataset_audit.json" \
-            --output "$root/dr24_identity_crossmatch.json" \
-            --code-version "$GITHUB_SHA"
-
-      - name: Validate source and positional evidence bundle
-        run: |
-          set -euo pipefail
-          root="reports/scientific_validation/alerce_wks02"
-          python scripts/validate_alerce_wks02_evidence.py \
-            --audit "$root/alerce_dataset_audit.json" \
-            --crossmatch "$root/dr24_identity_crossmatch.json" \
-            --numeric-id-fidelity "$root/numeric_source_id_fidelity.json" \
-            --code-version "$GITHUB_SHA" \
-            --output "$root/wks02_evidence_validation.json"
-
-      - name: Remove source archive before upload
-        if: always()
-        run: |
-          rm -f reports/scientific_validation/alerce_wks02/files_for_lc_classifier_SanchezSaez2020.tar.gz
-
-      - name: Upload compact audit evidence
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: alerce-wks02-source-audit
-          path: reports/scientific_validation/alerce_wks02/*.json
-          if-no-files-found: warn
-          retention-days: 90
- | head -n 1)"
+          member="$(tar -tzf "$archive" | grep -E '(^|/)labeled_set_lc_classifier_SanchezSaez_2020\.csv$' | head -n 1)"
           test -n "$member"
           tar -xOf "$archive" "$member" > "$RUNNER_TEMP/alerce_labelled_set.csv"
 
@@ -164,13 +132,15 @@ jobs:
           python scripts/validate_alerce_wks02_evidence.py \
             --audit "$root/alerce_dataset_audit.json" \
             --crossmatch "$root/dr24_identity_crossmatch.json" \
+            --numeric-id-fidelity "$root/numeric_source_id_fidelity.json" \
             --code-version "$GITHUB_SHA" \
             --output "$root/wks02_evidence_validation.json"
 
-      - name: Remove source archive before upload
+      - name: Remove source data before upload
         if: always()
         run: |
           rm -f reports/scientific_validation/alerce_wks02/files_for_lc_classifier_SanchezSaez2020.tar.gz
+          rm -f "$RUNNER_TEMP/alerce_labelled_set.csv" "$RUNNER_TEMP/oh2015_table9.dat"
 
       - name: Upload compact audit evidence
         if: always()
