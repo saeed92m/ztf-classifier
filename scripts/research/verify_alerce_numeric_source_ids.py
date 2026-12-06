@@ -39,15 +39,23 @@ def exact_integer_token(token: str) -> int | None:
 
 
 def load_oh2015_objids(path: Path) -> set[int]:
-    """Read the publisher's fixed-width table9.dat (objID is columns 1-18)."""
+    """Read exact SDSS objID values from fixed-width or VizieR TSV exports."""
     values: set[int] = set()
     with path.open("r", encoding="ascii", errors="replace") as stream:
         for line in stream:
-            token = line[:18].strip()
+            stripped = line.strip()
+            if (
+                not stripped
+                or stripped.startswith("#")
+                or stripped.lower() == "objid"
+                or set(stripped) <= {"-"}
+            ):
+                continue
+            token = stripped.split()[0]
             if token.isdigit():
                 values.add(int(token))
     if not values:
-        raise ValueError("No SDSS objID values were parsed from Oh2015 table9.dat")
+        raise ValueError("No SDSS objID values were parsed from the Oh2015 catalogue")
     return values
 
 
@@ -239,7 +247,8 @@ def audit_numeric_source_ids(
         ),
         "catalogue": "Oh et al. 2015, VizieR J/ApJS/219/1/table9, objID",
         "catalogue_url": "https://cdsarc.cds.unistra.fr/viz-bin/cat/J/ApJS/219/1",
-        "table_description": "SDSS-DR7 object identifier; fixed-width I18 field",
+        "catalogue_download_url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J/ApJS/219/1/table9&-out=objID",
+        "table_description": "SDSS-DR7 object identifier; source-native 64-bit integer objID",
         "catalogue_unique_objids": len(oh2015_catalog_ids),
         "alerce_rows": oh2015_rows,
         "unparseable_rows": oh2015_unparseable_rows,
