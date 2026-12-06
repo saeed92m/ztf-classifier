@@ -15,7 +15,7 @@
   },
   "expected_improvement": [
     "Sort the HATS leaf-partition tuples within each order-3 HEALPix cell before the seeded shuffle.",
-    "Use LSDB random_sample(n=1) with a stable seed derived from the sample seed, partition order and partition pixel.",
+    "Use LSDB random_sample(n=1) with a stable 32-bit SHA-256-derived seed from the sample seed, partition order and partition pixel.",
     "Parse selected OIDs and ngoodobsrel as exact integers; reject unsafe floating-point identifiers.",
     "Add regression tests for reversed HATS partition enumeration and exact integer handling.",
     "Propagate the v3 sample schema to the full-lightcurve QC reader and workflow acceptance assertions.",
@@ -60,8 +60,8 @@
     "confirmed_code_defect": "The initial partition list for each HEALPix stratum inherited provider enumeration order. The code then shuffled that list with a fixed seed. The same seed therefore produced different shuffled orders when the provider enumeration order changed.",
     "real_run_root_cause": "NOT_CONFIRMED",
     "additional_integrity_risk": "OID values were converted through float before integer validation. The v3 code now preserves integer-like values directly and rejects floating-point values above 2^53.",
-    "correction": "Sort each stratum's (partition_order, partition_pixel) pairs before seeded shuffle. Use LSDB random_sample(n=1) with seed + (partition_order << 32) + partition_pixel. Parse selected OIDs and ngoodobsrel as exact integers.",
-    "full_partition_materialization": "The first v3 experiment called compute() on every candidate HATS partition and ranked all OIDs by SHA-256. The sample-generation step remained in progress for more than 43 minutes. This experiment was removed. The replacement uses LSDB random_sample(n=1) with a stable seed after canonical partition ordering."
+    "correction": "Sort each stratum's (partition_order, partition_pixel) pairs before seeded shuffle. Derive a 32-bit partition seed from SHA-256(sample_seed, partition_order, partition_pixel), then use LSDB random_sample(n=1). Parse selected OIDs and ngoodobsrel as exact integers.",
+    "full_partition_materialization": "The first v3 experiment called compute() on every candidate HATS partition and ranked all OIDs by SHA-256. The sample-generation step remained in progress for more than 43 minutes. This experiment was removed. The replacement uses LSDB random_sample(n=1) with a bounded SHA-256-derived seed after canonical partition ordering."
   },
   "validation": {
     "status": "NOT_VERIFIED",
