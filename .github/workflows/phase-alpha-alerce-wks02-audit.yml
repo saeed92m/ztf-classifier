@@ -1,0 +1,167 @@
+name: Phase Alpha ALeRCE WKS-02 Audit
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths:
+      - "configs/benchmarks/alerce_reference_frozen_20200609.json"
+      - "scripts/audit_alerce_reference_dataset.py"
+      - "scripts/audit_alerce_dr24_identity_sample.py"
+      - "scripts/validate_alerce_wks02_evidence.py"
+      - "scripts/research/verify_alerce_numeric_source_ids.py"
+      - "tests/research/test_alerce_numeric_source_id_fidelity.py"
+      - "tests/research/test_alerce_reference_dataset_audit.py"
+      - "tests/research/test_alerce_dr24_identity_sample.py"
+      - "tests/research/test_alerce_wks02_evidence_validation.py"
+      - ".github/workflows/phase-alpha-alerce-wks02-audit.yml"
+permissions:
+  contents: read
+
+concurrency:
+  group: alerce-wks02-${{ github.event.pull_request.head.ref || github.ref_name }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  source-audit:
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    name: Audit frozen ALeRCE source and DR24 positional candidates
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - name: Check out exact PR head
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install audit dependencies
+        run: |
+          python -m pip install --disable-pip-version-check \
+            "pytest==9.1.1" \
+            "lsdb==0.11.1" \
+            "hats==0.11.1" \
+            "s3fs>=2026.9.0,<2027.0.0"
+
+      - name: Run ALeRCE audit contract tests
+        run: |
+          python -m pytest -q \
+            tests/research/test_alerce_reference_dataset_audit.py \
+            tests/research/test_alerce_dr24_identity_sample.py \
+            tests/research/test_alerce_wks02_evidence_validation.py \
+            tests/research/test_alerce_numeric_source_id_fidelity.py
+
+      - name: Acquire and verify frozen publisher archive
+        run: |
+          set -euo pipefail
+          root="reports/scientific_validation/alerce_wks02"
+          mkdir -p "$root"
+          archive="$root/files_for_lc_classifier_SanchezSaez2020.tar.gz"
+          primary_url="https://zenodo.org/api/records/4279623/files/files_for_lc_classifier_SanchezSaez2020.tar.gz/content"
+          fallback_url="https://zenodo.org/records/4279623/files/files_for_lc_classifier_SanchezSaez2020.tar.gz?download=1"
+
+          download_ok=0
+          for url in "$primary_url" "$fallback_url"; do
+            rm -f "$archive"
+            if curl \
+              --fail \
+              --location \
+              --show-error \
+              --retry 8 \
+              --retry-all-errors \
+              --retry-delay 15 \
+              --retry-max-time 1800 \
+              --connect-timeout 30 \
+              --max-time 7200 \
+              --user-agent "ZTF-Classifier-WKS02-Source-Audit/1.0" \
+              "$url" \
+              --output "$archive"; then
+              download_ok=1
+              break
+            fi
+          done
+          test "$download_ok" -eq 1
+          test "$(stat -c '%s' "$archive")" = "1121636335"
+          printf '%s  %s\n' \
+            "f0c8c47fb530613718a3cf0c4678a3e4" "$archive" | md5sum --check -
+          actual_sha256="$(sha256sum "$archive" | cut -d ' ' -f 1)"
+          test "$actual_sha256" = "427c258d7c53d8709845818add42af71968887f81271b39e568ba7e384952878"
+          echo "Verified ALeRCE archive size, publisher MD5 and SHA-256."
+          echo "Verified archive SHA-256: $actual_sha256"
+
+      - name: Audit archive members, labels, and feature provenance
+        run: |
+          set -euo pipefail
+          root="reports/scientific_validation/alerce_wks02"
+          python scripts/audit_alerce_reference_dataset.py \
+            --archive "$root/files_for_lc_classifier_SanchezSaez2020.tar.gz" \
+            --output "$root/alerce_dataset_audit.json"
+
+      - name: Verify numeric IDs against source-native catalogues
+        run: |
+          set -euo pipefail
+          root="reports/scientific_validation/alerce_wks02"
+          archive="$root/files_for_lc_classifier_SanchezSaez2020.tar.gz"
+          member="$(tar -tzf "$archive" | grep -E '(^|/)labeled_set_lc_classifier_SanchezSaez_2020\.csv$' | head -n 1)"
+          test -n "$member"
+          tar -xOf "$archive" "$member" > "$RUNNER_TEMP/alerce_labelled_set.csv"
+
+          curl \
+            --fail \
+            --location \
+            --show-error \
+            --retry 5 \
+            --retry-delay 5 \
+            --retry-all-errors \
+            --connect-timeout 30 \
+            --max-time 600 \
+            --user-agent "ZTF-Classifier-WKS02-ID-Fidelity-Audit/1.0" \
+            "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J/ApJS/219/1/table9&-out=objID" \
+            --output "$RUNNER_TEMP/oh2015_table9.dat"
+
+          python scripts/research/verify_alerce_numeric_source_ids.py \
+            --csv "$RUNNER_TEMP/alerce_labelled_set.csv" \
+            --oh2015-table "$RUNNER_TEMP/oh2015_table9.dat" \
+            --output "$root/numeric_source_id_fidelity.json"
+
+          rm -f "$RUNNER_TEMP/alerce_labelled_set.csv" "$RUNNER_TEMP/oh2015_table9.dat"
+
+      - name: Crossmatch fixed identity sample against DR24
+        run: |
+          set -euo pipefail
+          root="reports/scientific_validation/alerce_wks02"
+          python scripts/audit_alerce_dr24_identity_sample.py \
+            --audit "$root/alerce_dataset_audit.json" \
+            --output "$root/dr24_identity_crossmatch.json" \
+            --code-version "${{ github.event.pull_request.head.sha || github.sha }}"
+
+      - name: Validate source and positional evidence bundle
+        run: |
+          set -euo pipefail
+          root="reports/scientific_validation/alerce_wks02"
+          python scripts/validate_alerce_wks02_evidence.py \
+            --audit "$root/alerce_dataset_audit.json" \
+            --crossmatch "$root/dr24_identity_crossmatch.json" \
+            --numeric-id-fidelity "$root/numeric_source_id_fidelity.json" \
+            --code-version "${{ github.event.pull_request.head.sha || github.sha }}" \
+            --output "$root/wks02_evidence_validation.json"
+
+      - name: Remove source data before upload
+        if: always()
+        run: |
+          rm -f reports/scientific_validation/alerce_wks02/files_for_lc_classifier_SanchezSaez2020.tar.gz
+          rm -f "$RUNNER_TEMP/alerce_labelled_set.csv" "$RUNNER_TEMP/oh2015_table9.dat"
+
+      - name: Upload compact audit evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: alerce-wks02-source-audit
+          path: reports/scientific_validation/alerce_wks02/*.json
+          if-no-files-found: warn
+          retention-days: 90
