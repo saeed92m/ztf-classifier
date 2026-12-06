@@ -14,7 +14,7 @@ def test_binary64_signature_recovers_exact_source_native_integer():
 
     assert chosen["id"] == source_id
     assert diagnostic["status"] == "UNIQUE_BINARY64_SIGNATURE"
-    assert diagnostic["all_rows_coordinate_corroborated_within_1arcsec"] is True
+    assert diagnostic["coordinate_corroborated_within_1arcsec"] is True
 
 
 def test_unique_binary64_signature_does_not_require_coordinate_fields():
@@ -28,7 +28,7 @@ def test_unique_binary64_signature_does_not_require_coordinate_fields():
 
     assert chosen["id"] == source_id
     assert diagnostic["status"] == "UNIQUE_BINARY64_SIGNATURE"
-    assert diagnostic["coordinate_separation_arcsec_min"] is None
+    assert diagnostic["coordinate_separation_arcsec"] is None
 
 
 def test_decimal_rounding_interval_contains_original_integer():
