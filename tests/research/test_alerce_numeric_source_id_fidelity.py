@@ -36,12 +36,12 @@ def test_load_oh2015_objids_reads_the_publisher_fixed_width_i18_column(tmp_path)
 def test_load_oh2015_objids_reads_vizier_tsv_without_float_conversion(tmp_path):
     path = tmp_path / "oh2015_objids.tsv"
     path.write_text(
-        "# VizieR catalogue metadata\\n"
-        "#Column objID (I18) SDSS-DR7 object identifier\\n"
-        "objID\\n"
-        "------------------\\n"
-        "587728309632106568\\n"
-        "587729229300760654\\n",
+        "# VizieR catalogue metadata\n"
+        "#Column objID (I18) SDSS-DR7 object identifier\n"
+        "objID\n"
+        "------------------\n"
+        "587728309632106568\n"
+        "587729229300760654\n",
         encoding="ascii",
     )
 
