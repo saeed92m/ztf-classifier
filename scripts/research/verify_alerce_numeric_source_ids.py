@@ -219,10 +219,14 @@ def audit_numeric_source_ids(
     gaia_ids = set(gaia_unique_tokens.values())
     gaia_matched_ids, gaia_report = query_gaia_dr2_source_ids(gaia_ids)
     gaia_matched_tokens = {
-        token: value for token, value in gaia_unique_tokens.items() if value in gaia_matched_ids
+        token: value
+        for token, value in gaia_unique_tokens.items()
+        if value in gaia_matched_ids
     }
     gaia_missing_tokens = {
-        token: value for token, value in gaia_unique_tokens.items() if value not in gaia_matched_ids
+        token: value
+        for token, value in gaia_unique_tokens.items()
+        if value not in gaia_matched_ids
     }
 
     oh2015_report = {
