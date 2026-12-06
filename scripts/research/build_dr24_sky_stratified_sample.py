@@ -173,10 +173,16 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
         for order, pixel_index in partitions:
             try:
                 partition_catalog = catalog.get_partition(order, pixel_index)
+                partition_seed = int(
+                    hashlib.sha256(
+                        f"ztf-dr24-sample-v3|{seed}|{order}|{pixel_index}".encode("ascii")
+                    ).hexdigest()[:8],
+                    16,
+                )
                 candidate_frame = sample_frame(
                     partition_catalog.random_sample(
                         n=1,
-                        seed=seed + (order << 32) + pixel_index,
+                        seed=partition_seed,
                     )
                 )
             except Exception as exc:  # noqa: BLE001
