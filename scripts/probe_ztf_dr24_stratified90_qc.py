@@ -350,9 +350,14 @@ SKY_SAMPLE_SCHEMAS = frozenset({
 })
 
 
+def is_sky_sample_schema(schema_version: str) -> bool:
+    """Return whether a schema describes the 200-OID sky-stratified sample."""
+    return schema_version in SKY_SAMPLE_SCHEMAS
+
+
 def retrieval_manifest_name(schema_version: str) -> str:
     """Return the manifest filename for the exact sample schema."""
-    if schema_version in SKY_SAMPLE_SCHEMAS:
+    if is_sky_sample_schema(schema_version):
         return "dr24_sky_stratified200_retrieval_manifest.json"
     if schema_version == "dr24-stratified-90-lightcurve-sample-v1":
         return "dr24_stratified90_retrieval_manifest.json"
@@ -436,7 +441,9 @@ def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
     summary_path = output_dir / "dr24_lightcurve_payload_summary.json"
     epoch_path = output_dir / "dr24_lightcurve_payload_epochs.csv"
     qc_path = output_dir / "dr24_lightcurve_qc_summary.json"
-    manifest_name = retrieval_manifest_name(sample.get("schema_version", ""))
+    schema_version = sample.get("schema_version", "")
+    sky_sample = is_sky_sample_schema(schema_version)
+    manifest_name = retrieval_manifest_name(schema_version)
     manifest_path = output_dir / manifest_name
 
     summary_path.write_text(
