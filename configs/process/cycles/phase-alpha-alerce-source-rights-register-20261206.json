@@ -47,7 +47,7 @@
     "dependency_audit": "RERUN_PENDING_ON_UPDATED_MAIN"
   },
   "validation": {
-    "status": "PARTIAL",
+    "status": "NOT_VERIFIED",
     "scientific_gate_affected": true,
     "evidence": [
       "docs/scientific/ALERCE_SOURCE_CATALOGUE_RIGHTS_REGISTER_2026-12-06.md",
