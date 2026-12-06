@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import zipfile
+from io import BytesIO
 from pathlib import Path
 from typing import Any
 
@@ -180,7 +181,7 @@ def audit(
         raise ValueError("Pinned retrieval epoch row count does not match 52,347.")
 
     features = pd.read_csv(feature_path)
-    epochs = pd.read_csv(pd.io.common.BytesIO(epochs_bytes))
+    epochs = pd.read_csv(BytesIO(epochs_bytes))
     if len(features) != 258 or features["objectid"].nunique() != 129:
         raise ValueError("Feature output must contain two policy rows for 129 OIDs.")
     if set(features["quality_policy"].astype(str)) != POLICIES:
@@ -245,7 +246,7 @@ def audit(
             continue
 
         expected = recompute_basic_features(selected)
-        for short_name, output_name in BASIC_FEATURE_MAP.items():
+        for output_name in BASIC_FEATURE_MAP.values():
             name = prefix + output_name
             observed = getattr(feature_row, name)
             reference = expected[output_name]
