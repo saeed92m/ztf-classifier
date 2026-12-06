@@ -26,7 +26,7 @@ import pandas as pd
 
 OBJECTS_HATS = "s3://ipac-irsa-ztf/ztf/enhanced/dr24/objects/hats"
 OBJECT_COLUMNS = ("oid", "ra", "dec", "filtercode", "ngoodobsrel")
-SAMPLE_SCHEMA = "dr24-sky-stratified-200-lightcurve-sample-v2"
+SAMPLE_SCHEMA = "dr24-sky-stratified-200-lightcurve-sample-v3"
 TARGET_ORDER = 3
 DEFAULT_SEED = 20261205
 
@@ -125,7 +125,7 @@ def deterministic_partition_sample(
     ranked["_stable_oid"] = normalized_oids
     ranked["_stable_rank"] = [
         hashlib.sha256(
-            f"ztf-dr24-sample-v2|{int(seed)}|{oid}".encode("ascii")
+            f"ztf-dr24-sample-v3|{int(seed)}|{oid}".encode("ascii")
         ).hexdigest()
         for oid in normalized_oids
     ]
