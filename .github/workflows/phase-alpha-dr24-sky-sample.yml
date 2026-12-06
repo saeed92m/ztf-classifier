@@ -2,16 +2,6 @@ name: DR24 Sky-Stratified 200 Full Lightcurve QC
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - "ci/heavy/dr24-sky-sample/**"
-    paths:
-      - "scripts/research/build_dr24_sky_stratified_sample.py"
-      - "scripts/probe_ztf_dr24_stratified90_qc.py"
-      - "tests/test_dr24_sky_stratified_sample.py"
-      - ".github/workflows/phase-alpha-dr24-sky-sample.yml"
-      - "requirements.lock"
-      - "pyproject.toml"
 
 permissions:
   contents: read
