@@ -615,3 +615,41 @@ See the [2026-12-05 multidisciplinary decision review](PHASE_ALPHA_THINK_TANK_DE
 The immediate critical path is source qualification, label provenance, source semantics, QC and feature validation. The original v0.2.0 production-artifact recovery is explicitly deferred until after Preview 6 under issue #282; it is not an Alpha acceptance prerequisite. WKS-05 requires a separately identified model trained only after an approved labelled cohort and experiment protocol exist.
 
 This plan does not declare a scientific PASS, production acceptance, release, merge or product-development GO. The Project Owner's 2026-12-05 addendum authorizes non-commercial exploratory research runs on public/free sources when published terms support the intended use. Such runs remain experimental until the Alpha exit criteria pass.
+
+## Owner Mission Addendum — A2 Astronomical Object Identity Architecture (2026-12-06)
+
+The 2026-12-06 Owner Mission Order expands A2 beyond the earlier narrow WKS-02 positional-association task. The complete scientific identity architecture is an Alpha deliverable. This supersedes older wording that deferred the full identity lifecycle until after Preview 6. It does not authorize Beta UI/product implementation.
+
+### Required domain separation
+The data model and APIs must distinguish:
+1. **Physical astronomical source** — a hypothesized astrophysical entity with a stable internal identifier only when evidence supports the association.
+2. **Catalog record** — a release-specific record in a named catalogue.
+3. **Survey identifier** — a namespaced identifier such as ZTF OID, Gaia source_id, ASAS-SN identifier or SDSS objID.
+4. **Detection** — a survey pipeline detection or alert instance.
+5. **Observation** — a specific exposure/photometric or spectroscopic measurement.
+6. **Transient event** — an event hypothesis with its own temporal and classification lineage.
+
+An OID, catalogue ID, coordinate pair or nearest positional match is not, by itself, proof of physical identity.
+
+### Required identity contract
+- Stable internal `object_id` is separate from all external identifiers.
+- Preserve namespaced identifiers, source release, source epoch, coordinates, uncertainties, proper motion, retrieval provenance and original values.
+- Represent candidate associations with method, separation, epoch propagation, uncertainty model, candidate rank, multiplicity and ambiguity.
+- Preserve `CONFIRMED`, `PROBABLE`, `AMBIGUOUS`, `UNMATCHED`, `REJECTED` and `SUPERSEDED` states; do not force a match.
+- Support one-to-many and many-to-one relationships. Do not collapse multiple ZTF OIDs across filter/field/quadrant without a validated association.
+- Keep an append-only association decision history. Any future merge/split must be auditable and reversible.
+- Human adjudication must retain reviewer, evidence, decision time and rationale; human consensus is not automatically ground truth.
+- Hashes establish byte-level integrity, not astrophysical identity correctness.
+
+### Minimum Alpha validation
+- Deterministic fixtures for exact ID, namespaced ID, duplicate ingestion, one-to-many, many-to-one, crowded fields, high proper motion, missing proper motion, epoch mismatch, uncertainty overlap, ambiguous and unmatched cases.
+- Validate astrometric propagation with uncertainty handling; do not rely on fixed-radius nearest-neighbour matching as the sole rule.
+- Measure precision, recall and ambiguity rates on a manually adjudicated sample whose reference labels are independent of the matching inputs.
+- Link every accepted identity group to the exact source records and observations used in dataset splits.
+- No identity association may enter the accepted training cohort until the identity ledger and its validation evidence pass.
+
+### Current evidence and status
+- Gaia DR4 pilot: 123/129 DR24 OID rows have a unique positional candidate within 1 arcsec of a propagated Gaia candidate; six remain ambiguous. All rows retain `physical_identity_confirmed=false`.
+- ALeRCE/DR24 pilot: all 100 sample rows have candidates within 10 arcsec, but 85 have multiple OIDs within 1 arcsec and 80 have multiple filter codes.
+- Therefore A2 remains PARTIAL. The full identity contract and independent validation are not complete.
+- Existing issue [#249](https://github.com/saeed92m/ztf-classifier/issues/249) must be updated to reflect this newer Owner scope. Preserve the earlier narrow WKS-02 decision as historical.
