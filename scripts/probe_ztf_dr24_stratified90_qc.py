@@ -343,6 +343,22 @@ def enrich_payload_summaries(
     return summaries
 
 
+SKY_SAMPLE_SCHEMAS = frozenset({
+    "dr24-sky-stratified-200-lightcurve-sample-v1",
+    "dr24-sky-stratified-200-lightcurve-sample-v2",
+    "dr24-sky-stratified-200-lightcurve-sample-v3",
+})
+
+
+def retrieval_manifest_name(schema_version: str) -> str:
+    """Return the manifest filename for the exact sample schema."""
+    if schema_version in SKY_SAMPLE_SCHEMAS:
+        return "dr24_sky_stratified200_retrieval_manifest.json"
+    if schema_version == "dr24-stratified-90-lightcurve-sample-v1":
+        return "dr24_stratified90_retrieval_manifest.json"
+    raise ValueError(f"unsupported DR24 sample schema: {schema_version}")
+
+
 def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
     sample, oids = load_sample(sample_path)
     object_metadata = object_metadata_by_oid(sample)
@@ -420,15 +436,7 @@ def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
     summary_path = output_dir / "dr24_lightcurve_payload_summary.json"
     epoch_path = output_dir / "dr24_lightcurve_payload_epochs.csv"
     qc_path = output_dir / "dr24_lightcurve_qc_summary.json"
-    sky_sample = sample.get("schema_version") in {
-        "dr24-sky-stratified-200-lightcurve-sample-v1",
-        "dr24-sky-stratified-200-lightcurve-sample-v2",
-        "dr24-sky-stratified-200-lightcurve-sample-v3",
-    }
-    manifest_name = (
-        "dr24_sky_stratified200_retrieval_manifest.json"
-        if sky_sample else "dr24_stratified90_retrieval_manifest.json"
-    )
+    manifest_name = retrieval_manifest_name(sample.get("schema_version", ""))
     manifest_path = output_dir / manifest_name
 
     summary_path.write_text(
