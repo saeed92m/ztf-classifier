@@ -423,6 +423,7 @@ def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
     sky_sample = sample.get("schema_version") in {
         "dr24-sky-stratified-200-lightcurve-sample-v1",
         "dr24-sky-stratified-200-lightcurve-sample-v2",
+        "dr24-sky-stratified-200-lightcurve-sample-v3",
     }
     manifest_name = (
         "dr24_sky_stratified200_retrieval_manifest.json"
