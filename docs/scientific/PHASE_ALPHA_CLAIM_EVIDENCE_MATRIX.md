@@ -302,3 +302,39 @@ A2 covers the complete scientific identity model, not only a WKS-02 positional j
 The association ledger must retain epoch, astrometric uncertainty, proper motion, matching method, candidate rank, multiplicity, ambiguous/unmatched/rejected/superseded states and append-only decision history. One-to-many and many-to-one associations must remain explicit. A ZTF OID, catalogue ID or positional match must never be treated as proof of physical identity.
 
 **A2 exit:** versioned identity schema/API contract; deterministic edge-case tests; epoch/uncertainty-aware matching; manually adjudicated independent validation sample with precision/recall/ambiguity metrics; provenance-linked identity groups; no forced association. Current Gaia and ALeRCE pilots are positional diagnostics only. A2 remains PARTIAL.
+
+
+## Owner Policy Decision and Exact-Head ALeRCE Audit — 2026-12-07
+
+The Project Owner has approved these governance policies. They define admission and acceptance rules; they do not pass a dataset, identity mapping or model.
+
+1. **Dataset governance — conditional admission.** Maintain separate Benchmark, Experimental, Candidate Training and Approved Training roles. A source enters Approved Training only after its provenance, exact version, intended-use rights, identifiers, label limitations, quality and leakage controls pass review. Public availability alone does not grant every commercial or redistribution right.
+2. **Astronomical identity — multi-source association with explicit uncertainty.** Keep physical sources, catalogue records, survey identifiers, ZTF OIDs, detections, observations and transient events distinct. Coordinates are evidence, not proof. Preserve many-to-many associations, source epoch/frame, uncertainty, method, provenance and ambiguity. Unresolved associations cannot define confirmed independent train/test objects.
+3. **Independent model validation — mandatory multi-stage gate.** Preserve and reproduce v0.2.0. Require object-grouped leakage controls, untouched independent holdout, temporal and cross-source tests where valid, per-class metrics, calibration, uncertainty/abstention, and separate OOD and astrophysical-anomaly evaluations.
+
+### Exact-head ALeRCE evidence — PR #388
+
+Run [47692714176](https://github.com/saeed92m/ztf-classifier/actions/runs/47692714176), artifact ID `16008746669`, exact code `9d68de71df3f3e28629aecac766bc4be4a24709e`. Artifact SHA-256: `ae20c439cb9c5e3f492f71e8c7e0c06e33523de1889644901444b61ba27114f7`.
+
+- Zenodo 4279623 v1 archive size 1,121,636,335 bytes; publisher MD5 matches; archive SHA-256 `427c258d7c53d8709845818add42af71968887f81271b39e568ba7e384952878`.
+- Labelled set: 123,496 rows, 123,496 unique ALeRCE OIDs, 15 classes; zero blank OID/label/source/id_source rows, duplicate OID groups or conflicting OID labels.
+- All labelled OIDs occur in both companion tables (868,371 unique OIDs). This is archive crosswalk integrity, not independent identity or ground truth.
+- 117,587 lexical `(source, id_source)` pairs; 5,699 pairs map to multiple ALeRCE OIDs; zero OIDs map to multiple pairs and zero pair-level class conflicts. Split-key approval remains NOT_APPROVED.
+- Oh2015: 1,599/1,599 rows recovered; two tokens map to multiple source-native IDs.
+- Gaia DR2: 30,763/32,320 rows recovered; 1,557 rows (1,506 unique tokens) unresolved after six TAP HTTP 503 batches; two tokens map to multiple source-native IDs.
+- Source-native numeric ID fidelity remains NOT_VERIFIED. Physical-source identity remains NOT_ESTABLISHED.
+- DR24 positional audit: 100 objects; 88 have at least one OID within 1 arcsec; 85 have multiple OIDs within 1 arcsec; 80 have multiple filter codes within 1 arcsec. No epoch propagation; candidates only.
+- 152 reconstructed model input columns; exact name overlap with frozen v0.2.0's 42 features is zero. No automatic mapping is implied. Published notebook not executed; historical split has no fixed random_state.
+- Zenodo dataset-level rights metadata declares CC BY 4.0; upstream catalogue terms and commercial/redistribution rights remain separate questions.
+- Training approval remains NOT_GRANTED. WKS-02 remains BLOCKED for an accepted cohort.
+
+The 2026-12-06 source-register statement that the exact-head audit was still running and that 261 Gaia rows remained unresolved is superseded by this completed exact-head result. The unresolved count is now 1,557 rows in the completed audit; the earlier result remains historical evidence from its earlier run.
+
+### Engineering checks — exact tested commits
+
+- PR #372 CI run 47697024234: 865 passed, 14 skipped, 9 warnings; all eight CI jobs passed.
+- PR #385 CI run 47696695779: 888 passed, 14 skipped, 9 warnings; all eight CI jobs passed.
+- PR #388 CI run 47692714208: 912 passed, 14 skipped, 9 warnings; all eight CI jobs passed.
+- The corresponding Scientific Validation runs passed their local benchmark/lifecycle contract job, but source-provenance acquisition, source-backed DR24/ALeRCE execution and immutable historical ALeRCE verification were skipped. These CI results do not promote a scientific claim to PASS.
+
+Phase Alpha remains OPEN. No WKS claim is PASS. Phase Beta remains deferred.
