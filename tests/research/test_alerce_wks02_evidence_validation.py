@@ -233,7 +233,6 @@ def test_wks02_evidence_validator_rejects_confirmed_identity_claim():
         validate_reports(audit, crossmatch, code_version=code_version)
 
 
-
 def test_wks02_validator_rejects_claimed_source_native_identifier_fidelity():
     audit, crossmatch, code_version = _valid_reports()
     audit["labelled_set"]["numeric_id_format_audit"][
