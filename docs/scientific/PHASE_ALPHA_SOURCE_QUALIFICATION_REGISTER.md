@@ -746,3 +746,24 @@ This section adds evidence from the current A1 review. It does not approve any s
 
 ### Source status
 No source in this register is approved as a complete Preview 6 training cohort. The current source decisions are purpose-specific: DR24 raw observations; ALeRCE reference agreement; StarEmbed conditional seven-class experiment; LEAVES conditional cross-survey candidate; BTS/TNS spectroscopic reference lane. Preserve separate source hashes, terms, label ontology, identity and split manifests.
+
+
+## Exact-Head ALeRCE Audit Update — 2026-12-07
+
+This update supersedes the earlier 2026-12-06 statement that PR #388 was still running and the earlier Gaia unresolved count of 261 rows/258 tokens. The earlier figures remain historical results from the earlier run; the completed exact-head audit below is the current evidence.
+
+- Exact-head run: [47692714176](https://github.com/saeed92m/ztf-classifier/actions/runs/47692714176); code `9d68de71df3f3e28629aecac766bc4be4a24709e`.
+- Artifact ID: `16008746669`; artifact SHA-256: `ae20c439cb9c5e3f492f71e8c7e0c06e33523de1889644901444b61ba27114f7`.
+- Frozen Zenodo 4279623 v1 archive: 1,121,636,335 bytes; publisher MD5 matches; SHA-256 `427c258d7c53d8709845818add42af71968887f81271b39e568ba7e384952878`.
+- Labelled set: 123,496 rows and unique ALeRCE OIDs across 15 classes; no blank OIDs, labels, source fields or id_source fields; no duplicate OID groups or conflicting OID labels.
+- All 123,496 labelled OIDs occur in both companion tables (868,371 unique OIDs). This is exact archive crosswalk integrity only.
+- 117,587 lexical `(source, id_source)` pairs; 5,699 pairs map to multiple ALeRCE OIDs. No OID maps to multiple pairs and no pair-level class conflict was found. The pair is not an approved split key.
+- Oh2015: 1,599/1,599 rows recovered against source-native SDSS DR7 objID candidates; two tokens map to multiple source-native IDs.
+- Gaia DR2: 30,763/32,320 rows recovered; 1,557 rows (1,506 unique tokens) remain unresolved. Six TAP batches failed with HTTP 503; two tokens map to multiple source-native IDs.
+- Numeric source-ID fidelity remains NOT_VERIFIED. Potential binary64 precision risk is not proof of actual precision loss. Physical-source identity remains NOT_ESTABLISHED.
+- The 100-object DR24 positional sample has 1,332 candidate rows within 10 arcsec. 88 objects have at least one OID within 1 arcsec; 85 have multiple OIDs within 1 arcsec; 80 have multiple filter codes. Epoch propagation was not applied. All associations remain positional candidates only.
+- The reconstructed ALeRCE model schema contains 152 inputs. Exact feature-name overlap with the frozen v0.2.0 42-feature schema is zero; no automatic mapping is authorized. The source notebook was not executed, and its split has no fixed random_state.
+- Zenodo dataset-level rights metadata declares CC BY 4.0. This does not resolve every upstream catalogue's terms or commercial/redistribution rights.
+- Training approval remains NOT_GRANTED. ALeRCE remains a weak/reference-label lane, not independent astrophysical ground truth.
+
+**Current source disposition:** retain ALeRCE as a frozen reference/experimental audit source. Do not approve the labelled cohort, do not use `(source, id_source)` as the split key, and do not claim physical identity. Complete Gaia TAP gaps, inspect ambiguous tokens, qualify upstream catalogue terms, and independently validate source grouping before cohort admission.
