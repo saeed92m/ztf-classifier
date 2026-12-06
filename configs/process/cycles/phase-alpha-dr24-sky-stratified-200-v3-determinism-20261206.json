@@ -17,7 +17,8 @@
     "Canonicalize the list of HATS leaf partitions within each order-3 HEALPix cell before applying the seeded shuffle.",
     "Use SHA-256(seed, OID) ranking to select one OID from each selected leaf partition, independent of dataframe row order.",
     "Parse OIDs as exact integers and reject floating-point values outside the exact integer range.",
-    "Add regression tests for reversed HATS partition enumeration, reversed row order and large integer OIDs."
+    "Add regression tests for reversed HATS partition enumeration, reversed row order and large integer OIDs.",
+    "Propagate the v3 sample schema to the full-lightcurve QC reader and workflow acceptance assertions."
   ],
   "measurement": {
     "correctness": {
@@ -86,11 +87,10 @@
   "regression": {
     "status": "NOT_VERIFIED",
     "evidence": [
-      "Added exact_positive_integer to avoid float round-trips for OIDs.",
-      "Canonicalized HATS partition order before seeded shuffle.",
-      "Bumped the sample schema and OID-rank namespace from v2 to v3.",
-      "Added a multi-partition test that reverses HATS partition enumeration and requires identical sample outputs.",
-      "Added a large-int64 preservation test and a guard against float values outside the exact integer range."
+      "tests/test_dr24_sky_stratified_sample.py",
+      "tests/test_dr24_stratified90_qc_probe.py",
+      "scripts/probe_ztf_dr24_stratified90_qc.py",
+      ".github/workflows/phase-alpha-dr24-sky-sample.yml"
     ],
     "open_blockers": [
       "Complete the v3 source-backed retrieval and QC.",
