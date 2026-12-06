@@ -15,6 +15,30 @@ def _sha256_json(value: object) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
+def _valid_numeric_id_fidelity() -> dict:
+    return {
+        "schema_version": "alerce-numeric-source-id-fidelity-v1",
+        "source_native_numeric_id_value_fidelity": "NOT_VERIFIED",
+        "physical_source_identity": "NOT_ESTABLISHED",
+        "training_cohort_approval": "NOT_GRANTED",
+        "source_checks": {
+            "Oh2015": {
+                "status": "MISSING_OR_UNPARSEABLE_IDS",
+                "matched_unique_tokens": 0,
+                "missing_unique_tokens": 1,
+                "unparseable_rows": 0,
+            },
+            "GAIADR2VS": {
+                "status": "QUERY_ERROR",
+                "matched_unique_tokens": 0,
+                "missing_unique_tokens": 1,
+                "failed_batches": [{"batch_index": 1, "error": "fixture"}],
+                "unparseable_rows": 0,
+            },
+        },
+    }
+
+
 def _valid_reports() -> tuple[dict, dict, str]:
     code_version = "a" * 40
     classes = [f"CLASS_{index:02d}" for index in range(15)]
@@ -207,7 +231,7 @@ def _valid_reports() -> tuple[dict, dict, str]:
 def test_wks02_evidence_validator_accepts_complete_review_only_reports():
     audit, crossmatch, code_version = _valid_reports()
 
-    result = validate_reports(audit, crossmatch, code_version=code_version)
+    result = validate_reports(\n        audit,\n        crossmatch,\n        _valid_numeric_id_fidelity(),\n        code_version=code_version,\n    )
 
     assert result["status"] == "STRUCTURE_VALID_REVIEW_REQUIRED"
     assert result["training_approval"] == "NOT_GRANTED"
@@ -249,3 +273,45 @@ def test_wks02_validator_rejects_approved_split_key_before_identifier_fidelity()
 
     with pytest.raises(ValueError, match="namespaced source/id_source"):
         validate_reports(audit, crossmatch, code_version=code_version)
+
+
+def test_wks02_numeric_id_value_fidelity_does_not_claim_physical_identity():
+    audit, crossmatch, code_version = _valid_reports()
+    numeric = _valid_numeric_id_fidelity()
+    numeric["source_native_numeric_id_value_fidelity"] = "VERIFIED"
+    numeric["source_checks"]["Oh2015"]["status"] = "MATCHED_ALL"
+    numeric["source_checks"]["Oh2015"]["missing_unique_tokens"] = 0
+    numeric["source_checks"]["GAIADR2VS"]["status"] = "MATCHED_ALL"
+    numeric["source_checks"]["GAIADR2VS"]["missing_unique_tokens"] = 0
+    numeric["source_checks"]["GAIADR2VS"]["failed_batches"] = []
+
+    result = validate_reports(
+        audit,
+        crossmatch,
+        numeric,
+        code_version=code_version,
+    )
+
+    assert result["status"] == "STRUCTURE_VALID_REVIEW_REQUIRED"
+    assert (
+        result["numeric_source_id_fidelity"]["source_native_numeric_id_value_fidelity"]
+        == "VERIFIED"
+    )
+    assert result["numeric_source_id_fidelity"]["physical_source_identity"] == (
+        "NOT_ESTABLISHED"
+    )
+    assert result["training_approval"] == "NOT_GRANTED"
+
+
+def test_wks02_validator_rejects_numeric_id_report_that_overclaims_identity():
+    audit, crossmatch, code_version = _valid_reports()
+    numeric = _valid_numeric_id_fidelity()
+    numeric["physical_source_identity"] = "CONFIRMED"
+
+    with pytest.raises(ValueError, match="source-native numeric ID verification report"):
+        validate_reports(
+            audit,
+            crossmatch,
+            numeric,
+            code_version=code_version,
+        )
