@@ -19,6 +19,7 @@ concurrency:
 
 jobs:
   acquire-and-audit:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-alerce-audit]')
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
