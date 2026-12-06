@@ -297,8 +297,18 @@ def test_retrieval_manifest_rejects_missing_or_incomplete_counts():
 def test_independent_basic_reference_recomputes_all_basic_statistics() -> None:
     frame = pd.DataFrame(
         {
-            "hmjd": [60000.0, 60000.5, 60001.0, 60001.5, 60002.0, 60002.5,
-                     60003.0, 60003.5, 60004.0, 60004.5],
+            "hmjd": [
+                60000.0,
+                60000.5,
+                60001.0,
+                60001.5,
+                60002.0,
+                60002.5,
+                60003.0,
+                60003.5,
+                60004.0,
+                60004.5,
+            ],
             "mag": [19.1, 19.2, 19.0, 19.4, 19.3, 18.9, 19.5, 19.2, 19.1, 19.4],
             "magerr": [0.03, 0.04, 0.05, 0.03, 0.02, 0.04, 0.06, 0.03, 0.05, 0.04],
         }
