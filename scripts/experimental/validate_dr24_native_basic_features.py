@@ -10,6 +10,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+from scipy.signal import lombscargle
 
 BAND_BY_FILTER = {1: "g", 2: "r"}
 BASIC_FEATURE_MAP = {
@@ -134,6 +135,194 @@ def select_epochs(raw: pd.DataFrame, policy: str) -> pd.DataFrame:
         & (magerr > 0)
     )
     return raw.loc[quality_valid & photometry_valid].copy()
+
+
+def recompute_lomb_scargle_peak(
+    selected: pd.DataFrame,
+    *,
+    min_period_days: float,
+    samples_per_peak: int,
+    chunk_size: int = 2048,
+) -> dict[str, float | int]:
+    """Compute a weighted floating-mean Lomb–Scargle peak with SciPy."""
+    times = pd.to_numeric(selected["hmjd"], errors="coerce").to_numpy(float)
+    magnitudes = pd.to_numeric(selected["mag"], errors="coerce").to_numpy(float)
+    errors = pd.to_numeric(selected["magerr"], errors="coerce").to_numpy(float)
+    if len(times) < 30:
+        raise ValueError("At least 30 selected epochs are required for periodicity.")
+    baseline = float(np.max(times) - np.min(times))
+    max_period_days = baseline / 2.0
+    if max_period_days <= min_period_days:
+        raise ValueError("The periodicity search interval is invalid.")
+    minimum_frequency = 1.0 / max_period_days
+    maximum_frequency = 1.0 / min_period_days
+    frequency_step = 1.0 / (baseline * samples_per_peak)
+    frequency_count = 1 + int(
+        round((maximum_frequency - minimum_frequency) / frequency_step)
+    )
+    weights = 1.0 / np.square(errors)
+    best_power = float("-inf")
+    best_frequency = float("nan")
+    centered_times = times - float(np.min(times))
+
+    for start in range(0, frequency_count, chunk_size):
+        stop = min(start + chunk_size, frequency_count)
+        frequencies = minimum_frequency + frequency_step * np.arange(start, stop)
+        powers = lombscargle(
+            centered_times,
+            magnitudes,
+            2.0 * np.pi * frequencies,
+            weights=weights,
+            floating_mean=True,
+            normalize="normalize",
+        )
+        local_index = int(np.argmax(powers))
+        local_power = float(powers[local_index])
+        if local_power > best_power:
+            best_power = local_power
+            best_frequency = float(frequencies[local_index])
+
+    return {
+        "best_period_days": 1.0 / best_frequency,
+        "best_frequency": best_frequency,
+        "best_power": best_power,
+        "min_period_days": float(min_period_days),
+        "max_period_days": max_period_days,
+        "frequency_count": frequency_count,
+    }
+
+
+def audit_periodicity_reference(
+    features: pd.DataFrame,
+    epochs: pd.DataFrame,
+    parameters: dict[str, Any],
+    *,
+    seed: int = 20261206,
+) -> dict[str, Any]:
+    """Check one deterministic OID per source class under both QC policies."""
+    required = {"source_class", "objectid", "filterid", "periodicity_features_eligible"}
+    missing = required - set(features.columns)
+    if missing:
+        raise ValueError(f"Feature CSV is missing periodicity audit fields: {sorted(missing)}")
+    candidates = features.loc[
+        (features["quality_policy"] == "strict_clean")
+        & features["periodicity_features_eligible"].astype(bool)
+    ].copy()
+    candidates = candidates.drop_duplicates(["source_class", "objectid"])
+    classes = sorted(candidates["source_class"].dropna().astype(str).unique().tolist())
+    if not classes:
+        raise ValueError("No class has a periodicity-eligible DR24 OID.")
+    selected_objects: list[dict[str, Any]] = []
+    checked: list[dict[str, Any]] = []
+    mismatches: list[dict[str, Any]] = []
+
+    for source_class in classes:
+        class_candidates = candidates.loc[
+            candidates["source_class"].astype(str) == source_class
+        ].copy()
+        class_candidates["_selection_hash"] = class_candidates["objectid"].map(
+            lambda oid: hashlib.sha256(
+                f"dr24-ls-reference-v1|{seed}|{source_class}|{int(oid)}".encode("ascii")
+            ).hexdigest()
+        )
+        chosen = class_candidates.sort_values(
+            ["_selection_hash", "objectid"], kind="mergesort"
+        ).iloc[0]
+        objectid = int(chosen["objectid"])
+        selected_objects.append(
+            {"source_class": source_class, "objectid": objectid}
+        )
+
+        for policy in ("strict_clean", "likely_usable"):
+            matches = features.loc[
+                (features["objectid"] == objectid)
+                & (features["quality_policy"] == policy)
+            ]
+            if len(matches) != 1:
+                raise ValueError(
+                    f"Expected one feature record for OID {objectid}, policy {policy}."
+                )
+            feature_row = matches.iloc[0]
+            filterid = int(feature_row["filterid"])
+            band = BAND_BY_FILTER[filterid]
+            raw = epochs.loc[
+                (epochs["objectid"] == objectid)
+                & (epochs["filterid"] == filterid)
+            ]
+            selected = select_epochs(raw, policy)
+            if len(selected) < 30:
+                mismatches.append(
+                    {
+                        "objectid": objectid,
+                        "source_class": source_class,
+                        "policy": policy,
+                        "reason": "selected OID is not periodicity-eligible under both QC policies",
+                        "selected_epoch_count": len(selected),
+                    }
+                )
+                continue
+
+            run_parameters = parameters[policy]
+            reference = recompute_lomb_scargle_peak(
+                selected,
+                min_period_days=float(run_parameters["min_period_days"]),
+                samples_per_peak=int(run_parameters["samples_per_peak"]),
+            )
+            comparisons = {
+                "ls_best_period_days": reference["best_period_days"],
+                "ls_best_frequency": reference["best_frequency"],
+                "ls_best_power": reference["best_power"],
+                "ls_min_period_days": reference["min_period_days"],
+                "ls_max_period_days": reference["max_period_days"],
+            }
+            row_errors: dict[str, float] = {}
+            for feature_name, expected in comparisons.items():
+                observed = float(feature_row[f"{band}_{feature_name}"])
+                error = abs(observed - float(expected))
+                row_errors[feature_name] = error
+                if not np.isclose(observed, expected, rtol=2e-8, atol=2e-10):
+                    mismatches.append(
+                        {
+                            "objectid": objectid,
+                            "source_class": source_class,
+                            "policy": policy,
+                            "feature": f"{band}_{feature_name}",
+                            "expected_scipy": float(expected),
+                            "observed_astropy": observed,
+                            "absolute_error": error,
+                        }
+                    )
+            checked.append(
+                {
+                    "source_class": source_class,
+                    "objectid": objectid,
+                    "policy": policy,
+                    "selected_epoch_count": len(selected),
+                    "frequency_count": int(reference["frequency_count"]),
+                    "absolute_errors": row_errors,
+                }
+            )
+
+    return {
+        "method": "scipy.signal.lombscargle weighted floating-mean implementation",
+        "selection_seed": seed,
+        "class_count": len(classes),
+        "selected_objects": selected_objects,
+        "checked_runs": checked,
+        "checked_run_count": len(checked),
+        "mismatch_count": len(mismatches),
+        "mismatches": mismatches,
+        "fields_checked": [
+            "ls_best_period_days",
+            "ls_best_frequency",
+            "ls_best_power",
+            "ls_min_period_days",
+            "ls_max_period_days",
+        ],
+        "not_checked": [
+            "ls_fap is not independently checked by this reference calculation."
+        ],
+    }
 
 
 def audit(
@@ -308,6 +497,14 @@ def audit(
                     }
                 )
 
+    periodicity_audit = audit_periodicity_reference(
+        features,
+        epochs,
+        manifest.get("parameters", {}),
+    )
+    if periodicity_audit["mismatch_count"]:
+        mismatches.extend(periodicity_audit["mismatches"])
+
     expected_feature_sha = manifest.get("outputs", {}).get(
         "dr24_native_features.csv", {}
     ).get("sha256")
@@ -336,13 +533,14 @@ def audit(
         "checks": {
             "feature_values_compared": checked,
             "ineligible_basic_feature_rows": ineligible,
+            "periodicity_reference": periodicity_audit,
             "mismatch_count": len(mismatches),
             "tolerance": {"rtol": 2e-10, "atol": 2e-12},
             "max_absolute_error_by_feature": max_abs_error,
             "finite_recomputed_values_by_feature": finite_counts,
         },
         "limitations": [
-            "This audit does not independently validate Lomb-Scargle periodicity values.",
+            "Lomb-Scargle period, frequency and power are checked on one fixed OID per source class under both QC policies; the false-alarm probability is not independently checked.",
             "This audit does not approve either QC policy for scientific production use.",
             "This sample is a bounded, source-selected 9-class diagnostic set with 41 catalogue source IDs.",
             "Grouping and physical-source identity are not established.",
