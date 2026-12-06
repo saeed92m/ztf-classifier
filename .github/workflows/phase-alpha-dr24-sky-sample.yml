@@ -84,7 +84,10 @@ jobs:
           root = Path("reports/dr24_sky_stratified200")
           sample = json.loads((root / "dr24_sky_stratified200_sample.json").read_text())
           manifest = json.loads((root / "dr24_sky_stratified200_retrieval_manifest.json").read_text())
-          assert sample["schema_version"] == "dr24-sky-stratified-200-lightcurve-sample-v1"
+          assert sample["schema_version"] in {
+              "dr24-sky-stratified-200-lightcurve-sample-v1",
+              "dr24-sky-stratified-200-lightcurve-sample-v2",
+          }
           assert sample["oid_count"] == 200
           assert len(set(sample["oids"])) == 200
           assert len({row["stratum_pixel"] for row in sample["objects"]}) == 200
