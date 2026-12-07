@@ -5,6 +5,7 @@ import pytest
 from ztf_classifier.validation.__main__ import main
 from ztf_classifier.validation.gate import (
     REQUIRED_SCIENTIFIC_CHECKS,
+    _evidence_blockers,
     evaluate_release_gate,
 )
 from ztf_classifier.validation.manifest import BenchmarkManifest
@@ -54,6 +55,43 @@ def test_release_gate_redacts_absolute_registry_paths(
     assert account_marker not in rendered
     assert "manifest unavailable: file missing" in rendered
     assert "resource_key=benchmark_registry/ztf_dr24_labelled_cohort" in rendered
+
+
+@pytest.mark.parametrize(
+    ("absolute_path", "account_marker"),
+    [
+        (
+            r"C:\Users\PrivateUser\AppData\Local\ZTF\evidence\source.bin",
+            "PrivateUser",
+        ),
+        (
+            "/home/private-user/.local/share/ztf/evidence/source.bin",
+            "private-user",
+        ),
+    ],
+)
+def test_evidence_blocker_redacts_unreadable_manifest_paths(
+    tmp_path, monkeypatch, absolute_path, account_marker
+):
+    benchmark_dir = tmp_path / "runtime_bound"
+    benchmark_dir.mkdir()
+    (benchmark_dir / "source.evidence.json").write_text("{}", encoding="utf-8")
+
+    def fail_from_dict(payload):
+        raise PermissionError(f"Cannot read local evidence at {absolute_path}")
+
+    monkeypatch.setattr(
+        "ztf_classifier.validation.gate.EvidenceManifest.from_dict",
+        fail_from_dict,
+    )
+    blockers = _evidence_blockers("runtime_bound", tmp_path)
+    rendered = json.dumps(blockers)
+
+    assert account_marker not in rendered
+    assert "file unreadable (error_type=PermissionError)" in rendered
+    assert (
+        "resource_key=benchmark_evidence/runtime_bound/source.evidence.json"
+    ) in rendered
 
 
 def test_release_gate_requires_full_scientific_check_contract(tmp_path):
