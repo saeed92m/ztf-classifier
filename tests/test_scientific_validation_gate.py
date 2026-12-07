@@ -22,6 +22,40 @@ def test_release_gate_fails_closed_when_evidence_is_missing(tmp_path):
     )
 
 
+@pytest.mark.parametrize(
+    ("absolute_path", "account_marker"),
+    [
+        (
+            r"C:\\Users\\PrivateUser\\AppData\\Local\\ZTF\\benchmarks\\missing.json",
+            "PrivateUser",
+        ),
+        (
+            "/home/private-user/.local/share/ztf/benchmarks/missing.json",
+            "private-user",
+        ),
+    ],
+)
+def test_release_gate_redacts_absolute_registry_paths(
+    tmp_path, monkeypatch, absolute_path, account_marker
+):
+    def fail_load(self, benchmark_id):
+        raise FileNotFoundError(f"Benchmark manifest does not exist: {absolute_path}")
+
+    monkeypatch.setattr(
+        "ztf_classifier.validation.gate.BenchmarkRegistry.load",
+        fail_load,
+    )
+    result = evaluate_release_gate(
+        registry_dir=tmp_path / "registry",
+        evidence_dir=tmp_path / "evidence",
+    )
+    rendered = json.dumps(result)
+
+    assert account_marker not in rendered
+    assert "manifest unavailable: file missing" in rendered
+    assert "resource_key=benchmark_registry/ztf_dr24_labelled_cohort" in rendered
+
+
 def test_release_gate_requires_full_scientific_check_contract(tmp_path):
     evidence = tmp_path / "alerce_reference"
     evidence.mkdir()
