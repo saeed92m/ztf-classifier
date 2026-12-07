@@ -1,7 +1,7 @@
 # ZTF Classifier — Phase Alpha Execution Master Plan
 
 **Document ID:** ZTF-ALPHA-EXEC-001  
-**Revision:** 1.0  
+**Revision:** 1.1  
 **Date:** 2026-12-08  
 **Status:** Execution plan — NOT an acceptance result  
 **Planning base:** `main@71ff2db08a21cab533a42497ad01ba257988609b`  
