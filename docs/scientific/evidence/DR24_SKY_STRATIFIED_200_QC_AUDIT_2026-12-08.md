@@ -135,7 +135,7 @@ with zipfile.ZipFile(archive) as zf:
 
 ## 5. Warnings and limitations
 
-1. LSDB repeatedly warned that the estimated catalogue size was 8.0 GB. The bounded retrieval completed, but peak memory was not recorded. Measure peak memory and inspect query/partition execution before increasing the sample size or running full-catalogue computations.
+1. LSDB repeatedly warned that the estimated catalogue size was 8.0 GB. The first-run log contains 420 starts and 436 completions of the `Computing Catalog` progress bar, indicating repeated catalogue computations during sample generation. The bounded retrieval completed, but peak memory was not recorded; the warning is not evidence that 8 GB was allocated. Measure peak memory and inspect query/partition execution before increasing the sample size or running full-catalogue computations.
 2. The sample is OID-level. It does not establish one OID per physical astrophysical source.
 3. The sample has no population-prevalence weights. Do not use it to estimate class or transient prevalence.
 4. `physical_identity_confirmed=false`.
