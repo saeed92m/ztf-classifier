@@ -103,7 +103,9 @@ This section refreshes evidence only. It does not change the audited statuses ab
 - PR #376 retrieved 129/129 requested DR24 OIDs and 52,347 epochs in 13/13 batches. A second retrieval returned the same OID set and byte-identical epoch CSV, summary, QC, and returned-ID payload hashes.
 - The 129-OID sample came from a 41-source positional candidate set. It is not a representative population sample and does not establish physical identity.
 - PR #385 current head `6080f703463c0e7fe2224f5f256a4b0a845162d4`: exact-head engineering CI run 47920372796 passed all eight jobs. Exact-head Scientific Validation run 47920372890 skipped source-backed provenance, immutable ALeRCE, and DR24/ALeRCE jobs.
-- Source-backed workflow run 47920364097 generated the deterministic 200-OID sample successfully. Full-lightcurve retrieval and raw-preserving QC remain in progress; no artifact has been uploaded. A same-commit repeat is still required.
+- Source-backed run 47920364097 completed successfully on the exact head: 200/200 OIDs, 200 unique order-3 HEALPix strata, 20/20 batches, 15,494 epochs, and zero missing OIDs. It reported no epoch-count mismatches, filtercode/filterid mismatches, zero-epoch OIDs, or ngoodobsrel-exceeds-payload OIDs. Artifact 16112150153 was downloaded; ZIP and internal epoch/QC/summary/sample hashes were independently recomputed and match the manifest. The sample explicitly records physical_identity_confirmed=false and scientific_status=COMPLETE_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL. A same-commit repeat is still required.
+
+The 200-OID run repeatedly emitted an LSDB warning that the estimated catalog size is 8.0 GB. The bounded retrieval completed, but peak memory was not recorded. This remains a performance/reliability follow-up, not a data-completeness failure.
 
 ### WKS-02 — labelled data and provenance remains BLOCKED
 
@@ -117,6 +119,7 @@ This section refreshes evidence only. It does not change the audited statuses ab
 
 - PR #376's raw-preserving QC comparison found that strict_clean and likely_usable changed selected epoch counts or feature values for 33/129 OIDs.
 - The 56-slot DR24-native feature probe had 52.8% null OID-feature cells.
+- The 200-OID raw-preserving QC diagnostic reported 15,494 epochs: 13,556 catflags=0, 1,938 nonzero catflags, 1,865 flags >=32768, and 23 zero-magerr rows. All catflags values were finite/integer; all HMJD, magnitude, and magnitude-error values were finite; no negative magerr values were observed. No rows were filtered. These counts do not approve a production QC policy.
 - These are bounded diagnostic findings. They do not approve a production QC mask or validate the 56-slot schema as a model input. Independent numerical reference validation and broader sample validation remain required.
 - The 56-slot experimental schema remains separate from the frozen 42-feature v0.2.0 contract.
 
