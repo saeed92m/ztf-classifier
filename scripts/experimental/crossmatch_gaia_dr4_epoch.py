@@ -55,10 +55,12 @@ def propagate_to_epoch(row: dict[str, Any], target_epoch: float = 2000.0) -> tup
             dec=dec * u.deg,
             pm_ra_cosdec=float(row["pmra"]) * u.mas / u.yr,
             pm_dec=float(row["pmdec"]) * u.mas / u.yr,
-            obstime=Time(float(row["ref_epoch"]), format="jyear"),
+            obstime=Time(float(row["ref_epoch"]), format="jyear", scale="tcb"),
             frame="icrs",
         )
-        propagated = coordinate.apply_space_motion(new_obstime=Time(target_epoch, format="jyear"))
+        propagated = coordinate.apply_space_motion(
+            new_obstime=Time(target_epoch, format="jyear", scale="tcb")
+        )
         return float(propagated.ra.deg), float(propagated.dec.deg), True
     except (TypeError, ValueError, OverflowError):
         return ra, dec, False
@@ -297,6 +299,7 @@ def match_sources(
                 "gaia_ra_j2000_deg": propagated_ra,
                 "gaia_dec_j2000_deg": propagated_dec,
                 "gaia_ref_epoch_jyear": None if pd.isna(row["ref_epoch"]) else float(row["ref_epoch"]),
+                "gaia_ref_epoch_scale": "TCB",
                 "gaia_pmra_mas_per_year": None if pd.isna(row["pmra"]) else float(row["pmra"]),
                 "gaia_pmdec_mas_per_year": None if pd.isna(row["pmdec"]) else float(row["pmdec"]),
                 "gaia_pmra_error_mas_per_year": None if pd.isna(row["pmra_error"]) else float(row["pmra_error"]),
