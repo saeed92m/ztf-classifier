@@ -17,6 +17,7 @@ def _state(
     ra_deg: float = 10.0,
     dec_deg: float = 20.0,
     epoch: float = 2016.0,
+    epoch_scale: str = "tcb",
     position_covariance: TangentPlaneCovariance | None = None,
     pm_east: float | None = None,
     pm_north: float | None = None,
@@ -33,6 +34,7 @@ def _state(
         dec_deg=dec_deg,
         coordinate_frame="ICRS",
         reference_epoch_jyear=epoch,
+        reference_epoch_scale=epoch_scale,
         provenance_ref=f"manifest:{entry_id}",
         position_covariance=position_covariance,
         proper_motion_east_mas_per_year=pm_east,
@@ -63,6 +65,7 @@ def test_astrometric_state_rejects_invalid_coordinates_and_frame() -> None:
             dec_deg=20.0,
             coordinate_frame="FK5",
             reference_epoch_jyear=2016.0,
+            reference_epoch_scale="tcb",
             provenance_ref="manifest:bad-frame",
         )
 
@@ -74,7 +77,7 @@ def test_proper_motion_components_must_be_supplied_together() -> None:
 
 def test_epoch_change_requires_proper_motion() -> None:
     with pytest.raises(ValueError, match="proper motion is required"):
-        propagate_astrometry(_state("no-pm"), 2020.0)
+        propagate_astrometry(_state("no-pm"), 2020.0, "tcb")
 
 
 def test_joint_position_motion_covariance_must_be_positive_semidefinite() -> None:
@@ -93,7 +96,7 @@ def test_joint_position_motion_covariance_must_be_positive_semidefinite() -> Non
 
 def test_propagation_preserves_position_at_same_epoch_without_proper_motion() -> None:
     state = _state("same-epoch", ra_deg=10.0, dec_deg=20.0)
-    result = propagate_astrometry(state, 2016.0)
+    result = propagate_astrometry(state, 2016.0, "tcb")
 
     assert result.ra_deg == pytest.approx(10.0)
     assert result.dec_deg == pytest.approx(20.0)
@@ -113,7 +116,7 @@ def test_propagation_uses_proper_motion_and_records_covariance_assumptions() -> 
             0.0, 0.0, 0.0, 0.0
         ),
     )
-    result = propagate_astrometry(state, 2020.0)
+    result = propagate_astrometry(state, 2020.0, "tcb")
 
     east_shift_mas = (result.ra_deg - state.ra_deg) * 3_600_000.0
     assert east_shift_mas == pytest.approx(400.0, abs=0.1)
@@ -167,7 +170,7 @@ def test_comparison_returns_separation_and_raw_mahalanobis_score() -> None:
         dec_deg=0.0,
         position_covariance=covariance,
     )
-    result = compare_astrometry(left, right, 2016.0)
+    result = compare_astrometry(left, right, 2016.0, "tcb")
 
     assert result.status is AstrometricComparisonStatus.SCORED
     assert result.separation_arcsec == pytest.approx(1.0, abs=1e-5)
