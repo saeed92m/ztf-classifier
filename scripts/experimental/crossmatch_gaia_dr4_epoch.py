@@ -74,8 +74,9 @@ def build_adql(sources: list[dict[str, Any]], radius_arcsec: float) -> str:
     ]
     return (
         "SELECT TOP 50000 g.source_id, g.ra, g.dec, g.ra_error, g.dec_error, "
-        "g.parallax, g.parallax_error, g.pmra, g.pmra_error, g.pmdec, "
-        "g.pmdec_error, g.ref_epoch, g.ruwe "
+        "g.ra_dec_corr, g.pmra, g.pmra_error, g.pmdec, g.pmdec_error, "
+        "g.ra_pmra_corr, g.ra_pmdec_corr, g.dec_pmra_corr, g.dec_pmdec_corr, "
+        "g.pmra_pmdec_corr, g.parallax, g.parallax_error, g.ref_epoch, g.ruwe "
         "FROM gaiadr4.gaia_source AS g WHERE "
         + " OR ".join(f"({clause})" for clause in clauses)
     )
@@ -128,15 +129,126 @@ def query_gaia(
 
     return pd.read_csv(StringIO(content)), len(statuses), statuses
 
+def astrometric_covariance_to_epoch(
+    row: dict[str, Any],
+    target_epoch: float = 2000.0,
+) -> dict[str, Any]:
+    """Propagate Gaia's full 4-parameter astrometric covariance to one epoch.
+
+    The 4x4 covariance block covers alpha-star, declination, and both proper
+    motion components. Parallax, radial velocity and perspective acceleration
+    are not included. Missing or invalid covariance is reported, not guessed.
+    """
+    required = (
+        "ra_error",
+        "dec_error",
+        "ra_dec_corr",
+        "pmra_error",
+        "pmdec_error",
+        "ra_pmra_corr",
+        "ra_pmdec_corr",
+        "dec_pmra_corr",
+        "dec_pmdec_corr",
+        "pmra_pmdec_corr",
+        "ref_epoch",
+    )
+    if any(pd.isna(row.get(name)) for name in required):
+        return {"status": "INCOMPLETE"}
+    values = {name: float(row[name]) for name in required}
+    error_names = ("ra_error", "dec_error", "pmra_error", "pmdec_error")
+    if any(not math.isfinite(values[name]) or values[name] < 0 for name in error_names):
+        return {"status": "INVALID"}
+    correlation_names = (
+        "ra_dec_corr",
+        "ra_pmra_corr",
+        "ra_pmdec_corr",
+        "dec_pmra_corr",
+        "dec_pmdec_corr",
+        "pmra_pmdec_corr",
+    )
+    if any(
+        not math.isfinite(values[name]) or not -1.0 <= values[name] <= 1.0
+        for name in correlation_names
+    ):
+        return {"status": "INVALID"}
+
+    ra_error = values["ra_error"]
+    dec_error = values["dec_error"]
+    pmra_error = values["pmra_error"]
+    pmdec_error = values["pmdec_error"]
+    position = np.array(
+        [
+            [
+                ra_error**2,
+                ra_error * dec_error * values["ra_dec_corr"],
+            ],
+            [
+                ra_error * dec_error * values["ra_dec_corr"],
+                dec_error**2,
+            ],
+        ],
+        dtype=float,
+    )
+    motion = np.array(
+        [
+            [
+                pmra_error**2,
+                pmra_error * pmdec_error * values["pmra_pmdec_corr"],
+            ],
+            [
+                pmra_error * pmdec_error * values["pmra_pmdec_corr"],
+                pmdec_error**2,
+            ],
+        ],
+        dtype=float,
+    )
+    cross = np.array(
+        [
+            [
+                ra_error * pmra_error * values["ra_pmra_corr"],
+                ra_error * pmdec_error * values["ra_pmdec_corr"],
+            ],
+            [
+                dec_error * pmra_error * values["dec_pmra_corr"],
+                dec_error * pmdec_error * values["dec_pmdec_corr"],
+            ],
+        ],
+        dtype=float,
+    )
+    joint = np.block([[position, cross], [cross.T, motion]])
+    eigenvalues = np.linalg.eigvalsh(joint)
+    tolerance = max(1.0, float(np.max(np.abs(eigenvalues)))) * 1e-10
+    if float(np.min(eigenvalues)) < -tolerance:
+        return {"status": "INVALID"}
+
+    delta_years = float(target_epoch - values["ref_epoch"])
+    propagated = position + delta_years * (cross + cross.T) + delta_years**2 * motion
+    propagated_eigenvalues = np.linalg.eigvalsh(propagated)
+    propagated_tolerance = max(
+        1.0, float(np.max(np.abs(propagated_eigenvalues)))
+    ) * 1e-10
+    if float(np.min(propagated_eigenvalues)) < -propagated_tolerance:
+        return {"status": "INVALID"}
+
+    return {
+        "status": "COMPLETE",
+        "position_covariance": position,
+        "proper_motion_covariance": motion,
+        "position_pm_cross_covariance": cross,
+        "propagated_position_covariance": propagated,
+    }
+
+
 def match_sources(
     sources: list[dict[str, Any]],
     gaia: pd.DataFrame,
     radius_arcsec: float,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     required = {
-        "source_id", "ra", "dec", "ra_error", "dec_error", "parallax",
-        "parallax_error", "pmra", "pmra_error", "pmdec", "pmdec_error",
-        "ref_epoch", "ruwe",
+        "source_id", "ra", "dec", "ra_error", "dec_error", "ra_dec_corr",
+        "parallax", "parallax_error", "pmra", "pmra_error", "pmdec",
+        "pmdec_error", "ra_pmra_corr", "ra_pmdec_corr", "dec_pmra_corr",
+        "dec_pmdec_corr", "pmra_pmdec_corr", "ref_epoch", "ruwe",
     }
     missing = sorted(required - set(gaia.columns))
     if missing:
@@ -159,13 +271,21 @@ def match_sources(
             )
             if min(raw_sep, propagated_sep) > radius_arcsec:
                 continue
-            dt = 2000.0 - float(row["ref_epoch"]) if pd.notna(row["ref_epoch"]) else None
-            sigma_ra = None
-            sigma_dec = None
-            if dt is not None and pd.notna(row["ra_error"]) and pd.notna(row["pmra_error"]):
-                sigma_ra = float(math.sqrt(float(row["ra_error"]) ** 2 + (dt * float(row["pmra_error"])) ** 2))
-            if dt is not None and pd.notna(row["dec_error"]) and pd.notna(row["pmdec_error"]):
-                sigma_dec = float(math.sqrt(float(row["dec_error"]) ** 2 + (dt * float(row["pmdec_error"])) ** 2))
+            covariance = astrometric_covariance_to_epoch(row, target_epoch=2000.0)
+            position_covariance = covariance.get("position_covariance")
+            motion_covariance = covariance.get("proper_motion_covariance")
+            cross_covariance = covariance.get("position_pm_cross_covariance")
+            propagated_covariance = covariance.get("propagated_position_covariance")
+            sigma_ra = (
+                None
+                if propagated_covariance is None
+                else float(math.sqrt(max(0.0, propagated_covariance[0, 0])))
+            )
+            sigma_dec = (
+                None
+                if propagated_covariance is None
+                else float(math.sqrt(max(0.0, propagated_covariance[1, 1])))
+            )
             item = {
                 "source_id": source["source_id"],
                 "source_class": source["source_class"],
@@ -186,6 +306,20 @@ def match_sources(
                 "gaia_parallax_mas": None if pd.isna(row["parallax"]) else float(row["parallax"]),
                 "gaia_parallax_error_mas": None if pd.isna(row["parallax_error"]) else float(row["parallax_error"]),
                 "gaia_ruwe": None if pd.isna(row["ruwe"]) else float(row["ruwe"]),
+                "gaia_covariance_status": covariance["status"],
+                "gaia_pos_cov_east_east_mas2": None if position_covariance is None else float(position_covariance[0, 0]),
+                "gaia_pos_cov_east_north_mas2": None if position_covariance is None else float(position_covariance[0, 1]),
+                "gaia_pos_cov_north_north_mas2": None if position_covariance is None else float(position_covariance[1, 1]),
+                "gaia_pm_cov_east_east_mas2_per_year2": None if motion_covariance is None else float(motion_covariance[0, 0]),
+                "gaia_pm_cov_east_north_mas2_per_year2": None if motion_covariance is None else float(motion_covariance[0, 1]),
+                "gaia_pm_cov_north_north_mas2_per_year2": None if motion_covariance is None else float(motion_covariance[1, 1]),
+                "gaia_pos_pm_cross_east_east_mas2_per_year": None if cross_covariance is None else float(cross_covariance[0, 0]),
+                "gaia_pos_pm_cross_east_north_mas2_per_year": None if cross_covariance is None else float(cross_covariance[0, 1]),
+                "gaia_pos_pm_cross_north_east_mas2_per_year": None if cross_covariance is None else float(cross_covariance[1, 0]),
+                "gaia_pos_pm_cross_north_north_mas2_per_year": None if cross_covariance is None else float(cross_covariance[1, 1]),
+                "gaia_pos_cov_j2000_east_east_mas2": None if propagated_covariance is None else float(propagated_covariance[0, 0]),
+                "gaia_pos_cov_j2000_east_north_mas2": None if propagated_covariance is None else float(propagated_covariance[0, 1]),
+                "gaia_pos_cov_j2000_north_north_mas2": None if propagated_covariance is None else float(propagated_covariance[1, 1]),
                 "gaia_ra_error_propagated_approx_mas": sigma_ra,
                 "gaia_dec_error_propagated_approx_mas": sigma_dec,
                 "separation_at_gaia_reference_epoch_arcsec": raw_sep,
@@ -452,7 +586,7 @@ def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
         "dr24_oid_candidate_rows": int(len(triad_candidates)),
         "three_way_source_rows": int(len(triad_summaries)),
         "proper_motion_propagation": "Gaia astrometry propagated from each row's ref_epoch to J2000.0 with Astropy SkyCoord.apply_space_motion when both PM components are present.",
-        "uncertainty_note": "Propagated Gaia coordinate uncertainties are approximate diagonal quadrature only. Covariance terms and ASAS-SN source-position uncertainties are not available in this sample.",
+        "uncertainty_note": "Gaia J2000 positional covariance uses the published DR4 alpha-star/declination/proper-motion covariance block, including cross terms where complete. Parallax, radial velocity and perspective acceleration are not included. ASAS-SN source-position uncertainties and the DR24 OID position epoch remain unavailable.",
         "identity_limit": "All associations are positional candidates only. DR24 object-position epoch is not established by the candidate table. No source is assigned a confirmed physical identity. The 30-arcsec search radius can miss extreme proper-motion objects.",
         "classifier_labels_used": False,
         "outputs": {},
