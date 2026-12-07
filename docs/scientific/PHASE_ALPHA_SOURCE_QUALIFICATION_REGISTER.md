@@ -2,7 +2,7 @@
 
 **Document ID:** ZTF-ALPHA-DATA-001  
 **Status:** Evidence register — candidate sources are not approved training cohorts  
-**Last reviewed:** 2026-12-03  
+**Last reviewed:** 2026-12-08  
 **Scope:** WKS-01 through WKS-04 and prerequisites for WKS-05/WKS-10
 
 ## 1. Decision summary
@@ -436,3 +436,65 @@ The official BTS page and TNS FAQ establish public access paths, but the pages i
 
 **Disposition:** high-value candidate for a transient-only independent test set; not approved for download, redistribution, training or Preview 6 acceptance until exact file rights, source identity and taxonomy are verified. No BTS data were downloaded or admitted in this review.
 
+
+
+## 15. Exact-head evidence refresh — 2026-12-08
+
+This section adds current repository evidence. It does not promote any candidate source to an approved training or independent-test cohort. Existing role boundaries and source-qualification gates remain unchanged.
+
+### 15.1 ZTF DR24 / IRSA — bounded retrieval evidence
+
+PR #385 exact head `6080f703463c0e7fe2224f5f256a4b0a845162d4` completed source-backed run [47920364097](https://github.com/saeed92m/ztf-classifier/actions/runs/47920364097):
+- 200 OIDs across 200 unique order-3 HEALPix strata; seed 20261205; 619 available strata.
+- 20/20 retrieval batches; 200/200 OIDs; 15,494 epochs.
+- Zero missing OIDs, failed OIDs, epoch-count mismatches, filtercode/filterid mismatches, zero-epoch OIDs, or ngoodobsrel-exceeds-payload OIDs.
+- No raw rows filtered.
+- 13,556 epochs have catflags=0; 1,938 have nonzero catflags; 23 have zero magerr.
+- The sample manifest records physical_identity_confirmed=false, classification_status=NOT_EVALUATED, and scientific_status=COMPLETE_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL.
+
+Artifact 16112150153 was downloaded. The ZIP SHA-256 and internal sample, epoch CSV, QC, payload-summary and retrieval-manifest hashes were independently recomputed and match the artifact manifest. The detailed audit is in [DR24_SKY_STRATIFIED_200_QC_AUDIT_2026-12-08.md](evidence/DR24_SKY_STRATIFIED_200_QC_AUDIT_2026-12-08.md).
+
+**Limitations:** the sample is OID-level, has no population-prevalence weights, and does not establish unique physical sources. It is not a training cohort or a production QC policy. LSDB repeatedly warned that the estimated catalogue size was 8.0 GB; the run completed, but peak memory was not recorded. A second run on the same code commit is required to establish repeatability.
+
+The separate PR #376 129-OID probe retrieved 52,347 epochs with 129/129 OIDs returned; a second retrieval returned identical OID sets and byte-identical payload/QC files. This is repeatability evidence for a 41-source positional candidate sample, not physical identity. Its strict_clean versus likely_usable policies changed selected epoch counts or feature values for 33/129 OIDs. The 56-slot feature probe had 52.8% null OID-feature cells. Neither policy nor feature schema is approved for production.
+
+### 15.2 ALeRCE — source-native identifier audit
+
+PR #388 exact-head audit reports:
+- 123,496 archive rows across 15 catalogue classes.
+- 117,587 lexical `(source, id_source)` pairs.
+- 5,699 pairs map to multiple ALeRCE OIDs.
+- `split_key_approval=NOT_APPROVED_PENDING_SOURCE_NATIVE_ID_FIDELITY`.
+- `training_approval=NOT_GRANTED`.
+
+Oh2015: 1,599/1,599 rows matched source-native SDSS DR7 objID candidates with coordinate corroboration; two published tokens remain ambiguous.
+
+Gaia DR2: 30,763/32,320 rows recovered; 1,557 rows (1,506 unique tokens) unresolved; six TAP batches returned HTTP 503; two tokens remain ambiguous.
+
+Do not convert identifiers through binary64 floats. Preserve the exact published token. For the 5,699 multi-OID pairs, inspect field, quadrant, filter, epoch and coordinate evidence. Keep all plausible aliases in one conservative connected component until independently adjudicated. Do not approve the split key or training cohort until source-native fidelity and rights pass.
+
+### 15.3 StarEmbed — experimental metrics do not change source status
+
+PR #379 reports a three-seed, seven-class catalogue-label experiment:
+- XGBoost Macro F1 0.7871 ± 0.0068; balanced accuracy 0.8080 ± 0.0068.
+- LightGBM Macro F1 0.7829 ± 0.0025; balanced accuracy 0.7812 ± 0.0026.
+- RRd conformal coverage 42.2–44.6% for XGBoost and 27.7–31.3% for LightGBM at target miscoverage 10%.
+- Isolation Forest OOD ROC-AUC 0.628–0.638.
+
+These results do not resolve the DR23/DR14 source-generation lineage discrepancy, upstream Catalina rights, or raw publisher split overlap. StarEmbed remains a conditional seven-class benchmark candidate and is not approved for project training.
+
+### 15.4 Gaia DR4 cross-match — identity remains unconfirmed
+
+PR #378 pilot results:
+- 123/129 DR24 OID candidate rows are positionally consistent within 1 arcsec of a unique propagated Gaia candidate.
+- Six rows remain ambiguous.
+- 27/554 Gaia candidates have incomplete covariance inputs.
+- All 129 rows retain `physical_identity_confirmed=false`.
+
+This is astrometric association evidence only. It does not create an independent labelled test cohort or approve a source merge.
+
+### 15.5 Scope and counting controls
+
+The Park technical dossier mentions a 100,000-lightcurve labelled subset. Its counting unit remains unresolved: per-filter OID lightcurve, catalogue OID, or unique astrophysical source group. Do not equate this target with the 200-OID DR24 sample or the 129-OID repeatability probe. Keep the 100,000-unit target as a separate project deliverable until the Project Owner confirms its phase and counting unit.
+
+**Current source qualification decision:** no source is newly approved for training or independent evaluation by this refresh. DR24 is the raw observation source; StarEmbed and LEAVES remain conditional benchmark candidates; ALeRCE remains reference-only; Gaia DR4 provides cross-match evidence only; BTS remains a candidate transient-reference lane. All source-specific rights, identity, label semantics, and split gates remain in force.
