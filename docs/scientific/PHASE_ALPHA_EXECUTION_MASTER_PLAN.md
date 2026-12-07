@@ -33,13 +33,18 @@ If documents differ, preserve the discrepancy and request an explicit Project Ow
 
 ### 2.1 Phase boundary
 
-The scientific matrix assigns WKS-01–WKS-10 to the primary Alpha evidence path and treats WKS-11–WKS-13 and WKS-15 mainly as product/engineering acceptance. The current full Preview 6 target nevertheless requires all WKS-01–WKS-15 to be addressed in the installed application.
+The scientific matrix assigns WKS-01–WKS-10 to the primary Alpha scientific evidence path and treats WKS-11–WKS-13 and WKS-15 mainly as product/engineering acceptance. The current full Preview 6 target requires all WKS-01–WKS-15 to be addressed in the installed application.
 
-For execution, maintain two linked ledgers:
-- **Alpha scientific exit:** source, label, identity, QC, features, training, calibration, abstention, anomaly, SHAP, and independent evaluation claims.
-- **Preview 6 delivery exit:** all 15 worksheet claims, installed GUI, API/batch, reports/exports, documentation, rights, and target-machine acceptance.
+**Phase Alpha closure requires all three workstreams in this plan:**
+1. Dataset qualification.
+2. Scientific validation.
+3. Installed-product verification.
 
-Do not mark one ledger complete because the other is complete.
+For execution, maintain two linked acceptance ledgers:
+- **Alpha scientific ledger:** source, label, identity, QC, features, training, calibration, abstention, anomaly, SHAP, and independent evaluation claims.
+- **Preview 6 delivery ledger:** all 15 worksheet claims, installed GUI, API/batch, reports/exports, documentation, rights, and target-machine acceptance.
+
+The two ledgers organize the evidence. They do not split the completion decision. **Do not declare Phase Alpha complete until all three workstreams and both linked ledgers pass their applicable gates.** A completed scientific ledger cannot replace product verification. A completed installer cannot replace scientific validation.
 
 ### 2.2 DR24 product-source decision and population target
 
