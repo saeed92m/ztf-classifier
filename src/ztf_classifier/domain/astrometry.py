@@ -41,11 +41,14 @@ class TangentPlaneCovariance:
         if self.east_east < 0 or self.north_north < 0:
             raise ValueError("covariance variances must be non-negative.")
         determinant = self.east_east * self.north_north - self.east_north**2
-        tolerance = max(
-            1.0,
-            abs(self.east_east * self.north_north),
-            self.east_north**2,
-        ) * 1e-12
+        tolerance = (
+            max(
+                1.0,
+                abs(self.east_east * self.north_north),
+                self.east_north**2,
+            )
+            * 1e-12
+        )
         if determinant < -tolerance:
             raise ValueError("covariance matrix must be positive semidefinite.")
 
@@ -75,7 +78,9 @@ class AstrometricState:
         if self.proper_motion_covariance is not None and not isinstance(
             self.proper_motion_covariance, TangentPlaneCovariance
         ):
-            raise TypeError("proper_motion_covariance must be a TangentPlaneCovariance.")
+            raise TypeError(
+                "proper_motion_covariance must be a TangentPlaneCovariance."
+            )
         if (
             isinstance(self.ra_deg, bool)
             or not isinstance(self.ra_deg, (int, float))
@@ -118,7 +123,9 @@ class AstrometricState:
         ):
             raise ValueError("proper-motion components must be finite numbers.")
         if self.proper_motion_covariance is not None and pm_values[0] is None:
-            raise ValueError("proper-motion covariance requires proper-motion components.")
+            raise ValueError(
+                "proper-motion covariance requires proper-motion components."
+            )
 
 
 class AstrometricComparisonStatus(str, Enum):
