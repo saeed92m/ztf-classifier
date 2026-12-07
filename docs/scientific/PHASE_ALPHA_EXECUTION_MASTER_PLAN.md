@@ -41,6 +41,23 @@ For execution, maintain two linked ledgers:
 
 Do not mark one ledger complete because the other is complete.
 
+### 2.2 DR24 product-source decision and population target
+
+The Park technical dossier and Issue #253 support **DR24 Lightcurves HATS as the primary broad-coverage time-series source** and **Zubercal DR20 as a supplementary PS1-calibrated comparison stream**. They are separate products:
+- DR24 HATS uses ZTF OIDs and HMJD; Zubercal DR20 uses PS1 identifiers and MJD(TDB).
+- Their photometry, error scaling, flags, and coverage differ.
+- Never join their object identifiers directly or merge their time series without a versioned, uncertainty-aware cross-match and independent photometric-parity tests.
+- Keep HATS-only transient candidates when no Zubercal/PS1 match exists.
+
+Current code confirms a product integration gap:
+- `ObservationService.get_observations()` still uses the ALeRCE backend by default.
+- `get_dr24_native_lightcurves()` is a separate source-native acquisition path. It preserves HMJD and raw epochs and reports diagnostic QC.
+- The merged Preview 6 DR24 Explorer/feature endpoint is experimental and reports `classification_status=NOT_EVALUATED`. It is not the normal DR24-to-model analysis path.
+
+The project dossier also mentions a 100,000-lightcurve labelled subset. Before using this as an Alpha exit criterion, the Project Owner must define whether 100,000 counts per-filter OID lightcurves, catalogue OIDs, or unique astrophysical source groups. These quantities are not interchangeable. The 200-OID DR24 sample and the 129-OID repeatability probe are bounded engineering evidence; they do not satisfy a 100,000-unit population target.
+
+Do not silently expand the Preview 6 worksheet scope to 100,000 objects. Record the dossier target as a separate project deliverable until the Owner confirms its phase and counting unit.
+
 ## 3. Non-negotiable controls
 
 - Preserve v0.2.0 and Preview 5.5. Do not overwrite or relabel historical artifacts.
@@ -91,7 +108,7 @@ Planning base: `main@71ff2db08a21cab533a42497ad01ba257988609b`. Relevant PR evid
 | DR24 native features | 56-slot schema is experimental and separate from the frozen 42-feature schema. DR24 Objects Table metadata is not a labelled training cohort. | Feature validation remains partial; no classification claim. |
 | CPVS | The CPVS reconstruction discrepancy remains a separate scientific audit. | Preserve as unresolved; it is not silently resolved and is not a Preview 6 gate under the recorded owner decision. |
 | v0.2.0 production artifact | Issue #282 is closed as deferred post-Preview 6. The original artifact remains unauthenticated; no lab-smoke substitute is permitted. | Preserve the limitation; do not make recovery a Preview 6 blocker unless the Owner reopens scope. |
-| Preview 6 application baseline, PR #329 | PR #329 is merged. It adds a DR24-native feature-analysis demonstrator, Workbench Explorer, Windows installer, and documentation. Its own acceptance scope did not claim a validated classifier; the feature path keeps `classification_status=NOT_EVALUATED`. Its recorded CI, Windows build/install smoke, CodeQL, and Product Scope checks passed on its exact head. | Product foundation exists; full Alpha/Preview 6 scientific and installed-workflow acceptance remains open. |
+| Preview 6 application baseline, PR #329 / Issue #253 | PR #329 is merged. It adds a DR24-native feature-analysis demonstrator, Workbench Explorer, Windows installer, and documentation. Its own feature path keeps `classification_status=NOT_EVALUATED`. Current `ObservationService.get_observations()` still uses ALeRCE by default; `get_dr24_native_lightcurves()` is separate and raw-preserving. The normal DR24-to-model path is not accepted. Park source hierarchy is HATS primary and Zubercal supplementary, with distinct IDs/time/photometry semantics. | Product foundation exists; selectable, provenance-backed DR24 end-to-end analysis remains open. |
 | Product hardening, PRs #400/#401 | PR #400 now redacts missing-manifest paths, evidence-artifact verification paths, and unreadable-evidence errors; Windows/POSIX regression tests are included. An initial run exposed an exception-handler regression (fixed) and Ruff formatting failures (corrected); latest exact-head CI is pending. PR #401 hides/disables downloads for older releases and when version comparison is unavailable. Its first exact-head CI failed only at Ruff formatting; formatting was corrected and the latest run is pending. The Windows Desktop Preview Build is also pending on the current head. | Do not mark product safety checks complete until latest exact-head CI, Windows build, and review pass. |
 | Product / legal | Full worksheet target requires installed end-to-end behavior, clean target-machine evidence, and written Park evaluation/distribution terms. Issue #293 records proprietary ownership direction but not final legal terms. | Product and distribution gates remain open. |
 
