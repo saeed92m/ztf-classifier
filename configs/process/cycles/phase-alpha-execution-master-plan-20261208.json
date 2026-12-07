@@ -59,7 +59,7 @@
     "Make the source-of-truth hierarchy and Phase Alpha versus Preview 6 acceptance boundary explicit.",
     "Record exact current evidence, blockers, dependencies, owner actions, and fail-closed exit gates.",
     "Separate classification, calibration, abstention, OOD, anomaly detection, novelty prioritization, and SHAP claims.",
-    "Refresh the Preview 6 evidence manifest with current partial evidence without promoting any WKS claim to accepted evidence."
+    "Refresh the Preview 6 evidence manifest with current partial evidence without promoting any WKS claim to accepted evidence.",
     "Clarify the HATS-primary / Zubercal-supplementary source architecture and keep the 100,000-lightcurve dossier target separate until its counting unit and phase are confirmed.",
     "Preserve the distinction between software tests, source-backed experiments, physical identity, and scientific acceptance."
   ],
