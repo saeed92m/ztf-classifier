@@ -56,6 +56,7 @@
   },
   "expected_improvement": [
     "Create one traceable execution plan across dataset qualification, scientific validation, and installed-product verification.",
+    "State explicitly that Phase Alpha cannot close until all three workstreams and both linked scientific/product acceptance ledgers pass."
     "Make the source-of-truth hierarchy and Phase Alpha versus Preview 6 acceptance boundary explicit.",
     "Record exact current evidence, blockers, dependencies, owner actions, and fail-closed exit gates.",
     "Separate classification, calibration, abstention, OOD, anomaly detection, novelty prioritization, and SHAP claims.",
@@ -93,6 +94,7 @@
       "The plan records PR #385 exact-head engineering CI success and active source-backed retrieval run 47920364097 without claiming that the retrieval has completed.",
       "The plan records PR #398 corrected contract tests as software evidence only.",
       "The plan preserves the CPVS discrepancy as a separate unresolved audit and preserves the v0.2.0 baseline.",
+      "The plan states that Phase Alpha closure requires all three workstreams and both linked acceptance ledgers; the ledgers organize evidence but do not split the completion decision.",
       "Exact-head source-backed run 47920364097 completed on PR #385 head 6080f703463c0e7fe2224f5f256a4b0a845162d4: 200 OIDs across 200 order-3 HEALPix strata, 20/20 batches, 15,494 epochs, zero missing OIDs, and no epoch-count/filter mismatches.",
       "Downloaded artifact 16112150153 (ZIP SHA-256 4be24aa8940889f18ced4bc71b821f9d1d7f3f73ff78f873f47b59f0665e7218). Independently recomputed the ZIP, epoch CSV, QC JSON, payload summary JSON, and sample manifest hashes; all match the retrieval manifest.",
       "The 200-OID sample explicitly records physical_identity_confirmed=false, classification_status=NOT_EVALUATED, and scientific_status=COMPLETE_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL. The same-commit repeat remains required.",
@@ -122,6 +124,7 @@
       "Calibration and abstention require data that are separate from model fitting and final testing.",
       "SHAP explains model behavior and does not establish physical causality.",
       "A clean Windows installer and a full installed workflow are required for product acceptance; hosted CI alone is insufficient.",
+      "Phase Alpha cannot be declared complete until dataset qualification, scientific validation, and installed-product verification all pass their applicable gates.",
       "DR24 HATS and Zubercal DR20 have different identifier, time, photometry, error, and flag semantics; they must remain separate streams until validated cross-match and parity evidence exists.",
       "Skipped source-backed jobs remain NOT_VERIFIED."
     ]
