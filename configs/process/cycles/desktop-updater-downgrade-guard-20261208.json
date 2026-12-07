@@ -31,11 +31,11 @@
   ],
   "measurement": {
     "metrics": {
-      "downgrade_prevention": {
+      "robustness": {
         "status": "NOT_MEASURED",
         "reason": "The source contract test and exact-head CI must pass before this behavior is accepted."
       },
-      "compatibility": {
+      "correctness": {
         "status": "NOT_MEASURED",
         "reason": "No interactive browser test against installed Windows builds has completed."
       },
