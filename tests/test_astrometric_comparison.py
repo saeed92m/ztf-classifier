@@ -21,6 +21,7 @@ def _state(
     pm_east: float | None = None,
     pm_north: float | None = None,
     pm_covariance: TangentPlaneCovariance | None = None,
+    position_pm_cross_covariance: TangentPlaneCrossCovariance | None = None,
 ) -> AstrometricState:
     return AstrometricState(
         catalog_entry=CatalogEntryRef(
@@ -37,6 +38,7 @@ def _state(
         proper_motion_east_mas_per_year=pm_east,
         proper_motion_north_mas_per_year=pm_north,
         proper_motion_covariance=pm_covariance,
+        position_pm_cross_covariance=position_pm_cross_covariance,
     )
 
 
