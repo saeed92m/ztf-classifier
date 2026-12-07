@@ -136,18 +136,27 @@ class EvidenceManifest:
         source = get_source(self.source_id)
         if self.immutable is not True or not source.immutable_evidence_required:
             errors.append("evidence is not declared immutable")
-        for artifact in self.artifacts:
+        for index, artifact in enumerate(self.artifacts):
             path = root / artifact.path
+            resource_key = (
+                f"benchmark_evidence/{self.benchmark_id}/artifact/{index}"
+            )
             if not path.is_file():
-                errors.append(f"artifact missing: {artifact.path}")
+                errors.append(
+                    f"artifact missing: resource_key={resource_key} role={artifact.role}"
+                )
                 continue
             if path.stat().st_size != artifact.size_bytes:
                 errors.append(
-                    f"artifact size mismatch: {artifact.path} expected={artifact.size_bytes} actual={path.stat().st_size}"
+                    "artifact size mismatch: "
+                    f"resource_key={resource_key} role={artifact.role} "
+                    f"expected={artifact.size_bytes} actual={path.stat().st_size}"
                 )
             if sha256_file(path) != artifact.sha256:
                 errors.append(
-                    f"artifact hash mismatch: {artifact.path} expected={artifact.sha256}"
+                    "artifact hash mismatch: "
+                    f"resource_key={resource_key} role={artifact.role} "
+                    f"expected={artifact.sha256}"
                 )
         return errors
 
