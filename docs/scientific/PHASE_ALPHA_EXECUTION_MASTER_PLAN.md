@@ -1,0 +1,449 @@
+# ZTF Classifier — Phase Alpha Execution Master Plan
+
+**Document ID:** ZTF-ALPHA-EXEC-001  
+**Revision:** 1.0  
+**Date:** 2026-12-08  
+**Status:** Execution plan — NOT an acceptance result  
+**Planning base:** `main@71ff2db08a21cab533a42497ad01ba257988609b`  
+**Protected scientific baseline:** v0.2.0  
+**Controlling worksheet:** AP-02-140503  
+**Release target:** Preview 6, installable Windows application
+
+## 1. Purpose and decision
+
+This document converts the approved Phase Alpha direction into an evidence-led execution plan. It coordinates dataset qualification, scientific validation, and installed-product verification.
+
+It does not declare Phase Alpha complete. It does not promote any claim to PASS. It does not replace the original worksheet, the scientific completion plan, the claim/evidence matrix, the source qualification register, or the Preview 6 acceptance target.
+
+**Execution decision:** proceed with the three workstreams in parallel where dependencies permit. Scientific training and performance claims remain blocked until a labelled cohort, source rights, identity/grouping policy, and immutable split manifests are approved.
+
+## 2. Source-of-truth hierarchy
+
+Apply these documents in this order:
+
+1. The original, unmodified Park worksheet AP-02-140503 is the controlling statement of submitted claims, four phases, durations, budgets, and outputs.
+2. `docs/acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md` is the current Project Owner-approved Preview 6 acceptance target. It requires all 15 worksheet items to remain visible and requires exact-release evidence for every claimed function.
+3. `docs/scientific/PHASE_ALPHA_SCIENTIFIC_COMPLETION_PLAN.md` defines scientific governance and scientific completion rules.
+4. `docs/scientific/PHASE_ALPHA_CLAIM_EVIDENCE_MATRIX.md` defines the scientific claim statuses and minimum evidence.
+5. `docs/scientific/PHASE_ALPHA_SOURCE_QUALIFICATION_REGISTER.md` defines source roles, limitations, and qualification requirements.
+6. `docs/acceptance/PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json` is the machine-readable acceptance ledger. Its entries must be refreshed from exact-head evidence; historical entries are not current proof.
+7. PRs, Actions runs, artifacts, and issue comments provide implementation evidence. A PR description or green CI alone is not scientific acceptance.
+
+If documents differ, preserve the discrepancy and request an explicit Project Owner decision. Do not silently rewrite the worksheet or relax its requirements.
+
+### 2.1 Phase boundary
+
+The scientific matrix assigns WKS-01–WKS-10 to the primary Alpha evidence path and treats WKS-11–WKS-13 and WKS-15 mainly as product/engineering acceptance. The current full Preview 6 target nevertheless requires all WKS-01–WKS-15 to be addressed in the installed application.
+
+For execution, maintain two linked ledgers:
+- **Alpha scientific exit:** source, label, identity, QC, features, training, calibration, abstention, anomaly, SHAP, and independent evaluation claims.
+- **Preview 6 delivery exit:** all 15 worksheet claims, installed GUI, API/batch, reports/exports, documentation, rights, and target-machine acceptance.
+
+Do not mark one ledger complete because the other is complete.
+
+## 3. Non-negotiable controls
+
+- Preserve v0.2.0 and Preview 5.5. Do not overwrite or relabel historical artifacts.
+- Keep the 42-feature v0.2.0 contract separate from the experimental 56-slot DR24-native schema.
+- ALeRCE labels are reference/weak labels, not independent astrophysical ground truth.
+- Do not train on unapproved, rights-unclear, identity-ambiguous, or synthetic labels.
+- Keep training, model-selection validation, calibration, and independent test groups disjoint.
+- Split by the most conservative justified physical-source grouping. If identity is unresolved, quarantine the record or place all linked aliases in one group.
+- Do not use the final test set for feature selection, hyperparameter selection, calibration, or threshold selection.
+- Keep OOD, anomaly detection, novelty prioritization, and classification as separate claims.
+- A Mahalanobis score is not a calibrated match probability. Positional agreement is not physical identity.
+- Preserve raw observations, raw flags, and source-native identifiers. Derived and filtered data must be separate, versioned products.
+- CI, fixtures, retrieval success, installer builds, screenshots, and model outputs do not independently establish scientific validity.
+- A skipped required workflow job is NOT_VERIFIED, not PASS.
+- Keep scientific computation CPU-first and do not introduce costly full-catalogue retrieval without a separate approval.
+- Never weaken acceptance criteria to make CI pass.
+- Do not publish Preview 6, create a release tag, or distribute the installer until the applicable gates and written rights/terms pass.
+
+## 4. Status vocabulary
+
+| Status | Meaning |
+|---|---|
+| PASS | Exact claim passed its declared acceptance test and inspectable evidence is available |
+| PARTIAL | A bounded part passed; the complete claim is not established |
+| BLOCKED | A required prerequisite is absent or disallowed |
+| NOT_VERIFIED | Code or proposal exists, but required evidence is absent |
+| NOT_MET | The current method does not satisfy the claim |
+| OUT_OF_SCOPE | Explicitly excluded by an approved scope decision |
+
+Every status must include a commit, evidence reference, review date, and next action. Do not use a numeric completion percentage unless the denominator and counting rule are defined.
+
+## 5. Current verified baseline at planning start
+
+Planning base: `main@71ff2db08a21cab533a42497ad01ba257988609b`. Relevant PR evidence was inspected on 2026-12-08. PR branches are not merged into main unless stated.
+
+| Area | Verified evidence | Current disposition |
+|---|---|---|
+| DR24 sampling, PR #385 | Exact-head CI run 47920372796 passed all eight engineering jobs. Exact-head Scientific Validation run 47920372890 passed the benchmark/lifecycle contract, but source-provenance, immutable ALeRCE, and DR24/ALeRCE evidence jobs were skipped. | WKS-01 remains PARTIAL. The source-backed v3 run and same-commit repeat are still required. |
+| ALeRCE source-ID audit, PR #388 | Exact-head audit run 47692714176 passed and produced artifact 16008746669; archive digest ae20c439cb9c5e3f492f71e8c7e0c06e33523de1889644901444b61ba27114f7. Label set: 123,496 rows, 15 classes. 117,587 lexical (source, id_source) pairs; 5,699 pairs map to multiple ALeRCE OIDs. Split-key approval is NOT_APPROVED_PENDING_SOURCE_NATIVE_ID_FIDELITY. Training approval is NOT_GRANTED. | WKS-02 BLOCKED. The lexical pair is not an approved split key. |
+| Source-native identifier fidelity, PR #388 | Oh2015: 1,599/1,599 rows recovered against source-native SDSS DR7 objID candidates, with coordinate corroboration; two published tokens remain ambiguous. Gaia DR2: 30,763/32,320 rows recovered; 1,557 rows (1,506 unique tokens) unresolved; six TAP batches failed with HTTP 503; two tokens remain ambiguous. | NOT_VERIFIED. Potential binary64 precision risk is not proof that precision loss occurred. Physical identity is NOT_ESTABLISHED. |
+| DR24 positional audit, PR #388 | 100 ALeRCE objects; 1,332 candidate rows within 10 arcsec. 88/100 had at least one DR24 OID within 1 arcsec; 85/100 had multiple OIDs and 80/100 had multiple filters within 1 arcsec. No epoch propagation; all are POSITIONAL_CANDIDATE_ONLY. | Diagnostic only; not identity adjudication. |
+| Gaia DR4 pilot, PR #378 | Exact-head workflow runs 47924043987, 47924043956, 47924043961, and 47924044013 completed successfully. Prior recorded pilot: 123/129 DR24 OID rows positionally consistent with a unique propagated Gaia candidate; six ambiguous; 27 candidates lack complete covariance inputs. All physical_identity_confirmed flags remain false. | Astrometric evidence only. Independent identity adjudication remains open. |
+| Astrometry contracts, PR #398 | Exact-head CI run 47924194036 failed two tests: an invalid regex in a test assertion and a Mahalanobis-squared expected value inconsistent with the documented mas² covariance units. The test-only correction was committed as 201054bfda84e22bf5b44c91126a283929f9328f. New CI run 47929917179 was queued when this plan was written. | Recheck the new run. Passing these tests validates software contracts only, not physical identity. |
+| Group-aware model engine, PR #367 | Exact-head CI run 47792177555, CodeQL 47792177461, Product Scope 47792177445, and Scientific Validation 47792177409 completed successfully. The Scientific Validation source-backed jobs were skipped. | Engineering foundation only. No accepted cohort or real Preview 6 model approval. |
+| StarEmbed | Raw source audit found 42,585 rows and 42,583 unique IDs, one within-split duplicate and one Train/Test ID overlap. A group-safe derivative exists, but lineage (paper DR23 versus preparation script DR14) and upstream rights remain unresolved. | Conditional benchmark candidate only; not an approved training cohort. |
+| LEAVES DR1 | Prior audit found 81 ASASSN-V cross-band label conflicts, 409 unparseable designations, and a 30-row discrepancy requiring interpretation. Gaia-derived component rights need separate review. | Conditional supplementary candidate only; not approved training. |
+| DR24 native features | 56-slot schema is experimental and separate from the frozen 42-feature schema. DR24 Objects Table metadata is not a labelled training cohort. | Feature validation remains partial; no classification claim. |
+| CPVS | The CPVS reconstruction discrepancy remains a separate scientific audit. | Preserve as unresolved; it is not silently resolved and is not a Preview 6 gate under the recorded owner decision. |
+| v0.2.0 production artifact | Issue #282 is closed as deferred post-Preview 6. The original artifact remains unauthenticated; no lab-smoke substitute is permitted. | Preserve the limitation; do not make recovery a Preview 6 blocker unless the Owner reopens scope. |
+| Product / legal | Full worksheet target requires installed end-to-end behavior, clean target-machine evidence, and written Park evaluation/distribution terms. Issue #293 records proprietary ownership direction but not final legal terms. | Product and distribution gates remain open. |
+
+This table is a planning snapshot, not a replacement for live exact-head revalidation before any gate closure.
+
+## 6. Workstream A — dataset qualification and identity
+
+**Objective:** approve a bounded, scientifically defensible labelled cohort and immutable, leakage-safe splits, or formally record that no candidate qualifies.
+
+### A1. Source qualification
+
+For each candidate, record exact revision, file hashes, data owner, source release, label origin, taxonomy, rights for research/training/redistribution/commercial use, time system, photometry semantics, identifier namespace, preprocessing, selection function, known conflicts, and permitted experimental role.
+
+Candidate lanes:
+- ZTF DR24 / IRSA: raw observation source, not a label source.
+- StarEmbed ZTF_40k: conditional seven-class periodic-variable benchmark candidate; not a universal 15-class truth set.
+- LEAVES DR1: conditional cross-survey supplementary benchmark; not homogeneous DR24 data.
+- ALeRCE: frozen/live reference-system lane; not independent ground truth.
+- ZTF BTS or other spectroscopic sources: potential class-specific reference lanes only after rights and source snapshot qualification.
+
+No source is approved merely because its host is public or a dataset card states a licence. Review upstream component rights and the intended use separately.
+
+### A2. Identifier and physical-source grouping
+
+1. Preserve every source-native ID as an exact string or exact integer. Never round large integer identifiers through binary64.
+2. Record namespace, catalogue, release, field/filter/partition context, coordinates, epoch, uncertainty, and source payload reference.
+3. Keep catalog-entry identity separate from physical-source identity, detection, observation, transient event, dataset row, and analysis run.
+4. Generate candidate associations using epoch-aware astrometry and uncertainty where available.
+5. Record CONFIRMED, AMBIGUOUS, UNMATCHED, REJECTED, or DEFERRED_REVIEW states. Never force a nearest-neighbour match.
+6. Require manually adjudicated independent reference samples before reporting match precision/recall.
+7. Do not use `(source, id_source)` as a split key until the multi-OID relationships and source-native ID fidelity are resolved.
+8. When identity remains uncertain, conservatively group all plausible aliases together or exclude them from cross-split use.
+
+AOIC v0.1 is an architecture proposal, not a complete implemented registry. Keep Preview 6 work limited to the minimum WKS-02 identity association needed; defer the full identity lifecycle unless the Owner approves scope expansion.
+
+### A3. Cohort construction
+
+Create separate, immutable manifests for:
+- publisher raw source snapshot;
+- validated source subset;
+- inclusion/exclusion ledger;
+- taxonomy crosswalk;
+- identity/alias groups;
+- Training;
+- Model-selection Validation;
+- Calibration;
+- Independent Test;
+- OOD evaluation;
+- anomaly evaluation.
+
+Every row must retain source row ID, original source IDs, class/label origin, label confidence/status, source revision, observation reference, group ID, exclusion state/reason, and license/rights record.
+
+Do not combine taxonomies to inflate sample size. Keep parent/leaf, ambiguous, unclassified, control, and negative labels distinct. A non-variable control sample is not automatically a confirmed negative class.
+
+### A4. Split and leakage controls
+
+- Group at the conservative physical-source hypothesis level.
+- Use deterministic, documented split algorithms and seeds.
+- Keep all observations and aliases of one group in one partition.
+- Apply temporal cutoffs before feature extraction where the scientific question requires prospective prediction.
+- Keep model-selection validation separate from calibration and final test.
+- Freeze split manifests and hashes before model tuning.
+- Run automated overlap checks at row, catalog-ID, source-ID, group-ID, and temporal levels.
+- Publish a leakage report and exclusion ledger.
+
+**Exit gate A:** a rights-reviewed source, explicit target taxonomy, defensible source identity/grouping policy, accepted label provenance, fixed inclusion/exclusion ledger, and disjoint split manifests are independently reviewed. If no source passes, record BLOCKED and do not train.
+
+## 7. Workstream B — scientific chain
+
+**Objective:** produce model-bound, reproducible scientific evidence for each WKS-03 through WKS-10 claim.
+
+### B1. DR24 ingestion, QC, and features (WKS-01, WKS-03, WKS-04)
+
+- Pin DR24 release, HATS partition/sample-selection algorithm, query, source schema, object IDs, and retrieval time.
+- Run the deterministic 200-OID v3 sample on the current PR #385 head, then repeat on the same commit.
+- Compare OID lists, manifest fields, raw payload hashes, epoch counts, filter/field/quadrant context, QC outputs, and missing/failure ledgers.
+- The sample is spatially stratified and is not a probability sample unless the sampling design establishes that property.
+- Do not claim physical-source uniqueness from OID count.
+- Preserve raw HMJD, magnitude, magnitude error, color coefficient, catflags, and source-native metadata.
+- Keep strict_clean and likely_usable as separate diagnostic policies. Evaluate sensitivity by class, band, cadence, magnitude, and observation count before approving a production policy.
+- Separate QC eligibility, feature eligibility, and model eligibility.
+- Independently validate the 56-slot DR24-native feature schema against numerical reference calculations and edge cases. Keep it separate from the v0.2.0 42-feature schema.
+- Verify output determinism and numerical tolerances on pinned fixtures and source-backed runs.
+
+**Exit gate B1:** exact-commit source-backed acquisition and same-commit repeat; reproducible QC and feature reports; numerical reference validation; explicit source limitations.
+
+### B2. Model training and comparison (WKS-05)
+
+Only start after Exit gate A passes.
+
+- Register experiment protocol, taxonomy, features, CPU environment, package versions, seeds, hyperparameter search budget, and metric definitions before training.
+- Train XGBoost and LightGBM on identical approved input data and object-grouped splits.
+- Save model artifacts and SHA-256, configuration, training logs, software commit, data/split/feature hashes, class order, and environment manifest.
+- Report per-class precision/recall/F1/support, Macro F1, balanced accuracy, confusion matrices, confidence intervals, and failure examples.
+- Compare against declared simple baselines.
+- Do not report ALeRCE agreement as independent astrophysical accuracy.
+- Keep the new model identity separate from v0.2.0.
+
+**Exit gate B2:** independent reproducible comparison on an approved cohort, with no group/time/source leakage.
+
+### B3. Calibration and uncertainty (WKS-06)
+
+- Use a locked calibration partition not used for model fitting or model selection.
+- Predeclare calibration methods and subgroup checks.
+- Report reliability diagrams, Brier score, log loss, ECE, class-wise calibration, uncertainty intervals, and temporal/source-shift behavior.
+- Bind every calibration artifact to exact model, feature, taxonomy, and calibration-data hashes.
+- Do not call raw classifier scores calibrated probabilities.
+
+**Exit gate B3:** calibrated probabilities and uncertainty supported by held-out evidence and reproducible artifacts.
+
+### B4. Abstention (WKS-07)
+
+- Define the operational meaning of insufficient evidence.
+- Predeclare rejection policy and threshold-selection protocol using validation/calibration data only.
+- Evaluate coverage-risk and selective-risk curves, class-wise coverage/error, missing-band, sparse-cadence, noisy, and OOD cases.
+- Report reasons for abstention in API, report, and UI.
+- Do not tune on final test data.
+
+**Exit gate B4:** measurable risk reduction at declared coverage, with an explicit and tested abstention contract.
+
+### B5. OOD and anomaly detection (WKS-08)
+
+Treat these as separate methods and claims:
+- OOD: deviation from the training distribution.
+- Anomaly: unusual behavior relative to a scientifically declared reference population.
+- Novelty prioritization: ranking for human follow-up, not proof of a new phenomenon.
+
+For anomaly detection, define the scientific anomaly hypothesis, evaluation population, labels/adjudication process, statistical baselines, false-positive burden, sensitivity, robustness, and case-level review. Do not rename Isolation Forest OOD scores as astrophysical anomaly detection.
+
+**Exit gate B5:** distinct anomaly method with independent or adjudicated evaluation and a documented false-positive burden. If the evidence is not available, retain NOT_MET/NOT_VERIFIED and do not claim discovery.
+
+### B6. Explainability and independent evaluation (WKS-09, WKS-10)
+
+- Bind SHAP/TreeSHAP outputs to exact model and feature-schema hashes.
+- Run additivity, implementation sanity, perturbation, correlated-feature, seed/model stability, and subgroup checks.
+- Explain individual predictions and global model behavior. State that SHAP explains model behavior, not physical causality.
+- Use an untouched object-grouped independent test cohort.
+- Add temporal and, where feasible, survey/source holdouts.
+- Report class-wise metrics, confidence intervals, label uncertainty, population shift, and all exclusions.
+- Preserve independent test data from model and threshold selection.
+
+**Exit gate B6:** model-bound SHAP evidence and a locked independent evaluation report with explicit limits.
+
+## 8. Workstream C — installed product and evidence
+
+**Objective:** demonstrate the accepted scientific workflow through the installed Windows application and matching API/batch/report paths.
+
+### C1. Contract and integration
+
+- Freeze versioned contracts for source selection, raw observations, QC, features, dataset, model, calibration, abstention, anomaly, explanations, analysis run, and report.
+- Keep DR24 explicit and selectable. Do not silently fall back to ALeRCE.
+- Ensure GUI, API, and batch invoke the same validated application services.
+- Keep raw source export separate from scientific analysis reports.
+- Persist source, release, query, input hashes, software commit, feature/model/taxonomy/split versions, run ID, QC/exclusion ledger, output hashes, and status.
+- Fail closed on missing model, unapproved dataset, invalid schema, incomplete retrieval, missing provenance, or unsupported inference path.
+- Never generate mock predictions or synthetic confidence/anomaly values in a live demonstration.
+
+### C2. Windows installation and runtime acceptance (WKS-11)
+
+- Build from the exact candidate commit.
+- Record installer SHA-256, signature status, build manifest, dependency lock, application/backend versions, and artifact identifiers.
+- Install on a clean supported Windows machine without requiring Python, pip, Git, or terminal use.
+- Verify launch, restart, workspace creation/open, API health, full workflow, failure states, uninstall, and user-data preservation.
+- Record OS/build, machine resources, logs, screenshots/video, and acceptance script results.
+- Hosted GitHub Windows runner evidence is not a substitute for target-machine or Park-machine acceptance.
+
+### C3. API and batch parity (WKS-12)
+
+- Test authentication/authorization where required, input validation, limits, timeout/retry behavior, empty/missing/malformed source responses, and error semantics.
+- Compare GUI, single-object API, and batch outputs for the same pinned objects.
+- Verify deterministic outputs within predeclared tolerances and identical provenance semantics.
+- Record resource use and supported batch limits.
+
+### C4. Reports and exports (WKS-13)
+
+Reports and machine-readable exports must include:
+- source and release;
+- query and sample manifest;
+- raw input hashes;
+- QC policy and exclusions;
+- feature schema and feature hash;
+- model and calibration artifact hashes, if used;
+- taxonomy and split references;
+- predictions, probabilities, uncertainty, abstention, anomaly, and explanations only when supported;
+- software commit and environment;
+- limitations and validation status.
+
+Test round-trip parsing, checksum verification, and reproducibility.
+
+### C5. WKS-14 documentary crosswalk
+
+- Preserve the original worksheet unchanged.
+- Record its four phases, durations, budgets, and planned outputs.
+- The submitted month-by-month grid has no phase start/end assignments. Do not invent month allocations, start dates, overlaps, or a replacement schedule.
+- Map actual artifacts and evidence to the submitted phase outputs.
+- Record deviations and incomplete outputs for Owner review.
+
+The submitted plan states: Phase 1, 2 months / 1,500 million Rial; Phase 2, 1 month / 1,200 million Rial; Phase 3, 2 months / 1,600 million Rial; Phase 4, 1 month / 1,200 million Rial; total 6 months / 5,500 million Rial. These are submitted estimates, not verified actual spend or completion dates.
+
+### C6. Documentation and commercialization (WKS-15)
+
+- Maintain user manual, quick start, developer/API documentation, model card, data card, methods, limitations, release notes, upgrade/support instructions, and demonstrator script.
+- Keep source-code, binary, dataset, catalogue, model, documentation, and dependency rights separate.
+- The Owner's proprietary-ownership direction is recorded, but public repository visibility is not an open-source licence.
+- Complete written limited Park evaluation/demo terms and third-party rights review before external distribution.
+- Do not claim software registration, commercialization readiness, or legal approval without evidence.
+
+**Exit gate C:** exact-commit installed application demonstration; GUI/API/batch parity; complete reports/exports; clean target-machine acceptance; documentation; rights/terms record.
+
+## 9. Required end-to-end acceptance demonstration
+
+Use a pinned sample manifest and the installed Preview 6 application. Demonstrate in this order:
+
+1. Install and launch the application; create or open a workspace.
+2. Select DR24 explicitly and retrieve pinned light curves.
+3. Show source, release, object/filter context, raw row counts, hashes, missing data, and failures.
+4. Inspect the raw light curve and QC report, including rejected rows and reasons.
+5. Run versioned feature extraction and inspect schema, input hash, and output hash.
+6. Load the approved model and show model/data/feature/taxonomy lineage.
+7. Run classification and show only validated probabilities and uncertainty.
+8. Demonstrate a justified abstention if the accepted policy supports it.
+9. Run the separate anomaly method and show its evaluation context and limitations.
+10. Open a SHAP explanation for an actual model result.
+11. Run the same supported analysis through API and batch; compare outputs.
+12. Export machine-readable results and a scientific report; verify hashes and provenance.
+13. Present independent evaluation, split definition, Model Card, failure cases, and limitations.
+14. Present the WKS-14 documentary crosswalk to the original worksheet.
+
+If a capability is unavailable or not scientifically accepted, the application must state NOT_EVALUATED / NOT_VERIFIED / BLOCKED. Do not stage a fake result to satisfy the demonstration.
+
+## 10. Dependency graph and execution order
+
+```text
+Owner scope + worksheet preservation
+                 |
+                 v
+Source rights + source snapshots + label semantics
+                 |
+                 v
+Exact IDs + identity groups + taxonomy + exclusion ledger
+                 |
+                 v
+Frozen object-level Train / Validation / Calibration / Test splits
+                 |
+                 v
+DR24 QC + independent feature validation
+                 |
+                 v
+XGBoost / LightGBM training and fair comparison
+                 |
+        +--------+---------+
+        |        |         |
+        v        v         v
+   Calibration Abstention  OOD / Anomaly
+        |        |         |
+        +--------+---------+
+                 |
+                 v
+       SHAP + independent evaluation
+                 |
+                 v
+       Stable scientific API contracts
+                 |
+                 v
+       Installed GUI / API / batch / reports
+                 |
+                 v
+       Clean target machine + Park evidence
+                 |
+                 v
+       Final evidence audit and GO / NO-GO
+```
+
+Engineering contract and installer work may proceed in parallel, but it must not display unaccepted scientific outputs as live capabilities.
+
+## 11. Work packages, owners, and deliverables
+
+Owners below are roles, not claims that named external people have accepted assignments.
+
+| Work package | Accountable role | Execution support | Deliverable | Exit condition |
+|---|---|---|---|---|
+| WP-00 Scope and evidence ledger | Project Owner | Scientific Documentation / QA | Current WKS-01–15 ledger and decision log | All claims mapped; no undocumented scope changes |
+| WP-01 DR24 deterministic evidence | ZTF Data Specialist | Data Engineer / QA | Same-commit repeated v3 sample, raw hashes, QC and failure ledger | Exact source-backed evidence reviewed |
+| WP-02 Label source and rights | Project Owner | Data Provenance / Legal reviewer | Source qualification and rights register | One approved source or explicit no-go |
+| WP-03 Identity and grouping | Cross-Match Specialist | Astrometry / Data Engineer | ID fidelity report, ambiguity ledger, adjudicated sample, split-group contract | No unresolved cross-split aliases |
+| WP-04 QC and feature correctness | Time-Series Statistician | Astroinformatics / QA | Numerical reference and sensitivity reports | Independent numerical review passes |
+| WP-05 Model training | ML Scientist | MLOps | XGBoost/LightGBM artifacts and comparison report | Approved cohort and leakage-safe experiment |
+| WP-06 Calibration and abstention | Statistical Validation Specialist | ML Scientist | Calibration and coverage-risk reports | Held-out evidence passes |
+| WP-07 OOD and anomaly | Variable/Transient Astrophysicist | ML Scientist / Red Team | Separate OOD and anomaly reports | Distinct claims independently evaluated |
+| WP-08 SHAP and independent test | Benchmark Specialist | ML Scientist / Red Team | SHAP stability and independent test reports | Model-bound evidence passes |
+| WP-09 Product integration | Scientific Software Architect | Backend / Desktop / QA | Versioned contracts and E2E workflow | GUI/API/batch parity passes |
+| WP-10 Windows acceptance | QA / Reliability Engineer | Desktop Engineer / Project Owner | Clean-machine test package | Target-machine evidence reviewed |
+| WP-11 WKS-14/15 and legal package | Project Owner | Documentation / Legal | Phase crosswalk, manuals, rights/terms pack | Owner and legal review recorded |
+| WP-12 Final red-team audit | Independent Red Team role | All workstream owners | Objection register and closure report | Every objection resolved or explicitly accepted as limitation |
+
+## 12. Risks and fail-closed responses
+
+| Risk | Response |
+|---|---|
+| No candidate dataset meets label, rights, and identity requirements | Do not train. Narrow the scientific target only through an explicit Owner-approved scope change; otherwise keep WKS-02/WKS-05 BLOCKED. |
+| Source IDs are lossy, ambiguous, or non-unique | Preserve raw tokens, quarantine ambiguous rows, and do not use unsafe split keys. |
+| Cross-match is only positional | Mark POSITIONAL_CANDIDATE_ONLY; do not claim physical identity. |
+| DR24 Object Table lacks transient-only objects | Limit claims to the reference-seeded DR24 Lightcurves population; do not claim full transient-alert coverage. |
+| QC policy changes class/cadence representation | Keep raw rows, compare policies, quantify selection effects, and do not promote a diagnostic mask to production. |
+| Calibration or abstention degrades under shift | Report subgroup/shift failure; use explicit abstention or block the claim. |
+| OOD is mistaken for anomaly | Keep methods, metrics, and UI labels separate. |
+| SHAP is misread as physical causality | State model-behavior interpretation limits. |
+| CI source jobs are skipped | Keep evidence NOT_VERIFIED; obtain exact source-backed run and artifacts. |
+| Windows runner differs from Park machine | Require target-machine acceptance and record environment. |
+| Rights or distribution terms are incomplete | No external distribution or release. |
+| CPVS discrepancy distracts from Preview 6 | Keep it in its own audit lane; preserve it as unresolved until reproducible root cause is established. |
+
+## 13. Project Owner actions required
+
+The following cannot be completed by repository automation alone:
+
+1. Confirm or reject dataset-specific training, redistribution, and commercial-use rights after the source-terms review. A technical reviewer cannot grant these rights.
+2. Provide access to a clean supported Windows target machine, or run the documented clean-install acceptance and return the evidence bundle.
+3. Arrange domain-scientist adjudication for the manually reviewed identity and anomaly evaluation samples. The role-based think tank is not a substitute for independent human adjudication.
+4. Confirm written Park evaluation/demo terms and any required confidentiality or distribution restrictions.
+5. Approve any change to scientific target, taxonomy, cohort, acceptance threshold, cost, or scope before implementation.
+
+No raw scientific datasets, credentials, or large private artifacts should be uploaded to GitHub.
+
+## 14. Definition of Done
+
+Phase Alpha / Preview 6 is ready for final review only when:
+
+- The original worksheet remains unchanged and all 15 claims have a current, traceable disposition.
+- The approved dataset has exact revision and hashes, label provenance, rights record, identity/grouping policy, inclusion/exclusion ledger, and immutable object-level splits.
+- WKS-01, WKS-03, and WKS-04 have exact-commit source-backed and independently checked evidence.
+- WKS-05 through WKS-10 have reproducible model-bound evidence on the approved cohort, or remain visibly BLOCKED/NOT_VERIFIED and prevent claims that depend on them.
+- GUI, API, batch, reporting, and exports execute the same accepted workflow.
+- WKS-11 through WKS-13 have clean target-machine evidence and reproducibility evidence.
+- WKS-14 is a faithful documentary crosswalk; no blank month grid has been invented.
+- WKS-15 documentation, proprietary ownership notices, third-party rights, and Park evaluation terms are reviewed.
+- Exact-release-commit CI, CodeQL, Product Scope, required source-backed workflows, and Windows build checks pass; required jobs are not skipped.
+- The independent red-team report has no unresolved critical objection.
+- The Project Owner records the final GO/NO-GO decision.
+
+**A blocked scientific claim cannot be converted to PASS by documentation, a demo, or an Owner waiver.** The Owner may narrow the release claims only through an explicit, traceable scope decision that remains consistent with the controlling worksheet and acceptance authority.
+
+## 15. Immediate next actions
+
+1. Verify the corrected PR #398 test run 47929917179 and inspect its exact-head jobs.
+2. Complete PR #385's current-head source-backed v3 run and a second run on the same commit. The available GitHub connector does not expose a workflow-dispatch action; do not simulate a dispatch or claim the run occurred.
+3. Review the PR #388 artifact and close source-native ID fidelity gaps, especially unresolved Gaia DR2 IDs and ambiguous source tokens.
+4. Reconcile StarEmbed lineage and upstream rights; complete LEAVES component rights and label-conflict disposition. Keep both candidates unapproved until then.
+5. Independently validate DR24 QC and 56-slot feature values.
+6. Keep model training blocked until WP-02/WP-03 and split approval pass.
+7. Continue product contract and installer work without enabling unvalidated classifier/anomaly claims.
+8. Refresh the acceptance manifest from exact-head artifacts and preserve every skipped job as NOT_VERIFIED.
+9. Run the target-machine acceptance and obtain the Owner/legal evidence before any publication decision.
+
+---
+
+**Current decision: Phase Alpha remains OPEN. Preview 6 remains NO-GO.**  
+This plan establishes the execution sequence and acceptance rules. It is not evidence that any remaining scientific or product gate has passed.
