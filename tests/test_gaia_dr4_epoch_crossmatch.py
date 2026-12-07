@@ -1,4 +1,5 @@
 import pandas as pd
+import pytest
 
 from scripts.experimental.crossmatch_gaia_dr4_epoch import (
     astrometric_covariance_to_epoch,
