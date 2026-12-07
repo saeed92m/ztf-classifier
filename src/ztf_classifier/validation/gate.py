@@ -224,7 +224,17 @@ def _evidence_blockers(benchmark_id: str, evidence_root: Path) -> list[str]:
             if evidence.immutable and evidence.benchmark_id == benchmark_id:
                 valid = True
         except (OSError, ValueError, json.JSONDecodeError) as exc:
-            errors.append(f"{evidence_path.name}: invalid evidence manifest: {exc}")
+            if isinstance(exc, OSError):
+                detail = (
+                    "file unreadable "
+                    f"(error_type={type(exc).__name__})"
+                )
+            else:
+                detail = str(exc)
+            errors.append(
+                f"{evidence_path.name}: invalid evidence manifest: {detail} "
+                f"(resource_key=benchmark_evidence/{benchmark_id}/{evidence_path.name})"
+            )
 
     if not valid:
         errors.append("no valid immutable evidence manifest was found")
