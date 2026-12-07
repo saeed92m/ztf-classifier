@@ -55,15 +55,15 @@ def evaluate_release_gate(
     for benchmark_id in REQUIRED_BENCHMARKS:
         try:
             manifest = registry.load(benchmark_id)
-        except FileNotFoundError:
-            # Do not expose machine-specific registry paths in UI/API blockers.
-            # Keep the diagnostic actionable through a stable logical resource key.
-            message = (
-                "manifest unavailable: file missing "
-                f"(resource_key=benchmark_registry/{benchmark_id})"
-            )
-        except (TypeError, ValueError) as exc:
-            message = f"manifest unavailable: {exc}"
+        except (FileNotFoundError, TypeError, ValueError) as exc:
+            if isinstance(exc, FileNotFoundError):
+                # Do not expose machine-specific paths in UI/API blockers.
+                message = (
+                    "manifest unavailable: file missing "
+                    f"(resource_key=benchmark_registry/{benchmark_id})"
+                )
+            else:
+                message = f"manifest unavailable: {exc}"
             blockers.append(f"{benchmark_id}: {message}")
             if benchmark_id in PRODUCT_BENCHMARKS:
                 product_blockers.append(f"{benchmark_id}: {message}")
