@@ -27,7 +27,8 @@
     "Enable installer download only when the installed and published versions can be compared safely and the published release is equal or newer.",
     "Hide and disable the action for an older release.",
     "Hide and disable the action when the installed version is unavailable or its format is unsupported.",
-    "Clear the previous download action when a new check starts or the update channel changes."
+    "Clear the previous download action when a new check starts or the update channel changes.",
+    "Allow the PR's Windows Preview Build to upload checksum-backed installer/evidence artifacts for fix/desktop branches and non-publishing manual dispatches; keep pre-release publication behind all explicit confirmations."
   ],
   "measurement": {
     "metrics": {
@@ -56,6 +57,7 @@
       "A new check and channel change clear the previous click handler and disabled state.",
       "A regression test asserts the fail-closed source contract.",
       "The first exact-head CI attempts found Ruff formatting issues. The latest formatting correction is commit 0fdf7428d0afe065ecf5177dbe3c3788ecf742ce. Exact-head CI, Product Scope, Scientific Validation, CodeQL, and Windows Desktop Preview Build are in progress on the updated branch.",
+      "Windows Preview Build run 47937924560 passed frozen app self-test, real WebView2 GUI smoke, installer build, silent install/launch/uninstall, and checksum manifest creation. Live DR24 smoke was skipped; installer/evidence upload was skipped because the branch prefix was not included in the upload condition. Updated the workflow in commit 9427bb9fe8a842ef0814c19254364a42bec6cb45 to allow fix/desktop- PR artifact upload and non-publishing manual dispatch. New exact-head CI/Windows build is pending.",
       "The latest exact-head CI, Product Scope Audit, Scientific Validation, CodeQL, and Windows Desktop Preview Build runs are pending."
     ]
   },
