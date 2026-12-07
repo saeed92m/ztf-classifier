@@ -56,7 +56,7 @@
   },
   "expected_improvement": [
     "Create one traceable execution plan across dataset qualification, scientific validation, and installed-product verification.",
-    "State explicitly that Phase Alpha cannot close until all three workstreams and both linked scientific/product acceptance ledgers pass."
+    "State explicitly that Phase Alpha cannot close until all three workstreams and both linked scientific/product acceptance ledgers pass.",
     "Make the source-of-truth hierarchy and Phase Alpha versus Preview 6 acceptance boundary explicit.",
     "Record exact current evidence, blockers, dependencies, owner actions, and fail-closed exit gates.",
     "Separate classification, calibration, abstention, OOD, anomaly detection, novelty prioritization, and SHAP claims.",
