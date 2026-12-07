@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "desktop-updater-downgrade-guard-20261208",
+  "objective": "Prevent accidental installer downgrades in the Windows desktop updater. Keep the download action disabled when the installed version is older than the published release or when a safe version comparison cannot be made.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Issue #358",
+      "status": "VERIFIED",
+      "detail": "The updater could offer an older published installer without an explicit downgrade guard. The requested behavior is to hide or disable downgrade by default and keep the status message accurate."
+    },
+    {
+      "source": "main@71ff2db08a21cab533a42497ad01ba257988609b src/ztf_classifier/web/static/desktop-updater.js and tests/test_web_workbench.py",
+      "status": "VERIFIED",
+      "detail": "The client already compares semantic versions, but it revealed the download action before evaluating the comparison and did not clear the prior action at the start of every check."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "base_branch": "main",
+    "base_commit": "71ff2db08a21cab533a42497ad01ba257988609b",
+    "branch": "fix/desktop-updater-prevent-downgrade-20261208",
+    "head_commit_before_cycle_record": "7f6f30677bf4c7e645a00695fa62ef5488f59542",
+    "pull_request": 401,
+    "product_baseline": "No release, tag, installer asset, or installed application was modified."
+  },
+  "expected_improvement": [
+    "Enable installer download only when the installed and published versions can be compared safely and the published release is equal or newer.",
+    "Hide and disable the action for an older release.",
+    "Hide and disable the action when the installed version is unavailable or its format is unsupported.",
+    "Clear the previous download action when a new check starts or the update channel changes."
+  ],
+  "measurement": {
+    "metrics": {
+      "downgrade_prevention": {
+        "status": "NOT_MEASURED",
+        "reason": "The source contract test and exact-head CI must pass before this behavior is accepted."
+      },
+      "compatibility": {
+        "status": "NOT_MEASURED",
+        "reason": "No interactive browser test against installed Windows builds has completed."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "The Windows installer build and install/uninstall smoke are pending."
+      }
+    },
+    "trade_off": "The updater fails closed when it cannot compare versions. This can prevent a download when the installed version is unavailable, but it avoids an accidental downgrade."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "blocker": "The latest exact-head CI and Windows Desktop Preview Build are still running. The regression test is a static Workbench contract test; browser-level interaction and installed-machine acceptance remain required.",
+    "evidence": [
+      "The download action is now enabled only when comparison is 1 (published version newer) or 0 (same version).",
+      "Older, unavailable, or unsupported version comparisons keep the download action hidden and disabled.",
+      "A new check and channel change clear the previous click handler and disabled state.",
+      "A regression test asserts the fail-closed source contract.",
+      "The first exact-head CI attempt failed Ruff formatting; formatting was corrected. The current head is 7f6f30677bf4c7e645a00695fa62ef5488f59542.",
+      "The latest exact-head CI, Product Scope Audit, Scientific Validation, CodeQL, and Windows Desktop Preview Build runs are pending."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The updater revealed the download button before comparing installed and published versions.",
+      "The download button's previous click handler could remain active during a new check or after a channel change.",
+      "Unknown or unsupported installed versions did not provide a safe basis for a downgrade decision."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "A version comparison must complete before exposing an installer download action.",
+      "Unknown version state should fail closed rather than assume the published release is newer.",
+      "A same-version download may remain available for intentional reinstall; a lower published version must not be offered by default.",
+      "Server-side SHA-256 verification and manual installation remain unchanged."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Pass Ruff format, lint, test suite, lifecycle gate, Product Scope Audit, Scientific Validation, CodeQL, and Windows Desktop Preview Build on the latest exact PR head.",
+      "Add or run browser-level tests for newer, equal, older, unavailable, and unsupported version cases.",
+      "Complete clean Windows install/update/uninstall acceptance and verify the download UI never offers a downgrade."
+    ],
+    "evidence": []
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Do not automatically install any downloaded installer.",
+    "Do not offer a downgrade by default.",
+    "Keep SHA-256 verification and the stable/preview channel distinction unchanged.",
+    "Do not mark Issue #358 complete until exact-head CI, Windows build, browser interaction tests, and target-machine acceptance pass."
+  ]
+}
