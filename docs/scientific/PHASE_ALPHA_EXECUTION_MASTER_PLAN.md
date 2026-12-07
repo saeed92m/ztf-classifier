@@ -31,6 +31,22 @@ Apply these documents in this order:
 
 If documents differ, preserve the discrepancy and request an explicit Project Owner decision. Do not silently rewrite the worksheet or relax its requirements.
 
+**Official worksheet schedule and terminology:** AP-02-140503 defines four project phases over six months:
+- Phase 1 — 2 months: infrastructure, data acquisition, and feature engineering.
+- Phase 2 — 1 month: machine-learning model development and initial evaluation.
+- Phase 3 — 2 months: uncertainty, anomaly, and validation work.
+- Phase 4 — 1 month: dashboard, documentation, and commercialization preparation.
+
+The worksheet's month-allocation grid is blank. It does not provide start dates or assign calendar months. Do not invent them.
+
+The worksheet does not use the name “Phase Alpha” for one of its four phases. **Phase Alpha is the internal project gate used by this repository.** It spans the dataset, scientific, and product outputs needed to close the approved work, and must not be equated with worksheet Phase 1 alone.
+
+The deliverables map to the worksheet as follows:
+- Phase 1: development environment, DR24 data access, labelled subset, and feature set.
+- Phase 2: XGBoost/LightGBM model and initial evaluation.
+- Phase 3: calibrated confidence, abstention, anomaly score, validation, and transferability evidence.
+- Phase 4: live dashboard, documentation, and software registration/commercialization preparation.
+
 ### 2.1 Phase boundary
 
 The scientific matrix assigns WKS-01–WKS-10 to the primary Alpha scientific evidence path and treats WKS-11–WKS-13 and WKS-15 mainly as product/engineering acceptance. The current full Preview 6 target requires all WKS-01–WKS-15 to be addressed in the installed application.
