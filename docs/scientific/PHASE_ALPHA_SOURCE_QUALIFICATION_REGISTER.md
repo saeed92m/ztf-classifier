@@ -495,6 +495,6 @@ This is astrometric association evidence only. It does not create an independent
 
 ### 15.5 Scope and counting controls
 
-The Park technical dossier mentions a 100,000-lightcurve labelled subset. Its counting unit remains unresolved: per-filter OID lightcurve, catalogue OID, or unique astrophysical source group. Do not equate this target with the 200-OID DR24 sample or the 129-OID repeatability probe. Keep the 100,000-unit target as a separate project deliverable until the Project Owner confirms its phase and counting unit.
+Issue #253 cites the Park technical dossier as specifying a 100,000-lightcurve labelled subset; the AP-02-140503 worksheet does not define this target. Its counting unit remains unresolved: per-filter OID lightcurve, catalogue OID, or unique astrophysical source group. Do not equate this target with the 200-OID DR24 sample or the 129-OID repeatability probe. Keep the 100,000-unit target as a separate project deliverable until the Project Owner confirms its phase and counting unit.
 
 **Current source qualification decision:** no source is newly approved for training or independent evaluation by this refresh. DR24 is the raw observation source; StarEmbed and LEAVES remain conditional benchmark candidates; ALeRCE remains reference-only; Gaia DR4 provides cross-match evidence only; BTS remains a candidate transient-reference lane. All source-specific rights, identity, label semantics, and split gates remain in force.
