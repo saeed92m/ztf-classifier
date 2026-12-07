@@ -1,0 +1,301 @@
+"""Epoch- and uncertainty-aware astrometric comparison contracts.
+
+This module produces positional evidence only. It never confirms, merges, or
+rejects astrophysical source identity.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import Enum
+from math import hypot, isfinite
+
+import astropy.units as u
+from astropy.coordinates import SkyCoord
+from astropy.time import Time
+
+from ztf_classifier.domain.source_identity import CatalogEntryRef
+
+
+@dataclass(frozen=True)
+class TangentPlaneCovariance:
+    """Symmetric 2x2 covariance in the local east/north tangent plane.
+
+    Diagonal and off-diagonal terms are in mas^2. The same value object is
+    also used for proper-motion covariance, in (mas/year)^2.
+    """
+
+    east_east: float
+    east_north: float
+    north_north: float
+
+    def __post_init__(self) -> None:
+        values = (self.east_east, self.east_north, self.north_north)
+        if any(
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not isfinite(value)
+            for value in values
+        ):
+            raise ValueError("covariance terms must be finite numbers.")
+        if self.east_east < 0 or self.north_north < 0:
+            raise ValueError("covariance variances must be non-negative.")
+        determinant = self.east_east * self.north_north - self.east_north**2
+        tolerance = max(
+            1.0,
+            abs(self.east_east * self.north_north),
+            self.east_north**2,
+        ) * 1e-12
+        if determinant < -tolerance:
+            raise ValueError("covariance matrix must be positive semidefinite.")
+
+
+@dataclass(frozen=True)
+class AstrometricState:
+    """One catalogue astrometric solution with explicit epoch and provenance."""
+
+    catalog_entry: CatalogEntryRef
+    ra_deg: float
+    dec_deg: float
+    coordinate_frame: str
+    reference_epoch_jyear: float
+    provenance_ref: str
+    position_covariance: TangentPlaneCovariance | None = None
+    proper_motion_east_mas_per_year: float | None = None
+    proper_motion_north_mas_per_year: float | None = None
+    proper_motion_covariance: TangentPlaneCovariance | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.catalog_entry, CatalogEntryRef):
+            raise TypeError("catalog_entry must be a CatalogEntryRef.")
+        if (
+            isinstance(self.ra_deg, bool)
+            or not isinstance(self.ra_deg, (int, float))
+            or not isfinite(self.ra_deg)
+            or not 0.0 <= self.ra_deg < 360.0
+        ):
+            raise ValueError("ra_deg must be finite and in [0, 360).")
+        if (
+            isinstance(self.dec_deg, bool)
+            or not isinstance(self.dec_deg, (int, float))
+            or not isfinite(self.dec_deg)
+            or not -90.0 <= self.dec_deg <= 90.0
+        ):
+            raise ValueError("dec_deg must be finite and in [-90, 90].")
+        if self.coordinate_frame != "ICRS":
+            raise ValueError("coordinate_frame must be explicitly normalized to ICRS.")
+        if (
+            isinstance(self.reference_epoch_jyear, bool)
+            or not isinstance(self.reference_epoch_jyear, (int, float))
+            or not isfinite(self.reference_epoch_jyear)
+        ):
+            raise ValueError("reference_epoch_jyear must be finite.")
+        if not isinstance(self.provenance_ref, str) or not self.provenance_ref.strip():
+            raise ValueError("provenance_ref must be a non-empty string.")
+
+        pm_values = (
+            self.proper_motion_east_mas_per_year,
+            self.proper_motion_north_mas_per_year,
+        )
+        if (pm_values[0] is None) != (pm_values[1] is None):
+            raise ValueError("both proper-motion components must be supplied together.")
+        if any(
+            value is not None
+            and (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not isfinite(value)
+            )
+            for value in pm_values
+        ):
+            raise ValueError("proper-motion components must be finite numbers.")
+        if self.proper_motion_covariance is not None and pm_values[0] is None:
+            raise ValueError("proper-motion covariance requires proper-motion components.")
+
+
+class AstrometricComparisonStatus(str, Enum):
+    """Availability of a raw positional comparison score."""
+
+    SCORED = "scored"
+    INSUFFICIENT_UNCERTAINTY = "insufficient_uncertainty"
+    SINGULAR_COVARIANCE = "singular_covariance"
+
+
+@dataclass(frozen=True)
+class PropagatedAstrometry:
+    """Astrometric state propagated to one explicitly requested epoch."""
+
+    catalog_entry: CatalogEntryRef
+    target_epoch_jyear: float
+    ra_deg: float
+    dec_deg: float
+    position_covariance: TangentPlaneCovariance | None
+    method: str
+    assumptions: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class AstrometricComparison:
+    """Raw positional evidence; not a match probability or identity decision."""
+
+    left_entry: CatalogEntryRef
+    right_entry: CatalogEntryRef
+    target_epoch_jyear: float
+    separation_arcsec: float
+    mahalanobis_squared: float | None
+    status: AstrometricComparisonStatus
+    method_version: str = "tangent-plane-mahalanobis-v1"
+    limitations: tuple[str, ...] = (
+        "A positional score is not a calibrated match probability.",
+        "A positional score does not confirm physical-source identity.",
+        "The covariance comparison uses a local tangent-plane approximation.",
+    )
+
+
+def propagate_astrometry(
+    state: AstrometricState,
+    target_epoch_jyear: float,
+) -> PropagatedAstrometry:
+    """Propagate an ICRS position to a requested Julian year.
+
+    Mean coordinates use Astropy space motion. Covariance is propagated only
+    when both position and proper-motion covariance are available. The
+    current first-order covariance model assumes zero position/proper-motion
+    cross-covariance and records that assumption in the result.
+    """
+    if (
+        isinstance(target_epoch_jyear, bool)
+        or not isinstance(target_epoch_jyear, (int, float))
+        or not isfinite(target_epoch_jyear)
+    ):
+        raise ValueError("target_epoch_jyear must be finite.")
+
+    delta_years = float(target_epoch_jyear - state.reference_epoch_jyear)
+    if abs(delta_years) < 1e-12:
+        return PropagatedAstrometry(
+            catalog_entry=state.catalog_entry,
+            target_epoch_jyear=float(target_epoch_jyear),
+            ra_deg=float(state.ra_deg),
+            dec_deg=float(state.dec_deg),
+            position_covariance=state.position_covariance,
+            method="identity_at_reference_epoch",
+            assumptions=(),
+        )
+
+    if state.proper_motion_east_mas_per_year is None:
+        raise ValueError(
+            "proper motion is required when propagating between different epochs."
+        )
+
+    coordinate = SkyCoord(
+        ra=state.ra_deg * u.deg,
+        dec=state.dec_deg * u.deg,
+        frame="icrs",
+        obstime=Time(state.reference_epoch_jyear, format="jyear"),
+        pm_ra_cosdec=state.proper_motion_east_mas_per_year * u.mas / u.yr,
+        pm_dec=state.proper_motion_north_mas_per_year * u.mas / u.yr,
+    )
+    propagated = coordinate.apply_space_motion(
+        new_obstime=Time(target_epoch_jyear, format="jyear")
+    )
+
+    covariance = None
+    assumptions: list[str] = []
+    if (
+        state.position_covariance is not None
+        and state.proper_motion_covariance is not None
+    ):
+        position = state.position_covariance
+        motion = state.proper_motion_covariance
+        covariance = TangentPlaneCovariance(
+            east_east=position.east_east + delta_years**2 * motion.east_east,
+            east_north=position.east_north + delta_years**2 * motion.east_north,
+            north_north=position.north_north + delta_years**2 * motion.north_north,
+        )
+        assumptions.append(
+            "Position/proper-motion cross-covariance is not modelled; "
+            "independent-error propagation is used."
+        )
+    else:
+        assumptions.append(
+            "Propagated positional covariance is unavailable because complete "
+            "position and proper-motion covariance inputs were not supplied."
+        )
+
+    return PropagatedAstrometry(
+        catalog_entry=state.catalog_entry,
+        target_epoch_jyear=float(target_epoch_jyear),
+        ra_deg=float(propagated.ra.to_value(u.deg) % 360.0),
+        dec_deg=float(propagated.dec.to_value(u.deg)),
+        position_covariance=covariance,
+        method="astropy_space_motion_icrs_v1",
+        assumptions=tuple(assumptions),
+    )
+
+
+def compare_astrometry(
+    left: AstrometricState,
+    right: AstrometricState,
+    target_epoch_jyear: float,
+) -> AstrometricComparison:
+    """Compare two positions at one epoch without deciding source identity."""
+    left_at_epoch = propagate_astrometry(left, target_epoch_jyear)
+    right_at_epoch = propagate_astrometry(right, target_epoch_jyear)
+
+    left_coordinate = SkyCoord(
+        ra=left_at_epoch.ra_deg * u.deg,
+        dec=left_at_epoch.dec_deg * u.deg,
+        frame="icrs",
+    )
+    right_coordinate = SkyCoord(
+        ra=right_at_epoch.ra_deg * u.deg,
+        dec=right_at_epoch.dec_deg * u.deg,
+        frame="icrs",
+    )
+    east, north = left_coordinate.spherical_offsets_to(right_coordinate)
+    east_mas = float(east.to_value(u.mas))
+    north_mas = float(north.to_value(u.mas))
+    separation_arcsec = hypot(east_mas, north_mas) / 1000.0
+
+    left_covariance = left_at_epoch.position_covariance
+    right_covariance = right_at_epoch.position_covariance
+    if left_covariance is None or right_covariance is None:
+        return AstrometricComparison(
+            left_entry=left.catalog_entry,
+            right_entry=right.catalog_entry,
+            target_epoch_jyear=float(target_epoch_jyear),
+            separation_arcsec=separation_arcsec,
+            mahalanobis_squared=None,
+            status=AstrometricComparisonStatus.INSUFFICIENT_UNCERTAINTY,
+        )
+
+    east_east = left_covariance.east_east + right_covariance.east_east
+    east_north = left_covariance.east_north + right_covariance.east_north
+    north_north = left_covariance.north_north + right_covariance.north_north
+    determinant = east_east * north_north - east_north**2
+    if determinant <= 0.0:
+        return AstrometricComparison(
+            left_entry=left.catalog_entry,
+            right_entry=right.catalog_entry,
+            target_epoch_jyear=float(target_epoch_jyear),
+            separation_arcsec=separation_arcsec,
+            mahalanobis_squared=None,
+            status=AstrometricComparisonStatus.SINGULAR_COVARIANCE,
+        )
+
+    mahalanobis_squared = (
+        north_north * east_mas**2
+        - 2.0 * east_north * east_mas * north_mas
+        + east_east * north_mas**2
+    ) / determinant
+    if not isfinite(mahalanobis_squared) or mahalanobis_squared < -1e-10:
+        raise ValueError("astrometric comparison produced an invalid quadratic form.")
+
+    return AstrometricComparison(
+        left_entry=left.catalog_entry,
+        right_entry=right.catalog_entry,
+        target_epoch_jyear=float(target_epoch_jyear),
+        separation_arcsec=separation_arcsec,
+        mahalanobis_squared=max(0.0, mahalanobis_squared),
+        status=AstrometricComparisonStatus.SCORED,
+    )
