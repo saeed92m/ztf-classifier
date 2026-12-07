@@ -1,5 +1,15 @@
 """Domain contracts for the scientific analysis platform."""
 
+from ztf_classifier.domain.astrometry import (
+    AstrometricComparison,
+    AstrometricComparisonStatus,
+    AstrometricState,
+    PropagatedAstrometry,
+    TangentPlaneCovariance,
+    compare_astrometry,
+    propagate_astrometry,
+)
+
 from ztf_classifier.domain.source_identity import (
     AssociationEvidence,
     AssociationStatus,
@@ -13,6 +23,13 @@ from ztf_classifier.domain.source_identity import (
 )
 
 __all__ = [
+    "AstrometricComparison",
+    "AstrometricComparisonStatus",
+    "AstrometricState",
+    "PropagatedAstrometry",
+    "TangentPlaneCovariance",
+    "compare_astrometry",
+    "propagate_astrometry",
     "AssociationEvidence",
     "AssociationStatus",
     "AstrophysicalSourceRef",
