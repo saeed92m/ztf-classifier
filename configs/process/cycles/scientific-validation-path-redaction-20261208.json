@@ -56,7 +56,7 @@
       "Unreadable evidence-manifest errors preserve the OSError class and stable resource key without copying the exception's path text.",
       "Regression tests cover Windows and POSIX absolute path strings in missing manifests, artifact verification, unreadable evidence manifests, and unreadable benchmark result reports.",
       "The initial CI run found an UnboundLocalError in the exception handling path; the handler was consolidated so both sanitized and ordinary manifest errors follow the same fail-closed blocker path.",
-      "Latest code commit 83ae602a6e285c0f246377c77c809ea6ada3799b adds the unreadable benchmark_result.json regression and final Ruff formatting corrections. Exact-head CI, Product Scope, Scientific Validation, and CodeQL runs are pending on the updated branch head."
+      "Latest code commit 7ffb84889aa85f2da8f7cf5cb99d31892ed04b24 applies the final Ruff layout for the long report resource-key assertion. Exact-head CI, Product Scope, Scientific Validation, and CodeQL runs are in progress on the updated branch head."
     ]
   },
   "failure_analysis": {
