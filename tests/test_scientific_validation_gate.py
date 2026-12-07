@@ -129,9 +129,7 @@ def test_release_gate_redacts_unreadable_report_paths(
     )
 
     evidence_root = tmp_path / "evidence"
-    report_path = (
-        evidence_root / "ztf_dr24_labelled_cohort" / "benchmark_result.json"
-    )
+    report_path = evidence_root / "ztf_dr24_labelled_cohort" / "benchmark_result.json"
     report_path.parent.mkdir(parents=True)
     report_path.write_text("{}", encoding="utf-8")
     original_read_text = Path.read_text
@@ -150,10 +148,7 @@ def test_release_gate_redacts_unreadable_report_paths(
 
     assert account_marker not in rendered
     assert "invalid evidence report: file unreadable" in rendered
-    assert (
-        "resource_key=benchmark_evidence/"
-        "ztf_dr24_labelled_cohort/benchmark_result.json"
-    ) in rendered
+    assert "resource_key=benchmark_evidence/ztf_dr24_labelled_cohort/benchmark_result.json" in rendered
 
 
 def test_release_gate_requires_full_scientific_check_contract(tmp_path):
