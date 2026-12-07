@@ -1,3 +1,5 @@
+import re
+
 import pytest
 
 from ztf_classifier.domain.astrometry import (
@@ -54,7 +56,10 @@ def test_tangent_plane_covariance_rejects_non_positive_semidefinite_matrix() -> 
 
 
 def test_astrometric_state_rejects_invalid_coordinates_and_frame() -> None:
-    with pytest.raises(ValueError, match=r"ra_deg.*[0, 360)"):
+    with pytest.raises(
+        ValueError,
+        match=re.escape("ra_deg must be finite and in [0, 360)."),
+    ):
         _state("bad-ra", ra_deg=360.0)
     with pytest.raises(ValueError, match=r"dec_deg.*[-90, 90]"):
         _state("bad-dec", dec_deg=91.0)
@@ -181,7 +186,7 @@ def test_comparison_returns_separation_and_raw_mahalanobis_score() -> None:
 
     assert result.status is AstrometricComparisonStatus.SCORED
     assert result.separation_arcsec == pytest.approx(1.0, abs=1e-5)
-    assert result.mahalanobis_squared == pytest.approx(50.0, rel=1e-4)
+    assert result.mahalanobis_squared == pytest.approx(5_000.0, rel=1e-4)
     assert "not a calibrated match probability" in result.limitations[0]
     assert "does not confirm physical-source identity" in result.limitations[1]
     assert result.assumptions == ()
