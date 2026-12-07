@@ -34,6 +34,11 @@
       "detail": "Verified engineering CI success, skipped source-backed Scientific Validation jobs, and active exact-head DR24 acquisition run 47920364097."
     },
     {
+      "source": "Issue #253 and current ObservationService / DR24 adapter code",
+      "status": "VERIFIED",
+      "detail": "The default ObservationService still uses ALeRCE; native DR24 retrieval is a separate raw-preserving path. Park's source hierarchy is DR24 HATS primary and Zubercal supplementary. The 100,000-lightcurve dossier target has an unresolved counting unit and phase mapping."
+    },
+    {
       "source": "PR #398 exact-head corrected Astrometry contract tests",
       "status": "VERIFIED",
       "detail": "The corrected exact-head push and pull-request CI runs passed all eight jobs; the test suite reported 880 passed, 14 skipped, and 12 warnings. This is software-contract evidence only."
@@ -54,6 +59,7 @@
     "Make the source-of-truth hierarchy and Phase Alpha versus Preview 6 acceptance boundary explicit.",
     "Record exact current evidence, blockers, dependencies, owner actions, and fail-closed exit gates.",
     "Separate classification, calibration, abstention, OOD, anomaly detection, novelty prioritization, and SHAP claims.",
+    "Clarify the HATS-primary / Zubercal-supplementary source architecture and keep the 100,000-lightcurve dossier target separate until its counting unit and phase are confirmed.",
     "Preserve the distinction between software tests, source-backed experiments, physical identity, and scientific acceptance."
   ],
   "measurement": {
@@ -84,7 +90,9 @@
       "The plan records PR #376 bounded DR24 repeatability without claiming physical identity or cohort approval.",
       "The plan records PR #385 exact-head engineering CI success and active source-backed retrieval run 47920364097 without claiming that the retrieval has completed.",
       "The plan records PR #398 corrected contract tests as software evidence only.",
-      "The plan preserves the CPVS discrepancy as a separate unresolved audit and preserves the v0.2.0 baseline."
+      "The plan preserves the CPVS discrepancy as a separate unresolved audit and preserves the v0.2.0 baseline.",
+      "The plan records that the default ObservationService still uses ALeRCE and that the separate DR24 native path is not a validated DR24-to-model workflow.",
+      "The plan records the 100,000-lightcurve dossier target as a separate deliverable with an unresolved unit definition; the 200-OID and 129-OID bounded probes do not satisfy that target."
     ]
   },
   "failure_analysis": {
@@ -106,6 +114,7 @@
       "Calibration and abstention require data that are separate from model fitting and final testing.",
       "SHAP explains model behavior and does not establish physical causality.",
       "A clean Windows installer and a full installed workflow are required for product acceptance; hosted CI alone is insufficient.",
+      "DR24 HATS and Zubercal DR20 have different identifier, time, photometry, error, and flag semantics; they must remain separate streams until validated cross-match and parity evidence exists.",
       "Skipped source-backed jobs remain NOT_VERIFIED."
     ]
   },
@@ -115,6 +124,8 @@
       "Complete exact-head CI on this PR and address any cumulative lifecycle gate requirements.",
       "Review and accept the source-of-truth hierarchy and Phase Alpha versus Preview 6 ledger boundary.",
       "Complete the exact-head 200-OID DR24 source-backed run and a same-commit repeat.",
+      "Confirm whether the 100,000-lightcurve dossier target is part of Alpha exit or a later phase, and define whether the unit is per-filter OID, catalogue OID, or unique astrophysical source group.",
+      "Implement and validate the selectable DR24 HATS application path without silent ALeRCE fallback; keep Zubercal as a separate supplementary stream.",
       "Resolve source-native identifier fidelity and multi-OID grouping before approving the training split key.",
       "Obtain rights approval for the selected dataset and intended use.",
       "Approve an immutable object-level Training, Validation, Calibration, and Independent Test split.",
