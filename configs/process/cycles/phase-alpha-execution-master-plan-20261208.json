@@ -99,6 +99,7 @@
       "Downloaded artifact 16112150153 (ZIP SHA-256 4be24aa8940889f18ced4bc71b821f9d1d7f3f73ff78f873f47b59f0665e7218). Independently recomputed the ZIP, epoch CSV, QC JSON, payload summary JSON, and sample manifest hashes; all match the retrieval manifest.",
       "The 200-OID sample explicitly records physical_identity_confirmed=false, classification_status=NOT_EVALUATED, and scientific_status=COMPLETE_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL. The same-commit repeat remains required.",
       "The run emitted repeated LSDB warnings that the estimated catalog size is 8.0 GB; the run completed, but peak memory was not recorded.",
+      "Added docs/scientific/evidence/DR24_SKY_STRATIFIED_200_QC_AUDIT_2026-12-08.md with source/runtime provenance, sample design, exact artifact/internal hashes, retrieval and QC metrics, limitations, and a reproducible hash-check script.",
       "The plan records that the default ObservationService still uses ALeRCE and that the separate DR24 native path is not a validated DR24-to-model workflow.",
       "The plan records the 100,000-lightcurve dossier target as a separate deliverable with an unresolved unit definition; the 200-OID and 129-OID bounded probes do not satisfy that target.",
       "Updated docs/acceptance/PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json and set last_reviewed=2026-12-08. Added current partial evidence to WKS-01 through WKS-08, WKS-10, WKS-11, and WKS-12. Kept every WKS status IN_SCOPE, every accepted evidence array empty, and all acceptance requirements unchanged.",
