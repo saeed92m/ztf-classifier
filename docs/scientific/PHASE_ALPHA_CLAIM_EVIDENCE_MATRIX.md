@@ -105,6 +105,8 @@ This section refreshes evidence only. It does not change the audited statuses ab
 - PR #385 current head `6080f703463c0e7fe2224f5f256a4b0a845162d4`: exact-head engineering CI run 47920372796 passed all eight jobs. Exact-head Scientific Validation run 47920372890 skipped source-backed provenance, immutable ALeRCE, and DR24/ALeRCE jobs.
 - Source-backed run 47920364097 completed successfully on the exact head: 200/200 OIDs, 200 unique order-3 HEALPix strata, 20/20 batches, 15,494 epochs, and zero missing OIDs. It reported no epoch-count mismatches, filtercode/filterid mismatches, zero-epoch OIDs, or ngoodobsrel-exceeds-payload OIDs. Artifact 16112150153 was downloaded; ZIP and internal epoch/QC/summary/sample hashes were independently recomputed and match the manifest. The sample explicitly records physical_identity_confirmed=false and scientific_status=COMPLETE_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL. A same-commit repeat is still required.
 
+A detailed, reproducible artifact audit with exact ZIP/internal hashes, source URI, runtime versions, sampling frame, QC counts, and limitations is recorded in [DR24_SKY_STRATIFIED_200_QC_AUDIT_2026-12-08.md](evidence/DR24_SKY_STRATIFIED_200_QC_AUDIT_2026-12-08.md).
+
 The 200-OID run repeatedly emitted an LSDB warning that the estimated catalog size is 8.0 GB. The bounded retrieval completed, but peak memory was not recorded. This remains a performance/reliability follow-up, not a data-completeness failure.
 
 ### WKS-02 — labelled data and provenance remains BLOCKED
