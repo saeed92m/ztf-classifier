@@ -145,7 +145,9 @@ def astrometric_covariance_to_epoch(
         "ra_error",
         "dec_error",
         "ra_dec_corr",
+        "pmra",
         "pmra_error",
+        "pmdec",
         "pmdec_error",
         "ra_pmra_corr",
         "ra_pmdec_corr",
@@ -158,6 +160,9 @@ def astrometric_covariance_to_epoch(
         return {"status": "INCOMPLETE"}
     values = {name: float(row[name]) for name in required}
     error_names = ("ra_error", "dec_error", "pmra_error", "pmdec_error")
+    motion_names = ("pmra", "pmdec", "ref_epoch")
+    if any(not math.isfinite(values[name]) for name in motion_names):
+        return {"status": "INVALID"}
     if any(not math.isfinite(values[name]) or values[name] < 0 for name in error_names):
         return {"status": "INVALID"}
     correlation_names = (
@@ -578,6 +583,8 @@ def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
         },
         "gaia_release": GAIA_RELEASE,
         "gaia_license": GAIA_LICENSE,
+        "gaia_reference_epoch_scale": "TCB",
+        "target_epoch": {"julian_year": 2000.0, "scale": "TCB"},
         "gaia_attribution": "Gaia Collaboration, Gaia DR4; ESA/Gaia; use under CC BY-NC 3.0 IGO terms.",
         "tap_endpoint": GAIA_TAP,
         "query_sha256": hashlib.sha256(adql.encode("utf-8")).hexdigest(),
