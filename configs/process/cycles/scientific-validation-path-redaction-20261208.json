@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "scientific-validation-path-redaction-20261208",
+  "objective": "Redact machine-specific filesystem paths from scientific validation blocker and evidence verification diagnostics while preserving the original failure cause and fail-closed gate behavior.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Issue #357 and owner-supplied Preview 5.5 screenshot evidence",
+      "status": "VERIFIED",
+      "detail": "The Scientific Validation page exposed an absolute Windows user-profile path in a blocker message. The issue requires Windows and POSIX regression coverage, stable resource keys, and no weakening of the scientific gate."
+    },
+    {
+      "source": "main@71ff2db08a21cab533a42497ad01ba257988609b src/ztf_classifier/validation/gate.py and evidence.py",
+      "status": "VERIFIED",
+      "detail": "Missing benchmark manifest exceptions and evidence verification errors could include local paths in blocker strings. Those strings flow into the JSON gate report and Markdown report."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "base_branch": "main",
+    "base_commit": "71ff2db08a21cab533a42497ad01ba257988609b",
+    "branch": "fix/scientific-validation-path-redaction-20261208",
+    "head_commit_before_cycle_record": "6d10761e376de72b8edb6ea28e6369b592502695",
+    "pull_request": 400,
+    "scientific_baseline": "No benchmark status, gate decision, required check, or scientific acceptance threshold changed."
+  },
+  "expected_improvement": [
+    "Replace missing-manifest absolute paths with stable benchmark resource keys.",
+    "Use artifact-index and role resource keys in evidence verification errors.",
+    "Sanitize unreadable evidence-manifest errors without losing the error class.",
+    "Cover Windows and POSIX path examples with regression tests."
+  ],
+  "measurement": {
+    "metrics": {
+      "privacy": {
+        "status": "NOT_MEASURED",
+        "reason": "The regression tests and exact-head CI must pass before path-redaction behavior is accepted."
+      },
+      "scientific_correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "This change does not alter scientific checks or model outputs."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "No target-machine UI or support-bundle acceptance was run in this cycle."
+      }
+    },
+    "trade_off": "Diagnostics retain the error category and stable resource identity, but no longer include raw local path text. Scientific gate behavior remains fail-closed."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "blocker": "Exact-head CI and review are pending. The first implementation attempt exposed an exception-handler regression and formatting failures; both were corrected before the latest run.",
+    "evidence": [
+      "Missing benchmark manifest diagnostics now use resource_key=benchmark_registry/<benchmark_id>.",
+      "Evidence artifact missing/size/hash errors use benchmark_evidence/<benchmark_id>/artifact/<index> and role; raw artifact paths are not included in the error text.",
+      "Unreadable evidence-manifest errors preserve the OSError class and stable resource key without copying the exception's path text.",
+      "Regression tests cover Windows and POSIX absolute path strings in missing manifests, artifact verification, and unreadable evidence manifests.",
+      "The initial CI run found an UnboundLocalError in the exception handling path; the handler was consolidated so both sanitized and ordinary manifest errors follow the same fail-closed blocker path.",
+      "The latest branch head is 6d10761e376de72b8edb6ea28e6369b592502695; exact-head CI, Product Scope, Scientific Validation, and CodeQL runs are pending."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "FileNotFoundError text included the absolute benchmark registry path.",
+      "EvidenceManifest.verify included artifact.path in missing, size-mismatch, and hash-mismatch messages.",
+      "Unreadable evidence-manifest OSError text could include the local path."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "UI and exported gate diagnostics should use stable logical resource identifiers, not local machine paths.",
+      "Path redaction must preserve the error category and BLOCKED/NOT_VERIFIED state.",
+      "The same redaction rule must apply to evidence-artifact verification errors and unreadable evidence manifests, not only missing benchmark manifests."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Pass Ruff format, lint, test suite, lifecycle gate, Product Scope Audit, Scientific Validation, and CodeQL on the latest exact PR head.",
+      "Inspect the resulting JSON and Markdown gate reports to confirm no local drive-root, home directory, or account name appears.",
+      "Verify the gate remains NOT_VERIFIED / BLOCKED when manifests or evidence are missing."
+    ],
+    "evidence": []
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Do not change the scientific gate's pass/fail criteria to resolve a privacy issue.",
+    "Do not emit raw local paths in shared UI, JSON reports, Markdown reports, screenshots, or support bundles.",
+    "Do not mark Issue #357 complete until exact-head CI and report-level verification pass."
+  ]
+}
