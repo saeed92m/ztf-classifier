@@ -568,7 +568,7 @@ def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
     adql_path.write_text(adql + "\n", encoding="utf-8")
 
     report = {
-        "schema_version": "gaia-dr4-epoch-aware-crossmatch-v2",
+        "schema_version": "gaia-dr4-epoch-aware-crossmatch-v3",
         "retrieved_at_utc": datetime.now(UTC).isoformat(),
         "source_sample": sample,
         "source_sample_sha256": sha256_file(sample_path),
@@ -585,6 +585,8 @@ def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
         "gaia_license": GAIA_LICENSE,
         "gaia_reference_epoch_scale": "TCB",
         "target_epoch": {"julian_year": 2000.0, "scale": "TCB"},
+        "gaia_schema_url": "https://gea.esac.esa.int/archive/documentation/GDR4/Gaia_archive/chap_datamodel/sec_dm_main_source_catalogue/ssec_dm_gaia_source.html",
+        "gaia_covariance_method": "full_4_parameter_position_proper_motion_covariance_with_cross_terms",
         "gaia_attribution": "Gaia Collaboration, Gaia DR4; ESA/Gaia; use under CC BY-NC 3.0 IGO terms.",
         "tap_endpoint": GAIA_TAP,
         "query_sha256": hashlib.sha256(adql.encode("utf-8")).hexdigest(),
@@ -595,7 +597,7 @@ def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
         "gaia_source_rows": int(len(summaries)),
         "dr24_oid_candidate_rows": int(len(triad_candidates)),
         "three_way_source_rows": int(len(triad_summaries)),
-        "proper_motion_propagation": "Gaia astrometry propagated from each row's ref_epoch to J2000.0 with Astropy SkyCoord.apply_space_motion when both PM components are present.",
+        "proper_motion_propagation": "Gaia DR4 TCB astrometry propagated from each row's TCB ref_epoch to J2000.0 TCB with Astropy SkyCoord.apply_space_motion when both PM components are present.",
         "uncertainty_note": "Gaia J2000 positional covariance uses the published DR4 alpha-star/declination/proper-motion covariance block, including cross terms where complete. Parallax, radial velocity and perspective acceleration are not included. ASAS-SN source-position uncertainties and the DR24 OID position epoch remain unavailable.",
         "identity_limit": "All associations are positional candidates only. DR24 object-position epoch is not established by the candidate table. No source is assigned a confirmed physical identity. The 30-arcsec search radius can miss extreme proper-motion objects.",
         "classifier_labels_used": False,
