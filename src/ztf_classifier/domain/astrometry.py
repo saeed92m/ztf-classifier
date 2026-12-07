@@ -141,7 +141,9 @@ class AstrometricState:
             not isinstance(self.reference_epoch_scale, str)
             or self.reference_epoch_scale.lower() not in _VALID_TIME_SCALES
         ):
-            raise ValueError("reference_epoch_scale must be a supported Astropy time scale.")
+            raise ValueError(
+                "reference_epoch_scale must be a supported Astropy time scale."
+            )
         if not isinstance(self.provenance_ref, str) or not self.provenance_ref.strip():
             raise ValueError("provenance_ref must be a non-empty string.")
 
@@ -385,12 +387,8 @@ def compare_astrometry(
     target_epoch_scale: str,
 ) -> AstrometricComparison:
     """Compare two positions at one epoch without deciding source identity."""
-    left_at_epoch = propagate_astrometry(
-        left, target_epoch_jyear, target_epoch_scale
-    )
-    right_at_epoch = propagate_astrometry(
-        right, target_epoch_jyear, target_epoch_scale
-    )
+    left_at_epoch = propagate_astrometry(left, target_epoch_jyear, target_epoch_scale)
+    right_at_epoch = propagate_astrometry(right, target_epoch_jyear, target_epoch_scale)
 
     left_coordinate = SkyCoord(
         ra=left_at_epoch.ra_deg * u.deg,
