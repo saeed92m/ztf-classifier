@@ -118,10 +118,11 @@ def test_propagated_uncertainty_is_not_claimed_without_both_covariance_inputs() 
 
 def test_comparison_returns_separation_and_raw_mahalanobis_score() -> None:
     covariance = TangentPlaneCovariance(100.0, 0.0, 100.0)
-    left = _state("left", position_covariance=covariance)
+    left = _state("left", dec_deg=0.0, position_covariance=covariance)
     right = _state(
         "right",
         ra_deg=10.0 + 1.0 / 3_600.0,
+        dec_deg=0.0,
         position_covariance=covariance,
     )
     result = compare_astrometry(left, right, 2016.0)
@@ -131,6 +132,7 @@ def test_comparison_returns_separation_and_raw_mahalanobis_score() -> None:
     assert result.mahalanobis_squared == pytest.approx(50.0, rel=1e-4)
     assert "not a calibrated match probability" in result.limitations[0]
     assert "does not confirm physical-source identity" in result.limitations[1]
+    assert result.assumptions == ()
 
 
 def test_comparison_fails_closed_when_uncertainty_is_missing() -> None:
