@@ -43,7 +43,11 @@ def angular_separation_arcsec(ra1: float, dec1: float, ra2: float, dec2: float) 
     return float(a.separation(b).arcsec)
 
 
-def propagate_to_epoch(row: dict[str, Any], target_epoch: float = 2000.0) -> tuple[float, float, bool]:
+def propagate_to_epoch(
+    row: dict[str, Any],
+    target_epoch: float = 2000.0,
+    target_epoch_scale: str = "tt",
+) -> tuple[float, float, bool]:
     ra = float(row["ra"])
     dec = float(row["dec"])
     values = [row.get("pmra"), row.get("pmdec"), row.get("ref_epoch")]
@@ -59,7 +63,9 @@ def propagate_to_epoch(row: dict[str, Any], target_epoch: float = 2000.0) -> tup
             frame="icrs",
         )
         propagated = coordinate.apply_space_motion(
-            new_obstime=Time(target_epoch, format="jyear", scale="tcb")
+            new_obstime=Time(
+                target_epoch, format="jyear", scale=target_epoch_scale
+            )
         )
         return float(propagated.ra.deg), float(propagated.dec.deg), True
     except (TypeError, ValueError, OverflowError):
@@ -134,6 +140,7 @@ def query_gaia(
 def astrometric_covariance_to_epoch(
     row: dict[str, Any],
     target_epoch: float = 2000.0,
+    target_epoch_scale: str = "tt",
 ) -> dict[str, Any]:
     """Propagate Gaia's full 4-parameter astrometric covariance to one epoch.
 
@@ -228,7 +235,9 @@ def astrometric_covariance_to_epoch(
     if float(np.min(eigenvalues)) < -tolerance:
         return {"status": "INVALID"}
 
-    delta_years = float(target_epoch - values["ref_epoch"])
+    reference_time = Time(values["ref_epoch"], format="jyear", scale="tcb")
+    target_time = Time(target_epoch, format="jyear", scale=target_epoch_scale)
+    delta_years = float((target_time - reference_time).to_value(u.yr))
     propagated = position + delta_years * (cross + cross.T) + delta_years**2 * motion
     propagated_eigenvalues = np.linalg.eigvalsh(propagated)
     propagated_tolerance = max(
@@ -278,7 +287,9 @@ def match_sources(
             )
             if min(raw_sep, propagated_sep) > radius_arcsec:
                 continue
-            covariance = astrometric_covariance_to_epoch(row, target_epoch=2000.0)
+            covariance = astrometric_covariance_to_epoch(
+                row, target_epoch=2000.0, target_epoch_scale="tt"
+            )
             position_covariance = covariance.get("position_covariance")
             motion_covariance = covariance.get("proper_motion_covariance")
             cross_covariance = covariance.get("position_pm_cross_covariance")
@@ -298,6 +309,8 @@ def match_sources(
                 "source_class": source["source_class"],
                 "source_ra_j2000_deg": source["ra_j2000_deg"],
                 "source_dec_j2000_deg": source["dec_j2000_deg"],
+                "source_coordinate_origin": "ASASSN-V designation coordinate tokens",
+                "source_coordinate_uncertainty_status": "NOT_PROVIDED",
                 "gaia_source_id": int(row["source_id"]),
                 "gaia_ra_at_ref_epoch_deg": ra,
                 "gaia_dec_at_ref_epoch_deg": dec,
@@ -584,7 +597,18 @@ def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
         "gaia_release": GAIA_RELEASE,
         "gaia_license": GAIA_LICENSE,
         "gaia_reference_epoch_scale": "TCB",
-        "target_epoch": {"julian_year": 2000.0, "scale": "TCB"},
+        "target_epoch": {"julian_year": 2000.0, "scale": "TT"},
+        "source_coordinate_provenance": {
+            "coordinate_epoch": "J2000.0",
+            "coordinate_epoch_scale": "TT",
+            "coordinate_origin": "Pinned sample RA/Dec values reproduce the coordinate tokens in the ASASSN-V designation; canonical catalogue astrometric positions are not supplied in this sample.",
+            "measurement_uncertainty_status": "NOT_PROVIDED",
+            "designation_precision": {
+                "right_ascension_seconds_of_time": 0.01,
+                "declination_arcsec": 0.1,
+                "precision_is_measurement_uncertainty": False
+            }
+        },
         "gaia_schema_url": "https://gea.esac.esa.int/archive/documentation/GDR4/Gaia_archive/chap_datamodel/sec_dm_main_source_catalogue/ssec_dm_gaia_source.html",
         "gaia_covariance_method": "full_4_parameter_position_proper_motion_covariance_with_cross_terms",
         "gaia_attribution": "Gaia Collaboration, Gaia DR4; ESA/Gaia; use under CC BY-NC 3.0 IGO terms.",
@@ -597,7 +621,7 @@ def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
         "gaia_source_rows": int(len(summaries)),
         "dr24_oid_candidate_rows": int(len(triad_candidates)),
         "three_way_source_rows": int(len(triad_summaries)),
-        "proper_motion_propagation": "Gaia DR4 TCB astrometry propagated from each row's TCB ref_epoch to J2000.0 TCB with Astropy SkyCoord.apply_space_motion when both PM components are present.",
+        "proper_motion_propagation": "Gaia DR4 TCB astrometry propagated from each row's TCB ref_epoch to conventional J2000.0 TT with Astropy SkyCoord.apply_space_motion when both PM components are present.",
         "uncertainty_note": "Gaia J2000 positional covariance uses the published DR4 alpha-star/declination/proper-motion covariance block, including cross terms where complete. Parallax, radial velocity and perspective acceleration are not included. ASAS-SN source-position uncertainties and the DR24 OID position epoch remain unavailable.",
         "identity_limit": "All associations are positional candidates only. DR24 object-position epoch is not established by the candidate table. No source is assigned a confirmed physical identity. The 30-arcsec search radius can miss extreme proper-motion objects.",
         "classifier_labels_used": False,
