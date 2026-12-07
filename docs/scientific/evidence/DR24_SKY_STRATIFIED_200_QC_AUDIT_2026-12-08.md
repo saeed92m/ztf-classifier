@@ -21,6 +21,7 @@ The workflow selected 200 OIDs from the DR24 HATS catalogue. It used a determini
 - Available strata: 619.
 - Selected OIDs: 200.
 - One OID per selected stratum.
+- HATS partition order: 5; catalogue partitions: 2,532.
 - Seed: 20261205.
 - Sampling frame: `ngoodobsrel > 0`.
 - Population-prevalence weights: none.
@@ -28,6 +29,18 @@ The workflow selected 200 OIDs from the DR24 HATS catalogue. It used a determini
 - Failed strata: 0.
 
 This is a bounded sky-stratified diagnostic sample. It is not a probability sample for estimating population prevalence. OIDs are catalogue identifiers, not confirmed unique physical sources.
+
+Source:
+- DR24 HATS catalogue URI: `s3://ipac-irsa-ztf/ztf/enhanced/dr24/lc/hats`.
+- Data release: DR24.
+
+Recorded runtime:
+- Python 3.11.16.
+- LSDB 0.5.0.
+- hatsql 0.6.1.
+- Dask 2026.1.1.
+- PyArrow 23.0.1.
+- Astropy 7.2.0.
 
 ## 2. Retrieval result
 
