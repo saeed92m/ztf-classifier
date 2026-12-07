@@ -75,6 +75,17 @@ def test_proper_motion_components_must_be_supplied_together() -> None:
         _state("partial-pm", pm_east=10.0)
 
 
+def test_reference_epoch_scale_must_be_supported() -> None:
+    with pytest.raises(ValueError, match="supported Astropy time scale"):
+        _state("invalid-time-scale", epoch_scale="local")
+
+
+def test_different_time_scales_are_not_treated_as_the_same_epoch() -> None:
+    state = _state("different-time-scale", epoch=2016.0, epoch_scale="tcb")
+    with pytest.raises(ValueError, match="proper motion is required"):
+        propagate_astrometry(state, 2016.0, "tt")
+
+
 def test_epoch_change_requires_proper_motion() -> None:
     with pytest.raises(ValueError, match="proper motion is required"):
         propagate_astrometry(_state("no-pm"), 2020.0, "tcb")
