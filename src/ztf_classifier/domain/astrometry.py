@@ -68,6 +68,14 @@ class AstrometricState:
     def __post_init__(self) -> None:
         if not isinstance(self.catalog_entry, CatalogEntryRef):
             raise TypeError("catalog_entry must be a CatalogEntryRef.")
+        if self.position_covariance is not None and not isinstance(
+            self.position_covariance, TangentPlaneCovariance
+        ):
+            raise TypeError("position_covariance must be a TangentPlaneCovariance.")
+        if self.proper_motion_covariance is not None and not isinstance(
+            self.proper_motion_covariance, TangentPlaneCovariance
+        ):
+            raise TypeError("proper_motion_covariance must be a TangentPlaneCovariance.")
         if (
             isinstance(self.ra_deg, bool)
             or not isinstance(self.ra_deg, (int, float))
@@ -150,6 +158,7 @@ class AstrometricComparison:
         "A positional score does not confirm physical-source identity.",
         "The covariance comparison uses a local tangent-plane approximation.",
     )
+    assumptions: tuple[str, ...] = ()
 
 
 def propagate_astrometry(
@@ -257,6 +266,9 @@ def compare_astrometry(
     north_mas = float(north.to_value(u.mas))
     separation_arcsec = hypot(east_mas, north_mas) / 1000.0
 
+    assumptions = tuple(
+        dict.fromkeys(left_at_epoch.assumptions + right_at_epoch.assumptions)
+    )
     left_covariance = left_at_epoch.position_covariance
     right_covariance = right_at_epoch.position_covariance
     if left_covariance is None or right_covariance is None:
@@ -267,6 +279,7 @@ def compare_astrometry(
             separation_arcsec=separation_arcsec,
             mahalanobis_squared=None,
             status=AstrometricComparisonStatus.INSUFFICIENT_UNCERTAINTY,
+            assumptions=assumptions,
         )
 
     east_east = left_covariance.east_east + right_covariance.east_east
@@ -281,6 +294,7 @@ def compare_astrometry(
             separation_arcsec=separation_arcsec,
             mahalanobis_squared=None,
             status=AstrometricComparisonStatus.SINGULAR_COVARIANCE,
+            assumptions=assumptions,
         )
 
     mahalanobis_squared = (
@@ -298,4 +312,5 @@ def compare_astrometry(
         separation_arcsec=separation_arcsec,
         mahalanobis_squared=max(0.0, mahalanobis_squared),
         status=AstrometricComparisonStatus.SCORED,
+        assumptions=assumptions,
     )
