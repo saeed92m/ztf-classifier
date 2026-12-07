@@ -42,6 +42,12 @@ Recorded runtime:
 - PyArrow 23.0.1.
 - Astropy 7.2.0.
 
+Observed first-run timing from the GitHub job log:
+- Sample generation started at 21:15:29Z.
+- Full-lightcurve retrieval started at 21:44:46Z.
+- Sample generation therefore took about 29m17s.
+- Retrieval/QC and artifact upload took about 40m41s, with artifact upload finalized at 22:25:27Z.
+
 ## 2. Retrieval result
 
 | Check | Result |
