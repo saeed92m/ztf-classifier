@@ -123,9 +123,7 @@ def test_propagation_uses_proper_motion_and_records_covariance_assumptions() -> 
         pm_north=0.0,
         position_covariance=TangentPlaneCovariance(4.0, 0.0, 4.0),
         pm_covariance=TangentPlaneCovariance(1.0, 0.0, 1.0),
-        position_pm_cross_covariance=TangentPlaneCrossCovariance(
-            0.0, 0.0, 0.0, 0.0
-        ),
+        position_pm_cross_covariance=TangentPlaneCrossCovariance(0.0, 0.0, 0.0, 0.0),
     )
     result = propagate_astrometry(state, 2020.0, "tcb")
 
@@ -146,9 +144,7 @@ def test_covariance_propagation_includes_position_motion_cross_terms() -> None:
         pm_north=5.0,
         position_covariance=TangentPlaneCovariance(4.0, 0.0, 4.0),
         pm_covariance=TangentPlaneCovariance(1.0, 0.0, 1.0),
-        position_pm_cross_covariance=TangentPlaneCrossCovariance(
-            0.1, 0.2, 0.3, 0.4
-        ),
+        position_pm_cross_covariance=TangentPlaneCrossCovariance(0.1, 0.2, 0.3, 0.4),
     )
     result = propagate_astrometry(state, 2020.0, "tcb")
 
