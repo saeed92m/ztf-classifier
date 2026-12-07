@@ -4,6 +4,7 @@ from ztf_classifier.domain.astrometry import (
     AstrometricComparisonStatus,
     AstrometricState,
     TangentPlaneCovariance,
+    TangentPlaneCrossCovariance,
     compare_astrometry,
     propagate_astrometry,
 )
@@ -92,6 +93,9 @@ def test_propagation_uses_proper_motion_and_records_covariance_assumptions() -> 
         pm_north=0.0,
         position_covariance=TangentPlaneCovariance(4.0, 0.0, 4.0),
         pm_covariance=TangentPlaneCovariance(1.0, 0.0, 1.0),
+        position_pm_cross_covariance=TangentPlaneCrossCovariance(
+            0.0, 0.0, 0.0, 0.0
+        ),
     )
     result = propagate_astrometry(state, 2020.0)
 
@@ -105,12 +109,32 @@ def test_propagation_uses_proper_motion_and_records_covariance_assumptions() -> 
     )
 
 
+def test_covariance_propagation_includes_position_motion_cross_terms() -> None:
+    state = _state(
+        "cross-covariance",
+        pm_east=10.0,
+        pm_north=5.0,
+        position_covariance=TangentPlaneCovariance(4.0, 0.0, 4.0),
+        pm_covariance=TangentPlaneCovariance(1.0, 0.0, 1.0),
+        position_pm_cross_covariance=TangentPlaneCrossCovariance(
+            0.1, 0.2, 0.3, 0.4
+        ),
+    )
+    result = propagate_astrometry(state, 2020.0)
+
+    assert result.position_covariance is not None
+    assert result.position_covariance.east_east == pytest.approx(20.8)
+    assert result.position_covariance.east_north == pytest.approx(2.0)
+    assert result.position_covariance.north_north == pytest.approx(23.2)
+
+
 def test_propagated_uncertainty_is_not_claimed_without_both_covariance_inputs() -> None:
     state = _state(
         "incomplete-covariance",
         pm_east=10.0,
         pm_north=5.0,
         position_covariance=TangentPlaneCovariance(4.0, 0.0, 4.0),
+        pm_covariance=TangentPlaneCovariance(1.0, 0.0, 1.0),
     )
     result = propagate_astrometry(state, 2020.0)
 
