@@ -11,6 +11,7 @@ from enum import Enum
 from math import hypot, isfinite
 
 import astropy.units as u
+import numpy as np
 from astropy.coordinates import SkyCoord
 from astropy.time import Time
 
@@ -111,23 +112,6 @@ class AstrometricState:
             raise TypeError(
                 "proper_motion_covariance must be a TangentPlaneCovariance."
             )
-        if self.position_pm_cross_covariance is not None:
-            if not isinstance(
-                self.position_pm_cross_covariance, TangentPlaneCrossCovariance
-            ):
-                raise TypeError(
-                    "position_pm_cross_covariance must be a "
-                    "TangentPlaneCrossCovariance."
-                )
-            if (
-                self.position_covariance is None
-                or self.proper_motion_covariance is None
-                or pm_values[0] is None
-            ):
-                raise ValueError(
-                    "position/proper-motion cross-covariance requires position "
-                    "and proper-motion covariance and proper-motion components."
-                )
         if (
             isinstance(self.ra_deg, bool)
             or not isinstance(self.ra_deg, (int, float))
@@ -157,6 +141,62 @@ class AstrometricState:
             self.proper_motion_east_mas_per_year,
             self.proper_motion_north_mas_per_year,
         )
+        if self.position_pm_cross_covariance is not None:
+            if not isinstance(
+                self.position_pm_cross_covariance, TangentPlaneCrossCovariance
+            ):
+                raise TypeError(
+                    "position_pm_cross_covariance must be a "
+                    "TangentPlaneCrossCovariance."
+                )
+            if (
+                self.position_covariance is None
+                or self.proper_motion_covariance is None
+                or pm_values[0] is None
+            ):
+                raise ValueError(
+                    "position/proper-motion cross-covariance requires position "
+                    "and proper-motion covariance and proper-motion components."
+                )
+            position = self.position_covariance
+            motion = self.proper_motion_covariance
+            cross = self.position_pm_cross_covariance
+            joint_covariance = np.array(
+                [
+                    [
+                        position.east_east,
+                        position.east_north,
+                        cross.east_east,
+                        cross.east_north,
+                    ],
+                    [
+                        position.east_north,
+                        position.north_north,
+                        cross.north_east,
+                        cross.north_north,
+                    ],
+                    [
+                        cross.east_east,
+                        cross.north_east,
+                        motion.east_east,
+                        motion.east_north,
+                    ],
+                    [
+                        cross.east_north,
+                        cross.north_north,
+                        motion.east_north,
+                        motion.north_north,
+                    ],
+                ],
+                dtype=float,
+            )
+            eigenvalues = np.linalg.eigvalsh(joint_covariance)
+            tolerance = max(1.0, float(np.max(np.abs(eigenvalues)))) * 1e-10
+            if float(np.min(eigenvalues)) < -tolerance:
+                raise ValueError(
+                    "joint position/proper-motion covariance must be "
+                    "positive semidefinite."
+                )
         if (pm_values[0] is None) != (pm_values[1] is None):
             raise ValueError("both proper-motion components must be supplied together.")
         if any(
@@ -224,9 +264,9 @@ def propagate_astrometry(
     """Propagate an ICRS position to a requested Julian year.
 
     Mean coordinates use Astropy space motion. Covariance is propagated only
-    when both position and proper-motion covariance are available. The
-    current first-order covariance model assumes zero position/proper-motion
-    cross-covariance and records that assumption in the result.
+    when position, proper-motion and position/proper-motion cross-covariance
+    inputs are all available. The covariance model is first-order in the local
+    tangent plane.
     """
     if (
         isinstance(target_epoch_jyear, bool)
