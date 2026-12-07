@@ -75,7 +75,7 @@ Current code confirms a product integration gap:
 - `get_dr24_native_lightcurves()` is a separate source-native acquisition path. It preserves HMJD and raw epochs and reports diagnostic QC.
 - The merged Preview 6 DR24 Explorer/feature endpoint is experimental and reports `classification_status=NOT_EVALUATED`. It is not the normal DR24-to-model analysis path.
 
-The project dossier also mentions a 100,000-lightcurve labelled subset. Before using this as an Alpha exit criterion, the Project Owner must define whether 100,000 counts per-filter OID lightcurves, catalogue OIDs, or unique astrophysical source groups. These quantities are not interchangeable. The 200-OID DR24 sample and the 129-OID repeatability probe are bounded engineering evidence; they do not satisfy a 100,000-unit population target.
+Issue #253 records that the technical dossier mentions a 100,000-lightcurve labelled subset; the original AP-02-140503 worksheet does not define this target. Before using it as an Alpha exit criterion, the Project Owner must define whether 100,000 counts per-filter OID lightcurves, catalogue OIDs, or unique astrophysical source groups. These quantities are not interchangeable. The 200-OID DR24 sample and the 129-OID repeatability probe are bounded engineering evidence; they do not satisfy a 100,000-unit population target.
 
 Do not silently expand the Preview 6 worksheet scope to 100,000 objects. Record the dossier target as a separate project deliverable until the Owner confirms its phase and counting unit.
 
