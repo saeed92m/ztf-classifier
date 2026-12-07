@@ -148,7 +148,10 @@ def test_release_gate_redacts_unreadable_report_paths(
 
     assert account_marker not in rendered
     assert "invalid evidence report: file unreadable" in rendered
-    assert "resource_key=benchmark_evidence/ztf_dr24_labelled_cohort/benchmark_result.json" in rendered
+    assert (
+        "resource_key=benchmark_evidence/ztf_dr24_labelled_cohort/benchmark_result.json"
+        in rendered
+    )
 
 
 def test_release_gate_requires_full_scientific_check_contract(tmp_path):
