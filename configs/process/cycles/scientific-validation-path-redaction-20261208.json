@@ -54,9 +54,9 @@
       "Missing benchmark manifest diagnostics now use resource_key=benchmark_registry/<benchmark_id>.",
       "Evidence artifact missing/size/hash errors use benchmark_evidence/<benchmark_id>/artifact/<index> and role; raw artifact paths are not included in the error text.",
       "Unreadable evidence-manifest errors preserve the OSError class and stable resource key without copying the exception's path text.",
-      "Regression tests cover Windows and POSIX absolute path strings in missing manifests, artifact verification, and unreadable evidence manifests.",
+      "Regression tests cover Windows and POSIX absolute path strings in missing manifests, artifact verification, unreadable evidence manifests, and unreadable benchmark result reports.",
       "The initial CI run found an UnboundLocalError in the exception handling path; the handler was consolidated so both sanitized and ordinary manifest errors follow the same fail-closed blocker path.",
-      "The latest branch head is 6d10761e376de72b8edb6ea28e6369b592502695; exact-head CI, Product Scope, Scientific Validation, and CodeQL runs are pending."
+      "The latest branch head is 21aaa6e467dde4caa4a3477b5224f83077ce8b75. It adds redaction for unreadable benchmark result reports and Windows/POSIX regression coverage. Exact-head CI, Product Scope, Scientific Validation, and CodeQL runs are in progress."
     ]
   },
   "failure_analysis": {
@@ -64,7 +64,8 @@
     "root_causes": [
       "FileNotFoundError text included the absolute benchmark registry path.",
       "EvidenceManifest.verify included artifact.path in missing, size-mismatch, and hash-mismatch messages.",
-      "Unreadable evidence-manifest OSError text could include the local path."
+      "Unreadable evidence-manifest OSError text could include the local path.",
+      "Unreadable benchmark_result.json report OSError text could also include the local path."
     ]
   },
   "knowledge_extraction": {
