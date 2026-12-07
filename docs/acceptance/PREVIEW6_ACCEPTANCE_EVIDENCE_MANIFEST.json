@@ -2,14 +2,16 @@
   "schema_version": "2.0",
   "worksheet_id": "AP-02-140503",
   "description": "Full worksheet scope manifest. All 15 worksheet claims are mandatory for Preview 6. This scope declaration does not mark any claim as implemented or passed; exact-release evidence is required before acceptance.",
-  "last_reviewed": "2026-12-03",
+  "last_reviewed": "2026-12-08",
   "claims": {
     "WKS-01": {
       "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
         "Dedicated bounded live DR24 API smoke run 46612455928 on commit b32ee26bded9006b44cd0c412205874e46b3b06d: three pinned OIDs, 417 epochs, three matching payload SHA-256 values, and a two-OID batch request. DR24 feature extraction ran; classification was NOT_EVALUATED. This was not the exact Windows build or release commit.",
-        "Windows build run 46612333388 passed on PR merge ref c3af0f123caaf1da25df201d04b129caef97885a. Its embedded DR24 live smoke was NOT_RUN."
+        "Windows build run 46612333388 passed on PR merge ref c3af0f123caaf1da25df201d04b129caef97885a. Its embedded DR24 live smoke was NOT_RUN.",
+        "PR #376 bounded DR24 source-backed probe: 129/129 requested OIDs returned, 52,347 epochs, 13/13 batches completed, and no missing OIDs. A second retrieval returned the same OID set and byte-identical epoch CSV, summary, QC, and returned-ID payload hashes. The 41-source parent sample is positional-candidate-only; this does not establish physical identity or a representative population sample.",
+        "PR #385 current head 6080f703463c0e7fe2224f5f256a4b0a845162d4: exact-head engineering CI run 47920372796 passed all eight jobs. Exact-head Scientific Validation run 47920372890 skipped source-backed provenance, immutable ALeRCE, and DR24/ALeRCE jobs. Separate source-backed run 47920364097 generated the deterministic 200-OID sample successfully; full-lightcurve retrieval and raw-preserving QC remain in progress and no artifact is available. WKS-01 remains partial."
       ],
       "evidence_requirements": [
         "dr24-live-smoke.json",
@@ -26,7 +28,9 @@
         "Dedicated StarEmbed source audit run 46615079358 on PR #340 head 50154c5cd0c97376c6eb6732d470058269e1c5eb; dataset revision 33046797fb619f93a991aa4e38a9dc36f27e2d24; five Parquet hashes verified; artifact 15471555527 SHA-256 088a7192788b09b7614e71fc0cb0b93fba8f4afccb067c51f57b83b2de47de85. Raw source FAIL (42,585 rows, 42,583 unique IDs, one within-split duplicate and one train/test leakage). Group-safe candidate is READY_FOR_FEATURE_ADAPTER with Train 27,996, Validation 3,967, Test 7,953, anom 1,039; all 7 ID and 10 OOD classes retained. Six point-quality and four duplicate-occurrence exclusions explain the -5/-1/-4 ID split deltas. Candidate not accepted; rights review and source time semantics remain open.",
         "Cross-check of StarEmbed public paper and source repository found an unresolved source-release discrepancy: paper Section III states ZTF DR23, while the repository's documented cross-match script query_csdr1_from_ztf.py sets a ZTF DR14 HATS source. This may be stale/exploratory code and does not prove the released Parquet files came from DR14; actual dataset-generation lineage is unreconciled. Paper says permissive reuse, Hugging Face card declares MIT, IRSA public-data terms are permissive, but the specific CSPVS/VizieR table licence and upstream rights chain remain to be checked. WKS-02 remains NOT VERIFIED; no training started.",
         "Pinned-source MJD range diagnostic from run 46625056659: g 58202.2578125–59829.49609375, r 58197.125–59829.515625, i 58214.359375–59341.40234375; no epoch exceeds MJD 59830 (DR14 public cutoff used by the audit). Range is compatible with DR14 and does not independently substantiate DR23. First delta_t comparison used one assumed offset and is superseded by a revised multi-alignment diagnostic. Source release lineage remains NOT_VERIFIED.",
-        "ZTF Bright Transient Survey is a candidate spectroscopic reference lane for selected extragalactic transient classes. It is not a complete 15-class cohort; dataset-specific reuse rights and immutable source snapshot are not verified."
+        "ZTF Bright Transient Survey is a candidate spectroscopic reference lane for selected extragalactic transient classes. It is not a complete 15-class cohort; dataset-specific reuse rights and immutable source snapshot are not verified.",
+        "PR #388 exact-head ALeRCE identifier audit: 123,496 archive rows across 15 catalogue classes; 117,587 lexical (source, id_source) pairs; 5,699 pairs map to multiple ALeRCE OIDs. The audit explicitly records split_key_approval=NOT_APPROVED_PENDING_SOURCE_NATIVE_ID_FIDELITY and training_approval=NOT_GRANTED.",
+        "PR #388 source-native recovery: Oh2015 1,599/1,599 rows matched source-native SDSS DR7 objID candidates with coordinate corroboration, but two published tokens remain ambiguous. Gaia DR2 30,763/32,320 rows recovered; 1,557 rows (1,506 unique tokens) unresolved; six TAP batches returned HTTP 503; two tokens remain ambiguous. Physical identity is not established."
       ],
       "evidence_requirements": [
         "approved immutable labelled dataset revision and SHA-256 hashes",
@@ -41,7 +45,8 @@
       "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
-        "strict_clean QC ran during the bounded DR24 live smoke for three pinned OIDs. This is operational evidence only; independent numerical QC validation and a complete source-quality study remain open."
+        "strict_clean QC ran during the bounded DR24 live smoke for three pinned OIDs. This is operational evidence only; independent numerical QC validation and a complete source-quality study remain open.",
+        "PR #376 raw-preserving DR24 QC diagnostic on 129 OIDs and 52,347 epochs. For 33/129 OIDs, strict_clean and likely_usable changed selected epoch counts or feature values. The policies remain diagnostic and are not production-approved; class/cadence/magnitude selection effects require independent analysis."
       ],
       "evidence_requirements": [
         "dr24-live-smoke.json",
@@ -53,7 +58,8 @@
       "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
-        "The 56-slot DR24-native feature extractor ran on three pinned OIDs in live smoke run 46612455928. Independent numerical reference validation and broad sample validation remain open."
+        "The 56-slot DR24-native feature extractor ran on three pinned OIDs in live smoke run 46612455928. Independent numerical reference validation and broad sample validation remain open.",
+        "PR #376 56-slot DR24-native feature probe: 52.8% of OID-feature cells were null. The 56-slot schema remains experimental and separate from the frozen 42-feature v0.2.0 schema. Independent numerical reference validation and broad-sample validation remain open."
       ],
       "evidence_requirements": [
         "dr24-live-smoke.json",
@@ -65,7 +71,8 @@
       "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
-        "No approved labelled cohort and no reproducible XGBoost/LightGBM comparison on the accepted cohort."
+        "No approved labelled cohort and no reproducible XGBoost/LightGBM comparison on the accepted cohort.",
+        "PR #379 three-seed StarEmbed experiment: XGBoost Macro F1 0.7871 ± 0.0068 and balanced accuracy 0.8080 ± 0.0068; LightGBM Macro F1 0.7829 ± 0.0025 and balanced accuracy 0.7812 ± 0.0026. These are exploratory seven-class catalogue-label results only. StarEmbed source-generation lineage and upstream rights remain unresolved; the candidate is not approved for training."
       ],
       "evidence_requirements": [
         "approved labelled cohort and immutable dataset manifest",
@@ -79,7 +86,8 @@
       "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
-        "Existing v0.2 calibration components do not establish calibration for a Preview 6 DR24 model."
+        "Existing v0.2 calibration components do not establish calibration for a Preview 6 DR24 model.",
+        "PR #379 exploratory StarEmbed conformal results show weak RRd coverage: 42.2–44.6% for XGBoost and 27.7–31.3% for LightGBM at target miscoverage 10%. This does not establish accepted Preview 6 calibration or uncertainty."
       ],
       "evidence_requirements": [
         "locked calibration and untouched test cohorts",
@@ -93,7 +101,8 @@
       "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
-        "No end-to-end measurable abstention evaluation for a Preview 6 model."
+        "No end-to-end measurable abstention evaluation for a Preview 6 model.",
+        "No accepted Preview 6 model has a locked calibration cohort and validated abstention policy. The weak StarEmbed RRd conformal coverage in PR #379 is exploratory and does not satisfy coverage-risk acceptance."
       ],
       "evidence_requirements": [
         "predeclared, versioned abstention/rejection policy",
@@ -106,7 +115,8 @@
       "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
-        "No distinct anomaly method with evaluation evidence."
+        "No distinct anomaly method with evaluation evidence.",
+        "PR #379 Isolation Forest OOD ROC-AUC was 0.628–0.638 on the exploratory StarEmbed experiment. This is OOD evidence only; it is not an astrophysical anomaly-detection method or independent anomaly validation."
       ],
       "evidence_requirements": [
         "distinct anomaly-detection hypothesis and method specification",
@@ -132,7 +142,8 @@
       "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
-        "No independent leakage-aware evaluation on the accepted cohort."
+        "No independent leakage-aware evaluation on the accepted cohort.",
+        "PR #378 Gaia DR4 pilot: 123/129 DR24 OID candidate rows were positionally consistent within 1 arcsec of a unique propagated Gaia candidate; six remained ambiguous and 27/554 Gaia candidates had incomplete covariance inputs. All 129 rows retained physical_identity_confirmed=false. This is cross-match evidence, not an independent labelled test cohort."
       ],
       "evidence_requirements": [
         "locked independent object-level test cohort and source revision",
@@ -147,7 +158,8 @@
       "evidence": [],
       "partial_evidence": [
         "Windows Preview 6 build run 46612333388 passed frozen self-test, WebView2 GUI smoke, installer build, silent install, launch and uninstall on the hosted runner. The build used PR merge ref c3af0f123caaf1da25df201d04b129caef97885a. Clean Park target-machine acceptance remains open.",
-        "Latest hosted Windows Preview 6 build run 46614691926 on merge commit 7fc0900809fac35cb1a1314055e5a0de949a9641, from PR #329 head 543d20906f38e8b7a9645a1b197def2bfb6afa0a. Installer SHA-256 e750dedf105506caa65d6a0a2cd035b0df7a42183395f502f07c8a9e24c80420; artifact 15470772813 archive SHA-256 e02f8c3ea11aff53bed89c2b9ec96e77cf1f19780846511224cb5d03a0797a87. Frozen self-test, installed GUI smoke, silent install/launch/uninstall PASS. Hosted runner only; target-machine acceptance open. Embedded DR24 smoke NOT_RUN; unsigned checksummed; no publication."
+        "Latest hosted Windows Preview 6 build run 46614691926 on merge commit 7fc0900809fac35cb1a1314055e5a0de949a9641, from PR #329 head 543d20906f38e8b7a9645a1b197def2bfb6afa0a. Installer SHA-256 e750dedf105506caa65d6a0a2cd035b0df7a42183395f502f07c8a9e24c80420; artifact 15470772813 archive SHA-256 e02f8c3ea11aff53bed89c2b9ec96e77cf1f19780846511224cb5d03a0797a87. Frozen self-test, installed GUI smoke, silent install/launch/uninstall PASS. Hosted runner only; target-machine acceptance open. Embedded DR24 smoke NOT_RUN; unsigned checksummed; no publication.",
+        "PR #329 is merged and provides a DR24-native feature-analysis demonstrator, Workbench Explorer, and Windows installer foundation. The feature path explicitly reports classification_status=NOT_EVALUATED. Hosted-runner build/install smoke is not clean Park target-machine acceptance."
       ],
       "evidence_requirements": [
         "Windows installer",
@@ -161,7 +173,8 @@
       "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
-        "DR24 API live smoke run 46612455928 retrieved three OIDs and completed a two-OID batch request with no missing OIDs. This does not demonstrate a shared validated classifier/model API."
+        "DR24 API live smoke run 46612455928 retrieved three OIDs and completed a two-OID batch request with no missing OIDs. This does not demonstrate a shared validated classifier/model API.",
+        "PR #329 adds a bounded DR24-native feature endpoint and Explorer action, but the normal ObservationService still uses ALeRCE by default. A complete selectable DR24-to-model GUI/API/batch path with source parity is not demonstrated."
       ],
       "evidence_requirements": [
         "dr24-live-smoke.json",
