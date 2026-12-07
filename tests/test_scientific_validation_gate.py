@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 
@@ -91,6 +92,67 @@ def test_evidence_blocker_redacts_unreadable_manifest_paths(
     assert "file unreadable (error_type=PermissionError)" in rendered
     assert (
         "resource_key=benchmark_evidence/runtime_bound/source.evidence.json"
+    ) in rendered
+
+
+@pytest.mark.parametrize(
+    ("absolute_path", "account_marker"),
+    [
+        (
+            r"C:\\Users\\PrivateUser\\AppData\\Local\\ZTF\\evidence\\benchmark_result.json",
+            "PrivateUser",
+        ),
+        (
+            "/home/private-user/.local/share/ztf/evidence/benchmark_result.json",
+            "private-user",
+        ),
+    ],
+)
+def test_release_gate_redacts_unreadable_report_paths(
+    tmp_path, monkeypatch, absolute_path, account_marker
+):
+    class FakeManifest:
+        evaluation_role = "metadata_probe"
+        ground_truth_provenance = None
+        reference_system_provenance = None
+
+        def validate_release_contract(self):
+            return []
+
+    monkeypatch.setattr(
+        "ztf_classifier.validation.gate.BenchmarkRegistry.load",
+        lambda self, benchmark_id: FakeManifest(),
+    )
+    monkeypatch.setattr(
+        "ztf_classifier.validation.gate.build_adapter_plan",
+        lambda manifest: None,
+    )
+
+    evidence_root = tmp_path / "evidence"
+    report_path = (
+        evidence_root / "ztf_dr24_labelled_cohort" / "benchmark_result.json"
+    )
+    report_path.parent.mkdir(parents=True)
+    report_path.write_text("{}", encoding="utf-8")
+    original_read_text = Path.read_text
+
+    def fail_report_read(path, *args, **kwargs):
+        if path == report_path:
+            raise PermissionError(f"Access denied: {absolute_path}")
+        return original_read_text(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", fail_report_read)
+    result = evaluate_release_gate(
+        registry_dir=tmp_path / "registry",
+        evidence_dir=evidence_root,
+    )
+    rendered = json.dumps(result)
+
+    assert account_marker not in rendered
+    assert "invalid evidence report: file unreadable" in rendered
+    assert (
+        "resource_key=benchmark_evidence/"
+        "ztf_dr24_labelled_cohort/benchmark_result.json"
     ) in rendered
 
 
