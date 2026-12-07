@@ -31,11 +31,11 @@
   ],
   "measurement": {
     "metrics": {
-      "privacy": {
+      "robustness": {
         "status": "NOT_MEASURED",
         "reason": "The regression tests and exact-head CI must pass before path-redaction behavior is accepted."
       },
-      "scientific_correctness": {
+      "correctness": {
         "status": "NOT_MEASURED",
         "reason": "This change does not alter scientific checks or model outputs."
       },
