@@ -63,6 +63,30 @@ The project dossier also mentions a 100,000-lightcurve labelled subset. Before u
 
 Do not silently expand the Preview 6 worksheet scope to 100,000 objects. Record the dossier target as a separate project deliverable until the Owner confirms its phase and counting unit.
 
+### 2.3 Recommended dataset portfolio
+
+Do not force all scientific roles into one catalogue. Use a role-separated, multi-source portfolio:
+
+| Source | Role | Decision |
+|---|---|---|
+| ZTF DR24 HATS | Raw observation source | Use for source-native light curves and QC. It does not provide class truth. |
+| BTS | Independent spectroscopic transient reference lane | Candidate for supported extragalactic transient classes after snapshot, identity, selection-function, and rights review. Not a complete 15-class training set. |
+| LEAVES DR1 | Cross-survey variable-star benchmark candidate | Conditional. Use only after source rights, identity, time-system, photometry, and taxonomy harmonization pass. |
+| StarEmbed ZTF_40k | Seven-class periodic-variable benchmark candidate | Conditional. Do not use for project training until source-generation lineage, upstream rights, and split overlap are resolved. |
+| ALeRCE v0.2 snapshot / live TAP | Historical and live reference system | Reference-only. Do not treat its labels as independent astrophysical truth. |
+| Gaia DR4 | Astrometric identity evidence | Cross-match evidence only. A positional match does not establish physical identity or class truth. |
+
+**Recommended architecture:**
+1. Acquire raw observations from DR24 HATS.
+2. Attach labels only from a source whose lineage, rights, taxonomy, and object identity are accepted.
+3. Store label origin, source revision, exact source-native identifier, label confidence, rights basis, and adjudication status for every label.
+4. Resolve aliases into conservative connected components. Keep all linked OIDs in one group until physical identity is adjudicated.
+5. Quarantine ambiguous identifiers, conflicting labels, and records with unresolved rights. Do not silently drop them from the ledger.
+6. Build Training, Validation, Calibration, and Independent Test splits from the approved identity groups. Freeze the split manifest before model tuning.
+7. Use a separate, manually adjudicated or spectroscopically supported cohort for independent evaluation. State which taxonomy classes it can and cannot validate.
+
+Do not require every source to support all 15 v0.2.0 classes. Do not silently shrink or reorder the frozen taxonomy to fit available labels. If the approved data do not support a class, report that class as unsupported and keep the acceptance gate closed until the evidence exists.
+
 ## 3. Non-negotiable controls
 
 - Preserve v0.2.0 and Preview 5.5. Do not overwrite or relabel historical artifacts.
