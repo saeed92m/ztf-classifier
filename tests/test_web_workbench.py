@@ -136,7 +136,10 @@ def test_desktop_updater_uses_authenticated_local_api_and_defaults_to_stable() -
     assert script.status_code == 200
     assert "/v1/desktop/releases?channel=" in script.text
     assert "/v1/desktop/releases/" in script.text
-    assert 'localStorage.getItem(KEY) === "preview" ? "preview" : "stable"' in script.text
+    assert (
+        'localStorage.getItem(KEY) === "preview" ? "preview" : "stable"'
+        in script.text
+    )
     assert "api.github.com" not in script.text
     assert 'crypto.subtle.digest("SHA-256"' in script.text
 
@@ -455,7 +458,6 @@ def test_desktop_installer_proxy_rejects_insecure_redirect_scheme_and_cleans_tem
     assert response.status_code == 502
     assert response.json()["code"] == "desktop_installer_host_invalid"
     assert list(temp_dir.iterdir()) == []
-
 
 
 def test_desktop_dr24_failure_and_scientific_gate_are_explicit() -> None:
