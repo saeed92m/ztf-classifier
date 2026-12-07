@@ -89,8 +89,18 @@ def evaluate_release_gate(
         if report_path.is_file():
             try:
                 report = json.loads(report_path.read_text(encoding="utf-8"))
-            except (OSError, json.JSONDecodeError) as exc:
-                manifest_blockers.append(f"invalid evidence report: {exc}")
+            except OSError as exc:
+                manifest_blockers.append(
+                    "invalid evidence report: "
+                    f"file unreadable (error_type={type(exc).__name__}) "
+                    f"(resource_key=benchmark_evidence/{benchmark_id}/benchmark_result.json)"
+                )
+            except json.JSONDecodeError as exc:
+                manifest_blockers.append(
+                    "invalid evidence report: "
+                    f"{exc.msg} (line={exc.lineno}, column={exc.colno}) "
+                    f"(resource_key=benchmark_evidence/{benchmark_id}/benchmark_result.json)"
+                )
         else:
             manifest_blockers.append("benchmark evidence report is missing")
 
