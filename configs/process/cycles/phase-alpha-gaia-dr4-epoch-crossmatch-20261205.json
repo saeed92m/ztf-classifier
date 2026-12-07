@@ -23,7 +23,7 @@
     "repository": "saeed92m/ztf-classifier",
     "branch": "ci/heavy/gaia-crossmatch/phase-alpha-asassn-41-20261205",
     "base_commit": "56f502f70e82eaa03c36dc8fa58c643a27da4917",
-    "head_commit_before_cycle_record": "b27ae6d5bdbb62e5e22c7c8f03c1c9c5745ac713",
+    "head_commit_before_cycle_record": "86418daf9228cf75c6f7a69d5e162b3779530afe",
     "pull_request": 378,
     "scientific_baseline": "v0.2.0 unchanged.",
     "desktop_baseline": "Preview 5.5 unchanged."
@@ -39,23 +39,23 @@
     "metrics": {
       "correctness": {
         "status": "NOT_MEASURED",
-        "reason": "The first Gaia DR4 query completed and produced a candidate ledger. The three-way join workflow is running; no physical identity is confirmed. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
+        "reason": "The v3 run measured three-way positional consistency for the pinned 41-source/129-OID pilot. It did not measure physical-identity correctness; all 129 rows remain unconfirmed."
       },
       "reproducibility": {
         "status": "NOT_MEASURED",
-        "reason": "Source artifact, candidate CSV, sample manifest, query text and output hashes are pinned. A retry policy is implemented for transient Gaia TAP errors. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
+        "reason": "The v3 query completed once with HTTP 200. The query text, input artifact and output hashes are pinned. A same-commit repeat is still required for a reproducibility claim."
       },
       "scientific_validity": {
         "status": "NOT_MEASURED",
-        "reason": "The source-position uncertainty and DR24 object-position epoch are not established; Gaia candidates remain positional only. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
+        "reason": "Full Gaia DR4 position/proper-motion covariance is present for 527 of 554 candidates. ASASSN-V source-position measurement uncertainty and DR24 OID position epoch remain unknown; no physical identity is confirmed."
       },
       "coverage": {
         "status": "NOT_MEASURED",
-        "reason": "The 30-arcsec cone covers the pinned 41-source pilot only; extreme proper-motion objects may be missed. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
+        "reason": "This is a 41-source pilot with a 30-arcsec Gaia cone. It does not establish full-sample coverage; extreme proper-motion objects may be missed."
       },
       "reliability": {
         "status": "NOT_MEASURED",
-        "reason": "Ambiguous Gaia candidates are retained and not auto-resolved; the three-way output is not yet inspected. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
+        "reason": "Forty sources have one Gaia candidate within 1 arcsec; one source has two. Six of 129 DR24 OID rows remain ambiguous. All associations remain positional only."
       }
     },
     "metrics_detail": {
@@ -108,6 +108,69 @@
         "gaia_dr4_crossmatch.adql": "ac467e99ec8783420ec31dc8d7f0b97e2317d0bedbaa15ff3db6c656d708b57a",
         "gaia_dr4_epoch2000_candidates.csv": "c830399824956cda1363cefbb9e9fcedc7fa63eff23a2e9b5dcdb0a5ef0a6e67",
         "gaia_dr4_epoch2000_match_summary.csv": "b8db9562085ebd84bd4affc1995cd639f436f62f5973ff0f1a0b05aaed765201"
+      },
+      "latest_gaia_workflow_run_id": 47922821592,
+      "latest_gaia_workflow_head_sha": "86418daf9228cf75c6f7a69d5e162b3779530afe",
+      "latest_gaia_artifact_id": 16106078602,
+      "latest_gaia_artifact_zip_sha256": "acbef4b8178dc366997dd466852b7b02b4cfda545254bf9c740c44e3627a3ad8",
+      "latest_gaia_schema_version": "gaia-dr4-epoch-aware-crossmatch-v3",
+      "latest_gaia_candidate_rows": 554,
+      "latest_gaia_source_rows": 41,
+      "latest_gaia_query_attempts": 1,
+      "latest_gaia_query_http_statuses": [
+        200
+      ],
+      "latest_gaia_covariance_status_counts": {
+        "COMPLETE": 527,
+        "INCOMPLETE": 27
+      },
+      "latest_gaia_covariance_incomplete_sources": 11,
+      "latest_gaia_proper_motion_applied_rows": 527,
+      "latest_gaia_reference_epoch": {
+        "julian_year": 2017.5,
+        "scale": "TCB"
+      },
+      "latest_target_epoch": {
+        "julian_year": 2000,
+        "scale": "TT"
+      },
+      "latest_gaia_candidates_within_1_arcsec": {
+        "single_candidate_sources": 40,
+        "multiple_candidate_sources": 1
+      },
+      "latest_three_way_workflow_run_id": 47922821592,
+      "latest_three_way_artifact_id": 16106078602,
+      "latest_three_way_artifact_zip_sha256": "acbef4b8178dc366997dd466852b7b02b4cfda545254bf9c740c44e3627a3ad8",
+      "latest_three_way_candidate_rows": 129,
+      "latest_three_way_source_rows": 41,
+      "latest_three_way_positional_status_counts": {
+        "THREE_WAY_POSITIONAL_CONSISTENCY_WITHIN_1_ARCSEC": 123,
+        "AMBIGUOUS_MULTIPLE_GAIA_CANDIDATES": 6
+      },
+      "latest_dr24_oid_rows_with_unique_gaia_candidate": 123,
+      "latest_dr24_oid_rows_within_1_arcsec_of_propagated_gaia_j2000": 123,
+      "latest_physical_identity_confirmed_rows": 0,
+      "latest_identity_status_counts": {
+        "NOT_CONFIRMED": 554
+      },
+      "latest_output_hashes": {
+        "dr24_oid_gaia_three_way_candidates.csv": "e9d13d6b6bd49971b5a873f058d46dca3055b47c55587486304c88fa698d72ee",
+        "dr24_oid_gaia_three_way_summary.csv": "b641c82336dc5bd5d96179c233ef2125f1f078a9fd3e2b02cb79d4a42c03d729",
+        "gaia_dr4_crossmatch.adql": "0430e3ed7bcaf6a658b282a86b780f5e5b8b7b2661e56b183097ef81d0e57115",
+        "gaia_dr4_epoch2000_candidates.csv": "f7b9a318208221f5cf1762949d2b96d8075a14dde1427224721c55e4614e4147",
+        "gaia_dr4_epoch2000_match_summary.csv": "235f0ca439138932712fb38b548070d5449b1304fafbbc07a52b0c4efd39f55e",
+        "gaia_dr4_crossmatch_manifest.json": "b33bb7d2b6278beb43c14d0abad0b772664449be727ce951c0653b6b17ff3fff"
+      },
+      "latest_source_coordinate_provenance": {
+        "coordinate_epoch": "J2000.0",
+        "coordinate_epoch_scale": "TT",
+        "coordinate_origin": "Pinned sample RA/Dec values reproduce the coordinate tokens in the ASASSN-V designation; canonical catalogue astrometric positions are not supplied in this sample.",
+        "measurement_uncertainty_status": "NOT_PROVIDED",
+        "designation_precision": {
+          "right_ascension_seconds_of_time": 0.01,
+          "declination_arcsec": 0.1,
+          "precision_is_measurement_uncertainty": false
+        }
       }
     },
     "trade_off": "The Gaia candidate search improves astrometric evidence but cannot establish physical identity without source-position uncertainty, DR24 epoch semantics and a full three-way association. The first run did not retain propagated Gaia coordinates; the current workflow adds those coordinates and the DR24 OID join."
@@ -115,7 +178,7 @@
   "validation": {
     "status": "BLOCKED",
     "scientific_gate_affected": true,
-    "blocker": "The three-way association workflow is still running. The DR24 object-position epoch and ASAS-SN source-position uncertainty are not established. No physical identity may be confirmed from positional proximity alone.",
+    "blocker": "ASASSN-V source-position measurement uncertainty and DR24 OID position epoch are not established. Twenty-seven Gaia candidates lack complete proper-motion/covariance inputs. Six DR24 OID rows remain ambiguous. No physical identity may be confirmed.",
     "evidence": [
       "Workflow 47549471858 completed successfully and returned 554 Gaia DR4 candidates for 41 sources.",
       "After proper-motion propagation, 40 sources had exactly one candidate within 1 arcsec and one source had multiple candidates within 1 arcsec.",
@@ -129,7 +192,14 @@
       "These are J2000 positional-consistency results only. DR24 OID position epoch and ASAS-SN coordinate uncertainty remain unresolved; physical_identity_confirmed remains false.",
       "The fixed final rerun completed successfully in workflow 47552521812; artifact 15946551424; ZIP SHA-256 78de8872e686bcb8ab9d9ddc41f4df517311059618e57431e371074412e34ece.",
       "The final artifact independently reproduces 129 DR24 OID rows across 41 sources: 123 rows are within 1 arcsec of a unique Gaia candidate propagated to J2000, and six rows remain ambiguous for one source.",
-      "All 129 rows retain physical_identity_confirmed=false. Gaia TAP returned HTTP 200 on the first attempt."
+      "All 129 rows retain physical_identity_confirmed=false. Gaia TAP returned HTTP 200 on the first attempt.",
+      "Latest v3 workflow 47922821592 completed successfully on head 86418daf9228cf75c6f7a69d5e162b3779530afe; artifact 16106078602; ZIP SHA-256 acbef4b8178dc366997dd466852b7b02b4cfda545254bf9c740c44e3627a3ad8.",
+      "The v3 Gaia TAP query returned HTTP 200 in one attempt and 554 candidate rows for 41 sources.",
+      "The full Gaia DR4 four-parameter position/proper-motion covariance block, including cross terms, is complete for 527 candidates; 27 candidates lack required proper-motion/covariance inputs and are marked INCOMPLETE.",
+      "Forty of 41 ASASSN-V sources have one Gaia candidate within 1 arcsec; one source has two candidates within 1 arcsec.",
+      "The three-way output contains 129 DR24 OID rows: 123 have positional consistency within 1 arcsec of a unique propagated Gaia candidate; six remain ambiguous.",
+      "All 129 three-way rows retain physical_identity_confirmed=false. The sample coordinates reproduce ASASSN-V designation tokens; source-position measurement uncertainty is not supplied.",
+      "Gaia DR4 reference epoch is recorded as TCB and the J2000.0 target epoch as TT. The Gaia data use is restricted to CC BY-NC 3.0 IGO non-commercial research with attribution."
     ]
   },
   "failure_analysis": {
@@ -139,7 +209,10 @@
       "The Gaia TAP service returned HTTP 503 on one attempt; a bounded retry policy is now implemented.",
       "One ASAS-SN source has multiple Gaia candidates within 1 arcsec and remains ambiguous.",
       "ASAS-SN source-coordinate uncertainties and DR24 OID position epochs are not established by the current artifacts.",
-      "The three-way workflow generated its full artifact but exited non-zero because main() printed obsolete report keys (source_rows/candidate_rows). The output manifest and CSVs were successfully uploaded; the summary-key defect is fixed in commit d0ac9cbb7084dd43693b441e8351e0ef7f1937fb."
+      "The three-way workflow generated its full artifact but exited non-zero because main() printed obsolete report keys (source_rows/candidate_rows). The output manifest and CSVs were successfully uploaded; the summary-key defect is fixed in commit d0ac9cbb7084dd43693b441e8351e0ef7f1937fb.",
+      "Twenty-seven Gaia candidate rows do not have the full proper-motion/covariance inputs needed for covariance propagation; they remain explicitly INCOMPLETE.",
+      "The pinned ASASSN-V source coordinates reproduce designation tokens, not a separately supplied canonical astrometric solution; measurement uncertainty is unavailable.",
+      "The Gaia DR4 source reference epoch uses TCB while the conventional J2000.0 target epoch uses TT; v3 now records and converts these scales explicitly."
     ]
   },
   "knowledge_extraction": {
@@ -151,7 +224,11 @@
       "The three-way DR24/ASAS-SN/Gaia comparison is a positional consistency test, not a physical identity proof.",
       "Gaia DR4 astrometry is used under CC BY-NC 3.0 IGO for non-commercial research with attribution.",
       "For this 41-source pilot, 123 of 129 DR24 OID rows are within 1 arcsec of the unique Gaia candidate propagated to J2000. Six OID rows are kept ambiguous because one source has multiple Gaia candidates within 1 arcsec.",
-      "The 123/129 positional-consistency result does not prove physical identity because the DR24 OID position epoch and ASAS-SN source-coordinate uncertainty are not established."
+      "The 123/129 positional-consistency result does not prove physical identity because the DR24 OID position epoch and ASAS-SN source-coordinate uncertainty are not established.",
+      "The v3 query retrieves Gaia DR4 position, proper-motion and correlation fields and propagates the full 4-parameter covariance block to J2000.0 TT.",
+      "527/554 Gaia candidates have complete covariance inputs; 27 remain incomplete because required proper-motion/covariance inputs are missing.",
+      "The v3 three-way positional result remains 123/129 within 1 arcsec and six ambiguous rows; this does not establish physical identity.",
+      "The pinned ASASSN-V coordinates are derived from designation tokens and do not provide source-coordinate measurement uncertainties."
     ]
   },
   "regression": {
@@ -161,7 +238,10 @@
       "Review the six ambiguous OID rows for the source with multiple Gaia candidates.",
       "Establish DR24 object-position epoch semantics and ASAS-SN source-coordinate uncertainty before identity decisions.",
       "Review crowded-field and multiple-candidate cases individually.",
-      "Do not use these candidate matches as confirmed training identities until the identity ledger passes."
+      "Do not use these candidate matches as confirmed training identities until the identity ledger passes.",
+      "Resolve or explicitly exclude the 27 Gaia candidates with incomplete proper-motion/covariance inputs before uncertainty-aware association scoring.",
+      "Obtain canonical ASAS-SN astrometric positions and their measurement uncertainties; designation rounding precision is not a measurement uncertainty.",
+      "Establish the DR24 OID coordinate epoch and reference-frame semantics before any physical-identity decision."
     ],
     "evidence": []
   },
@@ -171,6 +251,10 @@
     "Keep all ambiguous candidates. Never resolve ambiguity by selecting the nearest source automatically.",
     "Use Gaia DR4 astrometry only for the declared non-commercial research purpose and retain CC BY-NC 3.0 IGO attribution.",
     "No changes to the frozen v0.2.0 baseline or Preview 5.5.",
-    "No merge, release, tag or main-branch modification is authorized."
+    "No merge, release, tag or main-branch modification is authorized.",
+    "Gaia DR4 covariance is complete for 527/554 pilot candidates; 27 are explicitly incomplete.",
+    "J2000.0 is treated as TT, while Gaia DR4 ref_epoch is treated as TCB.",
+    "ASASSN-V designation coordinate tokens are not a substitute for canonical source positions or source-position measurement uncertainties.",
+    "The v3 three-way output contains 123 positional-consistency rows and six ambiguous rows; all physical identities remain unconfirmed."
   ]
 }
