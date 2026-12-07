@@ -136,10 +136,7 @@ def test_desktop_updater_uses_authenticated_local_api_and_defaults_to_stable() -
     assert script.status_code == 200
     assert "/v1/desktop/releases?channel=" in script.text
     assert "/v1/desktop/releases/" in script.text
-    assert (
-        'localStorage.getItem(KEY) === "preview" ? "preview" : "stable"'
-        in script.text
-    )
+    assert 'localStorage.getItem(KEY) === "preview" ? "preview" : "stable"' in script.text
     assert "api.github.com" not in script.text
     assert 'crypto.subtle.digest("SHA-256"' in script.text
 
@@ -264,6 +261,7 @@ def test_desktop_release_api_rejects_unknown_channel() -> None:
     client = TestClient(create_app())
     response = client.get("/v1/desktop/releases?channel=nightly")
     assert response.status_code == 422
+
 
 def _exercise_desktop_installer_download(
     monkeypatch,
