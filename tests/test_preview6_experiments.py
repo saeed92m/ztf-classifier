@@ -300,6 +300,7 @@ def test_dataset_hash_rejects_infinite_feature_values() -> None:
 
 def test_dataset_hash_rejects_non_numeric_non_null_feature_values() -> None:
     dataset = make_synthetic_dataset()
+    dataset["f1"] = dataset["f1"].astype(object)
     dataset.loc[0, "f1"] = "not-a-number"
 
     with pytest.raises(ValueError, match="Non-numeric non-null"):
