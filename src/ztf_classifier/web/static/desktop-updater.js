@@ -125,12 +125,16 @@
       panel.querySelector("#desktopLatestDate").textContent = "—";
       panel.querySelector("#desktopReleaseNotes").textContent = "Release notes appear after checking.";
       downloadButton.hidden = true;
+      downloadButton.disabled = true;
+      downloadButton.onclick = null;
       status(message, "Channel changed. Check again.", "info");
     });
 
     check.addEventListener("click", async () => {
       check.disabled = true;
       downloadButton.hidden = true;
+      downloadButton.disabled = true;
+      downloadButton.onclick = null;
       status(message, "Checking the official release service…", "info");
       try {
         const installed = await installedVersion();
@@ -148,10 +152,13 @@
           ? new Date(release.published_at).toLocaleString()
           : "Date unavailable";
         panel.querySelector("#desktopReleaseNotes").textContent = release.body || "No release notes provided.";
-        downloadButton.hidden = false;
-        downloadButton.disabled = false;
-        downloadButton.onclick = () => download(release, message, downloadButton);
-        const comparison = installed ? compareVersions(release.tag_name, installed) : null;
+          const comparison = installed ? compareVersions(release.tag_name, installed) : null;
+        const canDownload = comparison === 1 || comparison === 0;
+        downloadButton.hidden = !canDownload;
+        downloadButton.disabled = !canDownload;
+        downloadButton.onclick = canDownload
+          ? () => download(release, message, downloadButton)
+          : null;
         if (comparison === 1) {
           status(message, "Update available: " + installed + " → " + release.tag_name + ".", "success");
         } else if (comparison === 0) {
