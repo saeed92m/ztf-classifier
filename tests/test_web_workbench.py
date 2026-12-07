@@ -136,7 +136,10 @@ def test_desktop_updater_uses_authenticated_local_api_and_defaults_to_stable() -
     assert script.status_code == 200
     assert "/v1/desktop/releases?channel=" in script.text
     assert "/v1/desktop/releases/" in script.text
-    assert 'localStorage.getItem(KEY) === "preview" ? "preview" : "stable"' in script.text
+    assert (
+        'localStorage.getItem(KEY) === "preview" ? "preview" : "stable"'
+        in script.text
+    )
     assert "api.github.com" not in script.text
     assert 'crypto.subtle.digest("SHA-256"' in script.text
 
@@ -153,10 +156,15 @@ def test_desktop_theme_and_sidebar_contracts_cover_light_mode() -> None:
     assert "overflow-y: auto" in styles.text
     assert "height: calc(100vh - 78px)" in styles.text
     assert script.status_code == 200
-    assert 'window.matchMedia("(prefers-color-scheme: light)").addEventListener("change"' in script.text
+    assert (
+        'window.matchMedia("(prefers-color-scheme: light)").addEventListener("change"'
+        in script.text
+    )
 
 
-def test_desktop_updater_compares_installed_version_without_claiming_unknown_as_current() -> None:
+def test_desktop_updater_compares_installed_version_without_claiming_unknown_as_current() -> (
+    None
+):
     client = TestClient(create_app())
     script = client.get("/workbench/desktop-updater.js")
 
@@ -191,6 +199,7 @@ def test_desktop_release_api_filters_stable_and_preview_installers(monkeypatch) 
     import ztf_classifier.api.app as api_module
 
     digest = "sha256:" + ("a" * 64)
+
     def release(tag: str, prerelease: bool, name: str = "ZTF-Classifier-Setup.exe"):
         return {
             "tag_name": tag,
@@ -198,33 +207,44 @@ def test_desktop_release_api_filters_stable_and_preview_installers(monkeypatch) 
             "prerelease": prerelease,
             "published_at": "2026-11-27T08:00:00Z",
             "body": "Release notes",
-            "assets": [{
-                "name": name,
-                "size": 1024,
-                "digest": digest,
-                "browser_download_url": (
-                    "https://github.com/saeed92m/ztf-classifier/releases/download/"
-                    + tag + "/" + name
-                ),
-            }],
+            "assets": [
+                {
+                    "name": name,
+                    "size": 1024,
+                    "digest": digest,
+                    "browser_download_url": (
+                        "https://github.com/saeed92m/ztf-classifier/releases/download/"
+                        + tag
+                        + "/"
+                        + name
+                    ),
+                }
+            ],
         }
 
     payload = [
         release("v4.0.0-preview.1", True),
         release("v3.0.0", False),
         release("v2.0.0", False, "ztf_classifier.whl"),
-        {**release("v1.0.0", False), "assets": [{
-            "name": "ZTF-Classifier-Setup.exe",
-            "size": 1024,
-            "browser_download_url": "https://github.com/saeed92m/ztf-classifier/releases/download/v1.0.0/setup.exe",
-        }]},
+        {
+            **release("v1.0.0", False),
+            "assets": [
+                {
+                    "name": "ZTF-Classifier-Setup.exe",
+                    "size": 1024,
+                    "browser_download_url": "https://github.com/saeed92m/ztf-classifier/releases/download/v1.0.0/setup.exe",
+                }
+            ],
+        },
     ]
 
     class FakeResponse:
         def __enter__(self):
             return self
+
         def __exit__(self, *_args):
             return None
+
         def read(self):
             return json.dumps(payload).encode("utf-8")
 
@@ -244,8 +264,6 @@ def test_desktop_release_api_rejects_unknown_channel() -> None:
     client = TestClient(create_app())
     response = client.get("/v1/desktop/releases?channel=nightly")
     assert response.status_code == 422
-
-
 
 def _exercise_desktop_installer_download(
     monkeypatch,
