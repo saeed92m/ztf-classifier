@@ -15,7 +15,8 @@
         "Exact-head source-backed run 47920364097 completed successfully on PR #385 head 6080f703463c0e7fe2224f5f256a4b0a845162d4. The v3 sample contains 200 OIDs in 200 unique order-3 HEALPix strata, seed 20261205, from 619 available strata; no empty or failed strata. Sampling frame is ngoodobsrel > 0, with no prevalence weights.",
         "Run 47920364097 retrieved 200/200 OIDs in 20/20 batches and 15,494 epochs. No missing OIDs, epoch-count mismatches, filtercode/filterid mismatches, zero-epoch OIDs, or ngoodobsrel-exceeds-payload OIDs were reported. No row filtering was performed.",
         "Artifact 16112150153 (ZIP SHA-256 4be24aa8940889f18ced4bc71b821f9d1d7f3f73ff78f873f47b59f0665e7218) was downloaded and independently checked. The internal epoch CSV, QC JSON, summary JSON, and sample manifest hashes match the retrieval manifest. The sample and QC reports explicitly state diagnostic-only, physical_identity_confirmed=false, classification_status=NOT_EVALUATED, and scientific_status=COMPLETE_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL.",
-        "The 200-OID run repeatedly emitted an LSDB warning that the estimated catalog size is 8.0 GB. The bounded retrieval completed, but peak memory was not recorded. A second source-backed run on the same commit is still required; no WKS-01 PASS is claimed."
+        "The 200-OID run repeatedly emitted an LSDB warning that the estimated catalog size is 8.0 GB. The bounded retrieval completed, but peak memory was not recorded. A second source-backed run on the same commit is still required; no WKS-01 PASS is claimed.",
+        "A reproducible artifact audit is recorded in docs/scientific/evidence/DR24_SKY_STRATIFIED_200_QC_AUDIT_2026-12-08.md. It includes the source URI, sample design, runtime, exact artifact/internal hashes, retrieval counts, raw-preserving QC counts, limitations, and same-commit repeat requirement."
       ],
       "evidence_requirements": [
         "dr24-live-smoke.json",
