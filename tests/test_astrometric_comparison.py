@@ -100,7 +100,9 @@ def test_propagation_uses_proper_motion_and_records_covariance_assumptions() -> 
     assert result.position_covariance is not None
     assert result.position_covariance.east_east == pytest.approx(20.0)
     assert result.position_covariance.north_north == pytest.approx(20.0)
-    assert any("cross-covariance is not modelled" in item for item in result.assumptions)
+    assert any(
+        "cross-covariance is not modelled" in item for item in result.assumptions
+    )
 
 
 def test_propagated_uncertainty_is_not_claimed_without_both_covariance_inputs() -> None:
