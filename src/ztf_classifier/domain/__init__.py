@@ -6,6 +6,7 @@ from ztf_classifier.domain.astrometry import (
     AstrometricState,
     PropagatedAstrometry,
     TangentPlaneCovariance,
+    TangentPlaneCrossCovariance,
     compare_astrometry,
     propagate_astrometry,
 )
@@ -28,6 +29,7 @@ __all__ = [
     "AstrometricState",
     "PropagatedAstrometry",
     "TangentPlaneCovariance",
+    "TangentPlaneCrossCovariance",
     "compare_astrometry",
     "propagate_astrometry",
     "AssociationEvidence",
