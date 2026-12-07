@@ -144,7 +144,7 @@ def test_covariance_propagation_includes_position_motion_cross_terms() -> None:
     assert result.position_covariance.north_north == pytest.approx(23.2)
 
 
-def test_propagated_uncertainty_is_not_claimed_without_both_covariance_inputs() -> None:
+def test_propagated_uncertainty_requires_position_motion_and_cross_covariance() -> None:
     state = _state(
         "incomplete-covariance",
         pm_east=10.0,
