@@ -267,19 +267,23 @@ def _exercise_desktop_installer_download(
         "https://github.com/saeed92m/ztf-classifier/releases/download/"
         "v3.0.0/ZTF-Classifier-Setup.exe"
     )
-    release_payload = [{
-        "tag_name": "v3.0.0",
-        "draft": False,
-        "prerelease": False,
-        "published_at": "2026-11-27T08:00:00Z",
-        "body": "Release notes",
-        "assets": [{
-            "name": "ZTF-Classifier-Setup.exe",
-            "size": published_size,
-            "digest": published_digest,
-            "browser_download_url": asset_url,
-        }],
-    }]
+    release_payload = [
+        {
+            "tag_name": "v3.0.0",
+            "draft": False,
+            "prerelease": False,
+            "published_at": "2026-11-27T08:00:00Z",
+            "body": "Release notes",
+            "assets": [
+                {
+                    "name": "ZTF-Classifier-Setup.exe",
+                    "size": published_size,
+                    "digest": published_digest,
+                    "browser_download_url": asset_url,
+                }
+            ],
+        }
+    ]
 
     class FakeResponse:
         def __init__(self, data: bytes, url: str | None = None):
@@ -322,9 +326,7 @@ def _exercise_desktop_installer_download(
         "NamedTemporaryFile",
         named_temporary_file,
     )
-    response = TestClient(create_app()).get(
-        "/v1/desktop/releases/v3.0.0/installer"
-    )
+    response = TestClient(create_app()).get("/v1/desktop/releases/v3.0.0/installer")
     return response, tmp_path
 
 
@@ -422,7 +424,6 @@ def test_desktop_installer_proxy_rejects_truncated_body_and_cleans_temp_file(
     assert list(temp_dir.iterdir()) == []
 
 
-
 def test_desktop_installer_proxy_rejects_insecure_redirect_scheme_and_cleans_temp_file(
     monkeypatch, tmp_path
 ) -> None:
@@ -451,16 +452,24 @@ def test_desktop_dr24_failure_and_scientific_gate_are_explicit() -> None:
     assert script.status_code == 200
     assert styles.status_code == 200
     assert validation.status_code == 200
-    navigation = script.text.split("const desktopNavigationOrder = [", 1)[1].split("];", 1)[0]
+    navigation = script.text.split("const desktopNavigationOrder = [", 1)[1].split(
+        "];", 1
+    )[0]
     assert navigation.index('"workspaces"') < navigation.index('"dr24"')
     assert 'class="secondary-button dr24-export-button"' in script.text
     assert "error.requestId" in script.text
     assert "missing_oids: null" in script.text
     assert "Missing OIDs are unknown" in script.text
-    assert "const hasReturnedRecords = records.length > 0 && returned.length > 0;" in script.text
-    assert "if (currentExportButton) currentExportButton.disabled = !hasReturnedRecords;" in script.text
+    assert (
+        "const hasReturnedRecords = records.length > 0 && returned.length > 0;"
+        in script.text
+    )
+    assert (
+        "if (currentExportButton) currentExportButton.disabled = !hasReturnedRecords;"
+        in script.text
+    )
     assert "Previous successful result for OIDs " in script.text
-    assert 'Boolean(desktopRawExport?.source_payload?.records?.length)' in script.text
+    assert "Boolean(desktopRawExport?.source_payload?.records?.length)" in script.text
     assert "No returned records · export unavailable." in script.text
     assert "Product validation gate" in script.text
     assert "External reproduction evidence" in script.text
@@ -469,16 +478,21 @@ def test_desktop_dr24_failure_and_scientific_gate_are_explicit() -> None:
     assert "#dr24ExportButton:disabled" in styles.text
 
 
-def test_desktop_dr24_session_is_retained_across_navigation_and_scoped_to_workspace() -> None:
+def test_desktop_dr24_session_is_retained_across_navigation_and_scoped_to_workspace() -> (
+    None
+):
     client = TestClient(create_app())
     script = client.get("/workbench/app.js")
 
     assert script.status_code == 200
     assert "const desktopDr24Sessions = new Map();" in script.text
     assert "function activateDesktopDr24Session(workspaceId)" in script.text
-    assert 'await syncDesktopDr24Session();' in script.text
+    assert "await syncDesktopDr24Session();" in script.text
     assert "targetSession.resultsHtml = resultsHtml;" in script.text
-    assert "targetSession.provenanceText = JSON.stringify(provenance, null, 2);" in script.text
+    assert (
+        "targetSession.provenanceText = JSON.stringify(provenance, null, 2);"
+        in script.text
+    )
     assert "const targetWorkspaceId = desktopActiveWorkspaceId;" in script.text
     assert "const targetSession = session;" in script.text
     assert "targetSession !== desktopDr24Sessions.get(targetWorkspaceId)" in script.text
@@ -491,9 +505,9 @@ def test_desktop_dr24_session_is_retained_across_navigation_and_scoped_to_worksp
     load_raw = script.text.split("async function loadRaw()", 1)[1].split(
         "function renderRecord", 1
     )[0]
-    assert load_raw.index("const targetWorkspaceId = desktopActiveWorkspaceId;") < load_raw.index(
-        "await fetchJson(\"/v1/workspaces/active\")"
-    )
+    assert load_raw.index(
+        "const targetWorkspaceId = desktopActiveWorkspaceId;"
+    ) < load_raw.index('await fetchJson("/v1/workspaces/active")')
     assert "currentWorkspaceId !== targetWorkspaceId" in load_raw
 
     dr24_view = script.text.split("async function loadDR24Explorer()", 1)[1].split(
