@@ -1,6 +1,7 @@
 import pandas as pd
 
 from scripts.experimental.crossmatch_gaia_dr4_epoch import (
+    astrometric_covariance_to_epoch,
     build_adql,
     match_sources,
     propagate_to_epoch,
@@ -40,8 +41,75 @@ def test_build_adql_uses_all_source_cones_and_requested_radius():
     ]
     query = build_adql(sources, 30.0)
     assert "gaiadr4.gaia_source" in query
+    assert "g.ra_pmra_corr" in query
+    assert "g.dec_pmdec_corr" in query
+    assert "g.pmra_pmdec_corr" in query
     assert query.count("CIRCLE('ICRS'") == 2
     assert "0.008333333333" in query
+
+
+def test_astrometric_covariance_propagates_full_gaia_covariance_block():
+    row = {
+        "ra_error": 0.2,
+        "dec_error": 0.3,
+        "ra_dec_corr": 0.5,
+        "pmra_error": 0.4,
+        "pmdec_error": 0.5,
+        "ra_pmra_corr": 0.1,
+        "ra_pmdec_corr": 0.2,
+        "dec_pmra_corr": 0.3,
+        "dec_pmdec_corr": 0.4,
+        "pmra_pmdec_corr": 0.25,
+        "ref_epoch": 2016.0,
+    }
+    result = astrometric_covariance_to_epoch(row, target_epoch=2000.0)
+
+    assert result["status"] == "COMPLETE"
+    propagated = result["propagated_position_covariance"]
+    assert propagated[0, 0] == pytest.approx(
+        0.04 + 256 * 0.16 + 2 * -16 * 0.2 * 0.4 * 0.1
+    )
+    assert propagated[1, 1] == pytest.approx(
+        0.09 + 256 * 0.25 + 2 * -16 * 0.3 * 0.5 * 0.4
+    )
+
+
+def test_astrometric_covariance_is_incomplete_when_correlation_terms_are_missing():
+    row = {
+        "ra_error": 0.2,
+        "dec_error": 0.3,
+        "ra_dec_corr": 0.0,
+        "pmra_error": 0.4,
+        "pmdec_error": 0.5,
+        "ra_pmra_corr": None,
+        "ra_pmdec_corr": 0.0,
+        "dec_pmra_corr": 0.0,
+        "dec_pmdec_corr": 0.0,
+        "pmra_pmdec_corr": 0.0,
+        "ref_epoch": 2016.0,
+    }
+    result = astrometric_covariance_to_epoch(row, target_epoch=2000.0)
+
+    assert result == {"status": "INCOMPLETE"}
+
+
+def test_astrometric_covariance_rejects_invalid_correlation_coefficients():
+    row = {
+        "ra_error": 0.2,
+        "dec_error": 0.3,
+        "ra_dec_corr": 1.5,
+        "pmra_error": 0.4,
+        "pmdec_error": 0.5,
+        "ra_pmra_corr": 0.0,
+        "ra_pmdec_corr": 0.0,
+        "dec_pmra_corr": 0.0,
+        "dec_pmdec_corr": 0.0,
+        "pmra_pmdec_corr": 0.0,
+        "ref_epoch": 2016.0,
+    }
+    result = astrometric_covariance_to_epoch(row, target_epoch=2000.0)
+
+    assert result == {"status": "INVALID"}
 
 
 def test_match_sources_keeps_multiple_candidates_as_ambiguous():
@@ -59,6 +127,12 @@ def test_match_sources_keeps_multiple_candidates_as_ambiguous():
                 "dec": 20.0,
                 "ra_error": 0.2,
                 "dec_error": 0.2,
+                "ra_dec_corr": 0.0,
+                "ra_pmra_corr": 0.0,
+                "ra_pmdec_corr": 0.0,
+                "dec_pmra_corr": 0.0,
+                "dec_pmdec_corr": 0.0,
+                "pmra_pmdec_corr": 0.0,
                 "parallax": 1.0,
                 "parallax_error": 0.1,
                 "pmra": 0.0,
@@ -74,6 +148,12 @@ def test_match_sources_keeps_multiple_candidates_as_ambiguous():
                 "dec": 20.0,
                 "ra_error": 0.2,
                 "dec_error": 0.2,
+                "ra_dec_corr": 0.0,
+                "ra_pmra_corr": 0.0,
+                "ra_pmdec_corr": 0.0,
+                "dec_pmra_corr": 0.0,
+                "dec_pmdec_corr": 0.0,
+                "pmra_pmdec_corr": 0.0,
                 "parallax": 1.1,
                 "parallax_error": 0.1,
                 "pmra": 0.0,
