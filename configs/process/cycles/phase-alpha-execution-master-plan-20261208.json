@@ -60,6 +60,7 @@
     "Record exact current evidence, blockers, dependencies, owner actions, and fail-closed exit gates.",
     "Separate classification, calibration, abstention, OOD, anomaly detection, novelty prioritization, and SHAP claims.",
     "Refresh the Preview 6 evidence manifest with current partial evidence without promoting any WKS claim to accepted evidence.",
+    "Refresh the Phase Alpha scientific claim/evidence matrix with exact-head evidence while preserving every audited status and acceptance requirement.",
     "Clarify the HATS-primary / Zubercal-supplementary source architecture and keep the 100,000-lightcurve dossier target separate until its counting unit and phase are confirmed.",
     "Preserve the distinction between software tests, source-backed experiments, physical identity, and scientific acceptance."
   ],
@@ -94,7 +95,8 @@
       "The plan preserves the CPVS discrepancy as a separate unresolved audit and preserves the v0.2.0 baseline.",
       "The plan records that the default ObservationService still uses ALeRCE and that the separate DR24 native path is not a validated DR24-to-model workflow.",
       "The plan records the 100,000-lightcurve dossier target as a separate deliverable with an unresolved unit definition; the 200-OID and 129-OID bounded probes do not satisfy that target.",
-      "Updated docs/acceptance/PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json and set last_reviewed=2026-12-08. Added current partial evidence to WKS-01 through WKS-08, WKS-10, WKS-11, and WKS-12. Kept every WKS status IN_SCOPE, every accepted evidence array empty, and all acceptance requirements unchanged."
+      "Updated docs/acceptance/PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json and set last_reviewed=2026-12-08. Added current partial evidence to WKS-01 through WKS-08, WKS-10, WKS-11, and WKS-12. Kept every WKS status IN_SCOPE, every accepted evidence array empty, and all acceptance requirements unchanged.",
+      "Added an Exact-head evidence refresh dated 2026-12-08 to docs/scientific/PHASE_ALPHA_CLAIM_EVIDENCE_MATRIX.md. It records PR #376, #378, #379, #385, #388, and #398 evidence, preserves all audited scientific statuses, and states that no WKS claim is promoted to PASS."
     ]
   },
   "failure_analysis": {
