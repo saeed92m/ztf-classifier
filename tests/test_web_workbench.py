@@ -171,6 +171,20 @@ def test_desktop_updater_compares_installed_version_without_claiming_unknown_as_
     assert "void installedVersion().then(version =>" in script.text
 
 
+def test_desktop_updater_fails_closed_for_downgrade_and_unknown_versions() -> None:
+    client = TestClient(create_app())
+    script = client.get("/workbench/desktop-updater.js")
+
+    assert script.status_code == 200
+    assert "const canDownload = comparison === 1 || comparison === 0;" in script.text
+    assert "downloadButton.hidden = !canDownload;" in script.text
+    assert "downloadButton.disabled = !canDownload;" in script.text
+    assert "downloadButton.onclick = canDownload" in script.text
+    assert "comparison === -1" in script.text
+    assert "Installed version is unavailable" in script.text
+    assert "version format is not supported. No comparison was made." in script.text
+
+
 def test_desktop_release_api_filters_stable_and_preview_installers(monkeypatch) -> None:
     import json
 
