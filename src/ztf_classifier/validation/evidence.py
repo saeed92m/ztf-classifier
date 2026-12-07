@@ -138,9 +138,7 @@ class EvidenceManifest:
             errors.append("evidence is not declared immutable")
         for index, artifact in enumerate(self.artifacts):
             path = root / artifact.path
-            resource_key = (
-                f"benchmark_evidence/{self.benchmark_id}/artifact/{index}"
-            )
+            resource_key = f"benchmark_evidence/{self.benchmark_id}/artifact/{index}"
             if not path.is_file():
                 errors.append(
                     f"artifact missing: resource_key={resource_key} role={artifact.role}"
