@@ -55,7 +55,7 @@
       "Older, unavailable, or unsupported version comparisons keep the download action hidden and disabled.",
       "A new check and channel change clear the previous click handler and disabled state.",
       "A regression test asserts the fail-closed source contract.",
-      "The first exact-head CI attempt failed Ruff formatting; formatting was corrected. The current head is 7f6f30677bf4c7e645a00695fa62ef5488f59542.",
+      "The first exact-head CI attempt failed Ruff formatting. The subsequent attempt still reported one assertion-layout and blank-line formatting issue; both were corrected in commit 4cbc4d6d18aaf2182221bfbe1164ff1a5a65f5e8. The latest exact PR head is 4cbc4d6d18aaf2182221bfbe1164ff1a5a65f5e8; its CI and Windows build are queued.",
       "The latest exact-head CI, Product Scope Audit, Scientific Validation, CodeQL, and Windows Desktop Preview Build runs are pending."
     ]
   },
