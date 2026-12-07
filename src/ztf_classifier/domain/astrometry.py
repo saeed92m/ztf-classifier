@@ -54,6 +54,35 @@ class TangentPlaneCovariance:
 
 
 @dataclass(frozen=True)
+class TangentPlaneCrossCovariance:
+    """Position/proper-motion cross-covariance in mas^2/year.
+
+    Values are ordered as east-east, east-north, north-east, north-north.
+    This matrix is not symmetric in general.
+    """
+
+    east_east: float
+    east_north: float
+    north_east: float
+    north_north: float
+
+    def __post_init__(self) -> None:
+        values = (
+            self.east_east,
+            self.east_north,
+            self.north_east,
+            self.north_north,
+        )
+        if any(
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not isfinite(value)
+            for value in values
+        ):
+            raise ValueError("cross-covariance terms must be finite numbers.")
+
+
+@dataclass(frozen=True)
 class AstrometricState:
     """One catalogue astrometric solution with explicit epoch and provenance."""
 
@@ -67,6 +96,7 @@ class AstrometricState:
     proper_motion_east_mas_per_year: float | None = None
     proper_motion_north_mas_per_year: float | None = None
     proper_motion_covariance: TangentPlaneCovariance | None = None
+    position_pm_cross_covariance: TangentPlaneCrossCovariance | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.catalog_entry, CatalogEntryRef):
@@ -81,6 +111,23 @@ class AstrometricState:
             raise TypeError(
                 "proper_motion_covariance must be a TangentPlaneCovariance."
             )
+        if self.position_pm_cross_covariance is not None:
+            if not isinstance(
+                self.position_pm_cross_covariance, TangentPlaneCrossCovariance
+            ):
+                raise TypeError(
+                    "position_pm_cross_covariance must be a "
+                    "TangentPlaneCrossCovariance."
+                )
+            if (
+                self.position_covariance is None
+                or self.proper_motion_covariance is None
+                or pm_values[0] is None
+            ):
+                raise ValueError(
+                    "position/proper-motion cross-covariance requires position "
+                    "and proper-motion covariance and proper-motion components."
+                )
         if (
             isinstance(self.ra_deg, bool)
             or not isinstance(self.ra_deg, (int, float))
@@ -164,6 +211,8 @@ class AstrometricComparison:
         "A positional score is not a calibrated match probability.",
         "A positional score does not confirm physical-source identity.",
         "The covariance comparison uses a local tangent-plane approximation.",
+        "Covariance bases are not rotated for widely separated coordinates.",
+        "Parallax, radial velocity and perspective acceleration are not modelled.",
     )
     assumptions: tuple[str, ...] = ()
 
@@ -220,22 +269,35 @@ def propagate_astrometry(
     if (
         state.position_covariance is not None
         and state.proper_motion_covariance is not None
+        and state.position_pm_cross_covariance is not None
     ):
         position = state.position_covariance
         motion = state.proper_motion_covariance
+        cross = state.position_pm_cross_covariance
         covariance = TangentPlaneCovariance(
-            east_east=position.east_east + delta_years**2 * motion.east_east,
-            east_north=position.east_north + delta_years**2 * motion.east_north,
-            north_north=position.north_north + delta_years**2 * motion.north_north,
+            east_east=(
+                position.east_east
+                + 2.0 * delta_years * cross.east_east
+                + delta_years**2 * motion.east_east
+            ),
+            east_north=(
+                position.east_north
+                + delta_years * (cross.east_north + cross.north_east)
+                + delta_years**2 * motion.east_north
+            ),
+            north_north=(
+                position.north_north
+                + 2.0 * delta_years * cross.north_north
+                + delta_years**2 * motion.north_north
+            ),
         )
         assumptions.append(
-            "Position/proper-motion cross-covariance is not modelled; "
-            "independent-error propagation is used."
+            "Covariance propagation uses a first-order local tangent-plane model."
         )
     else:
         assumptions.append(
-            "Propagated positional covariance is unavailable because complete "
-            "position and proper-motion covariance inputs were not supplied."
+            "Propagated positional covariance is unavailable because the full "
+            "position, proper-motion and cross-covariance inputs were not supplied."
         )
 
     return PropagatedAstrometry(
