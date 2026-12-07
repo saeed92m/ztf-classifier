@@ -26,7 +26,7 @@ def test_release_gate_fails_closed_when_evidence_is_missing(tmp_path):
     ("absolute_path", "account_marker"),
     [
         (
-            r"C:\\Users\\PrivateUser\\AppData\\Local\\ZTF\\benchmarks\\missing.json",
+            r"C:\Users\PrivateUser\AppData\Local\ZTF\benchmarks\missing.json",
             "PrivateUser",
         ),
         (
