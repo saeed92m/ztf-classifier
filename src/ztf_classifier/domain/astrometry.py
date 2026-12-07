@@ -17,6 +17,8 @@ from astropy.time import Time
 
 from ztf_classifier.domain.source_identity import CatalogEntryRef
 
+_VALID_TIME_SCALES = {"tai", "tcb", "tcg", "tdb", "tt", "ut1", "utc"}
+
 
 @dataclass(frozen=True)
 class TangentPlaneCovariance:
@@ -92,6 +94,7 @@ class AstrometricState:
     dec_deg: float
     coordinate_frame: str
     reference_epoch_jyear: float
+    reference_epoch_scale: str
     provenance_ref: str
     position_covariance: TangentPlaneCovariance | None = None
     proper_motion_east_mas_per_year: float | None = None
@@ -134,6 +137,11 @@ class AstrometricState:
             or not isfinite(self.reference_epoch_jyear)
         ):
             raise ValueError("reference_epoch_jyear must be finite.")
+        if (
+            not isinstance(self.reference_epoch_scale, str)
+            or self.reference_epoch_scale.lower() not in _VALID_TIME_SCALES
+        ):
+            raise ValueError("reference_epoch_scale must be a supported Astropy time scale.")
         if not isinstance(self.provenance_ref, str) or not self.provenance_ref.strip():
             raise ValueError("provenance_ref must be a non-empty string.")
 
@@ -229,6 +237,7 @@ class PropagatedAstrometry:
 
     catalog_entry: CatalogEntryRef
     target_epoch_jyear: float
+    target_epoch_scale: str
     ra_deg: float
     dec_deg: float
     position_covariance: TangentPlaneCovariance | None
@@ -243,6 +252,7 @@ class AstrometricComparison:
     left_entry: CatalogEntryRef
     right_entry: CatalogEntryRef
     target_epoch_jyear: float
+    target_epoch_scale: str
     separation_arcsec: float
     mahalanobis_squared: float | None
     status: AstrometricComparisonStatus
@@ -260,6 +270,7 @@ class AstrometricComparison:
 def propagate_astrometry(
     state: AstrometricState,
     target_epoch_jyear: float,
+    target_epoch_scale: str,
 ) -> PropagatedAstrometry:
     """Propagate an ICRS position to a requested Julian year.
 
@@ -275,11 +286,28 @@ def propagate_astrometry(
     ):
         raise ValueError("target_epoch_jyear must be finite.")
 
-    delta_years = float(target_epoch_jyear - state.reference_epoch_jyear)
+    if (
+        not isinstance(target_epoch_scale, str)
+        or target_epoch_scale.lower() not in _VALID_TIME_SCALES
+    ):
+        raise ValueError("target_epoch_scale must be a supported Astropy time scale.")
+
+    reference_time = Time(
+        state.reference_epoch_jyear,
+        format="jyear",
+        scale=state.reference_epoch_scale.lower(),
+    )
+    target_time = Time(
+        target_epoch_jyear,
+        format="jyear",
+        scale=target_epoch_scale.lower(),
+    )
+    delta_years = float((target_time - reference_time).to_value(u.yr))
     if abs(delta_years) < 1e-12:
         return PropagatedAstrometry(
             catalog_entry=state.catalog_entry,
             target_epoch_jyear=float(target_epoch_jyear),
+            target_epoch_scale=target_epoch_scale.lower(),
             ra_deg=float(state.ra_deg),
             dec_deg=float(state.dec_deg),
             position_covariance=state.position_covariance,
@@ -296,13 +324,11 @@ def propagate_astrometry(
         ra=state.ra_deg * u.deg,
         dec=state.dec_deg * u.deg,
         frame="icrs",
-        obstime=Time(state.reference_epoch_jyear, format="jyear"),
+        obstime=reference_time,
         pm_ra_cosdec=state.proper_motion_east_mas_per_year * u.mas / u.yr,
         pm_dec=state.proper_motion_north_mas_per_year * u.mas / u.yr,
     )
-    propagated = coordinate.apply_space_motion(
-        new_obstime=Time(target_epoch_jyear, format="jyear")
-    )
+    propagated = coordinate.apply_space_motion(new_obstime=target_time)
 
     covariance = None
     assumptions: list[str] = []
@@ -343,6 +369,7 @@ def propagate_astrometry(
     return PropagatedAstrometry(
         catalog_entry=state.catalog_entry,
         target_epoch_jyear=float(target_epoch_jyear),
+        target_epoch_scale=target_epoch_scale.lower(),
         ra_deg=float(propagated.ra.to_value(u.deg) % 360.0),
         dec_deg=float(propagated.dec.to_value(u.deg)),
         position_covariance=covariance,
@@ -355,10 +382,15 @@ def compare_astrometry(
     left: AstrometricState,
     right: AstrometricState,
     target_epoch_jyear: float,
+    target_epoch_scale: str,
 ) -> AstrometricComparison:
     """Compare two positions at one epoch without deciding source identity."""
-    left_at_epoch = propagate_astrometry(left, target_epoch_jyear)
-    right_at_epoch = propagate_astrometry(right, target_epoch_jyear)
+    left_at_epoch = propagate_astrometry(
+        left, target_epoch_jyear, target_epoch_scale
+    )
+    right_at_epoch = propagate_astrometry(
+        right, target_epoch_jyear, target_epoch_scale
+    )
 
     left_coordinate = SkyCoord(
         ra=left_at_epoch.ra_deg * u.deg,
@@ -385,6 +417,7 @@ def compare_astrometry(
             left_entry=left.catalog_entry,
             right_entry=right.catalog_entry,
             target_epoch_jyear=float(target_epoch_jyear),
+            target_epoch_scale=target_epoch_scale.lower(),
             separation_arcsec=separation_arcsec,
             mahalanobis_squared=None,
             status=AstrometricComparisonStatus.INSUFFICIENT_UNCERTAINTY,
