@@ -139,7 +139,7 @@ def test_covariance_propagation_includes_position_motion_cross_terms() -> None:
             0.1, 0.2, 0.3, 0.4
         ),
     )
-    result = propagate_astrometry(state, 2020.0)
+    result = propagate_astrometry(state, 2020.0, "tcb")
 
     assert result.position_covariance is not None
     assert result.position_covariance.east_east == pytest.approx(20.8)
@@ -155,7 +155,7 @@ def test_propagated_uncertainty_requires_position_motion_and_cross_covariance() 
         position_covariance=TangentPlaneCovariance(4.0, 0.0, 4.0),
         pm_covariance=TangentPlaneCovariance(1.0, 0.0, 1.0),
     )
-    result = propagate_astrometry(state, 2020.0)
+    result = propagate_astrometry(state, 2020.0, "tcb")
 
     assert result.position_covariance is None
     assert any("unavailable" in item for item in result.assumptions)
@@ -183,7 +183,7 @@ def test_comparison_returns_separation_and_raw_mahalanobis_score() -> None:
 def test_comparison_fails_closed_when_uncertainty_is_missing() -> None:
     left = _state("left-no-error")
     right = _state("right-no-error", ra_deg=10.0001)
-    result = compare_astrometry(left, right, 2016.0)
+    result = compare_astrometry(left, right, 2016.0, "tcb")
 
     assert result.status is AstrometricComparisonStatus.INSUFFICIENT_UNCERTAINTY
     assert result.mahalanobis_squared is None
@@ -194,7 +194,7 @@ def test_comparison_does_not_invert_singular_covariance() -> None:
     covariance = TangentPlaneCovariance(0.0, 0.0, 0.0)
     left = _state("left-singular", position_covariance=covariance)
     right = _state("right-singular", position_covariance=covariance)
-    result = compare_astrometry(left, right, 2016.0)
+    result = compare_astrometry(left, right, 2016.0, "tcb")
 
     assert result.status is AstrometricComparisonStatus.SINGULAR_COVARIANCE
     assert result.mahalanobis_squared is None
@@ -205,4 +205,4 @@ def test_comparison_requires_motion_for_epoch_alignment() -> None:
     right = _state("right-epoch", epoch=2018.0)
 
     with pytest.raises(ValueError, match="proper motion is required"):
-        compare_astrometry(left, right, 2020.0)
+        compare_astrometry(left, right, 2020.0, "tcb")
