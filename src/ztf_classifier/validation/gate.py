@@ -225,10 +225,7 @@ def _evidence_blockers(benchmark_id: str, evidence_root: Path) -> list[str]:
                 valid = True
         except (OSError, ValueError, json.JSONDecodeError) as exc:
             if isinstance(exc, OSError):
-                detail = (
-                    "file unreadable "
-                    f"(error_type={type(exc).__name__})"
-                )
+                detail = f"file unreadable (error_type={type(exc).__name__})"
             else:
                 detail = str(exc)
             errors.append(
