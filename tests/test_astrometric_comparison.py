@@ -77,6 +77,20 @@ def test_epoch_change_requires_proper_motion() -> None:
         propagate_astrometry(_state("no-pm"), 2020.0)
 
 
+def test_joint_position_motion_covariance_must_be_positive_semidefinite() -> None:
+    with pytest.raises(ValueError, match="joint position/proper-motion covariance"):
+        _state(
+            "invalid-joint-covariance",
+            pm_east=10.0,
+            pm_north=5.0,
+            position_covariance=TangentPlaneCovariance(1.0, 0.0, 1.0),
+            pm_covariance=TangentPlaneCovariance(1.0, 0.0, 1.0),
+            position_pm_cross_covariance=TangentPlaneCrossCovariance(
+                2.0, 0.0, 0.0, 2.0
+            ),
+        )
+
+
 def test_propagation_preserves_position_at_same_epoch_without_proper_motion() -> None:
     state = _state("same-epoch", ra_deg=10.0, dec_deg=20.0)
     result = propagate_astrometry(state, 2016.0)
@@ -107,7 +121,7 @@ def test_propagation_uses_proper_motion_and_records_covariance_assumptions() -> 
     assert result.position_covariance.east_east == pytest.approx(20.0)
     assert result.position_covariance.north_north == pytest.approx(20.0)
     assert any(
-        "cross-covariance is not modelled" in item for item in result.assumptions
+        "first-order local tangent-plane model" in item for item in result.assumptions
     )
 
 
