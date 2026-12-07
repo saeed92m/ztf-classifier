@@ -99,7 +99,7 @@ def test_evidence_blocker_redacts_unreadable_manifest_paths(
     ("absolute_path", "account_marker"),
     [
         (
-            r"C:\\Users\\PrivateUser\\AppData\\Local\\ZTF\\evidence\\benchmark_result.json",
+            r"C:\Users\PrivateUser\AppData\Local\ZTF\evidence\benchmark_result.json",
             "PrivateUser",
         ),
         (
