@@ -105,7 +105,7 @@ Additional byte-level comparison:
 
 ## Root-cause finding in LSDB 0.10.4
 
-The exact LSDB `v0.10.4` source was inspected at `src/lsdb/catalog/dataset/healpix_dataset.py`.
+The exact LSDB `v0.10.4` source was inspected at [`src/lsdb/catalog/dataset/healpix_dataset.py`](https://github.com/astronomy-commons/lsdb/blob/v0.10.4/src/lsdb/catalog/dataset/healpix_dataset.py#L898-L968), especially lines 921–968.
 
 Its `random_sample(n, seed)` method calls `random.seed(seed)`, then uses `numpy.random.multinomial` and pandas `DataFrame.sample(frac=...)` without passing a seeded `random_state`. The seed therefore does not control the row-selection operations used by this method. This is consistent with the zero-overlap source-backed result.
 
@@ -113,7 +113,7 @@ This identifies a defect in the sampler's use of the LSDB API. It does not prove
 
 ## Corrective implementation — pending validation
 
-PR #385 now contains a candidate v4 sampler at head `ce6be2f7bc7d0d8a40fec394f420394e40b58528`. It replaces the LSDB random sampler with a SHA-256 rank over exact OIDs and records a canonical fingerprint and row count for each selected Object Table partition.
+PR #385 now contains a candidate v4 sampler at head `26fb7cdeda2c6f9a2d4974b52c8d5359d0f7051b`. It replaces the LSDB random sampler with a SHA-256 rank over exact OIDs and records a canonical fingerprint and row count for each selected Object Table partition.
 
 The v4 code, regression tests, QC schema support and dedicated source-backed workflow are not yet validated. Require:
 1. Exact-head contract tests and CI to pass.
