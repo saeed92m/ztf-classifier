@@ -149,7 +149,7 @@ The Gaia DR3 variability-classifier table hosted by Gaia@AIP displays CC BY-NC 3
 The pinned LEAVES CSV audit records:
 - 1,112,515 ID/Band label rows; 1,100,564 unique IDs; 13 distinct class strings; zero null cells; zero exact duplicate rows.
 - 81 IDs with conflicting labels; all 81 are ASASSN-V.
-- 409 unparseable ASASSN-V designations; 375 have declination seconds equal to 60.0 and 34 have right-ascension seconds equal to 60.0. Preserve the original IDs. Do not normalize them by rounding. The upstream ASAS-SN catalogue has separate decimal J2000 coordinate fields that may support a canonical-coordinate workflow after source rights and provenance are verified.
+- 409 unparseable ASASSN-V designations; 375 have declination seconds equal to 60.0 and 34 have right-ascension seconds equal to 60.0. Preserve the original IDs. Do not normalize them by rounding. The upstream ASAS-SN catalogue has separate decimal J2000 coordinate fields that may support a canonical-coordinate workflow after the exact source records and coordinate lineage are pinned.
 - 475,303 unique ASASSN-V IDs; 474,813 remain after excluding the 81 conflicted and 409 unparseable IDs.
 
 The apparent **30-count difference** is not evidence of 30 missing objects. The NADC summary reports light-curve counts (977,953 variable plus 134,592 non-variable = 1,112,545), while the downloaded CSV has ID/Band label-row grain. The available evidence does not prove these are the same counting unit. Keep the numerical difference recorded as unreconciled; do not infer missing objects or a source defect.
@@ -187,7 +187,7 @@ Every pilot record retains `identity_confirmed=false`. No proper-motion propagat
 6. Obtain independent expert/catalogue adjudication for a fixed, class-aware sample; include proper-motion and epoch effects.
 7. Keep the 100-source pilot and 10-OID retrieval as bounded diagnostic evidence only.
 
-**Disposition:** the NADC record's CC BY 4.0 terms and the Gaia component's CC BY-NC 3.0 IGO notice are sufficient for non-commercial research with attribution. The previously audited source file hash is not yet revalidated against a fresh official NADC download. The ASASSN-V-only source audit and bounded DR24 retrieval are PARTIAL. Scientific training/evaluation eligibility remains separate and requires exact file pinning, identity resolution, conflict exclusions, representative sampling and explicit catalogue-label semantics.
+**Disposition:** the NADC record's CC BY 4.0 terms and the Gaia component's CC BY-NC 3.0 IGO notice are sufficient for non-commercial research with attribution. The official NADC label CSV was freshly downloaded on 2026-12-08; its 34,523,288-byte file hash ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8 matches the previous audit. The ASASSN-V-only source audit and bounded DR24 retrieval are PARTIAL. Scientific training/evaluation eligibility remains separate and requires exact file pinning, identity resolution, conflict exclusions, representative sampling and explicit catalogue-label semantics.
 
 ## 5. ALeRCE — reference lane
 
