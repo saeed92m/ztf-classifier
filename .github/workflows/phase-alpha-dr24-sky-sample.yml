@@ -7,6 +7,8 @@ on:
       - main
     paths:
       - ".github/workflows/phase-alpha-dr24-sky-sample.yml"
+  # Re-run the source-backed job when this trigger contract changes on the
+  # dedicated heavy branch; the same-commit job rerun is the repeatability check.
   # One-shot source-backed execution on this dedicated heavy branch.
   # Restrict the push trigger to this workflow file to avoid repeated heavy runs
   # on ordinary code commits and avoid duplicate push/pull_request acquisition.
