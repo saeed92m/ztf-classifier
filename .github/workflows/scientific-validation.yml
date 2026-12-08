@@ -99,8 +99,7 @@ jobs:
   frozen-historical-reference:
     name: Verify immutable historical ALeRCE reference
     if: >-
-      (github.event_name == 'workflow_dispatch' && inputs.run_heavy == true) ||
-      (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/ci/heavy/scientific-validation/'))
+      github.event_name == 'workflow_dispatch' && inputs.run_heavy == true
     runs-on: ubuntu-latest
     timeout-minutes: 150
     strategy:
