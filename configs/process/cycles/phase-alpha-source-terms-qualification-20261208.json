@@ -61,7 +61,7 @@
       },
       "reproducibility": {
         "status": "PARTIAL",
-        "reason": "The five source terms endpoints and bounded DR24/ALeRCE metadata responses are pinned by SHA-256. Exact StarEmbed Parquet and LEAVES label-file bytes still need fresh acquisition and hash verification."
+        "reason": "LEAVES official label file now has a freshly verified exact-byte hash and schema summary. StarEmbed's pinned file acquisition still needs to succeed; source identity and split manifests remain unapproved."
       },
       "reliability": {
         "status": "NOT_MEASURED",
@@ -73,7 +73,7 @@
   "validation": {
     "status": "PARTIAL",
     "scientific_gate_affected": false,
-    "blocker": "The five-source terms probe passed. Exact-head PR CI and the bounded DR24/ALeRCE source-data jobs are still running; the official LEAVES label file has not been freshly downloaded and hashed.",
+    "blocker": "The five-source terms probe and bounded DR24/ALeRCE source-data jobs passed. The official LEAVES label file is now freshly downloaded and its SHA-256 matches the previous audit. The pinned StarEmbed Parquet acquisition still needs a corrected-path run and exact-hash verification; exact-head PR CI is also pending.",
     "evidence": [
       "Added docs/scientific/PHASE_ALPHA_SOURCE_RIGHTS_DECISION_2026-12-08.md with source-specific terms, permitted non-commercial research use, attribution, component-level notices and commercial-use boundaries.",
       "Updated docs/scientific/PHASE_ALPHA_SOURCE_QUALIFICATION_REGISTER.md and PHASE_ALPHA_EXECUTION_MASTER_PLAN.md to separate source terms from scientific cohort acceptance.",
@@ -90,7 +90,9 @@
       "On 2026-12-08, the same Scientific Validation push run 48013611385 completed the bounded DR24 and ALeRCE source-backed acquisition job successfully. It returned 150 unique DR24 Objects Table OIDs and 150 unique ALeRCE reference rows.",
       "Downloaded artifact 16145844042 (ZIP SHA-256 226395c7c9ecf54830cdcdc33b0a230534c0f32d6cae80cbe20dbeff9ff71bb7). DR24 response SHA-256 4cc5827cd077252ceca99af587e4091e5cb5b4e7ca00a45d0d3a07bbfaaa52c7; ALeRCE response TSV SHA-256 5ecdeff0edc52bd7ba920acdf2a28847aa0ed7826d48c15671b1c3db493b8e7d. Query/evidence manifests are included in the artifact.",
       "DR24 sample selection is lexicographic first 150 from one HATS partition; 57/150 rows have ngoodobsrel=0. It is not representative and does not include raw light curves. ALeRCE sample contains 150 unique OIDs and eight classes; it remains reference-only, not independent truth.",
-      "Added docs/scientific/evidence/PHASE_ALPHA_BOUNDED_DR24_ALERCE_EVIDENCE_2026-12-08.md with query, hashes, row counts, class counts and limitations."
+      "Added docs/scientific/evidence/PHASE_ALPHA_BOUNDED_DR24_ALERCE_EVIDENCE_2026-12-08.md with query, hashes, row counts, class counts and limitations.",
+      "LEAVES DR1 official NADC label CSV was downloaded with HTTP 200 on run 48014761798. The 34,523,288-byte file SHA-256 ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8 matches the previous audit. CSV summary: 1,112,515 ID/Band rows, 1,100,564 unique IDs, 1,112,515 unique ID/Band pairs, 81 conflicting IDs, zero exact duplicate rows, zero null IDs/classes, bands g=693,748 and v=418,767. Artifact 16147815578, ZIP SHA-256 21f213db2a87d388706199daa67a2ddaac699d45f965f9ea36cb1f9baf60bdcf.",
+      "Added docs/scientific/evidence/PHASE_ALPHA_LEAVES_LABEL_FILE_SNAPSHOT_2026-12-08.md. This confirms file-level provenance only; it does not resolve 81 label conflicts, 409 malformed designations, physical identity or split approval."
     ]
   },
   "failure_analysis": {
@@ -117,7 +119,6 @@
     "open_blockers": [
       "Complete exact-head CI and address failures without weakening acceptance criteria.",
       "Run the bounded live source-provenance probe and inspect the source-term metadata and response hashes.",
-      "Reacquire the official LEAVES label file and independently verify its SHA-256, schema, row grain and ID namespace.",
       "Re-run the pinned StarEmbed file/hash and group-safe split audit.",
       "Resolve source identity, label semantics, duplicate/conflict handling and group-independent split manifests.",
       "Complete model, calibration, abstention, anomaly, SHAP and independent evaluation evidence required by the worksheet.",
