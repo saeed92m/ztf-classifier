@@ -25,7 +25,8 @@ Apply these documents in this order:
 2. `docs/acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md` is the current Project Owner-approved Preview 6 acceptance target. It requires all 15 worksheet items to remain visible and requires exact-release evidence for every claimed function.
 3. `docs/scientific/PHASE_ALPHA_SCIENTIFIC_COMPLETION_PLAN.md` defines scientific governance and scientific completion rules.
 4. `docs/scientific/PHASE_ALPHA_CLAIM_EVIDENCE_MATRIX.md` defines the scientific claim statuses and minimum evidence.
-5. `docs/scientific/PHASE_ALPHA_SOURCE_QUALIFICATION_REGISTER.md` defines source roles, limitations, and qualification requirements.
+5. `docs/scientific/PHASE_ALPHA_SOURCE_QUALIFICATION_REGISTER.md` defines source roles, limitations, and scientific qualification requirements.
+6. `docs/scientific/PHASE_ALPHA_SOURCE_RIGHTS_DECISION_2026-12-08.md` records published terms and the approved non-commercial research-use scope.
 6. `docs/acceptance/PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json` is the machine-readable acceptance ledger. Its entries must be refreshed from exact-head evidence; historical entries are not current proof.
 7. PRs, Actions runs, artifacts, and issue comments provide implementation evidence. A PR description or green CI alone is not scientific acceptance.
 
