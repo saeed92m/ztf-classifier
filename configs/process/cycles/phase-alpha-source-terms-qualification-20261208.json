@@ -61,7 +61,7 @@
       },
       "reproducibility": {
         "status": "PARTIAL",
-        "reason": "Pinned StarEmbed revision and five hashes already exist; the LEAVES official label file has not yet been freshly downloaded and re-hashed in this cycle. Live source probe must still run."
+        "reason": "The source-terms registry and live endpoint responses are pinned by response hashes. Underlying StarEmbed and LEAVES data files still require a fresh exact-byte acquisition check."
       },
       "reliability": {
         "status": "NOT_MEASURED",
@@ -71,9 +71,9 @@
     "trade_off": "No model, feature, class order, scientific threshold, production data or release was changed. Source metadata and validation contracts were updated on the existing draft PR branch."
   },
   "validation": {
-    "status": "NOT_VERIFIED",
+    "status": "PARTIAL",
     "scientific_gate_affected": false,
-    "blocker": "Exact-head CI and a bounded live source-provenance probe are still required. Source terms are qualified for non-commercial research; scientific cohort eligibility remains separate.",
+    "blocker": "The five-source terms probe passed. Exact-head PR CI and the bounded DR24/ALeRCE source-data jobs are still running; the official LEAVES label file has not been freshly downloaded and hashed.",
     "evidence": [
       "Added docs/scientific/PHASE_ALPHA_SOURCE_RIGHTS_DECISION_2026-12-08.md with source-specific terms, permitted non-commercial research use, attribution, component-level notices and commercial-use boundaries.",
       "Updated docs/scientific/PHASE_ALPHA_SOURCE_QUALIFICATION_REGISTER.md and PHASE_ALPHA_EXECUTION_MASTER_PLAN.md to separate source terms from scientific cohort acceptance.",
@@ -83,7 +83,10 @@
       "Added tests for source roles, licence notices, permitted research use, attribution and source-probe term completeness.",
       "Removed historical reproduction sources from the active Preview 6 source registry and release scientific gate; legacy historical research files were not deleted.",
       "Verified official IRSA terms, ZTF DR24 release notes, StarEmbed dataset card, NADC LEAVES record, Gaia DR4 ESA credit instructions and ALeRCE TAP access documentation.",
-      "LEAVES official CSV download was attempted but could not be retrieved from the current runtime; the previous audit hash is not claimed as freshly revalidated."
+      "LEAVES official CSV download was attempted but could not be retrieved from the current runtime; the previous audit hash is not claimed as freshly revalidated.",
+      "On 2026-12-08, Scientific Validation push run 48013611385 completed the source-provenance job successfully on commit f1b74fd3aa38603bcaf6384cff62534c56e94afc. All five active endpoints returned HTTP 200: StarEmbed, LEAVES/NADC, ZTF DR24/IRSA, Gaia DR4/ESA and ALeRCE TAP capabilities.",
+      "Downloaded artifact 16145589599 (ZIP SHA-256 53675e713f74f041319f4b7d54e8f3429602edddad57dbaa8cd2078b9b062be1). The extracted source_probe.json is 6,769 bytes with SHA-256 b8672ba1d5d4733c78aab4fb84c6f03ff5eddab842d4e29ae3d5e2213be604af. It records HTTP status, response byte count, response SHA-256 and source terms for all five sources.",
+      "Added docs/scientific/evidence/PHASE_ALPHA_SOURCE_TERMS_PROBE_2026-12-08.md with all five response hashes and explicit limitations."
     ]
   },
   "failure_analysis": {
