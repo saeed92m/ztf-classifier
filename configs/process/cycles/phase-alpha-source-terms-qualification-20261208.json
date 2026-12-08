@@ -61,7 +61,7 @@
       },
       "reproducibility": {
         "status": "PARTIAL",
-        "reason": "The source-terms registry and live endpoint responses are pinned by response hashes. Underlying StarEmbed and LEAVES data files still require a fresh exact-byte acquisition check."
+        "reason": "The five source terms endpoints and bounded DR24/ALeRCE metadata responses are pinned by SHA-256. Exact StarEmbed Parquet and LEAVES label-file bytes still need fresh acquisition and hash verification."
       },
       "reliability": {
         "status": "NOT_MEASURED",
@@ -86,7 +86,11 @@
       "LEAVES official CSV download was attempted but could not be retrieved from the current runtime; the previous audit hash is not claimed as freshly revalidated.",
       "On 2026-12-08, Scientific Validation push run 48013611385 completed the source-provenance job successfully on commit f1b74fd3aa38603bcaf6384cff62534c56e94afc. All five active endpoints returned HTTP 200: StarEmbed, LEAVES/NADC, ZTF DR24/IRSA, Gaia DR4/ESA and ALeRCE TAP capabilities.",
       "Downloaded artifact 16145589599 (ZIP SHA-256 53675e713f74f041319f4b7d54e8f3429602edddad57dbaa8cd2078b9b062be1). The extracted source_probe.json is 6,769 bytes with SHA-256 b8672ba1d5d4733c78aab4fb84c6f03ff5eddab842d4e29ae3d5e2213be604af. It records HTTP status, response byte count, response SHA-256 and source terms for all five sources.",
-      "Added docs/scientific/evidence/PHASE_ALPHA_SOURCE_TERMS_PROBE_2026-12-08.md with all five response hashes and explicit limitations."
+      "Added docs/scientific/evidence/PHASE_ALPHA_SOURCE_TERMS_PROBE_2026-12-08.md with all five response hashes and explicit limitations.",
+      "On 2026-12-08, the same Scientific Validation push run 48013611385 completed the bounded DR24 and ALeRCE source-backed acquisition job successfully. It returned 150 unique DR24 Objects Table OIDs and 150 unique ALeRCE reference rows.",
+      "Downloaded artifact 16145844042 (ZIP SHA-256 226395c7c9ecf54830cdcdc33b0a230534c0f32d6cae80cbe20dbeff9ff71bb7). DR24 response SHA-256 4cc5827cd077252ceca99af587e4091e5cb5b4e7ca00a45d0d3a07bbfaaa52c7; ALeRCE response TSV SHA-256 5ecdeff0edc52bd7ba920acdf2a28847aa0ed7826d48c15671b1c3db493b8e7d. Query/evidence manifests are included in the artifact.",
+      "DR24 sample selection is lexicographic first 150 from one HATS partition; 57/150 rows have ngoodobsrel=0. It is not representative and does not include raw light curves. ALeRCE sample contains 150 unique OIDs and eight classes; it remains reference-only, not independent truth.",
+      "Added docs/scientific/evidence/PHASE_ALPHA_BOUNDED_DR24_ALERCE_EVIDENCE_2026-12-08.md with query, hashes, row counts, class counts and limitations."
     ]
   },
   "failure_analysis": {
