@@ -6,6 +6,7 @@ def test_source_registry_contains_current_phase_alpha_sources():
         "star_embed_ztf_40k",
         "leaves_dr1",
         "ztf_dr24_source_subset",
+        "gaia_dr4_astrometry",
         "alerce_reference",
     )
 
@@ -40,8 +41,15 @@ def test_leaves_noncommercial_use_and_component_rights_are_explicit():
     assert "Non-commercial research" in source.allowed_use
 
 
+def test_gaia_dr4_is_astrometric_evidence_with_attribution():
+    source = get_source("gaia_dr4_astrometry")
+    assert source.provenance_role == "identity_evidence"
+    assert "open and free" in source.license_name
+    assert "ESA/Gaia/DPAC" in source.attribution
+
+
 def test_every_source_has_explicit_acquisition_and_terms_contract():
-    assert len(SOURCES) == 4
+    assert len(SOURCES) == 5
     for source in SOURCES:
         assert source.url.startswith("https://")
         assert source.version
