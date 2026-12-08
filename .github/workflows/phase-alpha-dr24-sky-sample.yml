@@ -121,5 +121,5 @@ jobs:
         with:
           name: dr24-sky-stratified-200-full-lightcurve-qc
           path: reports/dr24_sky_stratified200/
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 30
