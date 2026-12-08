@@ -2,7 +2,11 @@ from __future__ import annotations
 
 import csv
 
-from ztf_classifier.validation.source_snapshot import _find_column, _normalise_column, summarise_leaves_csv
+from scripts.acquire_phase_alpha_label_source_snapshots import (
+    _find_column,
+    _normalise_column,
+    summarise_leaves_csv,
+)
 
 
 def test_column_matching_ignores_punctuation_and_case():
