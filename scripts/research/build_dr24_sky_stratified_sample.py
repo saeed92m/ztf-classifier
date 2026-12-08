@@ -326,7 +326,9 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
                 "selected_partition_order": selected_partition["order"],
                 "selected_partition_pixel": selected_partition["pixel"],
                 "selected_partition_row_count": selected_partition["row_count"],
-                "selected_partition_content_sha256": selected_partition["content_sha256"],
+                "selected_partition_content_sha256": selected_partition[
+                    "content_sha256"
+                ],
                 "healpix29_index": healpix29_index,
             }
         )
