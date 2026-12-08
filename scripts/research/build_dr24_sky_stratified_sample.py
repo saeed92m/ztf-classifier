@@ -9,6 +9,7 @@ SHA-256 key, and records selected-partition content fingerprints.
 from __future__ import annotations
 
 import argparse
+from bisect import bisect_right
 import hashlib
 import json
 import math
@@ -17,6 +18,7 @@ import operator
 import os
 import random
 import sys
+import time
 from collections.abc import Iterable
 from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
@@ -164,6 +166,58 @@ def deterministic_partition_sample(
     return frame.iloc[[selected[6]]].copy(), len(records), content_sha256
 
 
+
+def partition_frames_by_pixel(
+    value: Any,
+    partitions: Iterable[tuple[int, int]],
+) -> dict[tuple[int, int], pd.DataFrame]:
+    """Split one batched pixel_search result back into its exact HATS partitions.
+
+    HATS stores the NESTED HEALPix order-29 index. Each requested partition maps
+    to a half-open interval in that index. Intervals must not overlap. Rows that
+    do not map to one requested partition cause a fail-closed error.
+    """
+    frame = sample_frame(value)
+    if frame.empty:
+        return {}
+    if "_healpix_29" not in frame.columns:
+        raise ValueError("Batched DR24 result has no _healpix_29 index.")
+
+    keys = sorted({(int(order), int(pixel)) for order, pixel in partitions})
+    intervals = []
+    for order, pixel in keys:
+        if not TARGET_ORDER <= order <= 29 or pixel < 0:
+            raise ValueError(f"Invalid HATS partition ({order}, {pixel}).")
+        shift = 2 * (29 - order)
+        start = pixel << shift
+        end = (pixel + 1) << shift
+        intervals.append((start, end, (order, pixel)))
+    intervals.sort(key=lambda item: item[0])
+    for previous, current in zip(intervals, intervals[1:]):
+        if current[0] < previous[1]:
+            raise ValueError("Requested HATS partition intervals overlap.")
+
+    starts = [item[0] for item in intervals]
+    ends = [item[1] for item in intervals]
+    interval_keys = [item[2] for item in intervals]
+    row_positions: dict[tuple[int, int], list[int]] = {
+        key: [] for key in interval_keys
+    }
+    for position, raw_index in enumerate(frame["_healpix_29"].tolist()):
+        healpix29 = exact_positive_integer(raw_index, "_healpix_29")
+        interval_index = bisect_right(starts, healpix29) - 1
+        if interval_index < 0 or healpix29 >= ends[interval_index]:
+            raise ValueError(
+                f"Returned HATS row index {healpix29} is outside requested partitions."
+            )
+        row_positions[interval_keys[interval_index]].append(position)
+
+    return {
+        key: frame.iloc[positions].copy()
+        for key, positions in row_positions.items()
+        if positions
+    }
+
 def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
     import lsdb
 
@@ -228,113 +282,114 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
     empty: list[int] = []
     failed: list[dict[str, str | int]] = []
 
+    # Build the exact seeded candidate order first. Read these partitions in
+    # bounded batches so S3/HATS setup latency is paid once per batch, not once
+    # per partition. The first non-empty partition in each cell still wins.
+    candidate_partitions: list[tuple[int, int, int]] = []
     for cell in cells[:attempt_limit]:
         attempted.append(cell)
-        frame = pd.DataFrame()
-        selected_partition = None
         partitions = strata_partitions[cell].copy()
+        partitions.sort()
         rng.shuffle(partitions)
-        for order, pixel_index in partitions:
-            try:
-                partition_catalog = catalog.get_partition(order, pixel_index)
-                partition_seed = int(
-                    hashlib.sha256(
-                        f"ztf-dr24-sample-v4|{seed}|{order}|{pixel_index}".encode(
-                            "ascii"
-                        )
-                    ).hexdigest()[:8],
-                    16,
-                )
-                candidate_frame, partition_row_count, partition_content_sha256 = (
-                    deterministic_partition_sample(
-                        partition_catalog.compute(),
-                        partition_seed,
-                    )
-                )
-            except Exception as exc:  # noqa: BLE001
-                # LSDB, Dask, Parquet and S3 failures use heterogeneous exception types.
-                failed.append(
-                    {
-                        "stratum_pixel": cell,
-                        "partition_order": order,
-                        "partition_pixel": pixel_index,
-                        "error_type": type(exc).__name__,
-                        "error": str(exc)[:400],
-                    }
-                )
+        candidate_partitions.extend(
+            (cell, order, pixel_index) for order, pixel_index in partitions
+        )
+
+    partition_batch_size = 16
+    partition_read_batches = 0
+    selected_cells: set[int] = set()
+    started_at = time.monotonic()
+    for batch_start in range(0, len(candidate_partitions), partition_batch_size):
+        batch = candidate_partitions[batch_start : batch_start + partition_batch_size]
+        batch_keys = [(order, pixel_index) for _, order, pixel_index in batch]
+        batch_catalog = catalog.pixel_search(batch_keys, fine=False)
+        batch_frame = batch_catalog.compute()
+        grouped_frames = partition_frames_by_pixel(batch_frame, batch_keys)
+        partition_read_batches += 1
+
+        for cell, order, pixel_index in batch:
+            if cell in selected_cells:
                 continue
+            frame = grouped_frames.get((order, pixel_index), pd.DataFrame())
+            if frame.empty:
+                continue
+
+            partition_seed = int(
+                hashlib.sha256(
+                    f"ztf-dr24-sample-v4|{seed}|{order}|{pixel_index}".encode(
+                        "ascii"
+                    )
+                ).hexdigest()[:8],
+                16,
+            )
+            candidate_frame, partition_row_count, partition_content_sha256 = (
+                deterministic_partition_sample(frame, partition_seed)
+            )
             if candidate_frame.empty:
                 continue
-            frame = candidate_frame
-            selected_partition = {
-                "order": order,
-                "pixel": pixel_index,
-                "row_count": partition_row_count,
-                "content_sha256": partition_content_sha256,
-            }
-            break
+            if len(candidate_frame) != 1:
+                raise RuntimeError(
+                    f"Expected one selected row in partition ({order}, {pixel_index})."
+                )
 
-        if frame.empty:
-            empty.append(cell)
-            continue
-        if len(frame) != 1:
-            raise RuntimeError(
-                f"Expected at most one row in stratum {cell}; received {len(frame)}."
+            raw = candidate_frame.iloc[0].to_dict()
+            oid = exact_positive_integer(raw["oid"], "OID")
+            ra, dec = float(raw["ra"]), float(raw["dec"])
+            ngood = exact_positive_integer(raw["ngoodobsrel"], "ngoodobsrel")
+            filtercode = str(raw["filtercode"]).strip()
+            if not (0 <= ra < 360 and -90 <= dec <= 90):
+                raise ValueError(f"Invalid coordinates for OID {oid}.")
+            if not filtercode:
+                raise ValueError(f"OID {oid} has no filtercode.")
+            if oid in selected_oids:
+                raise RuntimeError(
+                    f"Duplicate OID {oid} selected in more than one stratum."
+                )
+            selected_oids.add(oid)
+            healpix29_index = exact_positive_integer(
+                raw.get("_healpix_29"), "_healpix_29"
             )
+            if (healpix29_index >> (2 * (29 - TARGET_ORDER))) != cell:
+                raise ValueError(
+                    f"OID {oid} does not belong to its declared HEALPix stratum {cell}."
+                )
+            expected_partition_pixel = healpix29_index >> (2 * (29 - order))
+            if expected_partition_pixel != pixel_index:
+                raise ValueError(
+                    f"OID {oid} does not belong to its selected HATS partition."
+                )
+            selected.append(
+                {
+                    "oid": oid,
+                    "ra_deg": ra,
+                    "dec_deg": dec,
+                    "filtercode": filtercode,
+                    "ngoodobsrel": int(ngood),
+                    "stratum_order": TARGET_ORDER,
+                    "stratum_pixel": cell,
+                    "selected_partition_order": order,
+                    "selected_partition_pixel": pixel_index,
+                    "selected_partition_row_count": partition_row_count,
+                    "selected_partition_content_sha256": partition_content_sha256,
+                    "healpix29_index": healpix29_index,
+                }
+            )
+            selected_cells.add(cell)
+            if len(selected) == sample_size:
+                break
 
-        raw = frame.iloc[0].to_dict()
-        oid = exact_positive_integer(raw["oid"], "OID")
-        ra, dec = float(raw["ra"]), float(raw["dec"])
-        ngood = exact_positive_integer(raw["ngoodobsrel"], "ngoodobsrel")
-        filtercode = str(raw["filtercode"]).strip()
-        if not (0 <= ra < 360 and -90 <= dec <= 90):
-            raise ValueError(f"Invalid coordinates for OID {oid}.")
-        if not filtercode:
-            raise ValueError(f"OID {oid} has no filtercode.")
-        if oid in selected_oids:
-            raise RuntimeError(
-                f"Duplicate OID {oid} selected in more than one stratum."
-            )
-        selected_oids.add(oid)
-        healpix29_index = (
-            int(raw["_healpix_29"])
-            if raw.get("_healpix_29") is not None and pd.notna(raw.get("_healpix_29"))
-            else None
-        )
-        if healpix29_index is None:
-            raise ValueError(f"OID {oid} has no HATS _healpix_29 index.")
-        if (healpix29_index >> (2 * (29 - TARGET_ORDER))) != cell:
-            raise ValueError(
-                f"OID {oid} does not belong to its declared HEALPix stratum {cell}."
-            )
-        expected_partition_pixel = healpix29_index >> (
-            2 * (29 - selected_partition["order"])
-        )
-        if expected_partition_pixel != selected_partition["pixel"]:
-            raise ValueError(
-                f"OID {oid} does not belong to its selected HATS partition."
-            )
-        selected.append(
-            {
-                "oid": oid,
-                "ra_deg": ra,
-                "dec_deg": dec,
-                "filtercode": filtercode,
-                "ngoodobsrel": int(ngood),
-                "stratum_order": TARGET_ORDER,
-                "stratum_pixel": cell,
-                "selected_partition_order": selected_partition["order"],
-                "selected_partition_pixel": selected_partition["pixel"],
-                "selected_partition_row_count": selected_partition["row_count"],
-                "selected_partition_content_sha256": selected_partition[
-                    "content_sha256"
-                ],
-                "healpix29_index": healpix29_index,
-            }
+        print(
+            f"partition_batch={partition_read_batches}/"
+            f"{(len(candidate_partitions) + partition_batch_size - 1) // partition_batch_size} "
+            f"partitions_read={min(batch_start + len(batch), len(candidate_partitions))}/"
+            f"{len(candidate_partitions)} selected={len(selected)}/{sample_size} "
+            f"elapsed_seconds={time.monotonic() - started_at:.1f}",
+            flush=True,
         )
         if len(selected) == sample_size:
             break
 
+    empty = [cell for cell in attempted if cell not in selected_cells]
     if len(selected) != sample_size:
         raise RuntimeError(
             f"Selected {len(selected)}/{sample_size} OIDs after "
@@ -401,6 +456,9 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
             ),
             "available_strata_count": len(cells),
             "catalog_partition_count": len(partition_pixels),
+            "partition_batch_size": partition_batch_size,
+            "partition_read_batches": partition_read_batches,
+            "candidate_partition_count": len(candidate_partitions),
             "catalog_schema_columns": schema_columns,
             "catalog_schema_sha256": schema_sha256,
             "partition_pixels_sha256": partition_pixels_sha256,
