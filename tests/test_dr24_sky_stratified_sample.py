@@ -59,6 +59,15 @@ class FakeCatalog:
         self.partition_calls += 1
         return FakeCellCatalog(pixel)
 
+    def pixel_search(self, pixels, fine=False):
+        assert fine is False
+        return SimpleNamespace(
+            compute=lambda: pd.concat(
+                [FakeCellCatalog(pixel).compute() for order, pixel in pixels],
+                ignore_index=True,
+            )
+        )
+
 
 class FakeSubpartitionCatalog:
     def __init__(self, order: int, pixel: int):
@@ -95,6 +104,15 @@ class MultiPartitionCatalog:
     def get_partition(self, order, pixel):
         assert order == 4
         return FakeSubpartitionCatalog(order, pixel)
+
+    def pixel_search(self, pixels, fine=False):
+        assert fine is False
+        return SimpleNamespace(
+            compute=lambda: pd.concat(
+                [FakeSubpartitionCatalog(order, pixel).compute() for order, pixel in pixels],
+                ignore_index=True,
+            )
+        )
 
 
 def test_deterministic_partition_sample_is_invariant_to_row_order_and_fingerprints_content():
