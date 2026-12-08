@@ -499,17 +499,46 @@ Phase Alpha / Preview 6 is ready for final review only when:
 
 ## 15. Immediate next actions
 
-1. Verify the corrected PR #398 test run 47929917179 and inspect its exact-head jobs.
-2. Repeat source-backed run 47920364097 on the same commit 6080f703463c0e7fe2224f5f256a4b0a845162d4. Compare the OID list, sample manifest, payload hashes, epoch counts, QC summaries, source schema hash, and failure ledger. The first run completed and its artifact hashes were independently verified.
-3. Review the PR #388 artifact and close source-native ID fidelity gaps, especially unresolved Gaia DR2 IDs and ambiguous source tokens.
-4. Preserve the verified StarEmbed pin and LEAVES CSV hash. Revalidate the group-safe StarEmbed derivative on exact bytes, resolve its DR23/DR14 lineage caveat, and disposition the 81 LEAVES conflicts and 409 malformed designations. File acquisition is complete; scientific cohort acceptance remains separate.
-5. Independently validate DR24 QC and 56-slot feature values.
-6. Keep model training blocked until WP-02/WP-03 and split approval pass.
-7. Continue product contract and installer work without enabling unvalidated classifier/anomaly claims.
-8. Refresh the acceptance manifest from exact-head artifacts and preserve every skipped job as NOT_VERIFIED.
-9. Run the target-machine acceptance and obtain the Owner/legal evidence before any publication decision.
+1. Complete the fixed-OID DR24 retrieval repeat on the exact 200-OID manifest from the v3 attempt-2 artifact. Compare raw epoch CSV hashes, per-OID epoch counts, payload summaries, QC summaries, source schema metadata and missing/failure ledgers across two runs. Workflow run 48102653872 is the first fixed-OID execution; its result is pending.
+2. Diagnose the v3 sampling instability separately from Lightcurves retrieval. Attempts 2 and 3 selected the same 200 HEALPix strata and the same HATS partition per stratum, but selected OID lists had zero overlap. The sampler source blob and runtime versions matched. Do not call the v3 live-source sampler deterministic. See [the repeatability addendum](evidence/DR24_SKY_STRATIFIED_200_REPEATABILITY_ADDENDUM_2026-12-08.md).
+3. Review the exact source-backed validation evidence in [the 2026-12-08 source-run report](evidence/PHASE_ALPHA_SOURCE_BACKED_VALIDATION_EVIDENCE_2026-12-08.md). DR24/ALeRCE acquisition, label-source snapshots, provenance probe and benchmark/lifecycle contracts passed in run 48101074395. The immutable historical reference passed in separate run 48013611385. Do not repeat the 1.18 GB archive acquisition unless its manifest or source bytes change.
+4. Revalidate the group-safe StarEmbed derivative on exact pinned bytes. Preserve the DR23/DR14 lineage caveat and the publisher split-overlap restriction.
+5. Resolve the 81 LEAVES conflicting source IDs under an explicit label policy. Preserve the original source labels and all conflict records.
+6. Complete source-native identity and grouping qualification. Keep positional Gaia/DR24 associations as candidates until independent adjudication supports physical identity.
+7. Keep real-data model training, calibration and independent testing blocked until a labelled cohort and immutable group-aware split manifests pass the fail-closed gates.
+8. Independently validate DR24 QC and feature values beyond the bounded implementation checks. Keep diagnostic masks separate from production QC policy.
+9. Continue product contract and installer work without enabling unvalidated classifier, uncertainty, or anomaly claims.
+10. Refresh the acceptance manifest from exact-head artifacts. Preserve every skipped job as NOT_VERIFIED and retain the exact source, model, taxonomy, split, schema and provenance hashes.
+11. Run target-machine acceptance and obtain the required Project Owner/legal evidence before any publication decision.
 
----
+## 16. Evidence refresh — 2026-12-08
 
-**Current decision: Phase Alpha remains OPEN. Preview 6 remains NO-GO.**  
-This plan establishes the execution sequence and acceptance rules. It is not evidence that any remaining scientific or product gate has passed.
+The following results supersede earlier statements that the source-backed jobs were still skipped or the third DR24 run was still in progress.
+
+### 16.1 Source acquisition and provenance
+
+[Scientific Validation run 48101074395](https://github.com/saeed92m/ztf-classifier/actions/runs/48101074395) completed successfully from the PR #399 source tree plus a documentation-only trigger commit. Its benchmark/lifecycle contract, StarEmbed/LEAVES snapshot, source provenance probe, and DR24/ALeRCE source-evidence jobs all passed.
+
+- DR24 Objects Table: 150 rows, lexicographic HATS OID selection, response SHA-256 `4cc5827cd077252ceca99af587e4091e5cb5b4e7ca00a45d0d3a07bbfaaa52c7`.
+- Live ALeRCE reference: 150 rows, response SHA-256 `5ecdeff0edc52bd7ba920acdf2a28847aa0ed7826d48c15671b1c3db493b8e7d`.
+- StarEmbed: five pinned Parquet hashes matched; 42,585 rows.
+- LEAVES: 1,112,515 rows; file SHA-256 matched the previous audit; 81 conflicting source IDs remain.
+- Five registered source endpoints were reachable. Reachability is provenance evidence, not ground truth.
+
+The immutable historical ALeRCE reference passed in separate [run 48013611385](https://github.com/saeed92m/ztf-classifier/actions/runs/48013611385). Its artifact manifest verifies the expected archive MD5, SHA-256 and all three required members. Run 48101074395 skipped this heavy stage; the previous successful immutable artifact is retained.
+
+### 16.2 DR24 sampling repeatability
+
+The third DR24 sample/QC run [48078531950](https://github.com/saeed92m/ztf-classifier/actions/runs/48078531950) completed successfully. It returned 200/200 OIDs and 26,607 epochs with no retrieval-accounting failures.
+
+However, attempts 2 and 3 selected the same 200 strata and same HATS partition per stratum, but had zero OID overlap. Both used the same sampler source blob and runtime versions. The evidence does not distinguish remote partition content changes from LSDB/Dask seeded-sampling behavior. **WKS-01 remains PARTIAL; repeatability is NOT_VERIFIED.**
+
+A fixed-OID retrieval experiment is running as [run 48102653872](https://github.com/saeed92m/ztf-classifier/actions/runs/48102653872). It reuses the exact OID manifest from attempt 2. Its purpose is to test Lightcurves payload stability separately from Object Table sample selection.
+
+### 16.3 Scientific gate
+
+Source acquisition and provenance now have PASS evidence. Scientific cohort approval remains NOT_GRANTED. StarEmbed split overlap and lineage limitations remain. LEAVES label conflicts remain unresolved. ALeRCE is reference-only. The 150-row DR24 source subset is unlabelled and lexicographic. No independent astrophysical truth cohort, locked calibration cohort or untouched independent test cohort is approved.
+
+No real-data model training or independent model-performance validation was performed by run 48101074395. Exploratory model results from other branches do not replace these missing prerequisites.
+
+**Current decision remains: Phase Alpha OPEN; Preview 6 NO-GO.** This evidence refresh closes the source-acquisition workflow gap. It does not close the scientific model-validation gate.
