@@ -21,7 +21,7 @@ A CI job that is skipped is not a PASS. A test fixture is not external scientifi
 | Worksheet claim | Scientific question | Audited status | Alpha work required | Minimum acceptance evidence |
 |---|---|---|---|---|
 | WKS-01 — DR24 ingestion | Are source-native observations retrieved completely and interpreted correctly? | PARTIAL | Pin source release/query/schema; verify object and epoch identity; preserve raw payload; audit retrieval completeness, missingness and source failures | Exact source/query manifest, object and payload hashes, source-native identifiers, reproducible retrieval report, failure and missing-record ledger |
-| WKS-02 — labelled data and provenance | Are labels valid for the stated scientific target and legally usable? | BLOCKED | Qualify StarEmbed and LEAVES separately; reconcile source lineage, rights, taxonomy, duplicates and label semantics; keep ALeRCE as reference lane | Approved source and rights decision, exact revision/hashes, taxonomy, label provenance, exclusions, ambiguity ledger and independent source review |
+| WKS-02 — labelled data and provenance | Are labels valid for the stated scientific target and usable under published terms? | BLOCKED | Use qualified non-commercial sources; reconcile source lineage, taxonomy, duplicates, identity and label semantics; keep ALeRCE as reference lane | Source terms decision, exact revision/hashes, taxonomy, label provenance, exclusions, ambiguity ledger and independent source review |
 | WKS-03 — preprocessing and QC | Do QC rules reject invalid measurements without creating unacceptable scientific selection bias? | PARTIAL | Validate DR24 flag semantics; compare strict and permissive policies; study missingness, cadence, calibration and class-dependent exclusions | Raw-preserving audit, QC policy version, per-reason counts, sensitivity report, numerical edge tests and selection-bias analysis |
 | WKS-04 — feature engineering | Are features mathematically correct, reproducible and appropriate for the declared observation regime? | PARTIAL | Validate frozen 42-feature baseline and experimental 56-slot DR24 schema independently; check units, cutoffs, eligibility and numerical stability | Feature definitions, source columns, units, reference implementation/fixtures, temporal leakage audit, output hashes and per-feature validation report |
 | WKS-05 — XGBoost/LightGBM | Do models generalize on an approved labelled cohort under a fair experiment? | BLOCKED | Approve labelled cohort first; register split and search protocol; compare both models on identical inputs and tuning budget | Approved cohort, split hashes, leakage report, model hashes, class-wise metrics, confidence intervals and independent test report |
@@ -54,8 +54,8 @@ WKS-14 is documentary traceability to the original worksheet. It is not a scient
 ## Immediate blockers
 
 1. No labelled Preview 6 cohort is approved.
-2. StarEmbed source lineage and upstream rights are unresolved; raw split overlap must remain visible separately from any group-safe derivative.
-3. LEAVES source-component rights, label conflicts, identifier quality and taxonomy require resolution.
+2. StarEmbed's DR23/DR14 source-lineage discrepancy remains; raw split overlap must remain visible separately from any group-safe derivative. The publisher-declared MIT terms support non-commercial experiments.
+3. LEAVES terms are compatible with non-commercial research under CC BY 4.0 and the Gaia component's CC BY-NC 3.0 IGO notice. Label conflicts, identifier quality and taxonomy require resolution.
 4. Legacy v0.2.0 production-weight authentication remains unresolved but is explicitly deferred until after Preview 6 by Issue #282; it is not an Alpha acceptance gate unless the Project Owner reopens that scope. Preserve the limitation and do not substitute the lab-smoke artifact.
 5. DR24 QC policies are diagnostic, not production-approved.
 6. The DR24-native feature schema has not been independently validated as a model input.
@@ -89,7 +89,7 @@ Newly verified external-source constraints:
 - DR24 `hmjd` is heliocentric-based and exposure-midpoint; `mag` assumes g-r=0 in AB; `magerr` excludes zeropoint/systematic uncertainty; `catflags` must remain bit-aware.
 - The Objects Table is reference-image seeded and is not a complete single-epoch transient catalogue.
 - StarEmbed is a seven-class periodic-variable benchmark candidate. Its held-out `anom` split is a known-class OOD experiment, not evidence of generic astrophysical anomaly discovery. Source lineage and exact upstream reuse terms remain open.
-- LEAVES is a multi-survey dataset (ASAS-SN, Gaia DR3 and ZTF DR2), not raw DR24. Its CC BY 4.0 landing-page statement does not by itself resolve every upstream component's rights; Gaia DR3 variability-classifier results display CC BY-NC 3.0 IGO. Component-level rights review is required.
+- LEAVES is a multi-survey dataset (ASAS-SN, Gaia DR3 and ZTF DR2), not raw DR24. NADC lists CC BY 4.0; Gaia DR3 variability-classifier results separately display CC BY-NC 3.0 IGO. Both are compatible with non-commercial research when attribution and component provenance are retained.
 
 These findings refine the source plan. They do not change any claim to PASS. WKS-01 remains PARTIAL, WKS-02 and WKS-05 remain BLOCKED, and WKS-03/WKS-04 remain PARTIAL until project-native source-backed evidence is generated and reviewed.
 
@@ -127,7 +127,7 @@ The 200-OID run repeatedly emitted an LSDB warning that the estimated catalog si
 
 ### WKS-05 through WKS-09 — model claims remain unaccepted
 
-- PR #379 reports exploratory three-seed StarEmbed results: XGBoost Macro F1 0.7871 ± 0.0068 and balanced accuracy 0.8080 ± 0.0068; LightGBM Macro F1 0.7829 ± 0.0025 and balanced accuracy 0.7812 ± 0.0026. StarEmbed source-generation lineage and upstream rights remain unresolved; the candidate is not approved for training.
+- PR #379 reports exploratory three-seed StarEmbed results: XGBoost Macro F1 0.7871 ± 0.0068 and balanced accuracy 0.8080 ± 0.0068; LightGBM Macro F1 0.7829 ± 0.0025 and balanced accuracy 0.7812 ± 0.0026. StarEmbed source-generation lineage remains unresolved; its publisher-declared MIT terms permit non-commercial research experiments, but the dataset is not independent truth.
 - The same experiment reports weak RRd conformal coverage: 42.2–44.6% for XGBoost and 27.7–31.3% for LightGBM at target miscoverage 10%. This does not establish accepted Preview 6 calibration or abstention.
 - Isolation Forest OOD ROC-AUC was 0.628–0.638. This is an exploratory OOD result, not astrophysical anomaly detection.
 - No accepted Preview 6 model, locked calibration cohort, end-to-end abstention evaluation, distinct evaluated anomaly method, or model-bound SHAP evidence is established.
