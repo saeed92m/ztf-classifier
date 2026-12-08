@@ -133,7 +133,8 @@ def test_release_gate_reports_malformed_class_mapping_as_blocked(tmp_path):
         registry_dir=registry_dir, evidence_dir=tmp_path / "evidence"
     )
     labelled = next(
-        item for item in result["benchmarks"]
+        item
+        for item in result["benchmarks"]
         if item["benchmark_id"] == "ztf_dr24_labelled_cohort"
     )
     assert labelled["status"] == "BLOCKED"
@@ -150,13 +151,19 @@ def test_cli_returns_blocked_exit_code_for_malformed_class_mapping(tmp_path, cap
     (registry_dir / "ztf_dr24_labelled_cohort.json").write_text(
         json.dumps(_malformed_manifest_payload()), encoding="utf-8"
     )
-    exit_code = main([
-        "--registry-dir", str(registry_dir),
-        "validate",
-        "--benchmark-id", "ztf_dr24_labelled_cohort",
-        "--input", str(tmp_path / "unused.csv"),
-        "--output-dir", str(tmp_path / "report"),
-    ])
+    exit_code = main(
+        [
+            "--registry-dir",
+            str(registry_dir),
+            "validate",
+            "--benchmark-id",
+            "ztf_dr24_labelled_cohort",
+            "--input",
+            str(tmp_path / "unused.csv"),
+            "--output-dir",
+            str(tmp_path / "report"),
+        ]
+    )
     captured = capsys.readouterr()
     assert exit_code == 2
     assert "error: class_mapping must be an object" in captured.err
