@@ -15,7 +15,7 @@ This document converts the approved Phase Alpha direction into an evidence-led e
 
 It does not declare Phase Alpha complete. It does not promote any claim to PASS. It does not replace the original worksheet, the scientific completion plan, the claim/evidence matrix, the source qualification register, or the Preview 6 acceptance target.
 
-**Execution decision:** proceed with the three workstreams in parallel where dependencies permit. Scientific training and performance claims remain blocked until a labelled cohort, source rights, identity/grouping policy, and immutable split manifests are approved.
+**Execution decision:** proceed with the three workstreams in parallel where dependencies permit. Scientific training and performance claims remain blocked until a labelled cohort, identity/grouping policy, and immutable split manifests are approved. Source terms for the declared non-commercial research scope are qualified in the source-rights decision record.
 
 ## 2. Source-of-truth hierarchy
 
@@ -87,8 +87,8 @@ Do not force all scientific roles into one catalogue. Use a role-separated, mult
 |---|---|---|
 | ZTF DR24 HATS | Raw observation source | Use for source-native light curves and QC. It does not provide class truth. |
 | BTS | Independent spectroscopic transient reference lane | Candidate for supported extragalactic transient classes after snapshot, identity, selection-function, and rights review. Not a complete 15-class training set. |
-| LEAVES DR1 | Cross-survey variable-star benchmark candidate | Conditional. Use only after source rights, identity, time-system, photometry, and taxonomy harmonization pass. |
-| StarEmbed ZTF_40k | Seven-class periodic-variable benchmark candidate | Conditional. Do not use for project training until source-generation lineage, upstream rights, and split overlap are resolved. |
+| LEAVES DR1 | Cross-survey variable-star catalogue-label source | Use for non-commercial research under CC BY 4.0; preserve Gaia CC BY-NC 3.0 IGO component notices. Identity, time-system, photometry, and taxonomy checks remain. |
+| StarEmbed ZTF_40k | Seven-class periodic-variable catalogue-label source | Use for bounded non-commercial experiments under publisher-declared MIT terms on the pinned group-safe derivative. Preserve DR23/DR14 lineage caveat and split audit. |
 | ALeRCE v0.2 snapshot / live TAP | Historical and live reference system | Reference-only. Do not treat its labels as independent astrophysical truth. |
 | Gaia DR4 | Astrometric identity evidence | Cross-match evidence only. A positional match does not establish physical identity or class truth. |
 
@@ -97,7 +97,7 @@ Do not force all scientific roles into one catalogue. Use a role-separated, mult
 2. Attach labels only from a source whose lineage, rights, taxonomy, and object identity are accepted.
 3. Store label origin, source revision, exact source-native identifier, label confidence, rights basis, and adjudication status for every label.
 4. Resolve aliases into conservative connected components. Keep all linked OIDs in one group until physical identity is adjudicated.
-5. Quarantine ambiguous identifiers, conflicting labels, and records with unresolved rights. Do not silently drop them from the ledger.
+5. Quarantine ambiguous identifiers, conflicting labels, and records whose published terms do not permit the declared use. Do not silently drop them from the ledger.
 6. Build Training, Validation, Calibration, and Independent Test splits from the approved identity groups. Freeze the split manifest before model tuning.
 7. Use a separate, manually adjudicated or spectroscopically supported cohort for independent evaluation. State which taxonomy classes it can and cannot validate.
 
@@ -108,7 +108,7 @@ Do not require every source to support all 15 v0.2.0 classes. Do not silently sh
 - Preserve v0.2.0 and Preview 5.5. Do not overwrite or relabel historical artifacts.
 - Keep the 42-feature v0.2.0 contract separate from the experimental 56-slot DR24-native schema.
 - ALeRCE labels are reference/weak labels, not independent astrophysical ground truth.
-- Do not train on unapproved, rights-unclear, identity-ambiguous, or synthetic labels.
+- Do not train on unapproved, identity-ambiguous, or synthetic labels. Use only sources whose published terms permit the declared non-commercial research.
 - Keep training, model-selection validation, calibration, and independent test groups disjoint.
 - Split by the most conservative justified physical-source grouping. If identity is unresolved, quarantine the record or place all linked aliases in one group.
 - Do not use the final test set for feature selection, hyperparameter selection, calibration, or threshold selection.
@@ -119,7 +119,7 @@ Do not require every source to support all 15 v0.2.0 classes. Do not silently sh
 - A skipped required workflow job is NOT_VERIFIED, not PASS.
 - Keep scientific computation CPU-first and do not introduce costly full-catalogue retrieval without a separate approval.
 - Never weaken acceptance criteria to make CI pass.
-- Do not publish Preview 6, create a release tag, or distribute the installer until the applicable gates and written rights/terms pass.
+- Do not publish Preview 6, create a release tag, or distribute the installer until the applicable scientific/product gates pass and the source and Park evaluation terms are documented. No individual source permission letter is required where published terms already permit the research use.
 
 ## 4. Status vocabulary
 
@@ -148,10 +148,9 @@ Planning base: `main@71ff2db08a21cab533a42497ad01ba257988609b`. Relevant PR evid
 | Gaia DR4 pilot, PR #378 | Exact-head workflow runs 47924043987, 47924043956, 47924043961, and 47924044013 completed successfully. Prior recorded pilot: 123/129 DR24 OID rows positionally consistent with a unique propagated Gaia candidate; six ambiguous; 27 candidates lack complete covariance inputs. All physical_identity_confirmed flags remain false. | Astrometric evidence only. Independent identity adjudication remains open. |
 | Astrometry contracts, PR #398 | Test-only correction commit 201054bfda84e22bf5b44c91126a283929f9328f fixed the invalid regex assertion and corrected the raw Mahalanobis-squared expectation from 50 to 5,000, consistent with the stated mas² covariance units. Exact-head push and PR CI runs 47929917179 and 47929928322 both passed all eight jobs. Test Suite: 880 passed, 14 skipped, 12 warnings. | Software contract tests pass. They do not establish physical identity or approve cross-matches. |
 | Group-aware model engine, PR #367 | Exact-head CI run 47792177555, CodeQL 47792177461, Product Scope 47792177445, and Scientific Validation 47792177409 completed successfully. The Scientific Validation source-backed jobs were skipped. | Engineering foundation only. No accepted cohort or real Preview 6 model approval. |
-| StarEmbed | Raw source audit found 42,585 rows and 42,583 unique IDs, one within-split duplicate and one Train/Test ID overlap. A group-safe derivative exists, but lineage (paper DR23 versus preparation script DR14) and upstream rights remain unresolved. A separate three-seed experiment reported XGBoost Macro F1 0.7871 ± 0.0068 and balanced accuracy 0.8080 ± 0.0068; LightGBM Macro F1 0.7829 ± 0.0025 and balanced accuracy 0.7812 ± 0.0026. RRd conformal coverage remained weak and Isolation Forest OOD ROC-AUC was 0.628–0.638. These are exploratory seven-class catalogue-label results, not accepted Preview 6 model evidence. | Conditional benchmark candidate only; not an approved training cohort. |
-| LEAVES DR1 | Prior audit found 81 ASASSN-V cross-band label conflicts, 409 unparseable designations, and a 30-row discrepancy requiring interpretation. Gaia-derived component rights need separate review. | Conditional supplementary candidate only; not approved training. |
+| StarEmbed | Raw source audit found 42,585 rows and 42,583 unique IDs, one within-split duplicate and one Train/Test ID overlap. A group-safe derivative exists. The paper DR23 versus preparation-script DR14 lineage discrepancy remains. The publisher dataset card declares MIT for the published dataset. The separate three-seed results remain exploratory seven-class catalogue-label results, not accepted Preview 6 model evidence. | Non-commercial research use is permitted under the published MIT declaration; scientific cohort acceptance remains pending pinned-file, identity and split checks. |
+| LEAVES DR1 | Prior audit found 81 ASASSN-V cross-band label conflicts, 409 unparseable designations, and a 30-row grain discrepancy requiring interpretation. NADC lists CC BY 4.0; Gaia DR3 variability-derived components separately display CC BY-NC 3.0 IGO. | Non-commercial research use is permitted with attribution and component provenance; scientific cohort acceptance remains pending. |
 | DR24 native features | 56-slot schema is experimental and separate from the frozen 42-feature schema. DR24 Objects Table metadata is not a labelled training cohort. | Feature validation remains partial; no classification claim. |
-| CPVS | The CPVS reconstruction discrepancy remains a separate scientific audit. | Preserve as unresolved; it is not silently resolved and is not a Preview 6 gate under the recorded owner decision. |
 | v0.2.0 production artifact | Issue #282 is closed as deferred post-Preview 6. The original artifact remains unauthenticated; no lab-smoke substitute is permitted. | Preserve the limitation; do not make recovery a Preview 6 blocker unless the Owner reopens scope. |
 | Preview 6 application baseline, PR #329 / Issue #253 | PR #329 is merged. It adds a DR24-native feature-analysis demonstrator, Workbench Explorer, Windows installer, and documentation. Its own feature path keeps `classification_status=NOT_EVALUATED`. Current `ObservationService.get_observations()` still uses ALeRCE by default; `get_dr24_native_lightcurves()` is separate and raw-preserving. The normal DR24-to-model path is not accepted. Park source hierarchy is HATS primary and Zubercal supplementary, with distinct IDs/time/photometry semantics. | Product foundation exists; selectable, provenance-backed DR24 end-to-end analysis remains open. |
 | Product hardening, PRs #400/#401 | PR #400 now redacts missing-manifest paths, evidence-artifact verification paths, and unreadable-evidence errors; Windows/POSIX regression tests are included. An initial run exposed an exception-handler regression (fixed) and Ruff formatting failures (corrected); latest exact-head CI is pending. PR #401 hides/disables downloads for older releases and when version comparison is unavailable. Its first exact-head CI failed only at Ruff formatting; formatting was corrected and the latest run is pending. The Windows Desktop Preview Build is also pending on the current head. | Do not mark product safety checks complete until latest exact-head CI, Windows build, and review pass. |
@@ -174,7 +173,7 @@ Candidate lanes:
 - ALeRCE: frozen/live reference-system lane; not independent ground truth.
 - ZTF BTS or other spectroscopic sources: potential class-specific reference lanes only after rights and source snapshot qualification.
 
-No source is approved merely because its host is public or a dataset card states a licence. Review upstream component rights and the intended use separately. Record purpose-specific permission for non-commercial research, model training, commercial use, redistribution, and deployment separately. Bind every approval to issuer/role, timestamp, exact source revision, dataset and source-manifest hashes, intended purpose, and immutable approval-manifest digest. A caller-supplied boolean or status string is not an authenticated approval.
+Verify the published terms and any source-component notices against the declared non-commercial research use. Record the licence, terms URL, attribution, source revision, dataset hashes, permitted purpose and exclusions in the immutable source manifest. Do not request individual permission where the published terms already permit the intended use. Commercial use and redistribution require a separate later review.
 
 ### A2. Identifier and physical-source grouping
 
@@ -219,7 +218,7 @@ Do not combine taxonomies to inflate sample size. Keep parent/leaf, ambiguous, u
 - Run automated overlap checks at row, catalog-ID, source-ID, group-ID, and temporal levels.
 - Publish a leakage report and exclusion ledger.
 
-**Exit gate A:** a rights-reviewed source, explicit target taxonomy, defensible source identity/grouping policy, accepted label provenance, fixed inclusion/exclusion ledger, and disjoint split manifests are independently reviewed. If no source passes, record BLOCKED and do not train.
+**Exit gate A:** source terms compatible with the declared non-commercial use, explicit target taxonomy, defensible source identity/grouping policy, accepted label provenance, fixed inclusion/exclusion ledger, and disjoint split manifests are independently reviewed. If scientific eligibility fails, record BLOCKED and do not train.
 
 ## 7. Workstream B — scientific chain
 
@@ -454,7 +453,7 @@ Owners below are roles, not claims that named external people have accepted assi
 
 | Risk | Response |
 |---|---|
-| No candidate dataset meets label, rights, and identity requirements | Do not train. Narrow the scientific target only through an explicit Owner-approved scope change; otherwise keep WKS-02/WKS-05 BLOCKED. |
+| No candidate dataset meets label and identity requirements | Do not train. Report unsupported classes and evidence gaps; request an Owner scope decision only if the worksheet target cannot be met. |
 | Source IDs are lossy, ambiguous, or non-unique | Preserve raw tokens, quarantine ambiguous rows, and do not use unsafe split keys. |
 | Cross-match is only positional | Mark POSITIONAL_CANDIDATE_ONLY; do not claim physical identity. |
 | DR24 Object Table lacks transient-only objects | Limit claims to the reference-seeded DR24 Lightcurves population; do not claim full transient-alert coverage. |
@@ -466,13 +465,12 @@ Owners below are roles, not claims that named external people have accepted assi
 | LSDB reports an 8.0 GB estimated catalogue size during bounded retrieval | Keep the sample bounded; measure peak memory and inspect query/partition execution before increasing sample size or running full-catalogue computations. |
 | Windows runner differs from Park machine | Require target-machine acceptance and record environment. |
 | Rights or distribution terms are incomplete | No external distribution or release. |
-| CPVS discrepancy distracts from Preview 6 | Keep it in its own audit lane; preserve it as unresolved until reproducible root cause is established. |
 
 ## 13. Project Owner actions required
 
 The following cannot be completed by repository automation alone:
 
-1. Confirm or reject dataset-specific training, redistribution, and commercial-use rights after the source-terms review. A technical reviewer cannot grant these rights.
+1. No further source permission decision is required for non-commercial research. The technical team must implement the source manifest, attribution and permitted-use controls. Commercial redistribution remains a separate future decision.
 2. Provide access to a clean supported Windows target machine, or run the documented clean-install acceptance and return the evidence bundle.
 3. Arrange domain-scientist adjudication for the manually reviewed identity and anomaly evaluation samples. The role-based think tank is not a substitute for independent human adjudication.
 4. Confirm written Park evaluation/demo terms and any required confidentiality or distribution restrictions.
@@ -503,7 +501,7 @@ Phase Alpha / Preview 6 is ready for final review only when:
 1. Verify the corrected PR #398 test run 47929917179 and inspect its exact-head jobs.
 2. Repeat source-backed run 47920364097 on the same commit 6080f703463c0e7fe2224f5f256a4b0a845162d4. Compare the OID list, sample manifest, payload hashes, epoch counts, QC summaries, source schema hash, and failure ledger. The first run completed and its artifact hashes were independently verified.
 3. Review the PR #388 artifact and close source-native ID fidelity gaps, especially unresolved Gaia DR2 IDs and ambiguous source tokens.
-4. Reconcile StarEmbed lineage and upstream rights; complete LEAVES component rights and label-conflict disposition. Keep both candidates unapproved until then.
+4. Record the StarEmbed DR23/DR14 lineage caveat; complete the pinned LEAVES file acquisition and label-conflict disposition. Keep scientific cohort acceptance separate from source-term qualification.
 5. Independently validate DR24 QC and 56-slot feature values.
 6. Keep model training blocked until WP-02/WP-03 and split approval pass.
 7. Continue product contract and installer work without enabling unvalidated classifier/anomaly claims.
