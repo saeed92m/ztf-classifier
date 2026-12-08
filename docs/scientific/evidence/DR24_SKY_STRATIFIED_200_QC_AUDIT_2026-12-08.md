@@ -188,6 +188,8 @@ The first attempt recorded 15,494 epochs and sample JSON SHA-256 `2e7e4b88a93700
 
 The sample JSON includes a creation timestamp, so a different full-file hash alone does not prove that the selected OIDs changed. However, the 5,881-epoch difference is material. It could reflect a different OID sample or a changed source response. The available evidence does not distinguish these explanations.
 
+The Lightcurves HATS column-name SHA-256 also changed: attempt 1 recorded `2bcb2e0edb7e5c4dbfa2a810a8d50d05b3a5a01b35a9a23c5a51b3bafc79e4fd`, while attempt 2 recorded `9114e53a...` in its retrieval manifest. The attempt-2 value is the exact `catalog_schema.column_names_sha256` from the downloaded manifest. This is evidence that the remote catalogue schema view changed between attempts. It is a leading source-mutability hypothesis, not a proven explanation for the epoch-count difference. The first attempt's full column list is not retained in the audit document, so the schema change cannot yet be localized.
+
 **Repeatability status: NOT VERIFIED.** Do not claim deterministic OID selection or identical DR24 retrieval. A third run using the same sampler code and seed has been started on a dedicated diagnostic branch. Compare its OID-list hash, selected-strata hash, per-OID row counts and payload hashes with attempt 2. Preserve any mismatch; do not average or conceal it.
 
 ## 6. Warnings and limitations
