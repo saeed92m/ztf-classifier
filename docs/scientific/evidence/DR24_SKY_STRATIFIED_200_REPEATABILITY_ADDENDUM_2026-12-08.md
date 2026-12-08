@@ -124,3 +124,16 @@ The v4 code, regression tests, QC schema support and dedicated source-backed wor
 Until those checks pass, **Object Table sampler repeatability remains NOT_VERIFIED; WKS-01 remains PARTIAL.** Do not promote the sampler or WKS-01 to PASS.
 
 This diagnostic does not confirm unique physical sources, label correctness, population prevalence, a training cohort, model performance, calibration, or independent test validity.
+
+
+## v4 exact-head contract checks — 2026-12-08
+
+Current v4 branch head: `26fb7cdeda2c6f9a2d4974b52c8d5359d0f7051b`.
+
+- Dedicated source-backed workflow [48125748561](https://github.com/saeed92m/ztf-classifier/actions/runs/48125748561): the contract-test job passed **28 tests in 0.33 seconds**. The separate DR24 sample-and-QC job is still running; no v4 live-source sample result is available yet.
+- CodeQL [48125748463](https://github.com/saeed92m/ztf-classifier/actions/runs/48125748463): PASS.
+- Product Scope Audit [48125748577](https://github.com/saeed92m/ztf-classifier/actions/runs/48125748577): PASS.
+- Scientific Validation [48125748934](https://github.com/saeed92m/ztf-classifier/actions/runs/48125748934): benchmark/lifecycle contract job PASS. Source-backed provenance, immutable-reference and DR24 acquisition jobs were SKIPPED; this is not scientific validation.
+- CI Format Check [48125748603](https://github.com/saeed92m/ztf-classifier/actions/runs/48125748603): Ruff format step PASS; the overall workflow had not completed at the observation time.
+
+These checks do not establish live DR24 sampling repeatability. The v4 sampler remains NOT_VERIFIED until the first source-backed run and a second same-commit run produce identical OID lists and partition fingerprints.
