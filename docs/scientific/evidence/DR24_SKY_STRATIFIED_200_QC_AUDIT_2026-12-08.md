@@ -139,7 +139,58 @@ with zipfile.ZipFile(archive) as zf:
     assert actual_sample_hash == manifest["sample_manifest_sha256"]
 ```
 
-## 5. Warnings and limitations
+## 5. Same-commit repeat — attempt 2
+
+**Workflow run:** [47920364097](https://github.com/saeed92m/ztf-classifier/actions/runs/47920364097), attempt 2  
+**Retrieval job:** `147032737701`  
+**Artifact ID:** `16114557677`  
+**Artifact size:** 767,803 bytes  
+**Artifact ZIP SHA-256:** `d223b9926a3dcb3f8b21faa17fd7c5cc0e974c1d49630df18e93458aa1e778a5`  
+**Code commit:** `6080f703463c0e7fe2224f5f256a4b0a845162d4`
+
+The second attempt completed retrieval successfully:
+
+| Check | Attempt 2 |
+|---|---:|
+| Requested OIDs | 200 |
+| Returned OIDs | 200 |
+| Unique order-3 strata | 200 |
+| Retrieval batches | 20 / 20 |
+| Epoch rows | 21,375 |
+| Missing OIDs | 0 |
+| Failed batches | 0 |
+| Zero-epoch OIDs | 0 |
+| Epoch-count mismatches | 0 |
+| Filtercode/filterid mismatches | 0 |
+| OIDs where `ngoodobsrel` exceeds payload rows | 0 |
+| Rows filtered | 0 |
+
+Epoch counts per OID: minimum 1, median 8.5, maximum 1,243; 44 OIDs have one epoch and 156 have at least two.
+
+Filter counts:
+- FID 1: 5,382 rows.
+- FID 2: 14,031 rows.
+- FID 3: 1,962 rows.
+
+Raw-preserving QC:
+- 18,629 epochs have `catflags == 0`; 2,746 have nonzero `catflags`.
+- 2,387 epochs have `catflags >= 32768`.
+- All 21,375 HMJD, magnitude and magnitude-error values are finite.
+- All 21,375 magnitude errors are positive; zero and negative magnitude errors: 0.
+- Duplicate HMJD count: 0.
+- No row filtering or production normalization was applied.
+
+The repeat sample uses sample ID `ztf-dr24-equal-area-order3-200-seed20261205-canonical-partitions-v3`, seed `20261205`, 200 unique OIDs and 200 unique order-3 strata. Its OID-list SHA-256 is `791800b35badc86f798d8ba8ea6dc6c39905b2e3b4efeca9189da767ff3b43d7`; its selected-strata-list SHA-256 is `07b469bf5e5978dd616c3ee8e44a4a9ccf9ebd6cbdb51ada6b6c4336c8b36883`. The sample JSON SHA-256 is `6c70683311fb10ecced12439829bfaa671b0f07a7078fabe4631bfbb9aa28665`.
+
+### Repeatability interpretation
+
+The first attempt recorded 15,494 epochs and sample JSON SHA-256 `2e7e4b88a9370057f2ea7c4d669e13ee6913107572b26b7adbd87d7ee7a49650`. Attempt 2 recorded 21,375 epochs and a different sample JSON hash. The first attempt artifact is no longer available in the Actions artifact listing, so its OID-list and per-OID epoch-count fingerprints cannot be compared with attempt 2.
+
+The sample JSON includes a creation timestamp, so a different full-file hash alone does not prove that the selected OIDs changed. However, the 5,881-epoch difference is material. It could reflect a different OID sample or a changed source response. The available evidence does not distinguish these explanations.
+
+**Repeatability status: NOT VERIFIED.** Do not claim deterministic OID selection or identical DR24 retrieval. A third run using the same sampler code and seed has been started on a dedicated diagnostic branch. Compare its OID-list hash, selected-strata hash, per-OID row counts and payload hashes with attempt 2. Preserve any mismatch; do not average or conceal it.
+
+## 6. Warnings and limitations
 
 1. LSDB repeatedly warned that the estimated catalogue size was 8.0 GB. The first-run log contains 420 starts and 436 completions of the `Computing Catalog` progress bar, indicating repeated catalogue computations during sample generation. The bounded retrieval completed, but peak memory was not recorded; the warning is not evidence that 8 GB was allocated. Measure peak memory and inspect query/partition execution before increasing the sample size or running full-catalogue computations.
 2. The sample is OID-level. It does not establish one OID per physical astrophysical source.
@@ -150,13 +201,11 @@ with zipfile.ZipFile(archive) as zf:
 7. The workflow's scientific status is `COMPLETE_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL`.
 8. No approved Training, Validation, Calibration, or Independent Test cohort is produced.
 9. This run does not approve a production catflags/magerr mask.
-10. A same-commit repeat is required before claiming retrieval reproducibility for WKS-01.
+10. A repeat retrieval has completed, but exact OID-list equivalence is NOT_VERIFIED. Compare attempt 2 with the third diagnostic run before claiming retrieval reproducibility for WKS-01.
 
-## 6. Next acceptance step
+## 7. Next acceptance step
 
-Repeat the source-backed workflow on the same code commit:
-
-`6080f703463c0e7fe2224f5f256a4b0a845162d4`.
+Compare the third diagnostic run with attempt 2. The sampler code and seed are unchanged; only workflow metadata was updated to trigger the run.
 
 Compare:
 - selected OID list and order-3 stratum list;
