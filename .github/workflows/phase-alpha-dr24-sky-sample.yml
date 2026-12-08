@@ -3,6 +3,7 @@ name: DR24 Sky-Stratified 200 Full Lightcurve QC
 on:
   workflow_dispatch:
   # One-shot source-backed execution on this dedicated heavy branch.
+  # Repeatability diagnostic: preserve the generated OID/stratum fingerprints for comparison.
   # Restrict the push trigger to this workflow file to avoid repeated heavy runs
   # on ordinary code commits and avoid duplicate push/pull_request acquisition.
   push:
