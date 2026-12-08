@@ -4,44 +4,34 @@
   "objective": "Complete the published source-terms decision for the Preview 6 non-commercial research prototype, encode source roles and terms in the validation registry, and make source-provenance probes retain the terms evidence. Do not claim scientific cohort approval or Phase Alpha completion.",
   "previous_knowledge_consumed": [
     {
-      "source": "Original Park worksheet AP-02-140503, uploaded as 261007-091750-354.docx",
+      "source": "Issue #374 — Project Owner source-use decision",
       "status": "VERIFIED",
-      "detail": "Read the source document. Preserved its four phases, six-month total, submitted budgets, output categories, and blank month-allocation grid. No start dates or month assignments were invented."
+      "detail": "Non-commercial research may use public/free sources where their published terms permit the intended use. No individual permission request is required by default. Research and commercial redistribution remain separate."
     },
     {
-      "source": "docs/scientific/PHASE_ALPHA_SCIENTIFIC_COMPLETION_PLAN.md and PHASE_ALPHA_CLAIM_EVIDENCE_MATRIX.md on main@71ff2db08a21cab533a42497ad01ba257988609b",
+      "source": "docs/scientific/PHASE_ALPHA_SOURCE_QUALIFICATION_REGISTER.md",
       "status": "VERIFIED",
-      "detail": "Used the existing scientific scope, status vocabulary, claim boundaries, and source qualification rules. Did not replace or weaken them."
+      "detail": "Reviewed source roles, pinned source records, label semantics, identity and split limitations."
     },
     {
-      "source": "docs/acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md and PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json on main@71ff2db08a21cab533a42497ad01ba257988609b",
+      "source": "Official IRSA Terms of Use and ZTF DR24 release notes",
       "status": "VERIFIED",
-      "detail": "Preserved the full 15-item worksheet mapping and exact-release evidence requirement. The machine-readable manifest remains a separate ledger that must be refreshed from current evidence."
+      "detail": "Confirmed public-data terms, source-program distinction and required ZTF acknowledgement."
     },
     {
-      "source": "PR #376 DR24 full-lightcurve repeatability evidence",
+      "source": "StarEmbed Hugging Face dataset card and paper",
       "status": "VERIFIED",
-      "detail": "Reviewed recorded 129-OID retrieval, 52,347 epochs, repeat hashes, QC-policy sensitivity, and positional-identity limitations."
+      "detail": "Confirmed publisher-declared MIT terms, seven-class scope, pinned revision and known source-lineage caveat."
     },
     {
-      "source": "PR #388 ALeRCE source-native identifier audit",
+      "source": "NADC LEAVES DR1 record and Gaia DR3 variability table metadata",
       "status": "VERIFIED",
-      "detail": "Reviewed the exact-head audit and its NOT_GRANTED training approval, 5,699 multi-OID lexical pairs, unresolved Gaia DR2 identifiers, and positional-only association limits."
+      "detail": "Confirmed NADC CC BY 4.0 and the separate Gaia DR3 variability-table CC BY-NC 3.0 IGO notice."
     },
     {
-      "source": "PR #385 exact-head CI and DR24 workflow state",
+      "source": "Official Gaia DR4 credit instructions and ALeRCE TAP access documentation",
       "status": "VERIFIED",
-      "detail": "Verified engineering CI success, skipped source-backed Scientific Validation jobs, and active exact-head DR24 acquisition run 47920364097."
-    },
-    {
-      "source": "Issue #253 and current ObservationService / DR24 adapter code",
-      "status": "VERIFIED",
-      "detail": "The default ObservationService still uses ALeRCE; native DR24 retrieval is a separate raw-preserving path. Park's source hierarchy is DR24 HATS primary and Zubercal supplementary. The 100,000-lightcurve dossier target has an unresolved counting unit and phase mapping."
-    },
-    {
-      "source": "PR #398 exact-head corrected Astrometry contract tests",
-      "status": "VERIFIED",
-      "detail": "The corrected exact-head push and pull-request CI runs passed all eight jobs; the test suite reported 880 passed, 14 skipped, and 12 warnings. This is software-contract evidence only."
+      "detail": "Confirmed Gaia attribution requirements and that ALeRCE access documentation does not grant blanket bulk-export licensing."
     }
   ],
   "baseline": {
