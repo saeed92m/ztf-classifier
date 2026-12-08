@@ -19,7 +19,7 @@ WKS-14 is documentary-only. Preserve the original submitted AP-02-140503 workshe
 | ID | Worksheet claim | Required behavior in the installed product | Minimum acceptance evidence |
 |---|---|---|---|
 | WKS-01 | Public ZTF DR24 light-curve ingestion | Select DR24 explicitly; retrieve real light curves; preserve native identifiers, time and photometry semantics; show failures and missing data | Pinned live retrieval, query/source/release metadata, row counts, raw payload hashes, repeatability and failure-mode tests |
-| WKS-02 | Traceable data management and labelled public data | Use an approved, rights-reviewed labelled source; preserve source labels, identifiers, taxonomy, exclusions and ambiguity; build a reproducible training cohort | Immutable source revision, file hashes, license/rights record, label provenance, identity adjudication policy, inclusion/exclusion ledger, dataset manifest and leakage-safe object splits |
+| WKS-02 | Traceable data management and labelled public data | Use public labelled sources whose published terms permit the declared non-commercial research use; preserve source labels, identifiers, taxonomy, exclusions and ambiguity; build a reproducible training cohort | Immutable source revision, file hashes, published terms and attribution record, label provenance, identity adjudication policy, inclusion/exclusion ledger, dataset manifest and leakage-safe object splits |
 | WKS-03 | Preprocessing and quality control | Execute documented QC and preprocessing on irregular/noisy light curves; expose exclusions and reasons | Versioned policy, source-native semantics, tests for flags, missing values, invalid errors, cadence and edge cases; QC report and hashes |
 | WKS-04 | Scientific feature engineering | Extract a versioned feature set from eligible observations in the product workflow | Feature schema/order, numerical reference tests, input/output hashes, provenance and reproducible extraction |
 | WKS-05 | XGBoost/LightGBM classification and initial evaluation | Train and compare the specified model families on the approved labelled cohort; run predictions in the application | Training configuration, source-group-aware split manifest, model artifacts/hashes, per-class metrics, confusion matrices, comparison report and reproducible inference |
@@ -57,7 +57,7 @@ No synthetic prediction, fabricated confidence, mock anomaly score or fixture-on
 
 - Preserve the frozen v0.2.0 baseline and Preview 5. Do not overwrite, relabel or silently substitute historical artifacts.
 - ALeRCE labels are reference/weak labels, not independent astrophysical ground truth.
-- Do not train on an unapproved or rights-unclear dataset.
+- Do not train on a dataset whose published terms do not permit the declared use, or whose labels, identities or splits are not scientifically approved.
 - Keep training, calibration and independent evaluation objects disjoint. Record grouping and split hashes.
 - Do not merge DR24 OIDs or filters without a validated identity/grouping rule.
 - Do not use OOD score as a substitute for scientific anomaly detection.
@@ -75,7 +75,7 @@ Publication remains NO-GO until:
 3. The installed GUI, API, batch, reporting and export paths demonstrate the same accepted workflow.
 4. Exact-release-commit CI, scientific validation, CodeQL, product-scope and Windows build checks pass. Source-backed jobs must not be skipped where required by the acceptance matrix.
 5. A clean target Windows machine install and Park demonstration are recorded.
-6. The owner-confirmed Park evaluation/distribution terms and third-party rights review are recorded in the private release evidence package.
+6. The owner-confirmed Park evaluation/distribution terms and applicable release-specific third-party licence notices are recorded in the private release evidence package.
 7. Installer, model, dataset manifest, reports, documentation and all release assets have verified SHA-256 hashes and accurate signature/licensing statements.
 
 No publication workflow confirmation can override a failed scientific or product acceptance gate.
