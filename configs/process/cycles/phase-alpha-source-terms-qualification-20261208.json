@@ -60,8 +60,8 @@
         "reason": "The cycle records source-use terms and provenance contracts. It does not evaluate model predictions or validate labels."
       },
       "reproducibility": {
-        "status": "PARTIAL",
-        "reason": "LEAVES official label file now has a freshly verified exact-byte hash and schema summary. StarEmbed's pinned file acquisition still needs to succeed; source identity and split manifests remain unapproved."
+        "status": "NOT_MEASURED",
+        "reason": "The overall source-pipeline reproducibility metric is not measured. Partial file-level evidence: the LEAVES official label file has a verified exact-byte hash and schema summary. StarEmbed's pinned file acquisition, source identity and split manifests remain unapproved."
       },
       "reliability": {
         "status": "NOT_MEASURED",
