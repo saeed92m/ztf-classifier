@@ -66,8 +66,61 @@ The current manifest does not contain a full canonical fingerprint of each selec
 
 **Repeatability: NOT VERIFIED.** Do not describe the v3 sampler as deterministic on the live DR24 source. Do not approve WKS-01. Keep the issue open until a reproducible source-row fingerprint or an independently deterministic selection method is implemented and tested. Do not restore the earlier full-partition scan without a bounded performance design; that approach exceeded 43 minutes in the prior experiment.
 
-## Next engineering test
+## Fixed-OID Lightcurves retrieval repeat — 2026-12-08
 
-Use a fixed OID manifest from one completed run to repeat the Lightcurves retrieval. Compare exact OID lists, per-OID row counts, raw epoch payload hashes, catalogue metadata and schema hashes. In parallel, instrument selected Object Table partitions with content fingerprints or immutable object metadata. Keep source sampling and Lightcurves retrieval as separate reproducibility tests.
+The fixed-manifest experiment is complete. It reuses the exact 200-OID manifest from attempt 2 and tests Lightcurves retrieval separately from Object Table sampling.
+
+- Workflow run: [48102653872](https://github.com/saeed92m/ztf-classifier/actions/runs/48102653872)
+- Workflow head: `75f6b66739c1de1db30d5665ef9699fbe71c2d7d`
+- Artifact ID: `16190043949`
+- Artifact ZIP size: 767,787 bytes
+- Artifact ZIP SHA-256: `bef8ae766b120cb5ea4d9de91fd2daa291e80e45e491164b0672749e979ef959`
+- Comparison artifact (attempt 2): `16114557677`
+- Attempt-2 ZIP SHA-256: `d223b9926a3dcb3f8b21faa17fd7c5cc0e974c1d49630df18e93458aa1e778a5`
+
+The two archives were downloaded and independently inspected.
+
+| Metric | Attempt 2 | Fixed-OID repeat |
+|---|---:|---:|
+| Requested OIDs | 200 | 200 |
+| Returned OIDs | 200 | 200 |
+| Retrieval batches | 20/20 | 20/20 |
+| Epoch rows | 21,375 | 21,375 |
+| Missing OIDs | 0 | 0 |
+| Failed batches | 0 | 0 |
+| Zero-epoch OIDs | 0 | 0 |
+| Epoch-count mismatches | 0 | 0 |
+| Filtercode/filterid mismatches | 0 | 0 |
+| `ngoodobsrel` greater than payload rows | 0 | 0 |
+
+Additional byte-level comparison:
+
+- Requested OID lists are identical.
+- The sample manifest SHA-256 is identical: `6c70683311fb10ecced12439829bfaa671b0f07a7078fabe4631bfbb9aa28665`.
+- The Lightcurves HATS column-name SHA-256 is identical: `9114cbba3b014cab91193e225bcdebf2f89878c10a1bab890dd9e683aa5a23f9`.
+- All 200 per-OID canonical payload SHA-256 values match.
+- The sorted OID-to-payload-hash mapping fingerprint is identical: `498fe464c0cefa5e859b15621cfb1682ff9d6bb4e7393cf1c68f4303322a411b`.
+
+**Fixed-OID Lightcurves retrieval repeatability: PASS for this 200-OID manifest and these two retrievals.** This does not establish Object Table sampling repeatability or immutable DR24 partition contents.
+
+## Root-cause finding in LSDB 0.10.4
+
+The exact LSDB `v0.10.4` source was inspected at `src/lsdb/catalog/dataset/healpix_dataset.py`.
+
+Its `random_sample(n, seed)` method calls `random.seed(seed)`, then uses `numpy.random.multinomial` and pandas `DataFrame.sample(frac=...)` without passing a seeded `random_state`. The seed therefore does not control the row-selection operations used by this method. This is consistent with the zero-overlap source-backed result.
+
+This identifies a defect in the sampler's use of the LSDB API. It does not prove that remote HATS partition contents were immutable. The fixed-OID comparison shows that the Lightcurves payloads were stable for the pinned OIDs.
+
+## Corrective implementation — pending validation
+
+PR #385 now contains a candidate v4 sampler at head `ce6be2f7bc7d0d8a40fec394f420394e40b58528`. It replaces the LSDB random sampler with a SHA-256 rank over exact OIDs and records a canonical fingerprint and row count for each selected Object Table partition.
+
+The v4 code, regression tests, QC schema support and dedicated source-backed workflow are not yet validated. Require:
+1. Exact-head contract tests and CI to pass.
+2. Two source-backed runs of the same v4 commit and environment.
+3. Identical selected OID lists, selected partitions and per-partition content fingerprints.
+4. Complete retrieval accounting and retained artifact hashes in both runs.
+
+Until those checks pass, **Object Table sampler repeatability remains NOT_VERIFIED; WKS-01 remains PARTIAL.** Do not promote the sampler or WKS-01 to PASS.
 
 This diagnostic does not confirm unique physical sources, label correctness, population prevalence, a training cohort, model performance, calibration, or independent test validity.
