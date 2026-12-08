@@ -97,7 +97,9 @@ def test_external_reproduction_does_not_block_product_gate(tmp_path):
     )
     assert labelled["validation_scope"] == "product"
     assert labelled["status"] == "BLOCKED"
-    assert result["external_blockers"]
+    assert result["external_blockers"] == []
+    assert result["external_reproduction"]["status"] == "OUT_OF_SCOPE"
+    assert result["external_reproduction"]["benchmarks"] == []
 
 
 def _malformed_manifest_payload():
