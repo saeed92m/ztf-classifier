@@ -111,6 +111,8 @@ The 200-OID run repeatedly emitted an LSDB warning that the estimated catalog si
 
 ### WKS-02 — labelled data and provenance remains BLOCKED
 
+- Label-source acquisition run [48015310026](https://github.com/saeed92m/ztf-classifier/actions/runs/48015310026) completed successfully. It downloaded all five Parquet files at pinned StarEmbed revision `33046797fb619f93a991aa4e38a9dc36f27e2d24`; all five SHA-256 values matched the registry. It also downloaded the LEAVES DR1 CSV; its 34,523,288-byte file hash matched the previous audit. See [the source snapshot evidence](evidence/PHASE_ALPHA_LABEL_SOURCE_SNAPSHOT_2026-12-08.md).
+- This is source acquisition and file-integrity evidence only. The raw publisher split remains unsuitable for object-level evaluation; the group-safe derivative still requires exact-byte revalidation. LEAVES retains 81 conflicting source IDs. Neither dataset is approved as an independent truth set or an accepted Preview 6 cohort.
 - PR #388 exact-head audit reports 123,496 archive rows across 15 catalogue classes and 117,587 lexical `(source, id_source)` pairs. 5,699 pairs map to multiple ALeRCE OIDs.
 - The audit records `split_key_approval=NOT_APPROVED_PENDING_SOURCE_NATIVE_ID_FIDELITY` and `training_approval=NOT_GRANTED`.
 - Oh2015: 1,599/1,599 source IDs recovered against source-native SDSS DR7 objID candidates with coordinate corroboration; two published tokens remain ambiguous.
