@@ -604,7 +604,7 @@ Canonicalize JSON before hashing (UTF-8, stable key order, fixed newline policy,
 
 | Order | Work item | Required artifact/test | Status |
 |---|---|---|---|
-| 1 | Freeze source portfolio and rights decisions | Source register with exact terms, attribution and permitted-purpose decision | PARTIAL |
+| 1 | Freeze source portfolio and rights decisions | Source register with exact terms, attribution and permitted-purpose decision; five-source endpoint probe | PASS |
 | 2 | Pin LEAVES ASASSN-V candidate and source files | Immutable revision, hashes, row/ID audit and exclusion ledger | PARTIAL |
 | 3 | Resolve identity graph | Entity/alias table, typed edge ledger, ambiguity report and adjudication sample | BLOCKED |
 | 4 | Approve label taxonomy and semantics | Versioned taxonomy and label provenance/conflict report | BLOCKED |
@@ -622,3 +622,10 @@ Canonicalize JSON before hashing (UTF-8, stable key order, fixed newline policy,
 - If the required 15-class coverage cannot be assembled with sources whose published terms support the declared non-commercial use, report the unsupported classes and the remaining label/identity limitation. The team must not fabricate coverage.
 
 **Think-tank recommendation:** proceed with the StarEmbed group-safe and LEAVES ASASSN-V-only research lanes, while retaining DR24 as the observation source. Source terms are qualified for non-commercial research; do not request individual permissions where published terms already permit the intended use. Preserve citations, licence notices, hashes, row-level lineage and exclusions. Resolve scientific lineage, physical identity, taxonomy and split integrity through data evidence. Preserve the frozen v0.2.0 baseline. Phase Alpha cannot be declared complete until all required scientific and installed-product gates pass.
+
+
+## 17. Source terms probe — exact-head execution evidence (2026-12-08)
+
+The updated source-provenance workflow ran on commit `f1b74fd3aa38603bcaf6384cff62534c56e94afc` in [run 48013611385](https://github.com/saeed92m/ztf-classifier/actions/runs/48013611385). The source-provenance job completed successfully and returned HTTP 200 for all five active endpoints: StarEmbed, LEAVES/NADC, ZTF DR24/IRSA, Gaia DR4/ESA, and ALeRCE TAP capabilities. It recorded response sizes, SHA-256 hashes, terms URLs, licence labels, allowed-use statements and attribution. Full response hashes are recorded in `docs/scientific/evidence/PHASE_ALPHA_SOURCE_TERMS_PROBE_2026-12-08.md`.
+
+This confirms that the source terms pages/services are reachable and that the source registry exports the use terms into the evidence artifact. It does not confirm the underlying StarEmbed or LEAVES data files were freshly downloaded, nor does it approve labels, identities, or splits. The NADC LEAVES label-file download remains a separate data-snapshot task.
