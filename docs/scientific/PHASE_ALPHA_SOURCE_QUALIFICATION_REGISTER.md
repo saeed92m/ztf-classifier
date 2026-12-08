@@ -498,3 +498,128 @@ This is astrometric association evidence only. It does not create an independent
 Issue #253 cites the Park technical dossier as specifying a 100,000-lightcurve labelled subset; the AP-02-140503 worksheet does not define this target. Its counting unit remains unresolved: per-filter OID lightcurve, catalogue OID, or unique astrophysical source group. Do not equate this target with the 200-OID DR24 sample or the 129-OID repeatability probe. Keep the 100,000-unit target as a separate project deliverable until the Project Owner confirms its phase and counting unit.
 
 **Current source qualification decision:** no source is newly approved for training or independent evaluation by this refresh. DR24 is the raw observation source; StarEmbed and LEAVES remain conditional benchmark candidates; ALeRCE remains reference-only; Gaia DR4 provides cross-match evidence only; BTS remains a candidate transient-reference lane. All source-specific rights, identity, label semantics, and split gates remain in force.
+
+
+## 16. Think-tank execution resolution — 2026-12-08
+
+**Purpose:** convert the open source, physical-identity, split-integrity, and immutable-dataset blockers into an executable, fail-closed protocol. This section is a decision proposal and implementation contract; it does not approve any dataset or assert that the gates have passed.
+
+### 16.1 Source portfolio decision
+
+Use separate source lanes. Do not merge every catalogue into one nominally homogeneous 15-class dataset.
+
+| Source | Decision for Phase Alpha | Permitted role now | Conditions before model use |
+|---|---|---|---|
+| ZTF DR24 public release via IRSA | Primary observation source | Raw light curves, epochs, QC and feature extraction | Pin exact release/product/query; prove public-program eligibility per record; preserve release and program metadata; acknowledge IRSA/ZTF |
+| LEAVES DR1 | First labelled periodic-variable candidate to qualify | Candidate catalogue-label lane; begin with ASASSN-V-only records | Preserve CC BY 4.0 attribution/change notices; exclude GaiaID component pending rights clarification; resolve 81 label conflicts and 409 malformed designations; validate source identities and label semantics |
+| StarEmbed ZTF_40k | Hold from training | Reproducibility/benchmark investigation only | Pin immutable revision; resolve DR23-vs-DR14 lineage; verify upstream Catalina/CPVS rights; rerun raw split overlap and exact-ID audit |
+| ALeRCE | Reference-only | Historical baseline reproduction and agreement/drift monitoring | Pin API/TAP schema and retrieval snapshot; retain exact response hashes; do not treat broker classifications as independent truth |
+| Gaia DR4 | Astrometric identity evidence only | Epoch-aware position, proper-motion and covariance evidence | Pin release/table/query and citation; record data terms; do not use Gaia class/variability outputs as independent labels; clarify redistribution/commercial terms before redistributing Gaia-derived catalogue content |
+| ASAS-SN catalogue outside LEAVES | Conditional identity/label reference | Canonical source coordinates and catalogue context | Obtain dataset-specific reuse terms and immutable catalogue snapshot; do not infer a licence from public web access |
+| ZTF Bright Transient Survey (BTS) | Candidate transient-only independent reference lane | Spectroscopic subtype evidence where available | Pin the exact catalogue snapshot; verify reuse rights; distinguish spectroscopic type from provisional/catalogue labels; audit class selection and match identity |
+| CPVS | Separate discrepancy investigation | Published-membership audit only | Preserve the unresolved 11,602 excess-ID issue; do not use reconstructed candidates as accepted labels until root cause is reproduced |
+
+**Rights findings from primary documentation:**
+- IRSA states that most public IRSA data are CC0, can be used commercially and non-commercially, and must be appropriately acknowledged. Proprietary/exclusive data are separate. ZTF DR24 documentation distinguishes public survey data from private survey data. Therefore the project must use the public-release entitlement and record program/release eligibility; it must not assume every epoch exposed in a product is public for every purpose. References: https://irsa.ipac.caltech.edu/data_use_terms.html and https://www.ztf.caltech.edu/ztf-public-releases.html.
+- The Gaia DR4 credit page states that Gaia data are open and free to use when ESA/Gaia/DPAC credit is given and specifies required citations. It does not, on that page, establish a universal licence for every derived/redistributed product. Keep Gaia as identity evidence and retain the exact terms/citations with each snapshot: https://gea.esac.esa.int/archive/documentation/GDR4/Miscellaneous/sec_credit_and_citation_instructions/.
+- The LEAVES NADC record lists CC BY 4.0 for the published record. This does not remove the need to identify upstream components. The project already records that Gaia DR3 variability-classifier data carry a separate CC BY-NC 3.0 IGO notice; keep Gaia-derived LEAVES rows excluded from any commercial-purpose cohort until the component-rights conflict is resolved. References: https://nadc.china-vo.org/res/r100962/?lang=en and https://gaia.aip.de/metadata/gaiadr3/vari_classifier_result/.
+- ALeRCE documents public API/TAP access and a migration from direct database access to TAP. Public accessibility is not itself a dataset licence. Keep ALeRCE output reference-only unless written reuse terms are established. Reference: https://science.alerce.online/services/accessing-data-tap/.
+
+**Immediate source decision:** qualify an ASASSN-V-only LEAVES derivative as the first bounded periodic-variable candidate, while keeping DR24 as the observation source. Do not call it the final 15-class cohort. If the required class coverage cannot be supported by rights-cleared, independently identified sources, report those classes as unsupported and keep WKS-02/WKS-05 blocked. Do not fill missing classes with ALeRCE labels and then call the result independent ground truth.
+
+### 16.2 Physical-entity identity contract
+
+A catalogue identifier is not, by itself, a physical-source identity. The data model must distinguish:
+
+1. **Observation:** one measured epoch, exposure, alert, or photometric point.
+2. **Survey object:** one survey-native record, such as a ZTF OID.
+3. **Catalogue record:** one row or identifier from Gaia, ASAS-SN, SDSS, CPVS, ALeRCE, or another catalogue.
+4. **Astrophysical entity:** a star, compact object, galaxy, or other physical source.
+5. **Transient event:** an event associated with a source/host, but not identical to the host galaxy.
+
+Required implementation:
+- Assign an internal immutable `entity_group_id` only after a documented identity decision. Keep source-native identifiers as exact strings/integers with source namespace and release; never round-trip large IDs through binary64.
+- Store typed edges between records: `EXACT_SOURCE_ID`, `EPOCH_PROPAGATED_ASTROMETRY`, `CATALOGUE_CROSSMATCH`, `HOST_ASSOCIATION`, `PHOTOMETRIC_CONSISTENCY`, and `HUMAN_ADJUDICATION`. Each edge records method/version, epoch/time scale, separation, covariance inputs, score, multiplicity, provenance, and decision.
+- For Gaia matching, propagate coordinates to the observation/catalogue epoch using the declared time scale and the full available covariance, including position/proper-motion cross terms. A missing covariance is an explicit limitation, not zero uncertainty.
+- Do not use a fixed angular radius as a universal identity rule. Use a predeclared candidate-generation radius, then assess normalized astrometric residuals, covariance, local source density, multiplicity, epoch, proper motion, and photometric/temporal consistency.
+- A unique positional candidate is still `POSITIONAL_CANDIDATE_ONLY` until the identity policy and independent adjudication support it.
+- Treat ZTF OIDs as survey records, not physical-source IDs. Different field/quadrant/filter OIDs may belong to one physical source. Preserve the many-to-many relation until evidence supports a merge.
+- Do not merge a transient event with its host galaxy. Store host association as a separate typed relation.
+- Use three identity states: `CONFIRMED`, `AMBIGUOUS`, and `UNMATCHED`. Record the evidence and reviewer for every confirmed manual decision. Quarantine ambiguous/unmatched records from supervised training and independent test.
+- For leakage prevention, all plausible aliases in an unresolved candidate component must be assigned conservatively to one group or excluded. Never split uncertain aliases across train, calibration, validation, or test.
+
+**Identity exit gate:** every included training/evaluation record resolves to one approved entity/event group under a versioned policy; every ambiguous/unmatched record is retained in an exclusion ledger; a fixed stratified human-review sample is independently adjudicated; false merges and false splits are measured and reported. Do not infer identity from zero cross-match distance alone.
+
+### 16.3 Label qualification contract
+
+For every label, record:
+- original label string and hierarchy level;
+- source catalogue, release, row identifier and source-file hash;
+- whether the label is spectroscopic, visually adjudicated, catalogue-classifier-derived, broker-predicted, or inferred;
+- publication/measurement date, confidence or probability where available, and selection threshold;
+- conflicts, revisions, exclusions and reviewer decisions;
+- mapping to the project taxonomy, with explicit `UNKNOWN`, `AMBIGUOUS`, and parent-class states.
+
+A label must not become an independent truth label because it appears in a public catalogue. ALeRCE predictions remain reference outputs. Catalogue-derived LEAVES/StarEmbed labels must be described as catalogue labels. Spectroscopic BTS labels, if rights-cleared and source-matched, form a separate transient reference lane.
+
+### 16.4 Split and leakage protocol
+
+Create four disjoint partitions at the approved entity/event-group level:
+- `train`: model fitting only;
+- `validation`: model/hyperparameter selection only;
+- `calibration`: probability calibration and predeclared threshold selection only;
+- `test`: final independent evaluation only; no model, feature, threshold, or policy tuning.
+
+Do not freeze split percentages until the eligible group counts and per-class support are known. Before inspecting model performance, register the split algorithm, group key, class-stratification constraints, random seed, temporal/source holdout policy, and minimum support rule. If a class cannot satisfy the predeclared support, mark it unsupported; do not duplicate or leak objects to fill it.
+
+Mandatory leakage checks:
+1. No `entity_group_id` or transient-event group occurs in more than one partition.
+2. No source-native ID, alias, catalogue record, ZTF OID, or unresolved identity component crosses partitions.
+3. No exact duplicate raw light curve, feature vector, image/cutout, or repeated measurement payload crosses partitions.
+4. Detect near-duplicate light curves and shared observation/candid identifiers; quarantine unresolved duplicates.
+5. No augmentation, resampling, normalization fit, imputation fit, feature selection, or learned preprocessing uses validation, calibration, or test data outside its declared role.
+6. Calibration data are not used for model selection. Test data remain sealed until the model, taxonomy, features, calibration and decision thresholds are frozen.
+7. Report object-group, class, source, survey, time-span and sky-distribution counts for each partition.
+8. Add automated regression tests that deliberately inject duplicate aliases and repeated light curves across splits and require a fail-closed failure.
+
+The split manifest must list exact group IDs per partition, not just row counts. Use deterministic canonical serialization and SHA-256. A changed source identity, label, exclusion, taxonomy, seed, or split algorithm creates a new dataset/split version and new hashes.
+
+### 16.5 Immutable dataset manifest
+
+The final dataset package must contain a machine-readable manifest with, at minimum:
+- dataset ID and semantic version;
+- source names, releases, exact URLs/DOIs, query parameters, retrieval timestamps and access method;
+- source terms/rights URL, review date, attribution text, permitted purposes, redistribution status and unresolved restrictions;
+- exact source-file paths, byte sizes, SHA-256 hashes, schema fingerprints and row counts;
+- exact source-native identifier tokens and namespace; no lossy numeric conversion;
+- entity-resolution policy/version, identity-edge ledger hash, adjudication records and exclusion ledger hash;
+- taxonomy ID/version, original-to-canonical label mapping and label-provenance class;
+- QC and feature-policy versions, code commit, environment/lockfile hash and deterministic configuration;
+- split algorithm/version, seed, group lists, per-partition counts and split hashes;
+- parent-manifest hash, creation time, tool versions and final output hashes.
+
+Canonicalize JSON before hashing (UTF-8, stable key order, fixed newline policy, no volatile timestamps inside the hashed semantic payload). Keep run timestamps in a separate provenance envelope. Hash every payload file and the manifest itself; optionally sign the final manifest with an Owner-controlled key. Never store credentials or private data in the manifest.
+
+### 16.6 Ordered implementation sequence and acceptance
+
+| Order | Work item | Required artifact/test | Status |
+|---|---|---|---|
+| 1 | Freeze source portfolio and rights decisions | Source register with exact terms, attribution and permitted-purpose decision | PARTIAL |
+| 2 | Pin LEAVES ASASSN-V candidate and source files | Immutable revision, hashes, row/ID audit and exclusion ledger | PARTIAL |
+| 3 | Resolve identity graph | Entity/alias table, typed edge ledger, ambiguity report and adjudication sample | BLOCKED |
+| 4 | Approve label taxonomy and semantics | Versioned taxonomy and label provenance/conflict report | BLOCKED |
+| 5 | Build four group-disjoint partitions | Exact group lists and split manifest | BLOCKED |
+| 6 | Run leakage red-team | Automated overlap/duplicate/preprocessing tests and report | NOT_RUN |
+| 7 | Freeze final dataset | Manifest, file hashes, split hashes and independent reproduction | NOT_RUN |
+| 8 | Only then train/compare models | Registered XGBoost/LightGBM experiment bound to approved manifest | BLOCKED |
+
+### 16.7 Explicit non-goals and escalation
+
+- Do not make CPVS discrepancy disappear by changing filters, matching rules, or membership definitions. Keep its separate root-cause audit open.
+- Do not use Gaia DR4, ALeRCE, StarEmbed, LEAVES, BTS, or any other source beyond its documented role.
+- Do not label a source as physically confirmed based only on nearest-neighbour matching.
+- Do not claim that a 200-OID DR24 sky-stratified sample is a representative or independent physical-source sample.
+- Do not start supervised training until rights, labels, identity, grouping and split gates are all approved.
+- If the required 15-class coverage cannot be assembled with qualified sources, the remaining blocker is a genuine data/rights/identity limitation. The Project Owner must then choose a documented scope change or keep the dependent claims blocked; the team must not fabricate coverage.
+
+**Think-tank recommendation:** proceed immediately with the LEAVES ASASSN-V-only qualification and the identity/split/manifest implementation contracts above. In parallel, obtain primary rights clarification for ASAS-SN/LEAVES components and the StarEmbed Catalina lineage. Preserve the frozen v0.2.0 baseline. Phase Alpha cannot be declared complete until all required gates have evidence and the installed-product demonstration uses only the approved dataset/model.
