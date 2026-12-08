@@ -199,7 +199,7 @@ The frozen v0.2 benchmark is based on 150 objects, 15 ALeRCE reference classes a
 | Gate | Required evidence | Fail-closed outcome |
 |---|---|---|
 | SQ-01 Source pin | Immutable revision/release, exact file list, SHA-256 and retrieval record | NOT_VERIFIED |
-| SQ-02 Rights | Source-specific terms, upstream component rights, attribution and commercial/redistribution decision | BLOCKED |
+| SQ-02 Rights | Published source terms, attribution and compatibility with declared non-commercial research use | QUALIFIED_FOR_NONCOMMERCIAL_RESEARCH |
 | SQ-03 Label semantics | Label origin, selection threshold, taxonomy version, confidence/quality and limitations | NOT_VERIFIED |
 | SQ-04 Identity | Canonical IDs, cross-match method, match radius/epoch, ambiguity and unmatched ledger | NOT_VERIFIED |
 | SQ-05 Split integrity | Object-level uniqueness, duplicate detection, group split, overlap report and split hashes | BLOCKED |
@@ -208,24 +208,24 @@ The frozen v0.2 benchmark is based on 150 objects, 15 ALeRCE reference classes a
 | SQ-08 Independent evaluation | Untouched objects and a predeclared metric/report protocol | BLOCKED |
 | SQ-09 Reproduction | Exact commands, code commit, environment, input/output hashes and machine-readable report | NOT_VERIFIED |
 
-A source may pass one gate and fail another. For example, public availability does not pass rights review; a valid licence does not validate label truth; unique IDs do not prove physical identity; and successful retrieval does not prove scientific completeness.
+A source may pass one gate and fail another. A published licence that permits the intended non-commercial use does not validate label truth; unique IDs do not prove physical identity; and successful retrieval does not prove scientific completeness.
 
 ## 7. Recommended Alpha execution order
 
 1. Freeze the current repository manifests and obtain the exact StarEmbed revision and prior audit artifact metadata.
 2. Re-run the bounded StarEmbed integrity audit on pinned bytes; do not train.
 3. Resolve StarEmbed source lineage and catalogue terms. If unresolved, keep it benchmark-only or exclude it from training.
-4. Reconcile LEAVES source-file hashes, component provenance, row counts, conflicts and rights. Do not download the full 4 GB archive as a first step.
+4. Reconcile LEAVES source-file hashes, component provenance, row counts and conflicts. The published terms are recorded; do not download the full 4 GB archive as a first step.
 5. Complete the DR24 public/private and released/unreleased observation contract, then run deterministic source-native QC tests.
 6. Validate 42-feature v0.2 reproduction separately from the experimental 56-slot DR24 feature schema.
 7. Freeze a label ontology and object-level split protocol.
-8. Approve a bounded labelled cohort only after the Project Owner's explicit rights and scope decision.
+8. Approve a bounded labelled cohort only after source terms, label semantics, identity and split-integrity gates pass. The non-commercial use scope is already decided by the Project Owner.
 9. Only after those gates, register a training/validation/calibration/test experiment and run it.
 
 ## 8. Current stop conditions
 
 Do not:
-- train a Preview 6 model from a source with unresolved rights or label provenance;
+- train a Preview 6 model from a source whose published terms do not permit the declared use, or whose label provenance is unresolved;
 - merge StarEmbed, LEAVES, ALeRCE and DR24 into one label table without source-specific mapping and identity evidence;
 - call StarEmbed's held-out known classes generic astrophysical anomalies;
 - call LEAVES non-variable controls independently confirmed non-variables;
@@ -363,7 +363,7 @@ Do not map StarEmbed MJD directly to DR24 HMJD or to the frozen v0.2 time contra
 
 The registry revision is now pinned and the exact source artifact hashes are available. This resolves the moving-revision problem only.
 
-WKS-02 remains **BLOCKED** because the raw publisher split fails isolation, source-release lineage remains unresolved, and upstream rights are not fully approved. The group-safe candidate is a separate research candidate, not a PASS. The seven-class benchmark scope remains narrower than the 15-class project taxonomy. No training or model evaluation has been performed.
+WKS-02 remains **BLOCKED** for scientific cohort acceptance because the raw publisher split fails isolation, the source-release lineage discrepancy remains unresolved, and the seven-class benchmark is narrower than the 15-class project taxonomy. Source terms are qualified for non-commercial research. The group-safe candidate remains a research candidate until its pinned files, identity groups, label semantics and splits pass. No independent 15-class evaluation is established.
 
 
 ## 12. Upstream catalogue rights — official terms cross-check
@@ -375,9 +375,9 @@ Additional official source checked:
 
 CDS states that each dataset has its own applicable user licence and that reuse must comply with that dataset-specific licence. The VizieR catalogue record identifies the Catalina Surveys periodic-variable catalogue and its DOI, but the accessible catalogue summary does not expose a clear licence grant for commercial redistribution or model training.
 
-**Decision:** the StarEmbed Hugging Face MIT declaration is recorded as the publisher's declared licence, not as final proof that every upstream catalogue component is cleared for commercial use. The exact CSDR1/VizieR table terms and the rights to distribute derived Parquet files or train commercial models remain unverified. Keep WKS-02 BLOCKED until the applicable table-specific terms are inspected or the data provider confirms the permitted use in writing.
+**Decision:** the StarEmbed Hugging Face dataset card declares MIT. This is the published terms basis for non-commercial research experiments on the pinned dataset. The paper's DR23 description and public preparation script's DR14 reference remain an unresolved scientific lineage discrepancy. Do not claim a verified upstream generation chain or commercial redistribution rights. No individual permission request is required for the declared non-commercial experiment.
 
-For LEAVES, the NADC record's CC BY 4.0 statement and the Gaia DR3 variability-classifier table's CC BY-NC 3.0 IGO statement must be treated as separate rights evidence. Do not assume the aggregate LEAVES licence overrides an upstream component's restrictions. Any Gaia-derived rows remain excluded from commercial training and redistribution until written clarification is obtained.
+For LEAVES, record the NADC CC BY 4.0 terms and the Gaia DR3 variability-classifier table's CC BY-NC 3.0 IGO notice separately. Both permit the declared non-commercial research use with attribution and source-component provenance. This decision does not permit commercial redistribution of Gaia-derived rows.
 
 
 ## 13. v0.2.0 benchmark sample-size limitation
@@ -481,7 +481,7 @@ PR #379 reports a three-seed, seven-class catalogue-label experiment:
 - RRd conformal coverage 42.2–44.6% for XGBoost and 27.7–31.3% for LightGBM at target miscoverage 10%.
 - Isolation Forest OOD ROC-AUC 0.628–0.638.
 
-These results do not resolve the DR23/DR14 source-generation lineage discrepancy, upstream Catalina rights, or raw publisher split overlap. StarEmbed remains a conditional seven-class benchmark candidate and is not approved for project training.
+These results do not resolve the DR23/DR14 source-generation lineage discrepancy or raw publisher split overlap. The published MIT terms support non-commercial experiments, but StarEmbed remains a seven-class catalogue-label benchmark, not a 15-class independent truth set.
 
 ### 15.4 Gaia DR4 cross-match — identity remains unconfirmed
 
@@ -511,7 +511,7 @@ Use separate source lanes. Do not merge every catalogue into one nominally homog
 | Source | Decision for Phase Alpha | Permitted role now | Conditions before model use |
 |---|---|---|---|
 | ZTF DR24 public release via IRSA | Primary observation source | Raw light curves, epochs, QC and feature extraction | Pin exact release/product/query; prove public-program eligibility per record; preserve release and program metadata; acknowledge IRSA/ZTF |
-| LEAVES DR1 | First labelled periodic-variable candidate to qualify | Candidate catalogue-label lane; begin with ASASSN-V-only records | Preserve CC BY 4.0 attribution/change notices; exclude GaiaID component pending rights clarification; resolve 81 label conflicts and 409 malformed designations; validate source identities and label semantics |
+| LEAVES DR1 | First labelled periodic-variable candidate to qualify | Candidate catalogue-label lane; begin with ASASSN-V-only records | Preserve CC BY 4.0 attribution/change notices; retain Gaia CC BY-NC 3.0 IGO notices for any Gaia-derived rows; resolve 81 label conflicts and 409 malformed designations; validate source identities and label semantics |
 | StarEmbed ZTF_40k | Use for bounded non-commercial research experiments after exact pinned-file and group-safe split checks | Seven-class catalogue-label benchmark/training lane | Preserve MIT declaration, pinned revision and hashes; document DR23-vs-DR14 lineage caveat; retain raw split overlap audit and group-safe derivative |
 | ALeRCE | Reference-only | Historical baseline reproduction and agreement/drift monitoring | Pin API/TAP schema and retrieval snapshot; retain exact response hashes; do not treat broker classifications as independent truth |
 | Gaia DR4 | Astrometric identity evidence only | Epoch-aware position, proper-motion and covariance evidence | Use official ESA release and citation; preserve table-specific terms; no class labels as independent truth; this decision covers non-commercial research, not commercial redistribution |
@@ -532,7 +532,7 @@ A catalogue identifier is not, by itself, a physical-source identity. The data m
 
 1. **Observation:** one measured epoch, exposure, alert, or photometric point.
 2. **Survey object:** one survey-native record, such as a ZTF OID.
-3. **Catalogue record:** one row or identifier from Gaia, ASAS-SN, SDSS, CPVS, ALeRCE, or another catalogue.
+3. **Catalogue record:** one row or identifier from Gaia, ASAS-SN, SDSS, ALeRCE, or another catalogue.
 4. **Astrophysical entity:** a star, compact object, galaxy, or other physical source.
 5. **Transient event:** an event associated with a source/host, but not identical to the host galaxy.
 
@@ -614,11 +614,10 @@ Canonicalize JSON before hashing (UTF-8, stable key order, fixed newline policy,
 
 ### 16.7 Explicit non-goals and escalation
 
-- Do not make CPVS discrepancy disappear by changing filters, matching rules, or membership definitions. Keep its separate root-cause audit open.
 - Do not use Gaia DR4, ALeRCE, StarEmbed, LEAVES, BTS, or any other source beyond its documented role.
 - Do not label a source as physically confirmed based only on nearest-neighbour matching.
 - Do not claim that a 200-OID DR24 sky-stratified sample is a representative or independent physical-source sample.
-- Do not start supervised training until rights, labels, identity, grouping and split gates are all approved.
-- If the required 15-class coverage cannot be assembled with qualified sources, the remaining blocker is a genuine data/rights/identity limitation. The Project Owner must then choose a documented scope change or keep the dependent claims blocked; the team must not fabricate coverage.
+- Do not start supervised training until source terms are compatible with the declared use and label, identity, grouping and split gates are all approved.
+- If the required 15-class coverage cannot be assembled with sources whose published terms support the declared non-commercial use, report the unsupported classes and the remaining label/identity limitation. The team must not fabricate coverage.
 
-**Think-tank recommendation:** proceed with the StarEmbed group-safe and LEAVES ASASSN-V-only research lanes, while retaining DR24 as the observation source. Do not request individual permissions for sources whose published terms already support the declared non-commercial use. Preserve all source citations, licence notices, hashes, row-level lineage and exclusions. Resolve scientific lineage, physical identity, taxonomy and split integrity through data evidence. Preserve the frozen v0.2.0 baseline. Phase Alpha cannot be declared complete until all required scientific and installed-product gates pass.
+**Think-tank recommendation:** proceed with the StarEmbed group-safe and LEAVES ASASSN-V-only research lanes, while retaining DR24 as the observation source. Source terms are qualified for non-commercial research; do not request individual permissions where published terms already permit the intended use. Preserve citations, licence notices, hashes, row-level lineage and exclusions. Resolve scientific lineage, physical identity, taxonomy and split integrity through data evidence. Preserve the frozen v0.2.0 baseline. Phase Alpha cannot be declared complete until all required scientific and installed-product gates pass.
