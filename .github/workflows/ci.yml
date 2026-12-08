@@ -78,19 +78,13 @@ jobs:
           git fetch origin "$base_branch"
           base_ref="origin/$base_branch"
           merge_base="$(git merge-base "$base_ref" HEAD)"
-          changed_files="$(git diff --name-only "$merge_base" HEAD)"
-          mapfile -t changed_python_files < <(printf '%s\n' "$changed_files" | grep -E '^(src|tests|scripts/research)/.*\.py$' || true)
-          files=()
-          for path in "${changed_python_files[@]}"; do
-            if [ -f "$path" ]; then
-              files+=("$path")
-            fi
-          done
+          changed_files="$(git diff --name-only --diff-filter=ACMRT "$merge_base" HEAD)"
+          mapfile -t files < <(printf '%s\n' "$changed_files" | grep -E '^(src|tests|scripts/research)/.*\.py$' || true)
           if [ "${#files[@]}" -eq 0 ]; then
-            echo "No changed Python files remain to be formatted."
+            echo "No changed Python source/test/research files require formatting validation."
             exit 0
           fi
-          printf 'Changed existing Python files selected for Ruff format:\n'
+          printf 'Changed Python files selected for Ruff format:\n'
           printf ' - %s\n' "${files[@]}"
           python -m ruff format --check "${files[@]}"
   cumulative-lifecycle:
