@@ -83,11 +83,19 @@ jobs:
           probe = json.loads(
               (root / "source_probe.json").read_text(encoding="utf-8")
           )
-          if set(probe.get("active_source_ids", [])) != {
+          expected_sources = {
+              "star_embed_ztf_40k",
+              "leaves_dr1",
               "ztf_dr24_source_subset",
+              "gaia_dr4_astrometry",
               "alerce_reference",
-          }:
-              raise SystemExit("source probe does not match the bounded source scope")
+          }
+          if set(probe.get("active_source_ids", [])) != expected_sources:
+              raise SystemExit("source probe does not match the active source registry")
+          for item in probe.get("sources", []):
+              for key in ("license_name", "terms_url", "allowed_use", "attribution"):
+                  if not item.get(key):
+                      raise SystemExit(f"source terms missing {key}: {item.get('source_id')}")
           print("Bounded source-evidence structure and row limits verified.")
           PY
 
