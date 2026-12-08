@@ -25,11 +25,10 @@ def test_request_from_benchmark_uses_pinned_star_embed_revision():
 
 def test_acquisition_rejects_html_payload_without_creating_evidence(tmp_path):
     request = AcquisitionRequest(
-        benchmark_id="star_embed_ztf_40k",
-        source_id="star_embed_ztf_40k",
+        benchmark_id="alerce_reference",
+        source_id="alerce_reference",
         destination=tmp_path / "artifact.bin",
         urls=("https://example.test/landing",),
-        source_version="2026-05 dataset snapshot",
     )
 
     def fetcher(_url: str, _timeout: float) -> bytes:
