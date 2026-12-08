@@ -2,6 +2,11 @@ name: DR24 Sky-Stratified 200 Full Lightcurve QC — deterministic OID hash rank
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/phase-alpha-dr24-sky-sample.yml"
   # One-shot source-backed execution on this dedicated heavy branch.
   # Restrict the push trigger to this workflow file to avoid repeated heavy runs
   # on ordinary code commits and avoid duplicate push/pull_request acquisition.
@@ -43,6 +48,10 @@ jobs:
 
   sample-and-qc:
     name: Build sky-stratified sample and retrieve DR24 light curves
+    if: >-
+      (github.event_name == 'workflow_dispatch') ||
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/ci/heavy/dr24-sky-sample/')) ||
+      (github.event_name == 'pull_request' && startsWith(github.head_ref, 'ci/heavy/dr24-sky-sample/'))
     needs: contract-tests
     runs-on: ubuntu-latest
     timeout-minutes: 120
