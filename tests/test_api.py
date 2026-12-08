@@ -690,7 +690,11 @@ def test_scientific_validation_dashboard_is_fail_closed(tmp_path: Path) -> None:
     payload = response.json()
     assert payload["release_blocking"] is True
     assert payload["status"] == "NOT_VERIFIED"
-    assert len(payload["benchmarks"]) == 4
+    assert len(payload["benchmarks"]) == 2
+    assert {item["benchmark_id"] for item in payload["benchmarks"]} == {
+        "ztf_dr24_labelled_cohort",
+        "alerce_reference",
+    }
     labelled = next(
         item
         for item in payload["benchmarks"]

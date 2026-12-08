@@ -1,0 +1,168 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "phase-alpha-execution-master-plan-20261208",
+  "objective": "Create an evidence-led execution plan for Phase Alpha and Preview 6. Preserve the controlling Park worksheet, scientific acceptance criteria, v0.2.0 baseline, and CPVS audit boundary. Do not claim scientific or product acceptance from planning work.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Original Park worksheet AP-02-140503, uploaded as 261007-091750-354.docx",
+      "status": "VERIFIED",
+      "detail": "Read the source document. Preserved its four phases, six-month total, submitted budgets, output categories, and blank month-allocation grid. No start dates or month assignments were invented."
+    },
+    {
+      "source": "docs/scientific/PHASE_ALPHA_SCIENTIFIC_COMPLETION_PLAN.md and PHASE_ALPHA_CLAIM_EVIDENCE_MATRIX.md on main@71ff2db08a21cab533a42497ad01ba257988609b",
+      "status": "VERIFIED",
+      "detail": "Used the existing scientific scope, status vocabulary, claim boundaries, and source qualification rules. Did not replace or weaken them."
+    },
+    {
+      "source": "docs/acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md and PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json on main@71ff2db08a21cab533a42497ad01ba257988609b",
+      "status": "VERIFIED",
+      "detail": "Preserved the full 15-item worksheet mapping and exact-release evidence requirement. The machine-readable manifest remains a separate ledger that must be refreshed from current evidence."
+    },
+    {
+      "source": "PR #376 DR24 full-lightcurve repeatability evidence",
+      "status": "VERIFIED",
+      "detail": "Reviewed recorded 129-OID retrieval, 52,347 epochs, repeat hashes, QC-policy sensitivity, and positional-identity limitations."
+    },
+    {
+      "source": "PR #388 ALeRCE source-native identifier audit",
+      "status": "VERIFIED",
+      "detail": "Reviewed the exact-head audit and its NOT_GRANTED training approval, 5,699 multi-OID lexical pairs, unresolved Gaia DR2 identifiers, and positional-only association limits."
+    },
+    {
+      "source": "PR #385 exact-head CI and DR24 workflow state",
+      "status": "VERIFIED",
+      "detail": "Verified engineering CI success, skipped source-backed Scientific Validation jobs, and active exact-head DR24 acquisition run 47920364097."
+    },
+    {
+      "source": "Issue #253 and current ObservationService / DR24 adapter code",
+      "status": "VERIFIED",
+      "detail": "The default ObservationService still uses ALeRCE; native DR24 retrieval is a separate raw-preserving path. Park's source hierarchy is DR24 HATS primary and Zubercal supplementary. The 100,000-lightcurve dossier target has an unresolved counting unit and phase mapping."
+    },
+    {
+      "source": "PR #398 exact-head corrected Astrometry contract tests",
+      "status": "VERIFIED",
+      "detail": "The corrected exact-head push and pull-request CI runs passed all eight jobs; the test suite reported 880 passed, 14 skipped, and 12 warnings. This is software-contract evidence only."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "base_branch": "main",
+    "base_commit": "71ff2db08a21cab533a42497ad01ba257988609b",
+    "branch": "alpha/execution-master-plan-20261208",
+    "head_commit_before_cycle_record": "f1e74f6b51876de2ed790774d48efa4a815f6596",
+    "pull_request": 399,
+    "scientific_baseline": "v0.2.0 preserved; no model, feature, class-order, schema, split, or scientific acceptance criteria changed",
+    "product_baseline": "Preview 5.5 remains immutable; Preview 6 remains NO-GO"
+  },
+  "expected_improvement": [
+    "Create one traceable execution plan across dataset qualification, scientific validation, and installed-product verification.",
+    "State explicitly that Phase Alpha cannot close until all three workstreams and both linked scientific/product acceptance ledgers pass.",
+    "Make the source-of-truth hierarchy and Phase Alpha versus Preview 6 acceptance boundary explicit.",
+    "Preserve the official four-phase, six-month worksheet schedule and clarify that repository Phase Alpha is an internal gate, not worksheet Phase 1.",
+    "Record exact current evidence, blockers, dependencies, owner actions, and fail-closed exit gates.",
+    "Separate classification, calibration, abstention, OOD, anomaly detection, novelty prioritization, and SHAP claims.",
+    "Refresh the Preview 6 evidence manifest with current partial evidence without promoting any WKS claim to accepted evidence.",
+    "Refresh the Phase Alpha scientific claim/evidence matrix with exact-head evidence while preserving every audited status and acceptance requirement.",
+    "Refresh the source qualification register with the current DR24, ALeRCE identifier, StarEmbed, and Gaia DR4 evidence without approving a candidate cohort.",
+    "Clarify the HATS-primary / Zubercal-supplementary source architecture and keep the 100,000-lightcurve dossier target separate until its counting unit and phase are confirmed.",
+    "Define a role-separated multi-source dataset portfolio. Keep raw observations, candidate labels, reference systems, astrometric evidence, and independent test sources separate until each passes its own gates.",
+    "Preserve the distinction between software tests, source-backed experiments, physical identity, and scientific acceptance."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "This cycle adds planning documentation only. It does not change scientific computation or evaluate model predictions."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "The plan records existing exact-head evidence but does not execute a new end-to-end scientific experiment."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "No installed application acceptance test was executed by this documentation cycle."
+      }
+    },
+    "trade_off": "No scientific code, dataset, model, release tag, or production data was changed. Planning and evidence reconciliation were performed in a draft branch."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "blocker": "This cycle is documentation-only. Exact-head CI and review are required before the execution plan is accepted. Scientific gates remain open independently.",
+    "evidence": [
+      "Added docs/scientific/PHASE_ALPHA_EXECUTION_MASTER_PLAN.md with the three workstreams, source-of-truth hierarchy, status vocabulary, dependencies, owner actions, risks, end-to-end demonstration, and Definition of Done.",
+      "The plan records the full 15-item worksheet and separates Alpha scientific exit from Preview 6 delivery exit.",
+      "The plan records PR #388 training_approval=NOT_GRANTED and does not approve any candidate dataset.",
+      "The plan records PR #376 bounded DR24 repeatability without claiming physical identity or cohort approval.",
+      "The plan records PR #385 exact-head engineering CI success and active source-backed retrieval run 47920364097 without claiming that the retrieval has completed.",
+      "The plan records PR #398 corrected contract tests as software evidence only.",
+      "The plan preserves the CPVS discrepancy as a separate unresolved audit and preserves the v0.2.0 baseline.",
+      "The plan states that Phase Alpha closure requires all three workstreams and both linked acceptance ledgers; the ledgers organize evidence but do not split the completion decision.",
+      "Reopened the exact AP-02-140503 DOCX and verified Phase 1=2 months, Phase 2=1 month, Phase 3=2 months, Phase 4=1 month, total six months. The month-allocation grid is blank. The plan explicitly states that repository Phase Alpha is not worksheet Phase 1.",
+      "Exact-head source-backed run 47920364097 completed on PR #385 head 6080f703463c0e7fe2224f5f256a4b0a845162d4: 200 OIDs across 200 order-3 HEALPix strata, 20/20 batches, 15,494 epochs, zero missing OIDs, and no epoch-count/filter mismatches.",
+      "Downloaded artifact 16112150153 (ZIP SHA-256 4be24aa8940889f18ced4bc71b821f9d1d7f3f73ff78f873f47b59f0665e7218). Independently recomputed the ZIP, epoch CSV, QC JSON, payload summary JSON, and sample manifest hashes; all match the retrieval manifest.",
+      "The 200-OID sample explicitly records physical_identity_confirmed=false, classification_status=NOT_EVALUATED, and scientific_status=COMPLETE_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL. The same-commit repeat remains required.",
+      "The run emitted repeated LSDB warnings that the estimated catalog size is 8.0 GB; the run completed, but peak memory was not recorded.",
+      "The first-run log contains 420 starts and 436 completions of the LSDB Computing Catalog progress bar during sample generation. This indicates repeated catalogue computations; it does not prove that 8 GB was allocated. Peak memory remains unmeasured.",
+      "First-run job timestamps show sample generation took about 29m17s (21:15:29Z to 21:44:46Z), followed by about 40m41s for retrieval/QC and artifact upload (finalized at 22:25:27Z).",
+      "Added docs/scientific/evidence/DR24_SKY_STRATIFIED_200_QC_AUDIT_2026-12-08.md with source/runtime provenance, sample design, exact artifact/internal hashes, retrieval and QC metrics, limitations, and a reproducible hash-check script.",
+      "The plan records that the default ObservationService still uses ALeRCE and that the separate DR24 native path is not a validated DR24-to-model workflow.",
+      "The plan records the 100,000-lightcurve dossier target as a separate deliverable with an unresolved unit definition; the 200-OID and 129-OID bounded probes do not satisfy that target.",
+      "The plan defines a role-separated portfolio: DR24 HATS for raw observations, BTS as a conditional spectroscopic transient reference lane, LEAVES as a conditional cross-survey variable-star benchmark, StarEmbed as conditional seven-class benchmark only, ALeRCE as reference-only, and Gaia DR4 as astrometric evidence only.",
+      "Updated docs/acceptance/PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json and set last_reviewed=2026-12-08. Added current partial evidence to WKS-01 through WKS-08, WKS-10, WKS-11, and WKS-12. Kept every WKS status IN_SCOPE, every accepted evidence array empty, and all acceptance requirements unchanged.",
+      "Added an Exact-head evidence refresh dated 2026-12-08 to docs/scientific/PHASE_ALPHA_CLAIM_EVIDENCE_MATRIX.md. It records PR #376, #378, #379, #385, #388, and #398 evidence, preserves all audited scientific statuses, and states that no WKS claim is promoted to PASS.",
+      "PR #399 Scientific Validation run 47938119201 passed benchmark and cumulative lifecycle contract checks, but source-backed DR24/ALeRCE execution and immutable historical ALeRCE verification were skipped. This workflow result is not scientific validation.",
+      "Updated docs/scientific/PHASE_ALPHA_SOURCE_QUALIFICATION_REGISTER.md with exact-head DR24 run 47920364097, ALeRCE source-native identifier audit PR #388, StarEmbed three-seed exploratory metrics, Gaia DR4 positional pilot results, and the unresolved 100,000-lightcurve counting unit. No source was approved for training or independent evaluation."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The current Alpha evidence was distributed across scientific plans, source qualification records, workflow runs, artifacts, and PR discussions; a single dependency-aware execution view was missing.",
+      "A green engineering workflow could be confused with source-backed scientific validation because some required source jobs were skipped.",
+      "Candidate dataset quality, source rights, source-native identifier fidelity, and physical-source identity are distinct approval gates and must not be collapsed into one dataset decision.",
+      "Preview 6 installed-product acceptance and Alpha scientific acceptance are related but separate ledgers; completion of one does not prove the other."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "A dataset must not enter training until its source revision, label origin, intended-use rights, identity grouping, and leakage-safe splits are approved.",
+      "ALeRCE is a reference system and its labels are not independent astrophysical ground truth.",
+      "Positional cross-match consistency does not establish physical identity.",
+      "OOD detection is not astrophysical anomaly detection; novelty prioritization is not discovery confirmation.",
+      "Calibration and abstention require data that are separate from model fitting and final testing.",
+      "SHAP explains model behavior and does not establish physical causality.",
+      "A clean Windows installer and a full installed workflow are required for product acceptance; hosted CI alone is insufficient.",
+      "Phase Alpha cannot be declared complete until dataset qualification, scientific validation, and installed-product verification all pass their applicable gates.",
+      "DR24 HATS and Zubercal DR20 have different identifier, time, photometry, error, and flag semantics; they must remain separate streams until validated cross-match and parity evidence exists.",
+      "Skipped source-backed jobs remain NOT_VERIFIED."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Complete exact-head CI on this PR and address any cumulative lifecycle gate requirements.",
+      "Review and accept the source-of-truth hierarchy and Phase Alpha versus Preview 6 ledger boundary.",
+      "Complete the second exact-head 200-OID DR24 source-backed run on the same commit and compare all sample/payload/QC hashes.",
+      "Confirm whether the 100,000-lightcurve dossier target is part of Alpha exit or a later phase, and define whether the unit is per-filter OID, catalogue OID, or unique astrophysical source group.",
+      "Implement and validate the selectable DR24 HATS application path without silent ALeRCE fallback; keep Zubercal as a separate supplementary stream.",
+      "Resolve source-native identifier fidelity and multi-OID grouping before approving the training split key.",
+      "Obtain rights approval for the selected dataset and intended use.",
+      "Approve an immutable object-level Training, Validation, Calibration, and Independent Test split.",
+      "Run and independently evaluate the complete scientific chain on the approved cohort.",
+      "Complete clean Windows target-machine acceptance and written Park evaluation/distribution terms.",
+      "Refresh the Preview 6 evidence manifest from exact-release-commit evidence."
+    ],
+    "evidence": []
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Phase Alpha remains OPEN. Preview 6 remains NO-GO.",
+    "This plan does not promote any WKS claim to PASS.",
+    "Do not train on an unapproved or identity-ambiguous cohort.",
+    "Do not change v0.2.0 or relax scientific acceptance criteria.",
+    "Do not merge, publish, tag, or distribute a release based on this documentation cycle.",
+    "The Project Owner must resolve source rights, target-machine acceptance, expert adjudication, and Park evaluation terms."
+  ]
+}

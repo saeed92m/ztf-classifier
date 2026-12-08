@@ -1,22 +1,23 @@
 # Phase Alpha — Scientific Source Qualification Register
 
 **Document ID:** ZTF-ALPHA-DATA-001  
-**Status:** Evidence register — candidate sources are not approved training cohorts  
-**Last reviewed:** 2026-12-03  
+**Status:** Source terms qualified for non-commercial research; scientific cohort approval is tracked separately  
+**Last reviewed:** 2026-12-08  
 **Scope:** WKS-01 through WKS-04 and prerequisites for WKS-05/WKS-10
 
 ## 1. Decision summary
 
-The source portfolio must remain role-separated. No single candidate currently supplies a verified, rights-cleared, representative, independent 15-class training and evaluation cohort.
+The source portfolio must remain role-separated. Public-source terms have been qualified for the project's non-commercial research prototype. This is a rights/use decision, not approval of a scientific training cohort. No single candidate currently supplies a verified, representative, independent 15-class training and evaluation cohort.
 
 | Source | Correct role | Current disposition | What it can support | What it cannot support yet |
 |---|---|---|---|---|
-| ZTF DR24 / IRSA | Raw observation source | Approved source family; exact experiment subsets still require pinning | Source-native acquisition, QC, time/photometry semantics, feature verification | Class labels, independent ground truth, complete transient population |
-| StarEmbed ZTF_40k | External variable-star benchmark candidate | Conditional; not approved for project training | Seven-class periodic-variable benchmark; separate known-class OOD experiment | Full 15-class taxonomy, generic transient discovery, DR24-equivalent photometry without reconciliation |
-| LEAVES DR1 | Cross-survey supplementary benchmark candidate | Conditional; not approved for commercial training or broad evaluation | Cross-survey robustness and selected variable-star taxonomy checks after rights/identity audit | A homogeneous DR24 cohort, universal truth labels, direct transfer without survey/time harmonization |
+| ZTF DR24 / IRSA | Raw observation source | **Approved for non-commercial research** under IRSA public-data terms; pin each acquisition | Source-native acquisition, QC, time/photometry semantics, feature verification | Class labels, independent ground truth, complete transient population |
+| StarEmbed ZTF_40k | Catalogue-labelled variable-star benchmark | **MIT declared by publisher; usable for non-commercial research** on pinned files. Keep lineage caveat and group-safe split | Seven-class periodic-variable training/benchmark experiments; known-class OOD holdout | Full 15-class taxonomy, spectroscopic truth, generic transient discovery, DR24-equivalent photometry without reconciliation |
+| LEAVES DR1 | Cross-survey catalogue-labelled dataset | **CC BY 4.0; Gaia DR3 component carries CC BY-NC 3.0 IGO. Both support this non-commercial research scope with attribution** | Variable-star training/benchmark experiments with source-component provenance and exclusions | A homogeneous DR24 cohort, universal truth labels, direct transfer without survey/time harmonization |
+| Gaia DR4 | Astrometric identity evidence | Approved for non-commercial research with ESA/Gaia/DPAC credit; use official ESA archive and preserve table-level terms | Epoch-aware position, proper-motion and covariance evidence | Class truth, automatic physical-identity confirmation, unrestricted commercial redistribution |
 | ALeRCE v0.2 snapshot/live TAP | Historical and live reference system | Reference-only | Historical reproduction, reference agreement and drift monitoring | Independent astrophysical ground truth |
 
-**Current Alpha decision:** continue source qualification and deterministic data/feature tests. Do not train a new Preview 6 model yet. The available evidence does not establish a fully approved labelled cohort with a clean independent test population.
+**Current Alpha decision:** source-use terms are no longer a blocker for non-commercial research. Proceed with pinned data acquisition and cohort construction. Do not claim scientific cohort approval until source files, identity groups, label semantics, leakage checks and independent splits pass.
 
 ## 2. ZTF DR24 — source-native rules
 
@@ -110,17 +111,17 @@ The project’s prior pinned audit reported:
 
 The project’s prior source review also found a provenance discrepancy: the paper describes DR23, while a public preparation script points to a DR14 HATS source. The latter may be an older or exploratory script; it does not prove the published files came from DR14. The actual released-file lineage remains unresolved.
 
-The repository manifest currently uses `revision = resolve_at_acquisition`. That is not an immutable pin.
+The repository benchmark manifest now pins revision `33046797fb619f93a991aa4e38a9dc36f27e2d24`. Run [48015310026](https://github.com/saeed92m/ztf-classifier/actions/runs/48015310026) re-downloaded all five Parquet files and verified each SHA-256 against the pinned values. All five hashes also match the inputs recorded by the prior audit in run [46615079358](https://github.com/saeed92m/ztf-classifier/actions/runs/46615079358). Therefore, the raw-split audit and group-safe derivative in Section 11 apply to the same exact source bytes. The derivative is `READY_FOR_FEATURE_ADAPTER`, not training-approved. See [the exact label-source snapshot audit](evidence/PHASE_ALPHA_LABEL_SOURCE_SNAPSHOT_2026-12-08.md).
 
 **Required action:**
 1. Use the exact previously audited revision only after verifying its commit and all five Parquet hashes against the current source.
-2. Keep the publisher raw split audit separate from any group-safe derivative.
-3. Re-run object-ID uniqueness and cross-split overlap checks on the exact pinned bytes.
+2. Keep the publisher raw split failure separate from the group-safe derivative. The prior audit and the 2026-12-08 five-file hash comparison use identical source bytes.
+3. Use the group-safe derivative only as a feature-adapter candidate. Its `READY_FOR_FEATURE_ADAPTER` status does not approve training, calibration or evaluation; identity and label-semantic checks remain.
 4. Reconcile DR23/DR14 lineage with primary generation evidence or the authors.
-5. Inspect the exact upstream Catalina catalogue licence and reuse terms. The Hugging Face MIT declaration is important evidence, but must not be treated as proof that every upstream component is sublicensed for all commercial and redistribution uses.
+5. Preserve the publisher-declared MIT licence and the DR23/DR14 lineage discrepancy in the source manifest. The lineage discrepancy is a scientific provenance limitation; it is not a request for individual permission and does not block non-commercial experiments on the published pinned dataset. Do not claim upstream provenance beyond the evidence.
 6. Record citation, attribution, allowed model-training use, redistribution restrictions and source lineage in the rights decision.
 
-**Disposition:** strongest current candidate for a bounded seven-class variable-star benchmark, but not approved as a Preview 6 training cohort until the above gates pass.
+**Disposition:** source terms are qualified for non-commercial research under the publisher-declared MIT licence. The exact pinned files and group-safe derivative may be used for bounded seven-class experiments. The lineage discrepancy and label semantics remain scientific limitations; this does not approve the dataset as independent ground truth or a 15-class cohort.
 
 ## 4. LEAVES DR1 — conditional cross-survey benchmark
 
@@ -139,16 +140,16 @@ The paper also shifts each light curve's time values by subtracting its first/mi
 
 The official NADC LEAVES DR1 record explicitly lists **CC BY 4.0**. The licence permits commercial reuse and adaptation subject to attribution, a link to the licence and indication of changes. The exact published label CSV was previously retrieved in the WKS-02 audit: 34,523,288 bytes, SHA-256 `ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8`. The bounded audit artifact records an exact hash match.
 
-The Gaia DR3 variability-classifier table hosted by Gaia@AIP displays CC BY-NC 3.0 IGO. The LEAVES record's CC BY 4.0 is evidence for the LEAVES dataset as published, but the relationship between the aggregate licence and the upstream Gaia component has not been independently clarified.
+The Gaia DR3 variability-classifier table hosted by Gaia@AIP displays CC BY-NC 3.0 IGO. This is compatible with the project's declared non-commercial research use when attribution and source-component provenance are retained. The NADC record separately lists CC BY 4.0 for the published LEAVES dataset. Do not use Gaia-derived components for commercial redistribution under this decision.
 
-**Required action:** retain component-level provenance. The audited ASASSN-V-only pilot excludes GaiaID rows. Keep Gaia-derived records outside commercial training and redistribution until written clarification is obtained. Preserve LEAVES attribution and change notices. Do not infer source component from class name alone.
+**Required action:** retain component-level provenance. The ASASSN-V-only pilot remains the first bounded cohort because it avoids mixing Gaia-derived rows during initial qualification. Gaia-derived rows are eligible for non-commercial research under their displayed CC BY-NC terms, but not for commercial redistribution under this decision. Preserve LEAVES attribution and change notices. Do not infer source component from class name alone.
 
 ### 4.2 Data quality, taxonomy and bounded DR24 association
 
 The pinned LEAVES CSV audit records:
 - 1,112,515 ID/Band label rows; 1,100,564 unique IDs; 13 distinct class strings; zero null cells; zero exact duplicate rows.
 - 81 IDs with conflicting labels; all 81 are ASASSN-V.
-- 409 unparseable ASASSN-V designations; 375 have declination seconds equal to 60.0 and 34 have right-ascension seconds equal to 60.0. Preserve the original IDs. Do not normalize them by rounding. The upstream ASAS-SN catalogue has separate decimal J2000 coordinate fields that may support a canonical-coordinate workflow after source rights and provenance are verified.
+- 409 unparseable ASASSN-V designations; 375 have declination seconds equal to 60.0 and 34 have right-ascension seconds equal to 60.0. Preserve the original IDs. Do not normalize them by rounding. The upstream ASAS-SN catalogue has separate decimal J2000 coordinate fields that may support a canonical-coordinate workflow after the exact source records and coordinate lineage are pinned.
 - 475,303 unique ASASSN-V IDs; 474,813 remain after excluding the 81 conflicted and 409 unparseable IDs.
 
 The apparent **30-count difference** is not evidence of 30 missing objects. The NADC summary reports light-curve counts (977,953 variable plus 134,592 non-variable = 1,112,545), while the downloaded CSV has ID/Band label-row grain. The available evidence does not prove these are the same counting unit. Keep the numerical difference recorded as unreconciled; do not infer missing objects or a source defect.
@@ -186,20 +187,20 @@ Every pilot record retains `identity_confirmed=false`. No proper-motion propagat
 6. Obtain independent expert/catalogue adjudication for a fixed, class-aware sample; include proper-motion and epoch effects.
 7. Keep the 100-source pilot and 10-OID retrieval as bounded diagnostic evidence only.
 
-**Disposition:** the LEAVES record licence and source-file hash are verified; the ASASSN-V-only source audit and bounded DR24 retrieval are PARTIAL. The cohort is **not approved for model training or independent evaluation** because physical identity is unconfirmed, label conflicts remain excluded, the fixed sample is not representative, and label semantics are catalogue-derived. GaiaID records remain excluded pending component-rights clarification.
+**Disposition:** the NADC record's CC BY 4.0 terms and the Gaia component's CC BY-NC 3.0 IGO notice are sufficient for non-commercial research with attribution. The official NADC label CSV was freshly downloaded on 2026-12-08; its 34,523,288-byte file hash ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8 matches the previous audit. The ASASSN-V-only source audit and bounded DR24 retrieval are PARTIAL. Scientific training/evaluation eligibility remains separate and requires exact file pinning, identity resolution, conflict exclusions, representative sampling and explicit catalogue-label semantics.
 
 ## 5. ALeRCE — reference lane
 
 The frozen v0.2 benchmark is based on 150 objects, 15 ALeRCE reference classes and 42 features. The repository data card and reproducibility manifest explicitly state that ALeRCE labels are not ground truth.
 
-**Required action:** preserve ALeRCE as a historical/reference-system lane. Record the exact snapshot or query, service/schema version, retrieval timestamp and response hash. Report reference agreement separately from externally labelled accuracy. Do not use the ALeRCE output as an independent test label for a model trained or selected against the same output.
+**Use decision:** preserve ALeRCE as a historical/reference-system lane. Public TAP access is documented, but the inspected access documentation does not state a dataset licence for bulk label export. Do not use live ALeRCE output as a new training-label source or redistribute bulk exports under an assumed licence. Record the exact snapshot or query, service/schema version, retrieval timestamp and response hash. Report reference agreement separately from externally labelled accuracy. Keep the frozen v0.2.0 benchmark unchanged.
 
 ## 6. Required source-qualification gates
 
 | Gate | Required evidence | Fail-closed outcome |
 |---|---|---|
 | SQ-01 Source pin | Immutable revision/release, exact file list, SHA-256 and retrieval record | NOT_VERIFIED |
-| SQ-02 Rights | Source-specific terms, upstream component rights, attribution and commercial/redistribution decision | BLOCKED |
+| SQ-02 Rights | Published source terms, attribution and compatibility with declared non-commercial research use | QUALIFIED_FOR_NONCOMMERCIAL_RESEARCH |
 | SQ-03 Label semantics | Label origin, selection threshold, taxonomy version, confidence/quality and limitations | NOT_VERIFIED |
 | SQ-04 Identity | Canonical IDs, cross-match method, match radius/epoch, ambiguity and unmatched ledger | NOT_VERIFIED |
 | SQ-05 Split integrity | Object-level uniqueness, duplicate detection, group split, overlap report and split hashes | BLOCKED |
@@ -208,24 +209,24 @@ The frozen v0.2 benchmark is based on 150 objects, 15 ALeRCE reference classes a
 | SQ-08 Independent evaluation | Untouched objects and a predeclared metric/report protocol | BLOCKED |
 | SQ-09 Reproduction | Exact commands, code commit, environment, input/output hashes and machine-readable report | NOT_VERIFIED |
 
-A source may pass one gate and fail another. For example, public availability does not pass rights review; a valid licence does not validate label truth; unique IDs do not prove physical identity; and successful retrieval does not prove scientific completeness.
+A source may pass one gate and fail another. A published licence that permits the intended non-commercial use does not validate label truth; unique IDs do not prove physical identity; and successful retrieval does not prove scientific completeness.
 
 ## 7. Recommended Alpha execution order
 
-1. Freeze the current repository manifests and obtain the exact StarEmbed revision and prior audit artifact metadata.
-2. Re-run the bounded StarEmbed integrity audit on pinned bytes; do not train.
-3. Resolve StarEmbed source lineage and catalogue terms. If unresolved, keep it benchmark-only or exclude it from training.
-4. Reconcile LEAVES source-file hashes, component provenance, row counts, conflicts and rights. Do not download the full 4 GB archive as a first step.
+1. The StarEmbed revision and five file hashes are pinned and freshly verified in run 48015310026. Preserve the audit manifest and repeat the check on the current code head before cohort use.
+2. Re-run the object-ID duplicate and cross-split audit on the exact pinned bytes. Revalidate the group-safe derivative; do not train until it passes.
+3. Resolve the DR23/DR14 source-generation lineage with primary evidence. Until then, retain StarEmbed as a bounded catalogue-label research lane and do not claim independently verified upstream lineage.
+4. The LEAVES label CSV was freshly downloaded and its hash matched the previous audit. Resolve the 81 label conflicts, malformed designations, source-component identity and filter semantics before using a derived cohort.
 5. Complete the DR24 public/private and released/unreleased observation contract, then run deterministic source-native QC tests.
 6. Validate 42-feature v0.2 reproduction separately from the experimental 56-slot DR24 feature schema.
 7. Freeze a label ontology and object-level split protocol.
-8. Approve a bounded labelled cohort only after the Project Owner's explicit rights and scope decision.
+8. Approve a bounded labelled cohort only after source terms, label semantics, identity and split-integrity gates pass. The non-commercial use scope is already decided by the Project Owner.
 9. Only after those gates, register a training/validation/calibration/test experiment and run it.
 
 ## 8. Current stop conditions
 
 Do not:
-- train a Preview 6 model from a source with unresolved rights or label provenance;
+- train a Preview 6 model from a source whose published terms do not permit the declared use, or whose label provenance is unresolved;
 - merge StarEmbed, LEAVES, ALeRCE and DR24 into one label table without source-specific mapping and identity evidence;
 - call StarEmbed's held-out known classes generic astrophysical anomalies;
 - call LEAVES non-variable controls independently confirmed non-variables;
@@ -363,7 +364,7 @@ Do not map StarEmbed MJD directly to DR24 HMJD or to the frozen v0.2 time contra
 
 The registry revision is now pinned and the exact source artifact hashes are available. This resolves the moving-revision problem only.
 
-WKS-02 remains **BLOCKED** because the raw publisher split fails isolation, source-release lineage remains unresolved, and upstream rights are not fully approved. The group-safe candidate is a separate research candidate, not a PASS. The seven-class benchmark scope remains narrower than the 15-class project taxonomy. No training or model evaluation has been performed.
+WKS-02 remains **BLOCKED** for scientific cohort acceptance because the raw publisher split fails isolation, the source-release lineage discrepancy remains unresolved, and the seven-class benchmark is narrower than the 15-class project taxonomy. Source terms are qualified for non-commercial research. The group-safe candidate's exact input bytes and split-isolation audit are verified; it is `READY_FOR_FEATURE_ADAPTER`, not training-approved. Identity and label-semantic checks remain. No independent 15-class evaluation is established.
 
 
 ## 12. Upstream catalogue rights — official terms cross-check
@@ -375,9 +376,9 @@ Additional official source checked:
 
 CDS states that each dataset has its own applicable user licence and that reuse must comply with that dataset-specific licence. The VizieR catalogue record identifies the Catalina Surveys periodic-variable catalogue and its DOI, but the accessible catalogue summary does not expose a clear licence grant for commercial redistribution or model training.
 
-**Decision:** the StarEmbed Hugging Face MIT declaration is recorded as the publisher's declared licence, not as final proof that every upstream catalogue component is cleared for commercial use. The exact CSDR1/VizieR table terms and the rights to distribute derived Parquet files or train commercial models remain unverified. Keep WKS-02 BLOCKED until the applicable table-specific terms are inspected or the data provider confirms the permitted use in writing.
+**Decision:** the StarEmbed Hugging Face dataset card declares MIT. This is the published terms basis for non-commercial research experiments on the pinned dataset. The paper's DR23 description and public preparation script's DR14 reference remain an unresolved scientific lineage discrepancy. Do not claim a verified upstream generation chain or commercial redistribution rights. No individual permission request is required for the declared non-commercial experiment.
 
-For LEAVES, the NADC record's CC BY 4.0 statement and the Gaia DR3 variability-classifier table's CC BY-NC 3.0 IGO statement must be treated as separate rights evidence. Do not assume the aggregate LEAVES licence overrides an upstream component's restrictions. Any Gaia-derived rows remain excluded from commercial training and redistribution until written clarification is obtained.
+For LEAVES, record the NADC CC BY 4.0 terms and the Gaia DR3 variability-classifier table's CC BY-NC 3.0 IGO notice separately. Both permit the declared non-commercial research use with attribution and source-component provenance. This decision does not permit commercial redistribution of Gaia-derived rows.
 
 
 ## 13. v0.2.0 benchmark sample-size limitation
@@ -436,3 +437,195 @@ The official BTS page and TNS FAQ establish public access paths, but the pages i
 
 **Disposition:** high-value candidate for a transient-only independent test set; not approved for download, redistribution, training or Preview 6 acceptance until exact file rights, source identity and taxonomy are verified. No BTS data were downloaded or admitted in this review.
 
+
+
+## 15. Exact-head evidence refresh — 2026-12-08
+
+This section adds current repository evidence. It does not promote any candidate source to an approved training or independent-test cohort. Existing role boundaries and source-qualification gates remain unchanged.
+
+### 15.1 ZTF DR24 / IRSA — bounded retrieval evidence
+
+PR #385 exact head `6080f703463c0e7fe2224f5f256a4b0a845162d4` completed source-backed run [47920364097](https://github.com/saeed92m/ztf-classifier/actions/runs/47920364097):
+- 200 OIDs across 200 unique order-3 HEALPix strata; seed 20261205; 619 available strata.
+- 20/20 retrieval batches; 200/200 OIDs; 15,494 epochs.
+- Zero missing OIDs, failed OIDs, epoch-count mismatches, filtercode/filterid mismatches, zero-epoch OIDs, or ngoodobsrel-exceeds-payload OIDs.
+- No raw rows filtered.
+- 13,556 epochs have catflags=0; 1,938 have nonzero catflags; 23 have zero magerr.
+- The sample manifest records physical_identity_confirmed=false, classification_status=NOT_EVALUATED, and scientific_status=COMPLETE_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL.
+
+Artifact 16112150153 was downloaded. The ZIP SHA-256 and internal sample, epoch CSV, QC, payload-summary and retrieval-manifest hashes were independently recomputed and match the artifact manifest. The detailed audit is in [DR24_SKY_STRATIFIED_200_QC_AUDIT_2026-12-08.md](evidence/DR24_SKY_STRATIFIED_200_QC_AUDIT_2026-12-08.md).
+
+**Limitations:** the sample is OID-level, has no population-prevalence weights, and does not establish unique physical sources. It is not a training cohort or a production QC policy. LSDB repeatedly warned that the estimated catalogue size was 8.0 GB; the run completed, but peak memory was not recorded. Attempt 2 of run [47920364097](https://github.com/saeed92m/ztf-classifier/actions/runs/47920364097) completed 20/20 batches and returned 200/200 OIDs with 21,375 epochs and no missing, zero-epoch, count-mismatch, or filter-mismatch OIDs. Artifact 16114557677 was independently downloaded and hashed. It reports 18,629 catflags=0, 2,746 nonzero catflags, 2,387 flags >=32768, and 21,375 positive magerr rows. However, attempt 1 recorded 15,494 epochs. Its artifact is no longer available for OID-list/per-OID comparison. The differing epoch totals and Lightcurves HATS schema hashes (attempt 1: `2bcb2e0edb7e5c4dbfa2a810a8d50d05b3a5a01b35a9a23c5a51b3bafc79e4fd`; attempt 2: `9114cbba3b014cab91193e225bcdebf2f89878c10a1bab890dd9e683aa5a23f9`) mean repeatability is NOT_VERIFIED; source mutability is a leading hypothesis, not a proven root cause. A third run is in progress. See the detailed audit.
+
+The separate PR #376 129-OID probe retrieved 52,347 epochs with 129/129 OIDs returned; a second retrieval returned identical OID sets and byte-identical payload/QC files. This is repeatability evidence for a 41-source positional candidate sample, not physical identity. Its strict_clean versus likely_usable policies changed selected epoch counts or feature values for 33/129 OIDs. The 56-slot feature probe had 52.8% null OID-feature cells. Neither policy nor feature schema is approved for production.
+
+### 15.2 ALeRCE — source-native identifier audit
+
+PR #388 exact-head audit reports:
+- 123,496 archive rows across 15 catalogue classes.
+- 117,587 lexical `(source, id_source)` pairs.
+- 5,699 pairs map to multiple ALeRCE OIDs.
+- `split_key_approval=NOT_APPROVED_PENDING_SOURCE_NATIVE_ID_FIDELITY`.
+- `training_approval=NOT_GRANTED`.
+
+Oh2015: 1,599/1,599 rows matched source-native SDSS DR7 objID candidates with coordinate corroboration; two published tokens remain ambiguous.
+
+Gaia DR2: 30,763/32,320 rows recovered; 1,557 rows (1,506 unique tokens) unresolved; six TAP batches returned HTTP 503; two tokens remain ambiguous.
+
+Do not convert identifiers through binary64 floats. Preserve the exact published token. For the 5,699 multi-OID pairs, inspect field, quadrant, filter, epoch and coordinate evidence. Keep all plausible aliases in one conservative connected component until independently adjudicated. Do not approve the split key or training cohort until source-native fidelity and rights pass.
+
+### 15.3 StarEmbed — experimental metrics do not change source status
+
+PR #379 reports a three-seed, seven-class catalogue-label experiment:
+- XGBoost Macro F1 0.7871 ± 0.0068; balanced accuracy 0.8080 ± 0.0068.
+- LightGBM Macro F1 0.7829 ± 0.0025; balanced accuracy 0.7812 ± 0.0026.
+- RRd conformal coverage 42.2–44.6% for XGBoost and 27.7–31.3% for LightGBM at target miscoverage 10%.
+- Isolation Forest OOD ROC-AUC 0.628–0.638.
+
+These results do not resolve the DR23/DR14 source-generation lineage discrepancy or raw publisher split overlap. The published MIT terms support non-commercial experiments, but StarEmbed remains a seven-class catalogue-label benchmark, not a 15-class independent truth set.
+
+### 15.4 Gaia DR4 cross-match — identity remains unconfirmed
+
+PR #378 pilot results:
+- 123/129 DR24 OID candidate rows are positionally consistent within 1 arcsec of a unique propagated Gaia candidate.
+- Six rows remain ambiguous.
+- 27/554 Gaia candidates have incomplete covariance inputs.
+- All 129 rows retain `physical_identity_confirmed=false`.
+
+This is astrometric association evidence only. It does not create an independent labelled test cohort or approve a source merge.
+
+### 15.5 Scope and counting controls
+
+Issue #253 cites the Park technical dossier as specifying a 100,000-lightcurve labelled subset; the AP-02-140503 worksheet does not define this target. Its counting unit remains unresolved: per-filter OID lightcurve, catalogue OID, or unique astrophysical source group. Do not equate this target with the 200-OID DR24 sample or the 129-OID repeatability probe. Keep the 100,000-unit target as a separate project deliverable until the Project Owner confirms its phase and counting unit.
+
+**Current source qualification decision:** non-commercial research-use terms are qualified for DR24, StarEmbed, LEAVES and Gaia DR4 under the source-specific conditions recorded here. This does not approve any scientific cohort. DR24 is the raw observation source; StarEmbed and LEAVES provide catalogue-derived variable-star labels; ALeRCE remains reference-only; Gaia DR4 provides astrometric identity evidence; BTS remains outside the current source portfolio. Identity, label semantics, split integrity and scientific eligibility gates remain in force.
+
+
+## 16. Think-tank execution resolution — 2026-12-08
+
+**Purpose:** convert the open source, physical-identity, split-integrity, and immutable-dataset blockers into an executable, fail-closed protocol. This section is a decision proposal and implementation contract; it does not approve any dataset or assert that the gates have passed.
+
+### 16.1 Source portfolio decision
+
+Use separate source lanes. Do not merge every catalogue into one nominally homogeneous 15-class dataset.
+
+| Source | Decision for Phase Alpha | Permitted role now | Conditions before model use |
+|---|---|---|---|
+| ZTF DR24 public release via IRSA | Primary observation source | Raw light curves, epochs, QC and feature extraction | Pin exact release/product/query; prove public-program eligibility per record; preserve release and program metadata; acknowledge IRSA/ZTF |
+| LEAVES DR1 | First labelled periodic-variable candidate to qualify | Candidate catalogue-label lane; begin with ASASSN-V-only records | Preserve CC BY 4.0 attribution/change notices; retain Gaia CC BY-NC 3.0 IGO notices for any Gaia-derived rows; resolve 81 label conflicts and 409 malformed designations; validate source identities and label semantics |
+| StarEmbed ZTF_40k | Use for bounded non-commercial research experiments after exact pinned-file and group-safe split checks | Seven-class catalogue-label benchmark/training lane | Preserve MIT declaration, pinned revision and hashes; document DR23-vs-DR14 lineage caveat; retain raw split overlap audit and group-safe derivative |
+| ALeRCE | Reference-only | Historical baseline reproduction and agreement/drift monitoring | Pin API/TAP schema and retrieval snapshot; retain exact response hashes; do not treat broker classifications as independent truth |
+| Gaia DR4 | Astrometric identity evidence only | Epoch-aware position, proper-motion and covariance evidence | Use official ESA release and citation; preserve table-specific terms; no class labels as independent truth; this decision covers non-commercial research, not commercial redistribution |
+| ASAS-SN catalogue outside LEAVES | Conditional identity/label reference | Canonical source coordinates and catalogue context | Obtain dataset-specific reuse terms and immutable catalogue snapshot; do not infer a licence from public web access |
+| ZTF Bright Transient Survey (BTS) | Candidate transient-only independent reference lane | Spectroscopic subtype evidence where available | Pin the exact catalogue snapshot; verify reuse rights; distinguish spectroscopic type from provisional/catalogue labels; audit class selection and match identity |
+
+**Rights findings from primary documentation:**
+- IRSA states that most public IRSA data are CC0, can be used commercially and non-commercially, and must be appropriately acknowledged. Proprietary/exclusive data are separate. ZTF DR24 documentation distinguishes public survey data from private survey data. Therefore the project must use the public-release entitlement and record program/release eligibility; it must not assume every epoch exposed in a product is public for every purpose. References: https://irsa.ipac.caltech.edu/data_use_terms.html and https://www.ztf.caltech.edu/ztf-public-releases.html.
+- The official Gaia DR4 credit page states that Gaia data are open and free to use when ESA/Gaia/DPAC credit is given and specifies required citations. Use the official ESA archive for the non-commercial astrometric workflow and record table-level licence metadata: https://gea.esac.esa.int/archive/documentation/GDR4/Miscellaneous/sec_credit_and_citation_instructions/.
+- The LEAVES NADC record lists CC BY 4.0; Gaia DR3 variability-classifier data separately display CC BY-NC 3.0 IGO. Both are compatible with this non-commercial research scope when attribution and component provenance are preserved. Commercial redistribution is outside this decision. References: https://nadc.china-vo.org/res/r100962/?lang=en and https://gaia.aip.de/metadata/gaiadr3/vari_classifier_result/.
+- ALeRCE documents public API/TAP access and a migration from direct database access to TAP. Public accessibility is not itself a dataset licence. Keep ALeRCE output reference-only unless written reuse terms are established. Reference: https://science.alerce.online/services/accessing-data-tap/.
+
+**Immediate source decision:** use DR24 as the observation source. Qualify the pinned StarEmbed group-safe derivative and the ASASSN-V-only LEAVES derivative as complementary catalogue-label research lanes. Do not call either the final 15-class cohort. If the required class coverage cannot be supported by traceable labels, report those classes as unsupported. Do not fill missing classes with ALeRCE predictions and then call the result independent ground truth.
+
+### 16.2 Physical-entity identity contract
+
+A catalogue identifier is not, by itself, a physical-source identity. The data model must distinguish:
+
+1. **Observation:** one measured epoch, exposure, alert, or photometric point.
+2. **Survey object:** one survey-native record, such as a ZTF OID.
+3. **Catalogue record:** one row or identifier from Gaia, ASAS-SN, SDSS, ALeRCE, or another catalogue.
+4. **Astrophysical entity:** a star, compact object, galaxy, or other physical source.
+5. **Transient event:** an event associated with a source/host, but not identical to the host galaxy.
+
+Required implementation:
+- Assign an internal immutable `entity_group_id` only after a documented identity decision. Keep source-native identifiers as exact strings/integers with source namespace and release; never round-trip large IDs through binary64.
+- Store typed edges between records: `EXACT_SOURCE_ID`, `EPOCH_PROPAGATED_ASTROMETRY`, `CATALOGUE_CROSSMATCH`, `HOST_ASSOCIATION`, `PHOTOMETRIC_CONSISTENCY`, and `HUMAN_ADJUDICATION`. Each edge records method/version, epoch/time scale, separation, covariance inputs, score, multiplicity, provenance, and decision.
+- For Gaia matching, propagate coordinates to the observation/catalogue epoch using the declared time scale and the full available covariance, including position/proper-motion cross terms. A missing covariance is an explicit limitation, not zero uncertainty.
+- Do not use a fixed angular radius as a universal identity rule. Use a predeclared candidate-generation radius, then assess normalized astrometric residuals, covariance, local source density, multiplicity, epoch, proper motion, and photometric/temporal consistency.
+- A unique positional candidate is still `POSITIONAL_CANDIDATE_ONLY` until the identity policy and independent adjudication support it.
+- Treat ZTF OIDs as survey records, not physical-source IDs. Different field/quadrant/filter OIDs may belong to one physical source. Preserve the many-to-many relation until evidence supports a merge.
+- Do not merge a transient event with its host galaxy. Store host association as a separate typed relation.
+- Use three identity states: `CONFIRMED`, `AMBIGUOUS`, and `UNMATCHED`. Record the evidence and reviewer for every confirmed manual decision. Quarantine ambiguous/unmatched records from supervised training and independent test.
+- For leakage prevention, all plausible aliases in an unresolved candidate component must be assigned conservatively to one group or excluded. Never split uncertain aliases across train, calibration, validation, or test.
+
+**Identity exit gate:** every included training/evaluation record resolves to one approved entity/event group under a versioned policy; every ambiguous/unmatched record is retained in an exclusion ledger; a fixed stratified human-review sample is independently adjudicated; false merges and false splits are measured and reported. Do not infer identity from zero cross-match distance alone.
+
+### 16.3 Label qualification contract
+
+For every label, record:
+- original label string and hierarchy level;
+- source catalogue, release, row identifier and source-file hash;
+- whether the label is spectroscopic, visually adjudicated, catalogue-classifier-derived, broker-predicted, or inferred;
+- publication/measurement date, confidence or probability where available, and selection threshold;
+- conflicts, revisions, exclusions and reviewer decisions;
+- mapping to the project taxonomy, with explicit `UNKNOWN`, `AMBIGUOUS`, and parent-class states.
+
+A label must not become an independent truth label because it appears in a public catalogue. ALeRCE predictions remain reference outputs. Catalogue-derived LEAVES/StarEmbed labels must be described as catalogue labels. Spectroscopic BTS labels, if rights-cleared and source-matched, form a separate transient reference lane.
+
+### 16.4 Split and leakage protocol
+
+Create four disjoint partitions at the approved entity/event-group level:
+- `train`: model fitting only;
+- `validation`: model/hyperparameter selection only;
+- `calibration`: probability calibration and predeclared threshold selection only;
+- `test`: final independent evaluation only; no model, feature, threshold, or policy tuning.
+
+Do not freeze split percentages until the eligible group counts and per-class support are known. Before inspecting model performance, register the split algorithm, group key, class-stratification constraints, random seed, temporal/source holdout policy, and minimum support rule. If a class cannot satisfy the predeclared support, mark it unsupported; do not duplicate or leak objects to fill it.
+
+Mandatory leakage checks:
+1. No `entity_group_id` or transient-event group occurs in more than one partition.
+2. No source-native ID, alias, catalogue record, ZTF OID, or unresolved identity component crosses partitions.
+3. No exact duplicate raw light curve, feature vector, image/cutout, or repeated measurement payload crosses partitions.
+4. Detect near-duplicate light curves and shared observation/candid identifiers; quarantine unresolved duplicates.
+5. No augmentation, resampling, normalization fit, imputation fit, feature selection, or learned preprocessing uses validation, calibration, or test data outside its declared role.
+6. Calibration data are not used for model selection. Test data remain sealed until the model, taxonomy, features, calibration and decision thresholds are frozen.
+7. Report object-group, class, source, survey, time-span and sky-distribution counts for each partition.
+8. Add automated regression tests that deliberately inject duplicate aliases and repeated light curves across splits and require a fail-closed failure.
+
+The split manifest must list exact group IDs per partition, not just row counts. Use deterministic canonical serialization and SHA-256. A changed source identity, label, exclusion, taxonomy, seed, or split algorithm creates a new dataset/split version and new hashes.
+
+### 16.5 Immutable dataset manifest
+
+The final dataset package must contain a machine-readable manifest with, at minimum:
+- dataset ID and semantic version;
+- source names, releases, exact URLs/DOIs, query parameters, retrieval timestamps and access method;
+- source terms/rights URL, review date, attribution text, permitted purposes, redistribution status and unresolved restrictions;
+- exact source-file paths, byte sizes, SHA-256 hashes, schema fingerprints and row counts;
+- exact source-native identifier tokens and namespace; no lossy numeric conversion;
+- entity-resolution policy/version, identity-edge ledger hash, adjudication records and exclusion ledger hash;
+- taxonomy ID/version, original-to-canonical label mapping and label-provenance class;
+- QC and feature-policy versions, code commit, environment/lockfile hash and deterministic configuration;
+- split algorithm/version, seed, group lists, per-partition counts and split hashes;
+- parent-manifest hash, creation time, tool versions and final output hashes.
+
+Canonicalize JSON before hashing (UTF-8, stable key order, fixed newline policy, no volatile timestamps inside the hashed semantic payload). Keep run timestamps in a separate provenance envelope. Hash every payload file and the manifest itself; optionally sign the final manifest with an Owner-controlled key. Never store credentials or private data in the manifest.
+
+### 16.6 Ordered implementation sequence and acceptance
+
+| Order | Work item | Required artifact/test | Status |
+|---|---|---|---|
+| 1 | Freeze source portfolio and rights decisions | Source register with exact terms, attribution and permitted-purpose decision; five-source endpoint probe | PASS |
+| 2 | Pin LEAVES ASASSN-V candidate and source files | Immutable revision, hashes, row/ID audit and exclusion ledger | PARTIAL |
+| 3 | Resolve identity graph | Entity/alias table, typed edge ledger, ambiguity report and adjudication sample | BLOCKED |
+| 4 | Approve label taxonomy and semantics | Versioned taxonomy and label provenance/conflict report | BLOCKED |
+| 5 | Build four group-disjoint partitions | Exact group lists and split manifest | BLOCKED |
+| 6 | Run leakage red-team | Automated overlap/duplicate/preprocessing tests and report | NOT_RUN |
+| 7 | Freeze final dataset | Manifest, file hashes, split hashes and independent reproduction | NOT_RUN |
+| 8 | Only then train/compare models | Registered XGBoost/LightGBM experiment bound to approved manifest | BLOCKED |
+
+### 16.7 Explicit non-goals and escalation
+
+- Do not use Gaia DR4, ALeRCE, StarEmbed, LEAVES, BTS, or any other source beyond its documented role.
+- Do not label a source as physically confirmed based only on nearest-neighbour matching.
+- Do not claim that a 200-OID DR24 sky-stratified sample is a representative or independent physical-source sample.
+- Do not start supervised training until source terms are compatible with the declared use and label, identity, grouping and split gates are all approved.
+- If the required 15-class coverage cannot be assembled with sources whose published terms support the declared non-commercial use, report the unsupported classes and the remaining label/identity limitation. The team must not fabricate coverage.
+
+**Think-tank recommendation:** proceed with the StarEmbed group-safe and LEAVES ASASSN-V-only research lanes, while retaining DR24 as the observation source. Source terms are qualified for non-commercial research; do not request individual permissions where published terms already permit the intended use. Preserve citations, licence notices, hashes, row-level lineage and exclusions. Resolve scientific lineage, physical identity, taxonomy and split integrity through data evidence. Preserve the frozen v0.2.0 baseline. Phase Alpha cannot be declared complete until all required scientific and installed-product gates pass.
+
+
+## 17. Source terms probe — exact-head execution evidence (2026-12-08)
+
+The updated source-provenance workflow ran on commit `f1b74fd3aa38603bcaf6384cff62534c56e94afc` in [run 48013611385](https://github.com/saeed92m/ztf-classifier/actions/runs/48013611385). The source-provenance job completed successfully and returned HTTP 200 for all five active endpoints: StarEmbed, LEAVES/NADC, ZTF DR24/IRSA, Gaia DR4/ESA, and ALeRCE TAP capabilities. It recorded response sizes, SHA-256 hashes, terms URLs, licence labels, allowed-use statements and attribution. Full response hashes are recorded in `docs/scientific/evidence/PHASE_ALPHA_SOURCE_TERMS_PROBE_2026-12-08.md`.
+
+This confirms that the source terms pages/services are reachable and that the source registry exports the use terms into the evidence artifact. The separate label-source snapshot job in [run 48015310026](https://github.com/saeed92m/ztf-classifier/actions/runs/48015310026) then downloaded all five pinned StarEmbed Parquet files and the LEAVES label CSV. Every StarEmbed file hash matched the pinned revision; the LEAVES CSV hash matched the previous audit. The machine-readable result is recorded in [PHASE_ALPHA_LABEL_SOURCE_SNAPSHOT_2026-12-08.md](evidence/PHASE_ALPHA_LABEL_SOURCE_SNAPSHOT_2026-12-08.md). These are acquisition and integrity results only. They do not approve labels, physical identity, raw publisher splits, or training/calibration/test cohorts. Raw source bytes were temporary and were not uploaded or added to Git.

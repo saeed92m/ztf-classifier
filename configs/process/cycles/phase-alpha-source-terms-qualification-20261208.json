@@ -1,0 +1,137 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "phase-alpha-source-terms-qualification-20261208",
+  "objective": "Complete the published source-terms decision for the Preview 6 non-commercial research prototype, encode source roles and terms in the validation registry, and make source-provenance probes retain the terms evidence. Do not claim scientific cohort approval or Phase Alpha completion.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Issue #374 — Project Owner source-use decision",
+      "status": "VERIFIED",
+      "detail": "Non-commercial research may use public/free sources where their published terms permit the intended use. No individual permission request is required by default. Research and commercial redistribution remain separate."
+    },
+    {
+      "source": "docs/scientific/PHASE_ALPHA_SOURCE_QUALIFICATION_REGISTER.md",
+      "status": "VERIFIED",
+      "detail": "Reviewed source roles, pinned source records, label semantics, identity and split limitations."
+    },
+    {
+      "source": "Official IRSA Terms of Use and ZTF DR24 release notes",
+      "status": "VERIFIED",
+      "detail": "Confirmed public-data terms, source-program distinction and required ZTF acknowledgement."
+    },
+    {
+      "source": "StarEmbed Hugging Face dataset card and paper",
+      "status": "VERIFIED",
+      "detail": "Confirmed publisher-declared MIT terms, seven-class scope, pinned revision and known source-lineage caveat."
+    },
+    {
+      "source": "NADC LEAVES DR1 record and Gaia DR3 variability table metadata",
+      "status": "VERIFIED",
+      "detail": "Confirmed NADC CC BY 4.0 and the separate Gaia DR3 variability-table CC BY-NC 3.0 IGO notice."
+    },
+    {
+      "source": "Official Gaia DR4 credit instructions and ALeRCE TAP access documentation",
+      "status": "VERIFIED",
+      "detail": "Confirmed Gaia attribution requirements and that ALeRCE access documentation does not grant blanket bulk-export licensing."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "base_branch": "main",
+    "base_commit": "71ff2db08a21cab533a42497ad01ba257988609b",
+    "branch": "alpha/execution-master-plan-20261208",
+    "head_commit_before_cycle_record": "01aeba2891ef7f58a148bac66ba997591198321a",
+    "pull_request": 399,
+    "scientific_baseline": "v0.2.0 preserved; no model, feature, class-order, schema, split, or scientific acceptance criteria changed",
+    "product_baseline": "Preview 5.5 remains immutable; Preview 6 remains NO-GO"
+  },
+  "expected_improvement": [
+    "Record primary-source terms and attribution for ZTF DR24, StarEmbed, LEAVES, Gaia DR4 and ALeRCE.",
+    "Confirm that published terms support the declared non-commercial research scope; do not request individual permission where the published terms already permit the intended use.",
+    "Keep ALeRCE as a reference system and keep catalogue-derived labels distinct from independent astrophysical truth.",
+    "Add machine-readable licence, terms URL, allowed use, attribution and rights notes to the source registry.",
+    "Extend the source-provenance probe to capture source-term metadata and response hashes for all active source lanes.",
+    "Remove historical reproduction inputs from the active Preview 6 source registry and product scientific gate.",
+    "Preserve v0.2.0 and do not mark any scientific acceptance claim as PASS."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The cycle records source-use terms and provenance contracts. It does not evaluate model predictions or validate labels."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "The overall source-pipeline reproducibility metric is not measured. Partial file-level evidence: the LEAVES official label file has a verified exact-byte hash and schema summary. StarEmbed's pinned file acquisition, source identity and split manifests remain unapproved."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "No installed-product acceptance test is part of this source-terms cycle."
+      }
+    },
+    "trade_off": "No model, feature, class order, scientific threshold, production data or release was changed. Source metadata and validation contracts were updated on the existing draft PR branch."
+  },
+  "validation": {
+    "status": "PARTIAL",
+    "scientific_gate_affected": false,
+    "blocker": "The five-source terms probe and bounded DR24/ALeRCE source-data jobs passed. The official LEAVES label file is now freshly downloaded and its SHA-256 matches the previous audit. The pinned StarEmbed Parquet acquisition still needs a corrected-path run and exact-hash verification; exact-head PR CI is also pending.",
+    "evidence": [
+      "Added docs/scientific/PHASE_ALPHA_SOURCE_RIGHTS_DECISION_2026-12-08.md with source-specific terms, permitted non-commercial research use, attribution, component-level notices and commercial-use boundaries.",
+      "Updated docs/scientific/PHASE_ALPHA_SOURCE_QUALIFICATION_REGISTER.md and PHASE_ALPHA_EXECUTION_MASTER_PLAN.md to separate source terms from scientific cohort acceptance.",
+      "Extended ValidationSource with licence, terms URL, allowed-use, attribution and rights-note fields for StarEmbed, LEAVES DR1, ZTF DR24, Gaia DR4 and ALeRCE.",
+      "Changed source roles so StarEmbed and LEAVES labels are catalogue-derived labels, ZTF DR24 is raw observation data, Gaia DR4 is identity evidence and ALeRCE is reference-only.",
+      "Extended source_probe.py to capture source terms and response SHA-256 for all five active source endpoints.",
+      "Added tests for source roles, licence notices, permitted research use, attribution and source-probe term completeness.",
+      "Removed historical reproduction sources from the active Preview 6 source registry and release scientific gate; legacy historical research files were not deleted.",
+      "Verified official IRSA terms, ZTF DR24 release notes, StarEmbed dataset card, NADC LEAVES record, Gaia DR4 ESA credit instructions and ALeRCE TAP access documentation.",
+      "LEAVES official CSV download was attempted but could not be retrieved from the current runtime; the previous audit hash is not claimed as freshly revalidated.",
+      "On 2026-12-08, Scientific Validation push run 48013611385 completed the source-provenance job successfully on commit f1b74fd3aa38603bcaf6384cff62534c56e94afc. All five active endpoints returned HTTP 200: StarEmbed, LEAVES/NADC, ZTF DR24/IRSA, Gaia DR4/ESA and ALeRCE TAP capabilities.",
+      "Downloaded artifact 16145589599 (ZIP SHA-256 53675e713f74f041319f4b7d54e8f3429602edddad57dbaa8cd2078b9b062be1). The extracted source_probe.json is 6,769 bytes with SHA-256 b8672ba1d5d4733c78aab4fb84c6f03ff5eddab842d4e29ae3d5e2213be604af. It records HTTP status, response byte count, response SHA-256 and source terms for all five sources.",
+      "Added docs/scientific/evidence/PHASE_ALPHA_SOURCE_TERMS_PROBE_2026-12-08.md with all five response hashes and explicit limitations.",
+      "On 2026-12-08, the same Scientific Validation push run 48013611385 completed the bounded DR24 and ALeRCE source-backed acquisition job successfully. It returned 150 unique DR24 Objects Table OIDs and 150 unique ALeRCE reference rows.",
+      "Downloaded artifact 16145844042 (ZIP SHA-256 226395c7c9ecf54830cdcdc33b0a230534c0f32d6cae80cbe20dbeff9ff71bb7). DR24 response SHA-256 4cc5827cd077252ceca99af587e4091e5cb5b4e7ca00a45d0d3a07bbfaaa52c7; ALeRCE response TSV SHA-256 5ecdeff0edc52bd7ba920acdf2a28847aa0ed7826d48c15671b1c3db493b8e7d. Query/evidence manifests are included in the artifact.",
+      "DR24 sample selection is lexicographic first 150 from one HATS partition; 57/150 rows have ngoodobsrel=0. It is not representative and does not include raw light curves. ALeRCE sample contains 150 unique OIDs and eight classes; it remains reference-only, not independent truth.",
+      "Added docs/scientific/evidence/PHASE_ALPHA_BOUNDED_DR24_ALERCE_EVIDENCE_2026-12-08.md with query, hashes, row counts, class counts and limitations.",
+      "LEAVES DR1 official NADC label CSV was downloaded with HTTP 200 on run 48014761798. The 34,523,288-byte file SHA-256 ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8 matches the previous audit. CSV summary: 1,112,515 ID/Band rows, 1,100,564 unique IDs, 1,112,515 unique ID/Band pairs, 81 conflicting IDs, zero exact duplicate rows, zero null IDs/classes, bands g=693,748 and v=418,767. Artifact 16147815578, ZIP SHA-256 21f213db2a87d388706199daa67a2ddaac699d45f965f9ea36cb1f9baf60bdcf.",
+      "Added docs/scientific/evidence/PHASE_ALPHA_LEAVES_LABEL_FILE_SNAPSHOT_2026-12-08.md. This confirms file-level provenance only; it does not resolve 81 label conflicts, 409 malformed designations, physical identity or split approval."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The prior source registry did not store licence terms or intended-use constraints as structured fields.",
+      "The source probe recorded endpoint reachability and response hashes but omitted licence, attribution and permitted-use metadata.",
+      "Planning documents treated upstream rights and individual permission as blockers even after the Project Owner had approved non-commercial research on public/free sources."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "IRSA states that most public hosted data have no usage restrictions; ZTF DR24 includes both Public and Private Survey products and requires source-program provenance.",
+      "StarEmbed's public dataset card declares MIT; its catalogue-derived labels and DR23/DR14 source-lineage discrepancy must remain explicit.",
+      "NADC lists CC BY 4.0 for LEAVES DR1; Gaia DR3 variability-classifier-derived components separately display CC BY-NC 3.0 IGO, which is compatible with the declared non-commercial research scope when notices and lineage are retained.",
+      "Official Gaia DR4 data are open and free to use with ESA/Gaia/DPAC credit; table-specific terms must be recorded.",
+      "ALeRCE TAP documentation supports public access, but the inspected access page does not grant a blanket licence for bulk label export; ALeRCE remains reference-only.",
+      "Published source terms do not validate class labels, object identity, leakage-safe splits, feature semantics or independent model performance."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Complete exact-head CI and address failures without weakening acceptance criteria.",
+      "Run the bounded live source-provenance probe and inspect the source-term metadata and response hashes.",
+      "Re-run the pinned StarEmbed file/hash and group-safe split audit.",
+      "Resolve source identity, label semantics, duplicate/conflict handling and group-independent split manifests.",
+      "Complete model, calibration, abstention, anomaly, SHAP and independent evaluation evidence required by the worksheet.",
+      "Complete installed Windows application acceptance and refresh the Preview 6 evidence manifest from the exact release commit."
+    ],
+    "evidence": []
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Source terms are qualified for the declared non-commercial research prototype; no individual permission letter is required where published terms already permit the intended use.",
+    "Scientific cohort acceptance remains open and must be based on source files, identity, label semantics and leakage-safe splits.",
+    "ALeRCE remains a reference system, not independent astrophysical truth.",
+    "Preserve the frozen v0.2.0 baseline.",
+    "Do not merge the PR or publish Preview 6 from this documentation and contract work alone."
+  ]
+}

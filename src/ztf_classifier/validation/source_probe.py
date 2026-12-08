@@ -16,11 +16,18 @@ from urllib.request import Request, urlopen
 
 from ztf_classifier.validation.sources import SOURCES
 
-# Only sources approved by the active Park prerelease scope are probed.
-# Dataset acquisition and all other source families remain outside this workflow.
+# Probe the published landing/service endpoints for every active source.
+# The probe records reachability and response hashes; it does not download
+# large datasets or approve a scientific cohort.
 PROBES = {
+    "star_embed_ztf_40k": "https://huggingface.co/datasets/StarEmbed/ZTF_40k",
+    "leaves_dr1": "https://nadc.china-vo.org/res/r100962/?lang=en",
     "ztf_dr24_source_subset": (
         "https://irsa.ipac.caltech.edu/data/ZTF/docs/releases/dr24/"
+    ),
+    "gaia_dr4_astrometry": (
+        "https://gea.esac.esa.int/archive/documentation/GDR4/Miscellaneous/"
+        "sec_credit_and_citation_instructions/"
     ),
     "alerce_reference": "https://tap.alerce.online/tap/capabilities",
 }
@@ -57,6 +64,11 @@ def run(output: str | Path, fetcher=fetch) -> dict[str, object]:
                     "sha256": hashlib.sha256(payload).hexdigest(),
                     "probe_url": url,
                     "version": source.version,
+                    "license_name": source.license_name,
+                    "terms_url": source.terms_url,
+                    "allowed_use": source.allowed_use,
+                    "attribution": source.attribution,
+                    "rights_notes": source.rights_notes,
                 }
             )
         except (
@@ -71,6 +83,11 @@ def run(output: str | Path, fetcher=fetch) -> dict[str, object]:
                     "status": "UNREACHABLE",
                     "probe_url": url,
                     "version": source.version,
+                    "license_name": source.license_name,
+                    "terms_url": source.terms_url,
+                    "allowed_use": source.allowed_use,
+                    "attribution": source.attribution,
+                    "rights_notes": source.rights_notes,
                     "error": f"{type(exc).__name__}: {exc}",
                 }
             )

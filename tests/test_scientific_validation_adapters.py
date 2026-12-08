@@ -15,24 +15,6 @@ def load(name: str) -> BenchmarkManifest:
     return BenchmarkManifest.from_json(BENCHMARK_DIR / f"{name}.json")
 
 
-def test_781k_adapter_builds_canonical_plan() -> None:
-    plan = build_adapter_plan(load("ztf_periodic_781k"))
-    assert plan.source_id == "ztf_periodic_781k"
-    assert plan.urls
-    plan.validate()
-
-
-def test_730k_adapter_requires_781k_parent_and_is_derived() -> None:
-    manifest = load("ztf_periodic_730k")
-    plan = build_adapter_plan(manifest)
-    assert plan.parent_benchmark_id == "ztf_periodic_781k"
-    assert plan.urls == ()
-    payload = manifest.to_dict()
-    payload["ground_truth_provenance"]["parent_benchmark"] = "wrong"
-    with pytest.raises(AdapterContractError, match="parent_benchmark"):
-        build_adapter_plan(BenchmarkManifest.from_dict(payload))
-
-
 def test_star_embed_adapter_uses_the_audited_pinned_revision() -> None:
     plan = build_adapter_plan(load("star_embed_ztf_40k"))
     assert len(plan.urls) == 5

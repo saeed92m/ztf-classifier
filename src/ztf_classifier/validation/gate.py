@@ -11,18 +11,14 @@ from ztf_classifier.validation.evidence import EvidenceManifest
 from ztf_classifier.validation.manifest import BenchmarkManifest
 from ztf_classifier.validation.registry import BenchmarkRegistry
 
-# Product validation proves the platform's ability to ingest, analyze, and
-# produce reproducible scientific outputs. Historical benchmark reconstruction
-# is separate evidence for a narrower external-reproduction claim.
+# The active Preview 6 gate contains only worksheet-relevant product evidence.
+# Historical reproduction projects are not part of this release gate.
 PRODUCT_BENCHMARKS = (
     "ztf_dr24_labelled_cohort",
     "alerce_reference",
 )
-EXTERNAL_REPRODUCTION_BENCHMARKS = (
-    "ztf_periodic_730k",
-    "ztf_periodic_781k",
-)
-REQUIRED_BENCHMARKS = PRODUCT_BENCHMARKS + EXTERNAL_REPRODUCTION_BENCHMARKS
+EXTERNAL_REPRODUCTION_BENCHMARKS: tuple[str, ...] = ()
+REQUIRED_BENCHMARKS = PRODUCT_BENCHMARKS
 
 REQUIRED_SCIENTIFIC_CHECKS = (
     "object_overlap",
@@ -126,11 +122,8 @@ def evaluate_release_gate(
             }
         )
 
-    # Product execution is the release-blocking scientific scope. Historical
-    # external reconstruction is retained as claim-specific evidence and may
-    # remain UNRESOLVED without falsely blocking the product release.
+    # Only the active product scientific scope is evaluated by this gate.
     product_status = "PASS" if not product_blockers else "NOT_VERIFIED"
-    external_status = "PASS" if not external_blockers else "NOT_VERIFIED"
     overall_status = product_status
     release_blockers = product_blockers
     return {
@@ -144,11 +137,10 @@ def evaluate_release_gate(
             "blockers": product_blockers,
         },
         "external_reproduction": {
-            "status": external_status,
+            "status": "OUT_OF_SCOPE",
             "release_blocking": False,
-            "claim": "exact historical CPVS membership reconstruction",
-            "benchmarks": list(EXTERNAL_REPRODUCTION_BENCHMARKS),
-            "blockers": external_blockers,
+            "benchmarks": [],
+            "blockers": [],
         },
         "benchmarks": benchmarks,
         "blockers": release_blockers,

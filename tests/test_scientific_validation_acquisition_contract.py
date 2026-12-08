@@ -9,28 +9,6 @@ from ztf_classifier.validation.acquisition import (
 )
 
 
-def _cpvs_payload() -> bytes:
-    import zipfile
-    from io import BytesIO
-
-    buffer = BytesIO()
-    with zipfile.ZipFile(buffer, "w") as archive:
-        archive.writestr("Table2.txt", "SourceID\n1\n2\n")
-    return buffer.getvalue()
-
-
-def test_request_from_benchmark_binds_canonical_source_and_version():
-    request = request_from_benchmark(
-        "configs/benchmarks",
-        "ztf_periodic_781k",
-        destination="/tmp/cpvs.parquet",
-        urls=("https://example.test/cpvs",),
-    )
-    assert request.benchmark_id == "ztf_periodic_781k"
-    assert request.source_id == "ztf_periodic_781k"
-    assert request.source_version == "v1 published 2020-06-11"
-
-
 def test_request_from_benchmark_uses_pinned_star_embed_revision():
     request = request_from_benchmark(
         "configs/benchmarks",
@@ -45,22 +23,12 @@ def test_request_from_benchmark_uses_pinned_star_embed_revision():
     assert all(len(digest) == 64 for digest in request.expected_sha256s)
 
 
-def test_730k_request_requires_parent_evidence_binding():
-    with pytest.raises(AcquisitionError, match="parent_evidence_sha256"):
-        request_from_benchmark(
-            "configs/benchmarks",
-            "ztf_periodic_730k",
-            destination="/tmp/cpvs-730k.derived",
-        )
-
-
 def test_acquisition_rejects_html_payload_without_creating_evidence(tmp_path):
     request = AcquisitionRequest(
-        benchmark_id="ztf_periodic_781k",
-        source_id="star_embed_ztf_40k",
+        benchmark_id="alerce_reference",
+        source_id="alerce_reference",
         destination=tmp_path / "artifact.bin",
         urls=("https://example.test/landing",),
-        source_version="2026-05 dataset snapshot",
     )
 
     def fetcher(_url: str, _timeout: float) -> bytes:
@@ -74,15 +42,15 @@ def test_acquisition_rejects_html_payload_without_creating_evidence(tmp_path):
 
 def test_multi_artifact_acquisition_binds_all_artifacts(tmp_path):
     payloads = {
-        "https://example.test/a": _cpvs_payload(),
+        "https://example.test/a": b"alpha",
         "https://example.test/b": b"beta",
     }
     request = AcquisitionRequest(
-        benchmark_id="ztf_periodic_781k",
-        source_id="ztf_periodic_781k",
+        benchmark_id="alerce_reference",
+        source_id="alerce_reference",
         destination=tmp_path / "snapshot",
         urls=tuple(payloads),
-        artifact_names=("a.zip", "b.bin"),
+        artifact_names=("a.bin", "b.bin"),
     )
     result = acquire_source(
         request, code_version="test", fetcher=lambda url, _timeout: payloads[url]
@@ -90,7 +58,7 @@ def test_multi_artifact_acquisition_binds_all_artifacts(tmp_path):
     assert result.status == "ACQUIRED"
     assert result.evidence_manifest is not None
     assert len(result.evidence_manifest.artifacts) == 2
-    assert result.evidence_manifest.row_count == 2
+    assert result.evidence_manifest.row_count is None
 
 
 def test_star_embed_url_validation_rejects_unpinned_revision():
