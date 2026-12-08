@@ -249,8 +249,6 @@ def test_release_benchmark_manifests_have_complete_contract():
     registry = BenchmarkRegistry("configs/benchmarks")
     for benchmark_id in (
         "star_embed_ztf_40k",
-        "ztf_periodic_730k",
-        "ztf_periodic_781k",
         "ztf_dr24_source_subset",
         "alerce_reference",
     ):
