@@ -22,6 +22,8 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
+from ztf_classifier.validation.sources import get_source
+
 CONFIG = Path("configs/datasets/phase_alpha_public_sources.json")
 
 
@@ -172,10 +174,15 @@ def acquire(output: Path, code_version: str = "unknown") -> dict[str, Any]:
     with tempfile.TemporaryDirectory(prefix="ztf-phase-alpha-source-") as tmp:
         temp_root = Path(tmp)
         for source in config["sources"]:
+            terms = get_source(source["source_id"])
             source_result: dict[str, Any] = {
                 "source_id": source["source_id"],
                 "name": source["name"],
                 "license": source["license"],
+                "terms_url": terms.terms_url,
+                "allowed_use": terms.allowed_use,
+                "attribution": terms.attribution,
+                "rights_notes": terms.rights_notes,
                 "status": "IN_PROGRESS",
             }
             try:
@@ -189,9 +196,10 @@ def acquire(output: Path, code_version: str = "unknown") -> dict[str, Any]:
                     )
                     for file_info in source["files"]:
                         name = file_info["name"]
+                        file_path = file_info.get("path", f"data/{name}")
                         url = (
                             f"https://huggingface.co/datasets/StarEmbed/ZTF_40k/"
-                            f"resolve/{source['revision']}/{quote(name)}?download=true"
+                            f"resolve/{source['revision']}/{quote(file_path, safe='/')}?download=true"
                         )
                         local = temp_root / name
                         metadata = _download(session, url, local)
