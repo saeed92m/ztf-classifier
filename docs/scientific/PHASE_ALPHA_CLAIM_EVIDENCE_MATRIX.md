@@ -150,3 +150,37 @@ The 200-OID run repeatedly emitted an LSDB warning that the estimated catalog si
 - The technical dossier's 100,000-lightcurve target is not interchangeable with OID counts or unique physical-source groups. Its phase and counting unit remain for Project Owner confirmation.
 
 **Current disposition:** Phase Alpha remains OPEN. No WKS claim is promoted to PASS by this refresh. Preview 6 remains NO-GO until the full worksheet evidence and target-machine acceptance are complete.
+
+
+## Evidence refresh — 2026-12-08
+
+The source-acquisition evidence has been refreshed. This update does not promote any worksheet claim to PASS.
+
+### WKS-01 — DR24 ingestion remains PARTIAL
+
+- Source-backed acquisition run [48101074395](https://github.com/saeed92m/ztf-classifier/actions/runs/48101074395) passed: 150 DR24 Objects Table rows and 150 live ALeRCE reference rows, with query manifests and response hashes.
+- The immutable historical reference passed in [run 48013611385](https://github.com/saeed92m/ztf-classifier/actions/runs/48013611385).
+- The 200-OID DR24 sample/QC run [48078531950](https://github.com/saeed92m/ztf-classifier/actions/runs/48078531950) returned 200/200 OIDs and 26,607 epochs with no retrieval-accounting failures.
+- Attempts 2 and 3 selected the same 200 strata and the same HATS partition per stratum, but the OID lists had zero overlap. The sampler source blob and runtime versions matched. The current sampler's live-source repeatability is NOT_VERIFIED.
+- Fixed-OID retrieval repeat run [48102653872](https://github.com/saeed92m/ztf-classifier/actions/runs/48102653872) is in progress. It reuses the exact attempt-2 OID manifest to separate Lightcurves payload stability from Object Table sample selection.
+
+### WKS-02 — labelled data and provenance remains BLOCKED
+
+- StarEmbed's five pinned file hashes match the registered revision. Publisher split overlap and the DR23/DR14 lineage caveat remain unresolved.
+- LEAVES DR1 snapshot contains 1,112,515 rows and 81 conflicting source IDs. No automatic label selection has been applied.
+- ALeRCE remains a reference system, not independent astrophysical ground truth.
+- No approved, representative, independent labelled cohort is available.
+
+### WKS-03 and WKS-04 — QC and feature engineering remain PARTIAL
+
+- Source acquisition and bounded raw-preserving QC completed. The latest 200-OID run did not apply row filtering.
+- Sampling repeatability remains unresolved. Production QC policy, selection-bias analysis and independent numerical feature validation remain open.
+- The experimental DR24-native schema remains separate from the frozen v0.2.0 feature contract.
+
+### WKS-05 through WKS-10 — model claims remain unaccepted
+
+- Existing StarEmbed metrics are exploratory catalogue-label results. They do not establish independent astrophysical truth or DR24 transfer.
+- No approved training cohort, locked calibration cohort or untouched independent test cohort exists.
+- Calibration, abstention, anomaly detection, SHAP and independent model performance remain NOT_VERIFIED or BLOCKED.
+
+**Disposition:** source acquisition PASS; scientific cohort approval NOT_GRANTED; model validation NOT_EVALUATED. Phase Alpha remains OPEN and Preview 6 remains NO-GO.
