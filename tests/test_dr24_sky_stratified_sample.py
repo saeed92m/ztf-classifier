@@ -12,6 +12,7 @@ from scripts.research.build_dr24_sky_stratified_sample import (
     SAMPLE_SCHEMA,
     available_strata,
     build_sample,
+    deterministic_partition_sample,
     exact_positive_integer,
     parent_cells,
 )
@@ -27,9 +28,7 @@ class FakeCellCatalog:
     def __init__(self, cell: int):
         self.cell = cell
 
-    def random_sample(self, n: int, seed: int):
-        assert n == 1
-        assert 0 <= seed < 2**32
+    def compute(self):
         rows = [
             {
                 "oid": oid_base + self.cell,
@@ -41,7 +40,7 @@ class FakeCellCatalog:
             }
             for oid_base in (100000, 200000, 300000)
         ]
-        return pd.DataFrame([random.Random(seed).choice(rows)])
+        return pd.DataFrame(rows)
 
 
 class FakeCatalog:
@@ -67,9 +66,7 @@ class FakeSubpartitionCatalog:
         self.pixel = pixel
         self.cell = pixel >> (2 * (order - 3))
 
-    def random_sample(self, n: int, seed: int):
-        assert n == 1
-        assert 0 <= seed < 2**32
+    def compute(self):
         healpix29 = (self.pixel << (2 * (29 - self.order))) + 1
         rows = [
             {
@@ -82,7 +79,7 @@ class FakeSubpartitionCatalog:
             }
             for oid_base in (10_000_000_000_000_000, 20_000_000_000_000_000)
         ]
-        return pd.DataFrame([random.Random(seed).choice(rows)])
+        return pd.DataFrame(rows)
 
 
 class MultiPartitionCatalog:
@@ -98,6 +95,74 @@ class MultiPartitionCatalog:
     def get_partition(self, order, pixel):
         assert order == 4
         return FakeSubpartitionCatalog(order, pixel)
+
+
+def test_deterministic_partition_sample_is_invariant_to_row_order_and_fingerprints_content():
+    rows = [
+        {
+            "oid": 10_000_000_000_000_001,
+            "ra": 12.5,
+            "dec": -3.25,
+            "filtercode": "zg",
+            "ngoodobsrel": 5,
+            "_healpix_29": 1001,
+        },
+        {
+            "oid": 10_000_000_000_000_002,
+            "ra": 13.5,
+            "dec": -4.25,
+            "filtercode": "zr",
+            "ngoodobsrel": 9,
+            "_healpix_29": 1002,
+        },
+        {
+            "oid": 10_000_000_000_000_003,
+            "ra": 14.5,
+            "dec": -5.25,
+            "filtercode": "zi",
+            "ngoodobsrel": 3,
+            "_healpix_29": 1003,
+        },
+    ]
+    first, first_count, first_hash = deterministic_partition_sample(
+        pd.DataFrame(rows), seed=20261205
+    )
+    reordered, reordered_count, reordered_hash = deterministic_partition_sample(
+        pd.DataFrame(list(reversed(rows))), seed=20261205
+    )
+    changed_rows = [dict(row) for row in rows]
+    changed_rows[0]["ngoodobsrel"] = 6
+    _, changed_count, changed_hash = deterministic_partition_sample(
+        pd.DataFrame(changed_rows), seed=20261205
+    )
+
+    assert first["oid"].tolist() == reordered["oid"].tolist()
+    assert first_count == reordered_count == changed_count == 3
+    assert first_hash == reordered_hash
+    assert changed_hash != first_hash
+
+
+def test_deterministic_partition_sample_rejects_duplicate_oids():
+    rows = [
+        {
+            "oid": 101,
+            "ra": 12.5,
+            "dec": -3.25,
+            "filtercode": "zg",
+            "ngoodobsrel": 5,
+            "_healpix_29": 1001,
+        },
+        {
+            "oid": 101,
+            "ra": 13.5,
+            "dec": -4.25,
+            "filtercode": "zg",
+            "ngoodobsrel": 5,
+            "_healpix_29": 1002,
+        },
+    ]
+    with pytest.raises(ValueError, match="Duplicate OID"):
+        deterministic_partition_sample(pd.DataFrame(rows), seed=1)
 
 
 def test_parent_cells_maps_nested_healpix_to_equal_area_parent():
@@ -136,7 +201,12 @@ def test_build_sample_is_deterministic_and_has_one_oid_per_stratum(monkeypatch):
         for item in first["objects"]
     )
     assert first["sampling_design"]["population_prevalence_estimation"] is False
-    assert "random_sample" in first["sampling_design"]["selection_rule"]
+    assert "SHA-256 rank" in first["sampling_design"]["selection_rule"]
+    assert all(
+        item["selected_partition_row_count"] == 3
+        and len(item["selected_partition_content_sha256"]) == 64
+        for item in first["objects"]
+    )
     assert all("selection_candidate_count" not in item for item in first["objects"])
     assert len(first["sampling_design"]["catalog_schema_sha256"]) == 64
     assert len(first["sampling_design"]["partition_pixels_sha256"]) == 64
