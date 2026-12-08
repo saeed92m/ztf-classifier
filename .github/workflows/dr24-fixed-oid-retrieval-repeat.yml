@@ -1,0 +1,119 @@
+name: DR24 Fixed-OID Retrieval Repeatability
+
+on:
+  push:
+    branches:
+      - "ci/heavy/dr24-fixed-oid-repeat/**"
+  workflow_dispatch:
+    inputs:
+      run_heavy:
+        description: "Repeat retrieval for the pinned 200-OID manifest."
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: dr24-fixed-oid-repeat-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  retrieve:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.run_heavy == true) ||
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/ci/heavy/dr24-fixed-oid-repeat/'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11.16"
+          cache: pip
+
+      - name: Install locked project dependencies and HATS reader
+        run: |
+          python -m pip install --upgrade pip==26.2 setuptools==84.1.0 wheel==0.48.0
+          python -m pip install -r requirements.lock
+          python -m pip install -e .
+          python -m pip install "lsdb==0.10.4" "s3fs"
+
+      - name: Download immutable sample manifest from completed v3 run
+        uses: actions/download-artifact@v6
+        with:
+          name: dr24-sky-stratified-200-full-lightcurve-qc
+          path: ${{ runner.temp }}/dr24-pinned-sample
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 47920364097
+
+      - name: Verify and stage exact pinned OID manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p reports/dr24_fixed_oid_repeat
+          cp "${{ runner.temp }}/dr24-pinned-sample/dr24_sky_stratified200_sample.json" reports/dr24_fixed_oid_repeat/sample.json
+          python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          path = Path("reports/dr24_fixed_oid_repeat/sample.json")
+          sample = json.loads(path.read_text(encoding="utf-8"))
+          digest = hashlib.sha256(
+              json.dumps(sample["oids"], separators=(",", ":")).encode("utf-8")
+          ).hexdigest()
+          assert sample["oid_count"] == 200
+          assert len(sample["oids"]) == 200
+          assert len(set(sample["oids"])) == 200
+          assert digest == "791800b35badc86f798d8ba8ea6dc6c39905b2e3b4efeca9189da767ff3b43d7"
+          print(f"pinned_oid_count={len(sample['oids'])}")
+          print(f"pinned_oid_list_sha256={digest}")
+          print(f"source_sample_id={sample['sample_id']}")
+          PY
+
+      - name: Retrieve DR24 light curves for the fixed OID list
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          python scripts/probe_ztf_dr24_stratified90_qc.py \
+            --sample reports/dr24_fixed_oid_repeat/sample.json \
+            --output-dir reports/dr24_fixed_oid_repeat
+
+      - name: Validate complete retrieval accounting
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("reports/dr24_fixed_oid_repeat")
+          sample = json.loads((root / "sample.json").read_text())
+          manifest = json.loads((root / "dr24_sky_stratified200_retrieval_manifest.json").read_text())
+          assert manifest["requested_oids"] == sample["oids"]
+          assert len(manifest["returned_oids"]) == 200
+          assert not manifest["missing_oids"]
+          assert not manifest["failed_batches"]
+          assert not manifest["epoch_count_mismatch_oids"]
+          assert not manifest["filtercode_filterid_mismatch_oids"]
+          assert not manifest["zero_epoch_oids"]
+          assert not manifest["ngoodobsrel_exceeds_payload_oids"]
+          print(f"retrieved_oids={len(manifest['returned_oids'])}")
+          print(f"epoch_rows={manifest['epoch_row_count']}")
+          print(f"sample_manifest_sha256={manifest['sample_manifest_sha256']}")
+          print(f"epoch_payload_sha256={manifest['outputs']['epochs']['sha256']}")
+          PY
+
+      - name: Upload fixed-OID retrieval evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: dr24-fixed-oid-retrieval-repeat
+          path: reports/dr24_fixed_oid_repeat/
+          if-no-files-found: error
+          retention-days: 30
