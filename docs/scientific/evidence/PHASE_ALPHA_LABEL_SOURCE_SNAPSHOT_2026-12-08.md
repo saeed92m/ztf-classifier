@@ -28,6 +28,8 @@ Result: all five Parquet files match the pinned SHA-256 values.
 
 Total: 42,585 rows across five files.
 
+All five SHA-256 values match the files recorded in the prior source audit artifact from [run 46615079358](https://github.com/saeed92m/ztf-classifier/actions/runs/46615079358). The group-safe candidate in that audit therefore uses the same exact source bytes reverified by this snapshot run. Its status remains `READY_FOR_FEATURE_ADAPTER`, not training-approved.
+
 **Limitations:** this job verified file bytes, Parquet row counts and schemas. It did not re-run the object-overlap audit. The previous raw audit found 42,585 rows, 42,583 unique source IDs, one duplicate within Train and one Train/Test source-ID overlap. The publisher's raw splits remain unsuitable as an accepted split. Use only the separately versioned group-safe derivative after its source IDs and split membership are revalidated. The paper's DR23 description and public preparation script's DR14 reference remain a scientific lineage discrepancy. This is not a permission blocker under the publisher-declared MIT terms for non-commercial research.
 
 ## 2. LEAVES DR1
