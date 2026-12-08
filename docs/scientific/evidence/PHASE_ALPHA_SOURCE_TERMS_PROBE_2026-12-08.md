@@ -10,7 +10,7 @@
 
 ## Result
 
-<badge>All five source endpoints reachable</badge>
+**Result: all five source endpoints reachable.**
 
 The workflow ran the updated source-provenance probe. It returned HTTP 200 for all five active source endpoints. It recorded response byte counts, response SHA-256 values, source versions, published terms, permitted use, attribution and rights notes.
 
