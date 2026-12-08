@@ -43,8 +43,6 @@ def test_registry_loads_all_project_benchmarks():
     ids = registry.validate_all()
     assert {
         "star_embed_ztf_40k",
-        "ztf_periodic_730k",
-        "ztf_periodic_781k",
         "ztf_dr24_source_subset",
         "alerce_reference",
     }.issubset(ids)
@@ -184,8 +182,6 @@ def test_release_benchmark_manifests_declare_full_check_contract_and_canonical_a
     registry = BenchmarkRegistry("configs/benchmarks")
     for benchmark_id in (
         "star_embed_ztf_40k",
-        "ztf_periodic_730k",
-        "ztf_periodic_781k",
         "ztf_dr24_source_subset",
         "alerce_reference",
     ):
@@ -194,16 +190,13 @@ def test_release_benchmark_manifests_declare_full_check_contract_and_canonical_a
         assert loaded.input_contract["adapter"] == benchmark_id
 
 
-def test_product_gate_is_separate_from_external_cpvs_reproduction():
+def test_product_gate_excludes_historical_reproduction_scope():
     from ztf_classifier.validation.gate import (
         EXTERNAL_REPRODUCTION_BENCHMARKS,
         PRODUCT_BENCHMARKS,
     )
 
-    assert "ztf_periodic_730k" in EXTERNAL_REPRODUCTION_BENCHMARKS
-    assert "ztf_periodic_781k" in EXTERNAL_REPRODUCTION_BENCHMARKS
-    assert "ztf_periodic_730k" not in PRODUCT_BENCHMARKS
-    assert "ztf_periodic_781k" not in PRODUCT_BENCHMARKS
+    assert EXTERNAL_REPRODUCTION_BENCHMARKS == ()
     assert "ztf_dr24_labelled_cohort" in PRODUCT_BENCHMARKS
     assert "alerce_reference" in PRODUCT_BENCHMARKS
     assert "ztf_dr24_source_subset" not in PRODUCT_BENCHMARKS
@@ -313,7 +306,7 @@ def test_runtime_bound_immutable_evidence_can_satisfy_artifact_binding(tmp_path)
     write_evidence_manifest(
         manifest_path,
         benchmark_id="runtime_bound",
-        source_id="ztf_periodic_781k",
+        source_id="star_embed_ztf_40k",
         acquisition_timestamp="2026-09-27T00:00:00+00:00",
         code_version="test",
         artifacts=(EvidenceArtifact.from_path(artifact, "benchmark_snapshot"),),
