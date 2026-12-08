@@ -1,8 +1,9 @@
 """Create a deterministic spatially balanced sample from the public ZTF DR24 Objects Table.
 
 The output is an OID-level diagnostic sample. It is not a probability-weighted
-population sample and it does not identify unique astrophysical sources. The v3
-sampler canonicalizes HATS partition order and preserves exact integer OIDs.
+population sample and it does not identify unique astrophysical sources. The v4
+sampler canonicalizes HATS partition order, ranks exact integer OIDs by a stable
+SHA-256 key, and records selected-partition content fingerprints.
 """
 
 from __future__ import annotations
@@ -27,7 +28,7 @@ import pandas as pd
 
 OBJECTS_HATS = "s3://ipac-irsa-ztf/ztf/enhanced/dr24/objects/hats"
 OBJECT_COLUMNS = ("oid", "ra", "dec", "filtercode", "ngoodobsrel")
-SAMPLE_SCHEMA = "dr24-sky-stratified-200-lightcurve-sample-v3"
+SAMPLE_SCHEMA = "dr24-sky-stratified-200-lightcurve-sample-v4"
 TARGET_ORDER = 3
 DEFAULT_SEED = 20261205
 
@@ -98,6 +99,69 @@ def sample_frame(value: Any) -> pd.DataFrame:
     if "_healpix_29" not in frame.columns and frame.index.name == "_healpix_29":
         frame = frame.reset_index()
     return frame
+
+
+def deterministic_partition_sample(
+    value: Any,
+    seed: int,
+) -> tuple[pd.DataFrame, int, str]:
+    """Select one row by stable OID hash and fingerprint the partition content.
+
+    The selection is independent of row order and does not rely on LSDB's
+    random_sample seed handling. The fingerprint covers every source column
+    used by this diagnostic, including the HATS HEALPix index.
+    """
+    frame = sample_frame(value)
+    if frame.empty:
+        return frame, 0, hashlib.sha256(b"").hexdigest()
+
+    required = {"oid", "ra", "dec", "filtercode", "ngoodobsrel", "_healpix_29"}
+    missing = sorted(required - set(frame.columns))
+    if missing:
+        raise ValueError(
+            "DR24 partition missing required columns: " + ", ".join(missing)
+        )
+
+    records: list[tuple[int, str, str, str, int, int, int]] = []
+    seen_oids: set[int] = set()
+    for position, (_, row) in enumerate(frame.iterrows()):
+        oid = exact_positive_integer(row["oid"], "OID")
+        if oid in seen_oids:
+            raise ValueError(f"Duplicate OID {oid} in one HATS partition.")
+        seen_oids.add(oid)
+        ra_hex = float(row["ra"]).hex()
+        dec_hex = float(row["dec"]).hex()
+        filtercode = str(row["filtercode"]).strip()
+        ngoodobsrel = exact_positive_integer(row["ngoodobsrel"], "ngoodobsrel")
+        healpix29 = exact_positive_integer(row["_healpix_29"], "_healpix_29")
+        records.append(
+            (oid, ra_hex, dec_hex, filtercode, ngoodobsrel, healpix29, position)
+        )
+
+    canonical_records = [
+        [oid, ra_hex, dec_hex, filtercode, ngoodobsrel, healpix29]
+        for oid, ra_hex, dec_hex, filtercode, ngoodobsrel, healpix29, _ in sorted(
+            records, key=lambda item: item[0]
+        )
+    ]
+    canonical_bytes = json.dumps(
+        canonical_records,
+        ensure_ascii=True,
+        separators=(",", ":"),
+        allow_nan=False,
+    ).encode("utf-8")
+    content_sha256 = hashlib.sha256(canonical_bytes).hexdigest()
+
+    selected = min(
+        records,
+        key=lambda item: (
+            hashlib.sha256(
+                f"ztf-dr24-sample-v4|{seed}|{item[0]}".encode("ascii")
+            ).digest(),
+            item[0],
+        ),
+    )
+    return frame.iloc[[selected[6]]].copy(), len(records), content_sha256
 
 
 def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
@@ -175,16 +239,16 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
                 partition_catalog = catalog.get_partition(order, pixel_index)
                 partition_seed = int(
                     hashlib.sha256(
-                        f"ztf-dr24-sample-v3|{seed}|{order}|{pixel_index}".encode(
+                        f"ztf-dr24-sample-v4|{seed}|{order}|{pixel_index}".encode(
                             "ascii"
                         )
                     ).hexdigest()[:8],
                     16,
                 )
-                candidate_frame = sample_frame(
-                    partition_catalog.random_sample(
-                        n=1,
-                        seed=partition_seed,
+                candidate_frame, partition_row_count, partition_content_sha256 = (
+                    deterministic_partition_sample(
+                        partition_catalog.compute(),
+                        partition_seed,
                     )
                 )
             except Exception as exc:  # noqa: BLE001
@@ -202,7 +266,12 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
             if candidate_frame.empty:
                 continue
             frame = candidate_frame
-            selected_partition = {"order": order, "pixel": pixel_index}
+            selected_partition = {
+                "order": order,
+                "pixel": pixel_index,
+                "row_count": partition_row_count,
+                "content_sha256": partition_content_sha256,
+            }
             break
 
         if frame.empty:
@@ -256,6 +325,8 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
                 "stratum_pixel": cell,
                 "selected_partition_order": selected_partition["order"],
                 "selected_partition_pixel": selected_partition["pixel"],
+                "selected_partition_row_count": selected_partition["row_count"],
+                "selected_partition_content_sha256": selected_partition["content_sha256"],
                 "healpix29_index": healpix29_index,
             }
         )
@@ -282,7 +353,7 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
     return {
         "schema_version": SAMPLE_SCHEMA,
         "sample_id": (
-            f"ztf-dr24-equal-area-order{TARGET_ORDER}-{sample_size}-seed{seed}-canonical-partitions-v3"
+            f"ztf-dr24-equal-area-order{TARGET_ORDER}-{sample_size}-seed{seed}-canonical-partitions-hash-rank-v4"
         ),
         "created_at_utc": datetime.now(UTC).isoformat(),
         "source": {
@@ -320,10 +391,11 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
                 "Sort the HATS leaf-partition tuples within each populated "
                 "order-3 HEALPix cell before the seeded shuffle. Shuffle the "
                 "cells and each cell's sorted partition list with the fixed "
-                "seed. Use LSDB random_sample(n=1, seed=seed+partition_pixel) "
-                "for the first partition that returns one row. Repeatability "
-                "is verified by same-commit source-backed reruns against the "
-                "pinned DR24 release."
+                "seed. For the first partition that returns rows, select the "
+                "OID with the minimum SHA-256 rank of "
+                "ztf-dr24-sample-v4|seed|OID. This selection is independent "
+                "of partition row order. Record a canonical SHA-256 fingerprint "
+                "of all selected-partition source rows and their row count."
             ),
             "available_strata_count": len(cells),
             "catalog_partition_count": len(partition_pixels),
