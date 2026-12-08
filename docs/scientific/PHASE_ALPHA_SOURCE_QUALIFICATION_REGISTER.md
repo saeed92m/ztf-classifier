@@ -111,7 +111,7 @@ The project’s prior pinned audit reported:
 
 The project’s prior source review also found a provenance discrepancy: the paper describes DR23, while a public preparation script points to a DR14 HATS source. The latter may be an older or exploratory script; it does not prove the published files came from DR14. The actual released-file lineage remains unresolved.
 
-The repository manifest currently uses `revision = resolve_at_acquisition`. That is not an immutable pin.
+The repository benchmark manifest now pins revision `33046797fb619f93a991aa4e38a9dc36f27e2d24`. Run [48015310026](https://github.com/saeed92m/ztf-classifier/actions/runs/48015310026) re-downloaded all five Parquet files and verified each SHA-256 against the pinned values. See [the exact label-source snapshot audit](evidence/PHASE_ALPHA_LABEL_SOURCE_SNAPSHOT_2026-12-08.md).
 
 **Required action:**
 1. Use the exact previously audited revision only after verifying its commit and all five Parquet hashes against the current source.
@@ -213,10 +213,10 @@ A source may pass one gate and fail another. A published licence that permits th
 
 ## 7. Recommended Alpha execution order
 
-1. Freeze the current repository manifests and obtain the exact StarEmbed revision and prior audit artifact metadata.
-2. Re-run the bounded StarEmbed integrity audit on pinned bytes; do not train.
-3. Resolve StarEmbed source lineage and catalogue terms. If unresolved, keep it benchmark-only or exclude it from training.
-4. Reconcile LEAVES source-file hashes, component provenance, row counts and conflicts. The published terms are recorded; do not download the full 4 GB archive as a first step.
+1. The StarEmbed revision and five file hashes are pinned and freshly verified in run 48015310026. Preserve the audit manifest and repeat the check on the current code head before cohort use.
+2. Re-run the object-ID duplicate and cross-split audit on the exact pinned bytes. Revalidate the group-safe derivative; do not train until it passes.
+3. Resolve the DR23/DR14 source-generation lineage with primary evidence. Until then, retain StarEmbed as a bounded catalogue-label research lane and do not claim independently verified upstream lineage.
+4. The LEAVES label CSV was freshly downloaded and its hash matched the previous audit. Resolve the 81 label conflicts, malformed designations, source-component identity and filter semantics before using a derived cohort.
 5. Complete the DR24 public/private and released/unreleased observation contract, then run deterministic source-native QC tests.
 6. Validate 42-feature v0.2 reproduction separately from the experimental 56-slot DR24 feature schema.
 7. Freeze a label ontology and object-level split protocol.
@@ -628,4 +628,4 @@ Canonicalize JSON before hashing (UTF-8, stable key order, fixed newline policy,
 
 The updated source-provenance workflow ran on commit `f1b74fd3aa38603bcaf6384cff62534c56e94afc` in [run 48013611385](https://github.com/saeed92m/ztf-classifier/actions/runs/48013611385). The source-provenance job completed successfully and returned HTTP 200 for all five active endpoints: StarEmbed, LEAVES/NADC, ZTF DR24/IRSA, Gaia DR4/ESA, and ALeRCE TAP capabilities. It recorded response sizes, SHA-256 hashes, terms URLs, licence labels, allowed-use statements and attribution. Full response hashes are recorded in `docs/scientific/evidence/PHASE_ALPHA_SOURCE_TERMS_PROBE_2026-12-08.md`.
 
-This confirms that the source terms pages/services are reachable and that the source registry exports the use terms into the evidence artifact. It does not confirm the underlying StarEmbed or LEAVES data files were freshly downloaded, nor does it approve labels, identities, or splits. The NADC LEAVES label-file download remains a separate data-snapshot task.
+This confirms that the source terms pages/services are reachable and that the source registry exports the use terms into the evidence artifact. The separate label-source snapshot job in [run 48015310026](https://github.com/saeed92m/ztf-classifier/actions/runs/48015310026) then downloaded all five pinned StarEmbed Parquet files and the LEAVES label CSV. Every StarEmbed file hash matched the pinned revision; the LEAVES CSV hash matched the previous audit. The machine-readable result is recorded in [PHASE_ALPHA_LABEL_SOURCE_SNAPSHOT_2026-12-08.md](evidence/PHASE_ALPHA_LABEL_SOURCE_SNAPSHOT_2026-12-08.md). These are acquisition and integrity results only. They do not approve labels, physical identity, raw publisher splits, or training/calibration/test cohorts. Raw source bytes were temporary and were not uploaded or added to Git.
