@@ -56,7 +56,8 @@ def test_heavy_scientific_acquisition_requires_explicit_scope() -> None:
         if "startsWith(github.ref, 'refs/heads/ci/heavy/scientific-validation/')"
         in line
     ]
-    assert len(heavy_push_conditions) == 3
+    assert len(heavy_push_conditions) == 2
+    assert "startsWith(github.ref, 'refs/heads/ci/heavy/scientific-validation/dr24-alerce/')" in workflow
     assert "startsWith(github.ref, 'refs/heads/ci/heavy/')" not in workflow
     assert all(not line.endswith("||") for line in heavy_push_conditions)
 
