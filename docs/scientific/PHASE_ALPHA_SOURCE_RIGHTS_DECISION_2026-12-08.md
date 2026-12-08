@@ -83,6 +83,6 @@ Do not store large source datasets in Git. Store data in controlled artifacts or
 
 ## 7. Completion statement
 
-**Source terms are qualified for the non-commercial research prototype.** No individual permission request is required by default for the listed sources under the conditions above.
+**Source terms are qualified for the non-commercial research prototype.** The live source-provenance job returned HTTP 200 for all five source endpoints and recorded response hashes and terms metadata. No individual permission request is required by default for the listed sources under the conditions above.
 
 The source-data acquisition manifests and scientific cohort gates remain to be executed and verified. Do not mark WKS-02 or Phase Alpha as PASS on the basis of this terms decision alone.
