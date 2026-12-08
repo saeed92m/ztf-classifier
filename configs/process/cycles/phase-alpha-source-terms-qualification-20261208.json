@@ -1,0 +1,139 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "phase-alpha-source-terms-qualification-20261208",
+  "objective": "Complete the published source-terms decision for the Preview 6 non-commercial research prototype, encode source roles and terms in the validation registry, and make source-provenance probes retain the terms evidence. Do not claim scientific cohort approval or Phase Alpha completion.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Original Park worksheet AP-02-140503, uploaded as 261007-091750-354.docx",
+      "status": "VERIFIED",
+      "detail": "Read the source document. Preserved its four phases, six-month total, submitted budgets, output categories, and blank month-allocation grid. No start dates or month assignments were invented."
+    },
+    {
+      "source": "docs/scientific/PHASE_ALPHA_SCIENTIFIC_COMPLETION_PLAN.md and PHASE_ALPHA_CLAIM_EVIDENCE_MATRIX.md on main@71ff2db08a21cab533a42497ad01ba257988609b",
+      "status": "VERIFIED",
+      "detail": "Used the existing scientific scope, status vocabulary, claim boundaries, and source qualification rules. Did not replace or weaken them."
+    },
+    {
+      "source": "docs/acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md and PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json on main@71ff2db08a21cab533a42497ad01ba257988609b",
+      "status": "VERIFIED",
+      "detail": "Preserved the full 15-item worksheet mapping and exact-release evidence requirement. The machine-readable manifest remains a separate ledger that must be refreshed from current evidence."
+    },
+    {
+      "source": "PR #376 DR24 full-lightcurve repeatability evidence",
+      "status": "VERIFIED",
+      "detail": "Reviewed recorded 129-OID retrieval, 52,347 epochs, repeat hashes, QC-policy sensitivity, and positional-identity limitations."
+    },
+    {
+      "source": "PR #388 ALeRCE source-native identifier audit",
+      "status": "VERIFIED",
+      "detail": "Reviewed the exact-head audit and its NOT_GRANTED training approval, 5,699 multi-OID lexical pairs, unresolved Gaia DR2 identifiers, and positional-only association limits."
+    },
+    {
+      "source": "PR #385 exact-head CI and DR24 workflow state",
+      "status": "VERIFIED",
+      "detail": "Verified engineering CI success, skipped source-backed Scientific Validation jobs, and active exact-head DR24 acquisition run 47920364097."
+    },
+    {
+      "source": "Issue #253 and current ObservationService / DR24 adapter code",
+      "status": "VERIFIED",
+      "detail": "The default ObservationService still uses ALeRCE; native DR24 retrieval is a separate raw-preserving path. Park's source hierarchy is DR24 HATS primary and Zubercal supplementary. The 100,000-lightcurve dossier target has an unresolved counting unit and phase mapping."
+    },
+    {
+      "source": "PR #398 exact-head corrected Astrometry contract tests",
+      "status": "VERIFIED",
+      "detail": "The corrected exact-head push and pull-request CI runs passed all eight jobs; the test suite reported 880 passed, 14 skipped, and 12 warnings. This is software-contract evidence only."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "base_branch": "main",
+    "base_commit": "71ff2db08a21cab533a42497ad01ba257988609b",
+    "branch": "alpha/execution-master-plan-20261208",
+    "head_commit_before_cycle_record": "01aeba2891ef7f58a148bac66ba997591198321a",
+    "pull_request": 399,
+    "scientific_baseline": "v0.2.0 preserved; no model, feature, class-order, schema, split, or scientific acceptance criteria changed",
+    "product_baseline": "Preview 5.5 remains immutable; Preview 6 remains NO-GO"
+  },
+  "expected_improvement": [
+    "Record primary-source terms and attribution for ZTF DR24, StarEmbed, LEAVES, Gaia DR4 and ALeRCE.",
+    "Confirm that published terms support the declared non-commercial research scope; do not request individual permission where the published terms already permit the intended use.",
+    "Keep ALeRCE as a reference system and keep catalogue-derived labels distinct from independent astrophysical truth.",
+    "Add machine-readable licence, terms URL, allowed use, attribution and rights notes to the source registry.",
+    "Extend the source-provenance probe to capture source-term metadata and response hashes for all active source lanes.",
+    "Remove historical reproduction inputs from the active Preview 6 source registry and product scientific gate.",
+    "Preserve v0.2.0 and do not mark any scientific acceptance claim as PASS."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The cycle records source-use terms and provenance contracts. It does not evaluate model predictions or validate labels."
+      },
+      "reproducibility": {
+        "status": "PARTIAL",
+        "reason": "Pinned StarEmbed revision and five hashes already exist; the LEAVES official label file has not yet been freshly downloaded and re-hashed in this cycle. Live source probe must still run."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "No installed-product acceptance test is part of this source-terms cycle."
+      }
+    },
+    "trade_off": "No model, feature, class order, scientific threshold, production data or release was changed. Source metadata and validation contracts were updated on the existing draft PR branch."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "blocker": "Exact-head CI and a bounded live source-provenance probe are still required. Source terms are qualified for non-commercial research; scientific cohort eligibility remains separate.",
+    "evidence": [
+      "Added docs/scientific/PHASE_ALPHA_SOURCE_RIGHTS_DECISION_2026-12-08.md with source-specific terms, permitted non-commercial research use, attribution, component-level notices and commercial-use boundaries.",
+      "Updated docs/scientific/PHASE_ALPHA_SOURCE_QUALIFICATION_REGISTER.md and PHASE_ALPHA_EXECUTION_MASTER_PLAN.md to separate source terms from scientific cohort acceptance.",
+      "Extended ValidationSource with licence, terms URL, allowed-use, attribution and rights-note fields for StarEmbed, LEAVES DR1, ZTF DR24, Gaia DR4 and ALeRCE.",
+      "Changed source roles so StarEmbed and LEAVES labels are catalogue-derived labels, ZTF DR24 is raw observation data, Gaia DR4 is identity evidence and ALeRCE is reference-only.",
+      "Extended source_probe.py to capture source terms and response SHA-256 for all five active source endpoints.",
+      "Added tests for source roles, licence notices, permitted research use, attribution and source-probe term completeness.",
+      "Removed historical reproduction sources from the active Preview 6 source registry and release scientific gate; legacy historical research files were not deleted.",
+      "Verified official IRSA terms, ZTF DR24 release notes, StarEmbed dataset card, NADC LEAVES record, Gaia DR4 ESA credit instructions and ALeRCE TAP access documentation.",
+      "LEAVES official CSV download was attempted but could not be retrieved from the current runtime; the previous audit hash is not claimed as freshly revalidated."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The prior source registry did not store licence terms or intended-use constraints as structured fields.",
+      "The source probe recorded endpoint reachability and response hashes but omitted licence, attribution and permitted-use metadata.",
+      "Planning documents treated upstream rights and individual permission as blockers even after the Project Owner had approved non-commercial research on public/free sources."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "IRSA states that most public hosted data have no usage restrictions; ZTF DR24 includes both Public and Private Survey products and requires source-program provenance.",
+      "StarEmbed's public dataset card declares MIT; its catalogue-derived labels and DR23/DR14 source-lineage discrepancy must remain explicit.",
+      "NADC lists CC BY 4.0 for LEAVES DR1; Gaia DR3 variability-classifier-derived components separately display CC BY-NC 3.0 IGO, which is compatible with the declared non-commercial research scope when notices and lineage are retained.",
+      "Official Gaia DR4 data are open and free to use with ESA/Gaia/DPAC credit; table-specific terms must be recorded.",
+      "ALeRCE TAP documentation supports public access, but the inspected access page does not grant a blanket licence for bulk label export; ALeRCE remains reference-only.",
+      "Published source terms do not validate class labels, object identity, leakage-safe splits, feature semantics or independent model performance."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Complete exact-head CI and address failures without weakening acceptance criteria.",
+      "Run the bounded live source-provenance probe and inspect the source-term metadata and response hashes.",
+      "Reacquire the official LEAVES label file and independently verify its SHA-256, schema, row grain and ID namespace.",
+      "Re-run the pinned StarEmbed file/hash and group-safe split audit.",
+      "Resolve source identity, label semantics, duplicate/conflict handling and group-independent split manifests.",
+      "Complete model, calibration, abstention, anomaly, SHAP and independent evaluation evidence required by the worksheet.",
+      "Complete installed Windows application acceptance and refresh the Preview 6 evidence manifest from the exact release commit."
+    ],
+    "evidence": []
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Source terms are qualified for the declared non-commercial research prototype; no individual permission letter is required where published terms already permit the intended use.",
+    "Scientific cohort acceptance remains open and must be based on source files, identity, label semantics and leakage-safe splits.",
+    "ALeRCE remains a reference system, not independent astrophysical truth.",
+    "Preserve the frozen v0.2.0 baseline.",
+    "Do not merge the PR or publish Preview 6 from this documentation and contract work alone."
+  ]
+}
