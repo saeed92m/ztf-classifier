@@ -111,12 +111,12 @@ The project’s prior pinned audit reported:
 
 The project’s prior source review also found a provenance discrepancy: the paper describes DR23, while a public preparation script points to a DR14 HATS source. The latter may be an older or exploratory script; it does not prove the published files came from DR14. The actual released-file lineage remains unresolved.
 
-The repository benchmark manifest now pins revision `33046797fb619f93a991aa4e38a9dc36f27e2d24`. Run [48015310026](https://github.com/saeed92m/ztf-classifier/actions/runs/48015310026) re-downloaded all five Parquet files and verified each SHA-256 against the pinned values. See [the exact label-source snapshot audit](evidence/PHASE_ALPHA_LABEL_SOURCE_SNAPSHOT_2026-12-08.md).
+The repository benchmark manifest now pins revision `33046797fb619f93a991aa4e38a9dc36f27e2d24`. Run [48015310026](https://github.com/saeed92m/ztf-classifier/actions/runs/48015310026) re-downloaded all five Parquet files and verified each SHA-256 against the pinned values. All five hashes also match the inputs recorded by the prior audit in run [46615079358](https://github.com/saeed92m/ztf-classifier/actions/runs/46615079358). Therefore, the raw-split audit and group-safe derivative in Section 11 apply to the same exact source bytes. The derivative is `READY_FOR_FEATURE_ADAPTER`, not training-approved. See [the exact label-source snapshot audit](evidence/PHASE_ALPHA_LABEL_SOURCE_SNAPSHOT_2026-12-08.md).
 
 **Required action:**
 1. Use the exact previously audited revision only after verifying its commit and all five Parquet hashes against the current source.
-2. Keep the publisher raw split audit separate from any group-safe derivative.
-3. Re-run object-ID uniqueness and cross-split overlap checks on the exact pinned bytes.
+2. Keep the publisher raw split failure separate from the group-safe derivative. The prior audit and the 2026-12-08 five-file hash comparison use identical source bytes.
+3. Use the group-safe derivative only as a feature-adapter candidate. Its `READY_FOR_FEATURE_ADAPTER` status does not approve training, calibration or evaluation; identity and label-semantic checks remain.
 4. Reconcile DR23/DR14 lineage with primary generation evidence or the authors.
 5. Preserve the publisher-declared MIT licence and the DR23/DR14 lineage discrepancy in the source manifest. The lineage discrepancy is a scientific provenance limitation; it is not a request for individual permission and does not block non-commercial experiments on the published pinned dataset. Do not claim upstream provenance beyond the evidence.
 6. Record citation, attribution, allowed model-training use, redistribution restrictions and source lineage in the rights decision.
@@ -364,7 +364,7 @@ Do not map StarEmbed MJD directly to DR24 HMJD or to the frozen v0.2 time contra
 
 The registry revision is now pinned and the exact source artifact hashes are available. This resolves the moving-revision problem only.
 
-WKS-02 remains **BLOCKED** for scientific cohort acceptance because the raw publisher split fails isolation, the source-release lineage discrepancy remains unresolved, and the seven-class benchmark is narrower than the 15-class project taxonomy. Source terms are qualified for non-commercial research. The group-safe candidate remains a research candidate until its pinned files, identity groups, label semantics and splits pass. No independent 15-class evaluation is established.
+WKS-02 remains **BLOCKED** for scientific cohort acceptance because the raw publisher split fails isolation, the source-release lineage discrepancy remains unresolved, and the seven-class benchmark is narrower than the 15-class project taxonomy. Source terms are qualified for non-commercial research. The group-safe candidate's exact input bytes and split-isolation audit are verified; it is `READY_FOR_FEATURE_ADAPTER`, not training-approved. Identity and label-semantic checks remain. No independent 15-class evaluation is established.
 
 
 ## 12. Upstream catalogue rights — official terms cross-check
