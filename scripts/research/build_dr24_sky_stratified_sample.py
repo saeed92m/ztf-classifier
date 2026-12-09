@@ -336,12 +336,30 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
     started_at = time.monotonic()
     for batch_start in range(0, len(candidate_partitions), partition_batch_size):
         batch = candidate_partitions[batch_start : batch_start + partition_batch_size]
+        batch_started_at = time.monotonic()
         batch_keys = [(order, pixel_index) for _, order, pixel_index in batch]
         batch_catalog = catalog.pixel_search(batch_keys, fine=False)
-        batch_frame = batch_catalog.compute()
-        grouped_frames = partition_frames_by_pixel(batch_frame, batch_keys)
-        partition_read_batches += 1
 
+        compute_started_at = time.monotonic()
+        batch_frame = batch_catalog.compute()
+        compute_seconds = time.monotonic() - compute_started_at
+        print(
+            f"batch_compute_complete batch={partition_read_batches + 1} "
+            f"rows={len(batch_frame)} seconds={compute_seconds:.1f}",
+            flush=True,
+        )
+
+        mapping_started_at = time.monotonic()
+        grouped_frames = partition_frames_by_pixel(batch_frame, batch_keys)
+        mapping_seconds = time.monotonic() - mapping_started_at
+        partition_read_batches += 1
+        print(
+            f"batch_partition_mapping_complete batch={partition_read_batches} "
+            f"nonempty_partitions={len(grouped_frames)} seconds={mapping_seconds:.1f}",
+            flush=True,
+        )
+
+        selection_started_at = time.monotonic()
         for cell, order, pixel_index in batch:
             if cell in selected_cells:
                 continue
@@ -411,11 +429,14 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
             if len(selected) == sample_size:
                 break
 
+        selection_seconds = time.monotonic() - selection_started_at
         print(
             f"partition_batch={partition_read_batches}/"
             f"{(len(candidate_partitions) + partition_batch_size - 1) // partition_batch_size} "
             f"partitions_read={min(batch_start + len(batch), len(candidate_partitions))}/"
             f"{len(candidate_partitions)} selected={len(selected)}/{sample_size} "
+            f"selection_seconds={selection_seconds:.1f} "
+            f"batch_seconds={time.monotonic() - batch_started_at:.1f} "
             f"elapsed_seconds={time.monotonic() - started_at:.1f}",
             flush=True,
         )
