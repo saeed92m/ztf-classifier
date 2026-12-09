@@ -200,9 +200,7 @@ def partition_frames_by_pixel(
     starts = [item[0] for item in intervals]
     ends = [item[1] for item in intervals]
     interval_keys = [item[2] for item in intervals]
-    row_positions: dict[tuple[int, int], list[int]] = {
-        key: [] for key in interval_keys
-    }
+    row_positions: dict[tuple[int, int], list[int]] = {key: [] for key in interval_keys}
     for position, raw_index in enumerate(frame["_healpix_29"].tolist()):
         healpix29 = exact_positive_integer(raw_index, "_healpix_29")
         interval_index = bisect_right(starts, healpix29) - 1
@@ -316,9 +314,7 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
 
             partition_seed = int(
                 hashlib.sha256(
-                    f"ztf-dr24-sample-v4|{seed}|{order}|{pixel_index}".encode(
-                        "ascii"
-                    )
+                    f"ztf-dr24-sample-v4|{seed}|{order}|{pixel_index}".encode("ascii")
                 ).hexdigest()[:8],
                 16,
             )
