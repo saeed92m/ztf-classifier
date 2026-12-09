@@ -432,7 +432,7 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
     return {
         "schema_version": SAMPLE_SCHEMA,
         "sample_id": (
-            f"ztf-dr24-equal-area-order{TARGET_ORDER}-{sample_size}-seed{seed}-canonical-partitions-hash-rank-v4"
+            f"ztf-dr24-equal-area-order{TARGET_ORDER}-{sample_size}-seed{seed}-canonical-arrow-ipc-hash-rank-v5"
         ),
         "created_at_utc": datetime.now(UTC).isoformat(),
         "source": {
