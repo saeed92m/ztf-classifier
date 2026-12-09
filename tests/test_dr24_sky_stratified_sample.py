@@ -109,7 +109,10 @@ class MultiPartitionCatalog:
         assert fine is False
         return SimpleNamespace(
             compute=lambda: pd.concat(
-                [FakeSubpartitionCatalog(order, pixel).compute() for order, pixel in pixels],
+                [
+                    FakeSubpartitionCatalog(order, pixel).compute()
+                    for order, pixel in pixels
+                ],
                 ignore_index=True,
             )
         )
