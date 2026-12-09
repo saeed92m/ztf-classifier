@@ -76,6 +76,28 @@ def test_load_sample_accepts_v3_sky_stratified_manifest(tmp_path):
     assert oids == [101, 102, 103]
 
 
+def test_load_sample_accepts_v5_sky_stratified_manifest(tmp_path):
+    payload = {
+        "schema_version": "dr24-sky-stratified-200-lightcurve-sample-v5",
+        "sample_id": "test-v5-canonical-arrow-ipc-hash-rank",
+        "oid_count": 3,
+        "oids": [101, 102, 103],
+        "objects": [
+            {
+                "selected_partition_row_count": 2,
+                "selected_partition_content_sha256": "b" * 64,
+            }
+        ],
+    }
+    path = tmp_path / "sample-v5.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+    loaded, oids = load_sample(path)
+
+    assert loaded["schema_version"] == "dr24-sky-stratified-200-lightcurve-sample-v5"
+    assert oids == [101, 102, 103]
+
+
 def test_load_sample_accepts_v4_sky_stratified_manifest(tmp_path):
     payload = {
         "schema_version": "dr24-sky-stratified-200-lightcurve-sample-v4",
@@ -105,6 +127,7 @@ def test_load_sample_accepts_v4_sky_stratified_manifest(tmp_path):
         "dr24-sky-stratified-200-lightcurve-sample-v2",
         "dr24-sky-stratified-200-lightcurve-sample-v3",
         "dr24-sky-stratified-200-lightcurve-sample-v4",
+        "dr24-sky-stratified-200-lightcurve-sample-v5",
     ],
 )
 def test_sky_stratified_schemas_use_sky_manifest(schema):
@@ -148,6 +171,7 @@ def test_load_sample_accepts_sky_stratified_manifest(tmp_path):
         "dr24-sky-stratified-200-lightcurve-sample-v2",
         "dr24-sky-stratified-200-lightcurve-sample-v3",
         "dr24-sky-stratified-200-lightcurve-sample-v4",
+        "dr24-sky-stratified-200-lightcurve-sample-v5",
     ):
         payload = {
             "schema_version": schema,
