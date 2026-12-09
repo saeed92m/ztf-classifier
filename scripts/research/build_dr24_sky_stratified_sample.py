@@ -112,6 +112,16 @@ def _validate_positive_integer_column(series: pd.Series, field: str) -> list[int
     return [exact_positive_integer(value, field) for value in series.array]
 
 
+def _assert_positive_integer_column(series: pd.Series, field: str) -> None:
+    """Validate a positive integer column without allocating Python integers."""
+    if pd.api.types.is_integer_dtype(series.dtype):
+        if series.isna().any() or (series <= 0).any():
+            raise ValueError(f"Invalid {field}: values must be positive integers.")
+        return
+    for value in series.array:
+        exact_positive_integer(value, field)
+
+
 def deterministic_partition_sample(
     value: Any,
     seed: int,
@@ -138,8 +148,8 @@ def deterministic_partition_sample(
     if len(set(oids)) != len(oids):
         raise ValueError("Duplicate OID in one HATS partition.")
 
-    _validate_positive_integer_column(frame["ngoodobsrel"], "ngoodobsrel")
-    _validate_positive_integer_column(frame["_healpix_29"], "_healpix_29")
+    _assert_positive_integer_column(frame["ngoodobsrel"], "ngoodobsrel")
+    _assert_positive_integer_column(frame["_healpix_29"], "_healpix_29")
 
     import pyarrow as pa
     import pyarrow.compute as pc
