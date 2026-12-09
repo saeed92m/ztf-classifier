@@ -20,6 +20,7 @@ import sys
 import time
 from collections.abc import Iterable
 from datetime import UTC, datetime
+from itertools import pairwise
 from decimal import Decimal, InvalidOperation
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
@@ -211,7 +212,7 @@ def partition_frames_by_pixel(
         end = (pixel + 1) << shift
         intervals.append((start, end, (order, pixel)))
     intervals.sort(key=lambda item: item[0])
-    for previous, current in zip(intervals, intervals[1:]):
+    for previous, current in pairwise(intervals):
         if current[0] < previous[1]:
             raise ValueError("Requested HATS partition intervals overlap.")
 
