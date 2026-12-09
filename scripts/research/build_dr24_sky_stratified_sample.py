@@ -26,6 +26,7 @@ from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 OBJECTS_HATS = "s3://ipac-irsa-ztf/ztf/enhanced/dr24/objects/hats"
@@ -136,8 +137,7 @@ def deterministic_partition_sample(
 
     oids = _validate_positive_integer_column(frame["oid"], "OID")
     if len(set(oids)) != len(oids):
-        duplicated = frame.loc[frame["oid"].duplicated(keep=False), "oid"].iloc[0]
-        raise ValueError(f"Duplicate OID {int(duplicated)} in one HATS partition.")
+        raise ValueError("Duplicate OID in one HATS partition.")
 
     _validate_positive_integer_column(frame["ngoodobsrel"], "ngoodobsrel")
     _validate_positive_integer_column(frame["_healpix_29"], "_healpix_29")
@@ -153,7 +153,7 @@ def deterministic_partition_sample(
         "ngoodobsrel",
         "_healpix_29",
     )
-    canonical = frame.loc[:, canonical_columns].copy()
+    canonical = frame.loc[:, list(canonical_columns)].copy()
     canonical["ra"] = pd.to_numeric(canonical["ra"], errors="raise").astype("float64")
     canonical["dec"] = pd.to_numeric(canonical["dec"], errors="raise").astype("float64")
     canonical["filtercode"] = canonical["filtercode"].astype("string").str.strip()
@@ -165,7 +165,7 @@ def deterministic_partition_sample(
         writer.write_table(sorted_table)
     content_sha256 = hashlib.sha256(sink.getvalue().to_pybytes()).hexdigest()
 
-    prefix = f"ztf-dr24-sample-v5|{seed}|".encode("ascii")
+    prefix = f"ztf-dr24-sample-v4|{seed}|".encode("ascii")
     selected_position = min(
         range(len(oids)),
         key=lambda position: (
@@ -206,24 +206,39 @@ def partition_frames_by_pixel(
         if current[0] < previous[1]:
             raise ValueError("Requested HATS partition intervals overlap.")
 
-    starts = [item[0] for item in intervals]
-    ends = [item[1] for item in intervals]
+    starts = np.asarray([item[0] for item in intervals], dtype=np.int64)
+    ends = np.asarray([item[1] for item in intervals], dtype=np.int64)
     interval_keys = [item[2] for item in intervals]
-    row_positions: dict[tuple[int, int], list[int]] = {key: [] for key in interval_keys}
-    for position, raw_index in enumerate(frame["_healpix_29"].tolist()):
-        healpix29 = exact_positive_integer(raw_index, "_healpix_29")
-        interval_index = bisect_right(starts, healpix29) - 1
-        if interval_index < 0 or healpix29 >= ends[interval_index]:
-            raise ValueError(
-                f"Returned HATS row index {healpix29} is outside requested partitions."
-            )
-        row_positions[interval_keys[interval_index]].append(position)
+
+    raw_indices = frame["_healpix_29"]
+    if pd.api.types.is_integer_dtype(raw_indices.dtype):
+        if raw_indices.isna().any() or (raw_indices <= 0).any():
+            raise ValueError("Invalid _healpix_29: values must be positive integers.")
+        healpix_values = raw_indices.to_numpy(dtype=np.int64, copy=False)
+    else:
+        healpix_values = np.asarray(
+            [
+                exact_positive_integer(value, "_healpix_29")
+                for value in raw_indices.array
+            ],
+            dtype=np.int64,
+        )
+
+    interval_indices = np.searchsorted(starts, healpix_values, side="right") - 1
+    valid = interval_indices >= 0
+    valid &= healpix_values < ends[np.maximum(interval_indices, 0)]
+    if not bool(np.all(valid)):
+        bad_value = int(healpix_values[np.flatnonzero(~valid)[0]])
+        raise ValueError(
+            f"Returned HATS row index {bad_value} is outside requested partitions."
+        )
 
     return {
-        key: frame.iloc[positions].copy()
-        for key, positions in row_positions.items()
-        if positions
+        key: frame.iloc[np.flatnonzero(interval_indices == index)].copy()
+        for index, key in enumerate(interval_keys)
+        if bool(np.any(interval_indices == index))
     }
+
 
 def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
     import lsdb
@@ -323,7 +338,7 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
 
             partition_seed = int(
                 hashlib.sha256(
-                    f"ztf-dr24-sample-v5|{seed}|{order}|{pixel_index}".encode("ascii")
+                    f"ztf-dr24-sample-v4|{seed}|{order}|{pixel_index}".encode("ascii")
                 ).hexdigest()[:8],
                 16,
             )
@@ -455,7 +470,7 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
                 "cells and each cell's sorted partition list with the fixed "
                 "seed. For the first partition that returns rows, select the "
                 "OID with the minimum SHA-256 rank of "
-                "ztf-dr24-sample-v5|seed|OID. This selection is independent "
+                "ztf-dr24-sample-v4|seed|OID. This selection is independent "
                 "of partition row order. Record a SHA-256 fingerprint of the "
                 "OID-sorted Arrow IPC stream for all selected-partition rows."
             ),
