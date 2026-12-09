@@ -9,7 +9,6 @@ SHA-256 key, and records selected-partition content fingerprints.
 from __future__ import annotations
 
 import argparse
-from bisect import bisect_right
 import hashlib
 import json
 import math
@@ -206,6 +205,8 @@ def partition_frames_by_pixel(
         if current[0] < previous[1]:
             raise ValueError("Requested HATS partition intervals overlap.")
 
+    if not intervals:
+        raise ValueError("At least one HATS partition is required.")
     starts = np.asarray([item[0] for item in intervals], dtype=np.int64)
     ends = np.asarray([item[1] for item in intervals], dtype=np.int64)
     interval_keys = [item[2] for item in intervals]
@@ -225,8 +226,9 @@ def partition_frames_by_pixel(
         )
 
     interval_indices = np.searchsorted(starts, healpix_values, side="right") - 1
-    valid = interval_indices >= 0
-    valid &= healpix_values < ends[np.maximum(interval_indices, 0)]
+    valid = (interval_indices >= 0) & (interval_indices < len(ends))
+    safe_indices = np.clip(interval_indices, 0, len(ends) - 1)
+    valid &= healpix_values < ends[safe_indices]
     if not bool(np.all(valid)):
         bad_value = int(healpix_values[np.flatnonzero(~valid)[0]])
         raise ValueError(
