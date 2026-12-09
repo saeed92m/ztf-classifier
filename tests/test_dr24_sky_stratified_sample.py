@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import hashlib
-import random
 import sys
 from types import SimpleNamespace
 
