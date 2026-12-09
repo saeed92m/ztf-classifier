@@ -16,6 +16,7 @@ from scripts.research.build_dr24_sky_stratified_sample import (
     deterministic_partition_sample,
     exact_positive_integer,
     parent_cells,
+    partition_frames_by_pixel,
 )
 
 
@@ -195,6 +196,37 @@ def test_deterministic_partition_sample_rejects_duplicate_oids():
     ]
     with pytest.raises(ValueError, match="Duplicate OID"):
         deterministic_partition_sample(pd.DataFrame(rows), seed=1)
+
+
+def test_partition_frames_by_pixel_splits_nested_hats_intervals():
+    first_start = 16 << (2 * (29 - 4))
+    second_start = 17 << (2 * (29 - 4))
+    frame = pd.DataFrame(
+        [
+            {"oid": 101, "_healpix_29": first_start + 1},
+            {"oid": 102, "_healpix_29": second_start + 2},
+            {"oid": 103, "_healpix_29": first_start + 3},
+        ]
+    )
+
+    grouped = partition_frames_by_pixel(frame, [(4, 16), (4, 17)])
+
+    assert grouped[(4, 16)]["oid"].tolist() == [101, 103]
+    assert grouped[(4, 17)]["oid"].tolist() == [102]
+
+
+def test_partition_frames_by_pixel_rejects_rows_outside_requested_partitions():
+    frame = pd.DataFrame([{"oid": 101, "_healpix_29": 1}])
+
+    with pytest.raises(ValueError, match="outside requested partitions"):
+        partition_frames_by_pixel(frame, [(4, 16)])
+
+
+def test_partition_frames_by_pixel_rejects_overlapping_partition_intervals():
+    frame = pd.DataFrame([{"oid": 101, "_healpix_29": 1}])
+
+    with pytest.raises(ValueError, match="intervals overlap"):
+        partition_frames_by_pixel(frame, [(3, 4), (4, 16)])
 
 
 def test_parent_cells_maps_nested_healpix_to_equal_area_parent():
