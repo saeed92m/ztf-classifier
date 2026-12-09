@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import random
 import sys
 from types import SimpleNamespace
@@ -157,6 +158,16 @@ def test_deterministic_partition_sample_is_invariant_to_row_order_and_fingerprin
         pd.DataFrame(changed_rows), seed=20261205
     )
 
+    expected_oid = min(
+        (row["oid"] for row in rows),
+        key=lambda oid: (
+            hashlib.sha256(
+                f"ztf-dr24-sample-v4|20261205|{oid}".encode("ascii")
+            ).digest(),
+            oid,
+        ),
+    )
+    assert first["oid"].tolist() == [expected_oid]
     assert first["oid"].tolist() == reordered["oid"].tolist()
     assert first_count == reordered_count == changed_count == 3
     assert first_hash == reordered_hash
