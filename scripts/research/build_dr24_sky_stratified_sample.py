@@ -20,9 +20,9 @@ import sys
 import time
 from collections.abc import Iterable
 from datetime import UTC, datetime
-from itertools import pairwise
 from decimal import Decimal, InvalidOperation
 from importlib.metadata import PackageNotFoundError, version
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
