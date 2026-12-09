@@ -15,8 +15,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: dr24-sky-stratified-200-full-lightcurve-qc
-  cancel-in-progress: true
+  group: dr24-sky-stratified-200-full-lightcurve-qc-${{ github.event.pull_request.head.ref || github.ref }}
+  cancel-in-progress: false
 
 jobs:
   contract-tests:
