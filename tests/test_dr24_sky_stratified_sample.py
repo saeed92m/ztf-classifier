@@ -254,6 +254,7 @@ def test_build_sample_is_deterministic_and_has_one_oid_per_stratum(monkeypatch):
     second = build_sample(sample_size=5, seed=20261205)
 
     assert first["schema_version"] == SAMPLE_SCHEMA
+    assert first["sample_id"].endswith("canonical-arrow-ipc-hash-rank-v5")
     assert first["oids"] == second["oids"]
     assert first["objects"] == second["objects"]
     assert len(first["oids"]) == 5
