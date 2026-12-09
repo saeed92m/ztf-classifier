@@ -30,7 +30,7 @@ import pandas as pd
 
 OBJECTS_HATS = "s3://ipac-irsa-ztf/ztf/enhanced/dr24/objects/hats"
 OBJECT_COLUMNS = ("oid", "ra", "dec", "filtercode", "ngoodobsrel")
-SAMPLE_SCHEMA = "dr24-sky-stratified-200-lightcurve-sample-v4"
+SAMPLE_SCHEMA = "dr24-sky-stratified-200-lightcurve-sample-v5"
 TARGET_ORDER = 3
 DEFAULT_SEED = 20261205
 
@@ -103,15 +103,25 @@ def sample_frame(value: Any) -> pd.DataFrame:
     return frame
 
 
+def _validate_positive_integer_column(series: pd.Series, field: str) -> list[int]:
+    """Validate an integer column without a float round trip."""
+    if pd.api.types.is_integer_dtype(series.dtype):
+        if series.isna().any() or (series <= 0).any():
+            raise ValueError(f"Invalid {field}: values must be positive integers.")
+        return [int(value) for value in series.to_numpy(copy=False)]
+    return [exact_positive_integer(value, field) for value in series.array]
+
+
 def deterministic_partition_sample(
     value: Any,
     seed: int,
 ) -> tuple[pd.DataFrame, int, str]:
-    """Select one row by stable OID hash and fingerprint the partition content.
+    """Select one row by stable OID hash and fingerprint partition content.
 
-    The selection is independent of row order and does not rely on LSDB's
-    random_sample seed handling. The fingerprint covers every source column
-    used by this diagnostic, including the HATS HEALPix index.
+    OID validation and ranking operate on the identifier column only. The
+    partition fingerprint uses a stable, OID-sorted Arrow IPC representation.
+    This avoids pandas row-Series construction and per-row JSON serialization
+    for every record in a remote HATS partition.
     """
     frame = sample_frame(value)
     if frame.empty:
@@ -124,47 +134,46 @@ def deterministic_partition_sample(
             "DR24 partition missing required columns: " + ", ".join(missing)
         )
 
-    records: list[tuple[int, str, str, str, int, int, int]] = []
-    seen_oids: set[int] = set()
-    for position, (_, row) in enumerate(frame.iterrows()):
-        oid = exact_positive_integer(row["oid"], "OID")
-        if oid in seen_oids:
-            raise ValueError(f"Duplicate OID {oid} in one HATS partition.")
-        seen_oids.add(oid)
-        ra_hex = float(row["ra"]).hex()
-        dec_hex = float(row["dec"]).hex()
-        filtercode = str(row["filtercode"]).strip()
-        ngoodobsrel = exact_positive_integer(row["ngoodobsrel"], "ngoodobsrel")
-        healpix29 = exact_positive_integer(row["_healpix_29"], "_healpix_29")
-        records.append(
-            (oid, ra_hex, dec_hex, filtercode, ngoodobsrel, healpix29, position)
-        )
+    oids = _validate_positive_integer_column(frame["oid"], "OID")
+    if len(set(oids)) != len(oids):
+        duplicated = frame.loc[frame["oid"].duplicated(keep=False), "oid"].iloc[0]
+        raise ValueError(f"Duplicate OID {int(duplicated)} in one HATS partition.")
 
-    canonical_records = [
-        [oid, ra_hex, dec_hex, filtercode, ngoodobsrel, healpix29]
-        for oid, ra_hex, dec_hex, filtercode, ngoodobsrel, healpix29, _ in sorted(
-            records, key=lambda item: item[0]
-        )
-    ]
-    canonical_bytes = json.dumps(
-        canonical_records,
-        ensure_ascii=True,
-        separators=(",", ":"),
-        allow_nan=False,
-    ).encode("utf-8")
-    content_sha256 = hashlib.sha256(canonical_bytes).hexdigest()
+    _validate_positive_integer_column(frame["ngoodobsrel"], "ngoodobsrel")
+    _validate_positive_integer_column(frame["_healpix_29"], "_healpix_29")
 
-    selected = min(
-        records,
-        key=lambda item: (
-            hashlib.sha256(
-                f"ztf-dr24-sample-v4|{seed}|{item[0]}".encode("ascii")
-            ).digest(),
-            item[0],
+    import pyarrow as pa
+    import pyarrow.compute as pc
+
+    canonical_columns = (
+        "oid",
+        "ra",
+        "dec",
+        "filtercode",
+        "ngoodobsrel",
+        "_healpix_29",
+    )
+    canonical = frame.loc[:, canonical_columns].copy()
+    canonical["ra"] = pd.to_numeric(canonical["ra"], errors="raise").astype("float64")
+    canonical["dec"] = pd.to_numeric(canonical["dec"], errors="raise").astype("float64")
+    canonical["filtercode"] = canonical["filtercode"].astype("string").str.strip()
+    table = pa.Table.from_pandas(canonical, preserve_index=False)
+    sort_indices = pc.sort_indices(table, sort_keys=[("oid", "ascending")])
+    sorted_table = pc.take(table, sort_indices)
+    sink = pa.BufferOutputStream()
+    with pa.ipc.new_stream(sink, sorted_table.schema) as writer:
+        writer.write_table(sorted_table)
+    content_sha256 = hashlib.sha256(sink.getvalue().to_pybytes()).hexdigest()
+
+    prefix = f"ztf-dr24-sample-v5|{seed}|".encode("ascii")
+    selected_position = min(
+        range(len(oids)),
+        key=lambda position: (
+            hashlib.sha256(prefix + str(oids[position]).encode("ascii")).digest(),
+            oids[position],
         ),
     )
-    return frame.iloc[[selected[6]]].copy(), len(records), content_sha256
-
+    return frame.iloc[[selected_position]].copy(), len(oids), content_sha256
 
 
 def partition_frames_by_pixel(
@@ -314,7 +323,7 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
 
             partition_seed = int(
                 hashlib.sha256(
-                    f"ztf-dr24-sample-v4|{seed}|{order}|{pixel_index}".encode("ascii")
+                    f"ztf-dr24-sample-v5|{seed}|{order}|{pixel_index}".encode("ascii")
                 ).hexdigest()[:8],
                 16,
             )
@@ -446,9 +455,9 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
                 "cells and each cell's sorted partition list with the fixed "
                 "seed. For the first partition that returns rows, select the "
                 "OID with the minimum SHA-256 rank of "
-                "ztf-dr24-sample-v4|seed|OID. This selection is independent "
-                "of partition row order. Record a canonical SHA-256 fingerprint "
-                "of all selected-partition source rows and their row count."
+                "ztf-dr24-sample-v5|seed|OID. This selection is independent "
+                "of partition row order. Record a SHA-256 fingerprint of the "
+                "OID-sorted Arrow IPC stream for all selected-partition rows."
             ),
             "available_strata_count": len(cells),
             "catalog_partition_count": len(partition_pixels),
@@ -471,6 +480,7 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
             "python": sys.version.split()[0],
             "lsdb": _version("lsdb"),
             "pandas": pd.__version__,
+            "pyarrow": _version("pyarrow"),
         },
         "oid_count": len(oids),
         "oids": oids,
