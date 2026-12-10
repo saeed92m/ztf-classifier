@@ -86,7 +86,7 @@ jobs:
           python -m pip install -e .
           python -m pip install "lsdb==0.10.4" s3fs
       - name: Restore prior DR24 evidence artifact
-        if: ${{ inputs.resume_artifact_id != '' }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_artifact_id != '' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ARTIFACT_ID: ${{ inputs.resume_artifact_id }}
@@ -140,7 +140,7 @@ jobs:
           print(f"Restored prior DR24 artifact {artifact_id} into {root}")
           PY
       - name: Generate deterministic DR24 OID sample
-        if: ${{ inputs.resume_artifact_id == '' }}
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_artifact_id == '' }}
         env:
           GITHUB_SHA: ${{ github.sha }}
         run: |
