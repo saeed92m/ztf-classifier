@@ -183,6 +183,16 @@ jobs:
           assert returned.isdisjoint(missing)
           assert returned | missing == requested
           assert manifest["summary_count"] == len(returned)
+          assert manifest["batch_size"] <= 10
+          assert manifest["catalog_query_count"] >= manifest["batch_count"]
+          assert manifest["retrieval_method"] == (
+              "bounded_indexed_query_per_batch_with_atomic_checkpoints"
+          )
+          assert len(manifest["checkpoint_manifest"]) == manifest["batch_count"]
+          assert len(manifest["outputs"]["retrieval_checkpoints"]) == manifest["batch_count"]
+          assert manifest["source_snapshot_consistency"] == (
+              "NOT_ATOMIC_ACROSS_LIVE_BATCH_READS"
+          )
           assert len(manifest["failed_batches"]) == 0
           assert len(manifest["epoch_count_mismatch_oids"]) == 0
           assert len(manifest["filtercode_filterid_mismatch_oids"]) == 0
