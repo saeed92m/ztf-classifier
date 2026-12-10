@@ -13,6 +13,7 @@ This workflow exists to test a gap that unit tests cannot close: restoring the e
 - It requires the source run to be successful, triggered by `push`, on the pinned branch and SHA, and to use `.github/workflows/phase-alpha-dr24-sky-sample.yml`.
 - It verifies that the artifact belongs to the supplied source run, has the expected artifact name, is not expired, and records the same source SHA and branch.
 - It restores only after rejecting absolute paths, traversal, symlinks, duplicate archive paths, excessive entry counts and uncompressed size above 1 GB.
+- The artifact download handler strips GitHub authorization and cookie headers on cross-host redirects and rejects non-HTTPS redirects. This is required because GitHub redirects the authenticated artifact endpoint to signed external storage.
 - The retrieval code independently checks sample identity, source schema, runtime, code revision and checkpoint hashes. The workflow additionally verifies 20 completed checkpoints and unchanged query counters after resume.
 - Permissions are read-only: `contents: read`, `actions: read`. No PAT or repository secret other than the run-scoped `GITHUB_TOKEN` is required.
 - Live DR24 reads are not an atomic catalog snapshot. A successful resume proves checkpoint reuse, not physical-source identity, training-cohort approval, model validity or Preview 6 acceptance.
