@@ -18,6 +18,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from ztf_classifier.reproducibility.checksums import sha256_json_payload
+
 try:
     from scripts.probe_ztf_dr24_lightcurve_payload import (
         CATALOG_COLUMNS,
@@ -42,6 +44,24 @@ def sha256_file(path: Path) -> str:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def sample_content_sha256(sample: dict[str, Any]) -> str:
+    """Return stable sample identity and verify any declared content digest.
+
+    The exact JSON file checksum is recorded separately as
+    sample_manifest_sha256. Generation time is provenance, not sample
+    content, so it is excluded from this canonical identity digest.
+    """
+    digest = sha256_json_payload(
+        sample, exclude_top_level_keys=("created_at_utc", "sample_content_sha256"),
+    )
+    declared = sample.get("sample_content_sha256")
+    if declared is not None and declared != digest:
+        raise ValueError(
+            "sample_content_sha256 does not match canonical manifest content"
+        )
+    return digest
 
 
 def summarize_lightcurve_qc(objectid: int, frame: pd.DataFrame) -> dict[str, Any]:
@@ -126,6 +146,7 @@ def load_sample(path: Path) -> tuple[dict[str, Any], list[int]]:
         "dr24-sky-stratified-200-lightcurve-sample-v3",
         "dr24-sky-stratified-200-lightcurve-sample-v4",
         "dr24-sky-stratified-200-lightcurve-sample-v5",
+        "dr24-sky-stratified-200-lightcurve-sample-v6",
     }
     if payload.get("schema_version") not in supported_schemas:
         raise ValueError("unsupported DR24 sample manifest schema")
@@ -531,6 +552,7 @@ SKY_SAMPLE_SCHEMAS = frozenset({
     "dr24-sky-stratified-200-lightcurve-sample-v3",
     "dr24-sky-stratified-200-lightcurve-sample-v4",
     "dr24-sky-stratified-200-lightcurve-sample-v5",
+    "dr24-sky-stratified-200-lightcurve-sample-v6",
 })
 
 
@@ -556,11 +578,12 @@ def run(
 ) -> dict[str, Any]:
     sample, oids = load_sample(sample_path)
     object_metadata = object_metadata_by_oid(sample)
-    sample_sha256 = sha256_file(sample_path)
+    sample_content_digest = sample_content_sha256(sample)
+    sample_manifest_digest = sha256_file(sample_path)
     summaries, epochs, retrieval = retrieve_batched(
         oids,
         output_dir,
-        sample_sha256=sample_sha256,
+        sample_sha256=sample_content_digest,
         resume=resume,
     )
     summaries = enrich_payload_summaries(summaries, sample)
@@ -684,7 +707,8 @@ def run(
             if sky_sample else "dr24-stratified90-retrieval-manifest-v1"
         ),
         "sample": sample,
-        "sample_manifest_sha256": sha256_file(sample_path),
+        "sample_content_sha256": sample_content_digest,
+        "sample_manifest_sha256": sample_manifest_digest,
         "retrieved_at_utc": datetime.now(UTC).isoformat(),
         "code_revision": retrieval["code_revision"],
         "source": retrieval["source"],
