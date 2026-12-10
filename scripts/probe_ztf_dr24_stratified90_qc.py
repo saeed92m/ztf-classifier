@@ -57,6 +57,12 @@ def sample_content_sha256(sample: dict[str, Any]) -> str:
         sample, exclude_top_level_keys=("created_at_utc", "sample_content_sha256"),
     )
     declared = sample.get("sample_content_sha256")
+    schema_version = sample.get("schema_version")
+    if (
+        schema_version == "dr24-sky-stratified-200-lightcurve-sample-v6"
+        and declared is None
+    ):
+        raise ValueError("v6 sample manifest is missing sample_content_sha256")
     if declared is not None and declared != digest:
         raise ValueError(
             "sample_content_sha256 does not match canonical manifest content"
