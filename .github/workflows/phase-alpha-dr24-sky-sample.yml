@@ -19,6 +19,7 @@ on:
       - "scripts/probe_ztf_dr24_stratified90_qc.py"
       - "scripts/research/build_dr24_sky_stratified_sample.py"
       - "src/ztf_classifier/reproducibility/checksums.py"
+      - ".github/workflows/phase-alpha-dr24-sky-sample.yml"
   pull_request:
     branches:
       - main
