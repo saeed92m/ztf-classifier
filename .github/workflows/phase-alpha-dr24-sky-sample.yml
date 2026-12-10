@@ -20,6 +20,7 @@ on:
   pull_request:
     branches:
       - main
+      - "ci/heavy/dr24-sky-sample/**"
     paths:
       - "scripts/probe_ztf_dr24_stratified90_qc.py"
       - "tests/test_dr24_stratified90_qc_probe.py"
