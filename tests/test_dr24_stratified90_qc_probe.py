@@ -265,7 +265,7 @@ def test_retrieve_batched_uses_bounded_queries_and_writes_checkpoints(
         requested_oids,
         tmp_path,
         batch_size=10,
-        sample_sha256="a" * 64,
+        sample_content_sha256="a" * 64,
     )
 
     assert catalog.search_calls == [
@@ -289,8 +289,18 @@ def test_retrieve_batched_uses_bounded_queries_and_writes_checkpoints(
     progress = json.loads(
         (tmp_path / "dr24_retrieval_progress.json").read_text(encoding="utf-8")
     )
-    assert progress["schema_version"] == "dr24-retrieval-progress-v3"
+    assert progress["schema_version"] == "dr24-retrieval-progress-v4"
     assert len(progress["completed_batches"]) == 2
+    run_metadata = json.loads(
+        (tmp_path / "dr24_retrieval_run.json").read_text(encoding="utf-8")
+    )
+    assert run_metadata["schema_version"] == "dr24-retrieval-run-v2"
+    assert run_metadata["sample_content_sha256"] == "a" * 64
+    checkpoint = json.loads(
+        (tmp_path / "retrieval_batches" / "batch_001.json").read_text(encoding="utf-8")
+    )
+    assert checkpoint["schema_version"] == "dr24-retrieval-batch-checkpoint-v2"
+    assert checkpoint["sample_content_sha256"] == "a" * 64
     assert (tmp_path / "retrieval_batches" / "batch_001.json").is_file()
     assert (tmp_path / "retrieval_batches" / "batch_002.json").is_file()
 
@@ -322,7 +332,7 @@ def test_retrieve_batched_resumes_only_hash_verified_matching_checkpoints(
         requested_oids,
         tmp_path,
         batch_size=10,
-        sample_sha256="b" * 64,
+        sample_content_sha256="b" * 64,
     )
     catalog.search_calls.clear()
 
@@ -330,7 +340,7 @@ def test_retrieve_batched_resumes_only_hash_verified_matching_checkpoints(
         requested_oids,
         tmp_path,
         batch_size=10,
-        sample_sha256="b" * 64,
+        sample_content_sha256="b" * 64,
         resume=True,
     )
 
@@ -361,7 +371,7 @@ def test_retrieve_batched_rejects_modified_checkpoint_on_resume(tmp_path, monkey
     retrieve_batched(
         requested_oids,
         tmp_path,
-        sample_sha256="c" * 64,
+        sample_content_sha256="c" * 64,
     )
     checkpoint = tmp_path / "retrieval_batches" / "batch_001.json"
     checkpoint.write_text(
@@ -372,7 +382,7 @@ def test_retrieve_batched_rejects_modified_checkpoint_on_resume(tmp_path, monkey
         retrieve_batched(
             requested_oids,
             tmp_path,
-            sample_sha256="c" * 64,
+            sample_content_sha256="c" * 64,
             resume=True,
         )
 
@@ -402,7 +412,7 @@ def test_retrieve_batched_retries_failed_batches_during_resume(tmp_path, monkeyp
         requested_oids,
         tmp_path,
         max_attempts=1,
-        sample_sha256="d" * 64,
+        sample_content_sha256="d" * 64,
     )
     assert first_summaries == []
     assert len(first["failed_batches"]) == 1
@@ -412,7 +422,7 @@ def test_retrieve_batched_retries_failed_batches_during_resume(tmp_path, monkeyp
         requested_oids,
         tmp_path,
         max_attempts=1,
-        sample_sha256="d" * 64,
+        sample_content_sha256="d" * 64,
         resume=True,
     )
     assert len(second_summaries) == 1
