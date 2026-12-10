@@ -183,7 +183,7 @@ def retrieve_batched(
     *,
     batch_size: int = 10,
     max_attempts: int = 3,
-    sample_sha256: str | None = None,
+    sample_content_sha256: str | None = None,
     resume: bool = False,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
     """Retrieve small indexed OID batches with durable, verifiable checkpoints.
@@ -234,17 +234,21 @@ def retrieve_batched(
     ).encode("utf-8")
     schema_sha256 = hashlib.sha256(schema_bytes).hexdigest()
     code_revision = os.environ.get("GITHUB_SHA", "unknown")
-    sample_sha256 = sample_sha256 or hashlib.sha256(
-        json.dumps(oids, separators=(",", ":")).encode("utf-8")
-    ).hexdigest()
+    sample_content_sha256 = sample_content_sha256 or sha256_json_payload({"oids": oids})
+    if (
+        not isinstance(sample_content_sha256, str)
+        or len(sample_content_sha256) != 64
+        or any(character not in "0123456789abcdef" for character in sample_content_sha256)
+    ):
+        raise ValueError("sample_content_sha256 must be a lowercase SHA-256 digest.")
     batches = [
         oids[index : index + batch_size]
         for index in range(0, len(oids), batch_size)
     ]
 
     run_metadata = {
-        "schema_version": "dr24-retrieval-run-v1",
-        "sample_sha256": sample_sha256,
+        "schema_version": "dr24-retrieval-run-v2",
+        "sample_content_sha256": sample_content_sha256,
         "code_revision": code_revision,
         "source": "IRSA ZTF DR24 Lightcurves HATS",
         "catalog_uri": DR24_LIGHTCURVES_HATS,
@@ -265,8 +269,10 @@ def retrieve_batched(
         if not run_metadata_path.is_file() or not progress_path.is_file():
             raise ValueError("Cannot resume: retrieval run metadata or progress is missing.")
         previous_metadata = json.loads(run_metadata_path.read_text(encoding="utf-8"))
+        if previous_metadata.get("schema_version") != "dr24-retrieval-run-v2":
+            raise ValueError("Cannot resume: unsupported retrieval run schema.")
         for key in (
-            "sample_sha256",
+            "sample_content_sha256",
             "code_revision",
             "source",
             "catalog_uri",
@@ -279,7 +285,7 @@ def retrieve_batched(
             if previous_metadata.get(key) != run_metadata.get(key):
                 raise ValueError(f"Cannot resume: retrieval metadata mismatch for {key}.")
         progress = json.loads(progress_path.read_text(encoding="utf-8"))
-        if progress.get("schema_version") != "dr24-retrieval-progress-v3":
+        if progress.get("schema_version") != "dr24-retrieval-progress-v4":
             raise ValueError("Cannot resume: unsupported retrieval progress schema.")
     else:
         if run_metadata_path.exists() or progress_path.exists() or any(checkpoint_dir.glob("*.json")):
@@ -288,7 +294,7 @@ def retrieve_batched(
             )
         _atomic_write_json(run_metadata_path, run_metadata)
         progress = {
-            "schema_version": "dr24-retrieval-progress-v3",
+            "schema_version": "dr24-retrieval-progress-v4",
             "completed_batches": {},
             "batch_statuses": [],
             "failed_batches": [],
@@ -328,9 +334,11 @@ def retrieve_batched(
             if checkpoint_sha256 != existing.get("checkpoint_sha256"):
                 raise ValueError(f"Checkpoint hash mismatch: {checkpoint_path.name}.")
             checkpoint = json.loads(checkpoint_bytes)
+            if checkpoint.get("schema_version") != "dr24-retrieval-batch-checkpoint-v2":
+                raise ValueError(f"Unsupported checkpoint schema: {checkpoint_path.name}.")
             if checkpoint.get("requested_oids") != batch:
                 raise ValueError(f"Checkpoint OID mismatch: {checkpoint_path.name}.")
-            if checkpoint.get("sample_sha256") != sample_sha256:
+            if checkpoint.get("sample_content_sha256") != sample_content_sha256:
                 raise ValueError(f"Checkpoint sample mismatch: {checkpoint_path.name}.")
             if checkpoint.get("catalog_schema_sha256") != schema_sha256:
                 raise ValueError(f"Checkpoint schema mismatch: {checkpoint_path.name}.")
@@ -425,8 +433,8 @@ def retrieve_batched(
             failed_batches.append(failed_record)
         else:
             checkpoint = {
-                "schema_version": "dr24-retrieval-batch-checkpoint-v1",
-                "sample_sha256": sample_sha256,
+                "schema_version": "dr24-retrieval-batch-checkpoint-v2",
+                "sample_content_sha256": sample_content_sha256,
                 "code_revision": code_revision,
                 "catalog_schema_sha256": schema_sha256,
                 "retrieved_at_utc": datetime.now(UTC).isoformat(),
@@ -444,8 +452,8 @@ def retrieve_batched(
                 "requested_oids": batch,
             }
         progress = {
-            "schema_version": "dr24-retrieval-progress-v3",
-            "sample_sha256": sample_sha256,
+            "schema_version": "dr24-retrieval-progress-v4",
+            "sample_content_sha256": sample_content_sha256,
             "code_revision": code_revision,
             "catalog_schema_sha256": schema_sha256,
             "batch_size": batch_size,
@@ -583,7 +591,7 @@ def run(
     summaries, epochs, retrieval = retrieve_batched(
         oids,
         output_dir,
-        sample_sha256=sample_content_digest,
+        sample_content_sha256=sample_content_digest,
         resume=resume,
     )
     summaries = enrich_payload_summaries(summaries, sample)
