@@ -35,7 +35,7 @@
   "expected_improvement": [
     "Preserve the cumulative lifecycle evidence required by the repository CI contract.",
     "Make the cross-run restore harness reviewable and auditable without weakening validation rules.",
-    "Keep the restore test manual-only, source-pinned and read-only.",
+    "Keep the restore test branch-scoped, source-pinned and read-only.",
     "Distinguish implementation evidence from runtime restore evidence."
   ],
   "measurement": {
@@ -63,8 +63,9 @@
       "The exact job log states: 'Meaningful PR changes require a machine-readable cumulative cycle record under configs/process/cycles/.' It lists .github/workflows/dr24-cross-run-checkpoint-restore.yml and docs/research/DR24_CROSS_RUN_CHECKPOINT_RESTORE_HARNESS.md as the meaningful changed files.",
       "The preceding 'Validate every cumulative cycle record' step passed. The failure was the separate PR policy check for a new cycle record, not a malformed existing record.",
       "The current lifecycle validator source and example record were inspected. This record uses the required schema fields and marks unmeasured metrics and unresolved regression checks explicitly.",
-      "The restore workflow and documentation were fetched from GitHub after commit. They are manual-only, pinned to source run 48599845646 / artifact 16437656004 / source commit dd5a86da52e50aff15cacda2dd7d3e680f629f2e, and do not change the v0.2.0 model baseline.",
+      "The restore workflow and documentation were fetched from GitHub after commit. They are branch-scoped and manually dispatchable, pinned to source run 48599845646 / artifact 16437656004 / source commit dd5a86da52e50aff15cacda2dd7d3e680f629f2e, and do not change the v0.2.0 model baseline.",
       "A static workflow review found that the initial step order restored files into the workspace before actions/checkout. Because checkout cleans untracked workspace files by default, that order could delete the restored checkpoints before resume.",
+      "Added a push trigger restricted to the isolated test branch and changes to the restore workflow file. Push runs use fixed, verified source run/artifact/commit defaults; documentation and cycle-record-only pushes do not trigger another restore run. The workflow retains workflow_dispatch for manual use after default-branch integration.",
       "Moved the pinned checkout step before artifact extraction so the restore occurs after checkout cleanup. This is a preventive code correction; the corrected workflow has not yet run.",
       "A static field and metric-shape check found no missing required fields or unsupported metrics in this record; the repository lifecycle validator on the latest PR head is still pending.",
       "The source-backed restore has not been dispatched. No cross-run checkpoint reuse result is claimed."
