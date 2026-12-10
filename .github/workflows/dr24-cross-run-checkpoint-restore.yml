@@ -57,7 +57,7 @@ jobs:
           if not re.fullmatch(r"[0-9a-f]{40}", expected_sha):
               raise SystemExit("Expected source SHA must be a full lowercase commit SHA.")
           pinned_sha = "dd5a86da52e50aff15cacda2dd7d3e680f629f2e"
-          pinned_branch = "fix/dr24-bounded-resumable-retrieval-20261210"
+          pinned_branch = "ci/heavy/dr24-sky-sample/stable-hash-v6-repeat1-20261210"
           if expected_sha != pinned_sha:
               raise SystemExit("This one-shot verification harness is pinned to the reviewed PR #402 head.")
 
