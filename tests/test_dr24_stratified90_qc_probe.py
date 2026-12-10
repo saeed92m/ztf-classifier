@@ -441,3 +441,71 @@ def test_retrieve_batched_retries_failed_batches_during_resume(tmp_path, monkeyp
     assert len(second_summaries) == 1
     assert second["failed_batches"] == []
     assert calls["count"] == 2
+
+
+def test_retrieve_batched_resumes_partial_checkpoints_and_queries_only_missing_batch(
+    tmp_path, monkeypatch
+):
+    requested_oids = list(range(501, 512))
+
+    class FakeCatalog:
+        def __init__(self):
+            self.all_columns = set(CATALOG_COLUMNS)
+            self.hc_collection = SimpleNamespace(all_indexes={"objectid": object()})
+            self.search_calls = []
+
+        def id_search(self, *, values):
+            self.search_calls.append(values)
+            rows = [
+                _fake_dr24_lightcurve_row(oid)
+                for oid in values["objectid"]
+            ]
+            return SimpleNamespace(compute=lambda: pd.DataFrame(rows))
+
+    catalog = FakeCatalog()
+    monkeypatch.setitem(
+        sys.modules,
+        "lsdb",
+        SimpleNamespace(open_catalog=lambda *args, **kwargs: catalog),
+    )
+
+    retrieve_batched(
+        requested_oids,
+        tmp_path,
+        batch_size=10,
+        sample_content_sha256="e" * 64,
+    )
+    assert len(catalog.search_calls) == 2
+    catalog.search_calls.clear()
+
+    progress_path = tmp_path / "dr24_retrieval_progress.json"
+    progress = json.loads(progress_path.read_text(encoding="utf-8"))
+    assert set(progress["completed_batches"]) == {"1", "2"}
+    del progress["completed_batches"]["2"]
+    progress_path.write_text(
+        json.dumps(progress, indent=2, sort_keys=True) + "\\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "retrieval_batches" / "batch_002.json").unlink()
+
+    summaries, epochs, retrieval = retrieve_batched(
+        requested_oids,
+        tmp_path,
+        batch_size=10,
+        sample_content_sha256="e" * 64,
+        resume=True,
+    )
+
+    assert catalog.search_calls == [{"objectid": requested_oids[10:]}]
+    assert len(summaries) == len(requested_oids)
+    assert len(epochs) == len(requested_oids)
+    assert retrieval["resumed_batch_count"] == 1
+    assert retrieval["catalog_query_count"] == 3
+    assert retrieval["catalog_query_attempts"] == 3
+    assert retrieval["failed_batches"] == []
+    assert (tmp_path / "retrieval_batches" / "batch_001.json").is_file()
+    assert (tmp_path / "retrieval_batches" / "batch_002.json").is_file()
+    updated_progress = json.loads(progress_path.read_text(encoding="utf-8"))
+    assert set(updated_progress["completed_batches"]) == {"1", "2"}
+    assert updated_progress["catalog_query_count"] == 3
+    assert updated_progress["catalog_query_attempts"] == 3
