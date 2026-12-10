@@ -496,7 +496,9 @@ def test_retrieve_batched_resumes_partial_checkpoints_and_queries_only_missing_b
         resume=True,
     )
 
-    assert catalog.search_calls == [{"objectid": requested_oids[10:]}]
+    assert catalog.search_calls == [
+        {"objectid": requested_oids[10:]}
+    ]
     assert len(summaries) == len(requested_oids)
     assert len(epochs) == len(requested_oids)
     assert retrieval["resumed_batch_count"] == 1
@@ -509,3 +511,4 @@ def test_retrieve_batched_resumes_partial_checkpoints_and_queries_only_missing_b
     assert set(updated_progress["completed_batches"]) == {"1", "2"}
     assert updated_progress["catalog_query_count"] == 3
     assert updated_progress["catalog_query_attempts"] == 3
+
