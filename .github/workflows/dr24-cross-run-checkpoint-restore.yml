@@ -1,6 +1,11 @@
 name: DR24 Cross-Run Checkpoint Restore — controlled verification
 
 on:
+  push:
+    branches:
+      - test/dr24-cross-run-checkpoint-restore-harness
+    paths:
+      - .github/workflows/dr24-cross-run-checkpoint-restore.yml
   workflow_dispatch:
     inputs:
       source_run_id:
@@ -34,9 +39,9 @@ jobs:
         id: source
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
-          ARTIFACT_ID: ${{ inputs.artifact_id }}
-          EXPECTED_SHA: ${{ inputs.expected_source_sha }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id || '48599845646' }}
+          ARTIFACT_ID: ${{ inputs.artifact_id || '16437656004' }}
+          EXPECTED_SHA: ${{ inputs.expected_source_sha || 'dd5a86da52e50aff15cacda2dd7d3e680f629f2e' }}
           REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
