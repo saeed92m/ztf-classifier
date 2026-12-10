@@ -37,8 +37,12 @@ def test_sample_content_sha256_ignores_generation_time_and_rejects_tampering():
     with pytest.raises(ValueError, match="does not match canonical manifest content"):
         sample_content_sha256(tampered)
 
-    missing_digest = {key: value for key, value in sample.items() if key != "sample_content_sha256"}
-    with pytest.raises(ValueError, match="v6 sample manifest is missing sample_content_sha256"):
+    missing_digest = {
+        key: value for key, value in sample.items() if key != "sample_content_sha256"
+    }
+    with pytest.raises(
+        ValueError, match="v6 sample manifest is missing sample_content_sha256"
+    ):
         sample_content_sha256(missing_digest)
 
 
