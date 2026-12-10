@@ -317,3 +317,79 @@ def test_retrieve_batched_resumes_only_hash_verified_matching_checkpoints(
     assert retrieval["resumed_batch_count"] == 2
     assert retrieval["catalog_query_count"] == 2
 
+
+
+
+def test_retrieve_batched_rejects_modified_checkpoint_on_resume(tmp_path, monkeypatch):
+    requested_oids = [301]
+
+    class FakeCatalog:
+        all_columns = set(CATALOG_COLUMNS)
+        hc_collection = SimpleNamespace(all_indexes={"objectid": object()})
+
+        def id_search(self, *, values):
+            rows = [_fake_dr24_lightcurve_row(oid) for oid in values["objectid"]]
+            return SimpleNamespace(compute=lambda: pd.DataFrame(rows))
+
+    monkeypatch.setitem(
+        sys.modules,
+        "lsdb",
+        SimpleNamespace(open_catalog=lambda *args, **kwargs: FakeCatalog()),
+    )
+    retrieve_batched(
+        requested_oids,
+        tmp_path,
+        sample_sha256="c" * 64,
+    )
+    checkpoint = tmp_path / "retrieval_batches" / "batch_001.json"
+    checkpoint.write_text(checkpoint.read_text(encoding="utf-8") + " ", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="Checkpoint hash mismatch"):
+        retrieve_batched(
+            requested_oids,
+            tmp_path,
+            sample_sha256="c" * 64,
+            resume=True,
+        )
+
+
+def test_retrieve_batched_retries_failed_batches_during_resume(tmp_path, monkeypatch):
+    requested_oids = [401]
+    calls = {"count": 0}
+
+    class FakeCatalog:
+        all_columns = set(CATALOG_COLUMNS)
+        hc_collection = SimpleNamespace(all_indexes={"objectid": object()})
+
+        def id_search(self, *, values):
+            calls["count"] += 1
+            if calls["count"] == 1:
+                raise RuntimeError("temporary source error")
+            rows = [_fake_dr24_lightcurve_row(oid) for oid in values["objectid"]]
+            return SimpleNamespace(compute=lambda: pd.DataFrame(rows))
+
+    monkeypatch.setitem(
+        sys.modules,
+        "lsdb",
+        SimpleNamespace(open_catalog=lambda *args, **kwargs: FakeCatalog()),
+    )
+    first_summaries, _, first = retrieve_batched(
+        requested_oids,
+        tmp_path,
+        max_attempts=1,
+        sample_sha256="d" * 64,
+    )
+    assert first_summaries == []
+    assert len(first["failed_batches"]) == 1
+    assert not (tmp_path / "retrieval_batches" / "batch_001.json").exists()
+
+    second_summaries, _, second = retrieve_batched(
+        requested_oids,
+        tmp_path,
+        max_attempts=1,
+        sample_sha256="d" * 64,
+        resume=True,
+    )
+    assert len(second_summaries) == 1
+    assert second["failed_batches"] == []
+    assert calls["count"] == 2
