@@ -1,0 +1,288 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "phase-alpha-starembed-experiment-20261205",
+  "objective": "Run a pinned, non-commercial, seven-class StarEmbed research experiment on an isolated branch. Measure XGBoost and LightGBM, probability calibration, abstention, split-conformal prediction, OOD diagnostics, bootstrap uncertainty and SHAP stability. Preserve the v0.2.0 production baseline.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Phase Alpha completion plan, claim/evidence matrix and source qualification register in PR #372",
+      "status": "VERIFIED",
+      "detail": "Reviewed A1-A12 gates, WKS-01-WKS-10 claim map, source lineage and scientific limitations."
+    },
+    {
+      "source": "Project Owner execution addendum 2026-12-05 in PR #372",
+      "status": "VERIFIED",
+      "detail": "Owner authorized non-commercial research on public/free datasets where published terms support the use; removed per-source affirmative permission and external expert sign-off as blanket prerequisites; CPVS remains separate."
+    },
+    {
+      "source": "StarEmbed source audit artifact ID 15459359384",
+      "status": "VERIFIED",
+      "detail": "Downloaded and inspected. The exact pinned dataset revision and five Parquet SHA-256 values were compared with the audit report."
+    },
+    {
+      "source": "Issue #374 and PR #372 owner-scope comment",
+      "status": "VERIFIED",
+      "detail": "Public-source provenance and source-term rules were clarified. Commercial redistribution remains a separate decision."
+    },
+    {
+      "source": "AP-02-140503 application form",
+      "status": "VERIFIED",
+      "detail": "The exact form defines six technical process steps and four implementation phases; the internal WKS matrix is not verbatim text from the form."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "ci/heavy/model-training/phase-alpha-starembed-20261205",
+    "base_commit": "56f502f70e82eaa03c36dc8fa58c643a27da4917",
+    "head_commit_before_cycle_record": "d6b1cb59bdb173b5f219de6e53ec14dc44b274d4",
+    "pull_request": 377,
+    "scientific_baseline": "v0.2.0 preserved; no 42-feature schema, class order, historical cutoff or production artifact changed.",
+    "desktop_baseline": "Preview 5.5 UI remains frozen; no UI change."
+  },
+  "expected_improvement": [
+    "Pin the StarEmbed dataset revision and exact hashes for all five Parquet files.",
+    "Exclude duplicate and cross-split source IDs and preserve publisher train/validation/test/OOD partitions.",
+    "Build a separate 52-feature, seven-class experimental schema.",
+    "Compare XGBoost and LightGBM under a fixed seed.",
+    "Separate temperature calibration, abstention-threshold selection and conformal quantile calibration into disjoint validation subsets.",
+    "Measure test-metric and temperature uncertainty with bootstrap intervals.",
+    "Measure split-conformal marginal coverage and class-wise coverage.",
+    "Measure OOD detection separately from in-distribution classification.",
+    "Measure SHAP additivity and importance-rank stability across disjoint test samples."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "One-seed, seven-class catalogue-labelled test evaluation completed. This is not independent astrophysical truth. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "Dataset revision, five source hashes, cohort IDs, validation-role hashes and output hashes are pinned. Only one model seed has been evaluated. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "Source-generation lineage remains unresolved and no independent cross-survey evaluation has been completed. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "Split-conformal marginal test coverage is near nominal. Class-conditional coverage is poor for RRd and is not established. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "No production or experimental API runtime integration has been completed. OOD performance is weak. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
+      }
+    },
+    "metrics_detail": {
+      "dataset_revision": "33046797fb619f93a991aa4e38a9dc36f27e2d24",
+      "source_manifest_sha256": "2c117947af8fc2c137fd948235208a4bfa97a9f3123b5bd48acd1ed3dae3efd6",
+      "dataset_file_sha256": {
+        "data/anom-00000-of-00001.parquet": "716f053acf17ff7697ec07fc886d75bc1440545f3c84459373541b566a0c83b1",
+        "data/test-00000-of-00001.parquet": "4ef77d676d399f8ceb2d6ab9c9aa652206309e590ebf7196f4477443fb8fe7d2c",
+        "data/train-00000-of-00002.parquet": "6a84a4fe8706fa6cff2a908a2b3a0a89bab6e7d564fb53ebd56491757a8746bc",
+        "data/train-00001-of-00002.parquet": "73cdd608cc3c8e102817317e51fc079fff52de6f46bdcd0ed9a3a4e708cd672d",
+        "data/validation-00000-of-00001.parquet": "7652e00b09babff33f7a0ebcd3294e4854963b59f0c0d533115300c2aee64726"
+      },
+      "cohort_counts": {
+        "train": 27996,
+        "validation": 3967,
+        "test": 7953,
+        "anom": 1039
+      },
+      "duplicate_source_ids": 1,
+      "cross_split_source_ids": 1,
+      "excluded_unique_source_ids": 2,
+      "source_id_overlap_after_exclusion": 0,
+      "class_order": [
+        "EA",
+        "EW",
+        "LPV",
+        "RRab",
+        "RRc",
+        "RRd",
+        "RS CVn"
+      ],
+      "feature_count": 52,
+      "validation_roles": {
+        "temperature_calibration": {
+          "count": 1983,
+          "sourceid_sha256": "536a34a17bc4a67ba7dbc60f75c326e0fa71a5d88e76476ac41df56903e4cf3a"
+        },
+        "abstention_threshold": {
+          "count": 992,
+          "sourceid_sha256": "93c06c71027ca891200b2ca89239f6402c4d56e3421eb2863f360f4e9b48d30b"
+        },
+        "conformal_quantile": {
+          "count": 992,
+          "sourceid_sha256": "a9e5b712a76849b137aab85b6e771165a12c6172d43766b197bc3fa8444dfca6"
+        }
+      },
+      "test_metrics": {
+        "lightgbm": {
+          "accuracy": 0.903433,
+          "balanced_accuracy": 0.778192,
+          "macro_f1": 0.78011,
+          "weighted_f1": 0.903954,
+          "log_loss": 0.292856,
+          "brier": 0.146677,
+          "ece_15_bins": 0.006858
+        },
+        "xgboost": {
+          "accuracy": 0.895637,
+          "balanced_accuracy": 0.801434,
+          "macro_f1": 0.779737,
+          "weighted_f1": 0.898828,
+          "log_loss": 0.310136,
+          "brier": 0.159355,
+          "ece_15_bins": 0.005788
+        }
+      },
+      "bootstrap_95_intervals": {
+        "lightgbm": {
+          "macro_f1": [
+            0.759789,
+            0.798448
+          ],
+          "balanced_accuracy": [
+            0.757681,
+            0.795556
+          ],
+          "ece_15_bins": [
+            0.005717,
+            0.014878
+          ]
+        },
+        "xgboost": {
+          "macro_f1": [
+            0.760651,
+            0.799968
+          ],
+          "balanced_accuracy": [
+            0.783595,
+            0.823621
+          ],
+          "ece_15_bins": [
+            0.005693,
+            0.01394
+          ]
+        }
+      },
+      "conformal_alpha_0_1": {
+        "lightgbm": {
+          "test_marginal_coverage": 0.896391,
+          "mean_set_size": 0.985917,
+          "empty_set_rate": 0.014083,
+          "rrd_class_coverage": 0.277108
+        },
+        "xgboost": {
+          "test_marginal_coverage": 0.905067,
+          "mean_set_size": 1.021376,
+          "empty_set_rate": 0.003772,
+          "rrd_class_coverage": 0.433735
+        }
+      },
+      "abstention_target_coverage_0_8": {
+        "lightgbm": {
+          "test_coverage": 0.798315,
+          "test_risk": 0.037959
+        },
+        "xgboost": {
+          "test_coverage": 0.790268,
+          "test_risk": 0.043596
+        }
+      },
+      "ood": {
+        "isolation_forest_roc_auc": 0.627716,
+        "isolation_forest_average_precision": 0.171327,
+        "xgboost_confidence_roc_auc": 0.654331,
+        "lightgbm_confidence_roc_auc": 0.664561
+      },
+      "shap": {
+        "disjoint_test_samples": [
+          512,
+          512
+        ],
+        "global_importance_rank_spearman": 0.997866,
+        "additivity_check_rows": 128,
+        "max_absolute_additivity_error": 0.000008106
+      },
+      "artifact": {
+        "workflow_run_id": 47550493219,
+        "artifact_id": 15945303762,
+        "artifact_zip_sha256": "b0f8e5affbe65387b33fe269f0c6403e54c3be81403d0980c666696001028b39",
+        "feature_schema_sha256": "f86eb4dd5f081d93be7b56a4db02b8b1d34643e2110d34e5bc6a47264671379d",
+        "xgboost_model_sha256": "99a644ae395b7d3b2a8d98544ab5696641742d72ebec6a5eff5c84d447e0d54a",
+        "lightgbm_model_sha256": "d55c57af90fde6c603436e7730ff9c764ce25cb2420ba828de7f793b0a5bde00",
+        "isolation_forest_sha256": "6c6b0c6fc85b60f60ca1d13d9d9d5502e4362092a3128066155490d69089aa34"
+      }
+    },
+    "trade_off": "This is a reproducible experimental result on a seven-class catalogue-labelled cohort, not the 15-class v0.2.0 baseline. Marginal conformal coverage is near nominal, but RRd class coverage is poor. OOD discrimination is weak. One seed and one source lineage do not establish generalization."
+  },
+  "validation": {
+    "status": "BLOCKED",
+    "scientific_gate_affected": true,
+    "blocker": "The experiment is not an independent scientific validation. Source-generation lineage and upstream rights remain incompletely reconstructed; multi-seed stability, independent cross-survey evaluation and runtime integration remain open.",
+    "evidence": [
+      "Workflow 47550493219 completed successfully; artifact 15945303762 was downloaded and inspected. ZIP SHA-256 matches GitHub artifact metadata.",
+      "All five Parquet hashes match the pinned source manifest at revision 33046797fb619f93a991aa4e38a9dc36f27e2d24.",
+      "Curated counts match the pinned audit: 27,996 train; 3,967 validation; 7,953 test; 1,039 OOD/anomaly.",
+      "One within-split duplicate and one train/test overlap were excluded; no source-ID overlap remains after exclusion.",
+      "XGBoost and LightGBM test metrics, bootstrap intervals, calibration, abstention and split-conformal metrics are recorded in run_manifest.json.",
+      "SHAP global importance rank correlation across disjoint test samples is 0.997866; additivity maximum absolute error is 8.11e-6.",
+      "Isolation Forest OOD ROC-AUC is 0.627716 and average precision is 0.171327; this is weak discrimination.",
+      "RRd conformal class coverage is 27.7% for LightGBM and 43.4% for XGBoost at target miscoverage 10%; marginal coverage must not be presented as class-conditional coverage.",
+      "The run manifest explicitly records source_rights_fully_cleared=false, source_generation_lineage_fully_reconstructed=false, independent_external_evaluation=false and multi_seed_reproducibility=false.",
+      "The v0.2.0 baseline remains unchanged."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The seven-class training cohort is imbalanced; EW represents 18,994 of 27,996 training objects (67.85%).",
+      "RRd has weak test performance and poor class-conditional conformal coverage.",
+      "Isolation Forest and maximum-probability OOD scores show weak separation between the declared OOD split and in-distribution test objects.",
+      "StarEmbed labels are catalogue-derived and are not independent astrophysical ground truth.",
+      "The StarEmbed paper and public preparation script have a source-release lineage discrepancy; full generation lineage remains unresolved.",
+      "Only one model seed has been evaluated."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "The group-safe seven-class cohort can be used for a controlled experimental comparison, but it does not replace the 15-class v0.2.0 baseline.",
+      "LightGBM has higher accuracy and weighted F1; XGBoost has higher balanced accuracy. Macro F1 is nearly identical.",
+      "Temperature scaling reduces calibration error, but calibration metrics require uncertainty intervals and independent validation before deployment claims.",
+      "Split-conformal marginal coverage is near nominal on the held-out publisher test split; class-conditional coverage is not uniform, especially for RRd.",
+      "Abstention reduces accepted-set risk at lower coverage; thresholds were selected on a separate validation subset.",
+      "SHAP global feature rankings are stable across two disjoint test samples and the additivity error is small for the tested sample.",
+      "OOD detection is weak and must not be represented as a reliable anomaly detector.",
+      "The source dataset's declared MIT licence supports the non-commercial experiment under the Owner's instruction, but the upstream rights/lineage chain is not independently established."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "Reconcile the StarEmbed source-generation release lineage and upstream catalogue rights.",
+      "Run at least two additional model seeds and compare metric, calibration, abstention, conformal and SHAP stability.",
+      "Perform an independent cross-survey evaluation with a traceable reference and explicit taxonomy crosswalk.",
+      "Complete the 129-OID DR24 full-lightcurve QC pilot and the Gaia-DR24 three-way positional association.",
+      "Evaluate class-conditional calibration and conformal coverage; address RRd undercoverage without weakening acceptance criteria.",
+      "Improve OOD separation or retain the detector as experimental only.",
+      "Build and test a separate experimental API/workbench path; do not register this 52-feature, seven-class model in the frozen 42-feature production registry.",
+      "Complete the internal 16-role red-team review and owner disposition."
+    ],
+    "evidence": []
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "The experiment is authorized for non-commercial research under the Project Owner's 2026-12-05 instruction and the dataset's declared MIT terms; no commercial redistribution is authorized by this record.",
+    "The source-generation lineage and upstream rights remain open and must be visible in every reuse of this model.",
+    "Do not merge the 52-feature seven-class model into the 42-feature 15-class v0.2.0 production registry.",
+    "Do not treat catalogue labels as independent astrophysical ground truth.",
+    "Do not claim OOD detection success; current metrics are weak.",
+    "Do not claim class-conditional conformal coverage; RRd undercoverage is severe.",
+    "Use internal role-based think-tank review now; external expert sign-off is not a prerequisite for the Preview 6 laboratory prototype.",
+    "The CPVS 11,602 excess-ID discrepancy remains a separate scientific audit and is not a Preview 6 gate.",
+    "Preserve v0.2.0 and Preview 5.5 unchanged.",
+    "No merge, release, tag or main-branch modification is authorized by this cycle."
+  ]
+}
