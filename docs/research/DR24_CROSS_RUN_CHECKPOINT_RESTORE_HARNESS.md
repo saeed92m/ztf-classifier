@@ -8,7 +8,7 @@ This workflow exists to test a gap that unit tests cannot close: restoring the e
 
 - It does not modify PR #402, the default branch, production data, model artifacts, or scientific acceptance rules.
 - It runs only after this workflow is merged to the default branch and manually dispatched there.
-- It is pinned to PR #402 head `dd5a86da52e50aff15cacda2dd7d3e680f629f2e` and branch `fix/dr24-bounded-resumable-retrieval-20261210`. It is not a general-purpose artifact restore service.
+- It is pinned to PR #402 head `dd5a86da52e50aff15cacda2dd7d3e680f629f2e` and branch `ci/heavy/dr24-sky-sample/stable-hash-v6-repeat1-20261210`. It is not a general-purpose artifact restore service.
 - It requires the source run to be successful, triggered by `push`, on the pinned branch and SHA, and to use `.github/workflows/phase-alpha-dr24-sky-sample.yml`.
 - It verifies that the artifact belongs to the supplied source run, has the expected artifact name, is not expired, and records the same source SHA and branch.
 - It restores only after rejecting absolute paths, traversal, symlinks, duplicate archive paths, excessive entry counts and uncompressed size above 1 GB.
