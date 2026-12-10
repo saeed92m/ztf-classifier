@@ -378,36 +378,38 @@ def retrieve_batched(
                 else "MISSING_OIDS"
             ),
         }
-        checkpoint = {
-            "schema_version": "dr24-retrieval-batch-checkpoint-v1",
-            "sample_sha256": sample_sha256,
-            "code_revision": code_revision,
-            "catalog_schema_sha256": schema_sha256,
-            "retrieved_at_utc": datetime.now(UTC).isoformat(),
-            "requested_oids": batch,
-            "returned_oids": sorted(batch_returned),
-            "missing_oids": batch_missing,
-            "summaries": batch_summaries,
-            "epochs": batch_epochs,
-            "batch_status": status,
-        }
-        checkpoint_sha256 = _atomic_write_json(checkpoint_path, checkpoint)
         summaries.extend(batch_summaries)
         epoch_rows.extend(batch_epochs)
         returned_all.update(batch_returned)
         batch_statuses.append(status)
+        checkpoint_sha256 = None
         if last_error is not None:
-            failed_batches.append({
+            failed_record = {
                 **status,
                 "error_type": type(last_error).__name__,
                 "error": str(last_error),
-            })
-
-        completed[batch_key] = {
-            "checkpoint_sha256": checkpoint_sha256,
-            "status": status["status"],
-            "requested_oids": batch,
-        }
+            }
+            failed_batches.append(failed_record)
+        else:
+            checkpoint = {
+                "schema_version": "dr24-retrieval-batch-checkpoint-v1",
+                "sample_sha256": sample_sha256,
+                "code_revision": code_revision,
+                "catalog_schema_sha256": schema_sha256,
+                "retrieved_at_utc": datetime.now(UTC).isoformat(),
+                "requested_oids": batch,
+                "returned_oids": sorted(batch_returned),
+                "missing_oids": batch_missing,
+                "summaries": batch_summaries,
+                "epochs": batch_epochs,
+                "batch_status": status,
+            }
+            checkpoint_sha256 = _atomic_write_json(checkpoint_path, checkpoint)
+            completed[batch_key] = {
+                "checkpoint_sha256": checkpoint_sha256,
+                "status": status["status"],
+                "requested_oids": batch,
+            }
         progress = {
             "schema_version": "dr24-retrieval-progress-v3",
             "sample_sha256": sample_sha256,
@@ -470,6 +472,7 @@ def retrieve_batched(
         "catalog_query_attempts": catalog_query_attempts,
         "catalog_compute_seconds": round(catalog_compute_seconds, 3),
         "resumed_batch_count": resumed_batch_count,
+        "checkpoint_manifest": completed,
         "source_snapshot_consistency": "NOT_ATOMIC_ACROSS_LIVE_BATCH_READS",
         "runtime": run_metadata["runtime"],
     }
@@ -691,6 +694,7 @@ def run(
         "catalog_query_attempts": retrieval["catalog_query_attempts"],
         "catalog_compute_seconds": retrieval["catalog_compute_seconds"],
         "resumed_batch_count": retrieval["resumed_batch_count"],
+        "checkpoint_manifest": retrieval["checkpoint_manifest"],
         "source_snapshot_consistency": retrieval["source_snapshot_consistency"],
         "retrieval_method": retrieval["retrieval_method"],
         "epoch_count_mismatch_oids": epoch_count_mismatch_oids,
