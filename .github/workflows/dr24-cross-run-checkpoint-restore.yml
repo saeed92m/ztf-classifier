@@ -89,9 +89,8 @@ jobs:
               "source run branch": run.get("head_branch") == pinned_branch,
               "source run SHA": run.get("head_sha") == expected_sha,
               "source workflow path": (
-                  run.get("path", "").split("@", 1)[0]
+                  run.get("path")
                   == ".github/workflows/phase-alpha-dr24-sky-sample.yml"
-                  and run.get("path", "").endswith(pinned_branch)
               ),
               "artifact ID": str(artifact.get("id")) == artifact_id,
               "artifact name": artifact.get("name") == "dr24-sky-stratified-200-full-lightcurve-qc",
