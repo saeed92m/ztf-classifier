@@ -316,8 +316,6 @@ def test_retrieve_batched_resumes_only_hash_verified_matching_checkpoints(
     assert retrieval["catalog_query_count"] == 2
 
 
-
-
 def test_retrieve_batched_rejects_modified_checkpoint_on_resume(tmp_path, monkeypatch):
     requested_oids = [301]
 
