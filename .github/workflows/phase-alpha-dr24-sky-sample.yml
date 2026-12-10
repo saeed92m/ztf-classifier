@@ -1,4 +1,4 @@
-name: DR24 Sky-Stratified 200 Full Lightcurve QC — deterministic OID hash rank v5
+name: DR24 Sky-Stratified 200 Full Lightcurve QC — stable sample-content hash v6
 
 on:
   workflow_dispatch:
@@ -17,12 +17,17 @@ on:
       - "ci/heavy/dr24-sky-sample/**"
     paths:
       - "scripts/probe_ztf_dr24_stratified90_qc.py"
+      - "scripts/research/build_dr24_sky_stratified_sample.py"
+      - "src/ztf_classifier/reproducibility/checksums.py"
   pull_request:
     branches:
       - main
       - "ci/heavy/dr24-sky-sample/**"
     paths:
       - "scripts/probe_ztf_dr24_stratified90_qc.py"
+      - "scripts/research/build_dr24_sky_stratified_sample.py"
+      - "src/ztf_classifier/reproducibility/checksums.py"
+      - "tests/test_dr24_sky_stratified_sample.py"
       - "tests/test_dr24_stratified90_qc_probe.py"
       - ".github/workflows/phase-alpha-dr24-sky-sample.yml"
   # Re-run the source-backed job when this trigger contract changes on the
@@ -159,13 +164,20 @@ jobs:
             --output-dir reports/dr24_sky_stratified200 \
             "${RESUME_ARGS[@]}"
           python - <<'PY'
+          import hashlib
           import json
           from pathlib import Path
 
           root = Path("reports/dr24_sky_stratified200")
           sample = json.loads((root / "dr24_sky_stratified200_sample.json").read_text())
           manifest = json.loads((root / "dr24_sky_stratified200_retrieval_manifest.json").read_text())
-          assert sample["schema_version"] == "dr24-sky-stratified-200-lightcurve-sample-v5"
+          assert sample["schema_version"] == "dr24-sky-stratified-200-lightcurve-sample-v6"
+          assert len(sample["sample_content_sha256"]) == 64
+          assert manifest["sample_content_sha256"] == sample["sample_content_sha256"]
+          assert manifest["sample"]["sample_content_sha256"] == sample["sample_content_sha256"]
+          sample_bytes = (root / "dr24_sky_stratified200_sample.json").read_bytes()
+          assert manifest["sample_manifest_sha256"] == hashlib.sha256(sample_bytes).hexdigest()
+          assert len(manifest["sample_manifest_sha256"]) == 64
           assert all(
               len(row["selected_partition_content_sha256"]) == 64
               and row["selected_partition_row_count"] > 0
