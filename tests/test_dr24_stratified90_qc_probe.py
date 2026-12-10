@@ -26,7 +26,8 @@ def test_sample_content_sha256_ignores_generation_time_and_rejects_tampering():
         "created_at_utc": "2026-12-10T10:00:00+00:00",
     }
     digest = sha256_json_payload(
-        sample, exclude_top_level_keys=("created_at_utc", "sample_content_sha256"),
+        sample,
+        exclude_top_level_keys=("created_at_utc", "sample_content_sha256"),
     )
     sample["sample_content_sha256"] = digest
     assert sample_content_sha256(sample) == digest
