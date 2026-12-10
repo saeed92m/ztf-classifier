@@ -709,6 +709,24 @@ def run(
             "summary": {"path": summary_path.name, "sha256": sha256_file(summary_path)},
             "epochs": {"path": epoch_path.name, "sha256": sha256_file(epoch_path), "rows": len(epoch_frame)},
             "qc": {"path": qc_path.name, "sha256": sha256_file(qc_path)},
+            "retrieval_run": {
+                "path": "dr24_retrieval_run.json",
+                "sha256": sha256_file(output_dir / "dr24_retrieval_run.json"),
+            },
+            "retrieval_progress": {
+                "path": "dr24_retrieval_progress.json",
+                "sha256": sha256_file(output_dir / "dr24_retrieval_progress.json"),
+            },
+            "retrieval_checkpoints": [
+                {
+                    "path": f"retrieval_batches/batch_{int(index):03d}.json",
+                    "sha256": details["checkpoint_sha256"],
+                }
+                for index, details in sorted(
+                    retrieval["checkpoint_manifest"].items(),
+                    key=lambda item: int(item[0]),
+                )
+            ],
         },
         "scientific_status": (
             (
