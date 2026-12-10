@@ -145,19 +145,37 @@ def load_sample(path: Path) -> tuple[dict[str, Any], list[int]]:
     return payload, oids
 
 
+def _atomic_write_json(path: Path, payload: dict[str, Any]) -> str:
+    """Write deterministic JSON atomically and return its SHA-256."""
+    encoded = json.dumps(
+        payload, indent=2, sort_keys=True, allow_nan=False
+    ) + "\n"
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(encoded, encoding="utf-8")
+    temporary.replace(path)
+    return sha256_file(path)
+
+
 def retrieve_batched(
     oids: list[int],
     output_dir: Path,
     *,
     batch_size: int = 10,
     max_attempts: int = 3,
+    sample_sha256: str | None = None,
+    resume: bool = False,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
-    """Retrieve pinned OIDs with one indexed catalog query and bounded processing batches.
+    """Retrieve small indexed OID batches with durable, verifiable checkpoints.
 
-    LSDB previously executed one distributed catalog computation for every
-    10-OID batch. The query now includes the complete, validated OID list. The
-    returned rows are processed in the same logical batches so progress and
-    missing-record accounting remain explicit.
+    A single query for a large OID list can cause LSDB to materialize an
+    unacceptably large catalog. Keep every source query bounded to at most ten
+    OIDs. Each completed batch is written to an atomic JSON checkpoint before
+    the next source query starts.
+
+    Resume is explicit. It reuses only checkpoints whose sample, code revision,
+    source schema, requested OIDs and checkpoint hashes match this run. The
+    source is live and has no pinned immutable snapshot here, so a resumed
+    result is explicitly marked as a multi-time diagnostic.
     """
     import lsdb
 
@@ -165,7 +183,15 @@ def retrieve_batched(
         raise ValueError("DR24 payload batches must contain 1 to 10 OIDs.")
     if max_attempts < 1:
         raise ValueError("max_attempts must be at least one.")
+    if not oids or len(oids) != len(set(oids)):
+        raise ValueError("Requested OIDs must be non-empty and unique.")
+
     output_dir.mkdir(parents=True, exist_ok=True)
+    checkpoint_dir = output_dir / "retrieval_batches"
+    checkpoint_dir.mkdir(parents=True, exist_ok=True)
+    progress_path = output_dir / "dr24_retrieval_progress.json"
+    run_metadata_path = output_dir / "dr24_retrieval_run.json"
+
     catalog = lsdb.open_catalog(
         DR24_LIGHTCURVES_HATS,
         columns=list(CATALOG_COLUMNS),
@@ -180,149 +206,257 @@ def retrieve_batched(
     if "objectid" not in indexes:
         raise ValueError("DR24 Lightcurves has no objectid index; refusing full scan.")
 
+    schema_columns = sorted(str(column) for column in available)
+    schema_bytes = json.dumps(
+        schema_columns, separators=(",", ":"), ensure_ascii=True
+    ).encode("utf-8")
+    schema_sha256 = hashlib.sha256(schema_bytes).hexdigest()
+    code_revision = os.environ.get("GITHUB_SHA", "unknown")
+    sample_sha256 = sample_sha256 or hashlib.sha256(
+        json.dumps(oids, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
     batches = [
         oids[index : index + batch_size]
         for index in range(0, len(oids), batch_size)
     ]
+
+    run_metadata = {
+        "schema_version": "dr24-retrieval-run-v1",
+        "sample_sha256": sample_sha256,
+        "code_revision": code_revision,
+        "source": "IRSA ZTF DR24 Lightcurves HATS",
+        "catalog_uri": DR24_LIGHTCURVES_HATS,
+        "catalog_schema_sha256": schema_sha256,
+        "requested_oids": oids,
+        "batch_size": batch_size,
+        "batch_count": len(batches),
+        "created_at_utc": datetime.now(UTC).isoformat(),
+        "runtime": {
+            "python": __import__("sys").version.split()[0],
+            "pandas": pd.__version__,
+            "lsdb": _version("lsdb"),
+            "s3fs": _version("s3fs"),
+        },
+    }
+
+    if resume:
+        if not run_metadata_path.is_file() or not progress_path.is_file():
+            raise ValueError("Cannot resume: retrieval run metadata or progress is missing.")
+        previous_metadata = json.loads(run_metadata_path.read_text(encoding="utf-8"))
+        for key in (
+            "sample_sha256",
+            "code_revision",
+            "source",
+            "catalog_uri",
+            "catalog_schema_sha256",
+            "requested_oids",
+            "batch_size",
+            "batch_count",
+        ):
+            if previous_metadata.get(key) != run_metadata.get(key):
+                raise ValueError(f"Cannot resume: retrieval metadata mismatch for {key}.")
+        progress = json.loads(progress_path.read_text(encoding="utf-8"))
+        if progress.get("schema_version") != "dr24-retrieval-progress-v3":
+            raise ValueError("Cannot resume: unsupported retrieval progress schema.")
+    else:
+        if run_metadata_path.exists() or progress_path.exists() or any(checkpoint_dir.glob("*.json")):
+            raise ValueError(
+                "Retrieval output already contains run data; use --resume with the same sample and code."
+            )
+        _atomic_write_json(run_metadata_path, run_metadata)
+        progress = {
+            "schema_version": "dr24-retrieval-progress-v3",
+            "completed_batches": {},
+            "batch_statuses": [],
+            "failed_batches": [],
+            "catalog_query_count": 0,
+            "catalog_query_attempts": 0,
+            "catalog_compute_seconds": 0.0,
+        }
+        _atomic_write_json(progress_path, progress)
+
     summaries: list[dict[str, Any]] = []
     epoch_rows: list[dict[str, Any]] = []
     batch_statuses: list[dict[str, Any]] = []
     failed_batches: list[dict[str, Any]] = []
     returned_all: set[int] = set()
-
-    progress_path = output_dir / "dr24_retrieval_progress.json"
-    batch_result = None
-    last_error = None
-    attempts_used = 0
-    catalog_compute_seconds = 0.0
-
-    # Execute one indexed query for the complete OID set. This avoids
-    # rescanning the 20 HATS catalog partitions once for every 10-OID batch.
-    for attempt in range(1, max_attempts + 1):
-        attempts_used = attempt
-        query_started = time.monotonic()
-        try:
-            result = catalog.id_search(values={"objectid": oids}).compute()
-            if "objectid" not in result.columns:
-                result = result.reset_index()
-            if "objectid" not in result.columns:
-                raise ValueError("DR24 id_search result has no objectid column.")
-            if result["objectid"].duplicated().any():
-                raise ValueError("DR24 returned duplicate objectid rows.")
-            returned = {int(value) for value in result["objectid"].tolist()}
-            unexpected = sorted(returned - set(oids))
-            if unexpected:
-                raise ValueError(
-                    f"DR24 returned unrequested OIDs: {unexpected}"
-                )
-            batch_result = result
-            break
-        except Exception as exc:
-            last_error = exc
-            if attempt < max_attempts:
-                time.sleep(min(30, 3 * (2 ** (attempt - 1))))
-        finally:
-            catalog_compute_seconds += time.monotonic() - query_started
-
-    records_by_oid: dict[int, dict[str, Any]] = {}
-    if batch_result is not None:
-        records = batch_result.to_dict(orient="records")
-        records_by_oid = {
-            int(row["objectid"]): row
-            for row in records
-        }
-        if len(records_by_oid) != len(records):
-            raise ValueError("DR24 returned duplicate objectid rows.")
+    resumed_batch_count = 0
+    catalog_query_count = int(progress.get("catalog_query_count", 0))
+    catalog_query_attempts = int(progress.get("catalog_query_attempts", 0))
+    catalog_compute_seconds = float(progress.get("catalog_compute_seconds", 0.0))
+    completed = progress.get("completed_batches", {})
 
     for batch_index, batch in enumerate(batches, start=1):
-        if batch_result is None:
+        checkpoint_path = checkpoint_dir / f"batch_{batch_index:03d}.json"
+        batch_key = str(batch_index)
+        existing = completed.get(batch_key)
+
+        if checkpoint_path.exists():
+            if not resume or not existing:
+                raise ValueError(
+                    f"Checkpoint {checkpoint_path.name} exists without an authorized resume record."
+                )
+            checkpoint_bytes = checkpoint_path.read_bytes()
+            checkpoint_sha256 = hashlib.sha256(checkpoint_bytes).hexdigest()
+            if checkpoint_sha256 != existing.get("checkpoint_sha256"):
+                raise ValueError(f"Checkpoint hash mismatch: {checkpoint_path.name}.")
+            checkpoint = json.loads(checkpoint_bytes)
+            if checkpoint.get("requested_oids") != batch:
+                raise ValueError(f"Checkpoint OID mismatch: {checkpoint_path.name}.")
+            if checkpoint.get("sample_sha256") != sample_sha256:
+                raise ValueError(f"Checkpoint sample mismatch: {checkpoint_path.name}.")
+            if checkpoint.get("catalog_schema_sha256") != schema_sha256:
+                raise ValueError(f"Checkpoint schema mismatch: {checkpoint_path.name}.")
+            summaries.extend(checkpoint["summaries"])
+            epoch_rows.extend(checkpoint["epochs"])
+            returned_all.update(checkpoint["returned_oids"])
+            batch_statuses.append(checkpoint["batch_status"])
+            resumed_batch_count += 1
+            continue
+
+        attempts_used = 0
+        query_seconds = 0.0
+        last_error: Exception | None = None
+        batch_summaries: list[dict[str, Any]] = []
+        batch_epochs: list[dict[str, Any]] = []
+        batch_returned: list[int] = []
+
+        for attempt in range(1, max_attempts + 1):
+            attempts_used = attempt
+            query_started = time.monotonic()
+            try:
+                result = catalog.id_search(values={"objectid": batch}).compute()
+                if "objectid" not in result.columns:
+                    result = result.reset_index()
+                if "objectid" not in result.columns:
+                    raise ValueError("DR24 id_search result has no objectid column.")
+                if result["objectid"].duplicated().any():
+                    raise ValueError("DR24 returned duplicate objectid rows.")
+                returned = {int(value) for value in result["objectid"].tolist()}
+                unexpected = sorted(returned - set(batch))
+                if unexpected:
+                    raise ValueError(f"DR24 returned unrequested OIDs: {unexpected}")
+
+                rows_by_oid = {
+                    int(row["objectid"]): row
+                    for row in result.to_dict(orient="records")
+                }
+                for oid in batch:
+                    row = rows_by_oid.get(int(oid))
+                    if row is None:
+                        continue
+                    payload = _nested_frame(row["lightcurve"], int(oid))
+                    summary, epochs = summarize_payload(int(oid), row, payload)
+                    batch_summaries.append(summary)
+                    batch_epochs.extend(epochs)
+                    batch_returned.append(int(oid))
+                last_error = None
+                break
+            except Exception as exc:
+                last_error = exc
+                if attempt < max_attempts:
+                    time.sleep(min(30, 3 * (2 ** (attempt - 1))))
+            finally:
+                query_seconds += time.monotonic() - query_started
+                catalog_query_count += 1
+                catalog_query_attempts += 1
+
+        catalog_compute_seconds += query_seconds
+        batch_missing = sorted(set(batch) - set(batch_returned))
+        status = {
+            "batch_index": batch_index,
+            "requested_count": len(batch),
+            "requested_oids": batch,
+            "returned_count": len(batch_returned),
+            "returned_oids": sorted(batch_returned),
+            "missing_oids": batch_missing,
+            "attempts": attempts_used,
+            "query_seconds": round(query_seconds, 3),
+            "status": (
+                "FAILED" if last_error is not None
+                else "COMPLETE" if not batch_missing
+                else "MISSING_OIDS"
+            ),
+        }
+        checkpoint = {
+            "schema_version": "dr24-retrieval-batch-checkpoint-v1",
+            "sample_sha256": sample_sha256,
+            "code_revision": code_revision,
+            "catalog_schema_sha256": schema_sha256,
+            "retrieved_at_utc": datetime.now(UTC).isoformat(),
+            "requested_oids": batch,
+            "returned_oids": sorted(batch_returned),
+            "missing_oids": batch_missing,
+            "summaries": batch_summaries,
+            "epochs": batch_epochs,
+            "batch_status": status,
+        }
+        checkpoint_sha256 = _atomic_write_json(checkpoint_path, checkpoint)
+        summaries.extend(batch_summaries)
+        epoch_rows.extend(batch_epochs)
+        returned_all.update(batch_returned)
+        batch_statuses.append(status)
+        if last_error is not None:
             failed_batches.append({
-                "batch_index": batch_index,
-                "requested_oids": batch,
-                "attempts": attempts_used,
-                "error_type": type(last_error).__name__ if last_error else "UnknownError",
-                "error": str(last_error) if last_error else "Unknown batch error",
-            })
-            batch_statuses.append({
-                "batch_index": batch_index,
-                "requested_count": len(batch),
-                "returned_count": 0,
-                "missing_oids": batch,
-                "attempts": attempts_used,
-                "status": "FAILED",
-            })
-        else:
-            batch_returned: list[int] = []
-            for oid in batch:
-                row = records_by_oid.get(int(oid))
-                if row is None:
-                    continue
-                payload = _nested_frame(row["lightcurve"], int(oid))
-                summary, epochs = summarize_payload(int(oid), row, payload)
-                summaries.append(summary)
-                epoch_rows.extend(epochs)
-                returned_all.add(int(oid))
-                batch_returned.append(int(oid))
-
-            batch_missing = sorted(set(batch) - set(batch_returned))
-            batch_statuses.append({
-                "batch_index": batch_index,
-                "requested_count": len(batch),
-                "returned_count": len(batch_returned),
-                "returned_oids": sorted(batch_returned),
-                "missing_oids": batch_missing,
-                "attempts": attempts_used,
-                "status": "COMPLETE" if not batch_missing else "MISSING_OIDS",
+                **status,
+                "error_type": type(last_error).__name__,
+                "error": str(last_error),
             })
 
+        completed[batch_key] = {
+            "checkpoint_sha256": checkpoint_sha256,
+            "status": status["status"],
+            "requested_oids": batch,
+        }
         progress = {
-            "schema_version": "dr24-retrieval-progress-v2",
-            "retrieval_method": "single_indexed_query_then_batched_processing",
-            "catalog_query_count": 1 if batch_result is not None else 0,
-            "catalog_query_attempts": attempts_used,
-            "catalog_compute_seconds": round(catalog_compute_seconds, 3),
+            "schema_version": "dr24-retrieval-progress-v3",
+            "sample_sha256": sample_sha256,
+            "code_revision": code_revision,
+            "catalog_schema_sha256": schema_sha256,
             "batch_size": batch_size,
             "batch_count": len(batches),
-            "batches_completed": batch_index,
-            "batches_failed": len(failed_batches),
+            "completed_batches": completed,
+            "batch_statuses": batch_statuses,
+            "failed_batches": failed_batches,
+            "catalog_query_count": catalog_query_count,
+            "catalog_query_attempts": catalog_query_attempts,
+            "catalog_compute_seconds": round(catalog_compute_seconds, 3),
             "requested_oids": len(oids),
             "returned_oids": len(returned_all),
             "epoch_rows": len(epoch_rows),
-            "failed_batches": failed_batches,
-            "batch_statuses": batch_statuses,
+            "updated_at_utc": datetime.now(UTC).isoformat(),
         }
-        temporary_progress_path = progress_path.with_suffix(
-            progress_path.suffix + ".tmp"
-        )
-        temporary_progress_path.write_text(
-            json.dumps(progress, indent=2, sort_keys=True, allow_nan=False) + "\n",
-            encoding="utf-8",
-        )
-        temporary_progress_path.replace(progress_path)
+        _atomic_write_json(progress_path, progress)
         print(
             f"DR24 batch {batch_index}/{len(batches)}: "
-            f"returned={batch_statuses[-1]['returned_count']} "
+            f"returned={len(batch_returned)}/{len(batch)} "
             f"total_oids={len(returned_all)}/{len(oids)} "
             f"epochs={len(epoch_rows)} "
-            f"catalog_queries={progress['catalog_query_count']}"
+            f"queries={catalog_query_count} "
+            f"status={status['status']}",
+            flush=True,
         )
 
+    summaries.sort(key=lambda item: item["objectid"])
+    epoch_rows.sort(
+        key=lambda item: (
+            int(item["objectid"]),
+            float(item["hmjd"]) if item.get("hmjd") is not None else float("inf"),
+        )
+    )
     returned_sorted = sorted(returned_all)
     missing_sorted = sorted(set(oids) - returned_all)
     schema_columns = sorted(str(column) for column in available)
-    schema_bytes = json.dumps(
-        schema_columns, separators=(",", ":"), ensure_ascii=True
-    ).encode("utf-8")
     retrieval = {
         "source": "IRSA ZTF DR24 Lightcurves HATS",
         "catalog_uri": DR24_LIGHTCURVES_HATS,
-        "code_revision": os.environ.get("GITHUB_SHA", "unknown"),
+        "code_revision": code_revision,
         "index_column": "objectid",
         "index_columns": indexes,
         "catalog_schema": {
             "available_columns": schema_columns,
             "column_count": len(schema_columns),
-            "column_names_sha256": hashlib.sha256(schema_bytes).hexdigest(),
+            "column_names_sha256": schema_sha256,
         },
         "requested_oids": oids,
         "returned_oids": returned_sorted,
@@ -331,27 +465,14 @@ def retrieve_batched(
         "batch_count": len(batches),
         "batch_statuses": batch_statuses,
         "failed_batches": failed_batches,
-        "retrieval_method": "single_indexed_query_then_batched_processing",
-        "catalog_query_count": 1 if batch_result is not None else 0,
-        "catalog_query_attempts": attempts_used,
+        "retrieval_method": "bounded_indexed_query_per_batch_with_atomic_checkpoints",
+        "catalog_query_count": catalog_query_count,
+        "catalog_query_attempts": catalog_query_attempts,
         "catalog_compute_seconds": round(catalog_compute_seconds, 3),
-        "runtime": {
-            "python": __import__("sys").version.split()[0],
-            "pandas": pd.__version__,
-            "lsdb": _version("lsdb"),
-            "s3fs": _version("s3fs"),
-        },
+        "resumed_batch_count": resumed_batch_count,
+        "source_snapshot_consistency": "NOT_ATOMIC_ACROSS_LIVE_BATCH_READS",
+        "runtime": run_metadata["runtime"],
     }
-    summaries.sort(key=lambda item: item["objectid"])
-
-    def epoch_sort_key(item: dict[str, Any]) -> tuple[int, float]:
-        value = item.get("hmjd")
-        numeric = float(value) if value is not None else float("inf")
-        if not np.isfinite(numeric):
-            numeric = float("inf")
-        return int(item["objectid"]), numeric
-
-    epoch_rows.sort(key=epoch_sort_key)
     return summaries, epoch_rows, retrieval
 
 def object_metadata_by_oid(sample: dict[str, Any]) -> dict[int, dict[str, Any]]:
