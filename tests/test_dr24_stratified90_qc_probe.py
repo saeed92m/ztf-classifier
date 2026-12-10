@@ -324,8 +324,9 @@ def test_retrieve_batched_rejects_modified_checkpoint_on_resume(tmp_path, monkey
     requested_oids = [301]
 
     class FakeCatalog:
-        all_columns = set(CATALOG_COLUMNS)
-        hc_collection = SimpleNamespace(all_indexes={"objectid": object()})
+        def __init__(self):
+            self.all_columns = set(CATALOG_COLUMNS)
+            self.hc_collection = SimpleNamespace(all_indexes={"objectid": object()})
 
         def id_search(self, *, values):
             rows = [_fake_dr24_lightcurve_row(oid) for oid in values["objectid"]]
@@ -358,8 +359,9 @@ def test_retrieve_batched_retries_failed_batches_during_resume(tmp_path, monkeyp
     calls = {"count": 0}
 
     class FakeCatalog:
-        all_columns = set(CATALOG_COLUMNS)
-        hc_collection = SimpleNamespace(all_indexes={"objectid": object()})
+        def __init__(self):
+            self.all_columns = set(CATALOG_COLUMNS)
+            self.hc_collection = SimpleNamespace(all_indexes={"objectid": object()})
 
         def id_search(self, *, values):
             calls["count"] += 1
