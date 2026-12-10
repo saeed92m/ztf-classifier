@@ -7,8 +7,6 @@ on:
       - "ci/heavy/dr24-sky-sample/**"
     paths:
       - "scripts/probe_ztf_dr24_stratified90_qc.py"
-      - "tests/test_dr24_stratified90_qc_probe.py"
-      - ".github/workflows/phase-alpha-dr24-sky-sample.yml"
   pull_request:
     branches:
       - main

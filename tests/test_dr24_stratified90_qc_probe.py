@@ -222,23 +222,16 @@ def test_retrieve_batched_uses_one_indexed_query_for_all_processing_batches(
         all_columns = set(CATALOG_COLUMNS)
 
         def __init__(self):
-            self.hc_collection = SimpleNamespace(
-                all_indexes={"objectid": object()}
-            )
+            self.hc_collection = SimpleNamespace(all_indexes={"objectid": object()})
             self.search_calls = []
 
         def id_search(self, *, values):
             self.search_calls.append(values)
-            rows = [
-                _fake_dr24_lightcurve_row(oid)
-                for oid in returned_oids
-            ]
+            rows = [_fake_dr24_lightcurve_row(oid) for oid in returned_oids]
             return SimpleNamespace(compute=lambda: pd.DataFrame(rows))
 
     catalog = FakeCatalog()
-    fake_lsdb = SimpleNamespace(
-        open_catalog=lambda *args, **kwargs: catalog
-    )
+    fake_lsdb = SimpleNamespace(open_catalog=lambda *args, **kwargs: catalog)
     monkeypatch.setitem(sys.modules, "lsdb", fake_lsdb)
 
     summaries, epochs, retrieval = retrieve_batched(
@@ -260,14 +253,10 @@ def test_retrieve_batched_uses_one_indexed_query_for_all_processing_batches(
     assert len(retrieval["batch_statuses"]) == 2
     assert retrieval["batch_statuses"][0]["status"] == "COMPLETE"
     assert retrieval["batch_statuses"][1]["status"] == "MISSING_OIDS"
-    assert retrieval["batch_statuses"][1]["missing_oids"] == [
-        requested_oids[-1]
-    ]
+    assert retrieval["batch_statuses"][1]["missing_oids"] == [requested_oids[-1]]
 
     progress = json.loads(
-        (tmp_path / "dr24_retrieval_progress.json").read_text(
-            encoding="utf-8"
-        )
+        (tmp_path / "dr24_retrieval_progress.json").read_text(encoding="utf-8")
     )
     assert progress["schema_version"] == "dr24-retrieval-progress-v2"
     assert progress["catalog_query_count"] == 1
