@@ -506,4 +506,3 @@ def test_retrieve_batched_resumes_partial_checkpoints_and_queries_only_missing_b
     assert set(updated_progress["completed_batches"]) == {"1", "2"}
     assert updated_progress["catalog_query_count"] == 3
     assert updated_progress["catalog_query_attempts"] == 3
-
