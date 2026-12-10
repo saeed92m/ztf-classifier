@@ -213,7 +213,7 @@ jobs:
           python -m pip install -e .
           python -m pip install "lsdb==0.10.4" s3fs
 
-      - name: Verify restored checkpoints are reused without source re-query
+      - name: Verify restored checkpoints are reused without OID batch re-query
         env:
           GITHUB_SHA: dd5a86da52e50aff15cacda2dd7d3e680f629f2e
           BEFORE_QUERY_COUNT: ${{ steps.source.outputs.query_count }}
@@ -236,8 +236,8 @@ jobs:
           before_attempts = int(os.environ["BEFORE_QUERY_ATTEMPTS"])
           assert before_count == 20, f"expected 20 prior source queries, got {before_count}"
           assert before_attempts == 20, f"expected 20 prior attempts, got {before_attempts}"
-          assert progress["catalog_query_count"] == before_count, "resume issued additional source queries"
-          assert progress["catalog_query_attempts"] == before_attempts, "resume issued additional source attempts"
+          assert progress["catalog_query_count"] == before_count, "resume issued additional OID batch queries"
+          assert progress["catalog_query_attempts"] == before_attempts, "resume issued additional OID batch attempts"
           assert manifest["resumed_batch_count"] == 20, "not all 20 checkpoints were reused"
           assert manifest["failed_batches"] == [], "one or more retrieval batches failed"
           assert len(manifest["checkpoint_manifest"]) == 20
