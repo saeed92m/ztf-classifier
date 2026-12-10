@@ -1,13 +1,14 @@
 # DR24 cross-run checkpoint restore harness
 
-Status: **draft / manual-only / one-shot verification**.
+Status: **draft / isolated-branch push + manual dispatch / one-shot verification**.
 
 This workflow exists to test a gap that unit tests cannot close: restoring the exact completed DR24 retrieval artifact in a separate GitHub Actions run, then proving that the retrieval code reuses every checkpoint without issuing another bounded OID retrieval query.
 
 ## Scope and safety
 
 - It does not modify PR #402, the default branch, production data, model artifacts, or scientific acceptance rules.
-- It runs only after this workflow is merged to the default branch and manually dispatched there.
+- On the isolated test branch, a push that changes this workflow file triggers one bounded restore test using the pinned source run/artifact defaults. The path filter prevents ordinary documentation or cycle-record commits from starting another restore run.
+- After the workflow is reviewed and merged to the default branch, it can also be manually dispatched there with explicit source run, artifact and commit inputs.
 - It is pinned to PR #402 head `dd5a86da52e50aff15cacda2dd7d3e680f629f2e` and branch `ci/heavy/dr24-sky-sample/stable-hash-v6-repeat1-20261210`. It is not a general-purpose artifact restore service.
 - It requires the source run to be successful, triggered by `push`, on the pinned branch and SHA, and to use `.github/workflows/phase-alpha-dr24-sky-sample.yml`.
 - It verifies that the artifact belongs to the supplied source run, has the expected artifact name, is not expired, and records the same source SHA and branch.
