@@ -175,7 +175,8 @@ def retrieve_batched(
     Resume is explicit. It reuses only checkpoints whose sample, code revision,
     source schema, requested OIDs and checkpoint hashes match this run. The
     source is live and has no pinned immutable snapshot here, so a resumed
-    result is explicitly marked as a multi-time diagnostic.
+    result is explicitly marked as a multi-time diagnostic. Never issue a
+    catalog query for more than ten OIDs in one batch.
     """
     import lsdb
 
