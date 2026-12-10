@@ -212,7 +212,7 @@ def _fake_dr24_lightcurve_row(oid: int) -> dict:
     }
 
 
-def test_retrieve_batched_uses_one_indexed_query_for_all_processing_batches(
+def test_retrieve_batched_uses_bounded_queries_and_writes_checkpoints(
     tmp_path, monkeypatch
 ):
     requested_oids = list(range(101, 112))
@@ -226,7 +226,12 @@ def test_retrieve_batched_uses_one_indexed_query_for_all_processing_batches(
 
         def id_search(self, *, values):
             self.search_calls.append(values)
-            rows = [_fake_dr24_lightcurve_row(oid) for oid in returned_oids]
+            batch = values["objectid"]
+            rows = [
+                _fake_dr24_lightcurve_row(oid)
+                for oid in batch
+                if oid in returned_oids
+            ]
             return SimpleNamespace(compute=lambda: pd.DataFrame(rows))
 
     catalog = FakeCatalog()
@@ -237,13 +242,17 @@ def test_retrieve_batched_uses_one_indexed_query_for_all_processing_batches(
         requested_oids,
         tmp_path,
         batch_size=10,
+        sample_sha256="a" * 64,
     )
 
-    assert catalog.search_calls == [{"objectid": requested_oids}]
-    assert retrieval["catalog_query_count"] == 1
-    assert retrieval["catalog_query_attempts"] == 1
+    assert catalog.search_calls == [
+        {"objectid": requested_oids[:10]},
+        {"objectid": requested_oids[10:]},
+    ]
+    assert retrieval["catalog_query_count"] == 2
+    assert retrieval["catalog_query_attempts"] == 2
     assert retrieval["retrieval_method"] == (
-        "single_indexed_query_then_batched_processing"
+        "bounded_indexed_query_per_batch_with_atomic_checkpoints"
     )
     assert [row["objectid"] for row in summaries] == returned_oids
     assert len(epochs) == len(returned_oids)
@@ -257,6 +266,54 @@ def test_retrieve_batched_uses_one_indexed_query_for_all_processing_batches(
     progress = json.loads(
         (tmp_path / "dr24_retrieval_progress.json").read_text(encoding="utf-8")
     )
-    assert progress["schema_version"] == "dr24-retrieval-progress-v2"
-    assert progress["catalog_query_count"] == 1
-    assert progress["returned_oids"] == len(returned_oids)
+    assert progress["schema_version"] == "dr24-retrieval-progress-v3"
+    assert len(progress["completed_batches"]) == 2
+    assert (tmp_path / "retrieval_batches" / "batch_001.json").is_file()
+    assert (tmp_path / "retrieval_batches" / "batch_002.json").is_file()
+
+
+def test_retrieve_batched_resumes_only_hash_verified_matching_checkpoints(
+    tmp_path, monkeypatch
+):
+    requested_oids = list(range(201, 212))
+
+    class FakeCatalog:
+        def __init__(self):
+            self.all_columns = set(CATALOG_COLUMNS)
+            self.hc_collection = SimpleNamespace(all_indexes={"objectid": object()})
+            self.search_calls = []
+
+        def id_search(self, *, values):
+            self.search_calls.append(values)
+            rows = [_fake_dr24_lightcurve_row(oid) for oid in values["objectid"]]
+            return SimpleNamespace(compute=lambda: pd.DataFrame(rows))
+
+    catalog = FakeCatalog()
+    monkeypatch.setitem(
+        sys.modules,
+        "lsdb",
+        SimpleNamespace(open_catalog=lambda *args, **kwargs: catalog),
+    )
+
+    retrieve_batched(
+        requested_oids,
+        tmp_path,
+        batch_size=10,
+        sample_sha256="b" * 64,
+    )
+    catalog.search_calls.clear()
+
+    summaries, epochs, retrieval = retrieve_batched(
+        requested_oids,
+        tmp_path,
+        batch_size=10,
+        sample_sha256="b" * 64,
+        resume=True,
+    )
+
+    assert catalog.search_calls == []
+    assert len(summaries) == len(requested_oids)
+    assert len(epochs) == len(requested_oids)
+    assert retrieval["resumed_batch_count"] == 2
+    assert retrieval["catalog_query_count"] == 2
+
