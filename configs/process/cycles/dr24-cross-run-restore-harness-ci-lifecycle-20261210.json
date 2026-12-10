@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "dr24-cross-run-restore-harness-ci-lifecycle-20261210",
+  "objective": "Record the implementation and CI validation state of the manual DR24 cross-run checkpoint restore harness. Preserve the repository's cumulative lifecycle requirement and do not treat an untested restore as successful.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "PR #403 CI run 48619972119, Cumulative Lifecycle Gate job 149417002342",
+      "status": "VERIFIED",
+      "detail": "The lifecycle validator step passed. The following PR-specific requirement failed because the meaningful pull request changed the workflow and documentation but did not include a JSON record under configs/process/cycles/. The log listed both changed files and exited with code 1."
+    },
+    {
+      "source": "src/ztf_classifier/lifecycle.py at main commit 57802a32b3390d39984fd112013b6ef8b0e63fbf",
+      "status": "VERIFIED",
+      "detail": "The executable lifecycle contract requires the documented fields, a non-empty supported measurement object, an allowed knowledge_extraction status and findings, an allowed regression status, and an explicit decision. Scientific-gate evidence requirements apply when scientific_gate_affected is true."
+    },
+    {
+      "source": "configs/process/cumulative_cycle.example.json and existing schema 1.1 cycle records",
+      "status": "VERIFIED",
+      "detail": "The repository uses machine-readable cycle records to preserve objective, baseline, expected improvement, measured or explicitly unmeasured metrics, validation evidence, root-cause analysis, extracted knowledge, regression blockers and decision."
+    },
+    {
+      "source": "PR #403 head before this record",
+      "status": "VERIFIED",
+      "detail": "The harness and its documentation were committed on test/dr24-cross-run-checkpoint-restore-harness at 6688bfca015319a80f8101ffe029b9e45b565129. The PR remained Draft and unmerged."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "base_branch": "main",
+    "base_commit": "57802a32b3390d39984fd112013b6ef8b0e63fbf",
+    "branch": "test/dr24-cross-run-checkpoint-restore-harness",
+    "head_before_cycle_record": "6688bfca015319a80f8101ffe029b9e45b565129",
+    "pull_request": 403
+  },
+  "expected_improvement": [
+    "Preserve the cumulative lifecycle evidence required by the repository CI contract.",
+    "Make the cross-run restore harness reviewable and auditable without weakening validation rules.",
+    "Keep the restore test manual-only, source-pinned and read-only.",
+    "Distinguish implementation evidence from runtime restore evidence."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "No cross-run restore has run. This record does not claim that checkpoint reuse is correct."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "The latest PR CI failed at the cumulative lifecycle policy step; the corrected PR run is pending."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "The harness does not produce scientific model validation or cohort approval."
+      }
+    },
+    "trade_off": "Adding a machine-readable cycle record preserves repository process integrity. The harness remains manual-only and no external DR24 query is initiated by this change."
+  },
+  "validation": {
+    "status": "VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "PR #403 CI run 48619972119 completed with failure. Format Check and Lint passed. Cumulative Lifecycle Gate failed at the step 'Require a cycle record for meaningful pull requests'.",
+      "The exact job log states: 'Meaningful PR changes require a machine-readable cumulative cycle record under configs/process/cycles/.' It lists .github/workflows/dr24-cross-run-checkpoint-restore.yml and docs/research/DR24_CROSS_RUN_CHECKPOINT_RESTORE_HARNESS.md as the meaningful changed files.",
+      "The preceding 'Validate every cumulative cycle record' step passed. The failure was the separate PR policy check for a new cycle record, not a malformed existing record.",
+      "The current lifecycle validator source and example record were inspected. This record uses the required schema fields and marks unmeasured metrics and unresolved regression checks explicitly.",
+      "The restore workflow and documentation were fetched from GitHub after commit. They are manual-only, pinned to source run 48599845646 / artifact 16437656004 / source commit dd5a86da52e50aff15cacda2dd7d3e680f629f2e, and do not change the v0.2.0 model baseline.",
+      "The source-backed restore has not been dispatched. No cross-run checkpoint reuse result is claimed."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "PR #403 introduced meaningful workflow and documentation changes but omitted the required machine-readable cumulative cycle record.",
+      "The CI policy intentionally requires every meaningful PR to add a record under configs/process/cycles/; the lifecycle validator itself passed.",
+      "The earlier CI summary described the gate as a lifecycle failure but did not distinguish the passing record-validation step from the failing missing-record policy step."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "VERIFIED",
+    "findings": [
+      "The cumulative lifecycle gate has two distinct checks: validate all existing records, then require a new record for meaningful pull requests.",
+      "A valid existing cycle ledger does not satisfy the PR-specific requirement when the PR adds meaningful files but no new cycle record.",
+      "The cycle record must state NOT_MEASURED for outcomes that have not been tested; it must not turn implementation intent into measured success.",
+      "A passing workflow syntax or contract check does not prove cross-run checkpoint restoration.",
+      "The restore test remains a separate scientific-data engineering verification and must not be used to claim physical-source identity, cohort approval or model validity."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Run the complete PR CI again after adding this cycle record.",
+      "Verify the latest PR head passes the lifecycle gate, full test suite, runtime smoke tests, package build, dependency audit and CI Gate.",
+      "Inspect and correct any additional workflow or test failures without weakening existing checks.",
+      "After the required review and merge of PR #403, dispatch the manual restore workflow against the still-valid source artifact and verify all 20 checkpoints are reused with no additional catalog queries."
+    ],
+    "evidence": [
+      "PR CI run 48619972119: Format Check and Lint passed; Cumulative Lifecycle Gate failed because this PR did not yet contain a cycle record."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Do not bypass or weaken the cumulative lifecycle CI policy.",
+    "Record implementation and failure evidence separately from unexecuted runtime tests.",
+    "Keep PR #403 Draft until the latest exact-head checks pass and the harness is reviewed.",
+    "Do not merge PR #402 or PR #403 without the required authorization.",
+    "Do not claim cross-run restore success, WKS-01 acceptance or Preview 6 readiness until the corresponding evidence exists.",
+    "Preserve the frozen v0.2.0 scientific baseline."
+  ]
+}
