@@ -17,7 +17,6 @@ from scripts.research.build_dr24_sky_stratified_sample import (
     parent_cells,
     partition_frames_by_pixel,
 )
-
 from ztf_classifier.reproducibility.checksums import sha256_json_payload
 
 
