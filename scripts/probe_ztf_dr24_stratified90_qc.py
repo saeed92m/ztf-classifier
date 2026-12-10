@@ -323,6 +323,9 @@ def retrieve_batched(
 
         for attempt in range(1, max_attempts + 1):
             attempts_used = attempt
+            batch_summaries = []
+            batch_epochs = []
+            batch_returned = []
             query_started = time.monotonic()
             try:
                 result = catalog.id_search(values={"objectid": batch}).compute()
