@@ -225,3 +225,5 @@ jobs:
           path: reports/dr24_sky_stratified200/
           if-no-files-found: warn
           retention-days: 30
+
+# Preview 6 evidence run: execute the exact v6 sampler on a dedicated source-backed branch.
