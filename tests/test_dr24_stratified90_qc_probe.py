@@ -14,6 +14,7 @@ from scripts.probe_ztf_dr24_stratified90_qc import (
     sample_content_sha256,
     summarize_lightcurve_qc,
 )
+from ztf_classifier.reproducibility.checksums import sha256_json_payload
 
 
 def test_sample_content_sha256_ignores_generation_time_and_rejects_tampering():
@@ -24,8 +25,11 @@ def test_sample_content_sha256_ignores_generation_time_and_rejects_tampering():
         "oids": [101, 102],
         "created_at_utc": "2026-12-10T10:00:00+00:00",
     }
-    digest = sample_content_sha256(sample)
+    digest = sha256_json_payload(
+        sample, exclude_top_level_keys=("created_at_utc", "sample_content_sha256"),
+    )
     sample["sample_content_sha256"] = digest
+    assert sample_content_sha256(sample) == digest
     regenerated = {
         **sample,
         "created_at_utc": "2026-12-10T11:00:00+00:00",
