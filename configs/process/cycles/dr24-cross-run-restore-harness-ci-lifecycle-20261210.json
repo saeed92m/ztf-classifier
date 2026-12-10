@@ -68,7 +68,10 @@
       "Added a push trigger restricted to the isolated test branch and changes to the restore workflow file. Push runs use fixed, verified source run/artifact/commit defaults; documentation and cycle-record-only pushes do not trigger another restore run. The workflow retains workflow_dispatch for manual use after default-branch integration.",
       "Moved the pinned checkout step before artifact extraction so the restore occurs after checkout cleanup. This is a preventive code correction; the corrected workflow has not yet run.",
       "A static field and metric-shape check found no missing required fields or unsupported metrics in this record; the repository lifecycle validator on the latest PR head is still pending.",
-      "The source-backed restore has not been dispatched. No cross-run checkpoint reuse result is claimed."
+      "The first isolated-branch restore run 48623360924 reached source identity validation. Eleven of twelve checks passed: run ID, success state, push event, source branch, source SHA, artifact ID, artifact name, non-expired state, artifact-to-run association, artifact source SHA and artifact source branch.",
+      "That run failed only the source workflow path check. Direct GitHub Actions REST evidence for run 48599845646 shows the path value is exactly .github/workflows/phase-alpha-dr24-sky-sample.yml, without a branch suffix. The previous check incorrectly required both the exact path and a branch suffix.",
+      "Corrected the workflow path check to compare the exact path returned by GitHub. Branch and commit identity remain independently checked by their own conditions. This corrected revision has not yet run.",
+      "The first attempt stopped before checkout, artifact download or resume. No OID retrieval query was executed and no checkpoint reuse result is claimed."
     ]
   },
   "failure_analysis": {
@@ -77,7 +80,8 @@
       "PR #403 introduced meaningful workflow and documentation changes but omitted the required machine-readable cumulative cycle record.",
       "The CI policy intentionally requires every meaningful PR to add a record under configs/process/cycles/; the lifecycle validator itself passed.",
       "The earlier CI summary described the gate as a lifecycle failure but did not distinguish the passing record-validation step from the failing missing-record policy step.",
-      "Static review identified and corrected a workspace-ordering defect: actions/checkout after artifact extraction could clean the untracked restored checkpoints."
+      "Static review identified and corrected a workspace-ordering defect: actions/checkout after artifact extraction could clean the untracked restored checkpoints.",
+      "The first live harness run failed because the workflow-path assertion expected a branch suffix that GitHub does not include in the workflow-run path field. The API response was inspected directly; branch and SHA are separate fields and remain independently validated."
     ]
   },
   "knowledge_extraction": {
@@ -97,7 +101,11 @@
       "Verify the latest PR head passes the lifecycle gate, full test suite, runtime smoke tests, package build, dependency audit and CI Gate.",
       "Inspect and correct any additional workflow or test failures without weakening existing checks.",
       "Review the corrected workflow step order and verify that checkout cleanup cannot remove restored checkpoint files.",
-      "After the required review and merge of PR #403, dispatch the manual restore workflow against the still-valid source artifact and verify all 20 checkpoints are reused with no additional bounded OID retrieval queries."
+      "Verify the corrected exact workflow-path check passes on the next isolated-branch push run.",
+      "Complete the artifact download, safe extraction, checkpoint validation and resume steps.",
+      "Verify all 20 checkpoints are reused, no OID batch retrieval query is issued, no batch fails, and output hashes match the source artifact.",
+      "Run a separate partial-checkpoint test to verify only unfinished batches are queried and failed batches are retried.",
+      "After required review and merge of PR #403, retain the manual dispatch path for later controlled use."
     ],
     "evidence": [
       "PR CI run 48619972119: Format Check and Lint passed; Cumulative Lifecycle Gate failed because this PR did not yet contain a cycle record."
