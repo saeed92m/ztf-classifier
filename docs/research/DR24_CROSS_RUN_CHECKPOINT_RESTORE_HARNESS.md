@@ -2,7 +2,7 @@
 
 Status: **draft / manual-only / one-shot verification**.
 
-This workflow exists to test a gap that unit tests cannot close: restoring the exact completed DR24 retrieval artifact in a separate GitHub Actions run, then proving that the retrieval code reuses every checkpoint without issuing another catalog query.
+This workflow exists to test a gap that unit tests cannot close: restoring the exact completed DR24 retrieval artifact in a separate GitHub Actions run, then proving that the retrieval code reuses every checkpoint without issuing another bounded OID retrieval query.
 
 ## Scope and safety
 
