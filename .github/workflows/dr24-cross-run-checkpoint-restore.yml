@@ -124,8 +124,23 @@ jobs:
           import os
           from pathlib import Path
           import stat
+          import urllib.parse
           import urllib.request
           import zipfile
+
+          class StripCrossHostAuthRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  redirected = super().redirect_request(req, fp, code, msg, headers, newurl)
+                  if redirected is None:
+                      return None
+                  old_url = urllib.parse.urlsplit(req.full_url)
+                  new_url = urllib.parse.urlsplit(newurl)
+                  if (old_url.scheme, old_url.netloc) != (new_url.scheme, new_url.netloc):
+                      redirected.remove_header("Authorization")
+                      redirected.remove_header("Cookie")
+                  if new_url.scheme != "https":
+                      raise SystemExit("Refusing non-HTTPS artifact redirect.")
+                  return redirected
 
           request = urllib.request.Request(
               os.environ["ARCHIVE_URL"],
@@ -134,8 +149,9 @@ jobs:
                   "Accept": "application/vnd.github+json",
               },
           )
+          opener = urllib.request.build_opener(StripCrossHostAuthRedirect())
           archive_path = Path("dr24-source-artifact.zip")
-          with urllib.request.urlopen(request, timeout=180) as response, archive_path.open("wb") as output:
+          with opener.open(request, timeout=180) as response, archive_path.open("wb") as output:
               while chunk := response.read(1024 * 1024):
                   output.write(chunk)
 
