@@ -7,8 +7,6 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
-from ztf_classifier.reproducibility.checksums import sha256_json_payload
-
 from scripts.research.build_dr24_sky_stratified_sample import (
     OBJECT_COLUMNS,
     SAMPLE_SCHEMA,
@@ -19,6 +17,8 @@ from scripts.research.build_dr24_sky_stratified_sample import (
     parent_cells,
     partition_frames_by_pixel,
 )
+
+from ztf_classifier.reproducibility.checksums import sha256_json_payload
 
 
 def test_sha256_json_payload_excludes_only_declared_volatile_top_level_fields():
