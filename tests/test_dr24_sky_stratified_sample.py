@@ -35,14 +35,17 @@ def test_sha256_json_payload_excludes_only_declared_volatile_top_level_fields():
     }
 
     first_digest = sha256_json_payload(
-        first, exclude_top_level_keys=("created_at_utc", "sample_content_sha256"),
+        first,
+        exclude_top_level_keys=("created_at_utc", "sample_content_sha256"),
     )
     second_digest = sha256_json_payload(
-        second, exclude_top_level_keys=("created_at_utc", "sample_content_sha256"),
+        second,
+        exclude_top_level_keys=("created_at_utc", "sample_content_sha256"),
     )
     changed_science = {**second, "oids": [101, 103]}
     changed_digest = sha256_json_payload(
-        changed_science, exclude_top_level_keys=("created_at_utc", "sample_content_sha256"),
+        changed_science,
+        exclude_top_level_keys=("created_at_utc", "sample_content_sha256"),
     )
 
     assert first_digest == second_digest
