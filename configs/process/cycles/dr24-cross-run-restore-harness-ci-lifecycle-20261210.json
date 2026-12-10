@@ -64,6 +64,8 @@
       "The preceding 'Validate every cumulative cycle record' step passed. The failure was the separate PR policy check for a new cycle record, not a malformed existing record.",
       "The current lifecycle validator source and example record were inspected. This record uses the required schema fields and marks unmeasured metrics and unresolved regression checks explicitly.",
       "The restore workflow and documentation were fetched from GitHub after commit. They are manual-only, pinned to source run 48599845646 / artifact 16437656004 / source commit dd5a86da52e50aff15cacda2dd7d3e680f629f2e, and do not change the v0.2.0 model baseline.",
+      "A static workflow review found that the initial step order restored files into the workspace before actions/checkout. Because checkout cleans untracked workspace files by default, that order could delete the restored checkpoints before resume.",
+      "Moved the pinned checkout step before artifact extraction so the restore occurs after checkout cleanup. This is a preventive code correction; the corrected workflow has not yet run.",
       "The source-backed restore has not been dispatched. No cross-run checkpoint reuse result is claimed."
     ]
   },
@@ -72,7 +74,8 @@
     "root_causes": [
       "PR #403 introduced meaningful workflow and documentation changes but omitted the required machine-readable cumulative cycle record.",
       "The CI policy intentionally requires every meaningful PR to add a record under configs/process/cycles/; the lifecycle validator itself passed.",
-      "The earlier CI summary described the gate as a lifecycle failure but did not distinguish the passing record-validation step from the failing missing-record policy step."
+      "The earlier CI summary described the gate as a lifecycle failure but did not distinguish the passing record-validation step from the failing missing-record policy step.",
+      "Static review identified and corrected a workspace-ordering defect: actions/checkout after artifact extraction could clean the untracked restored checkpoints."
     ]
   },
   "knowledge_extraction": {
@@ -88,9 +91,10 @@
   "regression": {
     "status": "NOT_VERIFIED",
     "open_blockers": [
-      "Run the complete PR CI again after adding this cycle record.",
+      "Run the complete PR CI again after adding this cycle record and moving checkout before artifact extraction.",
       "Verify the latest PR head passes the lifecycle gate, full test suite, runtime smoke tests, package build, dependency audit and CI Gate.",
       "Inspect and correct any additional workflow or test failures without weakening existing checks.",
+      "Review the corrected workflow step order and verify that checkout cleanup cannot remove restored checkpoint files.",
       "After the required review and merge of PR #403, dispatch the manual restore workflow against the still-valid source artifact and verify all 20 checkpoints are reused with no additional catalog queries."
     ],
     "evidence": [
