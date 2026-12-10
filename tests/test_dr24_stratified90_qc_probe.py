@@ -1,12 +1,16 @@
 import json
+import sys
+from types import SimpleNamespace
 
 import pandas as pd
 import pytest
 
 from scripts.probe_ztf_dr24_stratified90_qc import (
+    CATALOG_COLUMNS,
     is_sky_sample_schema,
     load_sample,
     retrieval_manifest_name,
+    retrieve_batched,
     summarize_lightcurve_qc,
 )
 
@@ -185,3 +189,86 @@ def test_load_sample_accepts_sky_stratified_manifest(tmp_path):
         loaded, oids = load_sample(path)
         assert loaded["sample_id"] == "dr24-sky-stratified-200"
         assert oids == [101, 102]
+
+
+def _fake_dr24_lightcurve_row(oid: int) -> dict:
+    return {
+        "objectid": oid,
+        "filterid": 1,
+        "fieldid": 123,
+        "rcid": 4,
+        "objra": 12.5,
+        "objdec": -4.5,
+        "nepochs": 1,
+        "lightcurve": pd.DataFrame(
+            {
+                "hmjd": [60000.0],
+                "mag": [18.0],
+                "magerr": [0.1],
+                "clrcoeff": [0.0],
+                "catflags": [0],
+            }
+        ),
+    }
+
+
+def test_retrieve_batched_uses_one_indexed_query_for_all_processing_batches(
+    tmp_path, monkeypatch
+):
+    requested_oids = list(range(101, 112))
+    returned_oids = requested_oids[:-1]
+
+    class FakeCatalog:
+        all_columns = set(CATALOG_COLUMNS)
+
+        def __init__(self):
+            self.hc_collection = SimpleNamespace(
+                all_indexes={"objectid": object()}
+            )
+            self.search_calls = []
+
+        def id_search(self, *, values):
+            self.search_calls.append(values)
+            rows = [
+                _fake_dr24_lightcurve_row(oid)
+                for oid in returned_oids
+            ]
+            return SimpleNamespace(compute=lambda: pd.DataFrame(rows))
+
+    catalog = FakeCatalog()
+    fake_lsdb = SimpleNamespace(
+        open_catalog=lambda *args, **kwargs: catalog
+    )
+    monkeypatch.setitem(sys.modules, "lsdb", fake_lsdb)
+
+    summaries, epochs, retrieval = retrieve_batched(
+        requested_oids,
+        tmp_path,
+        batch_size=10,
+    )
+
+    assert catalog.search_calls == [{"objectid": requested_oids}]
+    assert retrieval["catalog_query_count"] == 1
+    assert retrieval["catalog_query_attempts"] == 1
+    assert retrieval["retrieval_method"] == (
+        "single_indexed_query_then_batched_processing"
+    )
+    assert [row["objectid"] for row in summaries] == returned_oids
+    assert len(epochs) == len(returned_oids)
+    assert retrieval["returned_oids"] == returned_oids
+    assert retrieval["missing_oids"] == [requested_oids[-1]]
+    assert len(retrieval["batch_statuses"]) == 2
+    assert retrieval["batch_statuses"][0]["status"] == "COMPLETE"
+    assert retrieval["batch_statuses"][1]["status"] == "MISSING_OIDS"
+    assert retrieval["batch_statuses"][1]["missing_oids"] == [
+        requested_oids[-1]
+    ]
+
+    progress = json.loads(
+        (tmp_path / "dr24_retrieval_progress.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert progress["schema_version"] == "dr24-retrieval-progress-v2"
+    assert progress["catalog_query_count"] == 1
+    assert progress["returned_oids"] == len(returned_oids)

@@ -2,10 +2,19 @@ name: DR24 Sky-Stratified 200 Full Lightcurve QC — deterministic OID hash rank
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - "ci/heavy/dr24-sky-sample/**"
+    paths:
+      - "scripts/probe_ztf_dr24_stratified90_qc.py"
+      - "tests/test_dr24_stratified90_qc_probe.py"
+      - ".github/workflows/phase-alpha-dr24-sky-sample.yml"
   pull_request:
     branches:
       - main
     paths:
+      - "scripts/probe_ztf_dr24_stratified90_qc.py"
+      - "tests/test_dr24_stratified90_qc_probe.py"
       - ".github/workflows/phase-alpha-dr24-sky-sample.yml"
   # Re-run the source-backed job when this trigger contract changes on the
   # dedicated heavy branch; the same-commit job rerun is the repeatability check.
@@ -45,8 +54,7 @@ jobs:
     name: Build sky-stratified sample and retrieve DR24 light curves
     if: >-
       (github.event_name == 'workflow_dispatch') ||
-      (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/ci/heavy/dr24-sky-sample/')) ||
-      (github.event_name == 'pull_request' && startsWith(github.head_ref, 'ci/heavy/dr24-sky-sample/'))
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/ci/heavy/dr24-sky-sample/'))
     needs: contract-tests
     runs-on: ubuntu-latest
     timeout-minutes: 120

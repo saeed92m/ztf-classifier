@@ -152,11 +152,19 @@ def retrieve_batched(
     batch_size: int = 10,
     max_attempts: int = 3,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
-    """Retrieve the pinned OIDs in small sequential batches with retry and progress evidence."""
+    """Retrieve pinned OIDs with one indexed catalog query and bounded processing batches.
+
+    LSDB previously executed one distributed catalog computation for every
+    10-OID batch. The query now includes the complete, validated OID list. The
+    returned rows are processed in the same logical batches so progress and
+    missing-record accounting remain explicit.
+    """
     import lsdb
 
     if not 1 <= batch_size <= 10:
         raise ValueError("DR24 payload batches must contain 1 to 10 OIDs.")
+    if max_attempts < 1:
+        raise ValueError("max_attempts must be at least one.")
     output_dir.mkdir(parents=True, exist_ok=True)
     catalog = lsdb.open_catalog(
         DR24_LIGHTCURVES_HATS,
@@ -183,26 +191,50 @@ def retrieve_batched(
     returned_all: set[int] = set()
 
     progress_path = output_dir / "dr24_retrieval_progress.json"
+    batch_result = None
+    last_error = None
+    attempts_used = 0
+    catalog_compute_seconds = 0.0
+
+    # Execute one indexed query for the complete OID set. This avoids
+    # rescanning the 20 HATS catalog partitions once for every 10-OID batch.
+    for attempt in range(1, max_attempts + 1):
+        attempts_used = attempt
+        query_started = time.monotonic()
+        try:
+            result = catalog.id_search(values={"objectid": oids}).compute()
+            if "objectid" not in result.columns:
+                result = result.reset_index()
+            if "objectid" not in result.columns:
+                raise ValueError("DR24 id_search result has no objectid column.")
+            if result["objectid"].duplicated().any():
+                raise ValueError("DR24 returned duplicate objectid rows.")
+            returned = {int(value) for value in result["objectid"].tolist()}
+            unexpected = sorted(returned - set(oids))
+            if unexpected:
+                raise ValueError(
+                    f"DR24 returned unrequested OIDs: {unexpected}"
+                )
+            batch_result = result
+            break
+        except Exception as exc:
+            last_error = exc
+            if attempt < max_attempts:
+                time.sleep(min(30, 3 * (2 ** (attempt - 1))))
+        finally:
+            catalog_compute_seconds += time.monotonic() - query_started
+
+    records_by_oid: dict[int, dict[str, Any]] = {}
+    if batch_result is not None:
+        records = batch_result.to_dict(orient="records")
+        records_by_oid = {
+            int(row["objectid"]): row
+            for row in records
+        }
+        if len(records_by_oid) != len(records):
+            raise ValueError("DR24 returned duplicate objectid rows.")
+
     for batch_index, batch in enumerate(batches, start=1):
-        batch_result = None
-        last_error = None
-        attempts_used = 0
-        for attempt in range(1, max_attempts + 1):
-            attempts_used = attempt
-            try:
-                result = catalog.id_search(values={"objectid": batch}).compute()
-                if "objectid" not in result.columns:
-                    result = result.reset_index()
-                if "objectid" not in result.columns:
-                    raise ValueError("DR24 id_search result has no objectid column.")
-                if result["objectid"].duplicated().any():
-                    raise ValueError("DR24 returned duplicate objectid rows.")
-                batch_result = result
-                break
-            except Exception as exc:
-                last_error = exc
-                if attempt < max_attempts:
-                    time.sleep(min(30, 3 * (2 ** (attempt - 1))))
         if batch_result is None:
             failed_batches.append({
                 "batch_index": batch_index,
@@ -220,32 +252,35 @@ def retrieve_batched(
                 "status": "FAILED",
             })
         else:
-            returned = {int(value) for value in batch_result["objectid"].tolist()}
-            unexpected = sorted(returned - set(batch))
-            if unexpected:
-                raise ValueError(
-                    f"DR24 returned unrequested OIDs in batch {batch_index}: {unexpected}"
-                )
-            for row in batch_result.to_dict(orient="records"):
-                oid = int(row["objectid"])
-                payload = _nested_frame(row["lightcurve"], oid)
-                summary, epochs = summarize_payload(oid, row, payload)
+            batch_returned: list[int] = []
+            for oid in batch:
+                row = records_by_oid.get(int(oid))
+                if row is None:
+                    continue
+                payload = _nested_frame(row["lightcurve"], int(oid))
+                summary, epochs = summarize_payload(int(oid), row, payload)
                 summaries.append(summary)
                 epoch_rows.extend(epochs)
-                returned_all.add(oid)
-            batch_missing = sorted(set(batch) - returned)
+                returned_all.add(int(oid))
+                batch_returned.append(int(oid))
+
+            batch_missing = sorted(set(batch) - set(batch_returned))
             batch_statuses.append({
                 "batch_index": batch_index,
                 "requested_count": len(batch),
-                "returned_count": len(returned),
-                "returned_oids": sorted(returned),
+                "returned_count": len(batch_returned),
+                "returned_oids": sorted(batch_returned),
                 "missing_oids": batch_missing,
                 "attempts": attempts_used,
                 "status": "COMPLETE" if not batch_missing else "MISSING_OIDS",
             })
 
         progress = {
-            "schema_version": "dr24-retrieval-progress-v1",
+            "schema_version": "dr24-retrieval-progress-v2",
+            "retrieval_method": "single_indexed_query_then_batched_processing",
+            "catalog_query_count": 1 if batch_result is not None else 0,
+            "catalog_query_attempts": attempts_used,
+            "catalog_compute_seconds": round(catalog_compute_seconds, 3),
             "batch_size": batch_size,
             "batch_count": len(batches),
             "batches_completed": batch_index,
@@ -256,15 +291,20 @@ def retrieve_batched(
             "failed_batches": failed_batches,
             "batch_statuses": batch_statuses,
         }
-        progress_path.write_text(
+        temporary_progress_path = progress_path.with_suffix(
+            progress_path.suffix + ".tmp"
+        )
+        temporary_progress_path.write_text(
             json.dumps(progress, indent=2, sort_keys=True, allow_nan=False) + "\n",
             encoding="utf-8",
         )
+        temporary_progress_path.replace(progress_path)
         print(
             f"DR24 batch {batch_index}/{len(batches)}: "
             f"returned={batch_statuses[-1]['returned_count']} "
             f"total_oids={len(returned_all)}/{len(oids)} "
-            f"epochs={len(epoch_rows)}"
+            f"epochs={len(epoch_rows)} "
+            f"catalog_queries={progress['catalog_query_count']}"
         )
 
     returned_sorted = sorted(returned_all)
@@ -291,6 +331,10 @@ def retrieve_batched(
         "batch_count": len(batches),
         "batch_statuses": batch_statuses,
         "failed_batches": failed_batches,
+        "retrieval_method": "single_indexed_query_then_batched_processing",
+        "catalog_query_count": 1 if batch_result is not None else 0,
+        "catalog_query_attempts": attempts_used,
+        "catalog_compute_seconds": round(catalog_compute_seconds, 3),
         "runtime": {
             "python": __import__("sys").version.split()[0],
             "pandas": pd.__version__,
@@ -299,6 +343,7 @@ def retrieve_batched(
         },
     }
     summaries.sort(key=lambda item: item["objectid"])
+
     def epoch_sort_key(item: dict[str, Any]) -> tuple[int, float]:
         value = item.get("hmjd")
         numeric = float(value) if value is not None else float("inf")
@@ -308,7 +353,6 @@ def retrieve_batched(
 
     epoch_rows.sort(key=epoch_sort_key)
     return summaries, epoch_rows, retrieval
-
 
 def object_metadata_by_oid(sample: dict[str, Any]) -> dict[int, dict[str, Any]]:
     """Index Objects Table metadata by OID for joins with Lightcurves payloads."""
