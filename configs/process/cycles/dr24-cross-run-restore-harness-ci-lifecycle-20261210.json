@@ -95,7 +95,7 @@
       "Verify the latest PR head passes the lifecycle gate, full test suite, runtime smoke tests, package build, dependency audit and CI Gate.",
       "Inspect and correct any additional workflow or test failures without weakening existing checks.",
       "Review the corrected workflow step order and verify that checkout cleanup cannot remove restored checkpoint files.",
-      "After the required review and merge of PR #403, dispatch the manual restore workflow against the still-valid source artifact and verify all 20 checkpoints are reused with no additional catalog queries."
+      "After the required review and merge of PR #403, dispatch the manual restore workflow against the still-valid source artifact and verify all 20 checkpoints are reused with no additional bounded OID retrieval queries."
     ],
     "evidence": [
       "PR CI run 48619972119: Format Check and Lint passed; Cumulative Lifecycle Gate failed because this PR did not yet contain a cycle record."
