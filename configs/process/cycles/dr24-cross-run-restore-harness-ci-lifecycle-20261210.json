@@ -71,7 +71,10 @@
       "The first isolated-branch restore run 48623360924 reached source identity validation. Eleven of twelve checks passed: run ID, success state, push event, source branch, source SHA, artifact ID, artifact name, non-expired state, artifact-to-run association, artifact source SHA and artifact source branch.",
       "That run failed only the source workflow path check. Direct GitHub Actions REST evidence for run 48599845646 shows the path value is exactly .github/workflows/phase-alpha-dr24-sky-sample.yml, without a branch suffix. The previous check incorrectly required both the exact path and a branch suffix.",
       "Corrected the workflow path check to compare the exact path returned by GitHub. Branch and commit identity remain independently checked by their own conditions. This corrected revision has not yet run.",
-      "The first attempt stopped before checkout, artifact download or resume. No OID retrieval query was executed and no checkpoint reuse result is claimed."
+      "The first attempt stopped before checkout, artifact download or resume. No OID retrieval query was executed and no checkpoint reuse result is claimed.",
+      "The second isolated-branch run 48623449737 passed all 12 source run/artifact identity checks and completed pinned checkout. Artifact download then failed with HTTP 401 after GitHub redirected the API request to a signed external storage URL.",
+      "The download log showed Python urllib followed the cross-host redirect while retaining the Authorization header. The destination rejected that GitHub bearer token. The artifact itself remained available and its identity checks had passed.",
+      "Added a custom HTTPS-only redirect handler that removes Authorization and Cookie headers when the redirect changes scheme/host. The corrected downloader has not yet run."
     ]
   },
   "failure_analysis": {
@@ -81,7 +84,8 @@
       "The CI policy intentionally requires every meaningful PR to add a record under configs/process/cycles/; the lifecycle validator itself passed.",
       "The earlier CI summary described the gate as a lifecycle failure but did not distinguish the passing record-validation step from the failing missing-record policy step.",
       "Static review identified and corrected a workspace-ordering defect: actions/checkout after artifact extraction could clean the untracked restored checkpoints.",
-      "The first live harness run failed because the workflow-path assertion expected a branch suffix that GitHub does not include in the workflow-run path field. The API response was inspected directly; branch and SHA are separate fields and remain independently validated."
+      "The first live harness run failed because the workflow-path assertion expected a branch suffix that GitHub does not include in the workflow-run path field. The API response was inspected directly; branch and SHA are separate fields and remain independently validated.",
+      "The second run failed during artifact download because Python urllib forwarded the GitHub Authorization header across a cross-host redirect to signed external storage. The destination rejected the token with HTTP 401. The downloader now strips Authorization and Cookie on cross-host redirects and rejects non-HTTPS redirects."
     ]
   },
   "knowledge_extraction": {
@@ -102,7 +106,8 @@
       "Inspect and correct any additional workflow or test failures without weakening existing checks.",
       "Review the corrected workflow step order and verify that checkout cleanup cannot remove restored checkpoint files.",
       "Verify the corrected exact workflow-path check passes on the next isolated-branch push run.",
-      "Complete the artifact download, safe extraction, checkpoint validation and resume steps.",
+      "Verify the HTTPS-only cross-host redirect handler downloads the artifact without forwarding the GitHub token to the signed storage host.",
+      "Complete safe extraction, checkpoint validation and resume steps.",
       "Verify all 20 checkpoints are reused, no OID batch retrieval query is issued, no batch fails, and output hashes match the source artifact.",
       "Run a separate partial-checkpoint test to verify only unfinished batches are queried and failed batches are retried.",
       "After required review and merge of PR #403, retain the manual dispatch path for later controlled use."
