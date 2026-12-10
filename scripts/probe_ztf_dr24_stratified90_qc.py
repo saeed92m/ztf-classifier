@@ -291,6 +291,10 @@ def retrieve_batched(
         batch_key = str(batch_index)
         existing = completed.get(batch_key)
 
+        if existing and not checkpoint_path.is_file():
+            raise ValueError(
+                f"Progress references a missing checkpoint: {checkpoint_path.name}."
+            )
         if checkpoint_path.exists():
             if not resume or not existing:
                 raise ValueError(
