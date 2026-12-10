@@ -227,11 +227,7 @@ def test_retrieve_batched_uses_bounded_queries_and_writes_checkpoints(
         def id_search(self, *, values):
             self.search_calls.append(values)
             batch = values["objectid"]
-            rows = [
-                _fake_dr24_lightcurve_row(oid)
-                for oid in batch
-                if oid in returned_oids
-            ]
+            rows = [_fake_dr24_lightcurve_row(oid) for oid in batch if oid in returned_oids]
             return SimpleNamespace(compute=lambda: pd.DataFrame(rows))
 
     catalog = FakeCatalog()
@@ -343,7 +339,9 @@ def test_retrieve_batched_rejects_modified_checkpoint_on_resume(tmp_path, monkey
         sample_sha256="c" * 64,
     )
     checkpoint = tmp_path / "retrieval_batches" / "batch_001.json"
-    checkpoint.write_text(checkpoint.read_text(encoding="utf-8") + " ", encoding="utf-8")
+    checkpoint.write_text(
+        checkpoint.read_text(encoding="utf-8") + " ", encoding="utf-8"
+    )
 
     with pytest.raises(ValueError, match="Checkpoint hash mismatch"):
         retrieve_batched(
