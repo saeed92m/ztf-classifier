@@ -1,0 +1,208 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "phase-alpha-lightgbm-preview6-experiment-engine-20261204",
+  "objective": "Review LightGBM, the Preview 6 experiment pipeline, CI skips and warnings. Implement a separate fail-closed grouped experiment foundation and safe warning fixes. Preserve v0.2.0 and the accepted UI. Do not train on unapproved astronomical data, merge, publish or start Phase Beta.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Phase Alpha scientific completion plan and Preview 6 validation protocol on main",
+      "status": "VERIFIED",
+      "detail": "Reviewed source qualification gates, the 42-feature frozen baseline, experimental 56-slot DR24 schema, CPU-only policy, model comparison controls and independent evaluation requirements."
+    },
+    {
+      "source": "ALeRCE WKS-02 exact-head audit run 47354306721 and artifact 15853431232",
+      "status": "VERIFIED",
+      "detail": "The current PR #363 head audit completed. Archive SHA-256 matched 427c258d7c53d8709845818add42af71968887f81271b39e568ba7e384952878. Validator status STRUCTURE_VALID_REVIEW_REQUIRED; training approval NOT_GRANTED."
+    },
+    {
+      "source": "CI run 47354306773 and JUnit artifact 15853235009",
+      "status": "VERIFIED",
+      "detail": "Inspected the test report. The run had 890 passed, 14 skipped and 9 warnings. All 14 skipped tests were classified by their recorded skip reason."
+    },
+    {
+      "source": "Windows workflow run 47354306746",
+      "status": "VERIFIED",
+      "detail": "Hosted Windows build, frozen self-test, GUI smoke, installer build and silent install/uninstall passed. Bounded live DR24 smoke and artifact upload were skipped by explicit workflow conditions."
+    },
+    {
+      "source": "User-provided compute environment",
+      "status": "VERIFIED",
+      "detail": "Laptop Intel UHD 620; desktop GTX 1050 Ti 4 GB; optional MoLab RTX 6000 96 GB. Current scientific plan remains CPU-only; no GPU was used."
+    },
+    {
+      "source": "Gaia DR4 official ESA release documentation and Chornay et al. (2026), arXiv:2612.02893",
+      "status": "VERIFIED",
+      "detail": "Read-only source prequalification recorded. Gaia DR4 is a candidate weak-label source; its training labels are literature-derived, its published classifier scores are not ground truth, the taxonomy/features differ from ZTF, and training approval remains NOT_GRANTED."
+    },
+    {
+      "source": "Commercial data-rights audit for StarEmbed, Gaia DR4, ZTF public DR24, LEAVES and DESI DR1 (2026-12-05)",
+      "status": "VERIFIED",
+      "detail": "StarEmbed ZTF_40k declares MIT in its HF dataset card, but the upstream Catalina VizieR record has no visible dataset-specific licence and the licence chain for the composite is not established. The StarEmbed paper says DR23 while its public preparation script points to DR14; the split builder is class-stratified but not source-group-aware. Gaia DR4 is CC BY-NC 3.0 IGO and ESA requires prior authorisation for commercial use. ZTF public data at IRSA have no usage restrictions, but DR24 also contains private-survey products. DESI DR1 is CC BY 4.0 with commercial reuse permitted, but its STAR/GALAXY/QSO labels do not map to the 15-class variable/transient taxonomy. No dataset was downloaded and no model was trained."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "research/alpha-preview6-grouped-engine-20261204",
+    "base_commit": "56f502f70e82eaa03c36dc8fa58c643a27da4917",
+    "head_commit_before_cycle_record": "5e149d28d740ffde98180dda4ff155fe5cada6dc",
+    "scientific_baseline": "v0.2.0 unchanged; frozen 42-feature contract, model configuration and class order were not modified",
+    "desktop_baseline": "Preview 5.5 UI unchanged"
+  },
+  "expected_improvement": [
+    "Add LightGBM as a separate Preview 6 model family without replacing or changing the frozen v0.2.0 XGBoost engine.",
+    "Add deterministic CPU-only XGBoost and LightGBM estimator factories.",
+    "Add source-group-aware stratified folds, group-leakage checks, explicit class order and a canonical split SHA-256.",
+    "Require approved cohort, rights, identity, taxonomy, split, calibration and independent-test declarations before model fitting.",
+    "Use synthetic fixtures only to test software behavior; do not train on unapproved astronomical data.",
+    "Remove avoidable NumPy and single-class balanced-accuracy warnings without changing their intended outputs.",
+    "Verify canonical dataset-content, ordered feature-schema and taxonomy hashes at run time, in addition to the source artifact and grouped split hashes.",
+    "Restrict OOF fitting to a training/model-selection cohort and require separate locked calibration and independent-test manifests.",
+    "Compare XGBoost and LightGBM on identical grouped folds and report paired fold metrics without automatically selecting a winner.",
+    "Enable LightGBM row subsampling explicitly with subsample_freq=1.",
+    "Preserve the submitted six-month worksheet. Record WKS-14 as documentary-only and do not invent calendar month assignments."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The software CI passed 902 tests with 14 skipped, but this lifecycle metric has no defined before/after measurement. The test result is recorded in validation evidence and does not establish scientific correctness."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "No rights-cleared and independently labelled Preview 6 cohort is approved; no astronomical model was trained."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "Deterministic grouped-fold construction and canonical hashes are implemented, but no approved astronomical cohort has been rerun to measure reproducibility."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "No representative independent evaluation population is available."
+      },
+      "runtime": {
+        "status": "NOT_MEASURED",
+        "reason": "No representative CPU/GPU benchmark was run. Current execution remains CPU-only."
+      }
+    },
+    "trade_off": "The experiment engine and tests are implemented on an isolated research branch. Scientific training remains blocked. CPU-only execution follows the current scientific plan; no GPU resources or external compute costs were used."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": true,
+    "blocker": "No approved rights-cleared and identity-qualified labelled cohort is available. StarEmbed commercial rights and upstream Catalina licensing are unresolved; Gaia DR4 requires prior ESA commercial authorisation; DESI DR1 is rights-cleared but its STAR/GALAXY/QSO labels do not satisfy the primary variable/transient taxonomy. No astronomical model was trained.",
+    "evidence": [
+      "CI run 47354306773 completed with 890 passed, 14 skipped and 9 warnings on the prior PR #363 merge ref; this is not validation of the new branch.",
+      "The 14 skips: three data-artifact/cache tests; three opt-in DR24/live-browser tests; seven legacy v1.0 artifact tests; one opt-in Zubercal live test. Every skipped test remains NOT_VERIFIED.",
+      "Windows run 47354306746 passed hosted build and install/uninstall smoke. The bounded live DR24 smoke was NOT_RUN because run_heavy was not enabled. Installer artifact upload was skipped because the PR branch was outside the workflow allow-list.",
+      "ALeRCE WKS-02 audit artifact 15853431232 is attached to run 47354306721. The validator explicitly returns STRUCTURE_VALID_REVIEW_REQUIRED and training_approval NOT_GRANTED.",
+      "New source file src/ztf_classifier/models/preview6_experiments.py adds CPU-only XGBoost/LightGBM factories, grouped folds, source-group leakage checks, split hashing, and a fail-closed approval manifest.",
+      "New tests/test_preview6_experiments.py uses only synthetic fixtures for software tests. It does not represent astronomical model performance.",
+      "Cross-band single-observation variability now returns NaN directly instead of emitting NumPy sample-standard-deviation warnings.",
+      "Validation benchmark balanced accuracy now uses macro recall over the labels present in the test fold to avoid the single-class warning while preserving the metric definition.",
+      "No model training on ALeRCE, StarEmbed, LEAVES, BTS or DR24 was performed. No GPU was used.",
+      "The Preview 6 runner now recomputes canonical dataset-content, ordered feature-schema, taxonomy and grouped split SHA-256 values and rejects mismatches before model fitting.",
+      "Synthetic unit tests now cover mismatched dataset-content, feature-schema, taxonomy and split hashes. These tests are not astronomical validation.",
+      "The OOF runner now rejects calibration or independent-test data roles and requires separate SHA-256 references for those reserved cohorts.",
+      "Synthetic tests cover the training/model-selection role gate and mismatched canonical dataset, feature-schema, taxonomy and split hashes.",
+      "CI run 47369423261: Format Check and Lint passed. Cumulative Lifecycle Gate failed because the cycle record used unsupported metric names software_correctness and performance, and reproducibility used PARTIAL instead of before/after or NOT_MEASURED. The cycle record schema is corrected in the latest commit; the dependent Test Suite was skipped.",
+      "The paired comparison function runs both model families on identical grouped folds and reports fold-level deltas. It does not tune hyperparameters or select a winner.",
+      "LightGBM row subsampling is explicitly enabled with subsample_freq=1.",
+      "The submitted worksheet and WKS-14 acceptance instructions were reviewed. The original blank month table is recorded as a limitation; no calendar schedule or phase dates were invented.",
+      "Latest head commit a0eaeeab9166fd67a32851988320824be061be42 passed CI run 47393567860: 902 passed, 14 skipped.",
+      "CodeQL run 47393567964 and Product Scope Audit run 47393567996 passed.",
+      "Scientific Validation run 47393568061 passed its contract job, but all source-backed jobs were skipped: DR24/ALeRCE evidence, immutable historical ALeRCE verification and source provenance readiness.",
+      "Added a temporal group holdout utility. Groups whose observation window crosses the cutoff are excluded as a whole; this is covered by regression tests.",
+      "Gaia DR4 prequalification document added at docs/scientific/GAIA_DR4_LABEL_SOURCE_PREQUALIFICATION_2026-12-04.md. Official ESA terms permit use with ESA/Gaia/DPAC credit; Chornay et al. document literature-derived labels, prior Gaia catalogue inclusion, 158 Gaia-specific features, class-score calibration limitations and absence of a separate independent validation set. No Gaia data were downloaded and no training was performed.",
+      "Added docs/scientific/STAR_EMBED_COMMERCIAL_RIGHTS_AUDIT_2026-12-05.md to this PR branch. StarEmbed commercial use and training approval remain NOT_CLEARED / NOT_GRANTED.",
+      "Corrected the earlier Gaia DR4 prequalification: the official ESA Gaia licence is CC BY-NC 3.0 IGO; prior authorisation is required before any commercial use, including direct or indirect financial gain. No authorisation exists.",
+      "The StarEmbed paper describes DR23, but the public preparation script references ztf_dr14/ztf_source. The published build_split.py uses class-stratified random splits without source grouping. Reproducibility and leakage approval remain blocked.",
+      "IRSA terms state that most public datasets have no usage restrictions. DR24 contains private-survey products; the project must restrict to public survey data.",
+      "DESI DR1 is explicitly CC BY 4.0 and allows commercial reuse with attribution. It is an auxiliary spectroscopic source-type dataset, not an equivalent label source for the project's 15 variable/transient classes.",
+      "No external rights holder was contacted or awaited for this decision; the audit uses published licence and source documentation. No rights were created or granted by this audit.",
+      "Source-backed Scientific Validation run 47499531414 on main commit 56f502f70e82eaa03c36dc8fa58c643a27da4917: benchmark/lifecycle contracts passed; DR24+ALeRCE source-backed acquisition passed; source provenance readiness passed. Immutable historical ALeRCE reference acquisition was still in progress at the time of this record update.",
+      "Run 47499531414 acquired 150 DR24 Objects Table rows from the official IRSA HATS OID index. Response SHA-256 4cc5827cd077252ceca99af587e4091e5cb5b4e7ca00a45d0d3a07bbfaaa52c7; evidence manifest and query manifest are content-addressed. Returned columns are oid, ra, dec and ngoodobsrel. This is metadata-only and contains no class labels.",
+      "The DR24 smoke sample uses deterministic lexicographic OID selection. All 150 selected OIDs came from one HATS spatial partition (Norder=3, Npix=257). It is suitable for connectivity and schema checks only; it is not a sky-representative sample and must not support coverage or performance claims.",
+      "Run 47499531414 acquired 150 live ALeRCE lc_classifier top-ranked reference outputs. Response SHA-256 5ecdeff0edc52bd7ba920acdf2a28847aa0ed7826d48c15671b1c3db493b8e7d. These are classifier predictions, not ground truth or an independent evaluation set.",
+      "Source provenance probe in run 47499531414 returned HTTP 200 for the official ZTF DR24 documentation endpoint and ALeRCE TAP capabilities endpoint. Reachability and response hashes establish endpoint availability only; they do not establish scientific validation."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The repository has a LightGBM dependency but did not have a dedicated Preview 6 LightGBM training path.",
+      "The frozen v0.2.0 XGBoost trainer uses row-level StratifiedKFold and must not be reused as the new Preview 6 leakage-safe trainer.",
+      "The clean CI checkout does not contain frozen benchmark files or raw detection caches; three artifact-dependent tests therefore skip.",
+      "Live DR24, batch parity, browser and Zubercal tests require explicit opt-in or external source access.",
+      "Seven legacy production-inference tests require a legacy v1.0 artifact or shared inputs that are unavailable; they do not validate a new Preview 6 model.",
+      "The Starlette TestClient deprecation remains because the current lock installs httpx while the optional development dependencies declare httpx2.",
+      "Astropy emits runtime warnings in high-power synthetic Lomb–Scargle false-alarm calculations. The frozen feature definition must not be changed without an independent numerical check.",
+      "The cumulative lifecycle gate rejected this cycle record because it used unsupported metric names and a PARTIAL reproducibility status without before/after values. The record is being corrected to use the lifecycle contract's supported metric names and NOT_MEASURED status.",
+      "StarEmbed's MIT dataset-card declaration does not establish the upstream rights chain for the embedded Catalina CSDR1 catalogue. The Catalina VizieR record has no visible dataset-specific licence identifier.",
+      "The StarEmbed paper's stated ZTF DR23 provenance conflicts with the public preparation script's DR14 source URL, and its split builder does not group records by physical source ID.",
+      "Gaia DR4 is non-commercial under CC BY-NC 3.0 IGO unless prior ESA commercial authorisation is obtained; the earlier prequalification note did not distinguish non-commercial openness from commercial permission."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "LightGBM is appropriate as a second experimental model family, not as a replacement for XGBoost or the v0.2.0 baseline.",
+      "Both model families must use identical source-approved cohorts, feature schema, taxonomy, group folds and evaluation boundaries.",
+      "Preview 6's 56-slot DR24-native path must remain separate from the frozen 42-feature v0.2.0 contract.",
+      "Every source group must remain wholly inside one fold. Group/class conflicts and insufficient group counts must stop the experiment.",
+      "Calibration, abstention, OOD, astrophysical anomaly detection, SHAP and independent evaluation require separate validation evidence.",
+      "The current CPU-only policy remains appropriate until a measured workload justifies GPU use. Hardware availability alone is not a scientific reason to use GPU.",
+      "Synthetic model runs are software smoke tests only; they must never be reported as astronomical performance.",
+      "The approval manifest binds the exact ordered feature list, class order, canonical sample/group/label/feature content and fold assignments; the source artifact SHA-256 remains a separate provenance field.",
+      "OOF model-selection must not ingest calibration or independent-test rows. The new runner requires a TRAINING_MODEL_SELECTION_ONLY role and separate locked manifest hashes for reserved cohorts.",
+      "WKS-14 is documentary-only. Preserve the submitted four-phase worksheet and record deviations; do not invent phase start/end months or create a replacement internal schedule.",
+      "The final Preview 6 acceptance manifest keeps all 15 work-package claims in scope. WKS-11, WKS-12, WKS-13 and WKS-15 are deferred until Phase Alpha passes; they are not removed from final scope.",
+      "A temporal holdout must assign every sample from a source group to one role; if the group crosses the cutoff, exclude the whole group to avoid temporal leakage.",
+      "The temporal holdout utility is a software foundation only; it has not been applied to an approved astronomical training cohort.",
+      "Gaia DR4 is a candidate public weak-label source for cross-survey analysis, not an independent ground-truth set. Keep Gaia catalogue labels, Gaia classifier outputs and independent spectroscopic confirmations separate.",
+      "Gaia DR4 uses a different 158-feature schema and a different 36-class published taxonomy; do not map its feature values into the frozen ZTF v0.2.0 42-feature contract or force taxonomy equivalence.",
+      "A deterministic ZTF–Gaia match audit with proper-motion propagation, uncertainty-aware matching, ambiguity handling and object-group leakage controls is required before cohort approval.",
+      "A licence tag on a composite dataset repository does not establish rights to third-party components. Record the licence claim, rights holder, upstream source licence and permitted activity separately.",
+      "StarEmbed is not approved for commercial training: Catalina's dataset-specific VizieR licence is not displayed, the upstream grant chain is unverified, the paper/script DR23-vs-DR14 provenance differs, and the published split builder is not group-aware.",
+      "Gaia DR4 is CC BY-NC 3.0 IGO. Do not use it in a commercial model or product without prior ESA authorisation/licence; attribution alone is insufficient.",
+      "Use only public-survey DR24 products under IRSA public-data terms. Do not ingest private-survey observations merely because they are present in the same release.",
+      "DESI DR1's CC BY 4.0 terms permit commercial reuse with attribution, but its broad spectroscopic object classes do not satisfy the project's variable/transient class taxonomy.",
+      "The 2026-12-05 source-backed run proves that the IRSA DR24 HATS adapter and live ALeRCE TAP adapter can retrieve bounded, content-addressed responses. The DR24 150-row sample is lexicographic and confined to one Norder=3/Npix=257 partition; it is not representative.",
+      "The live ALeRCE 150-row sample is an ordered classifier-output reference. It cannot serve as ground truth, training labels or independent evaluation."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "Rerun the latest PR #367 CI after correcting the lifecycle cycle record and worksheet documentation.",
+      "Verify the grouped XGBoost/LightGBM synthetic tests, warning fixes, package build and dependency audit.",
+      "Review the new experiment engine for class-order, group-split, paired-fold and probability-column correctness.",
+      "Run the three artifact-dependent tests in a controlled environment with pinned source artifacts.",
+      "Run the bounded live DR24 smoke on the exact candidate build and retain the evidence artifact.",
+      "Resolve Starlette/httpx2 dependency-lock compatibility through a tested lock update.",
+      "Validate Astropy Lomb–Scargle false-alarm behavior against an independent numerical reference before changing or suppressing its warnings.",
+      "Qualify and approve an immutable, rights-cleared labelled cohort and source identity map.",
+      "Validate DR24 feature definitions and numerical references before any Preview 6 model comparison.",
+      "Add a prospective time-based holdout and source/survey domain-shift evaluation before making discovery claims.",
+      "Do not train or claim WKS-05 PASS until all training approvals and locked splits are present.",
+      "Apply the temporal group holdout to a rights-cleared, approved cohort and verify the resulting group counts and class coverage.",
+      "Complete and inspect immutable historical-reference acquisition in run 47499531414; do not treat the live DR24/ALeRCE smoke as a qualified labelled cohort.",
+      "Run a deterministic, read-only Gaia DR4–ZTF DR24 cross-match pilot and document positional uncertainty, proper-motion propagation, unmatched/ambiguous rates and the source-level evidence type before reconsidering WKS-02.",
+      "Obtain or locate an authoritative dataset-specific licence for Catalina CSDR1 and establish the StarEmbed publisher's rights to license the composite before reconsidering commercial training.",
+      "Reconcile StarEmbed's DR23 paper provenance with the DR14 URL in the public preparation script using pinned source artifacts and generation manifests.",
+      "Re-run StarEmbed duplicate-ID and train/validation/test group-overlap checks against exact pinned files; the public split builder is not source-group-aware.",
+      "Keep Gaia DR4 and Gaia-derived labels out of commercial training unless a prior ESA commercial authorisation/licence is recorded.",
+      "Restrict all DR24 ingestion to public-survey products and record filters that exclude private-survey data.",
+      "Replace the first-150 lexicographic DR24 smoke subset with a predeclared deterministic sky-stratified sample before using DR24 rows for source-level feature validation."
+    ],
+    "evidence": []
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "Phase Alpha remains the first priority; Phase Beta is deferred.",
+    "Preserve v0.2.0 and the accepted Preview 5.5 UI.",
+    "Keep the new Preview 6 engine separate from the historical XGBoost trainer.",
+    "Do not train on unapproved astronomical sources.",
+    "A green CI run does not establish scientific validity; skipped tests remain NOT_VERIFIED.",
+    "Keep scientific computation CPU-only unless a measured workload and reviewed compute decision justify a change.",
+    "No merge, release, publication or model promotion is authorized by this cycle record."
+  ]
+}
