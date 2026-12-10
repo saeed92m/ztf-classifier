@@ -50,7 +50,8 @@ def test_sha256_json_payload_excludes_only_declared_volatile_top_level_fields():
     assert len(first_digest) == 64
 
 
-class Pixel:    def __init__(self, order: int, pixel: int):
+class Pixel:
+    def __init__(self, order: int, pixel: int):
         self.order = order
         self.pixel = pixel
 
