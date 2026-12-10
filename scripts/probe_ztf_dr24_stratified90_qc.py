@@ -533,10 +533,21 @@ def retrieval_manifest_name(schema_version: str) -> str:
     raise ValueError(f"unsupported DR24 sample schema: {schema_version}")
 
 
-def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
+def run(
+    sample_path: Path,
+    output_dir: Path,
+    *,
+    resume: bool = False,
+) -> dict[str, Any]:
     sample, oids = load_sample(sample_path)
     object_metadata = object_metadata_by_oid(sample)
-    summaries, epochs, retrieval = retrieve_batched(oids, output_dir)
+    sample_sha256 = sha256_file(sample_path)
+    summaries, epochs, retrieval = retrieve_batched(
+        oids,
+        output_dir,
+        sample_sha256=sample_sha256,
+        resume=resume,
+    )
     summaries = enrich_payload_summaries(summaries, sample)
 
     epoch_frame = pd.DataFrame(epochs)
@@ -676,6 +687,12 @@ def run(sample_path: Path, output_dir: Path) -> dict[str, Any]:
         "batch_count": retrieval["batch_count"],
         "batch_statuses": retrieval["batch_statuses"],
         "failed_batches": retrieval["failed_batches"],
+        "catalog_query_count": retrieval["catalog_query_count"],
+        "catalog_query_attempts": retrieval["catalog_query_attempts"],
+        "catalog_compute_seconds": retrieval["catalog_compute_seconds"],
+        "resumed_batch_count": retrieval["resumed_batch_count"],
+        "source_snapshot_consistency": retrieval["source_snapshot_consistency"],
+        "retrieval_method": retrieval["retrieval_method"],
         "epoch_count_mismatch_oids": epoch_count_mismatch_oids,
         "filtercode_filterid_mismatch_oids": filtercode_filterid_mismatch_oids,
         "zero_epoch_oids": zero_epoch_oids,
@@ -733,8 +750,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sample", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Resume only from hash-verified checkpoints for the same sample and code revision.",
+    )
     args = parser.parse_args()
-    manifest = run(args.sample, args.output_dir)
+    manifest = run(args.sample, args.output_dir, resume=args.resume)
     print(
         "requested={requested} returned={returned} missing={missing} epochs={epochs}".format(
             requested=len(manifest["requested_oids"]),
