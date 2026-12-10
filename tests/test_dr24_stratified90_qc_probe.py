@@ -227,7 +227,9 @@ def test_retrieve_batched_uses_bounded_queries_and_writes_checkpoints(
         def id_search(self, *, values):
             self.search_calls.append(values)
             batch = values["objectid"]
-            rows = [_fake_dr24_lightcurve_row(oid) for oid in batch if oid in returned_oids]
+            rows = [
+                _fake_dr24_lightcurve_row(oid) for oid in batch if oid in returned_oids
+            ]
             return SimpleNamespace(compute=lambda: pd.DataFrame(rows))
 
     catalog = FakeCatalog()
