@@ -115,6 +115,7 @@ jobs:
           persist-credentials: false
 
       - name: Download and safely restore the evidence artifact
+        id: restore
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ARCHIVE_URL: ${{ steps.source.outputs.archive_url }}
@@ -235,12 +236,20 @@ jobs:
 
       - name: Verify restored checkpoints are reused without OID batch re-query
         env:
-          GITHUB_SHA: dd5a86da52e50aff15cacda2dd7d3e680f629f2e
-          BEFORE_QUERY_COUNT: ${{ steps.source.outputs.query_count }}
-          BEFORE_QUERY_ATTEMPTS: ${{ steps.source.outputs.query_attempts }}
+          BEFORE_QUERY_COUNT: ${{ steps.restore.outputs.query_count }}
+          BEFORE_QUERY_ATTEMPTS: ${{ steps.restore.outputs.query_attempts }}
         run: |
           set -euo pipefail
-          python scripts/probe_ztf_dr24_stratified90_qc.py \
+          EXPECTED_SOURCE_SHA="dd5a86da52e50aff15cacda2dd7d3e680f629f2e"
+          ACTUAL_CHECKOUT_SHA="$(git rev-parse HEAD)"
+          printf 'Expected acquisition code revision: %s\\n' "$EXPECTED_SOURCE_SHA"
+          printf 'Checked-out code revision: %s\\n' "$ACTUAL_CHECKOUT_SHA"
+          test "$ACTUAL_CHECKOUT_SHA" = "$EXPECTED_SOURCE_SHA"
+          : "${BEFORE_QUERY_COUNT:?restored query count output is missing}"
+          : "${BEFORE_QUERY_ATTEMPTS:?restored query attempts output is missing}"
+          printf 'Restored OID batch query count: %s\\n' "$BEFORE_QUERY_COUNT"
+          printf 'Restored OID batch attempts: %s\\n' "$BEFORE_QUERY_ATTEMPTS"
+          GITHUB_SHA="$EXPECTED_SOURCE_SHA" python scripts/probe_ztf_dr24_stratified90_qc.py \
             --sample reports/dr24_sky_stratified200/dr24_sky_stratified200_sample.json \
             --output-dir reports/dr24_sky_stratified200 \
             --resume
@@ -252,7 +261,10 @@ jobs:
           root = Path("reports/dr24_sky_stratified200")
           progress = json.loads((root / "dr24_retrieval_progress.json").read_text())
           manifest = json.loads((root / "dr24_sky_stratified200_retrieval_manifest.json").read_text())
+          run = json.loads((root / "dr24_retrieval_run.json").read_text())
           before_count = int(os.environ["BEFORE_QUERY_COUNT"])
+          assert run["code_revision"] == "dd5a86da52e50aff15cacda2dd7d3e680f629f2e", "acquisition code revision changed during resume"
+          assert manifest["code_revision"] == run["code_revision"], "manifest/run code revisions differ"
           before_attempts = int(os.environ["BEFORE_QUERY_ATTEMPTS"])
           assert before_count == 20, f"expected 20 prior source queries, got {before_count}"
           assert before_attempts == 20, f"expected 20 prior attempts, got {before_attempts}"
