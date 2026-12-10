@@ -483,7 +483,7 @@ def test_retrieve_batched_resumes_partial_checkpoints_and_queries_only_missing_b
     assert set(progress["completed_batches"]) == {"1", "2"}
     del progress["completed_batches"]["2"]
     progress_path.write_text(
-        json.dumps(progress, indent=2, sort_keys=True) + "\\n",
+        json.dumps(progress, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
     )
     (tmp_path / "retrieval_batches" / "batch_002.json").unlink()
