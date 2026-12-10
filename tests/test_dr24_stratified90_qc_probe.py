@@ -219,9 +219,8 @@ def test_retrieve_batched_uses_one_indexed_query_for_all_processing_batches(
     returned_oids = requested_oids[:-1]
 
     class FakeCatalog:
-        all_columns = set(CATALOG_COLUMNS)
-
         def __init__(self):
+            self.all_columns = set(CATALOG_COLUMNS)
             self.hc_collection = SimpleNamespace(all_indexes={"objectid": object()})
             self.search_calls = []
 
