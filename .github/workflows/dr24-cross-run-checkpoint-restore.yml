@@ -105,6 +105,11 @@ jobs:
               output.write(f"artifact_size={artifact.get('size_in_bytes', 0)}\n")
           PY
 
+      - uses: actions/checkout@v7
+        with:
+          ref: dd5a86da52e50aff15cacda2dd7d3e680f629f2e
+          persist-credentials: false
+
       - name: Download and safely restore the evidence artifact
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -194,11 +199,6 @@ jobs:
               output.write(f"query_count={progress.get('catalog_query_count', -1)}\n")
               output.write(f"query_attempts={progress.get('catalog_query_attempts', -1)}\n")
           PY
-
-      - uses: actions/checkout@v7
-        with:
-          ref: dd5a86da52e50aff15cacda2dd7d3e680f629f2e
-          persist-credentials: false
 
       - uses: actions/setup-python@v7
         with:
