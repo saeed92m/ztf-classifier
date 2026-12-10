@@ -11,8 +11,31 @@ from scripts.probe_ztf_dr24_stratified90_qc import (
     load_sample,
     retrieval_manifest_name,
     retrieve_batched,
+    sample_content_sha256,
     summarize_lightcurve_qc,
 )
+
+
+def test_sample_content_sha256_ignores_generation_time_and_rejects_tampering():
+    sample = {
+        "schema_version": "dr24-sky-stratified-200-lightcurve-sample-v6",
+        "sample_id": "dr24-sample-test",
+        "oid_count": 2,
+        "oids": [101, 102],
+        "created_at_utc": "2026-12-10T10:00:00+00:00",
+    }
+    digest = sample_content_sha256(sample)
+    sample["sample_content_sha256"] = digest
+    regenerated = {
+        **sample,
+        "created_at_utc": "2026-12-10T11:00:00+00:00",
+    }
+
+    assert sample_content_sha256(regenerated) == digest
+
+    tampered = {**regenerated, "oids": [101, 103]}
+    with pytest.raises(ValueError, match="does not match canonical manifest content"):
+        sample_content_sha256(tampered)
 
 
 def test_qc_summary_counts_invalid_errors_flags_and_cadence():
@@ -132,6 +155,7 @@ def test_load_sample_accepts_v4_sky_stratified_manifest(tmp_path):
         "dr24-sky-stratified-200-lightcurve-sample-v3",
         "dr24-sky-stratified-200-lightcurve-sample-v4",
         "dr24-sky-stratified-200-lightcurve-sample-v5",
+        "dr24-sky-stratified-200-lightcurve-sample-v6",
     ],
 )
 def test_sky_stratified_schemas_use_sky_manifest(schema):
@@ -176,6 +200,7 @@ def test_load_sample_accepts_sky_stratified_manifest(tmp_path):
         "dr24-sky-stratified-200-lightcurve-sample-v3",
         "dr24-sky-stratified-200-lightcurve-sample-v4",
         "dr24-sky-stratified-200-lightcurve-sample-v5",
+        "dr24-sky-stratified-200-lightcurve-sample-v6",
     ):
         payload = {
             "schema_version": schema,
