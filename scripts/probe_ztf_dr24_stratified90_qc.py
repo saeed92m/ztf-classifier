@@ -252,6 +252,7 @@ def retrieve_batched(
             "requested_oids",
             "batch_size",
             "batch_count",
+            "runtime",
         ):
             if previous_metadata.get(key) != run_metadata.get(key):
                 raise ValueError(f"Cannot resume: retrieval metadata mismatch for {key}.")
