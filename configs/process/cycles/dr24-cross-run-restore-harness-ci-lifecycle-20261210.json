@@ -56,7 +56,7 @@
     "trade_off": "Adding a machine-readable cycle record preserves repository process integrity. The harness remains manual-only and no external DR24 query is initiated by this change."
   },
   "validation": {
-    "status": "VERIFIED",
+    "status": "NOT_VERIFIED",
     "scientific_gate_affected": false,
     "evidence": [
       "PR #403 CI run 48619972119 completed with failure. Format Check and Lint passed. Cumulative Lifecycle Gate failed at the step 'Require a cycle record for meaningful pull requests'.",
@@ -66,6 +66,7 @@
       "The restore workflow and documentation were fetched from GitHub after commit. They are manual-only, pinned to source run 48599845646 / artifact 16437656004 / source commit dd5a86da52e50aff15cacda2dd7d3e680f629f2e, and do not change the v0.2.0 model baseline.",
       "A static workflow review found that the initial step order restored files into the workspace before actions/checkout. Because checkout cleans untracked workspace files by default, that order could delete the restored checkpoints before resume.",
       "Moved the pinned checkout step before artifact extraction so the restore occurs after checkout cleanup. This is a preventive code correction; the corrected workflow has not yet run.",
+      "A static field and metric-shape check found no missing required fields or unsupported metrics in this record; the repository lifecycle validator on the latest PR head is still pending.",
       "The source-backed restore has not been dispatched. No cross-run checkpoint reuse result is claimed."
     ]
   },
