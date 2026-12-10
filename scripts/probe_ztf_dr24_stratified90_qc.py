@@ -329,21 +329,24 @@ def retrieve_batched(
             query_started = time.monotonic()
             try:
                 result = catalog.id_search(values={"objectid": batch}).compute()
-                if "objectid" not in result.columns:
-                    result = result.reset_index()
-                if "objectid" not in result.columns:
-                    raise ValueError("DR24 id_search result has no objectid column.")
-                if result["objectid"].duplicated().any():
-                    raise ValueError("DR24 returned duplicate objectid rows.")
-                returned = {int(value) for value in result["objectid"].tolist()}
-                unexpected = sorted(returned - set(batch))
-                if unexpected:
-                    raise ValueError(f"DR24 returned unrequested OIDs: {unexpected}")
+                if result.empty:
+                    rows_by_oid = {}
+                else:
+                    if "objectid" not in result.columns:
+                        result = result.reset_index()
+                    if "objectid" not in result.columns:
+                        raise ValueError("DR24 id_search result has no objectid column.")
+                    if result["objectid"].duplicated().any():
+                        raise ValueError("DR24 returned duplicate objectid rows.")
+                    returned = {int(value) for value in result["objectid"].tolist()}
+                    unexpected = sorted(returned - set(batch))
+                    if unexpected:
+                        raise ValueError(f"DR24 returned unrequested OIDs: {unexpected}")
 
-                rows_by_oid = {
-                    int(row["objectid"]): row
-                    for row in result.to_dict(orient="records")
-                }
+                    rows_by_oid = {
+                        int(row["objectid"]): row
+                        for row in result.to_dict(orient="records")
+                    }
                 for oid in batch:
                     row = rows_by_oid.get(int(oid))
                     if row is None:
