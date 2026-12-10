@@ -29,9 +29,11 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from ztf_classifier.reproducibility.checksums import sha256_json_payload
+
 OBJECTS_HATS = "s3://ipac-irsa-ztf/ztf/enhanced/dr24/objects/hats"
 OBJECT_COLUMNS = ("oid", "ra", "dec", "filtercode", "ngoodobsrel")
-SAMPLE_SCHEMA = "dr24-sky-stratified-200-lightcurve-sample-v5"
+SAMPLE_SCHEMA = "dr24-sky-stratified-200-lightcurve-sample-v6"
 TARGET_ORDER = 3
 DEFAULT_SEED = 20261205
 
@@ -461,7 +463,7 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
             "The generated sample does not contain one OID per unique stratum."
         )
 
-    return {
+    manifest = {
         "schema_version": SAMPLE_SCHEMA,
         "sample_id": (
             f"ztf-dr24-equal-area-order{TARGET_ORDER}-{sample_size}-seed{seed}-canonical-arrow-ipc-hash-rank-v5"
@@ -539,6 +541,11 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
         "physical_identity_confirmed": False,
         "scientific_status": ("BOUNDED_SKY_STRATIFIED_DIAGNOSTIC_NOT_COHORT_APPROVAL"),
     }
+    manifest["sample_content_sha256"] = sha256_json_payload(
+        manifest,
+        exclude_top_level_keys=("created_at_utc", "sample_content_sha256"),
+    )
+    return manifest
 
 
 def main() -> int:
