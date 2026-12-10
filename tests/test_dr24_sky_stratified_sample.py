@@ -7,6 +7,8 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
+from ztf_classifier.reproducibility.checksums import sha256_json_payload
+
 from scripts.research.build_dr24_sky_stratified_sample import (
     OBJECT_COLUMNS,
     SAMPLE_SCHEMA,
@@ -19,8 +21,36 @@ from scripts.research.build_dr24_sky_stratified_sample import (
 )
 
 
-class Pixel:
-    def __init__(self, order: int, pixel: int):
+def test_sha256_json_payload_excludes_only_declared_volatile_top_level_fields():
+    first = {
+        "sample_id": "sample-a",
+        "oids": [101, 102],
+        "created_at_utc": "2026-12-10T10:00:00+00:00",
+        "sample_content_sha256": "a" * 64,
+    }
+    second = {
+        **first,
+        "created_at_utc": "2026-12-10T11:00:00+00:00",
+        "sample_content_sha256": "b" * 64,
+    }
+
+    first_digest = sha256_json_payload(
+        first, exclude_top_level_keys=("created_at_utc", "sample_content_sha256"),
+    )
+    second_digest = sha256_json_payload(
+        second, exclude_top_level_keys=("created_at_utc", "sample_content_sha256"),
+    )
+    changed_science = {**second, "oids": [101, 103]}
+    changed_digest = sha256_json_payload(
+        changed_science, exclude_top_level_keys=("created_at_utc", "sample_content_sha256"),
+    )
+
+    assert first_digest == second_digest
+    assert changed_digest != first_digest
+    assert len(first_digest) == 64
+
+
+class Pixel:    def __init__(self, order: int, pixel: int):
         self.order = order
         self.pixel = pixel
 
@@ -256,6 +286,8 @@ def test_build_sample_is_deterministic_and_has_one_oid_per_stratum(monkeypatch):
     assert first["sample_id"].endswith("canonical-arrow-ipc-hash-rank-v5")
     assert first["oids"] == second["oids"]
     assert first["objects"] == second["objects"]
+    assert first["sample_content_sha256"] == second["sample_content_sha256"]
+    assert len(first["sample_content_sha256"]) == 64
     assert len(first["oids"]) == 5
     assert len(set(first["oids"])) == 5
     assert len(first["sampling_design"]["selected_strata"]) == 5
