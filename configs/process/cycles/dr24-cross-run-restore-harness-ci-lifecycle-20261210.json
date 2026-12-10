@@ -22,6 +22,11 @@
       "source": "PR #403 head before this record",
       "status": "VERIFIED",
       "detail": "The harness and its documentation were committed on test/dr24-cross-run-checkpoint-restore-harness at 6688bfca015319a80f8101ffe029b9e45b565129. The PR remained Draft and unmerged."
+    },
+    {
+      "source": "PR #403 restore attempt 48623549041 and uploaded artifact 16444926254",
+      "status": "VERIFIED",
+      "detail": "The restore step failed at retrieval metadata comparison for code_revision. The uploaded artifact contains 20 completed checkpoint files, progress counters catalog_query_count=20 and catalog_query_attempts=20, and dr24_retrieval_run.json records code_revision dd5a86da52e50aff15cacda2dd7d3e680f629f2e. The job log also shows the intended GITHUB_SHA value, but the exact process-level mismatch has not yet been isolated."
     }
   ],
   "baseline": {
@@ -42,11 +47,11 @@
     "metrics": {
       "correctness": {
         "status": "NOT_MEASURED",
-        "reason": "No cross-run restore has run. This record does not claim that checkpoint reuse is correct."
+        "reason": "The cross-run resume step has not passed. Source artifact completeness is verified, but checkpoint reuse and zero re-query are not yet measured."
       },
       "reliability": {
-        "status": "NOT_MEASURED",
-        "reason": "The latest PR CI failed at the cumulative lifecycle policy step; the corrected PR run is pending."
+        "status": "PARTIAL",
+        "reason": "Source identity validation, pinned checkout, artifact download and safe extraction passed in run 48629852267. Dependency installation and the resume verification were still running at the last status check."
       },
       "scientific_validity": {
         "status": "NOT_MEASURED",
@@ -74,7 +79,11 @@
       "The first attempt stopped before checkout, artifact download or resume. No OID retrieval query was executed and no checkpoint reuse result is claimed.",
       "The second isolated-branch run 48623449737 passed all 12 source run/artifact identity checks and completed pinned checkout. Artifact download then failed with HTTP 401 after GitHub redirected the API request to a signed external storage URL.",
       "The download log showed Python urllib followed the cross-host redirect while retaining the Authorization header. The destination rejected that GitHub bearer token. The artifact itself remained available and its identity checks had passed.",
-      "Added a custom HTTPS-only redirect handler that removes Authorization and Cookie headers when the redirect changes scheme/host. The corrected downloader has not yet run."
+      "Added a custom HTTPS-only redirect handler that removes Authorization and Cookie headers when the redirect changes scheme/host. The corrected downloader has not yet run.",
+      "Restore run 48623549041 completed with failure in the resume step after successful source/artifact identity checks, pinned checkout, safe extraction and dependency installation. The traceback is ValueError: Cannot resume: retrieval metadata mismatch for code_revision.",
+      "Artifact 16444926254 was downloaded and inspected. It contains all 20 retrieval_batches/batch_001.json through batch_020.json, 20 completed progress entries, catalog_query_count=20, catalog_query_attempts=20, and source run metadata code_revision dd5a86da52e50aff15cacda2dd7d3e680f629f2e. This confirms checkpoint completeness in the source artifact, not reuse by the restore run.",
+      "The failed restore workflow also had a confirmed harness wiring defect: the extraction step wrote query_count and query_attempts to GITHUB_OUTPUT but had no step id; the verification step incorrectly read steps.source.outputs for those values. This would leave both counters empty even if resume passed.",
+      "Committed a correction on PR #403 branch at c5c68752377313c6c360a0a1fbfdf6b45f0dfb09: assigned id=restore to the extraction step, read counters from steps.restore.outputs, added non-empty guards, asserted checkout HEAD equals the pinned acquisition commit, and passed the intended source SHA directly to the Python process for the resume command. Added post-resume code-revision equality assertions. Runtime verification is pending."
     ]
   },
   "failure_analysis": {
@@ -85,7 +94,9 @@
       "The earlier CI summary described the gate as a lifecycle failure but did not distinguish the passing record-validation step from the failing missing-record policy step.",
       "Static review identified and corrected a workspace-ordering defect: actions/checkout after artifact extraction could clean the untracked restored checkpoints.",
       "The first live harness run failed because the workflow-path assertion expected a branch suffix that GitHub does not include in the workflow-run path field. The API response was inspected directly; branch and SHA are separate fields and remain independently validated.",
-      "The second run failed during artifact download because Python urllib forwarded the GitHub Authorization header across a cross-host redirect to signed external storage. The destination rejected the token with HTTP 401. The downloader now strips Authorization and Cookie on cross-host redirects and rejects non-HTTPS redirects."
+      "The second run failed during artifact download because Python urllib forwarded the GitHub Authorization header across a cross-host redirect to signed external storage. The destination rejected the token with HTTP 401. The downloader now strips Authorization and Cookie on cross-host redirects and rejects non-HTTPS redirects.",
+      "The 48623549041 restore run failed because the resume implementation observed a code_revision mismatch. The source artifact's stored value is verified as dd5a86da52e50aff15cacda2dd7d3e680f629f2e. The workflow log shows the intended value in its step environment, so the exact process-level reason for the mismatch remains NOT_CONFIRMED.",
+      "The restore workflow omitted an id on the artifact-extraction step but attempted to read its outputs through steps.source. This is a confirmed harness defect. The counters would have been empty and the zero-requery assertions could not have been evaluated correctly."
     ]
   },
   "knowledge_extraction": {
@@ -110,7 +121,11 @@
       "Complete safe extraction, checkpoint validation and resume steps.",
       "Verify all 20 checkpoints are reused, no OID batch retrieval query is issued, no batch fails, and output hashes match the source artifact.",
       "Run a separate partial-checkpoint test to verify only unfinished batches are queried and failed batches are retried.",
-      "After required review and merge of PR #403, retain the manual dispatch path for later controlled use."
+      "After required review and merge of PR #403, retain the manual dispatch path for later controlled use.",
+      "Verify run 48629852267 completes after the code_revision process binding and step-output wiring correction.",
+      "Inspect the latest restore artifact and prove resumed_batch_count=20, all 20 checkpoints are retained, failed_batches is empty, and catalog_query_count/catalog_query_attempts remain exactly 20.",
+      "If code_revision mismatch persists, capture and compare process-level GITHUB_SHA, git rev-parse HEAD, restored run metadata, and generated run metadata before changing the resume contract.",
+      "Run a separate partial-checkpoint scenario and verify only unfinished batches are queried; preserve retry behavior for failed batches."
     ],
     "evidence": [
       "PR CI run 48619972119: Format Check and Lint passed; Cumulative Lifecycle Gate failed because this PR did not yet contain a cycle record."
