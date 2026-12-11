@@ -78,5 +78,20 @@
     "Legacy artifacts without a failure-history sidecar must preserve any failed_batches records from progress.",
     "Missing event timestamps in legacy progress remain explicitly unknown.",
     "The v0.2.0 scientific baseline and DR24 sample identity remain unchanged."
-  ]
+  ],
+  "previous_knowledge_consumed": [
+    "The existing DR24 retrieval progress artifact uses schema dr24-retrieval-progress-v4.",
+    "A successful resume previously replaced the current failed_batches list, so prior failure detail was not retained in the final progress artifact.",
+    "The existing retry regression test covered eventual successful resume but did not assert preservation of the earlier failure event.",
+    "The v0.2.0 scientific baseline and the deterministic DR24 sample identity must remain unchanged."
+  ],
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Failure provenance must persist across separate retrieval invocations.",
+      "Retry completion must link to the earlier failed event without implying that all requested OIDs were returned; outcome_status remains explicit.",
+      "Legacy failure records without timestamps must retain an explicitly unknown time state.",
+      "A provenance-only change does not establish live-source reliability, atomic source consistency, physical-source identity or training-cohort approval."
+    ]
+  }
 }
