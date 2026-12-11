@@ -34,6 +34,9 @@ from ztf_classifier.reproducibility.checksums import sha256_json_payload
 OBJECTS_HATS = "s3://ipac-irsa-ztf/ztf/enhanced/dr24/objects/hats"
 OBJECT_COLUMNS = ("oid", "ra", "dec", "filtercode", "ngoodobsrel")
 SAMPLE_SCHEMA = "dr24-sky-stratified-200-lightcurve-sample-v6"
+# Independent version namespaces: manifest structure, sample recipe, and OID hash domain.
+SAMPLE_ID_RECIPE = "canonical-arrow-ipc-hash-rank-v5"
+OID_RANKING_KEY_PREFIX = "ztf-dr24-sample-v4"
 TARGET_ORDER = 3
 DEFAULT_SEED = 20261205
 
@@ -177,7 +180,7 @@ def deterministic_partition_sample(
         writer.write_table(sorted_table)
     content_sha256 = hashlib.sha256(sink.getvalue().to_pybytes()).hexdigest()
 
-    prefix = f"ztf-dr24-sample-v4|{seed}|".encode("ascii")
+    prefix = f"{OID_RANKING_KEY_PREFIX}|{seed}|".encode("ascii")
     selected_position = min(
         range(len(oids)),
         key=lambda position: (
@@ -466,7 +469,7 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
     manifest = {
         "schema_version": SAMPLE_SCHEMA,
         "sample_id": (
-            f"ztf-dr24-equal-area-order{TARGET_ORDER}-{sample_size}-seed{seed}-canonical-arrow-ipc-hash-rank-v5"
+            f"ztf-dr24-equal-area-order{TARGET_ORDER}-{sample_size}-seed{seed}-{SAMPLE_ID_RECIPE}"
         ),
         "created_at_utc": datetime.now(UTC).isoformat(),
         "source": {
@@ -506,7 +509,7 @@ def build_sample(sample_size: int, seed: int) -> dict[str, Any]:
                 "cells and each cell's sorted partition list with the fixed "
                 "seed. For the first partition that returns rows, select the "
                 "OID with the minimum SHA-256 rank of "
-                "ztf-dr24-sample-v4|seed|OID. This selection is independent "
+                f"{OID_RANKING_KEY_PREFIX}|seed|OID. This selection is independent "
                 "of partition row order. Record a SHA-256 fingerprint of the "
                 "OID-sorted Arrow IPC stream for all selected-partition rows."
             ),
