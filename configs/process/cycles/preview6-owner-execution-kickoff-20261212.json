@@ -100,7 +100,8 @@
       "WKS-11 lacks current installer artifact and Owner target-machine acceptance.",
       "WKS-12 and WKS-13 need parity with the accepted model workflow.",
       "WKS-14 and WKS-15 need completed phase-evidence and release documentation.",
-      "No release is authorized by this execution kickoff."
+      "No release is authorized by this execution kickoff.",
+      "WKS-01 source-program provenance is not exposed by the current DR24 adapter; the release must state that it ingests released DR24 products and must not claim Public Survey-only coverage."
     ],
     "evidence": []
   },
@@ -113,8 +114,5 @@
     "Keep CPVS OUT_OF_SCOPE for Preview 6.",
     "Preserve Preview 5.5 and v0.2.0.",
     "No merge, tag, publication or release until the applicable gates pass and separate authorization is given."
-  ],
-  "open_blockers": [
-    "WKS-01 source-program provenance is not exposed by the current DR24 adapter; the release must state that it ingests released DR24 products and must not claim Public Survey-only coverage."
   ]
 }
