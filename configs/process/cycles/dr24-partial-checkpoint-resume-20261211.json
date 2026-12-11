@@ -33,18 +33,16 @@
   "measurement": {
     "metrics": {
       "correctness": {
-        "status": "PASS",
-        "value": "19 checkpoints reused; exactly one missing batch queried once; 20 final checkpoints validated",
-        "evidence": "Workflow run 48761767133; recovery artifact 16509663244"
+        "status": "NOT_MEASURED",
+        "reason": "The cycle schema requires before/after comparison for a measured metric. The observed execution result is recorded in validation evidence; no predeclared quantitative before/after metric was specified."
       },
       "reliability": {
-        "status": "NOT_APPLICABLE",
+        "status": "NOT_MEASURED",
         "reason": "A single controlled recovery test does not estimate reliability across repeated failure modes."
       },
       "reproducibility": {
-        "status": "PASS",
-        "value": "19 of 19 retained source checkpoint SHA-256 values match exactly; batch 2 was re-queried",
-        "evidence": "Source artifact 16437656004 compared directly with recovery artifact 16509663244"
+        "status": "NOT_MEASURED",
+        "reason": "No before/after comparative reproducibility metric was predeclared. Exact checkpoint-hash comparisons are recorded as execution evidence in validation."
       }
     },
     "trade_off": "The test performs one bounded live DR24 batch query for at most 10 OIDs. It does not rerun the full 200-OID acquisition and does not create or modify a training dataset."
@@ -76,10 +74,15 @@
     ]
   },
   "regression": {
-    "status": "VERIFIED",
+    "status": "NOT_VERIFIED",
     "open_blockers": [
       "Failed-batch retry remains a separate untested recovery case.",
+      "Exact-head CI must pass after this lifecycle-schema correction.",
       "PR #403 requires review; keep it Draft and unmerged until review is complete."
+    ],
+    "evidence": [
+      "Partial checkpoint recovery workflow run 48761767133 passed and its artifact was independently inspected.",
+      "Exact-head CI run 48764974515 failed only in the Cumulative Lifecycle Gate because this record used unsupported metric statuses and regression.status=VERIFIED. The validator requires NOT_MEASURED for metrics without before/after fields and regression.status in PASS, FAIL, BLOCKED, or NOT_VERIFIED."
     ]
   },
   "decision": "REVISE",
