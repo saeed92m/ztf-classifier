@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "owner-decision-park-prototype-delivery-20261203",
+  "objective": "Record the binding Project Owner decision that the submitted Park worksheet remains unchanged, the later internal six-month execution schedule is withdrawn, and Preview 6 must implement the worksheet claims in the installed application.",
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "base_branch": "main",
+    "pull_request": 355,
+    "revision": "96e331eff23d1731af7ce98b234fd559d0b6cc5f",
+    "worksheet_id": "AP-02-140503",
+    "owner_decision_date": "2026-12-03"
+  },
+  "previous_knowledge_consumed": [
+    "The submitted worksheet AP-02-140503 remains the controlling acceptance source.",
+    "The Project Owner withdrew the later internal six-month execution schedule on 2026-12-03.",
+    "The worksheet's own four phases and durations remain historical submitted content and must not be rewritten.",
+    "PR #351 owner comment 7374139150 explicitly prohibits merging its schedule as-is and limits WKS-14 to documentary traceability."
+  ],
+  "expected_improvement": [
+    "governance",
+    "documentation_accuracy",
+    "acceptance_traceability"
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": { "status": "NOT_MEASURED" },
+      "reproducibility": { "status": "NOT_MEASURED" },
+      "lifecycle_contract_coverage": { "status": "NOT_MEASURED" }
+    }
+  },
+  "validation": {
+    "status": "PENDING",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "PR #355 adds the binding owner decision to the acceptance target and README.",
+      "The submitted worksheet was re-read directly, including its phase-duration and month-grid tables.",
+      "The worksheet specifies four phases with durations 2, 1, 2 and 1 months, with phase outputs and costs. The month-by-month allocation grid contains no filled start/end assignments.",
+      "The internal six-month execution schedule is not a current execution calendar or progress denominator.",
+      "The actual software and scientific acceptance status must be recorded separately from the worksheet schedule."
+    ],
+    "open_blockers": [
+      "Run exact-head CI and lifecycle checks after adding this cycle record.",
+      "Review the owner-decision wording and verify the updated README and acceptance target on the exact PR head.",
+      "Do not merge PR #351 as-is; review its non-schedule changes separately."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The first PR #355 push triggered the Cumulative Lifecycle Gate, which failed because no machine-readable cycle record was present.",
+      "The submitted worksheet's month grid does not specify phase start/end months, so any detailed internal timeline would add information that the submitted form does not provide."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Preserve the original submitted worksheet and distinguish it from later internal planning documents.",
+      "WKS-14 is documentary traceability to the worksheet's phases, outputs, durations and recorded deviations; it is not a software capability.",
+      "Do not invent phase overlap, start/end months, completion dates, or a progress percentage where the source form does not specify them.",
+      "A withdrawn internal schedule must not remain the active prioritisation or progress framework."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Verify exact-head lifecycle gate after this record is committed.",
+      "Verify no current documentation treats the withdrawn internal schedule as an active project calendar.",
+      "Keep the worksheet source and historical submitted schedule unchanged."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Preview 6 remains a full-worksheet delivery target.",
+    "WKS-14 must preserve the submitted worksheet's own four-phase plan as documentary evidence without creating a new internal execution schedule.",
+    "No acceptance status is inferred from a schedule or from a green CI workflow.",
+    "All other WKS claims require real product behavior and exact-release evidence."
+  ]
+}

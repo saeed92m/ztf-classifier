@@ -202,3 +202,27 @@ Do not publish an overall percentage without a fixed, weighted acceptance denomi
 - [Desktop UI framework evaluation](architecture/DESKTOP_UI_FRAMEWORK_EVALUATION.md)
 - [Phase 0 architecture PR](https://github.com/saeed92m/ztf-classifier/pull/335)
 - [Park delivery tracker](https://github.com/saeed92m/ztf-classifier/issues/158)
+
+## Current delivery status — 2026-12-03
+
+The Project Owner has accepted and frozen the Preview 5.5 UI/UX. The current delivery objective is the full set of 15 software claims in worksheet AP-02-140503, implemented in the installable Windows application. A limited Phase 1-only demo is not the final acceptance target.
+
+The later internal six-month execution schedule is withdrawn. Preserve the original worksheet unchanged. WKS-14 is documentary traceability to the worksheet's own phases, durations, outputs and actual deviations. The worksheet's month-by-month phase allocation grid is blank; do not infer dates or overlaps.
+
+No WKS claim is currently fully PASS. The principal blockers are an approved labelled dataset, end-to-end DR24 integration, a new evaluated model, calibration, abstention, anomaly detection, SHAP, independent evaluation, and rights for Park distribution.
+
+See [Preview 6 Status Review — 2026-12-03](acceptance/PREVIEW6_STATUS_REVIEW_2026-12-03.md) and [Owner Decision — 2026-12-03](acceptance/OWNER_DECISION_PARK_PROTOTYPE_DELIVERY_2026-12-03.md).
+
+## Screenshot-derived issue follow-up — 2026-12-03
+
+The screenshot review added two tracked defects after the initial five-Issue repository scan. Current open Issue count is seven:
+- [#357](https://github.com/saeed92m/ztf-classifier/issues/357): redact absolute local paths in Scientific Validation blocker messages while preserving fail-closed behavior.
+- [#358](https://github.com/saeed92m/ztf-classifier/issues/358): require explicit confirmation before downloading an older desktop release.
+
+See [Preview 6 Status Review](acceptance/PREVIEW6_STATUS_REVIEW_2026-12-03.md) for the complete status and priorities.
+
+## Post-review update — 2026-12-03
+
+PR #356 is merged into `main` at `a2dfa305a14f91e9293681730849efadab60fadc`. PR #341 is closed as superseded. Current open portfolio: 7 Issues and 8 Pull Requests. The updated Preview 5.5 Actions artifact is `15736020249` with ZIP SHA-256 `8d94b96310647705849890356411fbbe330910b236087c62d43388036a02c5fb`; it is not a GitHub Release. Source-backed scientific validation jobs and live DR24 smoke were skipped. Preview 6 remains NO-GO.
+
+See [Preview 6 Status Review — 2026-12-03](acceptance/PREVIEW6_STATUS_REVIEW_2026-12-03.md).

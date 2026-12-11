@@ -43,3 +43,11 @@
 - Dated status records are snapshots. Newer verified evidence supersedes older snapshots; historical records are not deleted.
 - A page or document does not establish implementation. Use linked code, test, artifact and acceptance evidence.
 - Never report a test as PASS if it was skipped or not run.
+
+## Current Preview 6 status — 2026-12-03
+
+- [Preview 6 readiness and GitHub portfolio review](acceptance/PREVIEW6_STATUS_REVIEW_2026-12-03.md) — current WKS-01–WKS-15 status, 15+1 decision, open Issues/PRs, blockers and priorities.
+- [Binding owner decision — 2026-12-03](acceptance/OWNER_DECISION_PARK_PROTOTYPE_DELIVERY_2026-12-03.md) — full worksheet delivery and withdrawal of the later internal schedule.
+- [Full worksheet acceptance target](acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md) — controlling software acceptance claims.
+
+The Preview 5.5 UI/UX is owner-accepted and frozen. Preview 6 remains NO-GO until each applicable claim is implemented in the installed application and supported by exact-release evidence.

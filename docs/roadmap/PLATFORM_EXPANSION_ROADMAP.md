@@ -246,3 +246,11 @@ CIN remains design-only. This section does not authorize implementation, storage
 - [PR #332 — workflow scope guard](https://github.com/saeed92m/ztf-classifier/pull/332)
 - [PR #333 — metadata probe correction](https://github.com/saeed92m/ztf-classifier/pull/333)
 - [PR #335 — Phase 0 architecture documents](https://github.com/saeed92m/ztf-classifier/pull/335)
+
+## Binding delivery update — 2026-12-03
+
+The sole active delivery objective is Preview 6: a real, installable Windows product that implements all 15 software claims in the submitted Park worksheet. The later internal six-month execution schedule is withdrawn. The submitted worksheet remains unchanged; its own phase durations and outputs are documentary source material, not a replacement project calendar.
+
+Priority order: (1) finish owner-approved Preview 5.5 UI baseline and exact-head checks; (2) qualify a rights-cleared labelled dataset; (3) complete DR24-to-feature integration; (4) train and independently evaluate a separately versioned model; (5) validate calibration, abstention, anomaly detection and SHAP; (6) integrate GUI/API/batch/report; (7) complete clean Windows acceptance and Park distribution terms.
+
+Do not introduce GPU/NPU compute backends or new language/runtime dependencies before the CPU scientific path is complete. See [Preview 6 Status Review — 2026-12-03](../acceptance/PREVIEW6_STATUS_REVIEW_2026-12-03.md).

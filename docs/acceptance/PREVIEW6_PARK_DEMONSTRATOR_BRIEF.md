@@ -78,3 +78,11 @@ The runtime evidence manifest identifies the exact source commit and records the
 Public distribution requires confirmation of the applicable Park evaluation/distribution terms and the rights for the software and dependencies that are actually shipped. No StarEmbed training data or model is part of this release.
 
 **This brief describes a demonstrator scope. It is not a scientific validation report, a model card, or a certification of classification performance.**
+
+## Superseding owner decision — 2026-12-03
+
+This brief must be read with the full worksheet acceptance target. Preview 6 is not a raw-data-only or feature-only demonstrator. It must implement and demonstrate all 15 software claims in the submitted worksheet within the installed application. The Preview 5.5 UI/UX remains frozen.
+
+The later internal six-month execution schedule is withdrawn. Preserve the original worksheet and its own four-phase record. WKS-14 is documentary; it is not a software feature or an active internal calendar. No WKS claim is PASS without exact-release product evidence.
+
+See [Preview 6 Status Review — 2026-12-03](PREVIEW6_STATUS_REVIEW_2026-12-03.md).
