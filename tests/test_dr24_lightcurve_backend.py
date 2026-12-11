@@ -140,7 +140,6 @@ def test_backend_reports_missing_oids_and_source_provenance() -> None:
     assert result.provenance["epoch_count"] == 2
 
 
-
 def test_backend_rejects_catalog_epoch_count_mismatch() -> None:
     class Collection:
         all_indexes: ClassVar[dict[str, object]] = {"objectid": object()}
