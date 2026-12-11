@@ -470,9 +470,10 @@ def test_retrieve_batched_retries_failed_batches_and_preserves_history(
     assert retry_event["recovered_failure_ids"] == [failure_id]
     assert retry_event["outcome_status"] == "COMPLETE"
     assert len(second["failure_history"]) == 2
-    assert second["failure_history_sha256"] == hashlib.sha256(
-        history_path.read_bytes()
-    ).hexdigest()
+    assert (
+        second["failure_history_sha256"]
+        == hashlib.sha256(history_path.read_bytes()).hexdigest()
+    )
     checkpoint = tmp_path / "retrieval_batches" / "batch_001.json"
     assert checkpoint.is_file()
 
