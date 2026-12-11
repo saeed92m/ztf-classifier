@@ -58,11 +58,20 @@ Both attempts report:
 
 The payload remains raw diagnostic data. No production quality selection, normalization, calibration, training, or inference was performed.
 
-## Version contract issue
+## Version contract clarification — 2026-12-11
 
-The sample manifest declares schema `dr24-sky-stratified-200-lightcurve-sample-v6`, while `sample_id` ends in `canonical-arrow-ipc-hash-rank-v5`. The unit test explicitly expects the v5 suffix. The OID ranking key uses a separate literal `ztf-dr24-sample-v4`.
+The implementation uses three independent version namespaces. They identify different contracts and must not be forced to share one version number:
 
-The current implementation does not document whether these are independent versions for the serialization schema, sample recipe identifier, and ranking-key format. Do not rename the sample ID or change the hash contract until that versioning rule is defined. Add a regression test for the documented rule when resolved.
+| Identifier | Current value | Contract it versions | Compatibility rule |
+|---|---|---|---|
+| `schema_version` | `dr24-sky-stratified-200-lightcurve-sample-v6` | Serialized sample-manifest structure and field semantics | Change only when the manifest schema changes. |
+| `sample_id` recipe tag | `canonical-arrow-ipc-hash-rank-v5` | Named end-to-end sampling recipe: canonical partition ordering, seeded selection, SHA-256 OID ranking, and selected-partition Arrow IPC fingerprinting | Change only when the sampling recipe changes in a way that should create a distinct sample identity. |
+| OID ranking-key prefix | `ztf-dr24-sample-v4` | Hash domain separator used in `SHA256(prefix + seed + OID)` | Keep fixed to preserve existing OID ranking. A change alters ranking and requires a new, separately audited sample. |
+
+The manifest schema, recipe tag, and hash-domain prefix are separate version axes. Their numeric suffixes do not imply a shared release sequence or direct version equality.
+
+The code now names these values as separate constants and the regression suite pins each value. This is a contract clarification only: it preserves the emitted schema value, sample ID, ranking prefix, OID order, and existing content hashes. It does not regenerate or replace historical evidence.
+
 
 ## Limitations and acceptance
 
