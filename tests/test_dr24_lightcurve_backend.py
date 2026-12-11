@@ -52,8 +52,14 @@ def test_backend_requires_objectid_index() -> None:
 
     class Catalog:
         all_columns: ClassVar[set[str]] = {
-            "objectid", "filterid", "fieldid", "rcid", "objra", "objdec",
-            "nepochs", "lightcurve",
+            "objectid",
+            "filterid",
+            "fieldid",
+            "rcid",
+            "objra",
+            "objdec",
+            "nepochs",
+            "lightcurve",
         }
         hc_collection: ClassVar[Collection] = Collection()
 
@@ -93,8 +99,14 @@ def test_backend_reports_missing_oids_and_source_provenance() -> None:
 
     class Catalog:
         all_columns: ClassVar[set[str]] = {
-            "objectid", "filterid", "fieldid", "rcid", "objra", "objdec",
-            "nepochs", "lightcurve",
+            "objectid",
+            "filterid",
+            "fieldid",
+            "rcid",
+            "objra",
+            "objdec",
+            "nepochs",
+            "lightcurve",
         }
         hc_collection: ClassVar[Collection] = Collection()
 
@@ -102,9 +114,9 @@ def test_backend_reports_missing_oids_and_source_provenance() -> None:
             assert values == {"objectid": [123, 456]}
             return Query()
 
-    result = DR24LightcurveBackend(
-        lambda *_args, **_kwargs: Catalog()
-    ).acquire(DR24LightcurveRequest((123, 456)))
+    result = DR24LightcurveBackend(lambda *_args, **_kwargs: Catalog()).acquire(
+        DR24LightcurveRequest((123, 456))
+    )
 
     assert len(result.records) == 1
     assert result.records[0].objectid == 123
@@ -160,8 +172,14 @@ def test_backend_rejects_catalog_epoch_count_mismatch() -> None:
 
     class Catalog:
         all_columns: ClassVar[set[str]] = {
-            "objectid", "filterid", "fieldid", "rcid", "objra", "objdec",
-            "nepochs", "lightcurve",
+            "objectid",
+            "filterid",
+            "fieldid",
+            "rcid",
+            "objra",
+            "objdec",
+            "nepochs",
+            "lightcurve",
         }
         hc_collection: ClassVar[Collection] = Collection()
 
@@ -223,8 +241,14 @@ def test_backend_rejects_invalid_catalog_identity_metadata(
 
     class Catalog:
         all_columns: ClassVar[set[str]] = {
-            "objectid", "filterid", "fieldid", "rcid", "objra", "objdec",
-            "nepochs", "lightcurve",
+            "objectid",
+            "filterid",
+            "fieldid",
+            "rcid",
+            "objra",
+            "objdec",
+            "nepochs",
+            "lightcurve",
         }
         hc_collection: ClassVar[Collection] = Collection()
 
