@@ -56,7 +56,14 @@ def evaluate_release_gate(
         try:
             manifest = registry.load(benchmark_id)
         except (FileNotFoundError, TypeError, ValueError) as exc:
-            message = f"manifest unavailable: {exc}"
+            if isinstance(exc, FileNotFoundError):
+                # Do not expose machine-specific paths in UI/API blockers.
+                message = (
+                    "manifest unavailable: file missing "
+                    f"(resource_key=benchmark_registry/{benchmark_id})"
+                )
+            else:
+                message = f"manifest unavailable: {exc}"
             blockers.append(f"{benchmark_id}: {message}")
             if benchmark_id in PRODUCT_BENCHMARKS:
                 product_blockers.append(f"{benchmark_id}: {message}")
@@ -82,8 +89,18 @@ def evaluate_release_gate(
         if report_path.is_file():
             try:
                 report = json.loads(report_path.read_text(encoding="utf-8"))
-            except (OSError, json.JSONDecodeError) as exc:
-                manifest_blockers.append(f"invalid evidence report: {exc}")
+            except OSError as exc:
+                manifest_blockers.append(
+                    "invalid evidence report: "
+                    f"file unreadable (error_type={type(exc).__name__}) "
+                    f"(resource_key=benchmark_evidence/{benchmark_id}/benchmark_result.json)"
+                )
+            except json.JSONDecodeError as exc:
+                manifest_blockers.append(
+                    "invalid evidence report: "
+                    f"{exc.msg} (line={exc.lineno}, column={exc.colno}) "
+                    f"(resource_key=benchmark_evidence/{benchmark_id}/benchmark_result.json)"
+                )
         else:
             manifest_blockers.append("benchmark evidence report is missing")
 
@@ -217,7 +234,14 @@ def _evidence_blockers(benchmark_id: str, evidence_root: Path) -> list[str]:
             if evidence.immutable and evidence.benchmark_id == benchmark_id:
                 valid = True
         except (OSError, ValueError, json.JSONDecodeError) as exc:
-            errors.append(f"{evidence_path.name}: invalid evidence manifest: {exc}")
+            if isinstance(exc, OSError):
+                detail = f"file unreadable (error_type={type(exc).__name__})"
+            else:
+                detail = str(exc)
+            errors.append(
+                f"{evidence_path.name}: invalid evidence manifest: {detail} "
+                f"(resource_key=benchmark_evidence/{benchmark_id}/{evidence_path.name})"
+            )
 
     if not valid:
         errors.append("no valid immutable evidence manifest was found")

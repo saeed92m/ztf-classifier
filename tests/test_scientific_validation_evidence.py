@@ -95,6 +95,41 @@ def test_manifest_detects_mutation(tmp_path):
     assert any("hash mismatch" in error for error in manifest.verify(tmp_path))
 
 
+@pytest.mark.parametrize(
+    ("artifact_path", "account_marker"),
+    [
+        (
+            r"C:\Users\PrivateUser\AppData\Local\ZTF\missing.bin",
+            "PrivateUser",
+        ),
+        (
+            "/home/private-user/.local/share/ztf/missing.bin",
+            "private-user",
+        ),
+    ],
+)
+def test_verify_redacts_absolute_artifact_paths(
+    tmp_path, artifact_path, account_marker
+):
+    manifest = EvidenceManifest(
+        "star_embed_ztf_40k",
+        "star_embed_ztf_40k",
+        "2026-05 dataset snapshot",
+        "2026-09-25T20:00:00Z",
+        "test",
+        (EvidenceArtifact(artifact_path, "0" * 64, 1, "source_snapshot"),),
+    )
+
+    errors = manifest.verify(tmp_path)
+    rendered = json.dumps(errors)
+
+    assert account_marker not in rendered
+    assert (
+        "artifact missing: resource_key="
+        "benchmark_evidence/star_embed_ztf_40k/artifact/0"
+    ) in rendered
+
+
 def test_manifest_rejects_source_version_drift():
     with pytest.raises(ValueError, match="source version mismatch"):
         EvidenceManifest.from_dict(
