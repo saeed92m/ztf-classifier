@@ -1,0 +1,201 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "phase-alpha-dr24-native-feature-independent-audit-20261206",
+  "objective": "Record the exact evidence from the 129-OID DR24 native-feature pilot, independently recompute basic feature values from the pinned raw epochs, and add an independent Lomb-Scargle reference check. Keep scientific statuses partial or blocked where worksheet evidence is incomplete.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "PR #376 workflow 47573483953 artifact 15955561220",
+      "status": "VERIFIED",
+      "detail": "Inspected the native feature output, diagnostics, evaluation manifest and source hashes for 129 OIDs and 258 QC-policy runs."
+    },
+    {
+      "source": "PR #376 source artifact 15946711240",
+      "status": "VERIFIED",
+      "detail": "Reopened the pinned raw lightcurve archive and independently checked the 52,347 epoch rows."
+    },
+    {
+      "source": "PR #363 workflow artifact 15844802155",
+      "status": "VERIFIED",
+      "detail": "Reopened the ALeRCE source audit and identity crossmatch evidence; training approval remains NOT_GRANTED."
+    },
+    {
+      "source": "Independent NumPy/Pandas raw-to-feature comparison",
+      "status": "VERIFIED",
+      "detail": "Recomputed 22 basic statistics and cadence features from raw epochs for 251 eligible OID-policy rows; all 5,522 scalar comparisons matched within rtol=2e-10 and atol=2e-12."
+    },
+    {
+      "source": "PR #376 commit 2f3a6e4cd88f340bd6091c0b85296459be03533c",
+      "status": "VERIFIED",
+      "detail": "Added an independent SciPy weighted floating-mean Lomb-Scargle audit for one deterministic eligible OID per source class and both QC policies; exact-head source-backed execution is pending."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "research/phase-alpha-think-tank-review-20261205",
+    "base_commit": "56f502f70e82eaa03c36dc8fa58c643a27da4917",
+    "pull_request": 372,
+    "cross_reference_pull_requests": [
+      376,
+      380,
+      363
+    ],
+    "scientific_baseline": "v0.2.0 preserved; no 42-feature schema, benchmark, model, class order, or historical cutoff changed.",
+    "desktop_baseline": "Preview 5.5 unchanged.",
+    "head_commit_before_cycle_record": "ea2fb6c13c88b9a04debc554eafbc1169a715fd6"
+  },
+  "expected_improvement": [
+    "Record an independent numerical check of the bounded DR24 native-feature pilot.",
+    "Make the feature reference audit reproducible in exact-head CI.",
+    "Keep WKS-01, WKS-02, WKS-03 and WKS-04 statuses aligned with the actual evidence.",
+    "Preserve the distinction between OID-level diagnostic data and independently identified astrophysical sources."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "All 5,522 independently recomputed basic-feature and sampling-interval values match across 251 eligible OID-policy rows. The periodicity reference audit has been added but has not yet completed on the pinned real-data artifact. The recorded absolute scientific measurements are in measurement.metrics_detail; no before/after delta is claimed in this cycle."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "The original 129-OID source retrieval was repeated with identical raw epoch, payload-summary, QC-summary and returned-OID content hashes. The newly added independent numerical audit has not yet completed in exact-head CI. The recorded absolute scientific measurements are in measurement.metrics_detail; no before/after delta is claimed in this cycle."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "This is a bounded diagnostic set with 129 OIDs from 41 catalogue source IDs and nine classes. Physical-source identity, source grouping, production QC policy and labelled cohort approval are not established. The recorded absolute scientific measurements are in measurement.metrics_detail; no before/after delta is claimed in this cycle."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "The 129-OID class-stratified pilot does not represent the DR24 population and does not measure survey-wide selection bias. The recorded absolute scientific measurements are in measurement.metrics_detail; no before/after delta is claimed in this cycle."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "The fixed 129-OID retrieval completed twice with matching source payload content. The separate 200-cell spatial sampler remains under repeatability validation. The recorded absolute scientific measurements are in measurement.metrics_detail; no before/after delta is claimed in this cycle."
+      }
+    },
+    "metrics_detail": {
+      "source_lightcurve_artifact_id": 15946711240,
+      "source_lightcurve_artifact_sha256": "3da31936abe7170c442d4845a83377ad70d14e92e730825f94ff6e1f74d027f6",
+      "source_candidates_artifact_id": 15459359384,
+      "source_candidates_archive_sha256": "72a3c88c325bd81a46ef9890434ee696ba32a9d4da0f13c6f84cba47c6f26f7a",
+      "candidate_csv_sha256": "586fd71159409b95275446673ae8cf8f21addfdf1f89fe69d12aa1ebdb4309f1",
+      "raw_epochs_csv_sha256": "922033b22542c5831c1c514a7b687fee0df86373ae81db1fd78896e153d2e80d",
+      "feature_output_csv_sha256": "ff508fdf3a9d4c1543183c449fa7a8961a7db13d712920cf85d52aad0cc2feb5",
+      "feature_output_artifact_id": 15955561220,
+      "feature_output_zip_sha256": "daea4a95484c66f588b86e6a4671183e50f155eb121e1402cc246f39e024ce3d",
+      "requested_oids": 129,
+      "returned_oids": 129,
+      "missing_oids": 0,
+      "retrieval_batches": 13,
+      "raw_epoch_rows": 52347,
+      "distinct_catalogue_source_ids": 41,
+      "source_classes": 9,
+      "native_feature_schema": "ztf-dr24-native-feature-v1",
+      "feature_slots": 56,
+      "feature_runs": 258,
+      "quality_policies": [
+        "strict_clean",
+        "likely_usable"
+      ],
+      "basic_feature_audit": {
+        "eligible_oid_policy_rows": 251,
+        "ineligible_basic_rows": 7,
+        "features_per_row": 22,
+        "scalar_comparisons": 5522,
+        "mismatches": 0,
+        "relative_tolerance": 2e-10,
+        "absolute_tolerance": 2e-12
+      },
+      "periodicity_reference_audit": {
+        "method": "SciPy weighted floating-mean Lomb-Scargle reference compared with Astropy output",
+        "planned_source_classes": 9,
+        "planned_qc_policy_runs": 18,
+        "checked_fields": [
+          "best_period_days",
+          "best_frequency",
+          "best_power",
+          "minimum_period_days",
+          "maximum_period_days"
+        ],
+        "false_alarm_probability_checked": false,
+        "exact_head_source_backed_run": 47586518485,
+        "artifact_id": 15961122528,
+        "artifact_sha256": "4a9b82ed186f3ed2f460931cb5b4356fe519a16d0737eda1128d588e852e2254",
+        "audit_json_sha256": "c187b4d584398ef6e12119b801ee95af4b022fe95f4a95ede05b771a57183d06",
+        "checked_run_count": 18,
+        "mismatch_count": 0
+      },
+      "feature_null_fraction_approx": 0.528,
+      "source_identity_confirmed": false,
+      "source_grouping_applied": false,
+      "classification_status": "NOT_EVALUATED",
+      "model_training_performed": false
+    },
+    "trade_off": "The independent NumPy audit adds numerical evidence without changing the model schema or QC policy. The SciPy periodicity reference adds a separate implementation, but it does not yet test false-alarm probability. The sample remains class-stratified and OID-level."
+  },
+  "validation": {
+    "status": "BLOCKED",
+    "scientific_gate_affected": true,
+    "blocker": "WKS-02 has no approved labelled DR24 cohort, physical-source grouping and leakage-safe split. WKS-04 periodicity checks remain pending exact-head execution. The 129-OID feature matrix has a filter-specific schema with about 52.8% null values and is not approved for model input.",
+    "evidence": [
+      "Two fixed-sample 129-OID acquisitions returned the same 129 OIDs and 52,347 epoch rows; raw epoch CSV, payload summary, QC summary and returned-OID list hashes match.",
+      "Independent raw-to-feature audit recomputed 22 basic/cadence values for 251 eligible OID-policy rows: 5,522 comparisons, zero mismatches.",
+      "The 129 OIDs map to 41 catalogue source IDs across nine classes; they are not 129 independent astrophysical sources.",
+      "36/41 catalogue source groups contain both filters; five groups have one filter only. The OID feature matrix remains filter-specific.",
+      "QC policy sensitivity differs for 33/129 OIDs; maximum selected-epoch delta is 246. Policies remain diagnostic, not production-approved.",
+      "No classification, model inference, training or physical-source identity confirmation was performed.",
+      "The source qualification audit records 123,496 ALeRCE labelled objects and 15 catalogue classes. 117,587 nonempty namespaced source/id_source pairs exist; 5,699 pairs map to multiple OIDs and have zero cross-class conflicts. These are conservative catalogue grouping keys, not confirmed physical identities.",
+      "The 100-object DR24 positional audit returned 1,332 candidate OID rows; 88/100 sampled objects had at least one candidate within 1 arcsec. This is diagnostic only and does not prove physical identity.",
+      "The ALeRCE source audit remains STRUCTURE_VALID_REVIEW_REQUIRED and training_approval=NOT_GRANTED.",
+      "The exact-head SciPy periodicity reference audit completed for 18 OID-policy runs with zero mismatches in the five checked fields. False-alarm probability and other untested feature families remain outside this result."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The 129-object candidate set contains OID-level, filter-specific records and cannot be treated as an independent astrophysical-source cohort.",
+      "The filter-specific feature schema intentionally leaves the opposite-filter feature slots null.",
+      "The source identity pilot is positional and lacks the evidence required to confirm physical sources.",
+      "The initial basic-feature workflow did not include a separate raw-to-output numerical audit; this cycle adds one."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "The raw DR24 epoch payload can be used to independently recompute basic photometric and cadence features without importing the project feature backend.",
+      "The fixed 129-OID retrieval path is repeatable for the pinned candidate OID list.",
+      "Numerical agreement on basic features does not establish periodicity correctness, QC policy suitability, physical identity or model validity.",
+      "Catalogue namespace/id_source pairs can be used as conservative leakage-group candidates only if their limitations remain explicit.",
+      "No model training should occur until WKS-02 and the source-group split are accepted."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Review the completed exact-head source-backed feature audit (run 47586518485, artifact 15961122528); extend independent checks beyond the 22 basic/cadence outputs and 18 periodicity runs, including false-alarm probability if accepted by WKS-04.",
+      "Run the deterministic 200-cell sample after the sampler schema and workflow checks are aligned; verify same-seed OID manifests and per-partition candidate-set hashes across independent acquisitions.",
+      "Complete the source identity adjudication and inclusion/exclusion ledger for the labelled cohort.",
+      "Approve the source-group split before any model training.",
+      "Complete independent evaluation of all remaining periodicity features, including false-alarm probability or document the exact excluded scope.",
+      "Validate QC policy sensitivity by source class, filter, cadence, magnitude and observation count.",
+      "Do not promote WKS-01, WKS-02, WKS-03 or WKS-04 to PASS on this cycle."
+    ],
+    "evidence": [
+      "PR #376 contains scripts/experimental/validate_dr24_native_basic_features.py and tests/test_dr24_native_features.py for the independent numerical audit; run 47586518485 was executing at the time this record was prepared.",
+      "PR #376 contains an independent SciPy periodogram audit for one deterministic OID per eligible class under both QC policies; exact-head source-backed results remain pending.",
+      "PR #380 contains row-order-invariant OID sampling with seeded SHA-256 ranking and regression tests; its source-backed run 47585928199 was still processing the catalogue when this record was prepared.",
+      "Exact-head source-backed DR24 feature workflow 47586518485 completed successfully on PR #376 commit 2f3a6e4cd88f340bd6091c0b85296459be03533c.",
+      "Uploaded artifact 15961122528 has ZIP SHA-256 4a9b82ed186f3ed2f460931cb5b4356fe519a16d0737eda1128d588e852e2254; audit JSON SHA-256 c187b4d584398ef6e12119b801ee95af4b022fe95f4a95ede05b771a57183d06.",
+      "Independent NumPy audit: 5,522 scalar comparisons over 251 eligible OID-policy rows, 22 basic/cadence outputs, zero mismatches; seven rows below the 10-epoch basic-feature threshold.",
+      "Independent SciPy weighted floating-mean Lomb-Scargle audit: 18 OID-policy runs (one selected OID per source class under both QC policies), zero mismatches for best period, frequency, power, minimum period and maximum period. False-alarm probability was not independently checked."
+    ]
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "Phase Alpha remains open until the required acceptance evidence is complete.",
+    "Do not train on an unapproved labelled cohort.",
+    "Keep source catalogue IDs, DR24 OIDs and physical astrophysical-source identity as separate concepts.",
+    "Preserve raw epochs, native HMJD, native photometry and raw quality flags.",
+    "Do not promote diagnostic QC rules to production eligibility rules without sensitivity evidence.",
+    "No merge, release, tag, baseline change or main-branch modification is made by this cycle."
+  ]
+}

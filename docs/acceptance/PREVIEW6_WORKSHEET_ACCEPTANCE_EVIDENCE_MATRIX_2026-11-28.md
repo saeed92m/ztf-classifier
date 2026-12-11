@@ -1023,3 +1023,47 @@ No epoch exceeds MJD 59830 (DR14 cutoff) or 60614 (DR23 cutoff). The range is co
 CSDR1 labels are catalogue labels, not per-object spectroscopic confirmations. The dataset card declares MIT, but rights review remains open. No model training or evaluation was performed.
 
 **WKS-02 remains DEVELOPMENT_PLAN and is not a Preview 6 release blocker.** The dataset and any model trained from it are excluded from Preview 6. This separate audit does not change the release profile or the frozen v0.2.0 baseline.
+
+## Current Owner-Mission Acceptance Update — 2026-12-06
+
+**Controlling source:** the submitted Park worksheet AP-02-140503, `261007-091750-354.docx`. This document remains unchanged. WKS-01–WKS-15 are internal traceability aliases mapped to the worksheet; they are not labels printed in the original form. The 2026-12-06 Owner Mission Order requires Phase Alpha A0–A12 first, Phase Beta after Alpha exit, then final acceptance against all WKS items. It supersedes earlier Preview 6-only scope restrictions where they conflict.
+
+### Current WKS status
+
+| ID | Worksheet claim / source section | Status | Current verified evidence | Remaining acceptance gap |
+|---|---|---|---|---|
+| WKS-01 | Public ZTF DR24 light-curve ingestion — 2-4, 2-10 | PARTIAL | Main run [47548653762](https://github.com/saeed92m/ztf-classifier/actions/runs/47548653762): 5/5 OIDs, 2,069 epochs, zero missing OIDs; catalogue epoch counts matched. PR #376: 129 OIDs and 52,347 epochs with 129/129 payload counts matched. | The 200-OID sky-stratified run [47634131903](https://github.com/saeed92m/ztf-classifier/actions/runs/47634131903) failed during full-lightcurve acquisition and produced no artifact; logs are unavailable. A v3 manifest-name defect has been fixed on PR #385, but exact-head CI is pending. No representative source-backed population sample is accepted. |
+| WKS-02 | Traceable data management and labelled public data — 2-10 | BLOCKED | ALeRCE audit artifact 16005168367: 123,496 rows, 15 classes, no blank labels or exact duplicate rows; 5,699 namespaced source-ID pairs map to multiple DR24 OIDs. LEAVES audit records 81 ASASSN-V label conflicts. | No approved labelled cohort. ALeRCE exact numeric ID fidelity is NOT_VERIFIED (261 rows/258 tokens unresolved after a Gaia TAP 503 batch). StarEmbed lineage/rights remain unresolved; BTS reuse terms remain unverified. |
+| WKS-03 | Preprocessing and QC for irregular/noisy light curves — 2-6, 2-10 | PARTIAL | Raw DR24 HMJD and photometry were preserved in bounded probes. PR #376 compared strict-clean and likely-usable policies on 129 OIDs. | 33/129 OIDs changed selected epochs/features between policies. No production QC policy is approved. Time/photometry semantics, flags, missingness and selection effects require complete validation. |
+| WKS-04 | Scientific feature engineering — 2-6, 2-10 | PARTIAL | Frozen v0.2.0 schema has 42 features. DR24 experimental schema has 56 slots. | Keep schemas separate. The 129-OID experiment has about 52.8% null feature slots. Independent numerical reference validation and feature-by-feature unit/missingness tests remain incomplete. |
+| WKS-05 | XGBoost/LightGBM classification and initial evaluation — 2-6, 2-10 | BLOCKED for accepted cohort | Three-seed seven-class StarEmbed experiment exists: XGBoost Macro F1 0.7871 ± 0.0068; LightGBM 0.7829 ± 0.0025. | StarEmbed is not an approved 15-class cohort; source lineage and upstream rights remain unresolved. No accepted 15-class model comparison exists. Train only after A5 and A6 pass. |
+| WKS-06 | Calibrated confidence and uncertainty — 2-4, 2-6, 2-10 | PARTIAL — experimental only | StarEmbed temperature calibration and conformal coverage results exist. | RRd class-conditional coverage is weak. No calibration evidence on an approved cohort/model. |
+| WKS-07 | Abstention when evidence is insufficient — 2-4, 2-6, 2-10 | PARTIAL — experimental only | StarEmbed selective coverage/risk measurements exist. | No accepted coverage-risk curve, per-class risk or operational abstention policy on an approved cohort. |
+| WKS-08 | Anomaly detection — 2-4, 2-6, 2-10 | NOT MET | StarEmbed OOD ROC-AUC is weak (0.628–0.638). | OOD detection is not astrophysical anomaly discovery. A distinct anomaly hypothesis, evaluation population, method and validation are absent. |
+| WKS-09 | Explainability, including SHAP — 2-6, 2-7, 2-10 | PARTIAL — experimental only | StarEmbed SHAP rank stability 0.9979–0.9990; additivity error below 8.2e-6. | These are experimental model results, not accepted-model explanations. Sanity, perturbation, subgroup and scientific-interpretation checks remain. |
+| WKS-10 | Independent, leakage-aware scientific evaluation — 2-6, 2-10 | BLOCKED | Group-safe StarEmbed split experiments exist. | No approved cohort, independent cross-survey holdout or independent astrophysical truth. No full independent evaluation report. |
+| WKS-11 | Installable application and analytical dashboard — 2-5, 2-10 | PARTIAL | Preview 5.5 was installed and its UI/UX accepted by the Owner. Hosted Windows installer/build checks exist in prior workflow artifacts. | The latest GitHub Release remains `desktop-v0.1.0-preview.5`; Preview 5.5 is an accepted local/workflow-artifact baseline, not the latest GitHub Release. The installed product does not yet execute the accepted end-to-end scientific workflow. Clean-machine Park acceptance remains outstanding. |
+| WKS-12 | API and batch processing — 2-5, 2-10 | PARTIAL | Local API and raw DR24 batch retrieval contracts exist; bounded 2-OID and 5-OID retrieval probes succeeded. | GUI/API/Batch do not yet invoke the same accepted model, calibration, abstention and anomaly pipeline. End-to-end consistency and job lifecycle evidence remain. |
+| WKS-13 | Reports and exports — 2-5, 2-10 | PARTIAL | Report and JSON export infrastructure exists. | No accepted model/anomaly/SHAP results are available to populate a complete scientific report. Provenance and limitations must be attached to the final persisted analysis. |
+| WKS-14 | Four phases and six-month delivery plan — 4-1, 4-2 | PARTIAL | Worksheet 4-1 specifies four phases of 2, 1, 2 and 1 months (six months total). PR #386 drafts a four-phase evidence crosswalk. | The month-by-month grid in 4-2 is blank. Do not invent start dates, overlaps or named responsibilities. Phase output completion remains unverified. |
+| WKS-15 | Documentation and commercialization preparation — 4-1; cross-cutting 2-11 | PARTIAL | User/developer/API/installation/release documents exist in part. PR #387 drafts the documentation and commercialization crosswalk. | Full documentation and registration evidence are incomplete. Section 2-11 marks activity permit, e-Namad, R&D permit and software registration as required/selected; the form itself is not proof that certificates have been issued. Data rights, distribution terms and NO-GO release conditions remain. |
+
+### Cross-cutting worksheet obligations
+
+1. **Section 2-11 — permits and product-release requirements:** track the activity permit, e-Namad, R&D permit and software registration separately. The checked boxes in the submitted worksheet are owner-declared requirements, not proof of issuance. Record certificate number, issuing authority, validity and evidence when available.
+2. **Section 4-1 — phase outputs:** preserve the four phases, their submitted names, durations, budgets and outputs. A phase is not complete because its name appears in a plan.
+3. **Section 4-2 — schedule:** the submitted month grid is blank. Do not infer dates or overlaps. WKS-14 remains PARTIAL until the Owner supplies or approves the missing schedule details.
+4. **CPVS:** the 11,602/11,604 candidate discrepancy remains a separate scientific audit under the Owner's 2026-12-02 decision. It is not a Preview 6 acceptance blocker if excluded by the official worksheet. Do not claim it is resolved.
+5. **Preview 5.5 UI/UX:** preserve the Owner-accepted interface baseline. A UI acceptance does not prove scientific workflow acceptance.
+
+### Current execution and release decision
+
+- Main: `71ff2db08a21cab533a42497ad01ba257988609b`.
+- 423 branches; 363 PR records; 28 open PRs (22 Draft); 188 merged; 147 closed without merge; 9 open issues.
+- Main CI, CodeQL and Product Scope Audit passed. Main Scientific Validation passed only its benchmark/lifecycle contract; DR24/ALeRCE source-backed evidence, immutable historical ALeRCE and source-provenance jobs were SKIPPED.
+- PR #372 contains the current Alpha gate matrix and 16-role internal review; its exact-head CI is still in progress.
+- PR #385 contains the v3 manifest-name regression fix and manual-only heavy-workflow trigger; exact-head CI is still in progress. One heavy run started before the trigger change and remains in progress.
+- PR #388 exact-head ALeRCE audit is still in progress; the previous audit artifact is not final.
+- No WKS item is PASS. No Phase Alpha exit, Beta implementation, Preview 6 release or scientific acceptance is claimed.
+
+**Release decision: NO-GO.** Do not publish or distribute Preview 6 until every applicable WKS item has operational evidence, exact-head CI and Windows acceptance pass, scientific gates pass, and required Park distribution terms are approved.
