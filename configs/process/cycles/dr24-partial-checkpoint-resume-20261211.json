@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "dr24-partial-checkpoint-resume-20261211",
+  "objective": "Validate partial DR24 checkpoint recovery on an isolated test branch. Remove exactly one completed batch checkpoint from a verified source artifact, resume the same pinned acquisition revision, and measure whether only the missing batch is queried while all other checkpoints are reused.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "PR #403 cross-run restore run 48629852267",
+      "status": "VERIFIED",
+      "detail": "A full 20-checkpoint artifact restore passed. The resume operation reused all 20 checkpoints with unchanged catalog_query_count=20 and catalog_query_attempts=20. This does not test a partial checkpoint set."
+    },
+    {
+      "source": "PR #402 acquisition revision dd5a86da52e50aff15cacda2dd7d3e680f629f2e",
+      "status": "VERIFIED",
+      "detail": "The retrieval implementation validates checkpoint hashes, requested OIDs, sample content, catalog schema and code revision. A missing checkpoint without a completed progress entry is eligible for a bounded query on explicit resume."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "base_branch": "main",
+    "base_commit": "57802a32b3390d39984fd112013b6ef8b0e63fbf",
+    "branch": "test/dr24-cross-run-checkpoint-restore-harness",
+    "source_commit": "dd5a86da52e50aff15cacda2dd7d3e680f629f2e",
+    "source_run": 48599845646,
+    "source_artifact": 16437656004,
+    "pull_request": 403
+  },
+  "expected_improvement": [
+    "Prove partial checkpoint recovery with a source-backed artifact rather than unit tests alone.",
+    "Verify that 19 completed batches are reused and exactly one missing batch is queried.",
+    "Preserve bounded batch size, exact source revision, sample identity and checkpoint hash checks.",
+    "Keep the test isolated from main, production data, model artifacts and scientific acceptance criteria."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The partial-checkpoint source-backed workflow has not yet completed."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "No comparative reliability measure is defined for this single recovery test."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "The partial recovery result is pending; this test does not estimate population or model reproducibility."
+      }
+    },
+    "trade_off": "The test performs one bounded live DR24 batch query for at most 10 OIDs. It does not rerun the full 200-OID acquisition and does not create or modify a training dataset."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Static inspection confirmed that the acquisition code requires explicit resume, checks the code revision and source schema, validates checkpoint SHA-256 values, and queries only batches without a valid checkpoint.",
+      "The workflow will remove exactly batch_002.json and its matching completed_batches entry from a temporary extraction of the source artifact. The original GitHub artifact remains unchanged.",
+      "Runtime acceptance requires resumed_batch_count=19, catalog_query_count=21, catalog_query_attempts=21, 20 final checkpoints, no failed batches, and a completed batch-2 status."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The previous live restore test covered only the all-checkpoints-complete case. Partial recovery and failed-batch retry were not measured."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "VERIFIED",
+    "findings": [
+      "The complete-checkpoint restore result cannot be generalized to partial recovery.",
+      "The implementation's resume loop distinguishes a checkpoint with a matching progress record from a missing batch. A missing checkpoint and missing completed_batches entry lead to the bounded retrieval path.",
+      "The workflow must verify the exact query-counter delta. A successful process exit alone is not sufficient evidence that only the missing batch was queried."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Run the isolated partial-checkpoint workflow and inspect the uploaded evidence artifact.",
+      "Verify that 19 checkpoints are reused and exactly one bounded query/attempt is added.",
+      "Keep failed-batch retry as a separate test until it is executed and verified.",
+      "Run exact-head PR CI after adding the workflow and cycle record."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Do not treat complete-checkpoint restore as proof of partial recovery.",
+    "Do not change source identity, schema, checkpoint hashes or query acceptance criteria to make the test pass.",
+    "A partial recovery pass does not prove atomic DR24 snapshot consistency, physical-source identity, training-cohort approval, model validity or Preview 6 acceptance.",
+    "Keep PR #403 Draft and unmerged pending exact-head review."
+  ]
+}
