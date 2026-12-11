@@ -180,3 +180,33 @@ Primary source: [ZTF DR24 Release Notes, Sections 2, 3 and 10](https://irsa.ipac
 - Use `ngoodobsrel` as a released-data reachability filter, not as evidence that the underlying reference-catalogue metrics use only public-program observations.
 
 This clarification does not make DR24 access non-public. It prevents a false statement about the original observing program and keeps the release lineage auditable.
+
+
+## 9. ALeRCE endpoint status and labelled-data boundary
+
+The project does **not** use a raw direct PostgreSQL connection to ALeRCE.
+
+Verified repository contracts:
+- `pyproject.toml` pins the official `alerce==2.3.1` Python client.
+- The application adapter calls the client `query_objects()` method for object acquisition.
+- The reference benchmark uses the TAP endpoint `https://tap.alerce.online/tap`, the `ztf` schema, a deterministic query capped at 150 rows, and `reference_only: true`.
+- The current ALeRCE migration guide says that the direct database connection was frozen on 2026-07-07 and is expected to be removed around October 2026. The API and current Python client are unaffected. TAP is the recommended path for SQL-style queries. For ZTF tables, the guide says to use schema `ztf`; the ZTF tables in `alerce_tap` were not yet ready at the time of the guide.
+
+Official migration guide: [ALeRCE — Accessing data through TAP](https://science.alerce.online/services/accessing-data-tap/).  
+TAP endpoint and schema metadata: [ALeRCE TAP](https://tap.alerce.online/tap).
+
+### Frozen ALeRCE labelled dataset
+
+Zenodo record 4279623 is an openly accessible 1.1 GB archive. It contains the ALeRCE light-curve classifier labelled set, associated features and classifier outputs, with data through 2020-06-09. The published classifier uses 15 classes. Its labelled set was assembled from several upstream catalogues, including TNS, MILLIQUAS, Oh et al., Roma-BZCAT, SIMBAD, ASAS-SN, CRTS, LINEAR and Gaia DR2.
+
+Sources:
+- [Zenodo 4279623](https://zenodo.org/records/4279623)
+- [Sánchez-Sáez et al. 2021 — Table 1 and labelled-set definition](https://doi.org/10.3847/1538-3881/abd5c1)
+- [ALeRCE classifier taxonomy](https://science.alerce.online/alerce-pipeline/)
+
+**Rights and scientific boundary:**
+- The Zenodo record is open-access. This alone does not clear all upstream catalogue terms or commercial redistribution rights.
+- Keep the per-source rights review in WKS-02. Do not treat the archive as a rights-cleared production training cohort until those terms are verified.
+- ALeRCE live predictions remain a reference-system output, not independent ground truth.
+- Do not use the historical ALeRCE output probabilities as labels for a new production model without a separate, approved scientific protocol.
+- Keep the frozen 2020 benchmark separate from live ALeRCE monitoring and record exact dataset hashes and taxonomy versions for any future use.
