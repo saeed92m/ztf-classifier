@@ -113,7 +113,7 @@ def test_backend_reports_missing_oids_and_source_provenance() -> None:
     survey_program = result.provenance["survey_program_provenance"]
     assert survey_program["value"] is None
     assert survey_program["status"] == "NOT_EXPOSED_BY_CURRENT_QUERY_SCHEMA"
-    assert "must not infer" in survey_program["note"].lower()
+    assert "do not infer" in survey_program["note"].lower()
     interpretation = result.provenance["interpretation"]
     assert "UNKNOWN" in interpretation["survey_program"]
     assert "not be inferred from filterid" in interpretation["survey_program"]
