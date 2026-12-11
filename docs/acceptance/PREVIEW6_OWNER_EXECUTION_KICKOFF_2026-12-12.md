@@ -157,3 +157,26 @@ Release remains NO-GO until:
 - release notes, upgrade/install instructions, limitations, licensing and applicable distribution conditions are documented.
 
 No deadline or completion percentage is asserted by this kickoff. Completion is measured by acceptance evidence, not by elapsed time or number of open PRs.
+
+
+## 8. DR24 public-release semantics and provenance boundary
+
+The term **Public Data Release 24** must not be interpreted as **Public Survey-only observations**.
+
+The official DR24 release notes state:
+- Program ID 1 identifies Public Survey single-exposure products in g and r.
+- Program IDs 2 and 3 identify Private Survey products in g, r and i that entered DR24 after the applicable proprietary period.
+- DR24's Objects Table includes seed sources based on reference-image catalogs built from all observing programs.
+- `ngoodobsrel` and `nobsrel` count epochs included in the DR24 released light-curve holdings. `ngoodobs` and `nobs` can include unreleased epochs from all programs.
+- The collapsed metrics in the Objects Table can use unreleased epochs from all programs.
+
+Primary source: [ZTF DR24 Release Notes, Sections 2, 3 and 10](https://irsa.ipac.caltech.edu/data/ZTF/docs/releases/dr24/ztf_release_notes_dr24.pdf).
+
+**Execution consequence:** the current WKS-01 source target is the publicly accessible DR24 release product, not a claim that every returned observation originated in the Public Survey. The current bounded adapter records object ID, filter ID, field ID, readout-channel ID, coordinates, epoch count and native epoch data; it does not carry an explicit Program ID in its current returned-record contract. Therefore:
+- Do not claim Public Survey-only provenance for this workflow.
+- Preserve the DR24 release identity and every available native field/filter/epoch attribute.
+- Where the survey program cannot be determined from the returned product, record it as UNKNOWN; do not infer it from filter ID.
+- If the product requirement later narrows to Program ID 1 only, implement and validate a source-backed program filter before making that claim.
+- Use `ngoodobsrel` as a released-data reachability filter, not as evidence that the underlying reference-catalogue metrics use only public-program observations.
+
+This clarification does not make DR24 access non-public. It prevents a false statement about the original observing program and keeps the release lineage auditable.
