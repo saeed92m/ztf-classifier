@@ -663,3 +663,44 @@ def test_retry_with_missing_oids_does_not_resolve_prior_failure(tmp_path, monkey
     assert calls["count"] == 2
     final_history = json.loads(history_path.read_text(encoding="utf-8"))
     assert final_history == history
+
+
+def test_resume_rejects_failure_history_from_another_sample(tmp_path, monkeypatch):
+    requested_oids = [701]
+
+    class FakeCatalog:
+        def __init__(self):
+            self.all_columns = set(CATALOG_COLUMNS)
+            self.hc_collection = SimpleNamespace(all_indexes={"objectid": object()})
+
+        def id_search(self, *, values):
+            raise RuntimeError("temporary source error")
+
+    monkeypatch.setitem(
+        sys.modules,
+        "lsdb",
+        SimpleNamespace(open_catalog=lambda *args, **kwargs: FakeCatalog()),
+    )
+    retrieve_batched(
+        requested_oids,
+        tmp_path,
+        max_attempts=1,
+        sample_content_sha256="1" * 64,
+    )
+
+    history_path = tmp_path / "dr24_retrieval_failure_history.json"
+    history = json.loads(history_path.read_text(encoding="utf-8"))
+    history["events"][0]["sample_content_sha256"] = "2" * 64
+    history_path.write_text(
+        json.dumps(history, indent=2, sort_keys=True) + "\\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="failure history sample mismatch"):
+        retrieve_batched(
+            requested_oids,
+            tmp_path,
+            max_attempts=1,
+            sample_content_sha256="1" * 64,
+            resume=True,
+        )
