@@ -111,7 +111,6 @@
     "Do not change the original worksheet or invent monthly phase allocations.",
     "Deliver the post-Phase-1 Windows build for Owner testing.",
     "Use only free, publicly accessible data and compute.",
-    "Keep CPVS OUT_OF_SCOPE for Preview 6.",
     "Preserve Preview 5.5 and v0.2.0.",
     "No merge, tag, publication or release until the applicable gates pass and separate authorization is given."
   ]
