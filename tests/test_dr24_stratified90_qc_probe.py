@@ -1,3 +1,4 @@
+import hashlib
 import json
 import sys
 from types import SimpleNamespace
@@ -400,7 +401,9 @@ def test_retrieve_batched_rejects_modified_checkpoint_on_resume(tmp_path, monkey
         )
 
 
-def test_retrieve_batched_retries_failed_batches_during_resume(tmp_path, monkeypatch):
+def test_retrieve_batched_retries_failed_batches_and_preserves_history(
+    tmp_path, monkeypatch
+):
     requested_oids = [401]
     calls = {"count": 0}
 
@@ -429,7 +432,20 @@ def test_retrieve_batched_retries_failed_batches_during_resume(tmp_path, monkeyp
     )
     assert first_summaries == []
     assert len(first["failed_batches"]) == 1
+    assert first["catalog_query_count"] == 1
+    assert first["catalog_query_attempts"] == 1
     assert not (tmp_path / "retrieval_batches" / "batch_001.json").exists()
+
+    history_path = tmp_path / "dr24_retrieval_failure_history.json"
+    first_history = json.loads(history_path.read_text(encoding="utf-8"))
+    assert first_history["schema_version"] == "dr24-retrieval-failure-history-v1"
+    assert len(first_history["events"]) == 1
+    failure_event = first_history["events"][0]
+    assert failure_event["event_type"] == "BATCH_FAILED"
+    assert failure_event["batch_index"] == 1
+    assert failure_event["requested_oids"] == requested_oids
+    assert failure_event["error_type"] == "RuntimeError"
+    failure_id = failure_event["event_id"]
 
     second_summaries, _, second = retrieve_batched(
         requested_oids,
@@ -440,7 +456,79 @@ def test_retrieve_batched_retries_failed_batches_during_resume(tmp_path, monkeyp
     )
     assert len(second_summaries) == 1
     assert second["failed_batches"] == []
+    assert second["catalog_query_count"] == 2
+    assert second["catalog_query_attempts"] == 2
+    assert second["batch_statuses"][0]["status"] == "COMPLETE"
     assert calls["count"] == 2
+
+    final_history = json.loads(history_path.read_text(encoding="utf-8"))
+    assert [event["event_type"] for event in final_history["events"]] == [
+        "BATCH_FAILED",
+        "BATCH_RETRY_COMPLETED",
+    ]
+    retry_event = final_history["events"][1]
+    assert retry_event["recovered_failure_ids"] == [failure_id]
+    assert retry_event["outcome_status"] == "COMPLETE"
+    assert len(second["failure_history"]) == 2
+    assert second["failure_history_sha256"] == hashlib.sha256(
+        history_path.read_bytes()
+    ).hexdigest()
+    checkpoint = tmp_path / "retrieval_batches" / "batch_001.json"
+    assert checkpoint.is_file()
+
+
+def test_retrieve_batched_migrates_legacy_failed_batch_history_on_resume(
+    tmp_path, monkeypatch
+):
+    requested_oids = [402]
+    calls = {"count": 0}
+
+    class FakeCatalog:
+        def __init__(self):
+            self.all_columns = set(CATALOG_COLUMNS)
+            self.hc_collection = SimpleNamespace(all_indexes={"objectid": object()})
+
+        def id_search(self, *, values):
+            calls["count"] += 1
+            if calls["count"] == 1:
+                raise RuntimeError("legacy temporary source error")
+            rows = [_fake_dr24_lightcurve_row(oid) for oid in values["objectid"]]
+            return SimpleNamespace(compute=lambda: pd.DataFrame(rows))
+
+    monkeypatch.setitem(
+        sys.modules,
+        "lsdb",
+        SimpleNamespace(open_catalog=lambda *args, **kwargs: FakeCatalog()),
+    )
+    _, _, first = retrieve_batched(
+        requested_oids,
+        tmp_path,
+        max_attempts=1,
+        sample_content_sha256="e" * 64,
+    )
+    assert len(first["failed_batches"]) == 1
+
+    # Simulate a v4 artifact created before the append-only sidecar existed.
+    (tmp_path / "dr24_retrieval_failure_history.json").unlink()
+    second_summaries, _, second = retrieve_batched(
+        requested_oids,
+        tmp_path,
+        max_attempts=1,
+        sample_content_sha256="e" * 64,
+        resume=True,
+    )
+    assert len(second_summaries) == 1
+    assert second["failed_batches"] == []
+    assert calls["count"] == 2
+    events = second["failure_history"]
+    assert [event["event_type"] for event in events] == [
+        "BATCH_FAILED",
+        "BATCH_RETRY_COMPLETED",
+    ]
+    assert events[0]["source"] == "legacy_progress"
+    assert events[0]["occurred_at_utc"] is None
+    assert events[0]["time_status"] == "NOT_RECORDED_IN_LEGACY_PROGRESS"
+    assert events[1]["recovered_failure_ids"] == [events[0]["event_id"]]
 
 
 def test_retrieve_batched_resumes_partial_checkpoints_and_queries_only_missing_batch(
