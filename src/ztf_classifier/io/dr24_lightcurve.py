@@ -19,8 +19,14 @@ import pandas as pd
 DR24_LIGHTCURVES_HATS = "s3://ipac-irsa-ztf/ztf/enhanced/dr24/lc/hats"
 DR24_RELEASE = "DR24"
 CATALOG_COLUMNS = (
-    "objectid", "filterid", "fieldid", "rcid", "objra", "objdec",
-    "nepochs", "lightcurve",
+    "objectid",
+    "filterid",
+    "fieldid",
+    "rcid",
+    "objra",
+    "objdec",
+    "nepochs",
+    "lightcurve",
 )
 PAYLOAD_COLUMNS = ("hmjd", "mag", "magerr", "clrcoeff", "catflags")
 MAX_OIDS_PER_REQUEST = 10
@@ -100,11 +106,7 @@ def _json_scalar(value: Any) -> Any:
 def _positive_objectid(value: Any) -> int:
     """Validate a returned catalog OID without lossy integer coercion."""
     scalar = _json_scalar(value)
-    if (
-        not isinstance(scalar, int)
-        or isinstance(scalar, bool)
-        or scalar <= 0
-    ):
+    if not isinstance(scalar, int) or isinstance(scalar, bool) or scalar <= 0:
         raise DR24AcquisitionError("DR24 returned an invalid objectid value.")
     return scalar
 
@@ -150,8 +152,7 @@ def _catalog_float(
     if not math.isfinite(numeric) or numeric < minimum or above_maximum:
         upper = f"< {maximum}" if maximum_exclusive else f"<= {maximum}"
         raise DR24AcquisitionError(
-            f"DR24 catalog column {column!r} must be within "
-            f"[{minimum}, {upper}]."
+            f"DR24 catalog column {column!r} must be within [{minimum}, {upper}]."
         )
     return numeric
 
@@ -268,9 +269,7 @@ class DR24LightcurveBackend:
                 filterid = _catalog_integer(
                     row["filterid"], column="filterid", minimum=1, maximum=3
                 )
-                fieldid = _catalog_integer(
-                    row["fieldid"], column="fieldid", minimum=1
-                )
+                fieldid = _catalog_integer(row["fieldid"], column="fieldid", minimum=1)
                 rcid = _catalog_integer(
                     row["rcid"], column="rcid", minimum=0, maximum=63
                 )
