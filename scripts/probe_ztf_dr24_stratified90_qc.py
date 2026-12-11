@@ -259,7 +259,10 @@ def _unresolved_failure_ids(
             event_id = str(event["event_id"])
             if event_id not in unresolved:
                 unresolved.append(event_id)
-        elif event.get("event_type") == "BATCH_RETRY_COMPLETED":
+        elif (
+            event.get("event_type") == "BATCH_RETRY_COMPLETED"
+            and event.get("outcome_status") == "COMPLETE"
+        ):
             resolved = set(event.get("recovered_failure_ids", []))
             unresolved = [event_id for event_id in unresolved if event_id not in resolved]
     return sorted(unresolved)
@@ -450,7 +453,10 @@ def retrieve_batched(
             batch_statuses.append(checkpoint["batch_status"])
             resumed_batch_count += 1
             unresolved = _unresolved_failure_ids(failure_history_events, batch_index)
-            if unresolved:
+            checkpoint_status = checkpoint["batch_status"].get("status")
+            # Reusing a checkpoint is not a new retry. It can close earlier
+            # failure events only when that checkpoint accounts for every OID.
+            if unresolved and checkpoint_status == "COMPLETE":
                 recovery_event = {
                     "event_type": "BATCH_RETRY_COMPLETED",
                     "occurred_at_utc": datetime.now(UTC).isoformat(),
@@ -459,8 +465,11 @@ def retrieve_batched(
                     "batch_index": batch_index,
                     "requested_oids": batch,
                     "recovered_failure_ids": unresolved,
+                    "unresolved_failure_ids": [],
+                    "returned_oids": checkpoint["batch_status"].get("returned_oids", []),
+                    "missing_oids": checkpoint["batch_status"].get("missing_oids", []),
                     "recovery_source": "verified_checkpoint_reuse",
-                    "outcome_status": checkpoint["batch_status"].get("status"),
+                    "outcome_status": checkpoint_status,
                     "query_attempt_start": None,
                     "query_attempt_end": None,
                     "attempts": int(checkpoint["batch_status"].get("attempts", 0)),
@@ -617,7 +626,14 @@ def retrieve_batched(
                     "code_revision": code_revision,
                     "batch_index": batch_index,
                     "requested_oids": batch,
-                    "recovered_failure_ids": unresolved,
+                    "recovered_failure_ids": (
+                        unresolved if status["status"] == "COMPLETE" else []
+                    ),
+                    "unresolved_failure_ids": (
+                        [] if status["status"] == "COMPLETE" else unresolved
+                    ),
+                    "returned_oids": sorted(batch_returned),
+                    "missing_oids": batch_missing,
                     "recovery_source": "new_query",
                     "outcome_status": status["status"],
                     "query_attempt_start": catalog_query_attempts - attempts_used + 1,
