@@ -1,3 +1,4 @@
+# Evidence trigger: Owner-authorized, free standard-runner source-backed validation from PR #402 code-equivalent head on 2026-12-12.
 name: DR24 Sky-Stratified 200 Full Lightcurve QC — stable sample-content hash v6
 
 on:
