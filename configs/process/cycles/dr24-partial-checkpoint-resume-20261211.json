@@ -33,27 +33,32 @@
   "measurement": {
     "metrics": {
       "correctness": {
-        "status": "NOT_MEASURED",
-        "reason": "The partial-checkpoint source-backed workflow has not yet completed."
+        "status": "PASS",
+        "value": "19 checkpoints reused; exactly one missing batch queried once; 20 final checkpoints validated",
+        "evidence": "Workflow run 48761767133; recovery artifact 16509663244"
       },
       "reliability": {
-        "status": "NOT_MEASURED",
-        "reason": "No comparative reliability measure is defined for this single recovery test."
+        "status": "NOT_APPLICABLE",
+        "reason": "A single controlled recovery test does not estimate reliability across repeated failure modes."
       },
       "reproducibility": {
-        "status": "NOT_MEASURED",
-        "reason": "The partial recovery result is pending; this test does not estimate population or model reproducibility."
+        "status": "PASS",
+        "value": "19 of 19 retained source checkpoint SHA-256 values match exactly; batch 2 was re-queried",
+        "evidence": "Source artifact 16437656004 compared directly with recovery artifact 16509663244"
       }
     },
     "trade_off": "The test performs one bounded live DR24 batch query for at most 10 OIDs. It does not rerun the full 200-OID acquisition and does not create or modify a training dataset."
   },
   "validation": {
-    "status": "NOT_VERIFIED",
+    "status": "VERIFIED",
     "scientific_gate_affected": false,
     "evidence": [
-      "Static inspection confirmed that the acquisition code requires explicit resume, checks the code revision and source schema, validates checkpoint SHA-256 values, and queries only batches without a valid checkpoint.",
-      "The workflow will remove exactly batch_002.json and its matching completed_batches entry from a temporary extraction of the source artifact. The original GitHub artifact remains unchanged.",
-      "Runtime acceptance requires resumed_batch_count=19, catalog_query_count=21, catalog_query_attempts=21, 20 final checkpoints, no failed batches, and a completed batch-2 status."
+      "Workflow run 48761767133 completed successfully. It reused 19 checkpoints and queried only the deliberately removed batch 2.",
+      "Recovery artifact 16509663244 was downloaded. Its ZIP SHA-256 is a71344518ec7502cbad3af0e6fc71c6d4b39ac13dc1e1c8768ca15cc56725fe4.",
+      "Source artifact 16437656004 was downloaded and its ZIP SHA-256 verified as 89d3d0b8eabb5ad97beaf5607d30fe477abb6fc772a64a10a7cce48290297f54.",
+      "Direct checkpoint-manifest comparison confirmed that all 19 retained checkpoint hashes match the source artifact. Batch 2 has a newly generated checkpoint.",
+      "Final counters: resumed_batch_count=19; catalog_query_count=21; catalog_query_attempts=21; 20 final checkpoints; 200/200 OIDs; zero missing OIDs; zero failed batches; 21,365 epoch rows.",
+      "QC evidence reports zero epoch-count mismatches, zero filtercode/filterid mismatches, zero zero-epoch OIDs and no row filtering."
     ]
   },
   "failure_analysis": {
@@ -71,12 +76,10 @@
     ]
   },
   "regression": {
-    "status": "NOT_VERIFIED",
+    "status": "VERIFIED",
     "open_blockers": [
-      "Run the isolated partial-checkpoint workflow and inspect the uploaded evidence artifact.",
-      "Verify that 19 checkpoints are reused and exactly one bounded query/attempt is added.",
-      "Keep failed-batch retry as a separate test until it is executed and verified.",
-      "Run exact-head PR CI after adding the workflow and cycle record."
+      "Failed-batch retry remains a separate untested recovery case.",
+      "PR #403 requires review; keep it Draft and unmerged until review is complete."
     ]
   },
   "decision": "REVISE",
@@ -84,6 +87,7 @@
     "Do not treat complete-checkpoint restore as proof of partial recovery.",
     "Do not change source identity, schema, checkpoint hashes or query acceptance criteria to make the test pass.",
     "A partial recovery pass does not prove atomic DR24 snapshot consistency, physical-source identity, training-cohort approval, model validity or Preview 6 acceptance.",
-    "Keep PR #403 Draft and unmerged pending exact-head review."
+    "Keep PR #403 Draft and unmerged pending exact-head review.",
+    "Partial checkpoint recovery is verified for one deliberately missing completed batch: 19 checkpoints were reused and exactly one batch was queried once. This does not verify failed-batch retry."
   ]
 }
