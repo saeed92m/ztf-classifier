@@ -9,6 +9,8 @@ import pytest
 
 from scripts.research.build_dr24_sky_stratified_sample import (
     OBJECT_COLUMNS,
+    OID_RANKING_KEY_PREFIX,
+    SAMPLE_ID_RECIPE,
     SAMPLE_SCHEMA,
     available_strata,
     build_sample,
@@ -50,6 +52,15 @@ def test_sha256_json_payload_excludes_only_declared_volatile_top_level_fields():
     assert first_digest == second_digest
     assert changed_digest != first_digest
     assert len(first_digest) == 64
+
+
+def test_sampler_version_namespaces_are_independent_and_stable():
+    # Manifest schema, end-to-end recipe identity, and OID hash domain
+    # version different contracts. Keep their current values independent.
+    assert SAMPLE_SCHEMA == "dr24-sky-stratified-200-lightcurve-sample-v6"
+    assert SAMPLE_ID_RECIPE == "canonical-arrow-ipc-hash-rank-v5"
+    assert OID_RANKING_KEY_PREFIX == "ztf-dr24-sample-v4"
+    assert len({SAMPLE_SCHEMA, SAMPLE_ID_RECIPE, OID_RANKING_KEY_PREFIX}) == 3
 
 
 class Pixel:
@@ -286,7 +297,7 @@ def test_build_sample_is_deterministic_and_has_one_oid_per_stratum(monkeypatch):
     second = build_sample(sample_size=5, seed=20261205)
 
     assert first["schema_version"] == SAMPLE_SCHEMA
-    assert first["sample_id"].endswith("canonical-arrow-ipc-hash-rank-v5")
+    assert first["sample_id"].endswith(SAMPLE_ID_RECIPE)
     assert first["oids"] == second["oids"]
     assert first["objects"] == second["objects"]
     assert first["sample_content_sha256"] == second["sample_content_sha256"]
