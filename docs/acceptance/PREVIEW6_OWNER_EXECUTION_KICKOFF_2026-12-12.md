@@ -21,7 +21,7 @@
    - Total stated duration: 6 months. Total stated budget: 5,500 million IRR.
    The month-by-month grid in Section 4-2 is blank. Do not invent dates, month allocations or phase overlaps. WKS-14 is documentary traceability to the four submitted phases, budgets, outputs and actual deviations. It is not a software feature.
 5. Preserve Preview 5.5 and v0.2.0. Do not alter the frozen 15-class order, 42-feature contract, historical cutoff or model identity to make new data fit.
-6. CPVS research is OUT OF SCOPE for Preview 6. Do not include it in this execution plan, the 15-claim acceptance ledger, the Windows build, the Park demonstration or the release gate.
+6. The execution scope is limited to the submitted AP-02-140503 worksheet and its 15 internal traceability items. Do not add claims that are absent from the controlling worksheet.
 7. GitHub is authoritative for source code, issues, pull requests, CI and release artifacts. Notion is the project knowledge base. Keep both records aligned.
 8. No merge, release, tag, publication or external distribution is part of this kickoff. Those actions remain blocked until the complete acceptance evidence and applicable permissions are verified.
 
