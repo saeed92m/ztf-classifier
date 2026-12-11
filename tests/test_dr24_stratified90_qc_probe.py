@@ -692,7 +692,7 @@ def test_resume_rejects_failure_history_from_another_sample(tmp_path, monkeypatc
     history = json.loads(history_path.read_text(encoding="utf-8"))
     history["events"][0]["sample_content_sha256"] = "2" * 64
     history_path.write_text(
-        json.dumps(history, indent=2, sort_keys=True) + "\\n",
+        json.dumps(history, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
     )
 
