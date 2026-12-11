@@ -4,6 +4,7 @@ This adapter returns source-native measurements. It does not convert HMJD to MJD
 apply a catflags policy, correct magnitudes, merge OIDs, or feed model inference.
 Those operations require separately approved scientific contracts.
 """
+
 from __future__ import annotations
 
 import hashlib
