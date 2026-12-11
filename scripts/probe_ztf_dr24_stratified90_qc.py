@@ -296,6 +296,7 @@ def _load_failure_history(
     return payload
 
 
+# A retry closes prior failures only when the full batch is complete.
 def _unresolved_failure_ids(
     events: list[dict[str, Any]],
     batch_index: int,
