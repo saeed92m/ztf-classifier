@@ -10,6 +10,7 @@ from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 
+import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
@@ -117,6 +118,52 @@ def test_live_dr24_api_matches_verified_hats_payloads(tmp_path: Path) -> None:
         assert feature_payload["selected_epoch_count"] == clean_epoch_count
         assert feature_payload["features"][f"{band}_n_obs"] == float(clean_epoch_count)
         assert feature_payload["features"][f"{other_band}_n_obs"] is None
+
+        # Independently recompute the basic photometric statistics from the
+        # source-native epochs. This checks the live feature output against
+        # direct NumPy calculations, not against the feature implementation.
+        clean_records = [
+            row
+            for row in epochs
+            if int(row["catflags"]) == 0
+            and math.isfinite(float(row["hmjd"]))
+            and math.isfinite(float(row["mag"]))
+            and math.isfinite(float(row["magerr"]))
+            and float(row["magerr"]) > 0
+        ]
+        assert len(clean_records) == clean_epoch_count
+        magnitudes = np.asarray(
+            [float(row["mag"]) for row in clean_records], dtype=np.float64
+        )
+        magnitude_errors = np.asarray(
+            [float(row["magerr"]) for row in clean_records], dtype=np.float64
+        )
+        times = np.asarray(
+            [float(row["hmjd"]) for row in clean_records], dtype=np.float64
+        )
+        median_magnitude = float(np.median(magnitudes))
+        weights = 1.0 / np.square(magnitude_errors)
+        weighted_mean = float(np.sum(weights * magnitudes) / np.sum(weights))
+        residuals = magnitudes - weighted_mean
+        expected_basic_features = {
+            f"{band}_mean_native_mag": float(np.mean(magnitudes)),
+            f"{band}_median_native_mag": median_magnitude,
+            f"{band}_std_native_mag": float(np.std(magnitudes, ddof=1)),
+            f"{band}_weighted_mean_native_mag": weighted_mean,
+            f"{band}_mad_native_mag": float(
+                np.median(np.abs(magnitudes - median_magnitude))
+            ),
+            f"{band}_amplitude_native_mag": float(
+                np.max(magnitudes) - np.min(magnitudes)
+            ),
+            f"{band}_rms_native_mag": float(np.sqrt(np.mean(np.square(residuals)))),
+            f"{band}_baseline_hmjd_days": float(np.max(times) - np.min(times)),
+            f"{band}_n_obs": float(len(magnitudes)),
+        }
+        for feature_name, expected_value in expected_basic_features.items():
+            assert feature_payload["features"][feature_name] == pytest.approx(
+                expected_value, rel=0.0, abs=1e-10
+            )
         assert feature_payload["diagnostics"]["quality_policy"] == "strict_clean"
         assert feature_payload["diagnostics"]["time_conversion_applied"] is False
         assert feature_payload["diagnostics"]["time_semantics"] == (
