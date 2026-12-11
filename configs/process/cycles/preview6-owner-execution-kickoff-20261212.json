@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "preview6-owner-execution-kickoff-20261212",
+  "objective": "Record and enforce the Owner-authorized Preview 6 execution order, full AP-02-140503 acceptance basis, free-resource limit, Windows Owner test boundary, parallel work controls and current evidence without changing the scientific baseline or acceptance criteria.",
+  "previous_knowledge_consumed": [
+    "Official AP-02-140503 worksheet was read from the Owner-uploaded 261007-091750-354.docx. Its Sections 2-10, 2-11, 4-1 and 4-2 remain authoritative.",
+    "PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md defines all 15 WKS acceptance items and exact-release evidence requirements.",
+    "Issue #158 defines the Windows-installable pre-release as the only current product delivery track and records the Owner's full-worksheet decision.",
+    "PR #402 exact head 1095d39d5a0699c81e9774745b1d0aadef171c78: CI 909 passed, 14 skipped, 9 warnings, 82% coverage; source-backed jobs skipped.",
+    "PR #403 exact head 5cf0bf01d97ea2c6c69395aebda0719f7e65aa15: all 8 engineering CI jobs passed; partial checkpoint recovery evidence is limited to one intentionally removed completed-batch checkpoint.",
+    "The 16-role internal review is a simulated role-based technical review, not external expert participation.",
+    "Main revision 57802a32b3390d39984fd112013b6ef8b0e63fbf records DR24 sample repeatability as NOT VERIFIED."
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "docs/preview6-owner-execution-kickoff-20261212",
+    "revision": "57802a32b3390d39984fd112013b6ef8b0e63fbf",
+    "scientific_baseline": "v0.2.0 preserved; 15-class order and 42-feature contract unchanged",
+    "desktop_baseline": "Preview 5.5 UI/UX preserved",
+    "acceptance_source": "AP-02-140503",
+    "release_target": "Preview 6 installable Windows application",
+    "production_data_mutation": false,
+    "paid_resource_use": false
+  },
+  "expected_improvement": [
+    "Coordinate the existing Preview 6 workstreams without duplicate PRs or conflicting edits.",
+    "Keep all 15 WKS claims visible and evidence-gated.",
+    "Separate independent parallel tasks from scientific dependency stages.",
+    "Deliver a Windows installer/build after Phase 1 for Owner target-machine testing.",
+    "Restrict data and compute activity to free and publicly accessible resources.",
+    "Keep Notion, GitHub evidence and release documentation aligned."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "This is an execution-governance record. It does not claim that a new product feature or scientific result passed."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "No new data acquisition or scientific calculation was executed by this documentation change."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "No scientific acceptance gate was changed or passed. Existing cohort, model and independent-evaluation blockers remain."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "No release or end-to-end Windows Owner test was performed by this documentation change."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "The record maps all 15 acceptance items but does not measure implemented feature coverage."
+      }
+    },
+    "trade_off": "Parallelize documentation, product hardening, source qualification and bounded data diagnostics. Enforce prerequisite gates before training, calibration, anomaly evaluation and independent testing. Avoid paid resources and duplicate work."
+  },
+  "validation": {
+    "status": "BLOCKED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "AP-02-140503 and the full worksheet acceptance target were read and used as the controlling scope.",
+      "PR #402 CI and test logs were inspected; its latest PR run skipped source-backed retrieval and source-backed scientific validation.",
+      "PR #403 exact-head engineering CI was inspected; all eight jobs passed. The separate partial checkpoint recovery report limits its claim to one missing completed-batch checkpoint."
+    ],
+    "blocker": "Preview 6 acceptance remains NO-GO. No approved labelled cohort or accepted model/independent evaluation is evidenced; the current Windows installer artifact and Owner target-machine acceptance are also outstanding."
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "Current work is split across multiple open PRs and evidence ledgers; duplicate work or shared-file edits could create conflict.",
+      "The latest PR #402 source-backed DR24 and scientific validation jobs were skipped, so engineering CI cannot close WKS-01.",
+      "The data/label cohort is not approved, so model training and downstream scientific claims remain gated.",
+      "A hosted Windows build was completed in a prior run, but its artifact upload was skipped and no Owner-downloadable Preview 6 installer was available from that run.",
+      "The current 16-role review is internal role simulation and cannot be described as external scientific endorsement."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Parallel work is safe only when file and branch ownership is separate and scientific prerequisites remain enforced.",
+      "Data acquisition and software tests may proceed in parallel; model training requires an approved cohort and frozen group-safe splits.",
+      "Calibration requires a selected model and separate calibration set; final independent evaluation must remain untouched until the protocol is frozen.",
+      "Owner Windows GUI acceptance is a separate step after Phase 1 and cannot be replaced by hosted CI.",
+      "Only free public sources and compute are authorized; inability to complete a task within those limits must be recorded, not hidden.",
+      "All 15 WKS claims require exact-release evidence. CI skips, fixtures and planned features are not PASS."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "WKS-01 remains partial pending reproducible source-backed DR24 sample and retrieval evidence.",
+      "WKS-02 has no approved Preview 6 labelled cohort, complete provenance and locked object-group split.",
+      "WKS-03 and WKS-04 still need approved QC policy and independent feature numeric validation.",
+      "WKS-05 through WKS-10 lack accepted end-to-end model and independent scientific evidence.",
+      "WKS-11 lacks current installer artifact and Owner target-machine acceptance.",
+      "WKS-12 and WKS-13 need parity with the accepted model workflow.",
+      "WKS-14 and WKS-15 need completed phase-evidence and release documentation.",
+      "No release is authorized by this execution kickoff."
+    ],
+    "evidence": []
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "Preview 6 is the only active Park delivery objective and must meet all 15 AP-02-140503 claims.",
+    "Do not change the original worksheet or invent monthly phase allocations.",
+    "Deliver the post-Phase-1 Windows build for Owner testing.",
+    "Use only free, publicly accessible data and compute.",
+    "Keep CPVS OUT_OF_SCOPE for Preview 6.",
+    "Preserve Preview 5.5 and v0.2.0.",
+    "No merge, tag, publication or release until the applicable gates pass and separate authorization is given."
+  ]
+}
