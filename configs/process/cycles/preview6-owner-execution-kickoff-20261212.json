@@ -9,7 +9,8 @@
     "PR #402 exact head 1095d39d5a0699c81e9774745b1d0aadef171c78: CI 909 passed, 14 skipped, 9 warnings, 82% coverage; source-backed jobs skipped.",
     "PR #403 exact head 5cf0bf01d97ea2c6c69395aebda0719f7e65aa15: all 8 engineering CI jobs passed; partial checkpoint recovery evidence is limited to one intentionally removed completed-batch checkpoint.",
     "The 16-role internal review is a simulated role-based technical review, not external expert participation.",
-    "Main revision 57802a32b3390d39984fd112013b6ef8b0e63fbf records DR24 sample repeatability as NOT VERIFIED."
+    "Main revision 57802a32b3390d39984fd112013b6ef8b0e63fbf records DR24 sample repeatability as NOT VERIFIED.",
+    "Official ZTF DR24 release notes, sections 2, 3 and 10 (updated 2026-01-21): DR24 public release includes Public Survey Program ID 1 and previously proprietary Private Survey Program IDs 2 and 3. nobsrel/ngoodobsrel count released lightcurve epochs; nobs/ngoodobs may include unreleased epochs. The current bounded adapter does not expose a Program ID field."
   ],
   "baseline": {
     "repository": "saeed92m/ztf-classifier",
@@ -61,7 +62,8 @@
     "evidence": [
       "AP-02-140503 and the full worksheet acceptance target were read and used as the controlling scope.",
       "PR #402 CI and test logs were inspected; its latest PR run skipped source-backed retrieval and source-backed scientific validation.",
-      "PR #403 exact-head engineering CI was inspected; all eight jobs passed. The separate partial checkpoint recovery report limits its claim to one missing completed-batch checkpoint."
+      "PR #403 exact-head engineering CI was inspected; all eight jobs passed. The separate partial checkpoint recovery report limits its claim to one missing completed-batch checkpoint.",
+      "Official ZTF DR24 Release Notes: https://irsa.ipac.caltech.edu/data/ZTF/docs/releases/dr24/ztf_release_notes_dr24.pdf (Sections 2, 3 and 10). Reviewed the source program and release-counter semantics."
     ],
     "blocker": "Preview 6 acceptance remains NO-GO. No approved labelled cohort or accepted model/independent evaluation is evidenced; the current Windows installer artifact and Owner target-machine acceptance are also outstanding."
   },
@@ -72,7 +74,8 @@
       "The latest PR #402 source-backed DR24 and scientific validation jobs were skipped, so engineering CI cannot close WKS-01.",
       "The data/label cohort is not approved, so model training and downstream scientific claims remain gated.",
       "A hosted Windows build was completed in a prior run, but its artifact upload was skipped and no Owner-downloadable Preview 6 installer was available from that run.",
-      "The current 16-role review is internal role simulation and cannot be described as external scientific endorsement."
+      "The current 16-role review is internal role simulation and cannot be described as external scientific endorsement.",
+      "The DR24 public release is not Public Survey-only. Current returned lightcurve records do not include Program ID, so the project must not claim Public Survey-only provenance or infer it from filter ID."
     ]
   },
   "knowledge_extraction": {
@@ -83,7 +86,8 @@
       "Calibration requires a selected model and separate calibration set; final independent evaluation must remain untouched until the protocol is frozen.",
       "Owner Windows GUI acceptance is a separate step after Phase 1 and cannot be replaced by hosted CI.",
       "Only free public sources and compute are authorized; inability to complete a task within those limits must be recorded, not hidden.",
-      "All 15 WKS claims require exact-release evidence. CI skips, fixtures and planned features are not PASS."
+      "All 15 WKS claims require exact-release evidence. CI skips, fixtures and planned features are not PASS.",
+      "For WKS-01, interpret publicly accessible DR24 release products separately from Public Survey-only observations. Preserve source-native fields; mark survey program UNKNOWN where the returned product does not expose it. A Program ID=1-only claim requires an implemented and validated source filter."
     ]
   },
   "regression": {
@@ -109,5 +113,8 @@
     "Keep CPVS OUT_OF_SCOPE for Preview 6.",
     "Preserve Preview 5.5 and v0.2.0.",
     "No merge, tag, publication or release until the applicable gates pass and separate authorization is given."
+  ],
+  "open_blockers": [
+    "WKS-01 source-program provenance is not exposed by the current DR24 adapter; the release must state that it ingests released DR24 products and must not claim Public Survey-only coverage."
   ]
 }
