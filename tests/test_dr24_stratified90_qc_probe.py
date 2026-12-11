@@ -595,3 +595,71 @@ def test_retrieve_batched_resumes_partial_checkpoints_and_queries_only_missing_b
     assert set(updated_progress["completed_batches"]) == {"1", "2"}
     assert updated_progress["catalog_query_count"] == 3
     assert updated_progress["catalog_query_attempts"] == 3
+
+
+def test_retry_with_missing_oids_does_not_resolve_prior_failure(tmp_path, monkeypatch):
+    requested_oids = [601]
+    calls = {"count": 0}
+
+    class FakeCatalog:
+        def __init__(self):
+            self.all_columns = set(CATALOG_COLUMNS)
+            self.hc_collection = SimpleNamespace(all_indexes={"objectid": object()})
+
+        def id_search(self, *, values):
+            calls["count"] += 1
+            if calls["count"] == 1:
+                raise RuntimeError("temporary source error")
+            return SimpleNamespace(compute=lambda: pd.DataFrame())
+
+    monkeypatch.setitem(
+        sys.modules,
+        "lsdb",
+        SimpleNamespace(open_catalog=lambda *args, **kwargs: FakeCatalog()),
+    )
+
+    _, _, first = retrieve_batched(
+        requested_oids,
+        tmp_path,
+        max_attempts=1,
+        sample_content_sha256="f" * 64,
+    )
+    assert len(first["failed_batches"]) == 1
+
+    _, _, second = retrieve_batched(
+        requested_oids,
+        tmp_path,
+        max_attempts=1,
+        sample_content_sha256="f" * 64,
+        resume=True,
+    )
+    assert second["missing_oids"] == requested_oids
+    assert second["batch_statuses"][0]["status"] == "MISSING_OIDS"
+
+    history_path = tmp_path / "dr24_retrieval_failure_history.json"
+    history = json.loads(history_path.read_text(encoding="utf-8"))
+    assert [event["event_type"] for event in history["events"]] == [
+        "BATCH_FAILED",
+        "BATCH_RETRY_COMPLETED",
+    ]
+    failure_id = history["events"][0]["event_id"]
+    retry_event = history["events"][1]
+    assert retry_event["outcome_status"] == "MISSING_OIDS"
+    assert retry_event["recovered_failure_ids"] == []
+    assert retry_event["unresolved_failure_ids"] == [failure_id]
+    assert retry_event["returned_oids"] == []
+    assert retry_event["missing_oids"] == requested_oids
+
+    # Reusing a partial checkpoint is not another retry and must not close
+    # the unresolved failure event or append a duplicate recovery record.
+    _, _, third = retrieve_batched(
+        requested_oids,
+        tmp_path,
+        max_attempts=1,
+        sample_content_sha256="f" * 64,
+        resume=True,
+    )
+    assert third["missing_oids"] == requested_oids
+    assert calls["count"] == 2
+    final_history = json.loads(history_path.read_text(encoding="utf-8"))
+    assert final_history == history
