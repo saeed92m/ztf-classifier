@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "dr24-failure-history-resume-20261211",
+  "objective": "Preserve append-only provenance for DR24 batch failures and their later checkpoint-resume recovery. Do not change sample identity, query limits, scientific selection, QC policy or model baseline.",
+  "scope": "Preview 6 Phase Alpha, AP-02-140503, WKS-01",
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "fix/dr24-bounded-resumable-retrieval-20261210",
+    "revision": "fcab724ef86c2a60920918271535f6c98e8f42d2",
+    "scientific_baseline": "v0.2.0 preserved",
+    "production_data_mutation": false,
+    "retrieval_progress_schema": "dr24-retrieval-progress-v4"
+  },
+  "expected_improvement": [
+    "Preserve failed-batch provenance across resume operations.",
+    "Link a completed retry to the earlier failed batch event.",
+    "Migrate failure records from older progress artifacts without inventing timestamps."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "This change does not alter retrieved OIDs or photometry; correctness will be verified by regression tests and exact-head CI."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "A deterministic failure-and-resume test verifies the code path but does not estimate operational reliability across live source failures."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "No before/after population or source-retrieval metric is defined for this provenance-only change."
+      }
+    },
+    "trade_off": "A small append-only JSON sidecar records batch-level failure and retry-completion events. Existing progress and checkpoint schemas remain unchanged. Older progress files are migrated with explicitly unknown event time."
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "retrieve_batched reinitializes failed_batches for each invocation and writes only the current invocation's failures to progress.",
+      "A successful resume therefore clears the previous failed_batches list, losing the failure detail from the final recovery artifact.",
+      "The existing retry regression test verifies eventual success but does not assert preservation of the prior failure event."
+    ],
+    "correction": "Add dr24_retrieval_failure_history.json as an append-only event ledger. Record final batch failures and subsequent retry completion with stable event IDs. Preserve the original failure event across resume. Import legacy progress.failed_batches when the sidecar is absent and mark its timestamp as not recorded."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Add regression coverage for a failed batch followed by successful resume; assert both failure and retry-completion events remain in the final ledger.",
+      "Add regression coverage for migration from a legacy v4 progress artifact with no sidecar.",
+      "Verify final sidecar SHA-256 and manifest linkage.",
+      "Run exact-head CI, lifecycle gate, test suite, runtime smoke and package verification."
+    ],
+    "no_claims": [
+      "No new live DR24 retrieval or population claim.",
+      "No atomic source snapshot claim.",
+      "No physical-source identity or training-cohort approval.",
+      "No model training or baseline change."
+    ],
+    "blocker": "Exact-head CI and regression results are pending."
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "evidence": [
+      "tests/test_dr24_stratified90_qc_probe.py",
+      "scripts/probe_ztf_dr24_stratified90_qc.py",
+      "dr24_retrieval_failure_history.json"
+    ],
+    "open_blockers": [
+      "Confirm the new failure-history tests pass on the exact PR head.",
+      "Review the new sidecar schema and manifest linkage.",
+      "Keep PR #402 Draft and unmerged pending review."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "A successful retry must not erase the earlier failed-batch evidence.",
+    "Legacy artifacts without a failure-history sidecar must preserve any failed_batches records from progress.",
+    "Missing event timestamps in legacy progress remain explicitly unknown.",
+    "The v0.2.0 scientific baseline and DR24 sample identity remain unchanged."
+  ]
+}
