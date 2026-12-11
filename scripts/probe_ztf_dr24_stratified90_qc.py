@@ -208,6 +208,9 @@ def _load_failure_history(
         events = payload.get("events")
         if not isinstance(events, list):
             raise ValueError("Cannot resume: retrieval failure history has no event list.")
+        seen_event_ids: set[str] = set()
+        unresolved_by_batch: dict[int, set[str]] = {}
+        batch_oids_by_index: dict[int, list[int]] = {}
         for event in events:
             if (
                 not isinstance(event, dict)
@@ -215,6 +218,53 @@ def _load_failure_history(
                 or not isinstance(event.get("event_id"), str)
             ):
                 raise ValueError("Cannot resume: retrieval failure history contains an invalid event.")
+            if event.get("sample_content_sha256") != sample_content_sha256:
+                raise ValueError("Cannot resume: retrieval failure history sample mismatch.")
+            if event.get("code_revision") != code_revision:
+                raise ValueError("Cannot resume: retrieval failure history code revision mismatch.")
+            event_id = event["event_id"]
+            if event_id in seen_event_ids or event_id != _failure_history_event_id(event):
+                raise ValueError("Cannot resume: retrieval failure history event ID mismatch or duplicate.")
+            seen_event_ids.add(event_id)
+
+            batch_index = event.get("batch_index")
+            requested_oids = event.get("requested_oids")
+            if (
+                not isinstance(batch_index, int)
+                or isinstance(batch_index, bool)
+                or batch_index < 1
+                or not isinstance(requested_oids, list)
+                or not requested_oids
+                or any(
+                    not isinstance(oid, int) or isinstance(oid, bool) or oid <= 0
+                    for oid in requested_oids
+                )
+            ):
+                raise ValueError("Cannot resume: retrieval failure history has invalid batch identity.")
+            known_oids = batch_oids_by_index.setdefault(batch_index, requested_oids)
+            if known_oids != requested_oids:
+                raise ValueError("Cannot resume: retrieval failure history batch OID mismatch.")
+
+            unresolved = unresolved_by_batch.setdefault(batch_index, set())
+            if event["event_type"] == "BATCH_FAILED":
+                unresolved.add(event_id)
+                continue
+
+            recovered = event.get("recovered_failure_ids", [])
+            if not isinstance(recovered, list) or any(
+                not isinstance(value, str) for value in recovered
+            ):
+                raise ValueError("Cannot resume: retrieval failure history has invalid recovery links.")
+            if event.get("outcome_status") != "COMPLETE" and recovered:
+                raise ValueError("Cannot resume: partial retry cannot resolve a failed batch.")
+            if not set(recovered).issubset(unresolved):
+                raise ValueError("Cannot resume: retry references an unknown or already resolved failure.")
+            if event.get("outcome_status") == "COMPLETE":
+                unresolved.difference_update(recovered)
+            if "unresolved_failure_ids" in event and set(
+                event["unresolved_failure_ids"]
+            ) != unresolved:
+                raise ValueError("Cannot resume: unresolved failure links do not match event history.")
         return payload
 
     events: list[dict[str, Any]] = []
