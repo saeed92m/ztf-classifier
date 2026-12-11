@@ -183,6 +183,88 @@ def _atomic_write_json(path: Path, payload: dict[str, Any]) -> str:
     return sha256_file(path)
 
 
+def _failure_history_event_id(event: dict[str, Any]) -> str:
+    """Return a stable event identity independent of wall-clock timestamps."""
+    identity = {
+        key: value
+        for key, value in event.items()
+        if key not in {"event_id", "occurred_at_utc"}
+    }
+    return sha256_json_payload(identity)
+
+
+def _load_failure_history(
+    path: Path,
+    legacy_failed_batches: list[dict[str, Any]],
+    *,
+    sample_content_sha256: str,
+    code_revision: str,
+) -> dict[str, Any]:
+    """Load the append-only failure ledger or migrate legacy progress failures."""
+    if path.is_file():
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        if payload.get("schema_version") != "dr24-retrieval-failure-history-v1":
+            raise ValueError("Cannot resume: unsupported retrieval failure-history schema.")
+        events = payload.get("events")
+        if not isinstance(events, list):
+            raise ValueError("Cannot resume: retrieval failure history has no event list.")
+        for event in events:
+            if (
+                not isinstance(event, dict)
+                or event.get("event_type") not in {"BATCH_FAILED", "BATCH_RETRY_COMPLETED"}
+                or not isinstance(event.get("event_id"), str)
+            ):
+                raise ValueError("Cannot resume: retrieval failure history contains an invalid event.")
+        return payload
+
+    events: list[dict[str, Any]] = []
+    for index, failure in enumerate(legacy_failed_batches):
+        event = {
+            "event_type": "BATCH_FAILED",
+            "occurred_at_utc": None,
+            "time_status": "NOT_RECORDED_IN_LEGACY_PROGRESS",
+            "source": "legacy_progress",
+            "sample_content_sha256": sample_content_sha256,
+            "code_revision": code_revision,
+            "batch_index": int(failure["batch_index"]),
+            "requested_oids": [int(value) for value in failure.get("requested_oids", [])],
+            "attempts": int(failure.get("attempts", 0)),
+            "query_attempt_start": None,
+            "query_attempt_end": None,
+            "error_type": str(failure.get("error_type", "UnknownError")),
+            "error": str(failure.get("error", "")),
+            "legacy_event_index": index,
+        }
+        event["event_id"] = _failure_history_event_id(event)
+        events.append(event)
+
+    payload = {
+        "schema_version": "dr24-retrieval-failure-history-v1",
+        "events": events,
+    }
+    _atomic_write_json(path, payload)
+    return payload
+
+
+def _unresolved_failure_ids(
+    events: list[dict[str, Any]],
+    batch_index: int,
+) -> list[str]:
+    """Return failed-event IDs that have no later completed retry event."""
+    unresolved: list[str] = []
+    for event in events:
+        if int(event.get("batch_index", -1)) != batch_index:
+            continue
+        if event.get("event_type") == "BATCH_FAILED":
+            event_id = str(event["event_id"])
+            if event_id not in unresolved:
+                unresolved.append(event_id)
+        elif event.get("event_type") == "BATCH_RETRY_COMPLETED":
+            resolved = set(event.get("recovered_failure_ids", []))
+            unresolved = [event_id for event_id in unresolved if event_id not in resolved]
+    return sorted(unresolved)
+
+
 def retrieve_batched(
     oids: list[int],
     output_dir: Path,
@@ -219,6 +301,7 @@ def retrieve_batched(
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
     progress_path = output_dir / "dr24_retrieval_progress.json"
     run_metadata_path = output_dir / "dr24_retrieval_run.json"
+    failure_history_path = output_dir / "dr24_retrieval_failure_history.json"
 
     catalog = lsdb.open_catalog(
         DR24_LIGHTCURVES_HATS,
@@ -294,7 +377,12 @@ def retrieve_batched(
         if progress.get("schema_version") != "dr24-retrieval-progress-v4":
             raise ValueError("Cannot resume: unsupported retrieval progress schema.")
     else:
-        if run_metadata_path.exists() or progress_path.exists() or any(checkpoint_dir.glob("*.json")):
+        if (
+            run_metadata_path.exists()
+            or progress_path.exists()
+            or failure_history_path.exists()
+            or any(checkpoint_dir.glob("*.json"))
+        ):
             raise ValueError(
                 "Retrieval output already contains run data; use --resume with the same sample and code."
             )
@@ -309,6 +397,14 @@ def retrieve_batched(
             "catalog_compute_seconds": 0.0,
         }
         _atomic_write_json(progress_path, progress)
+
+    failure_history_payload = _load_failure_history(
+        failure_history_path,
+        progress.get("failed_batches", []),
+        sample_content_sha256=sample_content_sha256,
+        code_revision=code_revision,
+    )
+    failure_history_events = failure_history_payload["events"]
 
     summaries: list[dict[str, Any]] = []
     epoch_rows: list[dict[str, Any]] = []
@@ -353,6 +449,35 @@ def retrieve_batched(
             returned_all.update(checkpoint["returned_oids"])
             batch_statuses.append(checkpoint["batch_status"])
             resumed_batch_count += 1
+            unresolved = _unresolved_failure_ids(failure_history_events, batch_index)
+            if unresolved:
+                recovery_event = {
+                    "event_type": "BATCH_RETRY_COMPLETED",
+                    "occurred_at_utc": datetime.now(UTC).isoformat(),
+                    "sample_content_sha256": sample_content_sha256,
+                    "code_revision": code_revision,
+                    "batch_index": batch_index,
+                    "requested_oids": batch,
+                    "recovered_failure_ids": unresolved,
+                    "recovery_source": "verified_checkpoint_reuse",
+                    "outcome_status": checkpoint["batch_status"].get("status"),
+                    "query_attempt_start": None,
+                    "query_attempt_end": None,
+                    "attempts": int(checkpoint["batch_status"].get("attempts", 0)),
+                }
+                recovery_event["event_id"] = _failure_history_event_id(recovery_event)
+                if not any(
+                    event.get("event_id") == recovery_event["event_id"]
+                    for event in failure_history_events
+                ):
+                    failure_history_events.append(recovery_event)
+                    _atomic_write_json(
+                        failure_history_path,
+                        {
+                            "schema_version": "dr24-retrieval-failure-history-v1",
+                            "events": failure_history_events,
+                        },
+                    )
             continue
 
         attempts_used = 0
@@ -437,6 +562,32 @@ def retrieve_batched(
                 "error": str(last_error),
             }
             failed_batches.append(failed_record)
+            failure_event = {
+                "event_type": "BATCH_FAILED",
+                "occurred_at_utc": datetime.now(UTC).isoformat(),
+                "sample_content_sha256": sample_content_sha256,
+                "code_revision": code_revision,
+                "batch_index": batch_index,
+                "requested_oids": batch,
+                "attempts": attempts_used,
+                "query_attempt_start": catalog_query_attempts - attempts_used + 1,
+                "query_attempt_end": catalog_query_attempts,
+                "error_type": type(last_error).__name__,
+                "error": str(last_error),
+            }
+            failure_event["event_id"] = _failure_history_event_id(failure_event)
+            if not any(
+                event.get("event_id") == failure_event["event_id"]
+                for event in failure_history_events
+            ):
+                failure_history_events.append(failure_event)
+                _atomic_write_json(
+                    failure_history_path,
+                    {
+                        "schema_version": "dr24-retrieval-failure-history-v1",
+                        "events": failure_history_events,
+                    },
+                )
         else:
             checkpoint = {
                 "schema_version": "dr24-retrieval-batch-checkpoint-v2",
@@ -457,6 +608,35 @@ def retrieve_batched(
                 "status": status["status"],
                 "requested_oids": batch,
             }
+            unresolved = _unresolved_failure_ids(failure_history_events, batch_index)
+            if unresolved:
+                recovery_event = {
+                    "event_type": "BATCH_RETRY_COMPLETED",
+                    "occurred_at_utc": datetime.now(UTC).isoformat(),
+                    "sample_content_sha256": sample_content_sha256,
+                    "code_revision": code_revision,
+                    "batch_index": batch_index,
+                    "requested_oids": batch,
+                    "recovered_failure_ids": unresolved,
+                    "recovery_source": "new_query",
+                    "outcome_status": status["status"],
+                    "query_attempt_start": catalog_query_attempts - attempts_used + 1,
+                    "query_attempt_end": catalog_query_attempts,
+                    "attempts": attempts_used,
+                }
+                recovery_event["event_id"] = _failure_history_event_id(recovery_event)
+                if not any(
+                    event.get("event_id") == recovery_event["event_id"]
+                    for event in failure_history_events
+                ):
+                    failure_history_events.append(recovery_event)
+                    _atomic_write_json(
+                        failure_history_path,
+                        {
+                            "schema_version": "dr24-retrieval-failure-history-v1",
+                            "events": failure_history_events,
+                        },
+                    )
         progress = {
             "schema_version": "dr24-retrieval-progress-v4",
             "sample_content_sha256": sample_content_sha256,
@@ -514,6 +694,9 @@ def retrieve_batched(
         "batch_count": len(batches),
         "batch_statuses": batch_statuses,
         "failed_batches": failed_batches,
+        "failure_history": failure_history_events,
+        "failure_history_sha256": sha256_file(failure_history_path),
+        "failure_history_path": failure_history_path.name,
         "retrieval_method": "bounded_indexed_query_per_batch_with_atomic_checkpoints",
         "catalog_query_count": catalog_query_count,
         "catalog_query_attempts": catalog_query_attempts,
@@ -740,6 +923,8 @@ def run(
         "batch_count": retrieval["batch_count"],
         "batch_statuses": retrieval["batch_statuses"],
         "failed_batches": retrieval["failed_batches"],
+        "failure_history": retrieval["failure_history"],
+        "failure_history_sha256": retrieval["failure_history_sha256"],
         "catalog_query_count": retrieval["catalog_query_count"],
         "catalog_query_attempts": retrieval["catalog_query_attempts"],
         "catalog_compute_seconds": retrieval["catalog_compute_seconds"],
@@ -763,6 +948,11 @@ def run(
             "retrieval_progress": {
                 "path": "dr24_retrieval_progress.json",
                 "sha256": sha256_file(output_dir / "dr24_retrieval_progress.json"),
+            },
+            "retrieval_failure_history": {
+                "path": retrieval["failure_history_path"],
+                "sha256": retrieval["failure_history_sha256"],
+                "events": len(retrieval["failure_history"]),
             },
             "retrieval_checkpoints": [
                 {
