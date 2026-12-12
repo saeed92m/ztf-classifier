@@ -20,7 +20,6 @@
     "paid_resource_use": false
   },
   "expected_improvement": [
-    "Label raw acquisition provenance as a no-mask operation, separate from feature calculation.",
     "Label feature quality selection as a working-copy operation and expose the selected policy, definition and counts in the exported Markdown report.",
     "Separate raw acquisition provenance and feature-analysis provenance in the report JSON.",
     "Add regression tests for API provenance wording and report scope labels."
@@ -60,9 +59,9 @@
     "status": "SUPPORTED",
     "root_causes": [
       "The exported Markdown report placed raw acquisition provenance and feature-analysis diagnostics under one generic provenance heading.",
-      "The raw adapter limitation did not explicitly state that its no-mask statement applied only during acquisition."
+      "The report did not explain that the no-mask statement belongs to raw acquisition while feature calculation applies a separately declared policy."
     ],
-    "correction": "Use explicit raw_acquisition_provenance and feature_analysis_provenance JSON sections, add a Data handling scopes section, and clarify the raw adapter limitation wording."
+    "correction": "Keep the raw acquisition adapter and API contract unchanged. Use explicit raw_acquisition_provenance and feature_analysis_provenance JSON sections, and add a Data handling scopes section to the exported Markdown report."
   },
   "knowledge_extraction": {
     "status": "SUPPORTED",
@@ -75,7 +74,7 @@
   "regression": {
     "status": "IN_PROGRESS",
     "evidence": [
-      "Added assertions for the explicit raw-acquisition limitation and feature quality definition.",
+      "Added an assertion for the raw acquisition provenance contract and feature quality definition.",
       "Added a report-level contract test for separate provenance scopes and the v2 report schema."
     ],
     "open_blockers": [
