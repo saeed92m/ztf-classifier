@@ -51,42 +51,53 @@
     "status": "IN_PROGRESS",
     "scientific_gate_affected": false,
     "evidence": [
-      "The script reconstructs the API feature-input DataFrame column order and canonical output manifest.",
-      "The script fails closed if either source payload hash or input observation hash differs from the historical reference.",
-      "The matrix pins NumPy, pandas, SciPy and astropy-iers-data and varies Astropy and platform/runtime."
+      "Linux Python 3.11.16 with Astropy 8.0.1 and 8.0.3 reproduced identical output hashes for both OIDs.",
+      "Windows Python 3.11.9 with Astropy 8.0.1 and 8.0.3 reproduced identical output hashes for both OIDs.",
+      "Both OS runs reproduced the expected source payload hashes and input observation hashes for both OIDs.",
+      "Windows and Linux differed only in the Lomb-Scargle best-power and FAP fields for each OID; all other full-precision feature values matched.",
+      "Windows OID1 output hash matched the owner Preview 6 hash 48a422...; Linux OID1 matched the live-smoke hash ca18....",
+      "The owner OID2 hash f17ed435... matched Linux, while the Windows runtime produced ad3e9f...; the owner report pair therefore does not map to one tested runtime.",
+      "Astropy version alone is not the cause within either operating system."
     ],
-    "blocker": "The diagnostic workflow has not yet completed. Live source availability and exact-hash reproduction remain unverified."
+    "blocker": "Python 3.11.9 versus 3.11.16 remains confounded with operating system. A Linux Python 3.11.9 job has been added. The OID2 owner-report provenance remains unknown because the original report does not record its runtime environment."
   },
   "failure_analysis": {
-    "status": "UNKNOWN",
+    "status": "SUPPORTED",
     "root_causes": [
-      "The exact numerical field responsible for OID1 output-hash drift is not yet known."
+      "The exact feature-output hash is sensitive to platform-dependent floating-point results from Astropy Lomb-Scargle power and false-alarm probability calculations.",
+      "The tested Astropy 8.0.1 and 8.0.3 versions produce identical results within each operating system; Astropy version alone does not explain the observed difference.",
+      "The original owner report does not include sufficient runtime provenance to explain why its OID2 hash matches Linux while its OID1 hash matches Windows."
     ],
-    "correction": "No production code correction is proposed until the controlled matrix identifies a reproducible root cause."
+    "correction": "Do not alter the numerical algorithm, round feature values, or weaken tolerances. Complete the same-Python-version cross-OS comparison, then record execution runtime metadata and define exact-hash versus numerical-equivalence semantics."
   },
   "knowledge_extraction": {
     "status": "SUPPORTED",
     "findings": [
-      "A matching source payload hash and input observation hash are prerequisites for a valid cross-runtime comparison.",
-      "The feature-output hash is sensitive to every serialized feature value and parameter.",
-      "The OID2 control helps distinguish a global environment change from an input- or feature-specific numerical difference."
+      "Exact source and input hashes were reproduced on both operating systems.",
+      "The cross-OS differences are confined to four Lomb-Scargle fields across the two objects: best power and FAP for each object.",
+      "The observed differences are at floating-point precision scale and do not change the reported rounded periods, powers or FAP values.",
+      "Astropy version 8.0.1 versus 8.0.3 did not change results within the same OS.",
+      "The owner report set has incomplete provenance because its OID2 hash matches the Linux output while OID1 matches the Windows output."
     ]
   },
   "regression": {
-    "status": "BLOCKED",
+    "status": "IN_PROGRESS",
     "evidence": [
-      "A source-backed diagnostic script and controlled runtime matrix have been added."
+      "A five-job matrix compares Linux and Windows with Astropy 8.0.1 and 8.0.3 and the Preview 6 Windows Python 3.11.9 runtime.",
+      "Full-precision feature vectors and exact source/input/output hashes are uploaded as artifacts."
     ],
     "open_blockers": [
-      "The five matrix jobs must complete and their artifacts must be inspected.",
-      "The exact feature field differences must be identified before deciding whether a canonical serialization contract or numerical fix is required."
+      "The additional Linux Python 3.11.9 job must complete to separate Python-version effects from OS effects.",
+      "The original owner OID2 report's execution environment remains unrecorded.",
+      "No permanent cross-platform regression test or runtime metadata field has been accepted yet."
     ]
   },
   "decision": "BLOCKED",
   "knowledge_carried_forward": [
     "Do not change numerical tolerances or round feature values to force hash equality.",
     "Do not change the feature schema or frozen v0.2.0 baseline.",
-    "Keep Issue #407 open until the OID1 discrepancy has a reproducible root cause and regression coverage.",
-    "A matching hash is a serialization result, not proof of astrophysical validity."
+    "Keep Issue #407 open until Python-versus-platform effects are isolated and the owner OID2 provenance gap is documented.",
+    "A matching hash is a serialization result, not proof of astrophysical validity.",
+    "Exact output hashes may be platform-specific; define this contract explicitly before using them as cross-platform acceptance gates."
   ]
 }
