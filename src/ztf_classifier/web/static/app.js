@@ -1456,7 +1456,8 @@ async function loadDR24Explorer() {
       feature_analysis_provenance: {
         diagnostics: result?.diagnostics || {},
         feature_provenance: result?.feature_provenance || {}
-      }
+      },
+      execution_environment: result?.runtime_provenance || {}
     };
     return [
       "# ZTF DR24 Feature Analysis Report",
@@ -1490,9 +1491,17 @@ async function loadDR24Explorer() {
       "- Feature quality definition: " + cell(result?.diagnostics?.quality_definition),
       "- Feature epochs selected: " + cell(result?.selected_epoch_count) + " of " + cell(result?.raw_epoch_count),
       "",
+      "## Execution environment",
+      "",
+      "These runtime versions identify the environment that produced the exact feature-output hash.",
+      "",
+      "```json",
+      JSON.stringify(provenance.execution_environment, null, 2),
+      "```",
+      "",
       "## Provenance",
       "",
-      "The JSON separates raw acquisition provenance from feature-analysis diagnostics and parameters.",
+      "The JSON separates raw acquisition provenance, feature-analysis diagnostics and execution environment.",
       "",
       "```json",
       JSON.stringify(provenance, null, 2),
@@ -1556,7 +1565,8 @@ async function loadDR24Explorer() {
       escapeHtml(JSON.stringify({
         diagnostics: result?.diagnostics || {},
         feature_provenance: result?.feature_provenance || {},
-        observation_provenance: result?.observation_provenance || {}
+        observation_provenance: result?.observation_provenance || {},
+        runtime_provenance: result?.runtime_provenance || {}
       }, null, 2)),
       '</pre></details>',
       '<p class="muted">Experimental DR24 features only. Null values are not imputed. No model inference or scientific classification was performed.</p>',
