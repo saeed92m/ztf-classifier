@@ -115,6 +115,12 @@ def test_live_dr24_api_matches_verified_hats_payloads(tmp_path: Path) -> None:
         assert feature_payload["feature_schema_version"] == "ztf-dr24-native-feature-v1"
         assert feature_payload["objectid"] == objectid
         assert feature_payload["classification_status"] == "NOT_EVALUATED"
+        assert (
+            feature_payload["diagnostics"]["policy_status"]
+            == "EXPERIMENTAL_NOT_MODEL_APPROVED"
+        )
+        assert feature_payload["diagnostics"]["quality_definition"] == "catflags == 0"
+        assert feature_payload["diagnostics"]["raw_epochs_deleted"] is False
         assert feature_payload["selected_epoch_count"] == clean_epoch_count
         assert feature_payload["features"][f"{band}_n_obs"] == float(clean_epoch_count)
         assert feature_payload["features"][f"{other_band}_n_obs"] is None
