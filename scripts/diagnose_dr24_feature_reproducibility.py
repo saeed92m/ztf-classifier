@@ -48,6 +48,17 @@ def _version(name: str) -> str:
         return "NOT_INSTALLED"
 
 
+def _processor_description() -> str:
+    if platform.system() == "Linux":
+        try:
+            for line in Path("/proc/cpuinfo").read_text(encoding="utf-8").splitlines():
+                if line.lower().startswith("model name"):
+                    return line.split(":", maxsplit=1)[1].strip()
+        except OSError:
+            pass
+    return platform.processor() or platform.uname().processor or "UNKNOWN"
+
+
 def _json_safe_features(values: dict[str, Any]) -> dict[str, float | None]:
     return {
         name: None if pd.isna(value) else float(value)
@@ -165,7 +176,7 @@ def main() -> None:
             "python": sys.version,
             "platform": platform.platform(),
             "machine": platform.machine(),
-            "processor": platform.processor() or platform.uname().processor or "UNKNOWN",
+            "processor": _processor_description(),
             "os_name": os.name,
             "numpy": np.__version__,
             "pandas": pd.__version__,
