@@ -84,6 +84,18 @@ API_VERSION = "v1"
 LOGGER = logging.getLogger(__name__)
 
 
+def _runtime_processor_description() -> str:
+    """Return a best-effort processor model without requiring platform-specific tools."""
+    if platform.system() == "Linux":
+        try:
+            for line in Path("/proc/cpuinfo").read_text(encoding="utf-8").splitlines():
+                if line.lower().startswith("model name"):
+                    return line.split(":", maxsplit=1)[1].strip()
+        except OSError:
+            pass
+    return platform.processor() or platform.uname().processor or "UNKNOWN"
+
+
 @lru_cache(maxsize=1)
 def _dr24_runtime_provenance() -> dict[str, Any]:
     """Return the numerical and source-access runtime for DR24 feature outputs."""
@@ -108,7 +120,7 @@ def _dr24_runtime_provenance() -> dict[str, Any]:
         "python_implementation": platform.python_implementation(),
         "platform": platform.platform(),
         "machine": platform.machine(),
-        "processor": platform.processor() or platform.uname().processor or "UNKNOWN",
+        "processor": _runtime_processor_description(),
         "os_name": platform.system(),
         "packages": packages,
     }
