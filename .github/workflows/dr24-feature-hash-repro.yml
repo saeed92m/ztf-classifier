@@ -32,13 +32,13 @@ jobs:
             astropy: "8.0.3"
             label: linux-py31116-astropy803
           - os: windows-latest
-            python: "3.11.16"
+            python: "3.11.9"
             astropy: "8.0.1"
-            label: windows-py31116-astropy801
+            label: windows-py3119-astropy801
           - os: windows-latest
-            python: "3.11.16"
+            python: "3.11.9"
             astropy: "8.0.3"
-            label: windows-py31116-astropy803
+            label: windows-py3119-astropy803
           - os: windows-latest
             python: "3.11.9"
             astropy: "8.0.3"
