@@ -1452,14 +1452,16 @@ async function loadDR24Explorer() {
       "| " + cell(name) + " | " + cell(valueText(value)) + " |"
     );
     const provenance = {
-      diagnostics: result?.diagnostics || {},
-      feature_provenance: result?.feature_provenance || {},
-      observation_provenance: result?.observation_provenance || {}
+      raw_acquisition_provenance: result?.observation_provenance || {},
+      feature_analysis_provenance: {
+        diagnostics: result?.diagnostics || {},
+        feature_provenance: result?.feature_provenance || {}
+      }
     };
     return [
       "# ZTF DR24 Feature Analysis Report",
       "",
-      "- Report schema: ztf-dr24-feature-report-v1",
+      "- Report schema: ztf-dr24-feature-report-v2",
       "- Source: " + cell(result?.source || "IRSA ZTF DR24 Lightcurves HATS"),
       "- Release: " + cell(result?.release || "DR24"),
       "- Object ID: " + cell(result?.objectid),
@@ -1480,7 +1482,17 @@ async function loadDR24Explorer() {
       "|---|---:|",
       ...featureRows,
       "",
-      "## Diagnostics and provenance",
+      "## Data handling scopes",
+      "",
+      "- Raw acquisition: all source epochs remain preserved. No catflags mask is applied during acquisition.",
+      "- Feature extraction: the selected quality policy is applied to a working copy. The raw payload is not modified.",
+      "- Feature quality policy: " + cell(result?.diagnostics?.quality_policy),
+      "- Feature quality definition: " + cell(result?.diagnostics?.quality_definition),
+      "- Feature epochs selected: " + cell(result?.selected_epoch_count) + " of " + cell(result?.raw_epoch_count),
+      "",
+      "## Provenance",
+      "",
+      "The JSON separates raw acquisition provenance from feature-analysis diagnostics and parameters.",
       "",
       "```json",
       JSON.stringify(provenance, null, 2),
