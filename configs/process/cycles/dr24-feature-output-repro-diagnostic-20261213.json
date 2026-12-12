@@ -57,9 +57,10 @@
       "Windows and Linux differed only in the Lomb-Scargle best-power and FAP fields for each OID; all other full-precision feature values matched.",
       "Windows OID1 output hash matched the owner Preview 6 hash 48a422...; Linux OID1 matched the live-smoke hash ca18....",
       "The owner OID2 hash f17ed435... matched Linux, while the Windows runtime produced ad3e9f...; the owner report pair therefore does not map to one tested runtime.",
-      "Astropy version alone is not the cause within either operating system."
+      "Astropy version alone is not the cause within either operating system.",
+      "The first Linux Python 3.11.9 job failed at actions/setup-python because the 3.11.9 build is unavailable for Ubuntu 26.04; this was an environment selection failure, not a feature test failure."
     ],
-    "blocker": "Python 3.11.9 versus 3.11.16 remains confounded with operating system. A Linux Python 3.11.9 job has been added. The OID2 owner-report provenance remains unknown because the original report does not record its runtime environment."
+    "blocker": "The initial Linux Python 3.11.9 attempt failed before dependency installation because ubuntu-latest (26.04) does not provide that Python build. The matrix now uses ubuntu-22.04 for the same-Python-version comparison; this run is pending."
   },
   "failure_analysis": {
     "status": "SUPPORTED",
@@ -87,7 +88,7 @@
       "Full-precision feature vectors and exact source/input/output hashes are uploaded as artifacts."
     ],
     "open_blockers": [
-      "The additional Linux Python 3.11.9 job must complete to separate Python-version effects from OS effects.",
+      "The Ubuntu 22.04 Python 3.11.9 job must complete to compare with Windows Python 3.11.9.",
       "The original owner OID2 report's execution environment remains unrecorded.",
       "No permanent cross-platform regression test or runtime metadata field has been accepted yet."
     ]
