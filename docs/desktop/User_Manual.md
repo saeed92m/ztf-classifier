@@ -78,7 +78,7 @@ For each DR24 record, select a quality policy and choose **Compute experimental 
 - The schema contains 56 fixed feature slots. The absent band remains null.
 - Null values are not imputed.
 - The response includes the source, release, selected epoch counts, parameter manifest, input SHA-256, feature-order SHA-256, canonical feature-output SHA-256 and runtime provenance (Python, operating system, and numerical/source-access package versions).
-- Select **Export Markdown report** to download a report containing the feature values, diagnostics, raw-acquisition and feature-analysis provenance, execution environment, hashes and limitations.
+- Select **Export Markdown report** to download a report containing the feature values, diagnostics, raw-acquisition and feature-analysis provenance, execution environment, hashes and limitations. The feature-output SHA-256 is an exact serialization hash and is not a cross-platform numerical-equivalence test.
 - The action does not perform classification or produce probabilities.
 
 The feature schema is experimental and is not approved for production inference. It is not compatible with the frozen v0.2.0 model.
