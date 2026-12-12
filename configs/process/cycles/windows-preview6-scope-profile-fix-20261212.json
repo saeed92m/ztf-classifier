@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "windows-preview6-scope-profile-fix-20261212",
+  "objective": "Bind the Windows Preview 6 build manifest to the committed full-worksheet acceptance profile and fail closed on any mismatch without changing worksheet scope or scientific gates.",
+  "scope": "Preview 6, AP-02-140503, WKS-11 and WKS-15 packaging/release evidence contract",
+  "previous_knowledge_consumed": [
+    "The main acceptance manifest declares release_scope.profile FULL_WORKSHEET_DEMONSTRATOR and all 15 WKS claims mandatory.",
+    "The runtime evidence builder in src/ztf_classifier/validation/preview6_release_evidence.py requires RELEASE_PROFILE FULL_WORKSHEET_DEMONSTRATOR.",
+    "The Windows desktop build workflow previously initialized release_scope_profile to PHASE_1_FEATURE_ANALYSIS_DEMONSTRATOR and did not replace it in the Preview 6 branch.",
+    "The lifecycle validator requires one machine-readable cycle record for every meaningful pull request."
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "fix/windows-preview6-scope-profile-20261212",
+    "revision": "b3c42506a8c04dedffb1682883363a4b0ce18663",
+    "base_revision": "57802a32b3390d39984fd112013b6ef8b0e63fbf",
+    "scientific_baseline": "v0.2.0 preserved; no model, feature, class-order, schema or data changes",
+    "acceptance_profile": "FULL_WORKSHEET_DEMONSTRATOR",
+    "production_data_mutation": false,
+    "paid_resource_use": false
+  },
+  "expected_improvement": [
+    "Read release_scope.profile from the committed Preview 6 acceptance manifest during Windows packaging.",
+    "Fail closed if the acceptance manifest is missing or declares any profile other than FULL_WORKSHEET_DEMONSTRATOR.",
+    "Add regression coverage that keeps the Windows build and runtime evidence builder profile contracts aligned."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The code change corrects a manifest-field contract. Exact-head tests are still running; no product acceptance metric is measured."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "A successful hosted build does not measure operational reliability on the Owner's clean Windows machine."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "No WKS item is accepted by this packaging-contract correction."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "No scientific validation gate, cohort, model or scientific output is changed."
+      }
+    },
+    "trade_off": "Fail closed against the committed acceptance manifest instead of hard-coding a stale Phase 1 profile. The change is limited to Windows build evidence generation and its regression test."
+  },
+  "validation": {
+    "status": "IN_PROGRESS",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Source inspection confirmed the prior Windows workflow wrote PHASE_1_FEATURE_ANALYSIS_DEMONSTRATOR for Preview 6 while the runtime validator required FULL_WORKSHEET_DEMONSTRATOR.",
+      "PR #406 was created as Draft against current main.",
+      "The updated workflow reads the profile from PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json and rejects a missing or unexpected profile.",
+      "The regression test checks the committed-manifest read, fail-closed condition and runtime builder constant.",
+      "On PR head b3c42506a8c04dedffb1682883363a4b0ce18663, Format Check, Lint, CodeQL and Product Scope Audit passed at last inspection. The push Cumulative Lifecycle Gate passed. The PR-event Cumulative Lifecycle Gate failed because this cycle record had not yet been added. Exact-head Test Suite and Windows build were still running at last inspection."
+    ],
+    "blocker": "The cycle record is being added to satisfy the repository lifecycle contract. Exact-head PR CI and Windows build must complete after this record is committed. A PR-event Scientific Validation run skips its three source-backed jobs and cannot prove source-backed science."
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The Windows build manifest retained a Phase 1 profile that conflicts with the committed Full Worksheet acceptance manifest.",
+      "The first regression-test commit did not include a cumulative lifecycle cycle record, so the PR-event lifecycle gate rejected the change.",
+      "The first exact-head format check also required one assertion to be reformatted; that correction was committed."
+    ],
+    "correction": "The Windows build reads the profile from PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json, validates it against FULL_WORKSHEET_DEMONSTRATOR and records it in desktop-build-manifest.json. A dedicated Ruff-compliant regression test covers this contract."
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "The committed acceptance manifest is the single source for the Preview 6 release scope profile.",
+      "The Windows build manifest and runtime evidence builder must agree on the exact profile; a Phase 1 profile cannot be silently carried into a full-worksheet release.",
+      "A build-profile correction is an engineering fix only. It does not mark any of WKS-01–WKS-15 PASS.",
+      "The hosted Windows build and the Owner's clean-machine installation test are separate validation stages."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "evidence": [
+      "Ruff Format Check and Lint passed on the current PR head.",
+      "CodeQL and Product Scope Audit passed on the current PR head.",
+      "The current push Cumulative Lifecycle Gate passed after validating the existing records."
+    ],
+    "open_blockers": [
+      "The new cycle record must pass the cumulative lifecycle validator on the exact PR head.",
+      "The exact-head Test Suite has not yet completed.",
+      "The exact-head Windows installer/build, self-test, WebView2 smoke, and install/uninstall checks have not yet completed.",
+      "The Windows pull-request event does not run the manual workflow_dispatch live DR24 smoke; source-backed evidence remains a separate requirement."
+    ]
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "Keep FULL_WORKSHEET_DEMONSTRATOR as the only Preview 6 release profile while all 15 WKS claims remain mandatory.",
+    "Do not weaken the fail-closed evidence adapter or acceptance requirements to pass CI.",
+    "Do not merge or publish this change until exact-head engineering checks pass and the remaining Preview 6 acceptance gates are independently satisfied.",
+    "Do not call a hosted build an Owner target-machine acceptance test."
+  ]
+}
