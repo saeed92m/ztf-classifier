@@ -103,6 +103,7 @@ def test_dr24_feature_endpoint_runs_source_native_analysis_without_model() -> No
     assert payload["classification_status"] == "NOT_EVALUATED"
     assert payload["runtime_provenance"]["python_version"]
     assert payload["runtime_provenance"]["platform"]
+    assert "processor" in payload["runtime_provenance"]
     assert payload["runtime_provenance"]["packages"]["numpy"]
     assert payload["runtime_provenance"]["packages"]["pandas"]
     assert payload["runtime_provenance"]["packages"]["scipy"]
