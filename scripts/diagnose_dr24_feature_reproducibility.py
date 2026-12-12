@@ -165,6 +165,7 @@ def main() -> None:
             "python": sys.version,
             "platform": platform.platform(),
             "machine": platform.machine(),
+            "processor": platform.processor() or platform.uname().processor or "UNKNOWN",
             "os_name": os.name,
             "numpy": np.__version__,
             "pandas": pd.__version__,
