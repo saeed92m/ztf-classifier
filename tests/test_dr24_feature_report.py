@@ -12,7 +12,10 @@ def test_dr24_feature_markdown_report_separates_raw_and_feature_provenance() -> 
     assert "ztf-dr24-feature-report-v2" in script
     assert "## Data handling scopes" in script
     assert "Raw acquisition: all source epochs remain preserved." in script
-    assert "Feature extraction: the selected quality policy is applied to a working copy." in script
+    assert (
+        "Feature extraction: the selected quality policy is applied to a working copy."
+        in script
+    )
     assert "Feature quality definition:" in script
     assert "Feature epochs selected:" in script
     assert "raw_acquisition_provenance:" in script
