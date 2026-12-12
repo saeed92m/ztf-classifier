@@ -54,22 +54,21 @@
       "Linux Python 3.11.16 with Astropy 8.0.1 and 8.0.3 reproduced identical output hashes for both OIDs.",
       "Windows Python 3.11.9 with Astropy 8.0.1 and 8.0.3 reproduced identical output hashes for both OIDs.",
       "Linux Ubuntu 22.04 Python 3.11.9 and Windows Python 3.11.9 with Astropy 8.0.3, NumPy 2.4.6, pandas 2.3.3, SciPy 1.17.1, Astropy IERS data 0.2026.11.23.0.35.53, LSDB 0.10.4, HATS 0.10.4 and s3fs 2026.9.0 reproduced the same source/input hashes but different feature-output hashes.",
-      "The same-Python-version comparison reproduces the Windows/Linux runtime difference. The numerical and source-access package versions were identical.",
+      "The same-Python-version comparison reproduces a Windows/Linux platform-runtime difference with identical numerical and source-access package versions.",
+      "Linux reported AMD EPYC 9V45 96-Core Processor. Windows runs reported AMD Family 25 Model 17 and Intel Family 6 Model 207; both Windows processor families produced identical hashes.",
       "Full-precision comparison found exactly four differing feature values: g_ls_best_power, g_ls_fap, r_ls_best_power and r_ls_fap. All other feature values match.",
       "The absolute differences are: g power 1.1102230246251565e-16; g FAP 2.0540548970916783e-20; r power 2.4424906541753444e-15; r FAP 5.050558686161087e-30.",
-      "Astropy version and Python version do not explain the hash difference within each OS.",
-      "The owner report OID1 hash matches the Windows result; its OID2 hash matches the Linux result. The original owner reports do not record runtime provenance.",
-      "The first matrix did not record processor model. The diagnostic script now records platform.processor() to improve runtime traceability.",
-      "A follow-up diagnostic now reads the Linux CPU model from /proc/cpuinfo and records the Windows processor identifier where available."
+      "Astropy version and Python version do not explain the hash difference within either OS.",
+      "The owner report OID1 hash matches the Windows result; its OID2 hash matches the Linux result. The original owner reports do not record runtime provenance."
     ],
-    "blocker": "The Windows/Linux platform-runtime difference is reproducible. A new diagnostic run now records the processor model where the OS exposes it; that run must complete before we can assess whether hardware also differs. The original owner OID2 report's execution environment remains unknown."
+    "blocker": "The platform-runtime difference is reproducible and CPU model alone is less likely because two different Windows processor families produced identical hashes. The exact low-level source (OS math libraries versus other runner/runtime details) is not isolated. The original owner OID2 report's execution environment remains unknown."
   },
   "failure_analysis": {
     "status": "SUPPORTED",
     "root_causes": [
       "The exact feature-output hash changes between the tested Windows and Linux runtime environments because Lomb–Scargle best-power and FAP values differ at floating-point precision scale.",
       "The same-Python-version comparison uses identical numerical and source-access package versions, so Python and package versions alone do not explain the difference.",
-      "The first matrix did not record a CPU model. A follow-up run captures the CPU model where available; until it completes, OS-library effects and hardware effects are not separated.",
+      "Two Windows processor families produced identical hashes, which reduces the likelihood that CPU model alone explains the difference. The precise OS/runtime implementation responsible has not been isolated.",
       "The original owner report does not include sufficient runtime provenance to explain why its OID2 hash matches Linux while OID1 matches Windows."
     ],
     "correction": "Do not alter the numerical algorithm, round feature values, or weaken tolerances. Record the OS, processor and package versions with every output. Treat exact hashes as runtime-specific and numerical equivalence as a separate, explicitly defined comparison."
@@ -81,8 +80,8 @@
       "The cross-platform differences are confined to four Lomb–Scargle fields across the two objects: best power and FAP for each object.",
       "The observed differences are at floating-point precision scale and do not change the reported rounded periods, powers or FAP values.",
       "Astropy version 8.0.1 versus 8.0.3 and Python 3.11.9 versus 3.11.16 did not change results within the same OS.",
-      "The original owner report set has incomplete provenance because its OID2 hash matches Linux while OID1 matches Windows.",
-      "Processor metadata is required to distinguish OS-level behavior from hardware-level floating-point differences in future diagnostics."
+      "Two different Windows processor families produced identical feature hashes; CPU model alone is unlikely to explain the Windows/Linux difference.",
+      "The original owner report set has incomplete provenance because its OID2 hash matches Linux while OID1 matches Windows."
     ]
   },
   "regression": {
@@ -91,11 +90,9 @@
       "A five-job matrix compares Linux and Windows with Astropy 8.0.1 and 8.0.3 and the Preview 6 Windows Python 3.11.9 runtime.",
       "A same-Python-version comparison between Ubuntu 22.04 and Windows 3.11.9 reproduces platform-dependent Lomb–Scargle floating-point differences.",
       "Full-precision feature vectors and exact source/input/output hashes are uploaded as artifacts.",
-      "The diagnostic script now records processor metadata for the next run.",
-      "The diagnostic now records processor model where the operating system exposes it, in addition to architecture and package versions."
+      "The diagnostic records processor details; two Windows processor families produced identical output hashes."
     ],
     "open_blockers": [
-      "The processor-model diagnostic rerun must complete and its artifacts must be inspected.",
       "The original owner OID2 report's execution environment remains unrecorded.",
       "The API/report runtime provenance implementation in PR #408 must pass exact-head CI and remain unmerged pending owner review.",
       "No permanent cross-platform numerical-equivalence acceptance test has been added; the measured deltas are diagnostic evidence only."
