@@ -620,6 +620,9 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
             )
             assert "raw_acquisition_provenance" in feature_report
             assert "feature_analysis_provenance" in feature_report
+            assert "## Execution environment" in feature_report
+            assert '"python_version"' in feature_report
+            assert '"astropy"' in feature_report
             assert "Feature quality definition: catflags < 32768" in feature_report
             assert "Classification status: NOT_EVALUATED" in feature_report
             assert "Input observation SHA-256" in feature_report
