@@ -134,7 +134,6 @@ def test_apply_reconciliation_preserves_direct_audit_and_never_approves_physical
     assert result["training_cohort_approval"] == "NOT_GRANTED"
 
 
-
 def test_reconcile_preserves_unresolved_source_rows_for_manual_review(
     tmp_path, monkeypatch
 ):
@@ -153,9 +152,7 @@ def test_reconcile_preserves_unresolved_source_rows_for_manual_review(
         {"id": 1000000000000001056, "ra": 10.0, "dec": 20.0},
     ]
 
-    monkeypatch.setattr(
-        recovery, "load_alerce", lambda _: {"GAIADR2VS": source_rows}
-    )
+    monkeypatch.setattr(recovery, "load_alerce", lambda _: {"GAIADR2VS": source_rows})
     monkeypatch.setattr(recovery, "load_oh2015", lambda _: [])
     monkeypatch.setattr(
         recovery,
@@ -188,6 +185,10 @@ def test_reconcile_preserves_unresolved_source_rows_for_manual_review(
     assert unresolved["resolution_status"] == "UNRESOLVED"
     assert unresolved["recovery_method"] == "AMBIGUOUS_COORDINATE_MATCH"
     assert unresolved["candidate_count"] == 2
-    assert unresolved["nearest_candidate_source_native_id"] == str(catalogue[0]["id"])
-    assert unresolved["second_nearest_candidate_source_native_id"] == str(catalogue[1]["id"])
+    assert unresolved["nearest_candidate_source_native_id"] == str(
+        catalogue[0]["id"]
+    )
+    assert unresolved["second_nearest_candidate_source_native_id"] == str(
+        catalogue[1]["id"]
+    )
     assert unresolved["nearest_candidate_within_1arcsec"] is True
