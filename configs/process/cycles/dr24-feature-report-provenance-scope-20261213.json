@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "dr24-feature-report-provenance-scope-20261213",
+  "objective": "Make DR24 feature reports distinguish raw acquisition provenance from the quality selection applied to a working copy, with regression coverage and no change to feature calculations or scientific policy.",
+  "scope": "Preview 6, WKS-04/WKS-13 feature-report wording and provenance serialization only",
+  "previous_knowledge_consumed": [
+    "Issue #407 records a report ambiguity: raw acquisition provenance says no catflags selection is applied, while feature diagnostics record strict_clean selection.",
+    "The raw DR24 adapter preserves source epochs and does not apply a mask.",
+    "The dr24_native feature backend filters a deep copy under the explicit quality_policy and records selected/rejected counts.",
+    "The feature schema remains experimental and classification_status remains NOT_EVALUATED."
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "fix/dr24-feature-report-provenance-scope-20261213",
+    "revision": "57802a32b3390d39984fd112013b6ef8b0e63fbf",
+    "base_revision": "57802a32b3390d39984fd112013b6ef8b0e63fbf",
+    "scientific_baseline": "v0.2.0 preserved; no model, feature calculation, feature order, class order, taxonomy, or data changes",
+    "acceptance_profile": "FULL_WORKSHEET_DEMONSTRATOR",
+    "production_data_mutation": false,
+    "paid_resource_use": false
+  },
+  "expected_improvement": [
+    "Label raw acquisition provenance as a no-mask operation, separate from feature calculation.",
+    "Label feature quality selection as a working-copy operation and expose the selected policy, definition and counts in the exported Markdown report.",
+    "Separate raw acquisition provenance and feature-analysis provenance in the report JSON.",
+    "Add regression tests for API provenance wording and report scope labels."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The report wording and provenance grouping are corrected by contract; no scientific feature values or acceptance metrics are measured."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "No target-machine or operational reliability claim is measured by this documentation/reporting change."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "No WKS item is accepted by this change."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "No feature policy, numerical method, cohort, model or scientific gate is changed."
+      }
+    },
+    "trade_off": "Bump the exported Markdown report schema to v2 because the provenance JSON keys and scope presentation change; preserve API response schema and all numerical behavior."
+  },
+  "validation": {
+    "status": "IN_PROGRESS",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Source inspection confirms raw acquisition preserves all epochs and reports no mask at acquisition.",
+      "Source inspection confirms dr24_native applies the selected policy to a deep copy and reports quality_definition and selected/rejected counts.",
+      "Issue #407 remains open for the independent feature-output hash discrepancy; this PR addresses only the report-scope ambiguity."
+    ],
+    "blocker": "Exact-head format, lint, test suite and lifecycle validation must pass before this reporting correction is considered complete."
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The exported Markdown report placed raw acquisition provenance and feature-analysis diagnostics under one generic provenance heading.",
+      "The raw adapter limitation did not explicitly state that its no-mask statement applied only during acquisition."
+    ],
+    "correction": "Use explicit raw_acquisition_provenance and feature_analysis_provenance JSON sections, add a Data handling scopes section, and clarify the raw adapter limitation wording."
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Raw source preservation and feature-level quality selection are separate stages.",
+      "A no-mask statement at acquisition does not imply that downstream feature analysis uses every raw epoch.",
+      "The exported report must make both stages explicit to avoid misleading readers."
+    ]
+  },
+  "regression": {
+    "status": "IN_PROGRESS",
+    "evidence": [
+      "Added assertions for the explicit raw-acquisition limitation and feature quality definition.",
+      "Added a report-level contract test for separate provenance scopes and the v2 report schema."
+    ],
+    "open_blockers": [
+      "Exact-head CI and cumulative lifecycle validation have not yet run."
+    ]
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "Do not change strict_clean or likely_usable definitions or their scientific status.",
+    "Do not mutate or filter raw acquisition payloads.",
+    "Do not mark feature outputs as model-approved or classification results.",
+    "Keep Issue #407 open until the OID1 feature-output hash root cause is established."
+  ]
+}
