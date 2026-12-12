@@ -108,7 +108,7 @@ def _dr24_runtime_provenance() -> dict[str, Any]:
         "python_implementation": platform.python_implementation(),
         "platform": platform.platform(),
         "machine": platform.machine(),
-        "os_name": __import__("os").name,
+        "os_name": platform.system(),
         "packages": packages,
     }
 
