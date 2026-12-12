@@ -344,7 +344,7 @@ class DR24LightcurveBackend:
                 "limitations": [
                     "Raw acquisition only; no production feature normalization.",
                     "HMJD is not relabeled as MJD.",
-                    "No color correction or catflags selection is applied.",
+                    "No color correction or catflags selection is applied during raw acquisition; downstream feature analysis may apply a separately declared quality policy.",
                     "No physical-source identity is inferred across OIDs.",
                     "Missing OIDs are reported and are not replaced by another source.",
                 ],
