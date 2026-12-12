@@ -1567,7 +1567,7 @@ async function loadDR24Explorer() {
       escapeHtml(JSON.stringify({
         diagnostics: result?.diagnostics || {},
         feature_provenance: result?.feature_provenance || {},
-        observation_provenance: result?.observation_provenance || {},
+        raw_acquisition_provenance: result?.observation_provenance || {},
         runtime_provenance: result?.runtime_provenance || {}
       }, null, 2)),
       '</pre></details>',
