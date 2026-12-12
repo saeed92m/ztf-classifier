@@ -1,3 +1,4 @@
+# Source-backed exact-PR-head verification; comment only, no workflow behavior change.
 name: DR24 Sky-Stratified 200 Full Lightcurve QC — stable sample-content hash v6
 
 on:
