@@ -85,7 +85,7 @@
     ]
   },
   "regression": {
-    "status": "IN_PROGRESS",
+    "status": "BLOCKED",
     "evidence": [
       "A five-job matrix compares Linux and Windows with Astropy 8.0.1 and 8.0.3 and the Preview 6 Windows Python 3.11.9 runtime.",
       "A same-Python-version comparison between Ubuntu 22.04 and Windows 3.11.9 reproduces platform-dependent Lomb–Scargle floating-point differences.",
