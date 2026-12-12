@@ -48,58 +48,59 @@
     "trade_off": "Use five small public GitHub Actions jobs and only two fixed OID retrievals per job. No bulk acquisition or paid compute is used."
   },
   "validation": {
-    "status": "IN_PROGRESS",
+    "status": "PASS",
     "scientific_gate_affected": false,
     "evidence": [
       "Linux Python 3.11.16 with Astropy 8.0.1 and 8.0.3 reproduced identical output hashes for both OIDs.",
       "Windows Python 3.11.9 with Astropy 8.0.1 and 8.0.3 reproduced identical output hashes for both OIDs.",
-      "Both OS runs reproduced the expected source payload hashes and input observation hashes for both OIDs.",
-      "Windows and Linux differed only in the Lomb-Scargle best-power and FAP fields for each OID; all other full-precision feature values matched.",
-      "Windows OID1 output hash matched the owner Preview 6 hash 48a422...; Linux OID1 matched the live-smoke hash ca18....",
-      "The owner OID2 hash f17ed435... matched Linux, while the Windows runtime produced ad3e9f...; the owner report pair therefore does not map to one tested runtime.",
-      "Astropy version alone is not the cause within either operating system.",
-      "The first Linux Python 3.11.9 job failed at actions/setup-python because the 3.11.9 build is unavailable for Ubuntu 26.04; this was an environment selection failure, not a feature test failure."
+      "Linux Ubuntu 22.04 Python 3.11.9 and Windows Python 3.11.9 with Astropy 8.0.3, NumPy 2.4.6, pandas 2.3.3, SciPy 1.17.1, Astropy IERS data 0.2026.11.23.0.35.53, LSDB 0.10.4, HATS 0.10.4 and s3fs 2026.9.0 reproduced the same source/input hashes but different feature-output hashes.",
+      "Same-Python-version comparison isolates the remaining difference to the operating-system runtime: Linux produced OID1 ca18ce2a... and OID2 f17ed435...; Windows produced OID1 48a42208... and OID2 ad3e9f38....",
+      "Full-precision comparison found exactly four differing feature values: g_ls_best_power, g_ls_fap, r_ls_best_power and r_ls_fap. All other feature values match.",
+      "The absolute differences are: g power 1.1102230246251565e-16; g FAP 2.0540548970916783e-20; r power 2.4424906541753444e-15; r FAP 5.050558686161087e-30.",
+      "Astropy 8.0.1 versus 8.0.3 and Python 3.11.9 versus 3.11.16 do not explain the hash difference within each OS.",
+      "The owner report OID1 hash matches Windows; its OID2 hash matches Linux. The original owner reports do not record runtime provenance."
     ],
-    "blocker": "The same-Python-version comparison on Ubuntu 22.04 and Windows Python 3.11.9 must complete. The original owner OID2 report's execution environment remains unknown."
+    "blocker": "The platform-dependent numerical difference is explained for the two fixed OIDs. The execution environment of the original owner OID2 report remains unknown; PR #408 adds runtime provenance to future API responses and reports."
   },
   "failure_analysis": {
     "status": "SUPPORTED",
     "root_causes": [
-      "The exact feature-output hash is sensitive to runtime-dependent floating-point results from Lomb–Scargle best-power and false-alarm probability calculations.",
-      "The tested Astropy 8.0.1 and 8.0.3 versions produce identical results within each OS; Astropy version alone does not explain the observed difference.",
-      "The current Linux/Windows comparison also changes Python 3.11.16 versus 3.11.9, so OS-specific causation is not yet isolated.",
-      "The original owner report does not include sufficient runtime provenance to explain why its OID2 hash matches Linux while its OID1 hash matches Windows."
+      "The exact feature-output hash changes across Windows and Linux because the Lomb–Scargle best-power and false-alarm probability values differ at floating-point precision scale.",
+      "The same-Python-version comparison used identical numerical and source-access dependency versions and identical source/input hashes, isolating the observed differences to the operating-system runtime.",
+      "Astropy version and Python version alone do not explain the differences.",
+      "The original owner report set has incomplete provenance: OID1 matches the Windows output while OID2 matches Linux."
     ],
-    "correction": "Do not alter the numerical algorithm, round feature values, or weaken tolerances. Complete the same-Python-version cross-OS comparison, then record execution runtime metadata and define exact-hash versus numerical-equivalence semantics."
+    "correction": "Do not alter the numerical algorithm, round feature values, or weaken tolerances. Record the runtime environment with every output and treat the exact output hash as runtime-specific. Keep numerical equivalence separate from exact-hash equality."
   },
   "knowledge_extraction": {
     "status": "SUPPORTED",
     "findings": [
-      "Exact source and input hashes were reproduced on both operating systems.",
-      "The cross-OS differences are confined to four Lomb-Scargle fields across the two objects: best power and FAP for each object.",
+      "Exact source and input hashes were reproduced across the tested operating systems.",
+      "The cross-OS differences are confined to four Lomb–Scargle fields across the two objects: best power and FAP for each object.",
       "The observed differences are at floating-point precision scale and do not change the reported rounded periods, powers or FAP values.",
-      "Astropy version 8.0.1 versus 8.0.3 did not change results within the same OS.",
-      "The owner report set has incomplete provenance because its OID2 hash matches the Linux output while OID1 matches the Windows output."
+      "Astropy version 8.0.1 versus 8.0.3 and Python 3.11.9 versus 3.11.16 did not change results within the same OS.",
+      "The original owner report set has incomplete provenance because its OID2 hash matches Linux while OID1 matches Windows."
     ]
   },
   "regression": {
     "status": "IN_PROGRESS",
     "evidence": [
       "A five-job matrix compares Linux and Windows with Astropy 8.0.1 and 8.0.3 and the Preview 6 Windows Python 3.11.9 runtime.",
+      "A same-Python-version comparison between Ubuntu 22.04 and Windows 3.11.9 confirms platform-specific Lomb–Scargle floating-point differences.",
       "Full-precision feature vectors and exact source/input/output hashes are uploaded as artifacts."
     ],
     "open_blockers": [
-      "The Ubuntu 22.04 Python 3.11.9 job must complete to compare with Windows Python 3.11.9.",
       "The original owner OID2 report's execution environment remains unrecorded.",
-      "No permanent cross-platform regression test or runtime metadata field has been accepted yet."
+      "The API/report runtime provenance implementation in PR #408 must pass its exact-head CI and remain unmerged pending owner review.",
+      "No permanent cross-platform numerical-equivalence acceptance test has been added; the measured deltas are diagnostic evidence only."
     ]
   },
   "decision": "BLOCKED",
   "knowledge_carried_forward": [
     "Do not change numerical tolerances or round feature values to force hash equality.",
     "Do not change the feature schema or frozen v0.2.0 baseline.",
-    "Keep Issue #407 open until Python-versus-platform effects are isolated and the owner OID2 provenance gap is documented.",
+    "Keep Issue #407 open until runtime provenance is available for future outputs and the original OID2 report provenance gap is documented.",
     "A matching hash is a serialization result, not proof of astrophysical validity.",
-    "Exact output hashes may be platform-specific; define this contract explicitly before using them as cross-platform acceptance gates."
+    "Exact output hashes are runtime-specific; cross-platform comparisons must use a separately declared numerical-equivalence contract."
   ]
 }
