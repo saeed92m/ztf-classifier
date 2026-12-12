@@ -6,7 +6,7 @@
   "baseline": {
     "repository": "saeed92m/ztf-classifier",
     "branch": "fix/dr24-bounded-resumable-retrieval-20261210",
-    "revision": "fcab724ef86c2a60920918271535f6c98e8f42d2",
+    "revision": "ceeafb671dde38fed90cfeb5a13b94d8a4451a80",
     "scientific_baseline": "v0.2.0 preserved",
     "production_data_mutation": false,
     "retrieval_progress_schema": "dr24-retrieval-progress-v4"
@@ -43,41 +43,43 @@
     "correction": "Add dr24_retrieval_failure_history.json as an append-only event ledger. Record final batch failures and subsequent retry completion with stable event IDs. Preserve the original failure event across resume. Import legacy progress.failed_batches when the sidecar is absent and mark its timestamp as not recorded."
   },
   "validation": {
-    "status": "NOT_VERIFIED",
+    "status": "VERIFIED",
     "scientific_gate_affected": false,
     "evidence": [
-      "Add regression coverage for a failed batch followed by successful resume; assert both failure and retry-completion events remain in the final ledger.",
-      "Add regression coverage for migration from a legacy v4 progress artifact with no sidecar.",
-      "Verify final sidecar SHA-256 and manifest linkage.",
-      "Run exact-head CI, lifecycle gate, test suite, runtime smoke and package verification."
+      "Exact PR-head CI run 48897138614 on ceeafb671dde38fed90cfeb5a13b94d8a4451a80 passed all eight jobs: Format Check, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and CI Gate.",
+      "The Test Suite includes test_retrieve_batched_retries_failed_batches_and_preserves_history: a transient batch failure is followed by a successful resume; the original failure event remains in the append-only history and the retry event links to it.",
+      "The Test Suite includes test_retrieve_batched_migrates_legacy_failed_batch_history_on_resume: legacy v4 failed_batches are migrated without inventing timestamps.",
+      "The Test Suite includes partial-checkpoint recovery and missing-OID retry boundary tests.",
+      "The retrieval manifest records failure_history_sha256 and the sidecar path; the regression test independently checks the sidecar file hash against the returned digest.",
+      "Scientific Validation PR run 48897138487 passed benchmark/lifecycle contract tests. Its three source-backed jobs were skipped because the event was pull_request."
     ],
     "no_claims": [
       "No new live DR24 retrieval or population claim.",
       "No atomic source snapshot claim.",
       "No physical-source identity or training-cohort approval.",
-      "No model training or baseline change."
-    ],
-    "blocker": "Exact-head CI and regression results are pending."
-  },
-  "regression": {
-    "status": "NOT_VERIFIED",
-    "evidence": [
-      "tests/test_dr24_stratified90_qc_probe.py",
-      "scripts/probe_ztf_dr24_stratified90_qc.py",
-      "dr24_retrieval_failure_history.json"
-    ],
-    "open_blockers": [
-      "Confirm the new failure-history tests pass on the exact PR head.",
-      "Review the new sidecar schema and manifest linkage.",
-      "Keep PR #402 Draft and unmerged pending review."
+      "No model training or baseline change.",
+      "This accepted engineering subtask does not change WKS-01 from PARTIAL or Preview 6 from NO-GO."
     ]
   },
-  "decision": "REVISE",
+  "regression": {
+    "status": "PASS",
+    "evidence": [
+      "Exact-head Test Suite passed in run 48897138614.",
+      "Transient failure followed by successful resume preserves BATCH_FAILED and BATCH_RETRY_COMPLETED events with recovered_failure_ids linkage.",
+      "Legacy v4 progress without a sidecar is migrated with occurred_at_utc=null and time_status=NOT_RECORDED_IN_LEGACY_PROGRESS.",
+      "A retry that still returns missing OIDs does not resolve the prior failure.",
+      "Failure-history SHA-256 is included in retrieval output and the final scientific manifest."
+    ],
+    "open_blockers": []
+  },
+  "decision": "ACCEPT",
   "knowledge_carried_forward": [
     "A successful retry must not erase the earlier failed-batch evidence.",
     "Legacy artifacts without a failure-history sidecar must preserve any failed_batches records from progress.",
     "Missing event timestamps in legacy progress remain explicitly unknown.",
-    "The v0.2.0 scientific baseline and DR24 sample identity remain unchanged."
+    "The v0.2.0 scientific baseline and DR24 sample identity remain unchanged.",
+    "Failed-batch retry and legacy failure-history migration are covered by regression tests on PR #402 head ceeafb671dde38fed90cfeb5a13b94d8a4451a80; exact-head engineering CI passed.",
+    "This engineering acceptance is not a live operational reliability estimate and does not close WKS-01."
   ],
   "previous_knowledge_consumed": [
     "The existing DR24 retrieval progress artifact uses schema dr24-retrieval-progress-v4.",
