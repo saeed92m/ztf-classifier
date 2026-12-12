@@ -262,5 +262,5 @@ Supported quality policies:
 - `strict_clean`: `catflags == 0`.
 - `likely_usable`: `catflags < 32768`.
 
-The endpoint uses HMJD directly and native DR24 magnitudes. It does not convert HMJD, apply color correction, group OIDs, or fall back to ALeRCE. It returns `classification_status=NOT_EVALUATED`; it does not call a model. Response schema `ztf-dr24-feature-analysis-response-v2` includes `runtime_provenance` with the Python, operating-system and numerical/source-access package versions used to produce the feature-output hash. See [DR24 Native Feature Analysis v1](../scientific/DR24_NATIVE_FEATURE_ANALYSIS_v1.md).
+The endpoint uses HMJD directly and native DR24 magnitudes. It does not convert HMJD, apply color correction, group OIDs, or fall back to ALeRCE. It returns `classification_status=NOT_EVALUATED`; it does not call a model. Response schema `ztf-dr24-feature-analysis-response-v2` includes `runtime_provenance` with the Python, operating-system and numerical/source-access package versions used to produce the feature-output hash. The SHA-256 is an exact serialization hash, not a cross-platform numerical-equivalence criterion. See [DR24 Native Feature Analysis v1](../scientific/DR24_NATIVE_FEATURE_ANALYSIS_v1.md).
 
