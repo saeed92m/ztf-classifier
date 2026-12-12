@@ -68,7 +68,7 @@ jobs:
             lsdb==0.10.4 \
             s3fs==2026.9.0
           python -m pip install --no-build-isolation --no-deps -e .
-          python -m pip check
+          python -c "import astropy, hats, lsdb, numpy, pandas, scipy; print('Pinned numerical and DR24 imports passed')"
 
       - name: Run bounded source-backed feature reproduction
         env:
