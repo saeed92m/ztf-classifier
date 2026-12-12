@@ -73,7 +73,7 @@
     ]
   },
   "regression": {
-    "status": "IN_PROGRESS",
+    "status": "BLOCKED",
     "evidence": [
       "Added an assertion for the raw acquisition provenance contract and feature quality definition.",
       "Added a report-level contract test for separate provenance scopes and the v2 report schema.",
