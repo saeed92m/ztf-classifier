@@ -382,6 +382,7 @@ def reconcile(labelled_csv: Path, oh2015_table: Path) -> dict:
                     int(item["recovered_source_native_id"])
                     for item in mapping_rows
                     if item["source"] == source
+                    and item["recovered_source_native_id"] is not None
                 }
             ),
             "tokens_mapping_to_multiple_source_native_ids": tokens_mapping_to_multiple_ids,
