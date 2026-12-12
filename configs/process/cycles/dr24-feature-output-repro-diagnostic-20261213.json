@@ -59,16 +59,17 @@
       "The absolute differences are: g power 1.1102230246251565e-16; g FAP 2.0540548970916783e-20; r power 2.4424906541753444e-15; r FAP 5.050558686161087e-30.",
       "Astropy version and Python version do not explain the hash difference within each OS.",
       "The owner report OID1 hash matches the Windows result; its OID2 hash matches the Linux result. The original owner reports do not record runtime provenance.",
-      "The first matrix did not record processor model. The diagnostic script now records platform.processor() to improve runtime traceability."
+      "The first matrix did not record processor model. The diagnostic script now records platform.processor() to improve runtime traceability.",
+      "A follow-up diagnostic now reads the Linux CPU model from /proc/cpuinfo and records the Windows processor identifier where available."
     ],
-    "blocker": "The Windows/Linux platform-runtime difference is reproducible. The exact contribution of operating-system math libraries versus runner CPU/hardware is not isolated because the first matrix did not record processor model. The owner OID2 report's execution environment also remains unknown."
+    "blocker": "The Windows/Linux platform-runtime difference is reproducible. A new diagnostic run now records the processor model where the OS exposes it; that run must complete before we can assess whether hardware also differs. The original owner OID2 report's execution environment remains unknown."
   },
   "failure_analysis": {
     "status": "SUPPORTED",
     "root_causes": [
       "The exact feature-output hash changes between the tested Windows and Linux runtime environments because Lomb–Scargle best-power and FAP values differ at floating-point precision scale.",
       "The same-Python-version comparison uses identical numerical and source-access package versions, so Python and package versions alone do not explain the difference.",
-      "The experiment does not isolate OS libraries from processor/hardware because runner CPU model was not pinned or recorded in the first matrix.",
+      "The first matrix did not record a CPU model. A follow-up run captures the CPU model where available; until it completes, OS-library effects and hardware effects are not separated.",
       "The original owner report does not include sufficient runtime provenance to explain why its OID2 hash matches Linux while OID1 matches Windows."
     ],
     "correction": "Do not alter the numerical algorithm, round feature values, or weaken tolerances. Record the OS, processor and package versions with every output. Treat exact hashes as runtime-specific and numerical equivalence as a separate, explicitly defined comparison."
@@ -90,10 +91,11 @@
       "A five-job matrix compares Linux and Windows with Astropy 8.0.1 and 8.0.3 and the Preview 6 Windows Python 3.11.9 runtime.",
       "A same-Python-version comparison between Ubuntu 22.04 and Windows 3.11.9 reproduces platform-dependent Lomb–Scargle floating-point differences.",
       "Full-precision feature vectors and exact source/input/output hashes are uploaded as artifacts.",
-      "The diagnostic script now records processor metadata for the next run."
+      "The diagnostic script now records processor metadata for the next run.",
+      "The diagnostic now records processor model where the operating system exposes it, in addition to architecture and package versions."
     ],
     "open_blockers": [
-      "The updated diagnostic run must capture processor metadata.",
+      "The processor-model diagnostic rerun must complete and its artifacts must be inspected.",
       "The original owner OID2 report's execution environment remains unrecorded.",
       "The API/report runtime provenance implementation in PR #408 must pass exact-head CI and remain unmerged pending owner review.",
       "No permanent cross-platform numerical-equivalence acceptance test has been added; the measured deltas are diagnostic evidence only."
