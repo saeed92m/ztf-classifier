@@ -4,6 +4,7 @@ This adapter returns source-native measurements. It does not convert HMJD to MJD
 apply a catflags policy, correct magnitudes, merge OIDs, or feed model inference.
 Those operations require separately approved scientific contracts.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -19,8 +20,14 @@ import pandas as pd
 DR24_LIGHTCURVES_HATS = "s3://ipac-irsa-ztf/ztf/enhanced/dr24/lc/hats"
 DR24_RELEASE = "DR24"
 CATALOG_COLUMNS = (
-    "objectid", "filterid", "fieldid", "rcid", "objra", "objdec",
-    "nepochs", "lightcurve",
+    "objectid",
+    "filterid",
+    "fieldid",
+    "rcid",
+    "objra",
+    "objdec",
+    "nepochs",
+    "lightcurve",
 )
 PAYLOAD_COLUMNS = ("hmjd", "mag", "magerr", "clrcoeff", "catflags")
 MAX_OIDS_PER_REQUEST = 10
@@ -100,11 +107,7 @@ def _json_scalar(value: Any) -> Any:
 def _positive_objectid(value: Any) -> int:
     """Validate a returned catalog OID without lossy integer coercion."""
     scalar = _json_scalar(value)
-    if (
-        not isinstance(scalar, int)
-        or isinstance(scalar, bool)
-        or scalar <= 0
-    ):
+    if not isinstance(scalar, int) or isinstance(scalar, bool) or scalar <= 0:
         raise DR24AcquisitionError("DR24 returned an invalid objectid value.")
     return scalar
 
@@ -150,8 +153,7 @@ def _catalog_float(
     if not math.isfinite(numeric) or numeric < minimum or above_maximum:
         upper = f"< {maximum}" if maximum_exclusive else f"<= {maximum}"
         raise DR24AcquisitionError(
-            f"DR24 catalog column {column!r} must be within "
-            f"[{minimum}, {upper}]."
+            f"DR24 catalog column {column!r} must be within [{minimum}, {upper}]."
         )
     return numeric
 
@@ -268,9 +270,7 @@ class DR24LightcurveBackend:
                 filterid = _catalog_integer(
                     row["filterid"], column="filterid", minimum=1, maximum=3
                 )
-                fieldid = _catalog_integer(
-                    row["fieldid"], column="fieldid", minimum=1
-                )
+                fieldid = _catalog_integer(row["fieldid"], column="fieldid", minimum=1)
                 rcid = _catalog_integer(
                     row["rcid"], column="rcid", minimum=0, maximum=63
                 )
@@ -310,6 +310,16 @@ class DR24LightcurveBackend:
                 "source": "IRSA ZTF DR24 Lightcurves HATS",
                 "release": DR24_RELEASE,
                 "catalog_uri": DR24_LIGHTCURVES_HATS,
+                "survey_program_provenance": {
+                    "value": None,
+                    "status": "NOT_EXPOSED_BY_CURRENT_QUERY_SCHEMA",
+                    "source_field": None,
+                    "note": (
+                        "The current DR24 HATS query and nested epoch payload do not "
+                        "include Program ID. Do not infer the original survey program "
+                        "from filterid."
+                    ),
+                },
                 "retrieved_at_utc": datetime.now(UTC).isoformat(),
                 "query": {"index": "objectid", "objectids": list(request.objectids)},
                 "requested_oids": list(request.objectids),
@@ -339,6 +349,10 @@ class DR24LightcurveBackend:
                         "objectid is a ZTF OID per filter/field/quadrant; filterid 1/2/3 means g/r/i; "
                         "one row per OID; one astrophysical source may have multiple OIDs; "
                         "no cross-OID grouping performed"
+                    ),
+                    "survey_program": (
+                        "Program ID is not included in the current query schema; "
+                        "survey program is UNKNOWN and must not be inferred from filterid"
                     ),
                 },
                 "limitations": [
