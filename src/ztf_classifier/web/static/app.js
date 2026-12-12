@@ -1499,6 +1499,8 @@ async function loadDR24Explorer() {
       JSON.stringify(provenance.execution_environment, null, 2),
       "```",
       "",
+      "- The feature-output SHA-256 is an exact serialization hash. Platform-specific floating-point differences can change it; it is not a cross-platform numerical-equivalence test.",
+      "",
       "## Provenance",
       "",
       "The JSON separates raw acquisition provenance, feature-analysis diagnostics and execution environment.",
