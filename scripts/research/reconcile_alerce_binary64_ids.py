@@ -167,6 +167,8 @@ def _resolve_row(row: dict, catalogue: list[dict]) -> tuple[dict | None, dict]:
         if chosen is not None and math.isfinite(row["ra"]) and math.isfinite(row["dec"])
         else None
     )
+    nearest = ranked[0] if ranked else None
+    second_nearest = ranked[1] if len(ranked) > 1 else None
     return (
         chosen,
         {
@@ -176,6 +178,21 @@ def _resolve_row(row: dict, catalogue: list[dict]) -> tuple[dict | None, dict]:
             "coordinate_separation_arcsec": separation,
             "coordinate_corroborated_within_1arcsec": (
                 separation is not None and separation <= 1.0
+            ),
+            "nearest_candidate_source_native_id": (
+                str(nearest[1]["id"]) if nearest is not None else None
+            ),
+            "nearest_candidate_separation_arcsec": (
+                nearest[0] if nearest is not None else None
+            ),
+            "second_nearest_candidate_source_native_id": (
+                str(second_nearest[1]["id"]) if second_nearest is not None else None
+            ),
+            "second_nearest_candidate_separation_arcsec": (
+                second_nearest[0] if second_nearest is not None else None
+            ),
+            "nearest_candidate_within_1arcsec": (
+                nearest is not None and nearest[0] <= 1.0
             ),
         },
     )
@@ -291,18 +308,26 @@ def reconcile(labelled_csv: Path, oh2015_table: Path) -> dict:
             token_row_status[row["token"]].append(chosen is not None)
             if chosen is None:
                 unresolved_rows += 1
-                continue
-            recovered_rows += 1
-            token_to_ids[row["token"]].add(chosen["id"])
-            if diagnostic["coordinate_corroborated_within_1arcsec"]:
-                coordinate_confirmed_rows += 1
+            else:
+                recovered_rows += 1
+                token_to_ids[row["token"]].add(chosen["id"])
+                if diagnostic["coordinate_corroborated_within_1arcsec"]:
+                    coordinate_confirmed_rows += 1
+
+            # Preserve every source row. Unresolved rows remain explicit and
+            # auditable; the nearest positional candidate is diagnostic only.
             mapping_rows.append(
                 {
                     "source": source,
                     "alerce_row": row["row"],
                     "alerce_oid": row["oid"],
                     "published_token": row["token"],
-                    "recovered_source_native_id": str(chosen["id"]),
+                    "recovered_source_native_id": (
+                        str(chosen["id"]) if chosen is not None else None
+                    ),
+                    "resolution_status": (
+                        "RECOVERED" if chosen is not None else "UNRESOLVED"
+                    ),
                     "recovery_method": diagnostic["status"],
                     "candidate_count": diagnostic["candidate_count"],
                     "binary64_signature_candidate_count": diagnostic[
@@ -313,6 +338,21 @@ def reconcile(labelled_csv: Path, oh2015_table: Path) -> dict:
                     ],
                     "coordinate_corroborated_within_1arcsec": diagnostic[
                         "coordinate_corroborated_within_1arcsec"
+                    ],
+                    "nearest_candidate_source_native_id": diagnostic[
+                        "nearest_candidate_source_native_id"
+                    ],
+                    "nearest_candidate_separation_arcsec": diagnostic[
+                        "nearest_candidate_separation_arcsec"
+                    ],
+                    "second_nearest_candidate_source_native_id": diagnostic[
+                        "second_nearest_candidate_source_native_id"
+                    ],
+                    "second_nearest_candidate_separation_arcsec": diagnostic[
+                        "second_nearest_candidate_separation_arcsec"
+                    ],
+                    "nearest_candidate_within_1arcsec": diagnostic[
+                        "nearest_candidate_within_1arcsec"
                     ],
                 }
             )
@@ -404,8 +444,8 @@ def apply_reconciliation(base_report: dict, reconciliation: dict) -> dict:
         direct["unresolved_unique_tokens_after_recovery"] = recovery.get(
             "unresolved_unique_tokens", 0
         )
-        direct["coordinate_corroborated_tokens_within_1arcsec"] = recovery.get(
-            "coordinate_corroborated_tokens_within_1arcsec", 0
+        direct["coordinate_corroborated_rows_within_1arcsec"] = recovery.get(
+            "rows_coordinate_corroborated_within_1arcsec", 0
         )
         if recovery.get("status") == "RECOVERED_ALL_UNIQUE":
             direct["status"] = "MATCHED_ALL"
