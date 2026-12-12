@@ -626,6 +626,7 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
                 in feature_report
             )
             assert '"python_version"' in feature_report
+            assert '"processor"' in feature_report
             assert '"astropy"' in feature_report
             assert "Feature quality definition: catflags < 32768" in feature_report
             assert "Classification status: NOT_EVALUATED" in feature_report
