@@ -62,7 +62,10 @@ class FakeDR24ObservationService:
                 "limitations": [
                     "Raw acquisition only; no production feature normalization.",
                     "HMJD is not relabeled as MJD.",
-                    "No color correction or catflags selection is applied during raw acquisition; downstream feature analysis may apply a separately declared quality policy.",
+                    (
+                        "No color correction or catflags selection is applied during raw acquisition; "
+                        "downstream feature analysis may apply a separately declared quality policy."
+                    ),
                     "No physical-source identity is inferred across OIDs.",
                     "Missing OIDs are reported and are not replaced by another source.",
                 ],
@@ -106,8 +109,10 @@ def test_dr24_feature_endpoint_runs_source_native_analysis_without_model() -> No
     assert payload["diagnostics"]["quality_definition"] == "catflags == 0"
     assert payload["diagnostics"]["grouping_applied"] is False
     assert (
-        "No color correction or catflags selection is applied during raw acquisition"
-        in payload["observation_provenance"]["limitations"][2]
+        (
+            "No color correction or catflags selection is applied during raw acquisition"
+            in payload["observation_provenance"]["limitations"][2]
+        )
     )
     assert len(payload["feature_provenance"]["input_observation_sha256"]) == 64
     assert payload["feature_provenance"]["parameters"]["min_basic_observations"] == 10
