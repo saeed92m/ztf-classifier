@@ -60,13 +60,14 @@
       "Astropy version alone is not the cause within either operating system.",
       "The first Linux Python 3.11.9 job failed at actions/setup-python because the 3.11.9 build is unavailable for Ubuntu 26.04; this was an environment selection failure, not a feature test failure."
     ],
-    "blocker": "The initial Linux Python 3.11.9 attempt failed before dependency installation because ubuntu-latest (26.04) does not provide that Python build. The matrix now uses ubuntu-22.04 for the same-Python-version comparison; this run is pending."
+    "blocker": "The same-Python-version comparison on Ubuntu 22.04 and Windows Python 3.11.9 must complete. The original owner OID2 report's execution environment remains unknown."
   },
   "failure_analysis": {
     "status": "SUPPORTED",
     "root_causes": [
-      "The exact feature-output hash is sensitive to platform-dependent floating-point results from Astropy Lomb-Scargle power and false-alarm probability calculations.",
-      "The tested Astropy 8.0.1 and 8.0.3 versions produce identical results within each operating system; Astropy version alone does not explain the observed difference.",
+      "The exact feature-output hash is sensitive to runtime-dependent floating-point results from Lomb–Scargle best-power and false-alarm probability calculations.",
+      "The tested Astropy 8.0.1 and 8.0.3 versions produce identical results within each OS; Astropy version alone does not explain the observed difference.",
+      "The current Linux/Windows comparison also changes Python 3.11.16 versus 3.11.9, so OS-specific causation is not yet isolated.",
       "The original owner report does not include sufficient runtime provenance to explain why its OID2 hash matches Linux while its OID1 hash matches Windows."
     ],
     "correction": "Do not alter the numerical algorithm, round feature values, or weaken tolerances. Complete the same-Python-version cross-OS comparison, then record execution runtime metadata and define exact-hash versus numerical-equivalence semantics."
