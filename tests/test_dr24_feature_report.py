@@ -22,6 +22,5 @@ def test_dr24_feature_markdown_report_separates_raw_and_feature_provenance() -> 
     assert "feature_analysis_provenance:" in script
     assert (
         "The JSON separates raw acquisition provenance from feature-analysis "
-        "diagnostics and parameters."
-        in script
+        "diagnostics and parameters." in script
     )
