@@ -22,9 +22,7 @@ def test_dr24_feature_markdown_report_separates_raw_and_feature_provenance() -> 
     assert "feature_analysis_provenance:" in script
     assert "execution_environment:" in script
     assert "## Execution environment" in script
-    assert (
-        "The feature-output SHA-256 is an exact serialization hash." in script
-    )
+    assert "The feature-output SHA-256 is an exact serialization hash." in script
     assert (
         "The JSON separates raw acquisition provenance, feature-analysis diagnostics "
         "and execution environment." in script
