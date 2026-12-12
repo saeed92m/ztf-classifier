@@ -609,7 +609,16 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
                 encoding="utf-8"
             )
             assert "# ZTF DR24 Feature Analysis Report" in feature_report
-            assert "Report schema: ztf-dr24-feature-report-v1" in feature_report
+            assert "Report schema: ztf-dr24-feature-report-v2" in feature_report
+            assert "## Data handling scopes" in feature_report
+            assert "Raw acquisition: all source epochs remain preserved." in feature_report
+            assert (
+                "Feature extraction: the selected quality policy is applied to a working copy."
+                in feature_report
+            )
+            assert "raw_acquisition_provenance" in feature_report
+            assert "feature_analysis_provenance" in feature_report
+            assert "Feature quality definition: catflags == 0" in feature_report
             assert "Classification status: NOT_EVALUATED" in feature_report
             assert "Input observation SHA-256" in feature_report
             assert "Feature output SHA-256" in feature_report
