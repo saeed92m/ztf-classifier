@@ -1,0 +1,84 @@
+name: DR24 Feature Hash Reproducibility Diagnostic
+
+on:
+  push:
+    branches:
+      - diagnostics/dr24-feature-output-repro-20261213
+    paths:
+      - ".github/workflows/dr24-feature-hash-repro.yml"
+      - "scripts/diagnose_dr24_feature_reproducibility.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dr24-feature-hash-repro-${{ github.ref }}-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  reproduce:
+    name: ${{ matrix.label }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: "3.11.16"
+            astropy: "8.0.1"
+            label: linux-py31116-astropy801
+          - os: ubuntu-latest
+            python: "3.11.16"
+            astropy: "8.0.3"
+            label: linux-py31116-astropy803
+          - os: windows-latest
+            python: "3.11.16"
+            astropy: "8.0.1"
+            label: windows-py31116-astropy801
+          - os: windows-latest
+            python: "3.11.16"
+            astropy: "8.0.3"
+            label: windows-py31116-astropy803
+          - os: windows-latest
+            python: "3.11.9"
+            astropy: "8.0.3"
+            label: windows-preview6-py3119-astropy803
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+
+      - name: Install pinned numerical and DR24 dependencies
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip==26.2 setuptools==84.1.0 wheel==0.48.0
+          python -m pip install \
+            numpy==2.4.6 \
+            pandas==2.3.3 \
+            scipy==1.17.1 \
+            astropy==${{ matrix.astropy }} \
+            astropy-iers-data==0.2026.11.23.0.35.53 \
+            pyarrow==26.0.1 \
+            hats==0.10.4 \
+            lsdb==0.10.4 \
+            s3fs==2026.9.0
+          python -m pip install --no-build-isolation --no-deps -e .
+          python -m pip check
+
+      - name: Run bounded source-backed feature reproduction
+        env:
+          DR24_FEATURE_REPRO_OUTPUT: artifacts/dr24-feature-repro-${{ matrix.label }}.json
+        run: python scripts/diagnose_dr24_feature_reproducibility.py
+
+      - name: Upload full-precision comparison evidence
+        uses: actions/upload-artifact@v6
+        with:
+          name: dr24-feature-repro-${{ matrix.label }}
+          path: artifacts/dr24-feature-repro-${{ matrix.label }}.json
+          if-no-files-found: error
+          retention-days: 14
