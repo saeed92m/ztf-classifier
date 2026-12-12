@@ -96,7 +96,12 @@ def test_dr24_feature_endpoint_runs_source_native_analysis_without_model() -> No
     assert payload["classification_status"] == "NOT_EVALUATED"
     assert payload["diagnostics"]["time_conversion_applied"] is False
     assert payload["diagnostics"]["color_correction_applied"] is False
+    assert payload["diagnostics"]["quality_definition"] == "catflags == 0"
     assert payload["diagnostics"]["grouping_applied"] is False
+    assert (
+        "No color correction or catflags selection is applied during raw acquisition"
+        in payload["observation_provenance"]["limitations"][2]
+    )
     assert len(payload["feature_provenance"]["input_observation_sha256"]) == 64
     assert payload["feature_provenance"]["parameters"]["min_basic_observations"] == 10
     assert (
