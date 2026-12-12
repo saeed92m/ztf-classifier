@@ -63,7 +63,9 @@ def test_ambiguous_signature_is_not_resolved_by_arbitrary_integer_choice():
     assert diagnostic["status"] == "AMBIGUOUS_COORDINATE_MATCH"
     assert diagnostic["nearest_candidate_source_native_id"] == str(catalogue[0]["id"])
     assert diagnostic["nearest_candidate_separation_arcsec"] <= 1.0
-    assert diagnostic["second_nearest_candidate_source_native_id"] == str(catalogue[1]["id"])
+    assert diagnostic["second_nearest_candidate_source_native_id"] == str(
+        catalogue[1]["id"]
+    )
     assert diagnostic["second_nearest_candidate_separation_arcsec"] <= 1.0
     assert diagnostic["nearest_candidate_within_1arcsec"] is True
 
@@ -129,7 +131,10 @@ def test_apply_reconciliation_preserves_direct_audit_and_never_approves_physical
         == 2
     )
     assert result["source_checks"]["Oh2015"]["matched_unique_tokens"] == 3
-    assert result["source_checks"]["Oh2015"]["coordinate_corroborated_rows_within_1arcsec"] == 2
+    assert (
+        result["source_checks"]["Oh2015"]["coordinate_corroborated_rows_within_1arcsec"]
+        == 2
+    )
     assert result["physical_source_identity"] == "NOT_ESTABLISHED"
     assert result["training_cohort_approval"] == "NOT_GRANTED"
 
@@ -185,9 +190,7 @@ def test_reconcile_preserves_unresolved_source_rows_for_manual_review(
     assert unresolved["resolution_status"] == "UNRESOLVED"
     assert unresolved["recovery_method"] == "AMBIGUOUS_COORDINATE_MATCH"
     assert unresolved["candidate_count"] == 2
-    assert unresolved["nearest_candidate_source_native_id"] == str(
-        catalogue[0]["id"]
-    )
+    assert unresolved["nearest_candidate_source_native_id"] == str(catalogue[0]["id"])
     assert unresolved["second_nearest_candidate_source_native_id"] == str(
         catalogue[1]["id"]
     )
