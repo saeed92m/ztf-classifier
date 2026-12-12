@@ -39,10 +39,10 @@ jobs:
             python: "3.11.9"
             astropy: "8.0.3"
             label: windows-py3119-astropy803
-          - os: ubuntu-latest
+          - os: ubuntu-22.04
             python: "3.11.9"
             astropy: "8.0.3"
-            label: linux-py3119-astropy803
+            label: linux2204-py3119-astropy803
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
