@@ -156,10 +156,7 @@ def test_preview6_windows_build_manifest_uses_full_worksheet_scope() -> None:
         "$releaseScopeProfile = [string]$scopeManifest.release_scope.profile"
         in workflow
     )
-    assert (
-        'if ($releaseScopeProfile -ne "FULL_WORKSHEET_DEMONSTRATOR")'
-        in workflow
-    )
+    assert 'if ($releaseScopeProfile -ne "FULL_WORKSHEET_DEMONSTRATOR")' in workflow
     assert "PHASE_1_FEATURE_ANALYSIS_DEMONSTRATOR" not in workflow
     assert 'RELEASE_PROFILE = "FULL_WORKSHEET_DEMONSTRATOR"' in runtime_builder
 
