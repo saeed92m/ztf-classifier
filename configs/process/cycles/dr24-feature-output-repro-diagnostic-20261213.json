@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "dr24-feature-output-repro-diagnostic-20261213",
+  "objective": "Determine whether the OID1 canonical feature-output hash discrepancy is caused by Astropy version, Python/platform, or another numerical/runtime difference by recomputing the same pinned DR24 payloads under controlled environments.",
+  "scope": "Issue #407, bounded two-OID DR24 feature-output reproducibility diagnostic only",
+  "previous_knowledge_consumed": [
+    "Issue #407 records OID1 hash values 48a422... (Owner Preview 6) and ca18ce... (Linux live smoke) for the same source payload and input observation hashes.",
+    "OID2 feature-output hash f17ed435... matches in both historical reports and is a control.",
+    "The Linux live-smoke lock uses Python 3.11.16, Astropy 8.0.1, NumPy 2.4.6 and SciPy 1.17.1.",
+    "The Windows Preview 6 lock uses Python 3.11.9, Astropy 8.0.3, NumPy 2.4.6 and SciPy 1.17.1.",
+    "The canonical feature-output hash covers the ordered feature values, parameters, schema version, input hash and feature-order hash."
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "diagnostics/dr24-feature-output-repro-20261213",
+    "revision": "57802a32b3390d39984fd112013b6ef8b0e63fbf",
+    "base_revision": "57802a32b3390d39984fd112013b6ef8b0e63fbf",
+    "scientific_baseline": "v0.2.0 preserved; no model, dataset, feature calculation, QC policy, class order, or schema changes",
+    "acceptance_profile": "FULL_WORKSHEET_DEMONSTRATOR",
+    "production_data_mutation": false,
+    "paid_resource_use": false
+  },
+  "expected_improvement": [
+    "Recompute two fixed DR24 OIDs only when the source payload hashes match the historical payload hashes.",
+    "Record full-precision feature values, source/input/feature-order/output hashes and exact runtime versions.",
+    "Compare Linux and Windows runtimes and Astropy 8.0.1 versus 8.0.3 while holding NumPy, pandas, SciPy and IERS data constant.",
+    "Provide evidence to identify the exact fields responsible for the OID1 hash drift."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The diagnostic has not yet run; no root cause or numerical equivalence result is claimed."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "A bounded hosted diagnostic does not measure product reliability."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "No WKS item is accepted by this diagnostic."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "This is a runtime reproducibility investigation, not astrophysical validation."
+      }
+    },
+    "trade_off": "Use five small public GitHub Actions jobs and only two fixed OID retrievals per job. No bulk acquisition or paid compute is used."
+  },
+  "validation": {
+    "status": "IN_PROGRESS",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "The script reconstructs the API feature-input DataFrame column order and canonical output manifest.",
+      "The script fails closed if either source payload hash or input observation hash differs from the historical reference.",
+      "The matrix pins NumPy, pandas, SciPy and astropy-iers-data and varies Astropy and platform/runtime."
+    ],
+    "blocker": "The diagnostic workflow has not yet completed. Live source availability and exact-hash reproduction remain unverified."
+  },
+  "failure_analysis": {
+    "status": "UNKNOWN",
+    "root_causes": [
+      "The exact numerical field responsible for OID1 output-hash drift is not yet known."
+    ],
+    "correction": "No production code correction is proposed until the controlled matrix identifies a reproducible root cause."
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "A matching source payload hash and input observation hash are prerequisites for a valid cross-runtime comparison.",
+      "The feature-output hash is sensitive to every serialized feature value and parameter.",
+      "The OID2 control helps distinguish a global environment change from an input- or feature-specific numerical difference."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "evidence": [
+      "A source-backed diagnostic script and controlled runtime matrix have been added."
+    ],
+    "open_blockers": [
+      "The five matrix jobs must complete and their artifacts must be inspected.",
+      "The exact feature field differences must be identified before deciding whether a canonical serialization contract or numerical fix is required."
+    ]
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "Do not change numerical tolerances or round feature values to force hash equality.",
+    "Do not change the feature schema or frozen v0.2.0 baseline.",
+    "Keep Issue #407 open until the OID1 discrepancy has a reproducible root cause and regression coverage.",
+    "A matching hash is a serialization result, not proof of astrophysical validity."
+  ]
+}
