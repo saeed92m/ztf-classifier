@@ -47,14 +47,16 @@
     "trade_off": "Bump the exported Markdown report schema to v2 because the provenance JSON keys and scope presentation change; preserve API response schema and all numerical behavior."
   },
   "validation": {
-    "status": "IN_PROGRESS",
+    "status": "VERIFIED",
     "scientific_gate_affected": false,
     "evidence": [
-      "Source inspection confirms raw acquisition preserves all epochs and reports no mask at acquisition.",
-      "Source inspection confirms dr24_native applies the selected policy to a deep copy and reports quality_definition and selected/rejected counts.",
-      "Issue #407 remains open for the independent feature-output hash discrepancy; this PR addresses only the report-scope ambiguity."
-    ],
-    "blocker": "Exact-head format, lint, test suite and lifecycle validation must pass before this reporting correction is considered complete."
+      "Exact PR head 19f139ec2e3ae2705d1a562c932effbbaaa2b1ea passed CI run 49041746228. Test Suite: 866 passed, 14 skipped, 9 warnings.",
+      "Exact PR head passed Windows runtime/installer build and installed application self-test plus real WebView2 GUI smoke (run 49041746018). Live DR24 acquisition and installer/evidence upload were explicitly skipped for the pull_request event.",
+      "CodeQL run 49041746078, Product Scope Audit run 49041746087, Scientific Validation contract run 49041746085, and DR24 Batch Workbench UI Contract run 49041746017 passed.",
+      "The API/report now distinguish raw acquisition provenance from feature-analysis provenance. The raw payload remains unfiltered; the explicitly selected quality policy applies to a working copy and its selected/rejected counts are reported.",
+      "The response/report records Python, OS, processor, and selected numerical/source-access package versions next to the exact serialized feature-output hash.",
+      "This is a provenance/reporting contract correction only. It does not change feature values, quality-policy definitions, model calls, scientific thresholds, or WKS acceptance. Issue #407 remains open for numerical hash drift."
+    ]
   },
   "failure_analysis": {
     "status": "SUPPORTED",
@@ -73,22 +75,21 @@
     ]
   },
   "regression": {
-    "status": "BLOCKED",
+    "status": "PASS",
     "evidence": [
-      "Added an assertion for the raw acquisition provenance contract and feature quality definition.",
-      "Added a report-level contract test for separate provenance scopes and the v2 report schema.",
-      "API response schema v2 includes Python, OS, processor and numerical/source-access package versions; the Markdown report includes an execution-environment section."
+      "Format Check, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and CI Gate passed on exact PR head 19f139ec2e3ae2705d1a562c932effbbaaa2b1ea (run 49041746228).",
+      "Test Suite: 866 passed, 14 skipped, 9 warnings.",
+      "Windows hosted installer build, installed executable self-test and WebView2 GUI smoke passed on exact PR head (run 49041746018); live DR24 acquisition and release asset upload were skipped.",
+      "CodeQL, Product Scope Audit, Scientific Validation contract and DR24 Workbench UI Contract passed on the exact PR head."
     ],
-    "open_blockers": [
-      "Exact-head CI and cumulative lifecycle validation have not yet run.",
-      "Exact-head CI and runtime-provenance regression tests must pass before this reporting change is complete."
-    ]
+    "open_blockers": []
   },
-  "decision": "BLOCKED",
+  "decision": "ACCEPT",
   "knowledge_carried_forward": [
     "Do not change strict_clean or likely_usable definitions or their scientific status.",
     "Do not mutate or filter raw acquisition payloads.",
     "Do not mark feature outputs as model-approved or classification results.",
-    "Keep Issue #407 open until the OID1 feature-output hash root cause is established."
+    "Keep Issue #407 open until the OID1 feature-output hash root cause is established.",
+    "Raw acquisition provenance and feature-analysis quality selection must remain separate in all reports. The exact feature-output hash is an integrity hash for one serialized run, not a cross-platform scientific equivalence criterion."
   ]
 }
