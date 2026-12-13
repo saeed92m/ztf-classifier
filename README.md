@@ -38,20 +38,26 @@ The v0.2 software contracts and implementation define the following capabilities
 
 The current benchmark contains **150 ZTF objects across 15 ALeRCE classes**. ALeRCE classifications are used as benchmark labels and are not treated as independent ground truth.
 
-## Current delivery status — 2026-12-02
+## Current delivery status — 2026-12-13
 
-- Latest published desktop pre-release: Preview 5. Preview 6 is not published.
-- PR #329 is merged. It delivered a bounded DR24-native feature-analysis demonstrator; it does not deliver the full worksheet workflow or a validated DR24 classifier.
-- PR #342 is merged and fixes DR24 export ownership across workspace changes.
-- PR #343 contains CI condition-test corrections. Its current CI and Windows build are still running; source-backed scientific jobs are skipped on this ordinary PR event.
-- The repository does not contain the authenticated frozen `baseline_v0.2` production model artifact. Do not substitute the lab-smoke artifact.
-- The current DR24-native 56-slot feature schema is experimental and is not compatible with the frozen v0.2 42-feature schema.
-- WKS-02 labelled-data rights, source identity and cohort acceptance remain incomplete. The LEAVES audit is not an approved training cohort.
-- Model training on an approved DR24 cohort, calibrated uncertainty, abstention, scientific anomaly detection, SHAP and independent evaluation are not yet demonstrated end-to-end in the installed application.
+- Verified main revision: `57802a32b3390d39984fd112013b6ef8b0e63fbf`.
+- Latest published desktop pre-release: Preview 5. Preview 6 has not been published.
+- Preview 6 acceptance is controlled only by AP-02-140503 (internal traceability WKS-01–WKS-15). The current owner scope synchronization is in Draft PR #410 and is not merged.
+- WKS-01 remains PARTIAL: PR #402 validated the deterministic 200-object sample definition, but its live DR24 retrieval job was SKIPPED. A separate 200-object retrieval run used a different commit and is supporting evidence only, not exact-head acceptance.
+- WKS-02 remains BLOCKED: no approved, pinned, rights-reviewed labelled cohort with complete source identity and leakage-safe split evidence is accepted.
+- WKS-03 and WKS-04 remain PARTIAL: DR24 QC and native features are experimental. PR #408 separates raw acquisition provenance from feature-QC provenance. PR #409 records cross-runtime feature-hash differences; their root cause is not established.
+- WKS-05 remains BLOCKED: no accepted DR24-trained XGBoost/LightGBM comparison on an approved cohort is evidenced.
+- WKS-06 through WKS-10 remain NOT VERIFIED end-to-end for the accepted Park cohort: calibration, abstention, distinct anomaly detection, SHAP and independent leakage-aware evaluation are not demonstrated in the installed application.
+- WKS-11 remains PARTIAL: PR #406 passed hosted Windows build and install/launch/uninstall smoke. Its publication job was SKIPPED; a clean target-machine owner acceptance record is not present.
+- WKS-12 and WKS-13 remain PARTIAL: API, batch, report and export components exist, but parity with the accepted end-to-end scientific workflow is not evidenced.
+- WKS-14 is documentary-only and remains incomplete until the four submitted phases, their durations, budgets, outputs and actual deviations are mapped to evidence. Do not invent dates for the blank month grid.
+- WKS-15 remains PARTIAL: user/developer documentation exists, but the complete handover, rights and commercialization preparation evidence is not accepted.
 
-The frozen scientific baseline v0.2.0 and Windows Preview 5 remain unchanged. A passing engineering workflow does not establish scientific validity or Park acceptance.
+PR #402, #406, #408, #409 and #410 remain open and unmerged. Engineering checks do not equal worksheet acceptance. Preview 6 remains NO-GO.
 
-See the [full Preview 6 acceptance target](docs/acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md), [current handbook](docs/HANDBOOK_UPDATED_v3.2.md), [status ledger](docs/PROJECT_STATUS_AND_EXECUTION_LEDGER_2026-11-29.md), and [documentation index](docs/DOCUMENTATION_INDEX.md).
+The frozen scientific baseline v0.2.0, published Preview 5 and owner-accepted Preview 5.5 UI/UX remain unchanged.
+
+See the [full Preview 6 acceptance target](docs/acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md), [current status ledger](docs/PROJECT_STATUS_AND_EXECUTION_LEDGER_2026-12-13.md), [current handbook](docs/HANDBOOK_UPDATED_v3.2.md), and [documentation index](docs/DOCUMENTATION_INDEX.md).
 
 ## Product direction
 
