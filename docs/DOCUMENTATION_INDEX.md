@@ -1,9 +1,11 @@
 # ZTF Classifier — Documentation Index
 
-**Updated:** 2026-11-29  
+**Updated:** 2026-12-13  
 **Current handbook:** [Handbook v3.1](HANDBOOK_UPDATED_v3.1.md)
 
 ## Current operational documents
+
+- [Preview 6 owner scope lock — 2026-12-13](acceptance/PREVIEW6_OWNER_SCOPE_LOCK_2026-12-13.md) — controlling worksheet-only acceptance and retired-research boundary.
 
 - [README](../README.md) — product summary, current status and usage.
 - [Handbook v3.1](HANDBOOK_UPDATED_v3.1.md) — operating rules, baseline, current blockers and release policy.
