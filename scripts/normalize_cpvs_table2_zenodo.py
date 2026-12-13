@@ -1,4 +1,9 @@
-#!/usr/bin/env python3
+"""ARCHIVED legacy external catalogue research script.
+
+The Project Owner discontinued this research line on 2026-12-13. Do not execute
+this script or use its outputs for active project work, Preview 6 acceptance,
+product validation, CI, or release decisions. Retained for audit traceability.
+"""
 """Fail-closed normalizer for the Zenodo CPVS Table2.txt alternative source.
 
 The pinned Zenodo file has 34 header/metadata lines and slightly different byte
