@@ -56,7 +56,7 @@ class ObservationService:
     def _dr24_epoch_payload_sha256(record: dict[str, object]) -> str:
         """Recompute the canonical source-payload hash for one cached OID."""
         epochs = record.get("epochs")
-        if not isinstance(epochs, list):
+        if not isinstance(epochs, (list, tuple)):
             raise ObservationAcquisitionError(
                 "Cached DR24 light curve has no valid epoch payload."
             )
