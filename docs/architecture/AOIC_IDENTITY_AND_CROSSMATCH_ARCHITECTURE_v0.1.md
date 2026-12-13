@@ -386,7 +386,7 @@ AOIC is not scientifically accepted until its declared test matrix, independent 
 
 ## 16. Out of scope
 
-- Resuming the retired external catalogue-membership reconstruction.
+- Resuming the discontinued historical research line.
 - Changing the v0.2.0 benchmark, 42-feature schema, model artifact, class order, or scientific acceptance criteria.
 - Claiming any catalog is complete or absolute ground truth.
 - Replacing raw ZTF identifiers with internal IDs.
