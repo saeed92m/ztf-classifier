@@ -106,7 +106,7 @@ Low confidence indicates uncertainty in the classification output. It is not pro
 
 ### Retired research topics
 
-The application does not provide a supported workflow for external catalogue-membership reconstruction. Use the Preview 6 worksheet scope for product support and acceptance. Historical research notes are not current troubleshooting instructions.
+The application does not provide a supported workflow for the discontinued historical research line. Use the Preview 6 worksheet scope for product support and acceptance. Historical research notes are not current troubleshooting instructions.
 
 ## Data acquisition problems
 
