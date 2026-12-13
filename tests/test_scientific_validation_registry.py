@@ -48,6 +48,14 @@ def test_registry_loads_all_project_benchmarks():
     }.issubset(ids)
 
 
+def test_active_source_registry_excludes_retired_catalogue_sources():
+    from ztf_classifier.validation.sources import source_ids
+
+    ids = source_ids()
+    assert "ztf_periodic_730k" not in ids
+    assert "ztf_periodic_781k" not in ids
+
+
 def test_reference_system_is_not_ground_truth():
     loaded = BenchmarkManifest.from_json("configs/benchmarks/alerce_reference.json")
     assert loaded.ground_truth_provenance["is_model_agreement"] is False
