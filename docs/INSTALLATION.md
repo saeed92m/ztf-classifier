@@ -53,7 +53,7 @@ The frozen v0.2.0 production model artifact is not currently authenticated in ac
 
 ## Next steps
 
-- Read the Handbook (HANDBOOK_UPDATED_v3.1.md).
+- Read the Handbook (HANDBOOK_UPDATED_v3.2.md).
 - Review the current project status (PROJECT_STATUS_AND_EXECUTION_LEDGER_2026-11-29.md).
 - Follow the Park Preview 6 execution roadmap (roadmap/PLATFORM_EXPANSION_ROADMAP.md).
 - Review the Model Card and Data Card before interpreting scientific outputs.
