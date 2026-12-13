@@ -42,18 +42,18 @@ def test_manifest_round_trip_preserves_integer_row_count(tmp_path):
     path = tmp_path / "evidence.json"
     manifest = write_evidence_manifest(
         path,
-        benchmark_id="ztf_periodic_781k",
-        source_id="ztf_periodic_781k",
+        benchmark_id="alerce_reference",
+        source_id="alerce_reference",
         acquisition_timestamp="2026-09-26T20:00:00Z",
         code_version="test",
         artifacts=[item],
-        row_count=781602,
+        row_count=150,
     )
     payload = json.loads(path.read_text())
-    assert payload["row_count"] == 781602
+    assert payload["row_count"] == 150
     assert isinstance(payload["row_count"], int)
     loaded = EvidenceManifest.from_dict(payload)
-    assert loaded.row_count == 781602
+    assert loaded.row_count == 150
     assert manifest.to_dict() == loaded.to_dict()
 
 
