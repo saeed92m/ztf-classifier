@@ -43,8 +43,8 @@ def test_heavy_scientific_acquisition_requires_explicit_scope() -> None:
 
     for job_name in expected_heavy_jobs:
         job_match = re.search(
-            rf"(?ms)^  {re.escape(job_name)}:\\n"
-            rf"(.*?)(?=^  [A-Za-z0-9_-]+:\\s*$|\\Z)",
+            rf"(?ms)^  {re.escape(job_name)}:\n"
+            rf"(.*?)(?=^  [A-Za-z0-9_-]+:\s*$|\Z)",
             workflow,
         )
         assert job_match is not None, f"missing guarded job: {job_name}"
