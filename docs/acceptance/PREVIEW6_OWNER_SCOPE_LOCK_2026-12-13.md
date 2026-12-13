@@ -2,6 +2,7 @@
 
 - Authority: Project Owner
 - Controlling acceptance source: the unchanged 10-page Park worksheet AP-02-140503
+- Interpretation: this later Owner directive supersedes one historical research sentence in worksheet section 2-10; that sentence creates no separate WKS claim or active task. The submitted worksheet itself remains unchanged.
 - Internal traceability: WKS-01–WKS-15
 - Delivery: installable Windows application with exact-release evidence
 
