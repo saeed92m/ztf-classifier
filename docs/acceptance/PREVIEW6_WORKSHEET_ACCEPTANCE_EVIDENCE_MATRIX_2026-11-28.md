@@ -1,3 +1,32 @@
+# Preview 6 owner scope lock — 2026-12-13
+
+- Authority: Project Owner
+- Controlling acceptance source: the unchanged seven-page Park worksheet AP-02-140503
+- Internal traceability: WKS-01–WKS-15
+- Delivery: installable Windows application with exact-release evidence
+
+## Binding decision
+
+The former external catalogue-membership reconstruction research line is discontinued. Its candidate-set comparison is discarded from active project work. Do not resume, reproduce, investigate, or report it as a current task.
+
+It is not a Preview 6 requirement, blocker, acceptance criterion, CI dependency, test, dashboard item, report item, release-note item, installer item, Park demonstration item, handover item, or progress denominator. Do not ask the Project Owner to revisit it.
+
+Historical records remain only where needed for repository audit history. They do not create an active task and must not be used to assess Preview 6 readiness.
+
+## Acceptance boundary
+
+- AP-02-140503 is the only acceptance basis. WKS identifiers are internal traceability aliases, not text printed in the submitted worksheet.
+- WKS-01–WKS-13 and WKS-15 require working product behavior and inspectable evidence tied to the exact release commit.
+- WKS-14 is a documentary crosswalk to the four submitted phases, their durations, budgets, outputs, and actual deviations. Do not invent dates or fill the blank month grid.
+- WKS-02 still requires a lawful, pinned, traceable labelled dataset, explicit label provenance, source identity handling, and leakage-safe splits. This requirement does not create any separate catalogue-membership reconstruction task.
+- Preserve the frozen v0.2.0 baseline, Preview 5, and the accepted Preview 5.5 UI/UX. Do not weaken scientific criteria or claim unsupported results.
+- A skipped or unrun check is NOT RUN / NOT VERIFIED, never PASS.
+- Preview 6 remains NO-GO until all applicable worksheet claims pass with exact-release evidence and the clean Windows owner test is recorded.
+
+This decision supersedes any older active note that retained the former reconstruction work as an open research task or a future post-Preview-6 action.
+
+---
+
 # Preview 6 — Park Acceptance Worksheet Evidence Matrix
 
 - Date: 2026-11-28
@@ -109,7 +138,7 @@ These blockers must be resolved with evidence. Do not lower acceptance criteria 
 - This matrix uses the Park acceptance worksheet as the controlling source. The separate technical dossier must not be silently merged into worksheet acceptance claims.
 - The worksheet does not state a 100,000-light-curve minimum. Do not mark such a target as a worksheet gate.
 - The worksheet does not name StarEmbed or immutable historical ALeRCE verification as specific release gates. General labelled-data and independent-evaluation requirements still apply.
-- CPVS reconstruction, including the +11,602 candidate discrepancy, is excluded from the Preview 6 critical path by the Founder direction recorded in Issue #158. Its scientific status remains unresolved. Do not claim that it is fixed.
+- External catalogue-membership reconstruction is retired from active work by the Project Owner. It is not a Preview 6 requirement, blocker, acceptance criterion, test dependency, report item, or progress denominator.
 - DR24 raw retrieval alone is not evidence of successful model training, classification, calibration, anomaly detection or independent validation.
 - The Windows installer is the Founder-selected delivery format. It does not reduce the scientific or product scope in the worksheet.
 
@@ -325,7 +354,7 @@ Preview 5 remains immutable. No scientific PASS, Park acceptance or public Previ
 
 - Worksheet AP-02-140503 and its 15 mapped claims WKS-01–WKS-15 are the sole acceptance basis for Preview 6.
 - The separate 100,000-light-curve target from the older technical dossier is deferred until after Preview 6. It is not a Preview 6 gate.
-- CPVS reconstruction, StarEmbed research, CIN runtime, cross-platform packaging and heterogeneous-computing implementation are deferred unless a specific worksheet claim directly requires a bounded part of that work.
+- StarEmbed research, CIN runtime, cross-platform packaging and heterogeneous-computing implementation are deferred unless a specific worksheet claim directly requires a bounded part of that work.
 - WKS-02 still requires a lawful, pinned, traceable labelled public dataset, explicit label provenance and reproducible source-to-DR24 identity association. No candidate source is approved until rights and matching are verified.
 - Recovery of the original v0.2.0 production artifact is not a separate Preview 6 acceptance requirement. Do not substitute it with a reconstructed model. A new model must have a distinct version and complete lineage.
 
@@ -396,7 +425,7 @@ All six workflows completed successfully on exact head `80fd2ce6d5bcad696593c954
 ### Acceptance disposition
 
 - WKS-01 remains **PARTIAL**. Earlier bounded DR24 source-backed evidence exists on an earlier code head. The exact-head Windows run above did not repeat live retrieval.
-- WKS-02 remains **NOT VERIFIED**. The DR24 metadata probe has no labels. LEAVES DR1 is the primary conditional candidate: NADC marks the public record CC BY 4.0, but the audited CSV has a 30-row discrepancy against the published total and 81 ASASSN-V cross-band conflicts; the ZTF component is CPVS-derived and excluded; Gaia-derived rows have a separate CC BY-NC 3.0 IGO notice; and ASAS-SN/Gaia labels are catalogue-derived rather than uniform spectroscopic truth. The non-variable sample is a control sample, not confirmed negative truth. No DR24 identity association has run. The 150-object v0.2 ALeRCE benchmark remains reference/weak labels, not independent astrophysical ground truth.
+- WKS-02 remains **NOT VERIFIED**. The DR24 metadata probe has no labels. LEAVES DR1 is the primary conditional candidate: NADC marks the public record CC BY 4.0, but the audited CSV has a 30-row discrepancy against the published total and 81 ASASSN-V cross-band conflicts; the ZTF-derived component is excluded from the candidate cohort until its own source lineage and identity evidence meet WKS-02; Gaia-derived rows have a separate CC BY-NC 3.0 IGO notice; and ASAS-SN/Gaia labels are catalogue-derived rather than uniform spectroscopic truth. The non-variable sample is a control sample, not confirmed negative truth. No DR24 identity association has run. The 150-object v0.2 ALeRCE benchmark remains reference/weak labels, not independent astrophysical ground truth.
 - WKS-03/WKS-04 remain **PARTIAL / EXPERIMENTAL**. The 56-slot DR24 feature schema and QC policies are not production-approved; independent numerical reference validation remains outstanding.
 - WKS-05 through WKS-10 remain **BLOCKED or NOT VERIFIED** for accepted XGBoost/LightGBM training, calibration, abstention, distinct anomaly evaluation, SHAP and independent leakage-aware evaluation.
 - WKS-11 through WKS-13 remain **PARTIAL** because the installed application does not execute the accepted scientific model workflow.
@@ -414,7 +443,7 @@ This is a role-based multidisciplinary review record, not a claim that 16 extern
 
 ### Next controlled action
 
-Resolve WKS-02 before dependent model work. Prioritize a rights-cleared ASAS-SN-only LEAVES subset: reconcile the official NADC CSV bytes/hash against the previously audited file; exclude the CPVS-derived ZTF component and Gaia rows unless their rights are clarified; preserve the 81 conflicting ASASSN-V IDs as ambiguous; verify label provenance; then run a bounded, reproducible DR24 OID association with confirmed, ambiguous and unmatched outcomes. A 100-object pilot is diagnostic only, not an accepted cohort. The source-by-source decision and 16-role review are recorded in [WKS-02 Label-Source Audit](WKS02_LABEL_SOURCE_AUDIT_2026-11-30.md). Do not trigger heavy external acquisition until the approved workflow's resource bounds, query limits, expected storage and retry behavior have been reviewed. Do not substitute BTS, StarEmbed, CPVS or model-generated labels without a new written scope decision.
+Resolve WKS-02 before dependent model work. Prioritize a rights-cleared ASAS-SN-only LEAVES subset: reconcile the official NADC CSV bytes/hash against the previously audited file; exclude the ZTF-derived component and Gaia rows unless their rights are clarified; preserve the 81 conflicting ASASSN-V IDs as ambiguous; verify label provenance; then run a bounded, reproducible DR24 OID association with confirmed, ambiguous and unmatched outcomes. A 100-object pilot is diagnostic only, not an accepted cohort. The source-by-source decision and 16-role review are recorded in [WKS-02 Label-Source Audit](WKS02_LABEL_SOURCE_AUDIT_2026-11-30.md). Do not trigger heavy external acquisition until the approved workflow's resource bounds, query limits, expected storage and retry behavior have been reviewed. Do not substitute unqualified sources or model-generated labels without a new written scope decision.
 
 **Release decision: NO-GO.** No Preview 6 merge, tag, public release, scientific PASS or Park acceptance is claimed.
 
