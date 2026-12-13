@@ -43,7 +43,6 @@ def evaluate_release_gate(
     """Evaluate the product scientific gate without weakening missing evidence."""
     registry = BenchmarkRegistry(registry_dir)
     evidence_root = Path(evidence_dir)
-    blockers: list[str] = []
     product_blockers: list[str] = []
     benchmarks: list[dict[str, Any]] = []
 
@@ -52,12 +51,7 @@ def evaluate_release_gate(
             manifest = registry.load(benchmark_id)
         except (FileNotFoundError, TypeError, ValueError) as exc:
             message = f"manifest unavailable: {exc}"
-            blockers.append(f"{benchmark_id}: {message}")
-            if benchmark_id in PRODUCT_BENCHMARKS:
-                product_blockers.append(f"{benchmark_id}: {message}")
-                validation_scope = "product"
-            else:
-                validation_scope = "product"
+            product_blockers.append(f"{benchmark_id}: {message}")
             benchmarks.append(
                 {
                     "benchmark_id": benchmark_id,
@@ -100,17 +94,13 @@ def evaluate_release_gate(
 
         if manifest_blockers:
             items = [f"{benchmark_id}: {item}" for item in manifest_blockers]
-            blockers.extend(items)
-            if benchmark_id in PRODUCT_BENCHMARKS:
-                product_blockers.extend(items)
+            product_blockers.extend(items)
 
         benchmarks.append(
             {
                 "benchmark_id": benchmark_id,
                 "evaluation_role": manifest.evaluation_role,
-                "validation_scope": (
-                    "product"
-                ),
+                "validation_scope": "product",
                 "status": "PASS" if not manifest_blockers else "BLOCKED",
                 "blockers": manifest_blockers,
             }
