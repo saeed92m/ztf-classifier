@@ -42,23 +42,13 @@ The added tests exercise:
 
 These tests are regression coverage for the diagnostic helper, not a claim of a full scientific benchmark. They must pass on the PR's current head before this work is accepted.
 
-## CPVS remains a separate reference-reproduction track
-
-The historical pinned source-backed run [39009787627](https://github.com/saeed92m/ztf-classifier/actions/runs/39009787627) recorded 781,602 parent objects, 741,786 reconstructed candidates, 730,184 published members, 11,602 candidate-only, and zero published-only. Those counts describe that exact source/code revision, not a current validated candidate set.
-
-The later run [40785255949](https://github.com/saeed92m/ztf-classifier/actions/runs/40785255949) returned 741,787 candidates, but the independent Table 4 acquisition failed and no current candidate/reference difference was computed. That run also used the then-current `main` derivation, which still interpreted SourceID by row ordinal; it does not validate the authoritative Table 2 Seq parser proposed in PR #219. Therefore the 741,787 count is a run-specific diagnostic, not a confirmed Seq-based result.
-
-The four-field diagnostic condition is not proven to be the historical publisher's exact rule. Issue #170 remains **UNRESOLVED**; no production CPVS selection rule is changed by this missing-data policy work.
-
 ## External method references
 
 - ZTF DR24 documentation recommends using catflags to filter epochs affected by image/calibration/source-quality issues; a finite positive magnitude uncertainty alone is not a complete quality assessment: https://irsa.ipac.caltech.edu/data/ZTF/docs/releases/dr24/ztf_release_notes_dr24.pdf
-- Chan et al. (2022) describe their specific CPVS sample as having at least one 2.5-sigma g-band and 3-sigma r-band detection, then phase-folding both bands with the common period: https://doi.org/10.3847/1538-4357/ac69d4
 - Pruzhinskaya et al. / related anomaly-detection work notes that engineered features may be undefined or unreliable for a substantial fraction of light curves and motivates representation approaches that stay closer to observations: https://academic.oup.com/mnras/article/508/4/5734/6368852
 
 ## Explicit limitations
 
-- This audit does not prove why each CPVS Table 2 field is zero.
 - It does not establish the publisher's preprocessing code.
 - It does not claim that a finite-SNR check alone is a complete ZTF quality policy.
 - It does not change production selection, training, or release acceptance criteria.
