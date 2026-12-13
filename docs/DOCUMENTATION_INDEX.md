@@ -1,14 +1,14 @@
 # ZTF Classifier — Documentation Index
 
 **Updated:** 2026-12-13  
-**Current handbook:** [Handbook v3.1](HANDBOOK_UPDATED_v3.1.md)
+**Current handbook:** [Handbook v3.1](HANDBOOK_UPDATED_v3.2.md)
 
 ## Current operational documents
 
 - [Preview 6 owner scope lock — 2026-12-13](acceptance/PREVIEW6_OWNER_SCOPE_LOCK_2026-12-13.md) — controlling worksheet-only acceptance and retired-research boundary.
 
 - [README](../README.md) — product summary, current status and usage.
-- [Handbook v3.1](HANDBOOK_UPDATED_v3.1.md) — operating rules, baseline, current blockers and release policy.
+- [Handbook v3.1](HANDBOOK_UPDATED_v3.2.md) — operating rules, baseline, current blockers and release policy.
 - [Project Status & Execution Ledger](PROJECT_STATUS_AND_EXECUTION_LEDGER_2026-11-29.md) — exact evidence, PR state and next actions.
 - [Park Preview 6 Roadmap](roadmap/PLATFORM_EXPANSION_ROADMAP.md) — active acceptance path and deferred strategic work.
 - [Think Tank Session 14](THINK_TANK_SESSION_2026-11-29_DOCUMENTATION_AND_SCOPE_REVIEW.md) — simulated 16-seat review and Red Team findings.
