@@ -43,8 +43,6 @@ def test_registry_loads_all_project_benchmarks():
     ids = registry.validate_all()
     assert {
         "star_embed_ztf_40k",
-        "ztf_periodic_730k",
-        "ztf_periodic_781k",
         "ztf_dr24_source_subset",
         "alerce_reference",
     }.issubset(ids)
@@ -184,8 +182,6 @@ def test_release_benchmark_manifests_declare_full_check_contract_and_canonical_a
     registry = BenchmarkRegistry("configs/benchmarks")
     for benchmark_id in (
         "star_embed_ztf_40k",
-        "ztf_periodic_730k",
-        "ztf_periodic_781k",
         "ztf_dr24_source_subset",
         "alerce_reference",
     ):
@@ -194,20 +190,29 @@ def test_release_benchmark_manifests_declare_full_check_contract_and_canonical_a
         assert loaded.input_contract["adapter"] == benchmark_id
 
 
-def test_product_gate_is_separate_from_external_cpvs_reproduction():
+def test_active_registry_and_release_gate_exclude_retired_catalogue_sources(tmp_path):
     from ztf_classifier.validation.gate import (
-        EXTERNAL_REPRODUCTION_BENCHMARKS,
         PRODUCT_BENCHMARKS,
+        REQUIRED_BENCHMARKS,
+        evaluate_release_gate,
     )
 
-    assert "ztf_periodic_730k" in EXTERNAL_REPRODUCTION_BENCHMARKS
-    assert "ztf_periodic_781k" in EXTERNAL_REPRODUCTION_BENCHMARKS
-    assert "ztf_periodic_730k" not in PRODUCT_BENCHMARKS
-    assert "ztf_periodic_781k" not in PRODUCT_BENCHMARKS
+    registry = BenchmarkRegistry("configs/benchmarks")
+    active_ids = registry.validate_all()
+    assert "ztf_periodic_730k" not in active_ids
+    assert "ztf_periodic_781k" not in active_ids
+    assert REQUIRED_BENCHMARKS == PRODUCT_BENCHMARKS
     assert "ztf_dr24_labelled_cohort" in PRODUCT_BENCHMARKS
     assert "alerce_reference" in PRODUCT_BENCHMARKS
     assert "ztf_dr24_source_subset" not in PRODUCT_BENCHMARKS
     assert "star_embed_ztf_40k" not in PRODUCT_BENCHMARKS
+
+    result = evaluate_release_gate(
+        registry_dir=tmp_path / "empty-registry",
+        evidence_dir=tmp_path / "empty-evidence",
+    )
+    assert "external_reproduction" not in result
+    assert "external_blockers" not in result
 
 
 def test_release_gate_accepts_executable_external_adapter_contracts():
@@ -313,7 +318,7 @@ def test_runtime_bound_immutable_evidence_can_satisfy_artifact_binding(tmp_path)
     write_evidence_manifest(
         manifest_path,
         benchmark_id="runtime_bound",
-        source_id="ztf_periodic_781k",
+        source_id="alerce_reference",
         acquisition_timestamp="2026-09-27T00:00:00+00:00",
         code_version="test",
         artifacts=(EvidenceArtifact.from_path(artifact, "benchmark_snapshot"),),
