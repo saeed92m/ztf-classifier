@@ -186,7 +186,7 @@ The OOD feature contract contains **42 features**, matching the frozen model fea
 
 ## Production inference
 
-When a compatible authenticated artifact is available, the production inference layer loads its model, preprocessing, calibration, conformal diagnostics, and OOD configuration. The original frozen v0.2 production artifact is not currently authenticated in accessible repository evidence.
+When a compatible authenticated artifact is available, the production inference layer loads its model, preprocessing, calibration, conformal diagnostics, and OOD configuration. The original frozen v0.2 production artifact is not currently authenticated in accessible repository evidence; its recovery is deferred until after Preview 6 and is not a separate worksheet acceptance gate.
 
 The output contract preserves model and diagnostic metadata so downstream consumers can identify the artifact contract used for inference.
 
@@ -302,7 +302,7 @@ Primary environment:
 * Ubuntu 26.04 LTS
 * WSL2
 
-The repository contains reproducibility, provenance, checksum validation, ingestion diagnostics, and artifact-contract components intended to make model production and inference auditable. This software support does not prove that the original production artifact is available. CI uses the committed `requirements.lock` environment captured from a verified Python 3.11.16 Ubuntu runner. The CI gate also validates formatting, coverage reporting, package builds, wheel installation, and dependency security auditing.
+The repository contains reproducibility, provenance, checksum validation, ingestion diagnostics, and artifact-contract components intended to make model production and inference auditable. This software support does not prove that the original production artifact is available; its recovery is deferred until after Preview 6 and is not a separate worksheet acceptance gate. CI uses the committed `requirements.lock` environment captured from a verified Python 3.11.16 Ubuntu runner. The CI gate also validates formatting, coverage reporting, package builds, wheel installation, and dependency security auditing.
 
 ## Validation status
 
