@@ -26,9 +26,9 @@ Snapshot reviewed: main at `57802a32b3390d39984fd112013b6ef8b0e63fbf`. The curre
 | Desktop release | Preview 5 remains the latest public desktop pre-release | Preview 5.5 is the owner-accepted UI/UX baseline, not a public release |
 | Scientific baseline | v0.2.0 frozen | 150 objects, 15 ALeRCE reference classes, 42 features, historical cutoff 59447.224132; preserve all contracts |
 | Preview 6 | NO-GO; not released | Acceptance is controlled only by AP-02-140503, internally mapped to WKS-01–WKS-15 |
-| WKS-01 | PARTIAL | PR #402 validated the deterministic sample definition; its live DR24 retrieval job was skipped |
+| WKS-01 | PARTIAL | PR #402 validated the deterministic sample definition; its live DR24 retrieval job was skipped. Separate run [48894577747](https://github.com/saeed92m/ztf-classifier/actions/runs/48894577747) returned 200/200 OIDs and 21,365 epochs on a different commit; see the [artifact audit](scientific/evidence/DR24_200_OID_FULL_LIGHTCURVE_QC_ARTIFACT_AUDIT_2026-12-13.md). |
 | WKS-02 | BLOCKED | No approved, pinned, rights-reviewed labelled cohort with complete provenance and leakage-safe splits |
-| WKS-03/WKS-04 | PARTIAL | QC and DR24-native features remain experimental; PR #408 improves provenance separation; PR #409 records unresolved cross-runtime numerical differences |
+| WKS-03/WKS-04 | PARTIAL | A separate 200-OID diagnostic QC run covered 21,365 rows; it found no structural mismatches or invalid photometry, but performed no filtering and used a different commit. PR #408 improves provenance separation; PR #409 records unresolved cross-runtime numerical differences. See the [artifact audit](scientific/evidence/DR24_200_OID_FULL_LIGHTCURVE_QC_ARTIFACT_AUDIT_2026-12-13.md). |
 | WKS-05 | BLOCKED | No accepted DR24-trained XGBoost/LightGBM comparison on an approved cohort |
 | WKS-06–WKS-10 | NOT VERIFIED | Calibration, abstention, distinct anomaly detection, SHAP and independent evaluation are not demonstrated end to end |
 | WKS-11 | PARTIAL | PR #406 passed hosted Windows build and install/launch/uninstall smoke; publication was skipped and owner clean-machine acceptance is not recorded |
