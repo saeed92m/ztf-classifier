@@ -3,12 +3,12 @@
 **Snapshot date:** 2026-12-13  
 **Status:** PREVIEW 6 — NO-GO  
 **Repository:** https://github.com/saeed92m/ztf-classifier  
-**Acceptance source:** Park worksheet AP-02-140503 only  
+**Acceptance source:** unchanged 10-page Park worksheet AP-02-140503, interpreted under the later Owner scope directive  
 **Internal traceability:** WKS-01–WKS-15
 
 ## 1. Authority and protected baselines
 
-- AP-02-140503 is the only Preview 6 acceptance basis. WKS-01–WKS-15 are internal traceability aliases.
+- AP-02-140503 is the only Preview 6 acceptance reference. WKS-01–WKS-15 are internal traceability aliases. The submitted worksheet remains unchanged; a superseded research sentence in section 2-10 creates no separate WKS claim or active task under the later Owner directive.
 - WKS-14 is documentary evidence for the four phases, their submitted durations and budgets, outputs, and actual deviations. Do not invent dates or fill the blank month grid.
 - Preserve the frozen scientific baseline v0.2.0: 150 benchmark objects, 15 ALeRCE reference classes, 42 features, historical cutoff 59447.224132, and schema 1.1 diagnostics. ALeRCE labels are reference labels, not independent astrophysical ground truth.
 - Preserve the published desktop Preview 5 and the owner-accepted Preview 5.5 UI/UX. Preview 5.5 is not the latest public GitHub release.
