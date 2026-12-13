@@ -1,4 +1,4 @@
-> **Owner scope update — 2026-12-13:** External catalogue-membership reconstruction is discontinued. The corresponding historical adapters are archived and are not active validation sources, benchmark inputs, or Preview 6 evidence. Do not execute or re-enable them.
+> **Owner scope update — 2026-12-13:** The discontinued historical research line is out of scope. Its corresponding historical adapters are archived and are not active validation sources, benchmark inputs, or Preview 6 evidence. Do not execute or re-enable them.
 
 ---
 
@@ -14,7 +14,7 @@ active product gate must use only approved, role-correct evidence sources.
 | `ztf_dr24_source_subset` | DR24 Objects Table HATS metadata sample | metadata probe only | release/query/artifact hashes; no labels; not eligible for training or evaluation |
 | `alerce_reference` | ALeRCE TAP | independent reference | query + response hashes + schema |
 
-The historical external catalogue-membership adapters are retired. They are not active validation sources, benchmark inputs, or Preview 6 evidence. Preserve their old artifacts only as repository history; do not run or re-enable their reconstruction workflows.
+The historical adapters are retired. They are not active validation sources, benchmark inputs, or Preview 6 evidence. Preserve their old artifacts only as repository history; do not run or re-enable their reconstruction workflows.
 
 ALeRCE now has two distinct lanes: the live TAP adapter remains useful for current-source drift monitoring, while Zenodo 4279623 is the immutable historical reference snapshot for the 2020-06-09 classifier/features/output state.
 
@@ -41,7 +41,7 @@ does not close a historical reproducibility blocker.
 StarEmbed is modeled as a five-artifact Parquet package. The adapter now requires a verified 40-character Hugging Face commit SHA before acquisition; unverified revisions or hashes are rejected. Acquisition binds all five artifacts into one evidence manifest. DR24 and ALeRCE remain query-driven and fail closed until their returned artifacts are actually acquired.\n\nThe actual benchmark data are intentionally not committed to Git.
 
 
-## Retired external catalogue work
+## Retired historical work
 
 Historical membership-reconstruction adapters and their source manifests are retained for audit history only. They are not registered as active sources and must not be used in Preview 6 validation or acceptance.
 
