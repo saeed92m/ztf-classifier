@@ -1,6 +1,6 @@
 ## Owner scope lock — 2026-12-13
 
-The active product delivery target is Preview 6 against AP-02-140503 (internal WKS-01–WKS-15). CPVS membership reconstruction is not a Preview 6 WKS acceptance item or product-release gate; its independent scientific root-cause investigation remains open under [Issue #170](https://github.com/saeed92m/ztf-classifier/issues/170). Keep the research track separate from the DR24 product roadmap and do not change production selectors without source-backed evidence. Every Preview 6 delivery task must map directly to a WKS claim or a verified release-safety requirement. See [the binding scope record](../acceptance/PREVIEW6_OWNER_SCOPE_LOCK_2026-12-13.md).
+The active product delivery target is Preview 6 against AP-02-140503 (internal WKS-01–WKS-15). Worksheet §2-10 also requires CPVS membership revalidation until the discrepancy's cause is determined; this remains an OPEN scientific-completion track under [Issue #170](https://github.com/saeed92m/ztf-classifier/issues/170). Keep it distinct from DR24 product implementation and the WKS mapping, but include it in overall scientific readiness and final handover. Do not change production selectors or training inputs without source-backed evidence. See [the binding scope record](../acceptance/PREVIEW6_OWNER_SCOPE_LOCK_2026-12-13.md).
 
 # ZTF Classifier — Roadmap
 
@@ -24,6 +24,7 @@ This roadmap does not add numeric thresholds or acceptance gates beyond the work
 4. **PR #408 — WKS-04 provenance:** raw acquisition and feature-QC provenance are separated; recorded checks passed. PR remains Draft.
 5. **PR #409 — WKS-04 reproducibility diagnostic:** recorded checks passed; cross-runtime feature-output differences remain unexplained. PR remains Draft.
 6. **PRs #388 and #389 — WKS-02:** source identity/provenance and rights register remain Draft; no labelled cohort is approved.
+7. **Issue #170 — worksheet §2-10 CPVS scientific revalidation:** OPEN / NOT_PROVEN. Reverify source artifacts, full object-level membership, hashes and the fixed 100/1,000-object diagnostics before any root-cause conclusion. This is a separate scientific-completion workstream; do not feed it into the DR24 product selector or WKS-02 training cohort.
 
 All listed PRs remain unmerged. No Preview 6 release is published. A passing contract workflow is not scientific validation or worksheet acceptance.
 
