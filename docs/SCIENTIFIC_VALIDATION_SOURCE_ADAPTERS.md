@@ -1,4 +1,4 @@
-> **Owner scope update — 2026-12-13:** The discontinued historical research line is out of scope. Its corresponding historical adapters are archived and are not active validation sources, benchmark inputs, or Preview 6 evidence. Do not execute or re-enable them.
+> **Scientific scope update — 2026-12-13:** CPVS catalogue-membership reconstruction remains an independent scientific investigation under [Issue #170](https://github.com/saeed92m/ztf-classifier/issues/170), not a Preview 6 acceptance source or production adapter. The legacy CPVS adapters remain archived and must not be run or re-enabled as product-validation adapters. Use retained artifacts and separately scoped diagnostics for the scientific root-cause investigation.
 
 ---
 
@@ -14,7 +14,7 @@ active product gate must use only approved, role-correct evidence sources.
 | `ztf_dr24_source_subset` | DR24 Objects Table HATS metadata sample | metadata probe only | release/query/artifact hashes; no labels; not eligible for training or evaluation |
 | `alerce_reference` | ALeRCE TAP | independent reference | query + response hashes + schema |
 
-The historical adapters are retired. They are not active validation sources, benchmark inputs, or Preview 6 evidence. Preserve their old artifacts only as repository history; do not run or re-enable their reconstruction workflows.
+The legacy CPVS adapters remain archived. They are not active product-validation sources, benchmark inputs, or Preview 6 evidence. Preserve their old artifacts for audit history and use Issue #170 for the separate scientific investigation; do not re-enable the old production adapter path.
 
 ALeRCE now has two distinct lanes: the live TAP adapter remains useful for current-source drift monitoring, while Zenodo 4279623 is the immutable historical reference snapshot for the 2020-06-09 classifier/features/output state.
 
@@ -41,9 +41,9 @@ does not close a historical reproducibility blocker.
 StarEmbed is modeled as a five-artifact Parquet package. The adapter now requires a verified 40-character Hugging Face commit SHA before acquisition; unverified revisions or hashes are rejected. Acquisition binds all five artifacts into one evidence manifest. DR24 and ALeRCE remain query-driven and fail closed until their returned artifacts are actually acquired.\n\nThe actual benchmark data are intentionally not committed to Git.
 
 
-## Retired historical work
+## Archived product adapters; independent research remains open
 
-Historical membership-reconstruction adapters and their source manifests are retained for audit history only. They are not registered as active sources and must not be used in Preview 6 validation or acceptance.
+Historical membership-reconstruction adapters and their source manifests are retained as archived research artifacts. They are not registered as active product sources and must not be used in Preview 6 validation or acceptance. The scientific question remains active under [Issue #170](https://github.com/saeed92m/ztf-classifier/issues/170); archived code is not an approved production implementation.
 
 
 ## DR24 HATS versus Zubercal
