@@ -8,6 +8,7 @@
 - [Preview 6 owner scope lock — 2026-12-13](acceptance/PREVIEW6_OWNER_SCOPE_LOCK_2026-12-13.md) — controlling worksheet-only acceptance and scope boundary.
 - [Preview 6 acceptance target](acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md) — full worksheet claims and required product evidence.
 - [Preview 6 evidence matrix snapshot — 2026-11-28](acceptance/PREVIEW6_WORKSHEET_ACCEPTANCE_EVIDENCE_MATRIX_2026-11-28.md) — historical evidence snapshot; use the 2026-12-13 ledger for current status.
+- [DR24 200-OID artifact audit](scientific/evidence/DR24_200_OID_FULL_LIGHTCURVE_QC_ARTIFACT_AUDIT_2026-12-13.md) — supporting retrieval/QC evidence, not exact-head acceptance.
 
 - [Preview 6 owner scope lock — 2026-12-13](acceptance/PREVIEW6_OWNER_SCOPE_LOCK_2026-12-13.md) — controlling worksheet-only acceptance and retired-research boundary.
 
