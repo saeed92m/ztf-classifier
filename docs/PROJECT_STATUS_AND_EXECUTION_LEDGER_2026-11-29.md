@@ -1,3 +1,7 @@
+## Current owner scope addendum — 2026-12-13
+
+This dated ledger is a historical snapshot. For current acceptance, use only AP-02-140503 and internal claims WKS-01–WKS-15. The retired external catalogue-membership reconstruction is not active work and is not a blocker, gate, test dependency, release item, or progress denominator. See [the binding scope record](acceptance/PREVIEW6_OWNER_SCOPE_LOCK_2026-12-13.md). Historical entries below remain snapshots and do not override this addendum.
+
 # ZTF Classifier — Project Status & Execution Ledger
 
 **Snapshot date:** 2026-11-29  
