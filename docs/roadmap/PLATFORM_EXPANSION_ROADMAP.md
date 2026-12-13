@@ -10,26 +10,28 @@ The only active delivery target is Preview 6 against AP-02-140503 (internal WKS-
 
 ## 1. Priority rule
 
-The only active delivery objective is a Windows-installable laboratory prototype that demonstrates the approved Park acceptance worksheet workflow end to end.
+The only active delivery objective is a Windows-installable laboratory prototype that demonstrates the applicable claims in Park worksheet AP-02-140503 end to end.
 
-The Founder-approved scope freeze remains active until the prototype is tested and presented to the Park and the result is recorded. Each task must map to one or more gates G1–G11. Work without a direct acceptance-gate link remains inactive.
+The worksheet is the sole acceptance source. WKS-01–WKS-15 are internal traceability aliases. Every active task must map to a WKS claim or a verified release-safety requirement. Work without that mapping is deferred.
 
-This roadmap does not authorize data acquisition, model training, release publication, or scope expansion by itself. Use the repository's approval and review process.
+This roadmap does not add numeric thresholds or acceptance gates beyond the worksheet. It does not authorize public release or a change to the frozen scientific baseline.
+
+## 1A. Current execution sequence — 2026-12-13
+
+1. **PR #410 — owner scope synchronization:** Draft and unmerged. Verify its documentation, scope audit, CI, scientific workflow and Windows build on the latest head.
+2. **PR #402 — WKS-01 DR24 sample/retrieval:** deterministic sample-definition validation passed. The live sample-build and retrieval job was skipped; exact-head source-backed evidence remains required.
+3. **PR #406 — WKS-11 Windows build:** hosted installer and install/launch/uninstall smoke passed; publication was skipped. Clean-machine owner acceptance remains outstanding.
+4. **PR #408 — WKS-04 provenance:** raw acquisition and feature-QC provenance are separated; recorded checks passed. PR remains Draft.
+5. **PR #409 — WKS-04 reproducibility diagnostic:** recorded checks passed; cross-runtime feature-output differences remain unexplained. PR remains Draft.
+6. **PRs #388 and #389 — WKS-02:** source identity/provenance and rights register remain Draft; no labelled cohort is approved.
+
+All listed PRs remain unmerged. No Preview 6 release is published. A passing contract workflow is not scientific validation or worksheet acceptance.
 
 
-## 1A. Current execution sequence — 2026-11-29
-
-1. **PR #332 — scope guard:** MERGED as `37431d5316e1b8ecc74449da978117f2ee85eab3`. Heavy source acquisition now requires explicit authorization.
-2. **PR #333 — metadata-probe contract:** MERGED as `da980fa7947d2d9d761cc21ae3111c295931aecd`. Metadata-only DR24 rows cannot enter the labelled benchmark path; malformed manifest types now fail closed in gate and CLI.
-3. **PR #335 — architecture Phase 0:** MERGED as `833ea6cafdedb30b092cbc26dfa0d3eb7f97ccd4`. Design only; R0–R10 remain a plan and runtime implementation is deferred.
-4. **PR #336 — project documentation:** open Draft on head `bf4f682d313c9a0dc9a3ba80818a29e71be72b13`. All eight CI jobs, CodeQL and Product Scope Audit passed; Scientific Validation contract passed and source-backed jobs were skipped. Automated review approved. Final status synchronization is being added and will be rechecked.
-5. **PR #329 — Preview 6:** keep Draft. Engineering and Windows installer checks passed, but scientific evidence, original model artifact authentication, distribution terms and Park acceptance remain incomplete.
-
-No Preview 6 release is published. A passing contract workflow is not a scientific validation result.
 
 ## 2. Park worksheet alignment
 
-The supplied 10-page application worksheet AP-02-140503 defines a six-month plan with four phases. This is the applicant's planning estimate; it is not evidence that the Park approved the plan or that any phase has been completed.
+The submitted worksheet AP-02-140503 defines a six-month plan with four phases. This is the applicant's estimate; it is not evidence that the Park approved the plan or that any phase has been completed.
 
 | Worksheet phase | Stated focus | Roadmap mapping |
 |---|---|---|
@@ -40,31 +42,21 @@ The supplied 10-page application worksheet AP-02-140503 defines a six-month plan
 
 The worksheet's technical flow is: ZTF DR24 data → preprocessing and light-curve handling → feature engineering → XGBoost/LightGBM → calibration, uncertainty, abstention and anomaly evidence → dashboard/API.
 
-The six-month figure is retained as the submitted schedule estimate. Do not report it as actual elapsed time, verified completion or a Park commitment.
-
-### Staged cohort proposal
-
-A previous execution plan proposes two bounded stages:
-
-1. **5–10 objects:** validate the full acquisition → identity → QC → feature → inference/report path. This is an engineering smoke cohort, not a statistically valid benchmark.
-2. **30–50 objects:** demonstrate the end-to-end product workflow and repeatability. This is a product demonstration cohort, not a substitute for independent scientific evaluation.
-
-Both stages require source provenance, physical-source identity assessment, explicit missing/ambiguous states and a reproducible manifest. Do not claim a model metric from these small cohorts unless a suitable independent evaluation design supports it.
-
-The 100,000-light-curve target originates in the technical dossier, not the wording of worksheet AP-02-140503. However, Issue #158 explicitly lists it as a Park prototype acceptance output. It remains an active in-scope requirement and is BLOCKED until a provenance-recorded, labelled DR24 subset is available.
+The six-month figure is retained as the submitted schedule estimate. Do not report it as actual elapsed time, verified completion or a Park commitment. The worksheet sets no separate fixed sample-size threshold. Any sample size used in engineering tests is a test-design choice, not an acceptance criterion.
 
 ## 2. Active roadmap — Park Windows prototype
 
 ### Track A — Scope, workflow and safety
 
-**Goal:** Keep the candidate build aligned with the controlling worksheet and prevent misleading claims.
+**Goal:** Keep the candidate build aligned with AP-02-140503 and prevent unsupported claims.
 
-- Maintain the requirements-to-evidence matrix for G1–G11.
-- PR #332 and PR #333 are merged. Verify the integrated scope guard and metadata-only contract in the next Preview 6 candidate checks.
+- Maintain the requirements-to-evidence matrix for WKS-01–WKS-15.
+- Preserve the merged scope guard and DR24 metadata-probe contract.
 - Keep ordinary CI bounded and offline.
-- Record every skipped source-backed test as NOT RUN, not PASS.
+- Record every skipped source-backed test as NOT RUN / NOT VERIFIED, not PASS.
+- Keep owner scope synchronization in PR #410 separate from main until reviewed and merged.
 
-**Exit criteria:** Scope audit passes, metadata-only probes are rejected as training/evaluation inputs, and heavy acquisition requires the approved explicit trigger.
+**Exit criteria:** Every active change maps to a worksheet claim or verified release-safety requirement; metadata-only probes cannot enter a labelled training/evaluation path; heavy acquisition requires the approved explicit trigger.
 
 ### Track B — Labelled cohort and source identity
 
@@ -81,12 +73,12 @@ Required work:
 8. Freeze train, validation, calibration and test splits before model evaluation.
 
 Current state:
-- The 150-row DR24 Objects Table probe is metadata-only and has no labels.
+- No labelled cohort is approved for Preview 6.
 - ALeRCE is a reference system, not independent ground truth.
-- StarEmbed and BTS are candidate datasets for different scientific domains. Keep them separate unless an independently reviewed mapping is justified.
-- The 100,000-light-curve target originates in the technical dossier and is not stated verbatim in worksheet AP-02-140503. Issue #158 nevertheless makes it an active Park prototype acceptance output; it remains BLOCKED and is not waived.
+- PR #388 covers source identity/provenance; PR #389 covers the ALeRCE source and rights register. Both remain Draft.
+- The PR #402 live DR24 retrieval job was skipped; sample-definition validation alone does not provide a retrieved cohort.
 
-**Exit criteria:** A labelled cohort manifest, rights evidence, label provenance, source-association report, source-grouped split manifest and reproducible acquisition record are available.
+**Exit criteria:** A labelled cohort manifest, rights evidence, label provenance, source-association report, source-grouped split manifest and reproducible acquisition record are available and reviewed.
 
 ### Track C — DR24 preprocessing, QC and features
 
@@ -100,23 +92,23 @@ Required work:
 - Do not infer physical-source identity from a numeric OID or proximity alone.
 - Verify feature semantics and numerical behavior against independent references.
 - Keep the 56-slot experimental DR24 schema separate from the frozen 42-feature v0.2 schema.
+- Record and resolve cross-runtime numerical differences before changing the algorithm or tolerance.
 
-**Exit criteria:** A versioned transformation contract, deterministic fixtures, regression coverage, provenance manifests and a model-input dataset whose schema is validated.
+**Exit criteria:** A versioned transformation contract, deterministic fixtures, regression coverage, provenance manifests and a validated model-input schema are available.
 
 ### Track D — Model and scientific evaluation
 
 **Goal:** Satisfy the worksheet's supervised model and scientific-evaluation claims.
 
 Required work:
-1. Recover and authenticate the original v0.2 production artifact if it is required for a baseline comparison.
-2. If the artifact cannot be recovered, request and record an owner decision before creating a new model identity.
-3. Compare the worksheet's required XGBoost and LightGBM approaches on the pinned cohort.
-4. Keep object groups disjoint and prevent temporal/source leakage.
-5. Fit calibration on a separate calibration partition.
-6. Measure class-wise performance, calibration, uncertainty, abstention and risk–coverage.
-7. Implement a distinct scientific-anomaly method and evaluate it separately from OOD.
-8. Produce SHAP explanations with stability and limitation analysis.
-9. Run independent leakage-aware evaluation and preserve exact manifests.
+1. Create a new, separately versioned Preview 6 model identity. Do not modify or substitute the frozen v0.2.0 baseline.
+2. Compare XGBoost and LightGBM on the approved labelled cohort.
+3. Keep object groups disjoint and prevent temporal/source leakage.
+4. Fit calibration on a separate calibration partition.
+5. Measure class-wise performance, calibration, uncertainty, abstention and risk–coverage.
+6. Implement a distinct scientific-anomaly method and evaluate it separately from OOD.
+7. Produce SHAP explanations with stability and limitation analysis.
+8. Run independent leakage-aware evaluation and preserve exact manifests.
 
 **Exit criteria:** Model/data/feature/split manifests, reproducible evaluation, class-wise metrics, calibration and abstention reports, anomaly evidence, SHAP report and independent validation report.
 
@@ -133,20 +125,7 @@ Required work:
 - Provide reproducible report and CSV/Parquet exports.
 - Record run IDs, configuration, source hashes and software commit.
 
-**UI regression checklist from the prior screenshot audit — re-test on the latest candidate before calling any item a current defect:**
-- Workspace create/open state is checked before retrieval; errors explain the required action.
-- Network, HTTP, timeout, empty-result, invalid-schema and source errors are distinct.
-- Raw acquisition export is disabled until a successful retrieval exists.
-- Raw acquisition export and scientific analysis report are separate products.
-- Provenance records both successful and failed retrieval attempts.
-- The quick guide explains workspace creation/opening and the limits of QC, classification, OOD and source identity.
-- Settings expose app/backend versions, data/workspace paths, database, connectivity, cache and diagnostic logs.
-- Uninstall behavior for user data and workspaces is explicit.
-- Displayed application version matches the installed build; DEMO rows and synthetic metrics are visibly marked and never presented as live scientific results.
-- ML inference is not shown as RUNNING when no object is loaded or no inference run exists; health and recent-operation states are backed by real probes and logs.
-- The supplied visual reference shows v1.1.0 and DEMO rows; it is a design reference, not proof of the current v1.0.1/Preview 5/Preview 6 runtime.
-
-**Exit criteria:** End-to-end workflow works through the supported user interface and API/batch paths with reproducible output and no mock scientific values.
+**Exit criteria:** The end-to-end workflow works through the supported user interface and API/batch paths with reproducible output and no mock scientific values.
 
 ### Track F — Windows acceptance and Park handover
 
@@ -159,10 +138,12 @@ Required work:
 - Test upgrade/uninstall only where supported.
 - Prepare installation guide, release notes, demo script and limitations.
 - Obtain written limited Park evaluation/demo terms and complete third-party rights review.
-- Publish a new Preview 6 pre-release only after all applicable gates pass.
+- Publish a new Preview 6 pre-release only after all applicable worksheet claims pass.
 - Present the build to the Park and record feedback.
 
-**Exit criteria:** G1–G11 have evidence, the release is approved, and Park delivery is recorded.
+**Exit criteria:** WKS-01–WKS-15 have the required evidence, the release is approved, and Park delivery is recorded.
+
+
 
 ## 3. Long-term architecture roadmap — inactive until separately authorized
 
