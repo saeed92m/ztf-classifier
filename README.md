@@ -1,6 +1,6 @@
 # Owner scope lock — 2026-12-13
 
-Preview 6 is governed only by Park worksheet AP-02-140503 (internal traceability WKS-01–WKS-15). The retired external catalogue-membership reconstruction is not an active task, product blocker, acceptance gate, test dependency, or release item. See [the binding scope record](docs/acceptance/PREVIEW6_OWNER_SCOPE_LOCK_2026-12-13.md).
+Preview 6 is governed only by Park worksheet AP-02-140503 (internal traceability WKS-01–WKS-15). No additional acceptance gates or numeric thresholds are added beyond the submitted worksheet. See [the binding scope record](docs/acceptance/PREVIEW6_OWNER_SCOPE_LOCK_2026-12-13.md).
 
 ---
 
@@ -368,7 +368,7 @@ A benchmark is evidence about this system; it is not the system's architecture.
 
 ### Preview 6 acceptance boundary
 
-The sole acceptance basis for Preview 6 is the unchanged Park worksheet AP-02-140503, tracked internally as WKS-01–WKS-15. External catalogue-membership reconstruction is not part of the acceptance scope, product workflow, or release decision. See the [owner scope lock](docs/acceptance/PREVIEW6_OWNER_SCOPE_LOCK_2026-12-13.md).
+The sole acceptance basis for Preview 6 is the unchanged Park worksheet AP-02-140503, tracked internally as WKS-01–WKS-15. WKS-14 is documentary only; the other applicable claims require product behavior and exact-release evidence. See the [owner scope lock](docs/acceptance/PREVIEW6_OWNER_SCOPE_LOCK_2026-12-13.md).
 
 ### v1.0.1 release state
 
