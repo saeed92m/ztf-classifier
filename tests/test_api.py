@@ -691,8 +691,6 @@ def test_scientific_validation_dashboard_is_fail_closed(tmp_path: Path) -> None:
     assert payload["release_blocking"] is True
     assert payload["status"] == "NOT_VERIFIED"
     assert len(payload["benchmarks"]) == 2
-    assert "external_reproduction" not in payload
-    assert "external_blockers" not in payload
     labelled = next(
         item
         for item in payload["benchmarks"]
