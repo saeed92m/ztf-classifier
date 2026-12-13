@@ -386,7 +386,7 @@ AOIC is not scientifically accepted until its declared test matrix, independent 
 
 ## 16. Out of scope
 
-- Resuming the discontinued historical research line.
+- Re-enabling legacy CPVS reconstruction adapters as production selectors or treating unverified CPVS candidate IDs as confirmed canonical-object identities. The worksheet §2-10 CPVS revalidation investigation remains separate under Issue #170.
 - Changing the v0.2.0 benchmark, 42-feature schema, model artifact, class order, or scientific acceptance criteria.
 - Claiming any catalog is complete or absolute ground truth.
 - Replacing raw ZTF identifiers with internal IDs.
