@@ -109,7 +109,7 @@ Current PR #329 head: `10aec8f79aa18855f03f8f6bbcb7738259456d6e`.
 - Temporary Actions artifact: ID `15316079760`, size 174,472,771 bytes, archive SHA-256 `81ae6ef9497cd8d66a5762837a5345ef3b8c789e3575f6c45dccf625a065fbad`. This is not a public release.
 - The GitHub publish job was skipped. No Preview 6 tag or release exists.
 
-The worksheet contains 15 mapped claims (WKS-01–WKS-15). It does not set a fixed 100,000-light-curve minimum. The Project Owner's active Preview 6 scope reset defers the separate 100,000-light-curve target until after Preview 6. Do not treat it as a Preview 6 acceptance gate.
+The worksheet contains 15 mapped claims (WKS-01–WKS-15) and is the only Preview 6 acceptance source. No additional numeric thresholds are added.
 
 **Release decision remains NO-GO.** The current feature action reports `classification_status=NOT_EVALUATED`. The labelled cohort, accepted classifier, calibration, abstention, distinct anomaly evaluation, SHAP, independent/temporal validation, full end-to-end installed workflow, Park target-machine acceptance and written evaluation/distribution terms remain incomplete.
 
@@ -130,7 +130,7 @@ PR #329 head: `80fd2ce6d5bcad696593c95484c2551d62ed4b0b`.
 
 The scientific limitations remain unchanged: WKS-02 remains unverified. LEAVES DR1 is a conditional label-source candidate because the NADC record is public and displays CC BY 4.0, but its supplied CSV audit differs from the published total by 30 rows, has 81 ASASSN-V cross-band conflicts, and has no DR24 OID association. The ZTF-derived LEAVES component remains excluded on its own source-provenance merits; Gaia-derived rows require rights clarification because Gaia@AIP displays CC BY-NC 3.0 IGO; ASAS-SN/Gaia labels are catalogue-derived, and the non-variable sample is a control sample rather than confirmed negative truth. DR24 QC/features remain experimental; model training/comparison, calibration, abstention, anomaly evaluation, SHAP and independent validation are not established; and the installed application does not yet execute the accepted scientific model workflow.
 
-**Release decision remains NO-GO.** The 100,000-light-curve target is deferred and is not a Preview 6 worksheet gate. Do not publish or distribute this candidate until worksheet evidence, clean target-machine acceptance and written Park evaluation/distribution terms are complete.
+**Release decision remains NO-GO.** Do not publish or distribute this candidate until worksheet evidence, clean target-machine acceptance and written Park evaluation/distribution terms are complete.
 
 
 ## Additional bounded source evidence — 2026-11-30
