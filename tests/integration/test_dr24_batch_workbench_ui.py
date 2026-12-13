@@ -17,9 +17,9 @@ from ztf_classifier.api.app import create_app
 from ztf_classifier.api.config import ApiSettings
 from ztf_classifier.application.observations import ObservationService
 from ztf_classifier.io.dr24_lightcurve import (
+    PAYLOAD_COLUMNS,
     DR24LightcurveRecord,
     DR24LightcurveResult,
-    PAYLOAD_COLUMNS,
 )
 
 
