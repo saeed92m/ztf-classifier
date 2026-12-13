@@ -10,7 +10,7 @@
 - [Preview 6 evidence matrix snapshot — 2026-11-28](acceptance/PREVIEW6_WORKSHEET_ACCEPTANCE_EVIDENCE_MATRIX_2026-11-28.md) — historical evidence snapshot; use the 2026-12-13 ledger for current status.
 - [DR24 200-OID artifact audit](scientific/evidence/DR24_200_OID_FULL_LIGHTCURVE_QC_ARTIFACT_AUDIT_2026-12-13.md) — supporting retrieval/QC evidence, not exact-head acceptance.
 
-- [Preview 6 owner scope lock — 2026-12-13](acceptance/PREVIEW6_OWNER_SCOPE_LOCK_2026-12-13.md) — controlling worksheet-only acceptance and retired-research boundary.
+- [CPVS scientific discrepancy — Issue #170](https://github.com/saeed92m/ztf-classifier/issues/170) — active, independent scientific root-cause investigation; not a Preview 6 WKS gate.
 
 - [README](../README.md) — product summary, current status and usage.
 - [Handbook v3.2](HANDBOOK_UPDATED_v3.2.md) — operating rules, baseline, current blockers and release policy.
@@ -20,7 +20,7 @@
 
 ## Historical archives
 
-- [Retired legacy catalogue research archive](../archive/legacy_catalogue_reconstruction/README.md) — historical audit material only; not executable or part of active product validation.
+- [Archived CPVS product adapters](../archive/legacy_catalogue_reconstruction/README.md) — not active product code; the independent Issue #170 investigation remains open.
 
 ## Scientific contracts
 
