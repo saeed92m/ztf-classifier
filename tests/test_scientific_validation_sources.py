@@ -4,8 +4,6 @@ from ztf_classifier.validation.sources import SOURCES, get_source, source_ids
 def test_source_registry_contains_all_release_gate_sources():
     assert source_ids() == (
         "star_embed_ztf_40k",
-        "ztf_periodic_781k",
-        "ztf_periodic_730k",
         "ztf_dr24_source_subset",
         "alerce_reference",
     )
@@ -24,7 +22,7 @@ def test_dr24_source_subset_is_metadata_probe_not_ground_truth():
 
 
 def test_every_source_has_explicit_acquisition_contract():
-    assert len(SOURCES) == 5
+    assert len(SOURCES) == 3
     for source in SOURCES:
         assert source.url.startswith("https://")
         assert source.version
