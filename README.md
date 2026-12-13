@@ -2,6 +2,8 @@
 
 Preview 6 is governed only by Park worksheet AP-02-140503 (internal traceability WKS-01–WKS-15). No additional acceptance gates or numeric thresholds are added beyond the submitted worksheet. See [the binding scope record](docs/acceptance/PREVIEW6_OWNER_SCOPE_LOCK_2026-12-13.md).
 
+**Separate worksheet scientific commitment:** AP-02-140503 §2-10 requires revalidation of the reconstructed CPVS candidate set against the published CPVS reference until the cause is determined. This remains OPEN under [Issue #170](https://github.com/saeed92m/ztf-classifier/issues/170), with root cause NOT_PROVEN. It is not automatically a WKS-01–WKS-15 item or a DR24 product-function gate. Keep it visible in overall scientific readiness and handover; do not use CPVS candidates as the Preview 6 training cohort or change production selectors without source-backed evidence.
+
 ---
 
 # ZTF Classifier
