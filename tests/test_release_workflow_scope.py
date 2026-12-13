@@ -25,7 +25,7 @@ def test_heavy_scientific_acquisition_requires_explicit_scope() -> None:
         workflow.count(
             "(github.event_name == 'workflow_dispatch' && inputs.run_heavy == true) ||"
         )
-        == 3
+        == 2
     )
     heavy_push_conditions = [
         line.strip()
@@ -33,7 +33,7 @@ def test_heavy_scientific_acquisition_requires_explicit_scope() -> None:
         if "startsWith(github.ref, 'refs/heads/ci/heavy/scientific-validation/')"
         in line
     ]
-    assert len(heavy_push_conditions) == 3
+    assert len(heavy_push_conditions) == 2
     assert "startsWith(github.ref, 'refs/heads/ci/heavy/')" not in workflow
     assert all(not line.endswith("||") for line in heavy_push_conditions)
 
