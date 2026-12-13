@@ -13,11 +13,6 @@ from ztf_classifier.validation.adapters import (
     build_adapter_plan,
 )
 from ztf_classifier.validation.checks import CheckResult, run_scientific_checks
-from ztf_classifier.validation.derivation import (
-    DerivationConfig,
-    DerivationResult,
-    derive_730k,
-)
 from ztf_classifier.validation.evidence import (
     EvidenceArtifact,
     EvidenceManifest,
@@ -53,15 +48,12 @@ __all__ = [
     "BenchmarkRegistry",
     "BenchmarkRunResult",
     "CheckResult",
-    "DerivationConfig",
-    "DerivationResult",
     "EvidenceArtifact",
     "EvidenceManifest",
     "ValidationSource",
     "acquire_all",
     "acquire_source",
     "build_adapter_plan",
-    "derive_730k",
     "evaluate_release_gate",
     "get_source",
     "render_scientific_validation_report",
