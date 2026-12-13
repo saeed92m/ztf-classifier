@@ -1,13 +1,13 @@
 # Preview 6 owner scope lock — 2026-12-13
 
 - Authority: Project Owner
-- Controlling acceptance source: the unchanged seven-page Park worksheet AP-02-140503
+- Controlling acceptance source: the unchanged 10-page Park worksheet AP-02-140503
 - Internal traceability: WKS-01–WKS-15
 - Delivery: installable Windows application with exact-release evidence
 
 ## Binding decision
 
-The former CPVS membership-reconstruction research line is discontinued. The 11,602 candidate-set comparison is discarded from active project work. Do not resume, reproduce, investigate, or report it as a current task.
+The former external catalogue-membership reconstruction research line is discontinued. The associated comparison is retired from active project work. Do not resume, reproduce, investigate, or report it as a current task.
 
 It is not a Preview 6 requirement, blocker, acceptance criterion, CI dependency, test, dashboard item, report item, release-note item, installer item, Park demonstration item, handover item, or progress denominator. Do not ask the Project Owner to revisit it.
 
