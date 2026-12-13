@@ -19,7 +19,7 @@ This roadmap does not add numeric thresholds or acceptance gates beyond the work
 ## 1A. Current execution sequence — 2026-12-13
 
 1. **PR #410 — owner scope synchronization:** Draft and unmerged. Verify its documentation, scope audit, CI, scientific workflow and Windows build on the latest head.
-2. **PR #402 — WKS-01 DR24 sample/retrieval:** deterministic sample-definition validation passed. The live sample-build and retrieval job was skipped; exact-head source-backed evidence remains required.
+2. **PR #402 — WKS-01 DR24 sample/retrieval:** deterministic sample-definition validation passed. The live sample-build and retrieval job was skipped. Separate run [48894577747](https://github.com/saeed92m/ztf-classifier/actions/runs/48894577747) returned 200/200 OIDs and 21,365 epochs on a different commit; see the [artifact audit](../scientific/evidence/DR24_200_OID_FULL_LIGHTCURVE_QC_ARTIFACT_AUDIT_2026-12-13.md). Exact-head source-backed evidence remains required.
 3. **PR #406 — WKS-11 Windows build:** hosted installer and install/launch/uninstall smoke passed; publication was skipped. Clean-machine owner acceptance remains outstanding.
 4. **PR #408 — WKS-04 provenance:** raw acquisition and feature-QC provenance are separated; recorded checks passed. PR remains Draft.
 5. **PR #409 — WKS-04 reproducibility diagnostic:** recorded checks passed; cross-runtime feature-output differences remain unexplained. PR remains Draft.
@@ -76,7 +76,7 @@ Current state:
 - No labelled cohort is approved for Preview 6.
 - ALeRCE is a reference system, not independent ground truth.
 - PR #388 covers source identity/provenance; PR #389 covers the ALeRCE source and rights register. Both remain Draft.
-- The PR #402 live DR24 retrieval job was skipped; sample-definition validation alone does not provide a retrieved cohort.
+- The PR #402 live DR24 retrieval job was skipped. A separate 200-OID run retrieved 21,365 epochs, but used a different commit and non-atomic live reads; it supports WKS-01/WKS-03 diagnosis only and does not provide an accepted cohort. See the [artifact audit](../scientific/evidence/DR24_200_OID_FULL_LIGHTCURVE_QC_ARTIFACT_AUDIT_2026-12-13.md).
 
 **Exit criteria:** A labelled cohort manifest, rights evidence, label provenance, source-association report, source-grouped split manifest and reproducible acquisition record are available and reviewed.
 
