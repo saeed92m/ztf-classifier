@@ -25,10 +25,7 @@ def test_heavy_scientific_acquisition_requires_explicit_scope() -> None:
     dispatch_guard = (
         "(github.event_name == 'workflow_dispatch' && inputs.run_heavy == true) ||"
     )
-    push_guard = (
-        "startsWith(github.ref, "
-        "'refs/heads/ci/heavy/scientific-validation/')"
-    )
+    push_guard = "startsWith(github.ref, 'refs/heads/ci/heavy/scientific-validation/')"
     expected_heavy_jobs = (
         "external-source-evidence",
         "frozen-historical-reference",
