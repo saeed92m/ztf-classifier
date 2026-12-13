@@ -147,7 +147,7 @@ Select one explicit quality policy:
 - `strict_clean`: use epochs with `catflags == 0`.
 - `likely_usable`: use epochs with `catflags < 32768`.
 
-The response includes the selected epoch counts, feature schema, input hash and diagnostics. Ineligible feature values are returned as null. The response sets `classification_status = NOT_EVALUATED`.
+The response includes the selected epoch counts, feature schema, input hash, diagnostics and `runtime_provenance` (Python, operating system, processor and numerical/source-access package versions). The exported report records this environment beside the exact feature-output hash. That hash covers exact serialized values; platform-level floating-point differences can change it, so it is not a cross-platform numerical-equivalence test. Ineligible feature values are returned as null. The response sets `classification_status = NOT_EVALUATED`.
 
 This feature schema is not compatible with the frozen v0.2.0 model. It is experimental and is not approved for production classification. See [DR24 Native Feature Analysis v1](../scientific/DR24_NATIVE_FEATURE_ANALYSIS_v1.md).
 

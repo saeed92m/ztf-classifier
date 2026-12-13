@@ -59,6 +59,13 @@ class FakeDR24ObservationService:
                 "returned_oids": [objectid],
                 "missing_oids": [],
                 "payload_sha256": {str(objectid): "a" * 64},
+                "limitations": [
+                    "Raw acquisition only; no production feature normalization.",
+                    "HMJD is not relabeled as MJD.",
+                    "No color correction or catflags selection is applied.",
+                    "No physical-source identity is inferred across OIDs.",
+                    "Missing OIDs are reported and are not replaced by another source.",
+                ],
             },
         }
 
@@ -83,7 +90,7 @@ def test_dr24_feature_endpoint_runs_source_native_analysis_without_model() -> No
 
     assert response.status_code == 200, response.text
     payload = response.json()
-    assert payload["schema_version"] == "ztf-dr24-feature-analysis-response-v1"
+    assert payload["schema_version"] == "ztf-dr24-feature-analysis-response-v2"
     assert payload["source"] == "IRSA ZTF DR24 Lightcurves HATS"
     assert payload["release"] == "DR24"
     assert payload["objectid"] == 12345
@@ -94,9 +101,21 @@ def test_dr24_feature_endpoint_runs_source_native_analysis_without_model() -> No
     assert payload["features"]["g_n_obs"] == 40.0
     assert payload["features"]["r_n_obs"] is None
     assert payload["classification_status"] == "NOT_EVALUATED"
+    assert payload["runtime_provenance"]["python_version"]
+    assert payload["runtime_provenance"]["platform"]
+    assert "processor" in payload["runtime_provenance"]
+    assert payload["runtime_provenance"]["packages"]["numpy"]
+    assert payload["runtime_provenance"]["packages"]["pandas"]
+    assert payload["runtime_provenance"]["packages"]["scipy"]
+    assert payload["runtime_provenance"]["packages"]["astropy"]
     assert payload["diagnostics"]["time_conversion_applied"] is False
     assert payload["diagnostics"]["color_correction_applied"] is False
+    assert payload["diagnostics"]["quality_definition"] == "catflags == 0"
     assert payload["diagnostics"]["grouping_applied"] is False
+    assert (
+        "No color correction or catflags selection is applied"
+        in payload["observation_provenance"]["limitations"][2]
+    )
     assert len(payload["feature_provenance"]["input_observation_sha256"]) == 64
     assert payload["feature_provenance"]["parameters"]["min_basic_observations"] == 10
     assert (

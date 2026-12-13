@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "dr24-feature-report-provenance-scope-20261213",
+  "objective": "Make DR24 feature reports distinguish raw acquisition provenance from the quality selection applied to a working copy, with regression coverage and no change to feature calculations or scientific policy.",
+  "scope": "Preview 6, WKS-04/WKS-13 feature-report wording and provenance serialization only",
+  "previous_knowledge_consumed": [
+    "Issue #407 records a report ambiguity: raw acquisition provenance says no catflags selection is applied, while feature diagnostics record strict_clean selection.",
+    "The raw DR24 adapter preserves source epochs and does not apply a mask.",
+    "The dr24_native feature backend filters a deep copy under the explicit quality_policy and records selected/rejected counts.",
+    "The feature schema remains experimental and classification_status remains NOT_EVALUATED."
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "fix/dr24-feature-report-provenance-scope-20261213",
+    "revision": "57802a32b3390d39984fd112013b6ef8b0e63fbf",
+    "base_revision": "57802a32b3390d39984fd112013b6ef8b0e63fbf",
+    "scientific_baseline": "v0.2.0 preserved; no model, feature calculation, feature order, class order, taxonomy, or data changes",
+    "acceptance_profile": "FULL_WORKSHEET_DEMONSTRATOR",
+    "production_data_mutation": false,
+    "paid_resource_use": false
+  },
+  "expected_improvement": [
+    "Label feature quality selection as a working-copy operation and expose the selected policy, definition and counts in the exported Markdown report.",
+    "Separate raw acquisition provenance and feature-analysis provenance in the report JSON.",
+    "Add regression tests for API provenance wording and report scope labels.",
+    "Record the Python, operating-system, processor and numerical/source-access dependency versions with each feature-output hash."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The report wording and provenance grouping are corrected by contract; no scientific feature values or acceptance metrics are measured."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "No target-machine or operational reliability claim is measured by this documentation/reporting change."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "No WKS item is accepted by this change."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "No feature policy, numerical method, cohort, model or scientific gate is changed."
+      }
+    },
+    "trade_off": "Bump the exported Markdown report schema to v2 because the provenance JSON keys and scope presentation change; preserve API response schema and all numerical behavior."
+  },
+  "validation": {
+    "status": "VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Exact PR head 19f139ec2e3ae2705d1a562c932effbbaaa2b1ea passed CI run 49041746228. Test Suite: 866 passed, 14 skipped, 9 warnings.",
+      "Exact PR head passed Windows runtime/installer build and installed application self-test plus real WebView2 GUI smoke (run 49041746018). Live DR24 acquisition and installer/evidence upload were explicitly skipped for the pull_request event.",
+      "CodeQL run 49041746078, Product Scope Audit run 49041746087, Scientific Validation contract run 49041746085, and DR24 Batch Workbench UI Contract run 49041746017 passed.",
+      "The API/report now distinguish raw acquisition provenance from feature-analysis provenance. The raw payload remains unfiltered; the explicitly selected quality policy applies to a working copy and its selected/rejected counts are reported.",
+      "The response/report records Python, OS, processor, and selected numerical/source-access package versions next to the exact serialized feature-output hash.",
+      "This is a provenance/reporting contract correction only. It does not change feature values, quality-policy definitions, model calls, scientific thresholds, or WKS acceptance. Issue #407 remains open for numerical hash drift."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The exported Markdown report placed raw acquisition provenance and feature-analysis diagnostics under one generic provenance heading.",
+      "The report did not explain that the no-mask statement belongs to raw acquisition while feature calculation applies a separately declared policy."
+    ],
+    "correction": "Keep raw acquisition and feature-analysis scopes separate. Record the Python, OS, processor and exact runtime environment in the API response and Markdown report so platform-dependent floating-point hashes can be traced without rounding or changing calculations."
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Raw source preservation and feature-level quality selection are separate stages.",
+      "A no-mask statement at acquisition does not imply that downstream feature analysis uses every raw epoch.",
+      "The exported report must make both stages explicit to avoid misleading readers."
+    ]
+  },
+  "regression": {
+    "status": "PASS",
+    "evidence": [
+      "Format Check, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and CI Gate passed on exact PR head 19f139ec2e3ae2705d1a562c932effbbaaa2b1ea (run 49041746228).",
+      "Test Suite: 866 passed, 14 skipped, 9 warnings.",
+      "Windows hosted installer build, installed executable self-test and WebView2 GUI smoke passed on exact PR head (run 49041746018); live DR24 acquisition and release asset upload were skipped.",
+      "CodeQL, Product Scope Audit, Scientific Validation contract and DR24 Workbench UI Contract passed on the exact PR head."
+    ],
+    "open_blockers": []
+  },
+  "decision": "ACCEPT",
+  "knowledge_carried_forward": [
+    "Do not change strict_clean or likely_usable definitions or their scientific status.",
+    "Do not mutate or filter raw acquisition payloads.",
+    "Do not mark feature outputs as model-approved or classification results.",
+    "Keep Issue #407 open until the OID1 feature-output hash root cause is established.",
+    "Raw acquisition provenance and feature-analysis quality selection must remain separate in all reports. The exact feature-output hash is an integrity hash for one serialized run, not a cross-platform scientific equivalence criterion."
+  ]
+}

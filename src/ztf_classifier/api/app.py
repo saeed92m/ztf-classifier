@@ -5,8 +5,11 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import platform
 import secrets
 import tempfile
+from functools import lru_cache
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError, URLError
@@ -79,6 +82,48 @@ from ztf_classifier.validation.gate import evaluate_release_gate
 
 API_VERSION = "v1"
 LOGGER = logging.getLogger(__name__)
+
+
+def _runtime_processor_description() -> str:
+    """Return a best-effort processor model without requiring platform-specific tools."""
+    if platform.system() == "Linux":
+        try:
+            for line in Path("/proc/cpuinfo").read_text(encoding="utf-8").splitlines():
+                if line.lower().startswith("model name"):
+                    return line.split(":", maxsplit=1)[1].strip()
+        except OSError:
+            pass
+    return platform.processor() or platform.uname().processor or "UNKNOWN"
+
+
+@lru_cache(maxsize=1)
+def _dr24_runtime_provenance() -> dict[str, Any]:
+    """Return the numerical and source-access runtime for DR24 feature outputs."""
+    package_names = (
+        "numpy",
+        "pandas",
+        "scipy",
+        "astropy",
+        "astropy-iers-data",
+        "lsdb",
+        "hats",
+        "s3fs",
+    )
+    packages: dict[str, str] = {}
+    for package_name in package_names:
+        try:
+            packages[package_name] = version(package_name)
+        except PackageNotFoundError:
+            packages[package_name] = "NOT_INSTALLED"
+    return {
+        "python_version": platform.python_version(),
+        "python_implementation": platform.python_implementation(),
+        "platform": platform.platform(),
+        "machine": platform.machine(),
+        "processor": _runtime_processor_description(),
+        "os_name": platform.system(),
+        "packages": packages,
+    }
 
 
 def _error_response(
@@ -1476,7 +1521,7 @@ def create_app(
 
         provenance = payload.get("provenance", {})
         return DR24FeatureAnalysisResponse(
-            schema_version="ztf-dr24-feature-analysis-response-v1",
+            schema_version="ztf-dr24-feature-analysis-response-v2",
             source=str(provenance.get("source", "IRSA ZTF DR24 Lightcurves HATS")),
             release=str(provenance.get("release", "DR24")),
             objectid=int(record["objectid"]),
@@ -1490,6 +1535,7 @@ def create_app(
             feature_provenance=feature_provenance,
             diagnostics=diagnostics,
             observation_provenance=provenance,
+            runtime_provenance=_dr24_runtime_provenance(),
             classification_status="NOT_EVALUATED",
             warnings=warnings,
         )

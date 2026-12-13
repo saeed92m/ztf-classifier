@@ -1452,14 +1452,17 @@ async function loadDR24Explorer() {
       "| " + cell(name) + " | " + cell(valueText(value)) + " |"
     );
     const provenance = {
-      diagnostics: result?.diagnostics || {},
-      feature_provenance: result?.feature_provenance || {},
-      observation_provenance: result?.observation_provenance || {}
+      raw_acquisition_provenance: result?.observation_provenance || {},
+      feature_analysis_provenance: {
+        diagnostics: result?.diagnostics || {},
+        feature_provenance: result?.feature_provenance || {}
+      },
+      execution_environment: result?.runtime_provenance || {}
     };
     return [
       "# ZTF DR24 Feature Analysis Report",
       "",
-      "- Report schema: ztf-dr24-feature-report-v1",
+      "- Report schema: ztf-dr24-feature-report-v2",
       "- Source: " + cell(result?.source || "IRSA ZTF DR24 Lightcurves HATS"),
       "- Release: " + cell(result?.release || "DR24"),
       "- Object ID: " + cell(result?.objectid),
@@ -1480,7 +1483,27 @@ async function loadDR24Explorer() {
       "|---|---:|",
       ...featureRows,
       "",
-      "## Diagnostics and provenance",
+      "## Data handling scopes",
+      "",
+      "- Raw acquisition: all source epochs remain preserved. No catflags mask is applied during acquisition.",
+      "- Feature extraction: the selected quality policy is applied to a working copy. The raw payload is not modified.",
+      "- Feature quality policy: " + cell(result?.diagnostics?.quality_policy),
+      "- Feature quality definition: " + cell(result?.diagnostics?.quality_definition),
+      "- Feature epochs selected: " + cell(result?.selected_epoch_count) + " of " + cell(result?.raw_epoch_count),
+      "",
+      "## Execution environment",
+      "",
+      "These runtime versions identify the environment that produced the exact feature-output hash.",
+      "",
+      "```json",
+      JSON.stringify(provenance.execution_environment, null, 2),
+      "```",
+      "",
+      "- The feature-output SHA-256 is an exact serialization hash. Platform-specific floating-point differences can change it; it is not a cross-platform numerical-equivalence test.",
+      "",
+      "## Provenance",
+      "",
+      "The JSON separates raw acquisition provenance, feature-analysis diagnostics and execution environment.",
       "",
       "```json",
       JSON.stringify(provenance, null, 2),
@@ -1544,7 +1567,8 @@ async function loadDR24Explorer() {
       escapeHtml(JSON.stringify({
         diagnostics: result?.diagnostics || {},
         feature_provenance: result?.feature_provenance || {},
-        observation_provenance: result?.observation_provenance || {}
+        raw_acquisition_provenance: result?.observation_provenance || {},
+        runtime_provenance: result?.runtime_provenance || {}
       }, null, 2)),
       '</pre></details>',
       '<p class="muted">Experimental DR24 features only. Null values are not imputed. No model inference or scientific classification was performed.</p>',
