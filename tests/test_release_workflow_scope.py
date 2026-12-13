@@ -61,7 +61,9 @@ def test_heavy_scientific_acquisition_requires_explicit_scope() -> None:
     assert all(not line.endswith("||") for line in heavy_push_conditions)
 
 
-def test_release_workflow_requires_product_evidence_without_retired_catalogue_sources() -> None:
+def test_release_workflow_requires_product_evidence_without_retired_catalogue_sources() -> (
+    None
+):
     workflow = RELEASE_WORKFLOW.read_text(encoding="utf-8")
 
     forbidden = (
