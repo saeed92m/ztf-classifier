@@ -217,7 +217,11 @@ class ObservationService:
                 for objectid in requested_oids:
                     envelope = self._read_dr24_cache(objectid)
                     if envelope is not None:
-                        cached[objectid] = envelope["record"]
+                        cached_record = envelope["record"]
+                        cached[objectid] = {
+                            **cached_record,
+                            "epochs": tuple(cached_record["epochs"]),
+                        }
                         acquisition_provenance[objectid] = envelope[
                             "acquisition_provenance"
                         ]
