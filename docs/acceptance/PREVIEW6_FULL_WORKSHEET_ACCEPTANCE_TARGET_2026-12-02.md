@@ -2,29 +2,31 @@
 
 - Authority: Project Owner
 - Controlling acceptance source: the unchanged 10-page Park worksheet AP-02-140503
-- Interpretation: this later Owner directive supersedes one historical research sentence in worksheet section 2-10; that sentence creates no separate WKS claim or active task. The submitted worksheet itself remains unchanged.
+- Interpretation: CPVS catalogue-membership reconstruction is not a Preview 6 WKS acceptance claim. Its independent scientific root-cause investigation remains active under Issue #170. The submitted worksheet itself remains unchanged.
 - Internal traceability: WKS-01–WKS-15
 - Delivery: installable Windows application with exact-release evidence
 
 ## Binding decision
 
-A separate historical research line is discontinued. It is outside the current product scope and must not be resumed, reproduced, investigated, or reported as a current task.
+The CPVS catalogue-membership reconstruction is not a Preview 6 product requirement or WKS acceptance claim. Keep it as a separate, active scientific root-cause investigation under [Issue #170](https://github.com/saeed92m/ztf-classifier/issues/170). Its unresolved membership discrepancy is a scientific validation blocker for that research workstream, but it is not a DR24-first Park product-release gate.
 
-It is not a Preview 6 requirement, blocker, acceptance criterion, CI dependency, test, dashboard item, report item, release-note item, installer item, Park demonstration item, handover item, or progress denominator. Do not ask the Project Owner to revisit it.
+Do not import CPVS candidates into the Preview 6 training cohort, do not change production selectors or filtering rules, and do not treat archived CPVS scripts as approved production adapters. Continue the investigation from retained, hash-verified artifacts and source-backed diagnostics. Reverify historical counts before presenting them as current. Root cause remains NOT_PROVEN.
 
-Historical records remain only where needed for repository audit history. They do not create an active task and must not be used to assess Preview 6 readiness.
+The CPVS investigation is not an acceptance criterion, CI dependency, dashboard item, release-note item, installer item, Park demonstration item, handover item, or WKS progress denominator. This separation keeps the Preview 6 scope bounded without closing an unresolved scientific question.
+
+Historical artifacts and old adapters remain archived for traceability. The separate Issue #170 investigation remains active.
 
 ## Acceptance boundary
 
 - AP-02-140503 is the only acceptance basis. WKS identifiers are internal traceability aliases, not text printed in the submitted worksheet.
 - WKS-01–WKS-13 and WKS-15 require working product behavior and inspectable evidence tied to the exact release commit.
 - WKS-14 is a documentary crosswalk to the four submitted phases, their durations, budgets, outputs, and actual deviations. Do not invent dates or fill the blank month grid.
-- WKS-02 still requires a lawful, pinned, traceable labelled dataset, explicit label provenance, source identity handling, and leakage-safe splits. This requirement does not create any separate historical research task.
+- WKS-02 still requires a lawful, pinned, traceable labelled dataset, explicit label provenance, source identity handling, and leakage-safe splits. CPVS is not an approved WKS-02 cohort and does not replace these requirements.
 - Preserve the frozen v0.2.0 baseline, published Preview 5, and the Preview 5.5 release artifact. This Owner directive authorizes removal of only the retired dashboard panel from the unreleased Preview 6 branch; no broader UI/UX redesign is included. Do not weaken scientific criteria or claim unsupported results.
 - A skipped or unrun check is NOT RUN / NOT VERIFIED, never PASS.
 - Preview 6 remains NO-GO until all applicable worksheet claims pass with exact-release evidence and the clean Windows owner test is recorded.
 
-This decision supersedes any older active note that retained the former reconstruction work as an open research task or a future post-Preview-6 action.
+This decision supersedes older notes that treated CPVS reconstruction as a Preview 6 acceptance gate. It does not close Issue #170 or retire the independent CPVS scientific investigation.
 
 ---
 
@@ -93,7 +95,7 @@ No synthetic prediction, fabricated confidence, mock anomaly score or fixture-on
 - Do not use OOD score as a substitute for scientific anomaly detection.
 - Do not report calibrated probabilities until calibration has been fitted and evaluated on an appropriate held-out set.
 - Do not claim model performance from fixture tests, synthetic data, or source retrieval success.
-- The discontinued historical research line is outside Preview 6. Do not add it to product scope, acceptance gates, tests, reports, release notes, or Park handover.
+- CPVS membership reconstruction is outside Preview 6 product acceptance. Keep it as a separate scientific investigation under Issue #170; do not make it a WKS gate, add it to the DR24 product workflow, or change production selectors without source-backed evidence.
 - Do not expand this release into unrelated CIN, cross-platform packaging or other roadmap work unless a worksheet claim requires it.
 
 ## 5. Release gates
