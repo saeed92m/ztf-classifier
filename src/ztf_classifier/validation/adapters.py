@@ -64,7 +64,7 @@ def _source_plan(manifest: BenchmarkManifest, source: ValidationSource) -> Adapt
             f"manifest adapter {manifest.input_contract.get('adapter')!r} "
             f"does not match canonical source {source.source_id!r}"
         )
-    if source.source_id != "ztf_periodic_730k" and manifest.version != source.version:
+    if manifest.version != source.version:
         raise AdapterContractError(
             f"benchmark/source version drift: benchmark={manifest.version!r}, source={source.version!r}"
         )
@@ -145,35 +145,6 @@ def _star_embed_plan(manifest: BenchmarkManifest) -> AdapterPlan:
             "revision": resolved_revision,
             "splits": ["train", "validation", "test", "anom"],
         },
-    )
-    plan.validate()
-    return plan
-
-
-def _derived_730k_plan(manifest: BenchmarkManifest) -> AdapterPlan:
-    source = get_source("ztf_periodic_730k")
-    if manifest.input_contract.get("adapter") != source.source_id:
-        raise AdapterContractError(
-            "730k manifest is not bound to the canonical 730k adapter"
-        )
-    parent = manifest.ground_truth_provenance.get("parent_benchmark")
-    if parent != "ztf_periodic_781k":
-        raise AdapterContractError(
-            "730k adapter requires parent_benchmark=ztf_periodic_781k"
-        )
-    plan = AdapterPlan(
-        benchmark_id=manifest.benchmark_id,
-        source_id=source.source_id,
-        source_version=source.version,
-        role=manifest.evaluation_role,
-        urls=(),
-        destination_name=f"{manifest.benchmark_id}.derived",
-        query_manifest={
-            "operation": "deterministic_quality_selection",
-            "parent_benchmark_id": "ztf_periodic_781k",
-            "selection": "published g/r detection-quality criteria; implementation must be pinned before derivation",
-        },
-        parent_benchmark_id="ztf_periodic_781k",
     )
     plan.validate()
     return plan
@@ -272,8 +243,6 @@ def build_adapter_plan(manifest: BenchmarkManifest) -> AdapterPlan:
     """Build the canonical plan without acquiring or fabricating external data."""
     builders: dict[str, AdapterBuilder] = {
         "star_embed_ztf_40k": _star_embed_plan,
-        "ztf_periodic_781k": lambda m: _source_plan(m, get_source("ztf_periodic_781k")),
-        "ztf_periodic_730k": _derived_730k_plan,
         "ztf_dr24_source_subset": _dr24_plan,
         "alerce_reference": _alerce_plan,
     }
