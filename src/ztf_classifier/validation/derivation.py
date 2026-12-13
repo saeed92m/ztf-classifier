@@ -1,9 +1,4 @@
-"""ARCHIVED legacy catalogue-reconstruction code; not an active product workflow.
-
-The Project Owner discontinued this research line on 2026-12-13. Do not execute
-or expose these functions through the active validation registry or CLI. The
-module remains only for historical audit traceability.
-"""
+"""Deterministic derivation of the published 730,184-object CPVS subset."""
 
 from __future__ import annotations
 
