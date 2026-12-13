@@ -79,7 +79,7 @@ jobs:
           base_ref="origin/$base_branch"
           merge_base="$(git merge-base "$base_ref" HEAD)"
           changed_files="$(git diff --name-only "$merge_base" HEAD)"
-          mapfile -t files < <(printf '%s\n' "$changed_files" | grep -E '^(src|tests|scripts/research)/.*\.py
+          mapfile -t files < <(printf '%s\n' "$changed_files" | grep -E '^(src|tests|scripts/research)/.*\.py$' | grep -v '^tests/archive/' || true)
           if [ "${#files[@]}" -eq 0 ]; then
             echo "No changed Python source/test/research files require formatting validation."
             exit 0
