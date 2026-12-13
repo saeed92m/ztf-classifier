@@ -105,7 +105,6 @@ def test_observation_service_adds_separate_qc_without_mutating_raw_epochs(
     assert summary["summaries"][0]["summary"]["catflags_used_for_selection"] is False
 
 
-
 def test_dr24_acquisition_is_cached_and_survives_service_restart(
     tmp_path: Path,
 ) -> None:
