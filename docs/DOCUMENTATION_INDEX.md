@@ -13,6 +13,10 @@
 - [Park Preview 6 Roadmap](roadmap/PLATFORM_EXPANSION_ROADMAP.md) — active acceptance path and deferred strategic work.
 - [Think Tank Session 14](THINK_TANK_SESSION_2026-11-29_DOCUMENTATION_AND_SCOPE_REVIEW.md) — simulated 16-seat review and Red Team findings.
 
+## Historical archives
+
+- [Retired legacy catalogue research archive](../archive/legacy_catalogue_reconstruction/README.md) — historical audit material only; not executable or part of active product validation.
+
 ## Scientific contracts
 
 - [Model Card](MODEL_CARD.md)
