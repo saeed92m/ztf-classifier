@@ -2,17 +2,17 @@
 
 - Authority: Project Owner
 - Controlling acceptance source: the unchanged 10-page Park worksheet AP-02-140503
-- Interpretation: CPVS catalogue-membership reconstruction is not a Preview 6 WKS acceptance claim. Its independent scientific root-cause investigation remains active under Issue #170. The submitted worksheet itself remains unchanged.
+- Interpretation: worksheet §2-10 explicitly requires scientific revalidation of the discrepancy between the reconstructed CPVS candidate set and the published CPVS reference until its cause is determined. This remains an open scientific-completion commitment under Issue #170. It is tracked separately from WKS-01–WKS-15 and from the DR24 product-validation path. The submitted worksheet itself remains unchanged.
 - Internal traceability: WKS-01–WKS-15
 - Delivery: installable Windows application with exact-release evidence
 
 ## Binding decision
 
-The CPVS catalogue-membership reconstruction is not a Preview 6 product requirement or WKS acceptance claim. Keep it as a separate, active scientific root-cause investigation under [Issue #170](https://github.com/saeed92m/ztf-classifier/issues/170). Its unresolved membership discrepancy is a scientific validation blocker for that research workstream, but it is not a DR24-first Park product-release gate.
+Worksheet §2-10 explicitly names the discrepancy between the reconstructed CPVS candidate set and the published CPVS reference as a scientific revalidation item to be followed until its cause is determined. This is an active worksheet-level scientific-completion commitment. Track it under [Issue #170](https://github.com/saeed92m/ztf-classifier/issues/170), separately from the WKS-01–WKS-15 product traceability aliases and the DR24 product-validation path. Do not silently map it to one of the 15 WKS items without an approved crosswalk. Its root cause remains NOT_PROVEN.
 
 Do not import CPVS candidates into the Preview 6 training cohort, do not change production selectors or filtering rules, and do not treat archived CPVS scripts as approved production adapters. Continue the investigation from retained, hash-verified artifacts and source-backed diagnostics. Reverify historical counts before presenting them as current. Root cause remains NOT_PROVEN.
 
-The CPVS investigation is not an acceptance criterion, CI dependency, dashboard item, release-note item, installer item, Park demonstration item, handover item, or WKS progress denominator. This separation keeps the Preview 6 scope bounded without closing an unresolved scientific question.
+The CPVS investigation is not a DR24 product-function gate, training input, production-selector rule, or WKS-01–WKS-15 denominator. However, it is an explicit §2-10 worksheet scientific-revalidation commitment. It must remain visible in overall scientific readiness, the project risk register, and final handover until the cause is established. Engineering work on independent product components may proceed in parallel, but the unresolved issue must not be reported as complete or hidden from the Project Owner or Park.
 
 Historical artifacts and old adapters remain archived for traceability. The separate Issue #170 investigation remains active.
 
@@ -26,7 +26,7 @@ Historical artifacts and old adapters remain archived for traceability. The sepa
 - A skipped or unrun check is NOT RUN / NOT VERIFIED, never PASS.
 - Preview 6 remains NO-GO until all applicable worksheet claims pass with exact-release evidence and the clean Windows owner test is recorded.
 
-This decision supersedes older notes that treated CPVS reconstruction as a Preview 6 acceptance gate. It does not close Issue #170 or retire the independent CPVS scientific investigation.
+This decision supersedes older notes that either treated CPVS as a DR24 product-function gate or retired it completely. The §2-10 scientific-revalidation commitment remains active until the root cause is established. Issue #170 remains OPEN.
 
 ---
 
@@ -95,7 +95,7 @@ No synthetic prediction, fabricated confidence, mock anomaly score or fixture-on
 - Do not use OOD score as a substitute for scientific anomaly detection.
 - Do not report calibrated probabilities until calibration has been fitted and evaluated on an appropriate held-out set.
 - Do not claim model performance from fixture tests, synthetic data, or source retrieval success.
-- CPVS membership reconstruction is outside Preview 6 product acceptance. Keep it as a separate scientific investigation under Issue #170; do not make it a WKS gate, add it to the DR24 product workflow, or change production selectors without source-backed evidence.
+- CPVS membership revalidation is an explicit scientific commitment in worksheet §2-10. Keep it separate from the DR24 product workflow and WKS-01–WKS-15 mapping unless an approved crosswalk says otherwise. Do not use CPVS candidates as the labelled training cohort or change production selectors without source-backed evidence. Track the unresolved cause under Issue #170.
 - Do not expand this release into unrelated CIN, cross-platform packaging or other roadmap work unless a worksheet claim requires it.
 
 ## 5. Release gates
