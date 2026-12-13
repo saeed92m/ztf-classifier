@@ -1,0 +1,125 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "dr24-acquisition-cache-reuse-20261213",
+  "objective": "Prevent Preview 6 Compute Features from repeating a successful DR24 light-curve acquisition. Persist source-native raw records in a release-scoped local cache and reuse them across repeated requests and application restarts.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Project Owner Preview 6 test observation, 2026-12-13",
+      "status": "VERIFIED",
+      "detail": "The owner acquired Light Curves for OIDs, then observed network download activity after selecting Compute Features."
+    },
+    {
+      "source": "Main branch ObservationService and DR24 API route inspection at e355a74f91ae9a01721d68163b018d814d2e8226",
+      "status": "VERIFIED",
+      "detail": "The feature route and Light Curve route both call ObservationService.get_dr24_native_lightcurve; the method previously called DR24LightcurveBackend.acquire on every invocation and had no persistent DR24 raw-record cache."
+    },
+    {
+      "source": "Issue #411",
+      "status": "VERIFIED",
+      "detail": "The required behavior, integrity constraints and regression criteria are recorded separately from scientific validation."
+    },
+    {
+      "source": "Preview 6 worksheet and v0.2.0 baseline",
+      "status": "VERIFIED",
+      "detail": "This correction is limited to raw-data lifecycle and provenance. It must not change scientific calculations, QC definitions, feature schemas, model behavior, taxonomy or the frozen baseline."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "fix/dr24-reuse-acquired-lightcurves-20261213",
+    "base_commit": "e355a74f91ae9a01721d68163b018d814d2e8226",
+    "head_commit_before_cycle_record": "d2cced1527fa3b81e8ab73c8c32d291c8727bccf",
+    "pull_request": 412,
+    "issue": 411,
+    "scientific_baseline": "v0.2.0 unchanged",
+    "production_data_mutation": false,
+    "paid_resource_use": false
+  },
+  "expected_improvement": [
+    "Persist each successfully acquired raw DR24 record by OID and DR24 release in the existing local observation-cache directory.",
+    "Reuse a verified local raw record for Compute Features and subsequent Light Curve requests.",
+    "Verify cache schema, release, OID, cache-envelope SHA-256 and canonical source-payload SHA-256 before reuse.",
+    "Fail closed on cache corruption; do not silently reacquire or silently use altered data.",
+    "Provide a service-level explicit refresh path that replaces the cached record only when requested.",
+    "Record cache hits, misses, refresh state and per-OID acquisition provenance."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The change does not alter scientific values, QC policy or feature calculations. Independent numerical validation is outside this cache correction."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "Target-machine operation and concurrent multi-process cache behavior have not been measured."
+      },
+      "efficiency": {
+        "status": "NOT_MEASURED",
+        "reason": "No live network-byte or runtime benchmark was run. The regression test verifies backend call count, not measured bandwidth reduction."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "No source-backed DR24 acquisition was run in this cycle."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "No scientific gate, cohort, feature definition, model or acceptance claim is promoted by this engineering change."
+      }
+    },
+    "trade_off": "A persistent per-OID JSON cache adds local disk use. The cache is release-scoped, integrity-checked and stored outside Git. Cache quota/eviction policy and a user-facing refresh control remain separate follow-up considerations."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Source inspection identified the repeated acquisition call path in the current main branch.",
+      "A persistent cache implementation and regression tests were committed to the PR branch.",
+      "DR24 Batch Workbench UI Contract run 49120810051 passed on the preceding PR head; it verifies the browser workflow does not need another backend acquisition for the already loaded OID.",
+      "Scientific Validation contract run 49120809981 passed its contract job; source-backed DR24/ALeRCE jobs were skipped by the ordinary pull_request policy.",
+      "CodeQL run 49120809970 and Product Scope Audit run 49120810041 passed on the preceding PR head.",
+      "CI run 49120810028 failed only at the cumulative lifecycle gate because this cycle record was absent. The downstream test suite was skipped; no test-suite pass is claimed.",
+      "Windows Desktop Preview Build run 49120810023 was still running at the time this record was created."
+    ],
+    "blocker": "The exact PR head must rerun the cumulative lifecycle gate, full test suite, runtime/package checks and Windows build after this cycle record is added. Source-backed acquisition remains intentionally skipped."
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "ObservationService did not persist successful DR24 raw acquisitions for reuse.",
+      "The feature API called the same acquisition method as the Light Curve action, causing a second backend acquisition for an OID already retrieved by the user.",
+      "The previous implementation did not distinguish cache hit, cache miss and explicit refresh in provenance."
+    ],
+    "correction": "Add a persistent release-scoped cache with canonical payload-hash verification, atomic writes, per-service synchronization and fail-closed behavior on corruption."
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "The Light Curve and Compute Features actions must share the same source-native raw record.",
+      "Raw acquisition must remain separate from feature-level QC and feature calculation.",
+      "A cache hit is not a new source acquisition; preserve the original per-OID acquisition provenance.",
+      "A corrupted cache must not trigger an invisible fallback to a fresh network request.",
+      "The DR24 cache must not merge OIDs, filters, fields or quadrants."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "The full CI test suite did not run on the latest head because the cumulative lifecycle gate failed before the cycle record was added.",
+      "The exact-head Windows build is not yet complete.",
+      "A clean installed Preview 6 test on the owner's Windows machine is still required after the fix is merged and packaged.",
+      "The public API does not yet expose the service-level refresh flag as a user-facing refresh action."
+    ],
+    "evidence": [
+      "The regression suite covers first acquisition, repeated reuse, reuse after a new ObservationService instance, cache corruption fail-closed behavior and explicit service-level refresh.",
+      "The DR24 Workbench UI Contract test asserts that feature analysis does not issue another backend acquisition for the same OID."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Do not mark WKS-01, WKS-04, WKS-11, WKS-12 or WKS-13 as accepted from this engineering correction alone.",
+    "Do not change the v0.2.0 baseline, feature values, QC definitions, thresholds, schema or class order.",
+    "Do not merge or publish PR #412 until all exact-head checks pass and the diff is reviewed.",
+    "Do not trigger heavy live DR24 acquisition for this regression; use offline fixtures and bounded tests.",
+    "The user must repeat the installed Preview 6 Light Curve -> Compute Features workflow after a packaged build containing the fix is available."
+  ]
+}
