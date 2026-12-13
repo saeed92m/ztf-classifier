@@ -196,7 +196,7 @@ Do not publish an overall percentage without a fixed, weighted acceptance denomi
 ## 11. Related documents
 
 - [README](../README.md)
-- [Project status and execution ledger](PROJECT_STATUS_AND_EXECUTION_LEDGER_2026-11-29.md)
+- [Project status and execution ledger](PROJECT_STATUS_AND_EXECUTION_LEDGER_2026-12-13.md)
 - [Park Preview 6 roadmap](roadmap/PLATFORM_EXPANSION_ROADMAP.md)
 - [Model Card](MODEL_CARD.md)
 - [Data Card](DATA_CARD.md)
