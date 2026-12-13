@@ -18,7 +18,7 @@ Classification uncertainty, calibration, conformal prediction, OOD, and scientif
 
 ## Acceptance boundary
 
-Product and release acceptance use only the Park worksheet AP-02-140503 and its internal WKS-01–WKS-15 traceability mapping. CPVS membership reconstruction is not part of the Preview 6 product methodology or acceptance evidence. The separate CPVS scientific discrepancy investigation remains open under [Issue #170](https://github.com/saeed92m/ztf-classifier/issues/170); its root cause is NOT_PROVEN and it must not change production selectors without evidence.
+Product acceptance is tracked through the WKS-01–WKS-15 mapping. Separately, worksheet §2-10 explicitly requires scientific revalidation of the discrepancy between the reconstructed CPVS candidate set and the published reference until its cause is determined. This remains OPEN under [Issue #170](https://github.com/saeed92m/ztf-classifier/issues/170), with root cause NOT_PROVEN. It is not a DR24 runtime feature or an approved training source. Do not change production selectors without source-backed evidence.
 
 ## Reproducibility
 
