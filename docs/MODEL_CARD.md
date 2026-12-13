@@ -51,7 +51,6 @@ A high OOD score is not, by itself, evidence of an astrophysical anomaly. Scient
 - No claim of full-ZTF population representativeness is made from this benchmark.
 - Real-world OOD behavior and temporal degradation require independent validation.
 - Probability quality depends on calibration coverage and similarity between inference data and the calibration/reference distribution.
-- Exact historical CPVS selection reconstruction remains an external claim-specific unresolved question; it is not a product classification error.
 
 ## Safety and scientific interpretation
 Predictions are decision-support signals for scientific analysis. Low-confidence, OOD, or diagnostically incomplete outputs require additional investigation rather than automatic scientific conclusions.
