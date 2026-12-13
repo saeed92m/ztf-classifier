@@ -300,7 +300,6 @@ def acquire_source(
             ),
             parent_evidence_sha256=request.parent_evidence_sha256,
             query_manifest_sha256=_query_manifest_hash(request.query_manifest),
-            row_count=_derive_row_count(request, destinations[0]),
         )
         return AcquisitionResult(
             request.benchmark_id,
