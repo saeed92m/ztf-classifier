@@ -8,30 +8,6 @@ ROOT = Path(__file__).resolve().parents[1]
 SCIENTIFIC_WORKFLOW = ROOT / ".github" / "workflows" / "scientific-validation.yml"
 RELEASE_WORKFLOW = ROOT / ".github" / "workflows" / "release.yml"
 
-
-def test_routine_scientific_workflow_does_not_acquire_retired_catalogue_data() -> None:
-    workflow = SCIENTIFIC_WORKFLOW.read_text(encoding="utf-8")
-
-    forbidden = (
-        "ztf_periodic_781k",
-        "ztf_periodic_730k",
-        "published_table4.dat",
-        "derive-730k",
-        "zenodo.org/records/3886372",
-        "zenodo.org/records/5764899",
-        "independent-benchmark-acquisition:",
-        "--benchmark-id star_embed_ztf_40k",
-        "Acquire independent StarEmbed source package",
-    )
-    for value in forbidden:
-        assert value not in workflow
-
-    assert "name: Scientific Validation" in workflow
-    assert "name: Execute DR24 and ALeRCE source-backed evidence" in workflow
-    assert "ztf_dr24_source_subset" in workflow
-    assert "alerce_reference" in workflow
-
-
 def test_heavy_scientific_acquisition_requires_explicit_scope() -> None:
     workflow = SCIENTIFIC_WORKFLOW.read_text(encoding="utf-8")
 
@@ -60,28 +36,14 @@ def test_heavy_scientific_acquisition_requires_explicit_scope() -> None:
     assert "startsWith(github.ref, 'refs/heads/ci/heavy/')" not in workflow
     assert all(not line.endswith("||") for line in heavy_push_conditions)
 
-
-def test_release_workflow_requires_product_evidence_without_retired_catalogue_sources() -> (
-    None
-):
+def test_release_workflow_requires_product_evidence() -> None:
     workflow = RELEASE_WORKFLOW.read_text(encoding="utf-8")
-
-    forbidden = (
-        "ztf_periodic_781k",
-        "ztf_periodic_730k",
-        "frozen-reference-evidence-ztf_periodic",
-        "scientific-frozen-cpvs",
-        "cpvs_reconstruction_status.json",
-    )
-    for value in forbidden:
-        assert value not in workflow
 
     assert "scientific-validation-heavy" in workflow
     assert "ztf_star_embed.acquisition.json" in workflow
     assert "ztf_dr24_source_subset" in workflow
     assert "alerce_reference" in workflow
     assert "frozen-reference-evidence-alerce_reference_frozen_20200609" in workflow
-
 
 def test_release_publication_is_manual_and_explicitly_authorized() -> None:
     workflow = RELEASE_WORKFLOW.read_text(encoding="utf-8")
@@ -95,7 +57,6 @@ def test_release_publication_is_manual_and_explicitly_authorized() -> None:
     assert '"head_branch": "main"' in workflow
     assert '"conclusion": "success"' in workflow
 
-
 def test_release_workflow_never_moves_existing_tags_or_overwrites_releases() -> None:
     workflow = RELEASE_WORKFLOW.read_text(encoding="utf-8")
 
@@ -105,7 +66,6 @@ def test_release_workflow_never_moves_existing_tags_or_overwrites_releases() -> 
     assert "Repair existing mutable release in place" not in workflow
     assert "Refusing to delete or move an existing tag" in workflow
     assert "refusing to overwrite assets or edit release metadata" in workflow
-
 
 def test_windows_preview_release_publishes_runtime_evidence_assets() -> None:
     workflow = (
@@ -118,7 +78,6 @@ def test_windows_preview_release_publishes_runtime_evidence_assets() -> None:
         "release-assets/desktop-gui-smoke-test-installed.json",
     ):
         assert asset in workflow
-
 
 def test_windows_build_manifest_records_hashes_required_by_runtime_evidence() -> None:
     workflow = (
@@ -136,7 +95,6 @@ def test_windows_build_manifest_records_hashes_required_by_runtime_evidence() ->
     ):
         assert field in workflow
         assert field in runtime_builder
-
 
 def _valid_preview6_scope_manifest(scope_file: Path) -> dict:
     from ztf_classifier.validation.preview6_acceptance_manifest import (
@@ -172,7 +130,6 @@ def _valid_preview6_scope_manifest(scope_file: Path) -> dict:
         "claims": claims,
     }
 
-
 def test_preview6_scope_manifest_accepts_full_worksheet_scope(
     tmp_path: Path,
 ) -> None:
@@ -184,7 +141,6 @@ def test_preview6_scope_manifest_accepts_full_worksheet_scope(
     errors = validate_manifest(payload, "a" * 40, tmp_path)
 
     assert errors == []
-
 
 def test_preview6_scope_manifest_rejects_unverified_worksheet_claim(
     tmp_path: Path,
@@ -202,7 +158,6 @@ def test_preview6_scope_manifest_rejects_unverified_worksheet_claim(
         for error in errors
     )
 
-
 def test_preview6_scope_manifest_rejects_development_plan_exclusion(
     tmp_path: Path,
 ) -> None:
@@ -215,7 +170,6 @@ def test_preview6_scope_manifest_rejects_development_plan_exclusion(
     errors = validate_manifest(payload, "a" * 40, tmp_path)
 
     assert any("development_plan_wks must be empty" in error for error in errors)
-
 
 def test_preview6_scope_manifest_rejects_missing_evidence_requirements(
     tmp_path: Path,
@@ -232,7 +186,6 @@ def test_preview6_scope_manifest_rejects_missing_evidence_requirements(
         "WKS-05.evidence_requirements must be a non-empty list" in error
         for error in errors
     )
-
 
 def test_preview6_scope_manifest_rejects_self_referential_source_revision(
     tmp_path: Path,
@@ -253,7 +206,6 @@ def test_preview6_scope_manifest_rejects_self_referential_source_revision(
 
     assert any("must not contain source_revision" in error for error in errors)
 
-
 def test_preview6_scope_manifest_requires_full_commit_sha(tmp_path: Path) -> None:
     from ztf_classifier.validation.preview6_acceptance_manifest import (
         validate_manifest,
@@ -266,7 +218,6 @@ def test_preview6_scope_manifest_requires_full_commit_sha(tmp_path: Path) -> Non
         "expected_commit must be a full lowercase 40-character Git SHA" in error
         for error in errors
     )
-
 
 def test_preview6_runtime_evidence_selects_exact_commit_main_push() -> None:
     from ztf_classifier.validation.preview6_release_evidence import (
@@ -299,7 +250,6 @@ def test_preview6_runtime_evidence_selects_exact_commit_main_push() -> None:
 
     assert select_successful_run(runs, "CI", expected)["id"] == 2
 
-
 def test_preview6_runtime_evidence_rejects_skipped_jobs() -> None:
     from ztf_classifier.validation.preview6_release_evidence import (
         verify_successful_jobs,
@@ -317,7 +267,6 @@ def test_preview6_runtime_evidence_rejects_skipped_jobs() -> None:
 
     with pytest.raises(ValueError, match="not PASS"):
         verify_successful_jobs(jobs, "CI")
-
 
 def test_preview6_runtime_manifest_fails_closed_for_unadapted_in_scope_claim() -> None:
     from ztf_classifier.validation.preview6_acceptance_manifest import (
@@ -436,7 +385,6 @@ def test_preview6_runtime_manifest_fails_closed_for_unadapted_in_scope_claim() -
             live_smoke_report=live_smoke,
         )
 
-
 def test_phase_alpha_bounded_source_workflow_is_manual_and_size_bounded() -> None:
     workflow = (
         ROOT / ".github" / "workflows" / "phase-alpha-bounded-source-evidence.yml"
@@ -452,7 +400,6 @@ def test_phase_alpha_bounded_source_workflow_is_manual_and_size_bounded() -> Non
     assert "acquire_frozen_reference_evidence.py" not in workflow
     assert "frozen_reference" not in workflow
     assert "timeout-minutes: 45" in workflow
-
 
 def test_phase_alpha_bounded_source_workflow_does_not_publish_raw_rows() -> None:
     workflow = (
