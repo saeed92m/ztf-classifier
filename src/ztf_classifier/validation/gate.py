@@ -56,7 +56,7 @@ def evaluate_release_gate(
                 {
                     "benchmark_id": benchmark_id,
                     "evaluation_role": "NOT_DECLARED",
-                    "validation_scope": validation_scope,
+                    "validation_scope": "product",
                     "status": "BLOCKED",
                     "blockers": [message],
                 }
