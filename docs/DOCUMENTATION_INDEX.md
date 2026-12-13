@@ -1,7 +1,7 @@
 # ZTF Classifier — Documentation Index
 
 **Updated:** 2026-12-13  
-**Current handbook:** [Handbook v3.1](HANDBOOK_UPDATED_v3.2.md)
+**Current handbook:** [Handbook v3.2](HANDBOOK_UPDATED_v3.2.md)
 
 ## Current operational documents
 
