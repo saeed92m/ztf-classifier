@@ -210,6 +210,9 @@ def test_active_registry_and_release_gate_use_product_benchmarks(tmp_path):
         evidence_dir=tmp_path / "empty-evidence",
     )
 
+    assert result["status"] == "BLOCKED"
+    assert result["blockers"]
+
 
 def test_release_gate_accepts_executable_external_adapter_contracts():
     from ztf_classifier.validation.gate import _manifest_blockers
