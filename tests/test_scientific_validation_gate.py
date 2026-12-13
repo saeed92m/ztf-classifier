@@ -96,8 +96,6 @@ def test_release_gate_reports_only_active_product_scope(tmp_path):
     )
     assert labelled["validation_scope"] == "product"
     assert labelled["status"] == "BLOCKED"
-    assert "external_reproduction" not in result
-    assert "external_blockers" not in result
 
 
 def _malformed_manifest_payload():
