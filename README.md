@@ -51,7 +51,7 @@ The current benchmark contains **150 ZTF objects across 15 ALeRCE classes**. ALe
 
 The frozen scientific baseline v0.2.0 and Windows Preview 5 remain unchanged. A passing engineering workflow does not establish scientific validity or Park acceptance.
 
-See the [full Preview 6 acceptance target](docs/acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md), [current handbook](docs/HANDBOOK_UPDATED_v3.1.md), [status ledger](docs/PROJECT_STATUS_AND_EXECUTION_LEDGER_2026-11-29.md), and [documentation index](docs/DOCUMENTATION_INDEX.md).
+See the [full Preview 6 acceptance target](docs/acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md), [current handbook](docs/HANDBOOK_UPDATED_v3.2.md), [status ledger](docs/PROJECT_STATUS_AND_EXECUTION_LEDGER_2026-11-29.md), and [documentation index](docs/DOCUMENTATION_INDEX.md).
 
 ## Product direction
 
