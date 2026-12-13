@@ -1,4 +1,9 @@
-"""CLI for building a CPVS candidate-only discrepancy report."""
+"""ARCHIVED legacy external catalogue research script.
+
+The Project Owner discontinued this research line on 2026-12-13. Do not execute
+this script or use its outputs for active project work, Preview 6 acceptance,
+product validation, CI, or release decisions. Retained for audit traceability.
+"""
 from __future__ import annotations
 
 import argparse
