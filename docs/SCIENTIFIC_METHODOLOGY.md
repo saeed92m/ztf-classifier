@@ -16,9 +16,9 @@ Benchmark performance, external catalog/reference agreement, source-backed repro
 
 Classification uncertainty, calibration, conformal prediction, OOD, and scientific anomaly are separate concepts. A high OOD score is not automatically an astrophysical anomaly.
 
-## CPVS boundary
+## Acceptance boundary
 
-The immutable published membership contains 730,184 objects from a 781,602-object parent. Current reconstruction contains all published members plus 11,604 additional candidates. Exact historical selection semantics remain unresolved and must not be forced by threshold tuning.
+Product and release acceptance use only the Park worksheet AP-02-140503 and its internal WKS-01–WKS-15 traceability mapping. External catalogue-membership reconstruction is not part of the supported Preview 6 methodology or acceptance evidence.
 
 ## Reproducibility
 
