@@ -16,7 +16,7 @@
     {
       "source": "Founder direction recorded in Issue #158",
       "status": "VERIFIED",
-      "detail": "The worksheet controls Preview 6 scope. CPVS catalogue-membership reconstruction is not a Preview 6 acceptance input; the separate CPVS scientific root-cause investigation remains active under Issue #170. 100,000 light curves, StarEmbed and frozen historical ALeRCE verification are not named worksheet gates."
+      "detail": "The worksheet controls Preview 6 product claims. Separately, worksheet §2-10 explicitly requires CPVS reconstructed-candidate versus published-reference discrepancy revalidation until its cause is determined. Track that as an open scientific-completion commitment under Issue #170; it is not automatically one of WKS-01–WKS-15, a DR24 product-function gate, or a training source. 100,000 light curves, StarEmbed and frozen historical ALeRCE verification are not named worksheet gates."
     }
   ],
   "baseline": {
@@ -51,7 +51,7 @@
       "Added docs/acceptance/PREVIEW6_WORKSHEET_ACCEPTANCE_EVIDENCE_MATRIX_2026-11-28.md with 15 worksheet claim rows, four phase rows, verified implementation boundaries and explicit release blockers.",
       "The matrix distinguishes partial UI/API infrastructure from end-to-end accepted workflow behavior.",
       "The matrix does not import the separate technical dossier as the controlling acceptance source.",
-      "The matrix applies only to AP-02-140503 WKS claims; CPVS reconstruction is a separate active scientific investigation under Issue #170, not a Preview 6 acceptance input.",
+      "The matrix applies to AP-02-140503 WKS claims. CPVS revalidation is a separate explicit worksheet §2-10 scientific-completion commitment tracked under Issue #170; it must remain visible in overall scientific readiness without being misrepresented as a WKS item or DR24 product-function gate.",
       "The matrix records the need for written Park evaluation/distribution terms before external distribution."
     ]
   },
@@ -97,6 +97,7 @@
     "Do not add retired external catalogue-membership reconstruction to Preview 6 acceptance.",
     "Do not merge this documentation PR as evidence that any worksheet capability is complete.",
     "Preview 5 remains immutable.",
-    "CPVS membership reconstruction remains a separate active scientific investigation under Issue #170, not a Preview 6 WKS acceptance gate; preserve archived product adapters and do not change production selection rules without source-backed evidence."
+    "CPVS membership reconstruction remains a separate active scientific investigation under Issue #170, not a Preview 6 WKS acceptance gate; preserve archived product adapters and do not change production selection rules without source-backed evidence.",
+    "Worksheet §2-10 explicitly requires scientific revalidation of the reconstructed CPVS candidate set versus the published CPVS reference until the root cause is determined. Keep Issue #170 open and report it in overall scientific readiness and handover. Do not mix CPVS into the DR24 product selector or WKS-02 training cohort."
   ]
 }
