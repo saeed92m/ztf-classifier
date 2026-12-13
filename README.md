@@ -55,7 +55,7 @@ The current benchmark contains **150 ZTF objects across 15 ALeRCE classes**. ALe
 
 PR #402, #406, #408, #409 and #410 remain open and unmerged. Engineering checks do not equal worksheet acceptance. Preview 6 remains NO-GO.
 
-The frozen scientific baseline v0.2.0 and published Preview 5.5 artifact remain unchanged. The unreleased Preview 6 branch removes only the retired dashboard panel under the Owner's explicit scope decision; no broader UI/UX redesign is included.
+The frozen scientific baseline v0.2.0 and owner-accepted Preview 5.5 UI/UX baseline remain unchanged. The unreleased Preview 6 branch removes only the retired dashboard panel under the Owner's explicit scope decision; no broader UI/UX redesign is included.
 
 See the [full Preview 6 acceptance target](docs/acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md), [current status ledger](docs/PROJECT_STATUS_AND_EXECUTION_LEDGER_2026-12-13.md), [current handbook](docs/HANDBOOK_UPDATED_v3.2.md), and [documentation index](docs/DOCUMENTATION_INDEX.md).
 
@@ -136,7 +136,7 @@ reports/tables/final_feature_set_v0.2.parquet
 
 ## Model and calibration
 
-The production model contract identifies the frozen v0.2 model configuration. The original production artifact must be recovered and independently authenticated before production use; see Issue #282. Code support for an artifact format does not prove that the original artifact is available.
+The production model contract identifies the frozen v0.2 model configuration. Recovery of the original schema-1.0 production artifact is deferred until after Preview 6 under closed Issue #282; it is not a separate worksheet acceptance gate. Do not reconstruct or substitute it. Code support for artifact formats does not prove that the original artifact is available.
 
 The expected production artifact manifest includes:
 
@@ -153,7 +153,7 @@ The application contains support for artifact schema **1.1** and compatibility h
 
 ## Conformal prediction
 
-The v0.2 contract defines conformal diagnostics calibrated from held-out predictions and persisted with a versioned production artifact. The original artifact is not currently authenticated; current availability is not verified.
+The v0.2 contract defines conformal diagnostics calibrated from held-out predictions and persisted with a versioned production artifact. Recovery of the original artifact is deferred until after Preview 6; it is not a separate worksheet acceptance gate.
 
 When a compatible authenticated model and calibration state are available, the inference contract can expose:
 
@@ -349,7 +349,7 @@ reports/                Frozen benchmark specifications and tables
 
 ## Scope and scientific limitations
 
-This repository is a research pipeline and benchmark foundation with tested production-inference software contracts. The original frozen production artifact is not currently authenticated, and the benchmark is intentionally limited; it is not a claim of population-level ZTF performance.
+This repository is a research pipeline and benchmark foundation with tested software contracts. The original frozen production artifact is not currently authenticated and is deferred post-Preview 6; the benchmark is intentionally limited and is not a claim of population-level ZTF performance.
 
 The benchmark is intentionally small and balanced. Its labels originate from ALeRCE and therefore should not be interpreted as independent astrophysical ground truth.
 
@@ -373,7 +373,7 @@ The sole acceptance basis for Preview 6 is the unchanged Park worksheet AP-02-14
 ### v1.0.1 release state
 
 - Software release: v1.0.1, published and immutable.
-- Release infrastructure is event-driven from successful Scientific Validation and no longer depends on manual dispatch.
+- Release publication is manual and requires explicit authorization, a successful validation run ID and the exact release commit SHA.
 - Curated release notes are mandatory for every future release.
 - The frozen scientific baseline remains v0.2.0 and the production model remains baseline_v0.2.
 
