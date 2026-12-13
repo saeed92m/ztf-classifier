@@ -5,18 +5,18 @@ from pathlib import Path
 from ztf_classifier.validation.acquisition import AcquisitionRequest, acquire_source
 
 
-def _zip_payload(*rows: str) -> bytes:
+def _sample_response_payload(*rows: str) -> bytes:
     buffer = BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
         archive.writestr(
-            "Table2.txt",
-            "id\n" + "".join(f"{row}\n" for row in rows),
+            "response.tsv",
+            "object_id\n" + "".join(f"{row}\n" for row in rows),
         )
     return buffer.getvalue()
 
 
 def test_acquisition_is_content_addressed_and_emits_evidence(tmp_path: Path):
-    payload = _zip_payload("1", "2", "3")
+    payload = _sample_response_payload("1", "2", "3")
     destination = tmp_path / "snapshot.zip"
 
     def fetcher(url: str, timeout: float) -> bytes:
