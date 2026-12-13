@@ -204,7 +204,7 @@ def test_active_registry_and_release_gate_use_product_benchmarks(tmp_path):
         "alerce_reference_frozen_20200609",
         "star_embed_ztf_40k",
         "ztf_dr24_source_subset",
-    } <= active_ids
+    } <= set(active_ids)
     assert REQUIRED_BENCHMARKS == PRODUCT_BENCHMARKS
     assert "ztf_dr24_labelled_cohort" in PRODUCT_BENCHMARKS
     assert "alerce_reference" in PRODUCT_BENCHMARKS
