@@ -5,18 +5,18 @@ from pathlib import Path
 from ztf_classifier.validation.acquisition import AcquisitionRequest, acquire_source
 
 
-def _cpvs_payload(*source_ids: str) -> bytes:
+def _zip_payload(*rows: str) -> bytes:
     buffer = BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
         archive.writestr(
             "Table2.txt",
-            "SourceID\n" + "".join(f"{source_id}\n" for source_id in source_ids),
+            "id\n" + "".join(f"{row}\n" for row in rows),
         )
     return buffer.getvalue()
 
 
 def test_acquisition_is_content_addressed_and_emits_evidence(tmp_path: Path):
-    payload = _cpvs_payload("1", "2", "3")
+    payload = _zip_payload("1", "2", "3")
     destination = tmp_path / "snapshot.zip"
 
     def fetcher(url: str, timeout: float) -> bytes:
@@ -26,8 +26,8 @@ def test_acquisition_is_content_addressed_and_emits_evidence(tmp_path: Path):
 
     result = acquire_source(
         AcquisitionRequest(
-            benchmark_id="ztf_periodic_781k",
-            source_id="ztf_periodic_781k",
+            benchmark_id="alerce_reference",
+            source_id="alerce_reference",
             destination=destination,
             urls=("https://example.test/snapshot",),
             timeout_seconds=5,
@@ -39,7 +39,7 @@ def test_acquisition_is_content_addressed_and_emits_evidence(tmp_path: Path):
     assert result.status == "ACQUIRED"
     assert result.artifact is not None
     assert result.evidence_manifest is not None
-    assert result.evidence_manifest.row_count == 3
+    assert result.evidence_manifest.row_count is None
     assert destination.read_bytes() == payload
     assert result.evidence_manifest.verify(tmp_path) == []
 
