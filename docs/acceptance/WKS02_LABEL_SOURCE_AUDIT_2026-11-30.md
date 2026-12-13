@@ -50,7 +50,7 @@ A dataset is not accepted because it is public, because it contains a column cal
 
 - BTS: inactive for this Preview 6 scope; do not acquire or substitute it without a new written Project Owner scope decision.
 - StarEmbed: deferred until after Park presentation under the active scope freeze.
-- External catalogue-membership reconstruction: retired from active project work. It is not a WKS-02 requirement. The ZTF-derived LEAVES component remains excluded on its own source-provenance merits.
+- Discontinued historical research: retired from active project work. It is not a WKS-02 requirement. The ZTF-derived LEAVES component remains excluded on its own source-provenance merits.
 - Model-generated or ALeRCE-predicted labels must not be promoted to ground truth.
 
 ## 3. Role-based think-tank findings
