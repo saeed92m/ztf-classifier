@@ -74,7 +74,7 @@ def test_manifest_rejects_non_integer_row_count():
                         "role": "source_snapshot",
                     }
                 ],
-                "row_count": "781602",
+                "row_count": "150",
             }
         )
 
