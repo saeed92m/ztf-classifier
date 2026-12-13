@@ -82,9 +82,7 @@ class ObservationService:
     def _dr24_cache_file_sha256(envelope: dict[str, object]) -> str:
         """Hash a cache envelope without its checksum field."""
         content = {
-            key: value
-            for key, value in envelope.items()
-            if key != "cache_file_sha256"
+            key: value for key, value in envelope.items() if key != "cache_file_sha256"
         }
         encoded = json.dumps(
             content,
@@ -123,11 +121,9 @@ class ObservationService:
                 f"Cached DR24 light curve for OID {objectid} failed cache integrity checks."
             )
         record = envelope["record"]
-        if (
-            record.get("objectid") != objectid
-            or record.get("payload_sha256")
-            != self._dr24_epoch_payload_sha256(record)
-        ):
+        if record.get("objectid") != objectid or record.get(
+            "payload_sha256"
+        ) != self._dr24_epoch_payload_sha256(record):
             raise ObservationAcquisitionError(
                 f"Cached DR24 source payload for OID {objectid} failed SHA-256 validation."
             )
@@ -140,11 +136,9 @@ class ObservationService:
         acquisition_provenance: dict[str, object],
     ) -> dict[str, object]:
         """Atomically persist one verified raw DR24 source record."""
-        if (
-            record.get("objectid") != objectid
-            or record.get("payload_sha256")
-            != self._dr24_epoch_payload_sha256(record)
-        ):
+        if record.get("objectid") != objectid or record.get(
+            "payload_sha256"
+        ) != self._dr24_epoch_payload_sha256(record):
             raise ObservationAcquisitionError(
                 f"New DR24 source payload for OID {objectid} failed SHA-256 validation."
             )
@@ -263,14 +257,9 @@ class ObservationService:
                     ]
 
             records = [
-                cached[objectid]
-                for objectid in requested_oids
-                if objectid in cached
+                cached[objectid] for objectid in requested_oids if objectid in cached
             ]
-            returned_oids = [
-                int(record["objectid"])
-                for record in records
-            ]
+            returned_oids = [int(record["objectid"]) for record in records]
             missing_oids = [
                 objectid for objectid in requested_oids if objectid not in cached
             ]
