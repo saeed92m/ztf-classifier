@@ -1,6 +1,8 @@
 # Archived legacy catalogue-membership reconstruction
 
-**Disposition:** discontinued by the Project Owner on 2026-12-13.
+**Product-code disposition:** archived on 2026-12-13. The legacy reconstruction adapters and scripts are not active Preview 6 product components and must not be re-enabled as production selectors or validation adapters.
+
+**Scientific workstream:** the CPVS membership discrepancy remains an active, independent scientific root-cause investigation under [Issue #170](https://github.com/saeed92m/ztf-classifier/issues/170). This archive preserves inputs, code and historical results for audit. It does not establish a current membership count, a verified root cause, or an approved training source.
 
 This directory contains historical source material only. It is not part of the active product, Preview 6 acceptance, scientific validation, CI, training, dashboard, reporting, release, or progress accounting.
 
