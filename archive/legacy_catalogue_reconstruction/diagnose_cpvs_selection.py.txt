@@ -1,8 +1,9 @@
-"""ARCHIVED legacy external catalogue research script.
+"""ARCHIVED legacy CPVS script; not a production adapter or selector.
 
-The Project Owner discontinued this research line on 2026-12-13. Do not execute
-this script or use its outputs for active project work, Preview 6 acceptance,
-product validation, CI, or release decisions. Retained for audit traceability.
+This code is retained to support the independent scientific root-cause
+investigation in GitHub Issue #170. Do not use its historical outputs as
+current membership evidence without source-version, object-ID, hash, and
+reproducibility checks. Do not place this code in the active product path.
 """
 
 from __future__ import annotations
