@@ -27,7 +27,7 @@
 
 | Claim | Current status | Verified evidence and remaining gap |
 |---|---|---|
-| WKS-01 — ZTF DR24 light-curve ingestion | PARTIAL | The bounded retrieval in [run 48894577747](https://github.com/saeed92m/ztf-classifier/actions/runs/48894577747) returned 200/200 OIDs and 21,365 epoch rows across 20 successful batches; no OIDs were missing and no batch failed. The downloaded artifact (ID 16585553685) was independently hashed and audited in [the artifact report](scientific/evidence/DR24_200_OID_FULL_LIGHTCURVE_QC_ARTIFACT_AUDIT_2026-12-13.md). Its code revision differs from PR #402 head. In [run 48974341079](https://github.com/saeed92m/ztf-classifier/actions/runs/48974341079), the live retrieval job was SKIPPED. Source reads were not atomic, so this is supporting evidence, not exact-head acceptance. |
+| WKS-01 — ZTF DR24 light-curve ingestion | PARTIAL | The bounded retrieval in [run 48894577747](https://github.com/saeed92m/ztf-classifier/actions/runs/48894577747) returned 200/200 OIDs and 21,365 epoch rows across 20 successful batches; no OIDs were missing and no batch failed. The downloaded artifact (ID 16585553685) was independently hashed and audited in [the artifact report](scientific/evidence/DR24_200_OID_FULL_LIGHTCURVE_QC_ARTIFACT_AUDIT_2026-12-13.md). Its code revision differs from PR #402 head. In [run 48974341079](https://github.com/saeed92m/ztf-classifier/actions/runs/48974341079), the live retrieval job was SKIPPED. Source reads were not atomic, so this is supporting evidence, not exact-head acceptance. The acquisition job ran for 91.15 minutes; do not repeat it without explicit owner approval for the Actions budget. |
 | WKS-02 — labelled public data and traceable data management | BLOCKED | No approved, pinned, rights-reviewed labelled cohort with complete label provenance, source identity handling and leakage-safe splits is accepted. PRs #388 and #389 remain Draft. |
 | WKS-03 — preprocessing and quality control | PARTIAL | The 200-OID diagnostic QC report covered 21,365 rows: no missing/zero-epoch OIDs, epoch-count mismatches, filtercode/filterid mismatches, duplicate HMJD values, non-finite HMJD/mag/magerr values or non-positive magnitude errors. It recorded 19,720 zero-flag rows and 1,645 non-zero-flag rows, but performed no row filtering. The run is not exact-head evidence and does not approve a production QC policy. |
 | WKS-04 — scientific feature engineering | PARTIAL | The separate 56-slot DR24-native schema is experimental. PR #408 separates raw acquisition provenance from feature-QC provenance; its recorded checks passed. PR #409 records cross-runtime feature-output hash differences; the root cause is not established. Do not change algorithms or weaken tolerances without evidence. |
@@ -70,7 +70,7 @@ This confirms a hosted engineering build only. It does not confirm the user's cl
 ## 6. Current blockers
 
 1. WKS-02: approve one pinned, lawful, traceable labelled cohort and its source identity and split contracts.
-2. WKS-01/WKS-03: run real DR24 retrieval and QC on the exact candidate commit. The live retrieval job must not be skipped.
+2. WKS-01/WKS-03: run real DR24 retrieval and QC on the exact candidate commit. The live retrieval job must not be skipped. The prior 200-OID acquisition job ran for 91.15 minutes; another heavy run requires explicit owner approval for the Actions budget.
 3. WKS-04: validate the DR24 transformations and feature values against independent numerical references. Investigate the cross-runtime hash differences before changing the algorithm or tolerance.
 4. WKS-05: train and compare XGBoost and LightGBM on the approved cohort with source-group-aware, leakage-safe splits.
 5. WKS-06–WKS-10: produce calibration, abstention, distinct anomaly, SHAP and independent-evaluation evidence for that model and cohort.
@@ -91,4 +91,4 @@ This confirms a hosted engineering build only. It does not confirm the user's cl
 
 ## 8. Owner action
 
-No owner action is required for the current read-only review and documentation work. A clean Windows owner test and any legal/distribution approval remain owner-controlled acceptance steps. No merge, tag, public release, production-data change or paid acquisition is authorized by this ledger.
+Owner action: approve or decline another long-running exact-head DR24 acquisition if that evidence is required; the previous 200-OID acquisition job ran for 91.15 minutes. A clean Windows owner test and any legal/distribution approval remain owner-controlled acceptance steps. No merge, tag, public release, production-data change or paid acquisition is authorized by this ledger.
