@@ -9,7 +9,7 @@ SCIENTIFIC_WORKFLOW = ROOT / ".github" / "workflows" / "scientific-validation.ym
 RELEASE_WORKFLOW = ROOT / ".github" / "workflows" / "release.yml"
 
 
-def test_routine_scientific_workflow_does_not_acquire_deferred_or_cpvs_data() -> None:
+def test_routine_scientific_workflow_does_not_acquire_retired_catalogue_data() -> None:
     workflow = SCIENTIFIC_WORKFLOW.read_text(encoding="utf-8")
 
     forbidden = (
@@ -61,7 +61,7 @@ def test_heavy_scientific_acquisition_requires_explicit_scope() -> None:
     assert all(not line.endswith("||") for line in heavy_push_conditions)
 
 
-def test_release_workflow_requires_product_evidence_without_cpvs() -> None:
+def test_release_workflow_requires_product_evidence_without_retired_catalogue_sources() -> None:
     workflow = RELEASE_WORKFLOW.read_text(encoding="utf-8")
 
     forbidden = (
