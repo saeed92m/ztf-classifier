@@ -1,0 +1,94 @@
+# ZTF Classifier — Current Status & Execution Ledger
+
+**Snapshot date:** 2026-12-13  
+**Status:** PREVIEW 6 — NO-GO  
+**Repository:** https://github.com/saeed92m/ztf-classifier  
+**Acceptance source:** Park worksheet AP-02-140503 only  
+**Internal traceability:** WKS-01–WKS-15
+
+## 1. Authority and protected baselines
+
+- AP-02-140503 is the only Preview 6 acceptance basis. WKS-01–WKS-15 are internal traceability aliases.
+- WKS-14 is documentary evidence for the four phases, their submitted durations and budgets, outputs, and actual deviations. Do not invent dates or fill the blank month grid.
+- Preserve the frozen scientific baseline v0.2.0: 150 benchmark objects, 15 ALeRCE reference classes, 42 features, historical cutoff 59447.224132, and schema 1.1 diagnostics. ALeRCE labels are reference labels, not independent astrophysical ground truth.
+- Preserve the published desktop Preview 5 and the owner-accepted Preview 5.5 UI/UX. Preview 5.5 is not the latest public GitHub release.
+- The original v0.2.0 model-artifact recovery issue (#282) is closed and deferred until after Preview 6. It is not a separate worksheet acceptance gate.
+- No production baseline, model, feature schema, threshold, or accepted UI was changed by the open PRs listed below.
+
+## 2. Repository and release state
+
+- Verified `main` revision: `57802a32b3390d39984fd112013b6ef8b0e63fbf`.
+- Latest published desktop pre-release: `desktop-v0.1.0-preview.5`, published 2026-11-27.
+- Latest Python package release: `v1.0.1`, published 2026-10-07.
+- Preview 6 has no published release or public installer asset.
+- Preview 6 remains NO-GO. A successful CI run, a hosted installer build, or a temporary Actions artifact does not establish worksheet acceptance or Park readiness.
+
+## 3. Worksheet status
+
+| Claim | Current status | Verified evidence and remaining gap |
+|---|---|---|
+| WKS-01 — ZTF DR24 light-curve ingestion | PARTIAL | PR #402 passed deterministic 200-object sample-definition validation. In run [48974341079](https://github.com/saeed92m/ztf-classifier/actions/runs/48974341079), the live sample-build and DR24-retrieval job was SKIPPED. A separate 200-object retrieval run used a different commit and is supporting evidence only; it is not exact-head acceptance. |
+| WKS-02 — labelled public data and traceable data management | BLOCKED | No approved, pinned, rights-reviewed labelled cohort with complete label provenance, source identity handling and leakage-safe splits is accepted. PRs #388 and #389 remain Draft. |
+| WKS-03 — preprocessing and quality control | PARTIAL | QC policies and tests exist. The exact-head live acquisition job for PR #402 was skipped. No production-approved DR24 QC policy and complete live evidence package are accepted. |
+| WKS-04 — scientific feature engineering | PARTIAL | The separate 56-slot DR24-native schema is experimental. PR #408 separates raw acquisition provenance from feature-QC provenance; its recorded checks passed. PR #409 records cross-runtime feature-output hash differences; the root cause is not established. Do not change algorithms or weaken tolerances without evidence. |
+| WKS-05 — XGBoost/LightGBM classification and initial evaluation | BLOCKED | No accepted DR24 training cohort or reproducible XGBoost/LightGBM comparison on that cohort is evidenced. Existing exploratory experiments do not establish this claim. |
+| WKS-06 — calibrated confidence and uncertainty | NOT VERIFIED | No accepted Preview 6 model has a verified calibration report tied to a pinned calibration split. |
+| WKS-07 — abstention | NOT VERIFIED | No accepted end-to-end abstention policy with coverage/risk evidence is demonstrated in the installed application. |
+| WKS-08 — anomaly detection | NOT VERIFIED | A distinct scientific-anomaly method and its evaluation are not evidenced. OOD scores are not a substitute. |
+| WKS-09 — explainability / SHAP | NOT VERIFIED | No reproducible SHAP evidence on an accepted Preview 6 model and cohort is evidenced. |
+| WKS-10 — independent scientific evaluation | NOT VERIFIED | No independent, leakage-aware evaluation report on an approved cohort is evidenced. |
+| WKS-11 — installable application and dashboard | PARTIAL | PR #406 passed hosted Windows runtime, installer, install/launch/uninstall smoke. Artifact [16631892922](https://github.com/saeed92m/ztf-classifier/actions/runs/49009222591) has SHA-256 `6b29b80e0013a07e850c7f1b356caeaf948369c2fe0b0a813433e68b52a8492e`. Its publication job was SKIPPED. A clean target-machine owner acceptance record is not present. |
+| WKS-12 — API and batch processing | PARTIAL | API and batch components exist. The same accepted scientific workflow is not yet demonstrated across desktop, API and batch paths. |
+| WKS-13 — reports and exports | PARTIAL | Report and export infrastructure exists. Accepted model, uncertainty, anomaly and explanation outputs are not yet evidenced end to end. |
+| WKS-14 — four phases and six-month delivery plan | DOCUMENTARY — INCOMPLETE | The four phases and submitted durations are known. Map planned outputs to actual artifacts, completion status and deviations. Do not fill the blank month grid with invented dates. |
+| WKS-15 — documentation and commercialization preparation | PARTIAL | User and developer documentation exists. Limited Park evaluation terms, third-party rights review and complete handover/commercialization evidence remain open. Issue #293 is open. |
+
+No overall percentage is reported. The 15 claims have different evidence requirements and are not a valid unweighted progress denominator.
+
+## 4. Current open pull requests
+
+| PR | Purpose | Latest verified state | Interpretation |
+|---|---|---|---|
+| [#402](https://github.com/saeed92m/ztf-classifier/pull/402) | WKS-01 deterministic DR24 sample, QC and bounded retrieval | OPEN / DRAFT; CI, sample-definition check, Scientific Validation, CodeQL, Product Scope and UI Contract passed | The live DR24 sample-build/retrieval job was SKIPPED. Do not report a live 200-object acquisition from this run. |
+| [#406](https://github.com/saeed92m/ztf-classifier/pull/406) | Full worksheet Windows build profile | OPEN / DRAFT; CI, Scientific Validation, CodeQL, Product Scope and Windows build passed | Hosted install/launch/uninstall smoke passed; publication job skipped. This is not owner clean-machine acceptance. |
+| [#408](https://github.com/saeed92m/ztf-classifier/pull/408) | Separate raw acquisition and feature-QC provenance | OPEN / DRAFT; all recorded checks passed | Engineering evidence only; not merged into main. |
+| [#409](https://github.com/saeed92m/ztf-classifier/pull/409) | Cross-runtime feature-output reproducibility diagnostic | OPEN / DRAFT; CI, Scientific Validation, CodeQL and Product Scope passed | Numerical differences are recorded; the underlying runtime/math-library cause remains unresolved. |
+| [#410](https://github.com/saeed92m/ztf-classifier/pull/410) | Owner scope and documentation synchronization | OPEN / DRAFT; latest observed checks were still running or queued | Not merged. Recheck all latest-head workflows before treating this synchronization as complete. |
+| [#388](https://github.com/saeed92m/ztf-classifier/pull/388) and [#389](https://github.com/saeed92m/ztf-classifier/pull/389) | WKS-02 source identity/provenance and rights register | OPEN / DRAFT | Required input to labelled-cohort approval; neither PR alone approves the cohort. |
+
+## 5. Verified Windows build evidence
+
+PR #406 run [49009222591](https://github.com/saeed92m/ztf-classifier/actions/runs/49009222591) completed successfully:
+
+- Windows runtime, installer and install/uninstall smoke: PASS.
+- Installer artifact: ID 16631892922.
+- Artifact SHA-256: `6b29b80e0013a07e850c7f1b356caeaf948369c2fe0b0a813433e68b52a8492e`.
+- Publish GitHub Windows preview pre-release: SKIPPED.
+
+This confirms a hosted engineering build only. It does not confirm the user's clean Windows acceptance, full worksheet workflow, scientific validity, or Park handover.
+
+## 6. Current blockers
+
+1. WKS-02: approve one pinned, lawful, traceable labelled cohort and its source identity and split contracts.
+2. WKS-01/WKS-03: run real DR24 retrieval and QC on the exact candidate commit. The live retrieval job must not be skipped.
+3. WKS-04: validate the DR24 transformations and feature values against independent numerical references. Investigate the cross-runtime hash differences before changing the algorithm or tolerance.
+4. WKS-05: train and compare XGBoost and LightGBM on the approved cohort with source-group-aware, leakage-safe splits.
+5. WKS-06–WKS-10: produce calibration, abstention, distinct anomaly, SHAP and independent-evaluation evidence for that model and cohort.
+6. WKS-11–WKS-13: connect the accepted workflow to the installed application, API, batch processing, reports and exports.
+7. WKS-14/WKS-15: complete the documentary phase crosswalk, handover materials, rights and commercialization preparation.
+8. Release: complete clean-Windows owner acceptance and the required distribution authorization before publication.
+
+## 7. Next execution order
+
+1. Complete PR #410 review and verify every latest-head workflow. Keep it Draft and unmerged until all checks pass and its documentation is internally consistent.
+2. Run the exact-head source-backed DR24 retrieval and checkpoint/restore tests. Record the input sample, source revision, query, output, hashes and exclusions.
+3. Complete WKS-02 source-rights, label-provenance, identity and split review. Do not train on an unapproved cohort.
+4. Complete WKS-03/WKS-04 numerical and scientific validation. Preserve the current algorithm and tolerances until a reproducible cause is established.
+5. Train and evaluate the new WKS-05 model as a separate model identity. Preserve v0.2.0 unchanged.
+6. Complete WKS-06–WKS-10 and integrate their verified outputs through the product.
+7. Verify WKS-11–WKS-13 on the installed Windows build and supported API/batch/report paths.
+8. Complete WKS-14/WKS-15 evidence, clean-machine owner acceptance and the Park handover package.
+
+## 8. Owner action
+
+No owner action is required for the current read-only review and documentation work. A clean Windows owner test and any legal/distribution approval remain owner-controlled acceptance steps. No merge, tag, public release, production-data change or paid acquisition is authorized by this ledger.
