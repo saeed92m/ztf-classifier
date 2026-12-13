@@ -8,12 +8,12 @@
 
 ## 1. Authority and protected baselines
 
-- AP-02-140503 is the only Preview 6 acceptance reference. WKS-01–WKS-15 are internal traceability aliases. The submitted worksheet remains unchanged; a superseded research sentence in section 2-10 creates no separate WKS claim or active task under the later Owner directive.
+- AP-02-140503 is the only Preview 6 acceptance reference. WKS-01–WKS-15 are internal traceability aliases. The submitted worksheet remains unchanged. CPVS catalogue-membership reconstruction is not a WKS acceptance claim; its independent scientific root-cause investigation remains active under Issue #170 and is not a Preview 6 release gate.
 - WKS-14 is documentary evidence for the four phases, their submitted durations and budgets, outputs, and actual deviations. Do not invent dates or fill the blank month grid.
 - Preserve the frozen scientific baseline v0.2.0: 150 benchmark objects, 15 ALeRCE reference classes, 42 features, historical cutoff 59447.224132, and schema 1.1 diagnostics. ALeRCE labels are reference labels, not independent astrophysical ground truth.
 - Preserve the published desktop Preview 5 and the Preview 5.5 release artifact. The unreleased Preview 6 branch removes only the retired dashboard panel under the later Owner scope decision; the Preview 5.5 artifact itself is unchanged. Preview 5.5 is not the latest public GitHub release.
 - The original v0.2.0 model-artifact recovery issue (#282) is closed and deferred until after Preview 6. It is not a separate worksheet acceptance gate.
-- No production baseline, model, feature schema, threshold, or published Preview 5.5 artifact was changed. PR #410 changes only the retired dashboard panel in the unreleased branch as an Owner-directed scope change.
+- No production baseline, model, feature schema, threshold, or published Preview 5.5 artifact was changed. PR #410 changes the unreleased scope and archives CPVS-specific product adapters; Issue #170 remains open for separate source-backed scientific investigation.
 
 ## 2. Repository and release state
 
