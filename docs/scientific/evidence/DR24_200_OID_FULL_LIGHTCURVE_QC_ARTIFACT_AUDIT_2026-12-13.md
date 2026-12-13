@@ -26,6 +26,7 @@ It does not approve a labelled cohort, confirm physical-source identity, approve
 - Retrieval method: bounded indexed query per batch with atomic checkpoints.
 - Batches: 20 batches of 10 OIDs; 20 attempts; all 20 batches completed on the first attempt.
 - Catalog query compute time: 2,888.932 seconds.
+- Heavy acquisition job wall time: 91.15 minutes, based on the GitHub job timestamps.
 
 ## 3. Retrieval results
 
@@ -93,7 +94,11 @@ The SHA-256 of the downloaded ZIP was independently computed and matches the Git
 6. **No production QC.** The QC report is diagnostic only and explicitly records `row_filtering_performed=false`.
 7. **No checkpoint-restore acceptance.** The run completed from fresh retrieval; it does not prove cross-run restore behavior.
 
-## 7. Acceptance disposition
+## 7. Resource use
+
+The full retrieval job ran for 91.15 minutes. Do not repeat this heavy acquisition without explicit owner approval for the GitHub Actions budget. A shorter exact-head diagnostic may be considered only after its expected resource use is known.
+
+## 8. Acceptance disposition
 
 This run verifies that one bounded 200-OID DR24 diagnostic retrieval completed and that its downloaded payload and manifests are internally consistent. It does not complete WKS-01 or WKS-03 because it is not tied to the current PR head or the installed application workflow, and its source reads are not atomic.
 
