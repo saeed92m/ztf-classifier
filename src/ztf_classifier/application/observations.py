@@ -22,10 +22,10 @@ from ztf_classifier.io.alerce import alerce_to_internal_lc_robust
 from ztf_classifier.io.alerce_detection import AlerceDetectionBackend
 from ztf_classifier.io.detection_acquisition import DetectionAcquisitionRequest
 from ztf_classifier.io.dr24_lightcurve import (
-    DR24LightcurveBackend,
-    DR24LightcurveRequest,
     DR24_RELEASE,
     PAYLOAD_COLUMNS,
+    DR24LightcurveBackend,
+    DR24LightcurveRequest,
 )
 from ztf_classifier.io.parquet_detection_store import ParquetDetectionStore
 from ztf_classifier.validation.dr24_descriptive import summarize_dr24_records
