@@ -55,7 +55,7 @@ The current benchmark contains **150 ZTF objects across 15 ALeRCE classes**. ALe
 
 PR #402, #406, #408, #409 and #410 remain open and unmerged. Engineering checks do not equal worksheet acceptance. Preview 6 remains NO-GO.
 
-The frozen scientific baseline v0.2.0, published Preview 5 and owner-accepted Preview 5.5 UI/UX remain unchanged.
+The frozen scientific baseline v0.2.0 and published Preview 5.5 artifact remain unchanged. The unreleased Preview 6 branch removes only the retired dashboard panel under the Owner's explicit scope decision; no broader UI/UX redesign is included.
 
 See the [full Preview 6 acceptance target](docs/acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md), [current status ledger](docs/PROJECT_STATUS_AND_EXECUTION_LEDGER_2026-12-13.md), [current handbook](docs/HANDBOOK_UPDATED_v3.2.md), and [documentation index](docs/DOCUMENTATION_INDEX.md).
 
