@@ -550,8 +550,8 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
             )
             assert page.locator("#dr24Results .panel").count() == 1
             assert backend.calls == [(101, 202), (303,), (404, 505), (606,), (707,)]
-            # The source-native feature action must run on the DR24 OID,
-            # remain separate from the ALeRCE executor, and restore with the workspace.
+            # Re-loading this OID must reuse its stored raw payload. Changing the
+            # fake backend mode proves no new source acquisition is needed.
             backend.mode = "features"
             page.locator("#dr24LoadButton").click()
             page.wait_for_function(
@@ -654,8 +654,6 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
                 (303,),
                 (404, 505),
                 (606,),
-                (707,),
-                (707,),
                 (707,),
             ]
 
