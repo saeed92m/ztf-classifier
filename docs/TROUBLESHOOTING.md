@@ -106,7 +106,7 @@ Low confidence indicates uncertainty in the classification output. It is not pro
 
 ### Retired research topics
 
-The application does not provide a supported workflow for the discontinued historical research line. Use the Preview 6 worksheet scope for product support and acceptance. Historical research notes are not current troubleshooting instructions.
+The installed application does not provide a production CPVS membership-reconstruction workflow. The separate scientific revalidation commitment in worksheet §2-10 remains active under [Issue #170](https://github.com/saeed92m/ztf-classifier/issues/170), outside the DR24 runtime path. Use retained, hash-pinned research artifacts and issue-specific diagnostics; do not treat archived adapters as product troubleshooting steps or change production selectors.
 
 ## Data acquisition problems
 
