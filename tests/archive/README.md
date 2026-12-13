@@ -1,5 +1,5 @@
 # Archived tests
 
-These tests cover the former external catalogue-membership reconstruction research line. The Project Owner discontinued that work on 2026-12-13.
+These tests cover the legacy CPVS product-adapter and membership-reconstruction code. The adapter path is archived and is not collected by the product test suite. The independent CPVS scientific root-cause investigation remains active under [Issue #170](https://github.com/saeed92m/ztf-classifier/issues/170).
 
-They are retained as historical audit material only. They are intentionally named `archived_test_*.py.txt` and are not collected by the default pytest suite. Do not use them as Preview 6 acceptance evidence or reactivate them without a new written owner decision.
+They are intentionally named `archived_test_*.py.txt` and are not collected by the default pytest suite. They may inform separately scoped research diagnostics after source/version/hash review. They are not production regression coverage or Preview 6 acceptance evidence. Do not treat legacy test output or historical counts as current scientific results.
