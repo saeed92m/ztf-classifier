@@ -1,4 +1,4 @@
-> **Owner scope update — 2026-12-13:** External catalogue-membership reconstruction is retired. It is not an active benchmark candidate, validation input, or Preview 6 acceptance source. Historical references below are preserved only where needed for audit history.
+> **Owner scope update — 2026-12-13:** The discontinued historical research line is retired. It is not an active benchmark candidate, validation input, or Preview 6 acceptance source. Historical references below are preserved only where needed for audit history.
 
 ---
 
@@ -297,7 +297,7 @@ For historical claims, the validation runner MUST prefer an immutable publisher 
 
 ### Retired historical catalogue source
 
-External catalogue-membership reconstruction is discontinued by the Project Owner. Historical records are retained only for audit traceability. They are not an active benchmark, training source, validation input, or Preview 6 acceptance item.
+The historical research line is discontinued by the Project Owner. Historical records are retained only for audit traceability. They are not an active benchmark, training source, validation input, or Preview 6 acceptance item.
 
 ### Acceptance invariant
 
