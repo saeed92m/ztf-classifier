@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import threading
@@ -18,6 +19,7 @@ from ztf_classifier.application.observations import ObservationService
 from ztf_classifier.io.dr24_lightcurve import (
     DR24LightcurveRecord,
     DR24LightcurveResult,
+    PAYLOAD_COLUMNS,
 )
 
 
@@ -91,7 +93,18 @@ class FakeDR24Backend:
                     objdec=-20.0,
                     catalog_nepochs=len(epochs),
                     epochs=epochs,
-                    payload_sha256=f"{objectid:064x}",
+                    payload_sha256=hashlib.sha256(
+                        json.dumps(
+                            [
+                                {column: epoch[column] for column in PAYLOAD_COLUMNS}
+                                for epoch in epochs
+                            ],
+                            sort_keys=True,
+                            separators=(",", ":"),
+                            ensure_ascii=True,
+                            allow_nan=False,
+                        ).encode("utf-8")
+                    ).hexdigest(),
                 )
             )
         records = tuple(records_list)
