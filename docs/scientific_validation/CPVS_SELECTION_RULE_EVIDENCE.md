@@ -1,3 +1,7 @@
+> **ARCHIVED — 2026-12-13.** The Project Owner discontinued this research line. No further analysis, reproduction, sampling, threshold work, or implementation is authorized. This file is retained only as historical audit evidence. It is not an active project source, Preview 6 requirement, blocker, acceptance criterion, test dependency, or release artifact. Do not reopen this work.
+
+---
+
 # CPVS selection-rule evidence and identifier integrity
 
 **Status: evidence narrowed; scientific reproduction remains blocked.** This document separates statements made by the paper, VizieR's data-format contract, and inferences from our reconstruction. It does not authorize changing the production selection predicate or closing issue #170.
