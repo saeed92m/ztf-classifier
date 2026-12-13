@@ -1,4 +1,4 @@
-> **ARCHIVED — 2026-12-13.** The Project Owner discontinued the associated external catalogue research. Do not configure this integration, add credentials, run the scrape, or spend account credits for this project. The workflow is not part of active scientific validation, Preview 6 acceptance, or release evidence. This page is retained only as historical integration documentation.
+> **OPTIONAL PROBE ARCHIVED — 2026-12-13.** The ScrapeGraphAI probe is not part of the Preview 6 product or scientific workflow. No credentials, account credits, or paid scraping are approved for this delivery. The CPVS membership discrepancy remains an active, separate research blocker under [Issue #170](https://github.com/saeed92m/ztf-classifier/issues/170); this integration is not required for that investigation.
 
 ---
 
@@ -28,4 +28,4 @@ The workflow uses the official v2 API base URL by default. You may override it w
 - The key is read from the Actions secret and is never printed or written to artifacts.
 - The first run does not scrape a page and should not consume scrape credits.
 - The optional scrape can consume credits depending on the account plan.
-- The output is evidence about API connectivity and extraction only. It is **not** scientific validation. This integration is retired and must not be used for current project work.
+- The output is evidence about API connectivity and extraction only. It is **not** scientific validation. Keep this optional probe outside the active product path. Do not add credentials or spend account credits without a separately approved cost and security scope.
