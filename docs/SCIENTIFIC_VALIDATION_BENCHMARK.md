@@ -1,4 +1,4 @@
-> **Owner scope update — 2026-12-13:** The discontinued historical research line is retired. It is not an active benchmark candidate, validation input, or Preview 6 acceptance source. Historical references below are preserved only where needed for audit history.
+> **Scientific scope update — 2026-12-13:** The CPVS catalogue-membership discrepancy remains an active, independent scientific root-cause investigation tracked by [Issue #170](https://github.com/saeed92m/ztf-classifier/issues/170). It is not an approved Preview 6 benchmark, training source, validation input, or WKS acceptance gate. Root cause remains NOT_PROVEN; historical counts require revalidation against exact source artifacts. Archived CPVS adapters are not production adapters, and no selector or QC policy may change without source-backed evidence.
 
 ---
 
@@ -295,9 +295,9 @@ For historical claims, the validation runner MUST prefer an immutable publisher 
 - Evaluation role: reference_system, never ground_truth.
 - Live ALeRCE: drift/reference monitoring only.
 
-### Retired historical catalogue source
+### CPVS catalogue-membership discrepancy — independent research blocker
 
-The historical research line is discontinued by the Project Owner. Historical records are retained only for audit traceability. They are not an active benchmark, training source, validation input, or Preview 6 acceptance item.
+The CPVS membership discrepancy remains an active scientific root-cause investigation under [Issue #170](https://github.com/saeed92m/ztf-classifier/issues/170). It is separate from the Preview 6 WKS acceptance path and is not an approved benchmark or training source. Historical artifacts remain diagnostic evidence only. Reverify source versions, object-level IDs, hashes, schemas, filtering, grouping and cross-match semantics before treating historical counts as current. Root cause remains NOT_PROVEN. Do not change production selectors or promote four-field/per-band-count hypotheses without source-backed evidence.
 
 ### Acceptance invariant
 
