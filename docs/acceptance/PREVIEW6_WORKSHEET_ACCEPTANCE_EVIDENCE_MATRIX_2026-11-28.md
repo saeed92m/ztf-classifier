@@ -28,6 +28,14 @@ This decision supersedes any older active note that retained the former reconstr
 
 ---
 
+## Current status pointer — 2026-12-13
+
+This file retains the evidence snapshot audited on 2026-11-28. It is not the current status report. Use [the 2026-12-13 Project Status & Execution Ledger](../PROJECT_STATUS_AND_EXECUTION_LEDGER_2026-12-13.md) for current WKS-01–WKS-15 dispositions and latest verified PR/workflow evidence.
+
+The worksheet remains the sole acceptance source. WKS-14 is documentary only. Do not treat older rows or workflow results below as current unless the 2026-12-13 ledger explicitly confirms them. A skipped source-backed job is NOT RUN / NOT VERIFIED, never PASS.
+
+---
+
 # Preview 6 — Park Acceptance Worksheet Evidence Matrix
 
 - Date: 2026-11-28
