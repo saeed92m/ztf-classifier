@@ -1,6 +1,10 @@
-# ZTF Classifier — Handbook v3.1
+## Owner scope lock — 2026-12-13
 
-**Revision date:** 2026-11-29  
+Preview 6 acceptance is controlled only by AP-02-140503 and its internal WKS-01–WKS-15 mapping. The retired external catalogue-membership reconstruction is not active work and must not appear as a blocker, acceptance gate, test dependency, report item, release item, or progress denominator. Preserve the v0.2.0 baseline, Preview 5 and accepted Preview 5.5 UI/UX. See [the binding scope record](acceptance/PREVIEW6_OWNER_SCOPE_LOCK_2026-12-13.md).
+
+# ZTF Classifier — Handbook v3.2
+
+**Revision date:** 2026-12-13  
 **Status:** Current operational handbook  
 **Repository:** https://github.com/saeed92m/ztf-classifier
 
@@ -8,9 +12,9 @@
 
 This handbook records the current verified project state and operating rules. GitHub is the source of truth for code, commits, workflows and release artifacts. Notion is the project knowledge base for governance, decisions, review sessions and the complete documentation index.
 
-The active delivery objective is the Founder-approved Windows-installable laboratory prototype for the Science & Technology Park. The scope freeze dated 2026-11-24 remains active until the prototype is tested and presented to the Park and the result is recorded.
+The active delivery objective is the Founder-approved Windows-installable prototype for the Science & Technology Park, accepted only against worksheet AP-02-140503 (internal WKS-01–WKS-15). The scope freeze dated 2026-11-24 remains active until the prototype is tested and presented to the Park and the result is recorded.
 
-Every active task must map to an acceptance gate G1–G11 in Issue #158 and the scope-freeze policy. A useful long-term idea is not, by itself, permission to start work.
+Every active task must map to one or more worksheet claims WKS-01–WKS-15 in Issue #158 and the current owner scope lock. A useful long-term idea is not, by itself, permission to start work.
 
 ## 2. Current verified state
 
