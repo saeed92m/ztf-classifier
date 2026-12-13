@@ -1,6 +1,6 @@
 ## Owner scope lock — 2026-12-13
 
-Preview 6 acceptance is controlled only by AP-02-140503 and its internal WKS-01–WKS-15 mapping. The retired external catalogue-membership reconstruction is not active work and must not appear as a blocker, acceptance gate, test dependency, report item, release item, or progress denominator. The submitted 10-page worksheet remains unchanged; a superseded research sentence in section 2-10 creates no separate WKS claim or active task. Preserve the v0.2.0 baseline, published Preview 5 and the Preview 5.5 release artifact. The unreleased Preview 6 branch removes only the retired dashboard panel under this explicit Owner directive; no broader UI/UX redesign is included. See [the binding scope record](acceptance/PREVIEW6_OWNER_SCOPE_LOCK_2026-12-13.md).
+Preview 6 acceptance is controlled only by AP-02-140503 and its internal WKS-01–WKS-15 mapping. The discontinued historical research line is not active work and must not appear as a blocker, acceptance gate, test dependency, report item, release item, or progress denominator. The submitted 10-page worksheet remains unchanged; a superseded research sentence in section 2-10 creates no separate WKS claim or active task. Preserve the v0.2.0 baseline, published Preview 5 and the Preview 5.5 release artifact. The unreleased Preview 6 branch removes only the retired dashboard panel under this explicit Owner directive; no broader UI/UX redesign is included. See [the binding scope record](acceptance/PREVIEW6_OWNER_SCOPE_LOCK_2026-12-13.md).
 
 # ZTF Classifier — Handbook v3.2
 
