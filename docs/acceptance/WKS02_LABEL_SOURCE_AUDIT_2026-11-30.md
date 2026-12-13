@@ -24,7 +24,7 @@ A dataset is not accepted because it is public, because it contains a column cal
 
 - Official NADC record: [LEAVES DR1](https://nadc.china-vo.org/res/r100962/?lang=en), DOI `10.12149/100962`, published 2024-08-03. The record marks the dataset public and displays **CC BY 4.0**.
 - The record lists 977,953 variable-star light curves and 134,592 non-variable light curves. It describes nine variable subclasses: EA, EW, ROT, RRAB, RRC, CEP, SR, M and DSCT. The dataset combines ASAS-SN, Gaia DR3 and ZTF DR2 material.
-- The paper's ZTF component is a set of DR2 light-curve entries, not a verified count of unique physical objects. The ZTF component is based on a published ZTF periodic-variable catalogue; it must not be treated as permission to reopen the deferred CPVS reconstruction track.
+- The paper's ZTF component is a set of DR2 light-curve entries, not a verified count of unique physical objects. Exclude this component from the candidate cohort until its own source lineage and identity evidence meet WKS-02.
 - The prior PR #338 audit of a supplied `LEAVES_labels_10classes.csv` reported 34,523,288 bytes and SHA-256 `ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8`: 1,112,515 rows, 1,100,564 unique IDs, 477,947 unique `ZTFJ...` IDs, zero nulls and zero exact duplicate rows. The NADC record's published totals sum to 1,112,545 rows, 30 more than the audited file. The exact downloaded NADC file has not been re-hashed in this session; the prior supplied-file hash is not claimed to match the NADC download.
 - The audit found 81 cross-band label conflicts. All 81 are in the `ASASSN-V...` namespace. The 13 distinct `Class` strings are 10 leaf classes plus Gaia-derived parent labels `EB`, `LPV` and `RR`; they are not 13 flat classes. No conflict was auto-resolved.
 - The source taxonomy directly overlaps five frozen project classes: LPV, E, DSCT, RRL and CEP. ROT is only a possible contributor to Periodic-Other and requires an explicit scientific crosswalk. The dataset does not cover the frozen transient, QSO/AGN, Blazar, CV/Nova and YSO classes.
@@ -50,7 +50,7 @@ A dataset is not accepted because it is public, because it contains a column cal
 
 - BTS: inactive for this Preview 6 scope; do not acquire or substitute it without a new written Project Owner scope decision.
 - StarEmbed: deferred until after Park presentation under the active scope freeze.
-- CPVS reconstruction: outside the Preview 6 acceptance path. Do not use the LEAVES ZTF component as a reason to reopen CPVS reconstruction.
+- External catalogue-membership reconstruction: retired from active project work. It is not a WKS-02 requirement. The ZTF-derived LEAVES component remains excluded on its own source-provenance merits.
 - Model-generated or ALeRCE-predicted labels must not be promoted to ground truth.
 
 ## 3. Role-based think-tank findings
