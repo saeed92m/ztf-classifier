@@ -70,7 +70,7 @@ def test_manifest_rejects_unknown_scientific_checks():
         BenchmarkManifest.from_dict(payload)
 
 
-def test_external_reproduction_does_not_block_product_gate(tmp_path):
+def test_release_gate_reports_only_active_product_scope(tmp_path):
     evidence = tmp_path / "alerce_reference"
     evidence.mkdir()
     checks = {name: "PASS" for name in REQUIRED_SCIENTIFIC_CHECKS}
@@ -83,7 +83,6 @@ def test_external_reproduction_does_not_block_product_gate(tmp_path):
     )
     assert result["release_blocking"] is True
     assert result["product_gate"]["release_blocking"] is True
-    assert result["external_reproduction"]["release_blocking"] is False
     assert result["status"] == "NOT_VERIFIED"
     assert any(
         "ztf_dr24_labelled_cohort: manifest unavailable" in item
@@ -97,7 +96,8 @@ def test_external_reproduction_does_not_block_product_gate(tmp_path):
     )
     assert labelled["validation_scope"] == "product"
     assert labelled["status"] == "BLOCKED"
-    assert result["external_blockers"]
+    assert "external_reproduction" not in result
+    assert "external_blockers" not in result
 
 
 def _malformed_manifest_payload():
