@@ -1,4 +1,4 @@
-> **ARCHIVED — 2026-12-13.** The Project Owner discontinued this research line. No further analysis, reproduction, sampling, threshold work, or implementation is authorized. This file is retained only as historical audit evidence. It is not an active project source, Preview 6 requirement, blocker, acceptance criterion, test dependency, or release artifact. Do not reopen this work.
+> **ARCHIVED AS PRODUCT IMPLEMENTATION — 2026-12-13.** The legacy CPVS reconstruction adapters are not active Preview 6 product components and must not be re-enabled as production selectors or validation adapters. The separate scientific root-cause investigation remains active under [Issue #170](https://github.com/saeed92m/ztf-classifier/issues/170). This document is retained as diagnostic and historical evidence, not as proof of current membership counts or a verified root cause.
 
 ---
 
