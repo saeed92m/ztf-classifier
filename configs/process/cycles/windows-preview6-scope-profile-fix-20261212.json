@@ -46,16 +46,16 @@
     "trade_off": "Fail closed against the committed acceptance manifest instead of hard-coding a stale Phase 1 profile. The change is limited to Windows build evidence generation and its regression test."
   },
   "validation": {
-    "status": "IN_PROGRESS",
+    "status": "VERIFIED",
     "scientific_gate_affected": false,
     "evidence": [
-      "Source inspection confirmed the prior Windows workflow wrote PHASE_1_FEATURE_ANALYSIS_DEMONSTRATOR for Preview 6 while the runtime validator required FULL_WORKSHEET_DEMONSTRATOR.",
-      "PR #406 was created as Draft against current main.",
-      "The updated workflow reads the profile from PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json and rejects a missing or unexpected profile.",
-      "The regression test checks the committed-manifest read, fail-closed condition and runtime builder constant.",
-      "On PR head b3c42506a8c04dedffb1682883363a4b0ce18663, Format Check, Lint, CodeQL and Product Scope Audit passed at last inspection. The push Cumulative Lifecycle Gate passed. The PR-event Cumulative Lifecycle Gate failed because this cycle record had not yet been added. Exact-head Test Suite and Windows build were still running at last inspection."
-    ],
-    "blocker": "The cycle record is being added to satisfy the repository lifecycle contract. Exact-head PR CI and Windows build must complete after this record is committed. A PR-event Scientific Validation run skips its three source-backed jobs and cannot prove source-backed science."
+      "Exact PR head b1d6e5fd3cd681d64f9e4368001b624da89b0777: CI run 49009222612 completed successfully. The Test Suite recorded 866 passed, 14 skipped and 9 warnings.",
+      "Exact PR head: Windows run 49009222591 passed the installer build, silent install, installed executable hash check, application self-test, real WebView2 GUI smoke and silent uninstall. The build emitted two NSIS version-information warnings; the run completed successfully.",
+      "CodeQL run 49009222667 and Product Scope Audit run 49009222605 passed.",
+      "Scientific Validation run 49009222630 passed its registry/lifecycle contract job; the three source-backed jobs were skipped on the pull_request event and are not claimed as passed.",
+      "The Preview 6 Windows build now reads release_scope.profile from PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json, rejects any profile other than FULL_WORKSHEET_DEMONSTRATOR, and records the validated profile in the build manifest.",
+      "This is an engineering packaging-contract correction only. It does not accept any WKS claim, prove live DR24 retrieval on the owner's machine, or establish scientific validity."
+    ]
   },
   "failure_analysis": {
     "status": "SUPPORTED",
@@ -76,24 +76,21 @@
     ]
   },
   "regression": {
-    "status": "BLOCKED",
+    "status": "PASS",
     "evidence": [
-      "Ruff Format Check and Lint passed on the current PR head.",
-      "CodeQL and Product Scope Audit passed on the current PR head.",
-      "The current push Cumulative Lifecycle Gate passed after validating the existing records."
+      "Format Check, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and CI Gate all passed on exact PR head b1d6e5fd3cd681d64f9e4368001b624da89b0777 (CI run 49009222612).",
+      "Test Suite: 866 passed, 14 skipped, 9 warnings. Skipped tests remain NOT_VERIFIED for their respective external-data/artifact conditions.",
+      "Windows hosted build and install/uninstall smoke passed on exact PR head (run 49009222591), including application self-test and real WebView2 GUI smoke.",
+      "CodeQL, Product Scope Audit and Scientific Validation contract jobs passed on exact PR head."
     ],
-    "open_blockers": [
-      "The new cycle record must pass the cumulative lifecycle validator on the exact PR head.",
-      "The exact-head Test Suite has not yet completed.",
-      "The exact-head Windows installer/build, self-test, WebView2 smoke, and install/uninstall checks have not yet completed.",
-      "The Windows pull-request event does not run the manual workflow_dispatch live DR24 smoke; source-backed evidence remains a separate requirement."
-    ]
+    "open_blockers": []
   },
-  "decision": "BLOCKED",
+  "decision": "ACCEPT",
   "knowledge_carried_forward": [
     "Keep FULL_WORKSHEET_DEMONSTRATOR as the only Preview 6 release profile while all 15 WKS claims remain mandatory.",
     "Do not weaken the fail-closed evidence adapter or acceptance requirements to pass CI.",
     "Do not merge or publish this change until exact-head engineering checks pass and the remaining Preview 6 acceptance gates are independently satisfied.",
-    "Do not call a hosted build an Owner target-machine acceptance test."
+    "Do not call a hosted build an Owner target-machine acceptance test.",
+    "The Windows packaging profile contract is now verified on the exact PR head. WKS-01–WKS-15 remain subject to their own evidence and acceptance gates."
   ]
 }
