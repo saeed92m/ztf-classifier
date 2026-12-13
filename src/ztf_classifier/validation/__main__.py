@@ -11,7 +11,6 @@ from ztf_classifier.validation.acquisition import (
     acquire_source,
     request_from_benchmark,
 )
-from ztf_classifier.validation.derivation import derive_730k
 from ztf_classifier.validation.gate import write_release_gate_report
 from ztf_classifier.validation.registry import BenchmarkRegistry
 from ztf_classifier.validation.report import write_scientific_validation_report
@@ -40,20 +39,6 @@ def main(argv: list[str] | None = None) -> int:
     acquire.add_argument("--expected-sha256")
     acquire.add_argument("--query-manifest", type=Path)
     acquire.add_argument("--parent-evidence-sha256")
-
-    derive = subparsers.add_parser(
-        "derive-730k",
-        help="Derive the published 730,184-object CPVS subset from pinned source artifacts",
-    )
-    derive.add_argument("--parent", required=True, type=Path)
-    derive.add_argument("--g-lightcurve", required=True, type=Path)
-    derive.add_argument("--r-lightcurve", required=True, type=Path)
-    derive.add_argument("--output", required=True, type=Path)
-    derive.add_argument("--parent-member")
-    derive.add_argument("--g-member")
-    derive.add_argument("--r-member")
-    derive.add_argument("--parent-evidence-sha256", required=True)
-    derive.add_argument("--code-version", default="working-tree")
 
     gate = subparsers.add_parser(
         "gate", help="Evaluate the fail-closed product release gate"
@@ -111,23 +96,6 @@ def main(argv: list[str] | None = None) -> int:
             print(f"acquisition={result.status}")
             print(f"report={report}")
             return 0 if result.status == "ACQUIRED" else 2
-
-        if args.command == "derive-730k":
-            result = derive_730k(
-                args.parent,
-                args.g_lightcurve,
-                args.r_lightcurve,
-                args.output,
-                parent_member=args.parent_member,
-                g_member=args.g_member,
-                r_member=args.r_member,
-                parent_evidence_sha256=args.parent_evidence_sha256,
-                code_version=args.code_version,
-            )
-            print(f"derived={result.output}")
-            print(f"selected_rows={result.selected_rows}")
-            print(f"selected_sha256={result.selected_sha256}")
-            return 0
 
         if args.command == "gate":
             result = write_release_gate_report(
