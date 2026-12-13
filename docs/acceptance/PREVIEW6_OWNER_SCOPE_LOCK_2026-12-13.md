@@ -1,7 +1,7 @@
 # Preview 6 owner scope lock — 2026-12-13
 
 - Authority: Project Owner
-- Controlling acceptance source: the unchanged seven-page Park worksheet AP-02-140503
+- Controlling acceptance source: the unchanged 10-page Park worksheet AP-02-140503
 - Internal traceability: WKS-01–WKS-15
 - Delivery: installable Windows application with exact-release evidence
 
