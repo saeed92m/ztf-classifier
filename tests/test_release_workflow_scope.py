@@ -1,5 +1,6 @@
 """Regression tests for the product/release evidence boundary."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -21,19 +22,36 @@ def test_heavy_scientific_acquisition_requires_explicit_scope() -> None:
         "github.event_name == 'pull_request' && "
         "startsWith(github.head_ref, 'ci/heavy/')" not in workflow
     )
-    assert (
-        workflow.count(
-            "(github.event_name == 'workflow_dispatch' && inputs.run_heavy == true) ||"
-        )
-        == 2
+    dispatch_guard = (
+        "(github.event_name == 'workflow_dispatch' && inputs.run_heavy == true) ||"
     )
+    push_guard = (
+        "startsWith(github.ref, "
+        "'refs/heads/ci/heavy/scientific-validation/')"
+    )
+    expected_heavy_jobs = (
+        "external-source-evidence",
+        "frozen-historical-reference",
+        "scheduled-scientific-validation",
+    )
+
+    assert workflow.count(dispatch_guard) == len(expected_heavy_jobs)
     heavy_push_conditions = [
-        line.strip()
-        for line in workflow.splitlines()
-        if "startsWith(github.ref, 'refs/heads/ci/heavy/scientific-validation/')"
-        in line
+        line.strip() for line in workflow.splitlines() if push_guard in line
     ]
-    assert len(heavy_push_conditions) == 2
+    assert len(heavy_push_conditions) == len(expected_heavy_jobs)
+
+    for job_name in expected_heavy_jobs:
+        job_match = re.search(
+            rf"(?ms)^  {re.escape(job_name)}:\\n"
+            rf"(.*?)(?=^  [A-Za-z0-9_-]+:\\s*$|\\Z)",
+            workflow,
+        )
+        assert job_match is not None, f"missing guarded job: {job_name}"
+        job_block = job_match.group(1)
+        assert dispatch_guard in job_block
+        assert push_guard in job_block
+
     assert "startsWith(github.ref, 'refs/heads/ci/heavy/')" not in workflow
     assert all(not line.endswith("||") for line in heavy_push_conditions)
 
