@@ -9,9 +9,9 @@ import pytest
 from ztf_classifier.application.errors import ObservationAcquisitionError
 from ztf_classifier.application.observations import ObservationService
 from ztf_classifier.io.dr24_lightcurve import (
+    PAYLOAD_COLUMNS,
     DR24LightcurveRecord,
     DR24LightcurveResult,
-    PAYLOAD_COLUMNS,
 )
 
 
