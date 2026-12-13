@@ -3,7 +3,7 @@
 **Snapshot date:** 2026-12-13  
 **Status:** PREVIEW 6 — NO-GO  
 **Repository:** https://github.com/saeed92m/ztf-classifier  
-**Acceptance source:** unchanged 10-page Park worksheet AP-02-140503, interpreted under the later Owner scope directive  
+**Acceptance source:** unchanged 10-page Park worksheet AP-02-140503, including the explicit CPVS scientific-revalidation commitment in §2-10  
 **Internal traceability:** WKS-01–WKS-15
 
 ## 1. Authority and protected baselines
@@ -17,7 +17,7 @@
 
 ## 2. Repository and release state
 
-- Verified `main` revision: `57802a32b3390d39984fd112013b6ef8b0e63fbf`.
+- Verified `main` revision: `e355a74f91ae9a01721d68163b018d814d2e8226` (PR #408 merged). All six main-commit workflows passed: CI, CodeQL, Scientific Validation contract, Product Scope Audit, DR24 Workbench UI Contract, and Windows Desktop Preview Build.
 - Latest published desktop pre-release: `desktop-v0.1.0-preview.5`, published 2026-11-27.
 - Latest Python package release: `v1.0.1`, published 2026-10-07.
 - Preview 6 has no published release or public installer asset.
@@ -30,7 +30,7 @@
 | WKS-01 — ZTF DR24 light-curve ingestion | PARTIAL | The bounded retrieval in [run 48894577747](https://github.com/saeed92m/ztf-classifier/actions/runs/48894577747) returned 200/200 OIDs and 21,365 epoch rows across 20 successful batches; no OIDs were missing and no batch failed. The downloaded artifact (ID 16585553685) was independently hashed and audited in [the artifact report](scientific/evidence/DR24_200_OID_FULL_LIGHTCURVE_QC_ARTIFACT_AUDIT_2026-12-13.md). Its code revision differs from PR #402 head. In [run 48974341079](https://github.com/saeed92m/ztf-classifier/actions/runs/48974341079), the live retrieval job was SKIPPED. Source reads were not atomic, so this is supporting evidence, not exact-head acceptance. The acquisition job ran for 91.15 minutes; do not repeat it without explicit owner approval for the Actions budget. |
 | WKS-02 — labelled public data and traceable data management | BLOCKED | No approved, pinned, rights-reviewed labelled cohort with complete label provenance, source identity handling and leakage-safe splits is accepted. PRs #388 and #389 remain Draft. |
 | WKS-03 — preprocessing and quality control | PARTIAL | The 200-OID diagnostic QC report covered 21,365 rows: no missing/zero-epoch OIDs, epoch-count mismatches, filtercode/filterid mismatches, duplicate HMJD values, non-finite HMJD/mag/magerr values or non-positive magnitude errors. It recorded 19,720 zero-flag rows and 1,645 non-zero-flag rows, but performed no row filtering. The run is not exact-head evidence and does not approve a production QC policy. |
-| WKS-04 — scientific feature engineering | PARTIAL | The separate 56-slot DR24-native schema is experimental. PR #408 separates raw acquisition provenance from feature-QC provenance; its recorded checks passed. PR #409 records cross-runtime feature-output hash differences; the root cause is not established. Do not change algorithms or weaken tolerances without evidence. |
+| WKS-04 — scientific feature engineering | PARTIAL | The separate 56-slot DR24-native schema is experimental. PR #408 is merged and separates raw acquisition provenance from feature-QC provenance; its exact-head checks and six main-commit workflows passed. PR #409 records cross-runtime feature-output hash differences; the root cause is not established. Do not change algorithms or weaken tolerances without evidence. |
 | WKS-05 — XGBoost/LightGBM classification and initial evaluation | BLOCKED | No accepted DR24 training cohort or reproducible XGBoost/LightGBM comparison on that cohort is evidenced. Existing exploratory experiments do not establish this claim. |
 | WKS-06 — calibrated confidence and uncertainty | NOT VERIFIED | No accepted Preview 6 model has a verified calibration report tied to a pinned calibration split. |
 | WKS-07 — abstention | NOT VERIFIED | No accepted end-to-end abstention policy with coverage/risk evidence is demonstrated in the installed application. |
@@ -43,7 +43,13 @@
 | WKS-14 — four phases and six-month delivery plan | DOCUMENTARY — INCOMPLETE | The four phases and submitted durations are known. Map planned outputs to actual artifacts, completion status and deviations. Do not fill the blank month grid with invented dates. |
 | WKS-15 — documentation and commercialization preparation | PARTIAL | User and developer documentation exists. Limited Park evaluation terms, third-party rights review and complete handover/commercialization evidence remain open. Issue #293 is open. |
 
-No overall percentage is reported. The 15 claims have different evidence requirements and are not a valid unweighted progress denominator.
+No overall percentage is reported. The 15 claims have different evidence requirements and are not a valid unweighted progress denominator. Separately, worksheet §2-10 CPVS scientific revalidation remains OPEN / NOT_PROVEN under Issue #170. It is not automatically one of the WKS aliases, but it is a required scientific-completion commitment and must appear in overall readiness and handover.
+
+## 3A. Cross-cutting scientific commitment from worksheet §2-10
+
+**CPVS membership revalidation: OPEN / NOT_PROVEN.** Worksheet section 2-10, item 5, explicitly requires the discrepancy between the reconstructed candidate set and the published CPVS reference to be followed as scientific revalidation until its cause is determined. This is not automatically one of WKS-01–WKS-15 and is not part of the DR24 product runtime path. It remains a required scientific-completion commitment. Track it in [Issue #170](https://github.com/saeed92m/ztf-classifier/issues/170), the overall scientific risk register, and final handover.
+
+Historical counts (781,602 parent objects; 730,184 published references; 741,786 reconstructed candidates; 11,602 candidate-only; zero reference-only) are **not current verified results**. Reverify the exact source artifacts, dataset versions, full object-level IDs, schemas and hashes before reporting these figures as current. Required evidence includes the fixed 100-object diagnostic, a predeclared 1,000-object sample from the full parent including members and non-members, full false-positive/false-negative accounting, traceability to source records, review of the 55 control objects, 45 residual groups and MGPR/photometry lineage, and a source-backed root-cause analysis. Do not promote the four-field or per-band-count hypotheses to production rules. Do not place CPVS candidates in the WKS-02 labelled cohort or change production selectors.
 
 ## 4. Current open pull requests
 
@@ -51,9 +57,9 @@ No overall percentage is reported. The 15 claims have different evidence require
 |---|---|---|---|
 | [#402](https://github.com/saeed92m/ztf-classifier/pull/402) | WKS-01 deterministic DR24 sample, QC and bounded retrieval | OPEN / DRAFT; CI, sample-definition check, Scientific Validation, CodeQL, Product Scope and UI Contract passed | The live DR24 sample-build/retrieval job was SKIPPED. Separate run [48894577747](https://github.com/saeed92m/ztf-classifier/actions/runs/48894577747) returned 200/200 OIDs and 21,365 epochs on a different commit; see the linked artifact audit. This is supporting evidence only. |
 | [#406](https://github.com/saeed92m/ztf-classifier/pull/406) | Full worksheet Windows build profile | OPEN / DRAFT; CI, Scientific Validation, CodeQL, Product Scope and Windows build passed | Hosted install/launch/uninstall smoke passed; publication job skipped. This is not owner clean-machine acceptance. |
-| [#408](https://github.com/saeed92m/ztf-classifier/pull/408) | Separate raw acquisition and feature-QC provenance | OPEN / DRAFT; all recorded checks passed | Engineering evidence only; not merged into main. |
+| [#408](https://github.com/saeed92m/ztf-classifier/pull/408) | Separate raw acquisition and feature-QC provenance | MERGED to main as `e355a74f91ae9a01721d68163b018d814d2e8226` | Exact-head tests and Windows smoke passed; all six workflows on the merge commit passed. This is provenance engineering, not scientific acceptance. |
 | [#409](https://github.com/saeed92m/ztf-classifier/pull/409) | Cross-runtime feature-output reproducibility diagnostic | OPEN / DRAFT; CI, Scientific Validation, CodeQL and Product Scope passed | Numerical differences are recorded; the underlying runtime/math-library cause remains unresolved. |
-| [#410](https://github.com/saeed92m/ztf-classifier/pull/410) | Owner scope and documentation synchronization | OPEN / DRAFT; latest observed checks were still running or queued | Not merged. Recheck all latest-head workflows before treating this synchronization as complete. |
+| [#410](https://github.com/saeed92m/ztf-classifier/pull/410) | Owner scope and documentation synchronization | OPEN / DRAFT; exact-head CI and Windows checks were running at the latest snapshot | Not merged. Recheck workflows against the current head after all scope-document corrections. |
 | [#388](https://github.com/saeed92m/ztf-classifier/pull/388) and [#389](https://github.com/saeed92m/ztf-classifier/pull/389) | WKS-02 source identity/provenance and rights register | OPEN / DRAFT | Required input to labelled-cohort approval; neither PR alone approves the cohort. |
 
 ## 5. Verified Windows build evidence
