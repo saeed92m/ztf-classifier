@@ -908,8 +908,6 @@ def create_app(
             blockers=result["blockers"],
             required_checks=result["required_checks"],
             product_gate=result["product_gate"],
-            external_reproduction=result["external_reproduction"],
-            external_blockers=result["external_blockers"],
             source_probe=source_probe,
             interpretation=result["interpretation"],
         )
