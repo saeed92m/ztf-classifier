@@ -155,7 +155,10 @@ def test_desktop_theme_and_sidebar_contracts_cover_light_mode() -> None:
     assert "overflow-y: auto" in styles.text
     assert "height: calc(100vh - 78px)" in styles.text
     assert script.status_code == 200
-    assert 'window.matchMedia("(prefers-color-scheme: light)").addEventListener("change"' in script.text
+    assert (
+        'window.matchMedia("(prefers-color-scheme: light)").addEventListener("change"'
+        in script.text
+    )
 
 
 def test_desktop_updater_compares_installed_version_without_claiming_unknown_as_current() -> None:
