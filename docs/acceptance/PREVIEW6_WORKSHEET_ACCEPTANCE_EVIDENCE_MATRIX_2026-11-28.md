@@ -8,7 +8,7 @@
 
 ## Binding decision
 
-The former external catalogue-membership reconstruction research line is discontinued. Its candidate-set comparison is discarded from active project work. Do not resume, reproduce, investigate, or report it as a current task.
+A separate historical research line is discontinued. It is outside the current product scope and must not be resumed, reproduced, investigated, or reported as a current task.
 
 It is not a Preview 6 requirement, blocker, acceptance criterion, CI dependency, test, dashboard item, report item, release-note item, installer item, Park demonstration item, handover item, or progress denominator. Do not ask the Project Owner to revisit it.
 
@@ -19,7 +19,7 @@ Historical records remain only where needed for repository audit history. They d
 - AP-02-140503 is the only acceptance basis. WKS identifiers are internal traceability aliases, not text printed in the submitted worksheet.
 - WKS-01–WKS-13 and WKS-15 require working product behavior and inspectable evidence tied to the exact release commit.
 - WKS-14 is a documentary crosswalk to the four submitted phases, their durations, budgets, outputs, and actual deviations. Do not invent dates or fill the blank month grid.
-- WKS-02 still requires a lawful, pinned, traceable labelled dataset, explicit label provenance, source identity handling, and leakage-safe splits. This requirement does not create any separate catalogue-membership reconstruction task.
+- WKS-02 still requires a lawful, pinned, traceable labelled dataset, explicit label provenance, source identity handling, and leakage-safe splits. This requirement does not create any separate historical research task.
 - Preserve the frozen v0.2.0 baseline, published Preview 5, and the Preview 5.5 release artifact. This Owner directive authorizes removal of only the retired dashboard panel from the unreleased Preview 6 branch; no broader UI/UX redesign is included. Do not weaken scientific criteria or claim unsupported results.
 - A skipped or unrun check is NOT RUN / NOT VERIFIED, never PASS.
 - Preview 6 remains NO-GO until all applicable worksheet claims pass with exact-release evidence and the clean Windows owner test is recorded.
@@ -147,7 +147,7 @@ These blockers must be resolved with evidence. Do not lower acceptance criteria 
 - This matrix uses the Park acceptance worksheet as the controlling source. The separate technical dossier must not be silently merged into worksheet acceptance claims.
 - The worksheet does not state a 100,000-light-curve minimum. Do not mark such a target as a worksheet gate.
 - The worksheet does not name StarEmbed or immutable historical ALeRCE verification as specific release gates. General labelled-data and independent-evaluation requirements still apply.
-- External catalogue-membership reconstruction is retired from active work by the Project Owner. It is not a Preview 6 requirement, blocker, acceptance criterion, test dependency, report item, or progress denominator.
+- The discontinued historical research line is retired from active work by the Project Owner. It is not a Preview 6 requirement, blocker, acceptance criterion, test dependency, report item, or progress denominator.
 - DR24 raw retrieval alone is not evidence of successful model training, classification, calibration, anomaly detection or independent validation.
 - The Windows installer is the Founder-selected delivery format. It does not reduce the scientific or product scope in the worksheet.
 
