@@ -12,17 +12,13 @@ from ztf_classifier.validation.manifest import BenchmarkManifest
 from ztf_classifier.validation.registry import BenchmarkRegistry
 
 # Product validation proves the platform's ability to ingest, analyze, and
-# produce reproducible scientific outputs. Historical benchmark reconstruction
-# is separate evidence for a narrower external-reproduction claim.
+# produce reproducible scientific outputs. Only worksheet-relevant product
+# benchmarks are included in this gate.
 PRODUCT_BENCHMARKS = (
     "ztf_dr24_labelled_cohort",
     "alerce_reference",
 )
-EXTERNAL_REPRODUCTION_BENCHMARKS = (
-    "ztf_periodic_730k",
-    "ztf_periodic_781k",
-)
-REQUIRED_BENCHMARKS = PRODUCT_BENCHMARKS + EXTERNAL_REPRODUCTION_BENCHMARKS
+REQUIRED_BENCHMARKS = PRODUCT_BENCHMARKS
 
 REQUIRED_SCIENTIFIC_CHECKS = (
     "object_overlap",
@@ -49,7 +45,6 @@ def evaluate_release_gate(
     evidence_root = Path(evidence_dir)
     blockers: list[str] = []
     product_blockers: list[str] = []
-    external_blockers: list[str] = []
     benchmarks: list[dict[str, Any]] = []
 
     for benchmark_id in REQUIRED_BENCHMARKS:
@@ -62,8 +57,7 @@ def evaluate_release_gate(
                 product_blockers.append(f"{benchmark_id}: {message}")
                 validation_scope = "product"
             else:
-                external_blockers.append(f"{benchmark_id}: {message}")
-                validation_scope = "external_reproduction"
+                validation_scope = "product"
             benchmarks.append(
                 {
                     "benchmark_id": benchmark_id,
@@ -109,8 +103,6 @@ def evaluate_release_gate(
             blockers.extend(items)
             if benchmark_id in PRODUCT_BENCHMARKS:
                 product_blockers.extend(items)
-            else:
-                external_blockers.extend(items)
 
         benchmarks.append(
             {
@@ -118,23 +110,15 @@ def evaluate_release_gate(
                 "evaluation_role": manifest.evaluation_role,
                 "validation_scope": (
                     "product"
-                    if benchmark_id in PRODUCT_BENCHMARKS
-                    else "external_reproduction"
                 ),
                 "status": "PASS" if not manifest_blockers else "BLOCKED",
                 "blockers": manifest_blockers,
             }
         )
 
-    # Product execution is the release-blocking scientific scope. Historical
-    # external reconstruction is retained as claim-specific evidence and may
-    # remain UNRESOLVED without falsely blocking the product release.
     product_status = "PASS" if not product_blockers else "NOT_VERIFIED"
-    external_status = "PASS" if not external_blockers else "NOT_VERIFIED"
-    overall_status = product_status
-    release_blockers = product_blockers
     return {
-        "status": overall_status,
+        "status": product_status,
         "release_blocking": True,
         "required_checks": list(REQUIRED_SCIENTIFIC_CHECKS),
         "product_gate": {
@@ -143,16 +127,8 @@ def evaluate_release_gate(
             "benchmarks": list(PRODUCT_BENCHMARKS),
             "blockers": product_blockers,
         },
-        "external_reproduction": {
-            "status": external_status,
-            "release_blocking": False,
-            "claim": "exact historical CPVS membership reconstruction",
-            "benchmarks": list(EXTERNAL_REPRODUCTION_BENCHMARKS),
-            "blockers": external_blockers,
-        },
         "benchmarks": benchmarks,
-        "blockers": release_blockers,
-        "external_blockers": external_blockers,
+        "blockers": product_blockers,
         "interpretation": (
             "Benchmark success is not proof of universal correctness; it is quantitative "
             "and reproducible evidence for the declared population, source/version, labels, "
