@@ -1,6 +1,6 @@
 ## Owner scope lock — 2026-12-13
 
-The only active delivery target is Preview 6 against AP-02-140503 (internal WKS-01–WKS-15). The retired external catalogue-membership reconstruction is not an active task, blocker, acceptance gate, or progress denominator. A superseded research sentence in the unchanged worksheet section 2-10 creates no separate WKS claim or active task. Every active roadmap item must map directly to a WKS claim or a verified release-safety requirement. See [the binding scope record](../acceptance/PREVIEW6_OWNER_SCOPE_LOCK_2026-12-13.md).
+The only active delivery target is Preview 6 against AP-02-140503 (internal WKS-01–WKS-15). The discontinued historical research line is not an active task, blocker, acceptance gate, or progress denominator. A superseded research sentence in the unchanged worksheet section 2-10 creates no separate WKS claim or active task. Every active roadmap item must map directly to a WKS claim or a verified release-safety requirement. See [the binding scope record](../acceptance/PREVIEW6_OWNER_SCOPE_LOCK_2026-12-13.md).
 
 # ZTF Classifier — Roadmap
 
