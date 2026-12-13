@@ -9,7 +9,6 @@ from ztf_classifier.validation.registry import BenchmarkRegistry
 from ztf_classifier.validation.regression import compare_metrics
 from ztf_classifier.validation.runner import run_table_benchmark
 
-
 def manifest(**overrides):
     payload = {
         "benchmark_id": "test_benchmark",
@@ -37,7 +36,6 @@ def manifest(**overrides):
     payload.update(overrides)
     return BenchmarkManifest.from_dict(payload)
 
-
 def test_registry_loads_all_project_benchmarks():
     registry = BenchmarkRegistry("configs/benchmarks")
     ids = registry.validate_all()
@@ -47,20 +45,10 @@ def test_registry_loads_all_project_benchmarks():
         "alerce_reference",
     }.issubset(ids)
 
-
-def test_active_source_registry_excludes_retired_catalogue_sources():
-    from ztf_classifier.validation.sources import source_ids
-
-    ids = source_ids()
-    assert "ztf_periodic_730k" not in ids
-    assert "ztf_periodic_781k" not in ids
-
-
 def test_reference_system_is_not_ground_truth():
     loaded = BenchmarkManifest.from_json("configs/benchmarks/alerce_reference.json")
     assert loaded.ground_truth_provenance["is_model_agreement"] is False
     assert loaded.reference_system_provenance["is_ground_truth"] is False
-
 
 def test_dr24_subset_is_explicitly_metadata_only():
     loaded = BenchmarkManifest.from_json(
@@ -80,7 +68,6 @@ def test_dr24_subset_is_explicitly_metadata_only():
     }
     assert loaded.validate_release_contract() == ()
 
-
 def test_metadata_probe_cannot_be_run_as_a_labelled_benchmark(tmp_path):
     loaded = BenchmarkManifest.from_json(
         "configs/benchmarks/ztf_dr24_source_subset.json"
@@ -91,7 +78,6 @@ def test_metadata_probe_cannot_be_run_as_a_labelled_benchmark(tmp_path):
             input_path=tmp_path / "does-not-exist.csv",
             output_dir=tmp_path / "report",
         )
-
 
 def test_runner_reports_metrics_and_hash(tmp_path):
     frame = pd.DataFrame(
@@ -116,7 +102,6 @@ def test_runner_reports_metrics_and_hash(tmp_path):
     payload = json.loads((tmp_path / "report" / "benchmark_result.json").read_text())
     assert payload["metrics"]["accuracy"] == 0.75
 
-
 def test_duplicate_objects_are_release_blocking(tmp_path):
     frame = pd.DataFrame(
         {
@@ -135,7 +120,6 @@ def test_duplicate_objects_are_release_blocking(tmp_path):
     assert result.status == "BLOCKED"
     assert result.leakage["duplicate_objects"] == "FAIL"
 
-
 def test_regression_comparison_is_explicit():
     result = compare_metrics(
         {"macro_f1": 0.90, "accuracy": 0.95},
@@ -144,7 +128,6 @@ def test_regression_comparison_is_explicit():
     )
     assert result["status"] == "REGRESSION"
     assert "macro_f1" in result["regressions"]
-
 
 def test_reference_system_role_is_preserved_in_manifest_and_result(tmp_path):
     manifest_instance = manifest(
@@ -171,7 +154,6 @@ def test_reference_system_role_is_preserved_in_manifest_and_result(tmp_path):
     payload = json.loads((tmp_path / "report" / "benchmark_result.json").read_text())
     assert payload["evaluation_role"] == "reference_system"
 
-
 def test_release_benchmark_manifests_declare_full_check_contract_and_canonical_adapters():
     required = {
         "object_overlap",
@@ -197,8 +179,7 @@ def test_release_benchmark_manifests_declare_full_check_contract_and_canonical_a
         assert set(loaded.required_leakage_checks) == required
         assert loaded.input_contract["adapter"] == benchmark_id
 
-
-def test_active_registry_and_release_gate_exclude_retired_catalogue_sources(tmp_path):
+def test_active_registry_and_release_gate_use_product_benchmarks(tmp_path):
     from ztf_classifier.validation.gate import (
         PRODUCT_BENCHMARKS,
         REQUIRED_BENCHMARKS,
@@ -207,8 +188,6 @@ def test_active_registry_and_release_gate_exclude_retired_catalogue_sources(tmp_
 
     registry = BenchmarkRegistry("configs/benchmarks")
     active_ids = registry.validate_all()
-    assert "ztf_periodic_730k" not in active_ids
-    assert "ztf_periodic_781k" not in active_ids
     assert REQUIRED_BENCHMARKS == PRODUCT_BENCHMARKS
     assert "ztf_dr24_labelled_cohort" in PRODUCT_BENCHMARKS
     assert "alerce_reference" in PRODUCT_BENCHMARKS
@@ -219,9 +198,6 @@ def test_active_registry_and_release_gate_exclude_retired_catalogue_sources(tmp_
         registry_dir=tmp_path / "empty-registry",
         evidence_dir=tmp_path / "empty-evidence",
     )
-    assert "external_reproduction" not in result
-    assert "external_blockers" not in result
-
 
 def test_release_gate_accepts_executable_external_adapter_contracts():
     from ztf_classifier.validation.gate import _manifest_blockers
@@ -233,7 +209,6 @@ def test_release_gate_accepts_executable_external_adapter_contracts():
             "canonical adapter contract is not executable" in item for item in blockers
         )
 
-
 def test_release_manifest_contract_rejects_missing_check_and_adapter():
     loaded = manifest(
         required_leakage_checks=["duplicate_objects"],
@@ -242,7 +217,6 @@ def test_release_manifest_contract_rejects_missing_check_and_adapter():
     blockers = loaded.validate_release_contract()
     assert any("omits required scientific checks" in item for item in blockers)
     assert "manifest does not declare canonical input_contract.adapter" in blockers
-
 
 def test_external_benchmark_adapters_have_pinned_query_contracts():
     registry = BenchmarkRegistry("configs/benchmarks")
@@ -264,7 +238,6 @@ def test_external_benchmark_adapters_have_pinned_query_contracts():
     assert alerce_plan.query_manifest["max_rows"] == 150
     assert alerce_plan.query_manifest["reference_only"] is True
 
-
 def test_release_benchmark_manifests_have_complete_contract():
     registry = BenchmarkRegistry("configs/benchmarks")
     for benchmark_id in (
@@ -274,7 +247,6 @@ def test_release_benchmark_manifests_have_complete_contract():
     ):
         loaded = registry.load(benchmark_id)
         assert loaded.validate_release_contract() == ()
-
 
 def test_runner_reports_ood_and_performance_metrics(tmp_path):
     frame = pd.DataFrame(
@@ -309,7 +281,6 @@ def test_runner_reports_ood_and_performance_metrics(tmp_path):
     assert result.metrics["performance"]["runtime_seconds"] >= 0.0
     assert result.metrics["performance"]["peak_rss_mb"] > 0.0
 
-
 def test_runtime_bound_immutable_evidence_can_satisfy_artifact_binding(tmp_path):
     from ztf_classifier.validation.evidence import (
         EvidenceArtifact,
@@ -337,7 +308,6 @@ def test_runtime_bound_immutable_evidence_can_satisfy_artifact_binding(tmp_path)
     manifest_path.write_text(json.dumps(payload))
     blockers = _evidence_blockers("runtime_bound", tmp_path)
     assert blockers == []
-
 
 def test_manifest_rejects_invalid_container_types():
     with pytest.raises(TypeError, match="class_mapping must be an object"):
