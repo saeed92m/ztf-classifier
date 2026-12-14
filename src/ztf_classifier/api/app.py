@@ -1075,14 +1075,20 @@ def create_app(
             from ztf_classifier.validation.source_probe import run as run_source_probe
 
             report = run_source_probe(output_path)
-            if not isinstance(report, dict) or not isinstance(report.get("sources"), list):
+            if not isinstance(report, dict) or not isinstance(
+                report.get("sources"), list
+            ):
                 raise ValueError("source probe returned an invalid report")
             with source_probe_state_lock:
                 source_probe_state.update({"status": "SUCCEEDED", "job_id": job_id})
         except (OSError, RuntimeError, TypeError, ValueError) as exc:
             with source_probe_state_lock:
                 source_probe_state.update(
-                    {"status": "FAILED", "job_id": job_id, "error_code": "source_probe_failed"}
+                    {
+                        "status": "FAILED",
+                        "job_id": job_id,
+                        "error_code": "source_probe_failed",
+                    }
                 )
             raise ApiContractError(
                 "scientific_source_probe_failed",
