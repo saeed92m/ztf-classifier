@@ -951,3 +951,34 @@ def test_scientific_source_probe_failure_is_reported(tmp_path: Path, monkeypatch
     assert status.status_code == 200
     assert status.json()["status"] == "FAILED"
     assert status.json()["error_code"] == "source_probe_failed"
+
+def test_scientific_source_probe_status_rejects_incomplete_persisted_report(
+    tmp_path: Path,
+) -> None:
+    import json
+
+    evidence_dir = tmp_path / "evidence"
+    evidence_dir.mkdir()
+    (evidence_dir / "source_probe.json").write_text(
+        json.dumps(
+            {
+                "active_source_ids": ["ztf_dr24_source_subset"],
+                "sources": [
+                    {"source_id": "ztf_dr24_source_subset", "status": "REACHABLE"}
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    client = TestClient(
+        create_app(
+            ApiSettings(
+                scientific_registry_dir=Path("configs/benchmarks"),
+                scientific_evidence_dir=evidence_dir,
+            )
+        )
+    )
+    response = client.get("/v1/scientific-validation/source-probe")
+    assert response.status_code == 200
+    assert response.json()["status"] == "INVALID_EVIDENCE"
+    assert response.json()["error_code"] == "invalid_source_probe_report"
