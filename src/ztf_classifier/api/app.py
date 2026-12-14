@@ -1005,8 +1005,24 @@ def create_app(
             }
 
         sources = [item for item in report["sources"] if isinstance(item, dict)]
+        expected_source_ids = {"ztf_dr24_source_subset", "alerce_reference"}
+        source_ids = [item.get("source_id") for item in sources]
+        allowed_statuses = {"REACHABLE", "UNREACHABLE", "HTTP_ERROR"}
+        if (
+            len(sources) != len(expected_source_ids)
+            or set(source_ids) != expected_source_ids
+            or any(item.get("status") not in allowed_statuses for item in sources)
+        ):
+            return {
+                "status": "INVALID_EVIDENCE",
+                "job_id": state.get("job_id"),
+                "output_path": str(output_path.resolve()),
+                "evidence_exists": True,
+                "error_code": "invalid_source_probe_report",
+            }
+
         reachable = sum(item.get("status") == "REACHABLE" for item in sources)
-        if sources and reachable == len(sources):
+        if reachable == len(sources):
             source_status = "REACHABLE"
         elif reachable == 0:
             source_status = "UNREACHABLE"
