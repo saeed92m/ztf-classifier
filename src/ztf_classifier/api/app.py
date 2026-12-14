@@ -8,10 +8,10 @@ import logging
 import platform
 import secrets
 import tempfile
-from threading import Lock
 from functools import lru_cache
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
+from threading import Lock
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
