@@ -80,6 +80,12 @@ def test_workbench_exposes_scientific_validation_dashboard() -> None:
     assert "Scientific Validation" in page.text
     assert script.status_code == 200
     assert "/v1/scientific-validation" in script.text
+    assert "/v1/scientific-validation/source-probe" in script.text
+    assert "Run source probe" in script.text
+    assert "QUEUED" in script.text
+    assert "RUNNING" in script.text
+    assert "SUCCEEDED" in script.text
+    assert "FAILED" in script.text
 
 
 def test_desktop_mission_control_opens_the_selected_saved_result() -> None:
