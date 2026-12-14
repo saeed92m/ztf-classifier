@@ -8,7 +8,7 @@ This file prepares the Preview 6 release workflow. It is not an authorization to
 
 Preview 6 is an evaluation candidate for the Windows desktop application. It adds an experimental source-native DR24 feature-analysis action. It does not claim that the Park scientific acceptance worksheet is complete.
 
-**Superseding scope decision (2026-12-01):** Preview 6 is a Phase 1 feature-analysis demonstrator. It claims only WKS-01, WKS-03, WKS-04, WKS-11, WKS-12, WKS-13 and WKS-15. WKS-02, WKS-05–WKS-10 and WKS-14 remain in the development plan under worksheet Section 2-10. This supersedes older wording in this file that required all 15 WKS items to be PASS. It does not mark development-plan items as PASS. See [Preview 6 Release Scope Decision](../../docs/acceptance/PREVIEW6_RELEASE_SCOPE_DECISION_2026-12-01.md).
+**Controlling acceptance decision (2026-12-02):** The full AP-02-140503 worksheet is the Preview 6 acceptance target. All 15 mapped items, WKS-01 through WKS-15, remain in the acceptance ledger. The Phase 1-only scope decision dated 2026-12-01 is historical and is superseded by the full worksheet target. This draft does not mark any WKS item PASS. See [Full Worksheet Acceptance Target](../../docs/acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md).
 
 ## Changes
 

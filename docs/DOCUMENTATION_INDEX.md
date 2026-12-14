@@ -11,6 +11,11 @@
 - [Park Preview 6 Roadmap](roadmap/PLATFORM_EXPANSION_ROADMAP.md) — active acceptance path and deferred strategic work.
 - [Think Tank Session 14](THINK_TANK_SESSION_2026-11-29_DOCUMENTATION_AND_SCOPE_REVIEW.md) — simulated 16-seat review and Red Team findings.
 
+## Preview 6 worksheet crosswalks
+
+- [WKS-14 phase-to-evidence crosswalk](acceptance/PREVIEW6_WKS14_PHASE_CROSSWALK_2026-12-06.md) — original four phases, stated durations/budgets/outputs and current evidence.
+- [WKS-15 documentation and commercialization crosswalk](acceptance/PREVIEW6_WKS15_DOCUMENTATION_AND_COMMERCIALIZATION_CROSSWALK_2026-12-06.md) — documentation inventory, rights/distribution status and registration/commercialization preparation gaps.
+
 ## Scientific contracts
 
 - [Model Card](MODEL_CARD.md)
