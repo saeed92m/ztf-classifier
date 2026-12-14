@@ -142,7 +142,9 @@ def test_desktop_updater_uses_authenticated_local_api_and_defaults_to_stable() -
     assert script.status_code == 200
     assert "/v1/desktop/releases?channel=" in script.text
     assert "/v1/desktop/releases/" in script.text
-    assert 'localStorage.getItem(KEY) === "preview" ? "preview" : "stable"' in script.text
+    assert (
+        'localStorage.getItem(KEY) === "preview" ? "preview" : "stable"' in script.text
+    )
     assert "api.github.com" not in script.text
     assert 'crypto.subtle.digest("SHA-256"' in script.text
 
@@ -159,10 +161,15 @@ def test_desktop_theme_and_sidebar_contracts_cover_light_mode() -> None:
     assert "overflow-y: auto" in styles.text
     assert "height: calc(100vh - 78px)" in styles.text
     assert script.status_code == 200
-    assert 'window.matchMedia("(prefers-color-scheme: light)").addEventListener("change"' in script.text
+    assert (
+        'window.matchMedia("(prefers-color-scheme: light)").addEventListener("change"'
+        in script.text
+    )
 
 
-def test_desktop_updater_compares_installed_version_without_claiming_unknown_as_current() -> None:
+def test_desktop_updater_compares_installed_version_without_claiming_unknown_as_current() -> (
+    None
+):
     client = TestClient(create_app())
     script = client.get("/workbench/desktop-updater.js")
 
@@ -183,33 +190,44 @@ def test_desktop_release_api_filters_stable_and_preview_installers(monkeypatch) 
     import ztf_classifier.api.app as api_module
 
     digest = "sha256:" + ("a" * 64)
-    def release(tag: str, prerelease: bool, name: str = "ZTF-Classifier-Setup.exe"):
+    def release(
+        tag: str, prerelease: bool, name: str = "ZTF-Classifier-Setup.exe"
+    ):
         return {
             "tag_name": tag,
             "draft": False,
             "prerelease": prerelease,
             "published_at": "2026-11-27T08:00:00Z",
             "body": "Release notes",
-            "assets": [{
-                "name": name,
-                "size": 1024,
-                "digest": digest,
-                "browser_download_url": (
-                    "https://github.com/saeed92m/ztf-classifier/releases/download/"
-                    + tag + "/" + name
-                ),
-            }],
+            "assets": [
+                {
+                    "name": name,
+                    "size": 1024,
+                    "digest": digest,
+                    "browser_download_url": (
+                        "https://github.com/saeed92m/ztf-classifier/releases/download/"
+                        + tag
+                        + "/"
+                        + name
+                    ),
+                }
+            ],
         }
 
     payload = [
         release("v4.0.0-preview.1", True),
         release("v3.0.0", False),
         release("v2.0.0", False, "ztf_classifier.whl"),
-        {**release("v1.0.0", False), "assets": [{
-            "name": "ZTF-Classifier-Setup.exe",
-            "size": 1024,
-            "browser_download_url": "https://github.com/saeed92m/ztf-classifier/releases/download/v1.0.0/setup.exe",
-        }]},
+        {
+            **release("v1.0.0", False),
+            "assets": [
+                {
+                    "name": "ZTF-Classifier-Setup.exe",
+                    "size": 1024,
+                    "browser_download_url": "https://github.com/saeed92m/ztf-classifier/releases/download/v1.0.0/setup.exe",
+                }
+            ],
+        },
     ]
 
     class FakeResponse:
@@ -217,6 +235,7 @@ def test_desktop_release_api_filters_stable_and_preview_installers(monkeypatch) 
             return self
         def __exit__(self, *_args):
             return None
+
         def read(self):
             return json.dumps(payload).encode("utf-8")
 
@@ -259,19 +278,23 @@ def _exercise_desktop_installer_download(
         "https://github.com/saeed92m/ztf-classifier/releases/download/"
         "v3.0.0/ZTF-Classifier-Setup.exe"
     )
-    release_payload = [{
-        "tag_name": "v3.0.0",
-        "draft": False,
-        "prerelease": False,
-        "published_at": "2026-11-27T08:00:00Z",
-        "body": "Release notes",
-        "assets": [{
-            "name": "ZTF-Classifier-Setup.exe",
-            "size": published_size,
-            "digest": published_digest,
-            "browser_download_url": asset_url,
-        }],
-    }]
+    release_payload = [
+        {
+            "tag_name": "v3.0.0",
+            "draft": False,
+            "prerelease": False,
+            "published_at": "2026-11-27T08:00:00Z",
+            "body": "Release notes",
+            "assets": [
+                {
+                    "name": "ZTF-Classifier-Setup.exe",
+                    "size": published_size,
+                    "digest": published_digest,
+                    "browser_download_url": asset_url,
+                }
+            ],
+        }
+    ]
 
     class FakeResponse:
         def __init__(self, data: bytes, url: str | None = None):
@@ -314,9 +337,7 @@ def _exercise_desktop_installer_download(
         "NamedTemporaryFile",
         named_temporary_file,
     )
-    response = TestClient(create_app()).get(
-        "/v1/desktop/releases/v3.0.0/installer"
-    )
+    response = TestClient(create_app()).get("/v1/desktop/releases/v3.0.0/installer")
     return response, tmp_path
 
 
@@ -443,16 +464,24 @@ def test_desktop_dr24_failure_and_scientific_gate_are_explicit() -> None:
     assert script.status_code == 200
     assert styles.status_code == 200
     assert validation.status_code == 200
-    navigation = script.text.split("const desktopNavigationOrder = [", 1)[1].split("];", 1)[0]
+    navigation = script.text.split("const desktopNavigationOrder = [", 1)[1].split(
+        "];", 1
+    )[0]
     assert navigation.index('"workspaces"') < navigation.index('"dr24"')
     assert 'class="secondary-button dr24-export-button"' in script.text
     assert "error.requestId" in script.text
     assert "missing_oids: null" in script.text
     assert "Missing OIDs are unknown" in script.text
-    assert "const hasReturnedRecords = records.length > 0 && returned.length > 0;" in script.text
-    assert "if (currentExportButton) currentExportButton.disabled = !hasReturnedRecords;" in script.text
+    assert (
+        "const hasReturnedRecords = records.length > 0 && returned.length > 0;"
+        in script.text
+    )
+    assert (
+        "if (currentExportButton) currentExportButton.disabled = !hasReturnedRecords;"
+        in script.text
+    )
     assert "Previous successful result for OIDs " in script.text
-    assert 'Boolean(desktopRawExport?.source_payload?.records?.length)' in script.text
+    assert "Boolean(desktopRawExport?.source_payload?.records?.length)" in script.text
     assert "No returned records · export unavailable." in script.text
     assert "Product validation gate" in script.text
     assert "External reproduction evidence" in script.text
@@ -461,16 +490,21 @@ def test_desktop_dr24_failure_and_scientific_gate_are_explicit() -> None:
     assert "#dr24ExportButton:disabled" in styles.text
 
 
-def test_desktop_dr24_session_is_retained_across_navigation_and_scoped_to_workspace() -> None:
+def test_desktop_dr24_session_is_retained_across_navigation_and_scoped_to_workspace() -> (
+    None
+):
     client = TestClient(create_app())
     script = client.get("/workbench/app.js")
 
     assert script.status_code == 200
     assert "const desktopDr24Sessions = new Map();" in script.text
     assert "function activateDesktopDr24Session(workspaceId)" in script.text
-    assert 'await syncDesktopDr24Session();' in script.text
+    assert "await syncDesktopDr24Session();" in script.text
     assert "targetSession.resultsHtml = resultsHtml;" in script.text
-    assert "targetSession.provenanceText = JSON.stringify(provenance, null, 2);" in script.text
+    assert (
+        "targetSession.provenanceText = JSON.stringify(provenance, null, 2);"
+        in script.text
+    )
     assert "const targetWorkspaceId = desktopActiveWorkspaceId;" in script.text
     assert "const targetSession = session;" in script.text
     assert "targetSession !== desktopDr24Sessions.get(targetWorkspaceId)" in script.text
@@ -483,9 +517,9 @@ def test_desktop_dr24_session_is_retained_across_navigation_and_scoped_to_worksp
     load_raw = script.text.split("async function loadRaw()", 1)[1].split(
         "function renderRecord", 1
     )[0]
-    assert load_raw.index("const targetWorkspaceId = desktopActiveWorkspaceId;") < load_raw.index(
-        "await fetchJson(\"/v1/workspaces/active\")"
-    )
+    assert load_raw.index(
+        "const targetWorkspaceId = desktopActiveWorkspaceId;"
+    ) < load_raw.index('await fetchJson("/v1/workspaces/active")')
     assert "currentWorkspaceId !== targetWorkspaceId" in load_raw
 
     dr24_view = script.text.split("async function loadDR24Explorer()", 1)[1].split(
