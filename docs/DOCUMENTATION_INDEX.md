@@ -14,6 +14,7 @@
 ## Scientific contracts
 
 - [Model Card](MODEL_CARD.md)
+- [Scientific Validation Workbench Operator Guide](acceptance/SCIENTIFIC_VALIDATION_WORKBENCH_GUIDE.md) — run and inspect the fixed source-provenance probe; benchmark evidence remains separate.
 - [Data Card](DATA_CARD.md)
 - [Scientific Validation & External Benchmark Contract](SCIENTIFIC_VALIDATION_BENCHMARK.md)
 - [Installation](INSTALLATION.md)
