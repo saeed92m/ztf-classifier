@@ -858,6 +858,7 @@ def test_dr24_batch_endpoint_reports_source_failure_without_fallback() -> None:
     assert response.json()["code"] == "dr24_acquisition_failed"
     assert "No alternate source was used" in response.json()["message"]
 
+
 def test_scientific_source_probe_runs_and_survives_api_restart(
     tmp_path: Path, monkeypatch
 ) -> None:
@@ -930,7 +931,9 @@ def test_scientific_source_probe_execution_requires_api_authentication(
     assert response.json()["code"] == "authentication_required"
 
 
-def test_scientific_source_probe_failure_is_reported(tmp_path: Path, monkeypatch) -> None:
+def test_scientific_source_probe_failure_is_reported(
+    tmp_path: Path, monkeypatch
+) -> None:
     from ztf_classifier.validation import source_probe
 
     def fail_run(_output: str | Path) -> dict[str, object]:
@@ -951,6 +954,7 @@ def test_scientific_source_probe_failure_is_reported(tmp_path: Path, monkeypatch
     assert status.status_code == 200
     assert status.json()["status"] == "FAILED"
     assert status.json()["error_code"] == "source_probe_failed"
+
 
 def test_scientific_source_probe_status_rejects_incomplete_persisted_report(
     tmp_path: Path,
