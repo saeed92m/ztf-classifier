@@ -8,6 +8,7 @@ import logging
 import platform
 import secrets
 import tempfile
+from threading import Lock
 from functools import lru_cache
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
@@ -354,6 +355,9 @@ def create_app(
     )
     app.state.settings = api_settings
     app.state.application_service = service
+    source_probe_run_lock = Lock()
+    source_probe_state_lock = Lock()
+    source_probe_state: dict[str, Any] = {"status": "NOT_RUN", "job_id": None}
     settings_store = ApplicationStateStore(api_settings.application_state_path)
     workspace_store = WorkspaceStore(
         api_settings.application_state_path.parent / "workspaces",
@@ -958,6 +962,121 @@ def create_app(
             source_probe=source_probe,
             interpretation=result["interpretation"],
         )
+
+    def _source_probe_snapshot() -> dict[str, Any]:
+        """Return execution state and validate the persisted source-probe report."""
+        output_path = api_settings.scientific_evidence_dir / "source_probe.json"
+        with source_probe_state_lock:
+            state = dict(source_probe_state)
+
+        if state.get("status") in {"RUNNING", "FAILED"}:
+            return {
+                **state,
+                "output_path": str(output_path.resolve()),
+                "evidence_exists": output_path.is_file(),
+            }
+
+        if not output_path.is_file():
+            return {
+                "status": "NOT_RUN",
+                "job_id": state.get("job_id"),
+                "output_path": str(output_path.resolve()),
+                "evidence_exists": False,
+            }
+
+        try:
+            report = json.loads(output_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {
+                "status": "INVALID_EVIDENCE",
+                "job_id": state.get("job_id"),
+                "output_path": str(output_path.resolve()),
+                "evidence_exists": True,
+                "error_code": "invalid_source_probe_report",
+            }
+
+        if not isinstance(report, dict) or not isinstance(report.get("sources"), list):
+            return {
+                "status": "INVALID_EVIDENCE",
+                "job_id": state.get("job_id"),
+                "output_path": str(output_path.resolve()),
+                "evidence_exists": True,
+                "error_code": "invalid_source_probe_report",
+            }
+
+        sources = [item for item in report["sources"] if isinstance(item, dict)]
+        reachable = sum(item.get("status") == "REACHABLE" for item in sources)
+        if sources and reachable == len(sources):
+            source_status = "REACHABLE"
+        elif reachable == 0:
+            source_status = "UNREACHABLE"
+        else:
+            source_status = "PARTIAL"
+
+        return {
+            "status": "SUCCEEDED",
+            "job_id": state.get("job_id"),
+            "source_status": source_status,
+            "source_count": len(sources),
+            "reachable_count": reachable,
+            "output_path": str(output_path.resolve()),
+            "evidence_exists": True,
+            "source_probe": report,
+            "interpretation": (
+                "Execution success records completion only. Source reachability and "
+                "response hashes are provenance evidence, not benchmark validation."
+            ),
+        }
+
+    @app.get(
+        "/v1/scientific-validation/source-probe",
+        tags=["scientific-validation"],
+    )
+    def scientific_source_probe_status() -> dict[str, Any]:
+        """Return the latest source-probe execution state and persisted evidence."""
+        return _source_probe_snapshot()
+
+    @app.post(
+        "/v1/scientific-validation/source-probe",
+        tags=["scientific-validation"],
+    )
+    def execute_scientific_source_probe() -> dict[str, Any]:
+        """Run only the fixed, bounded source-provenance probe."""
+        if not source_probe_run_lock.acquire(blocking=False):
+            raise ApiContractError(
+                "scientific_source_probe_running",
+                "A source provenance probe is already running.",
+                status_code=409,
+            )
+
+        job_id = uuid4().hex
+        with source_probe_state_lock:
+            source_probe_state.clear()
+            source_probe_state.update({"status": "RUNNING", "job_id": job_id})
+
+        output_path = api_settings.scientific_evidence_dir / "source_probe.json"
+        try:
+            from ztf_classifier.validation.source_probe import run as run_source_probe
+
+            report = run_source_probe(output_path)
+            if not isinstance(report, dict) or not isinstance(report.get("sources"), list):
+                raise ValueError("source probe returned an invalid report")
+            with source_probe_state_lock:
+                source_probe_state.update({"status": "SUCCEEDED", "job_id": job_id})
+        except (OSError, RuntimeError, TypeError, ValueError) as exc:
+            with source_probe_state_lock:
+                source_probe_state.update(
+                    {"status": "FAILED", "job_id": job_id, "error_code": "source_probe_failed"}
+                )
+            raise ApiContractError(
+                "scientific_source_probe_failed",
+                "The source provenance probe could not complete or persist its report.",
+                status_code=500,
+            ) from exc
+        finally:
+            source_probe_run_lock.release()
+
+        return _source_probe_snapshot()
 
     @app.get(
         "/v1/features/backends",
