@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "windows-preview6-scope-profile-fix-20261212",
+  "objective": "Bind the Windows Preview 6 build manifest to the committed full-worksheet acceptance profile and fail closed on any mismatch without changing worksheet scope or scientific gates.",
+  "scope": "Preview 6, AP-02-140503, WKS-11 and WKS-15 packaging/release evidence contract",
+  "previous_knowledge_consumed": [
+    "The main acceptance manifest declares release_scope.profile FULL_WORKSHEET_DEMONSTRATOR and all 15 WKS claims mandatory.",
+    "The runtime evidence builder in src/ztf_classifier/validation/preview6_release_evidence.py requires RELEASE_PROFILE FULL_WORKSHEET_DEMONSTRATOR.",
+    "The Windows desktop build workflow previously initialized release_scope_profile to PHASE_1_FEATURE_ANALYSIS_DEMONSTRATOR and did not replace it in the Preview 6 branch.",
+    "The lifecycle validator requires one machine-readable cycle record for every meaningful pull request."
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "fix/windows-preview6-scope-profile-20261212",
+    "revision": "b3c42506a8c04dedffb1682883363a4b0ce18663",
+    "base_revision": "57802a32b3390d39984fd112013b6ef8b0e63fbf",
+    "scientific_baseline": "v0.2.0 preserved; no model, feature, class-order, schema or data changes",
+    "acceptance_profile": "FULL_WORKSHEET_DEMONSTRATOR",
+    "production_data_mutation": false,
+    "paid_resource_use": false
+  },
+  "expected_improvement": [
+    "Read release_scope.profile from the committed Preview 6 acceptance manifest during Windows packaging.",
+    "Fail closed if the acceptance manifest is missing or declares any profile other than FULL_WORKSHEET_DEMONSTRATOR.",
+    "Add regression coverage that keeps the Windows build and runtime evidence builder profile contracts aligned."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The code change corrects a manifest-field contract. Exact-head tests are still running; no product acceptance metric is measured."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "A successful hosted build does not measure operational reliability on the Owner's clean Windows machine."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "No WKS item is accepted by this packaging-contract correction."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "No scientific validation gate, cohort, model or scientific output is changed."
+      }
+    },
+    "trade_off": "Fail closed against the committed acceptance manifest instead of hard-coding a stale Phase 1 profile. The change is limited to Windows build evidence generation and its regression test."
+  },
+  "validation": {
+    "status": "VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Exact PR head b1d6e5fd3cd681d64f9e4368001b624da89b0777: CI run 49009222612 completed successfully. The Test Suite recorded 866 passed, 14 skipped and 9 warnings.",
+      "Exact PR head: Windows run 49009222591 passed the installer build, silent install, installed executable hash check, application self-test, real WebView2 GUI smoke and silent uninstall. The build emitted two NSIS version-information warnings; the run completed successfully.",
+      "CodeQL run 49009222667 and Product Scope Audit run 49009222605 passed.",
+      "Scientific Validation run 49009222630 passed its registry/lifecycle contract job; the three source-backed jobs were skipped on the pull_request event and are not claimed as passed.",
+      "The Preview 6 Windows build now reads release_scope.profile from PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json, rejects any profile other than FULL_WORKSHEET_DEMONSTRATOR, and records the validated profile in the build manifest.",
+      "This is an engineering packaging-contract correction only. It does not accept any WKS claim, prove live DR24 retrieval on the owner's machine, or establish scientific validity."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The Windows build manifest retained a Phase 1 profile that conflicts with the committed Full Worksheet acceptance manifest.",
+      "The first regression-test commit did not include a cumulative lifecycle cycle record, so the PR-event lifecycle gate rejected the change.",
+      "The first exact-head format check also required one assertion to be reformatted; that correction was committed."
+    ],
+    "correction": "The Windows build reads the profile from PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json, validates it against FULL_WORKSHEET_DEMONSTRATOR and records it in desktop-build-manifest.json. A dedicated Ruff-compliant regression test covers this contract."
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "The committed acceptance manifest is the single source for the Preview 6 release scope profile.",
+      "The Windows build manifest and runtime evidence builder must agree on the exact profile; a Phase 1 profile cannot be silently carried into a full-worksheet release.",
+      "A build-profile correction is an engineering fix only. It does not mark any of WKS-01–WKS-15 PASS.",
+      "The hosted Windows build and the Owner's clean-machine installation test are separate validation stages."
+    ]
+  },
+  "regression": {
+    "status": "PASS",
+    "evidence": [
+      "Format Check, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and CI Gate all passed on exact PR head b1d6e5fd3cd681d64f9e4368001b624da89b0777 (CI run 49009222612).",
+      "Test Suite: 866 passed, 14 skipped, 9 warnings. Skipped tests remain NOT_VERIFIED for their respective external-data/artifact conditions.",
+      "Windows hosted build and install/uninstall smoke passed on exact PR head (run 49009222591), including application self-test and real WebView2 GUI smoke.",
+      "CodeQL, Product Scope Audit and Scientific Validation contract jobs passed on exact PR head."
+    ],
+    "open_blockers": []
+  },
+  "decision": "ACCEPT",
+  "knowledge_carried_forward": [
+    "Keep FULL_WORKSHEET_DEMONSTRATOR as the only Preview 6 release profile while all 15 WKS claims remain mandatory.",
+    "Do not weaken the fail-closed evidence adapter or acceptance requirements to pass CI.",
+    "Do not merge or publish this change until exact-head engineering checks pass and the remaining Preview 6 acceptance gates are independently satisfied.",
+    "Do not call a hosted build an Owner target-machine acceptance test.",
+    "The Windows packaging profile contract is now verified on the exact PR head. WKS-01–WKS-15 remain subject to their own evidence and acceptance gates."
+  ]
+}

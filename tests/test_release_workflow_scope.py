@@ -136,6 +136,31 @@ def test_windows_build_manifest_records_hashes_required_by_runtime_evidence() ->
         assert field in runtime_builder
 
 
+def test_preview6_windows_build_manifest_uses_full_worksheet_scope() -> None:
+    workflow = (
+        ROOT / ".github" / "workflows" / "windows-desktop-shell-spike.yml"
+    ).read_text(encoding="utf-8")
+    runtime_builder = (
+        ROOT / "src" / "ztf_classifier" / "validation" / "preview6_release_evidence.py"
+    ).read_text(encoding="utf-8")
+
+    assert (
+        '$scopeManifestPath = "docs/acceptance/PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json"'
+        in workflow
+    )
+    assert (
+        "$scopeManifest = Get-Content -LiteralPath $scopeManifestPath -Raw | ConvertFrom-Json"
+        in workflow
+    )
+    assert (
+        "$releaseScopeProfile = [string]$scopeManifest.release_scope.profile"
+        in workflow
+    )
+    assert 'if ($releaseScopeProfile -ne "FULL_WORKSHEET_DEMONSTRATOR")' in workflow
+    assert "PHASE_1_FEATURE_ANALYSIS_DEMONSTRATOR" not in workflow
+    assert 'RELEASE_PROFILE = "FULL_WORKSHEET_DEMONSTRATOR"' in runtime_builder
+
+
 def _valid_preview6_scope_manifest(scope_file: Path) -> dict:
     from ztf_classifier.validation.preview6_acceptance_manifest import (
         EXPECTED_CLAIMS,
