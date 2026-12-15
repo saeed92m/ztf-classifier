@@ -190,9 +190,7 @@ def test_desktop_release_api_filters_stable_and_preview_installers(monkeypatch) 
     import ztf_classifier.api.app as api_module
 
     digest = "sha256:" + ("a" * 64)
-    def release(
-        tag: str, prerelease: bool, name: str = "ZTF-Classifier-Setup.exe"
-    ):
+    def release(tag: str, prerelease: bool, name: str = "ZTF-Classifier-Setup.exe"):
         return {
             "tag_name": tag,
             "draft": False,
