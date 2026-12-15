@@ -59,11 +59,10 @@
   "failure_analysis": {
     "status": "SUPPORTED",
     "root_causes": [
-      "The Windows build manifest retained a Phase 1 profile that conflicts with the committed Full Worksheet acceptance manifest.",
-      "The first regression-test commit did not include a cumulative lifecycle cycle record, so the PR-event lifecycle gate rejected the change.",
-      "The first exact-head format check also required one assertion to be reformatted; that correction was committed."
+      "The first cycle record used PENDING_EXACT_HEAD_VALIDATION, but the lifecycle schema permits only ACCEPT, REVISE or BLOCKED.",
+      "The first Ruff formatting run identified one extra blank line in the new regression test; this was corrected in the next commit."
     ],
-    "correction": "The Windows build reads the profile from PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json, validates it against FULL_WORKSHEET_DEMONSTRATOR and records it in desktop-build-manifest.json. A dedicated Ruff-compliant regression test covers this contract."
+    "correction": "Use REVISE while exact-head validation is pending. Keep validation and regression NOT_VERIFIED until current-head checks complete."
   },
   "knowledge_extraction": {
     "status": "SUPPORTED",
@@ -84,7 +83,7 @@
       "Windows build manifest must record FULL_WORKSHEET_DEMONSTRATOR."
     ]
   },
-  "decision": "PENDING_EXACT_HEAD_VALIDATION",
+  "decision": "REVISE",
   "knowledge_carried_forward": [
     "The Preview 6 Windows build must read the committed PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json profile.",
     "Reject a missing manifest or any profile other than FULL_WORKSHEET_DEMONSTRATOR.",
