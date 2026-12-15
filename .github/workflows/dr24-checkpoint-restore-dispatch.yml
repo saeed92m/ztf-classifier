@@ -171,6 +171,7 @@ jobs:
               "catalog_query_count": progress.get("catalog_query_count"),
               "catalog_query_attempts": progress.get("catalog_query_attempts"),
               "epoch_row_count": manifest.get("epoch_row_count"),
+              "source_snapshot_consistency": manifest.get("source_snapshot_consistency"),
               "batch_count": manifest.get("batch_count"),
               "checkpoint_manifest": manifest.get("checkpoint_manifest"),
               "output_hashes": {
@@ -235,6 +236,10 @@ jobs:
               raise SystemExit("Sample manifest checksum changed.")
           if manifest.get("epoch_row_count") != baseline["epoch_row_count"]:
               raise SystemExit("Epoch row count changed after checkpoint restore.")
+          if manifest.get("source_snapshot_consistency") != baseline["source_snapshot_consistency"]:
+              raise SystemExit("Source snapshot consistency status changed.")
+          if manifest.get("source_snapshot_consistency") != "NOT_ATOMIC_ACROSS_LIVE_BATCH_READS":
+              raise SystemExit("Unexpected source snapshot consistency status.")
           if manifest.get("batch_count") != baseline["batch_count"]:
               raise SystemExit("Batch count changed after checkpoint restore.")
           if manifest.get("checkpoint_manifest") != baseline["checkpoint_manifest"]:
@@ -280,6 +285,7 @@ jobs:
               "catalog_query_attempts": manifest["catalog_query_attempts"],
               "returned_oids": len(manifest["returned_oids"]),
               "epoch_rows": manifest["epoch_row_count"],
+              "source_snapshot_consistency": manifest["source_snapshot_consistency"],
               "sample_content_sha256": manifest["sample_content_sha256"],
               "output_hashes": {
                   key: manifest["outputs"][key]["sha256"]
