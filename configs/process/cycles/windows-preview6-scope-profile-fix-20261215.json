@@ -60,9 +60,10 @@
     "status": "SUPPORTED",
     "root_causes": [
       "The first cycle record used PENDING_EXACT_HEAD_VALIDATION, but the lifecycle schema permits only ACCEPT, REVISE or BLOCKED.",
-      "The first Ruff formatting run identified one extra blank line in the new regression test; this was corrected in the next commit."
+      "The first Ruff formatting run found an extra blank line in the regression test.",
+      "The later Ruff formatting run found two long assertions in the new live-smoke trigger regression test."
     ],
-    "correction": "Use REVISE while exact-head validation is pending. Keep validation and regression NOT_VERIFIED until current-head checks complete."
+    "correction": "Use REVISE while exact-head validation is pending. Apply Ruff formatting to both test changes. Keep validation and regression NOT_VERIFIED until the final exact-head CI and Windows build complete."
   },
   "knowledge_extraction": {
     "status": "SUPPORTED",
@@ -76,9 +77,10 @@
   "regression": {
     "status": "NOT_VERIFIED",
     "evidence": [
-      "The previous exact-head attempt failed the lifecycle gate because the cycle decision used an unsupported value. It was corrected to REVISE.",
-      "The previous Ruff formatting failure was corrected. Current-head CI is pending.",
-      "The Windows build-profile and live-smoke trigger changes require exact-head validation."
+      "The first exact-head attempt failed the lifecycle gate because the cycle decision used an unsupported value. It was corrected to REVISE.",
+      "The first Ruff formatting failure was corrected by removing the extra blank line.",
+      "The second Ruff formatting failure was corrected by wrapping the long assertions using Ruff's required format.",
+      "The current branch includes a guarded full-worksheet profile and opt-in main DR24 live-smoke trigger."
     ],
     "open_blockers": [
       "Exact-head CI, including lifecycle and regression tests.",
