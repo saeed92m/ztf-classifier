@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import threading
@@ -16,6 +17,7 @@ from ztf_classifier.api.app import create_app
 from ztf_classifier.api.config import ApiSettings
 from ztf_classifier.application.observations import ObservationService
 from ztf_classifier.io.dr24_lightcurve import (
+    PAYLOAD_COLUMNS,
     DR24LightcurveRecord,
     DR24LightcurveResult,
 )
@@ -91,7 +93,18 @@ class FakeDR24Backend:
                     objdec=-20.0,
                     catalog_nepochs=len(epochs),
                     epochs=epochs,
-                    payload_sha256=f"{objectid:064x}",
+                    payload_sha256=hashlib.sha256(
+                        json.dumps(
+                            [
+                                {column: epoch[column] for column in PAYLOAD_COLUMNS}
+                                for epoch in epochs
+                            ],
+                            sort_keys=True,
+                            separators=(",", ":"),
+                            ensure_ascii=True,
+                            allow_nan=False,
+                        ).encode("utf-8")
+                    ).hexdigest(),
                 )
             )
         records = tuple(records_list)
@@ -537,8 +550,8 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
             )
             assert page.locator("#dr24Results .panel").count() == 1
             assert backend.calls == [(101, 202), (303,), (404, 505), (606,), (707,)]
-            # The source-native feature action must run on the DR24 OID,
-            # remain separate from the ALeRCE executor, and restore with the workspace.
+            # Re-loading this OID must reuse its stored raw payload. Changing the
+            # fake backend mode proves no new source acquisition is needed.
             backend.mode = "features"
             page.locator("#dr24LoadButton").click()
             page.wait_for_function(
@@ -641,8 +654,6 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
                 (303,),
                 (404, 505),
                 (606,),
-                (707,),
-                (707,),
                 (707,),
             ]
 
