@@ -37,7 +37,9 @@
     "Measure the lexical format of external catalogue identifiers per source namespace.",
     "Flag large numeric identifiers that may be vulnerable to binary64 precision loss if converted upstream.",
     "Preserve exact published tokens and avoid silent coercion or normalization.",
-    "Keep any unverified identifiers out of accepted leakage-group decisions."
+    "Keep any unverified identifiers out of accepted leakage-group decisions.",
+    "Pin the complete WKS-02 audit runtime to CPython 3.11.18 and exact dependency versions.",
+    "Store pip freeze output and its SHA-256 with every source-audit evidence artifact."
   ],
   "measurement": {
     "metrics": {
@@ -46,8 +48,8 @@
         "reason": "No before/after correctness delta is claimed. The code adds an explicit source identifier fidelity diagnostic."
       },
       "reproducibility": {
-        "status": "NOT_MEASURED",
-        "reason": "The updated source-backed audit has not yet completed on this branch."
+        "status": "PENDING_EXACT_HEAD_LOCKED_RUN",
+        "reason": "Run 48951119926 succeeded, but its workflow installed an unbounded s3fs range and transitive dependencies. The resolved 75-package environment was captured and is now being pinned for an exact-head rerun."
       },
       "scientific_validity": {
         "status": "NOT_MEASURED",
@@ -75,20 +77,25 @@
       "numeric_format_row_fraction": 0.6205,
       "source_wise_numeric_precision_risk_counts": "PENDING_EXACT_HEAD_SOURCE_AUDIT",
       "precision_loss_confirmed": false,
-      "source_native_fidelity_verified": false
+      "source_native_fidelity_verified": false,
+      "audit_environment_source": "GitHub Actions run 48951119926; Python 3.11.18; 75 resolved package versions captured from the installation log.",
+      "locked_environment": "requirements/alerce-wks02-audit.lock; exact-head source audit pending."
     },
     "trade_off": "The audit preserves source-native lexical tokens and may conservatively flag identifiers that are exact in the published file. This is a risk screen, not proof of corruption."
   },
   "validation": {
     "status": "BLOCKED",
     "scientific_gate_affected": true,
-    "blocker": "The current published ALeRCE CSV uses multiple numeric identifier formats. The existing aggregate report does not quantify source-wise risks or establish whether upstream conversion through binary64 occurred. No affected (source,id_source) pair is approved as a leakage split key until the source-native identifier is verified or a safe exclusion policy is approved.",
+    "blocker": "The source audit is structurally valid but requires review. Numeric identifier recovery leaves 8 Gaia tokens unresolved; source-native fidelity does not establish physical identity. The locked exact-head audit must pass before training-cohort review. No numeric-form source pair is approved as a split key.",
     "evidence": [
       "The existing parser uses csv.DictReader and preserves the published id_source token as a string.",
       "The current audit artifact's id_source_counts contains 33,901 scientific-notation row occurrences, 42,734 decimal-format row occurrences, and 46,861 non-numeric row occurrences.",
       "Numeric-format identifier strings account for 76,635/123,496 row occurrences (62.05%).",
       "The current aggregate id_source_counts does not preserve the source namespace alongside each token; a new source-wise audit is required.",
-      "A lexical token that is already rounded in the published CSV cannot be repaired by downstream string parsing."
+      "A lexical token that is already rounded in the published CSV cannot be repaired by downstream string parsing.",
+      "Exact-head source audit run 48951119926 succeeded; artifact 16608165253 records source-wise identifier risks and source-native recovery results.",
+      "That run resolved s3fs/fsspec 2026.9.0 and 75 packages, but the workflow did not pin the complete environment.",
+      "A dedicated 75-package audit lock and Python 3.11.18 pin have been added. The workflow now records pip freeze and SHA-256 in the evidence artifact; the locked exact-head audit is pending."
     ]
   },
   "failure_analysis": {
@@ -112,17 +119,20 @@
   "regression": {
     "status": "NOT_VERIFIED",
     "open_blockers": [
-      "Run the updated ALeRCE WKS-02 audit on the exact branch head and inspect source-wise identifier format counts and precision-risk counts.",
-      "Add or retrieve source-native identifiers for affected catalogue systems where possible; otherwise exclude affected IDs from accepted source-group splits or retain them as unresolved.",
-      "Update the WKS-02 evidence validator and tests to require the identifier-fidelity diagnostic and keep training approval NOT_GRANTED.",
-      "Do not call numeric-form (source,id_source) keys approved leakage groups until their fidelity is verified.",
-      "Review the 1.1 GB archive acquisition and audit artifact output; preserve only compact JSON evidence in GitHub Actions."
+      "Complete the exact-head source audit using the pinned Python 3.11.18 and 75-package audit lock.",
+      "Review the 8 unresolved Gaia tokens and define a defensible exclusion policy.",
+      "Establish a leakage-safe grouping policy that accounts for repeated OIDs per external source pair and possible cross-catalogue duplicates.",
+      "Complete source-specific rights and label-semantics review.",
+      "Do not approve training until the feature adapter is validated against the DR24 inference path."
     ],
     "evidence": [
       "Added classify_external_identifier() using Decimal and no numeric coercion.",
       "Added per-source format row counts, unique token counts and potential binary64 precision-risk counts.",
       "Added regression tests for scientific notation, decimal .0 identifiers, plain numeric strings, large integers, non-numeric identifiers and blank values.",
-      "Updated validator checks so it rejects a claimed source-native fidelity verification or split-key approval without evidence."
+      "Updated validator checks so it rejects a claimed source-native fidelity verification or split-key approval without evidence.",
+      "Added requirements/alerce-wks02-audit.lock with 75 exact package versions resolved by run 48951119926.",
+      "Pinned the audit workflow to CPython 3.11.18, added pip check, and archived pip freeze plus its SHA-256.",
+      "Exact-head validation of the locked environment is pending."
     ]
   },
   "decision": "BLOCKED",
@@ -131,6 +141,9 @@
     "The published tokens remain preserved as strings. Do not normalize them.",
     "Do not accept source-group splits until exact source identifier fidelity is established or a defensible exclusion policy is recorded.",
     "No model training is authorized by this audit.",
-    "No main branch, release, tag or baseline artifact change is made."
+    "No main branch, release, tag or baseline artifact change is made.",
+    "The audit environment must be pinned independently from the production application lock.",
+    "Every source audit artifact must include the exact Python and package environment plus a SHA-256 for the environment record.",
+    "The successful source audit result STRUCTURE_VALID_REVIEW_REQUIRED does not grant training approval."
   ]
 }
