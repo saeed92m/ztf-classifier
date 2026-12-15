@@ -63,9 +63,10 @@
       "The first cycle record used PENDING_EXACT_HEAD_VALIDATION, but the lifecycle schema permits only ACCEPT, REVISE or BLOCKED.",
       "The first Ruff formatting run found an extra blank line in the regression test.",
       "The later Ruff formatting run found two long assertions in the new live-smoke trigger regression test.",
-      "Two existing contract tests required the live DR24 step to be manual-only and did not recognize the newly added explicit [dr24-live-smoke] main-push marker."
+      "Two existing contract tests required the live DR24 step to be manual-only and did not recognize the newly added explicit [dr24-live-smoke] main-push marker.",
+      "The first exact-head Ruff format check found long assertions in the two existing live-smoke contract tests after adding the marked-main trigger."
     ],
-    "correction": "Use REVISE while exact-head validation is pending. Apply Ruff formatting to all changed tests. Update the two existing live-smoke contract tests to accept either workflow_dispatch with run_heavy=true or a main push with the explicit marker. Keep ordinary pushes and PR builds offline."
+    "correction": "Use REVISE while exact-head validation is pending. Apply Ruff formatting to all changed tests. Update the two existing live-smoke contract tests to accept either workflow_dispatch with run_heavy=true or a main push with the explicit marker. Keep ordinary pushes and PR builds offline. The two existing contract tests were reformatted to Ruff's expected multiline assertion style."
   },
   "knowledge_extraction": {
     "status": "SUPPORTED",
@@ -83,7 +84,8 @@
       "The first Ruff formatting failure was corrected by removing the extra blank line.",
       "The second Ruff formatting failure was corrected by wrapping the long assertions using Ruff's required format.",
       "The current branch includes a guarded full-worksheet profile and opt-in main DR24 live-smoke trigger.",
-      "Two existing tests failed because they encoded the former manual-only trigger. They now assert both the manual workflow_dispatch path and the explicit [dr24-live-smoke] main-push path; the marker and main-ref guards are checked."
+      "Two existing tests failed because they encoded the former manual-only trigger. They now assert both the manual workflow_dispatch path and the explicit [dr24-live-smoke] main-push path; the marker and main-ref guards are checked.",
+      "The exact-head format check found two long assertions in existing tests; both were reformatted."
     ],
     "open_blockers": [
       "Exact-head CI, including lifecycle and regression tests.",
