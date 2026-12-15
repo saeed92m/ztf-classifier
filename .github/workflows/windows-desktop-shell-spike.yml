@@ -142,7 +142,9 @@ jobs:
         run: python -c "import hats, lsdb, s3fs; print('DR24 dependencies import successfully')"
 
       - name: Run bounded live DR24 single- and multi-OID smoke
-        if: github.event_name == 'workflow_dispatch' && inputs.run_heavy == true
+        if: >-
+          (github.event_name == 'workflow_dispatch' && inputs.run_heavy == true) ||
+          (github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[dr24-live-smoke]'))
         env:
           ZTF_DR24_LIVE_TEST: "1"
           DR24_LIVE_SMOKE_OUTPUT: "dist/dr24-live-smoke.json"
