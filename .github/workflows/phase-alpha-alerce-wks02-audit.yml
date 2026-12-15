@@ -17,6 +17,7 @@ on:
       - "tests/research/test_alerce_reference_dataset_audit.py"
       - "tests/research/test_alerce_dr24_identity_sample.py"
       - "tests/research/test_alerce_wks02_evidence_validation.py"
+      - "tests/research/test_alerce_wks02_workflow_contract.py"
       - ".github/workflows/phase-alpha-alerce-wks02-audit.yml"
       - "requirements/alerce-wks02-audit.lock"
 permissions:
@@ -178,5 +179,5 @@ jobs:
         with:
           name: alerce-wks02-source-audit
           path: reports/scientific_validation/alerce_wks02/*
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 90
