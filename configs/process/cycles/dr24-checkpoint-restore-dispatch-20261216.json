@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1",
   "stage_id": "dr24-checkpoint-restore-dispatch-20261216",
-  "objective": "Register a manual-only default-branch workflow that can verify cross-run restoration of the existing 200-OID DR24 diagnostic checkpoints without re-querying completed batches.",
+  "objective": "Register a manually dispatchable and explicitly guarded main-push workflow to verify cross-run restoration of the existing 200-OID DR24 diagnostic checkpoints without re-querying completed batches.",
   "scope": "Preview 6, WKS-01 bounded DR24 acquisition and checkpoint-resume engineering evidence only",
   "previous_knowledge_consumed": [
     "The 200-OID DR24 sample and retrieval artifact 16472160197 were produced from exact source commit 2e70aa4e6f6e7a2be6681b89d134c8a22b419a0d.",
@@ -56,10 +56,10 @@
       "The pinned source artifact was downloaded and its ZIP SHA-256 verified as ee515e0b02c740f20f103107e5f9f864fb5e5fffe635e6e06d712072eecfd9fb.",
       "Archive inspection confirmed the flat artifact layout, sample schema v6, 200 unique OIDs, 20 checkpoint files, 20 completed progress entries, 21,365 epoch rows, and source revision 2e70aa4e6f6e7a2be6681b89d134c8a22b419a0d.",
       "Original runtime metadata was inspected: Python 3.11.16, pandas 2.3.3, lsdb 0.10.4 and s3fs 2026.9.0. The dispatcher pins the unpinned s3fs runtime to the recorded version.",
-      "The workflow file was added to an isolated branch and PR #417 was opened as Draft. No default-branch change or dispatch has occurred.",
-      "The workflow now supports a one-time explicit main-push trigger guarded by the [dr24-checkpoint-restore] commit marker; all input values fall back to the pinned source commit and artifact on push events."
+      "The workflow now supports a one-time explicit main-push trigger guarded by the [dr24-checkpoint-restore] commit marker; all input values fall back to the pinned source commit and artifact on push events.",
+      "PR #417 is open and ready for review. The dispatcher is not yet present on main, and no cross-run restore has run."
     ],
-    "blocker": "Exact-head CI and workflow validation are pending. The cross-run restore has not run. The explicit main-push path will execute only after PR #417 is reviewed and merged with the required commit marker."
+    "blocker": "Exact-head CI and workflow validation are pending. The dispatcher must be merged to main with the explicit [dr24-checkpoint-restore] commit marker. The cross-run restore remains NOT_RUN."
   },
   "failure_analysis": {
     "status": "SUPPORTED",
@@ -85,8 +85,8 @@
       "The dispatcher checks the exact source commit before artifact extraction.",
       "The preflight validates the sample schema, 200 unique OIDs, run revision, manifest revision, progress schema and 20 completed checkpoints.",
       "The post-resume assertions require 20/20 restored batches, unchanged query counts and attempts, unchanged sample and checkpoint metadata, and exact original output hashes.",
-      "The workflow has not yet passed exact-head CI or run on the default branch.",
-      "The workflow has a manual dispatch path and an explicit main-push path guarded by the workflow-file path filter, main ref and [dr24-checkpoint-restore] commit marker."
+      "The workflow has a manual dispatch path and an explicit main-push path guarded by the workflow-file path filter, main ref and [dr24-checkpoint-restore] commit marker.",
+      "The dispatcher is not yet present on main and the cross-run restore has not run."
     ],
     "open_blockers": [
       "Exact-head CI and workflow validation for PR #417.",
