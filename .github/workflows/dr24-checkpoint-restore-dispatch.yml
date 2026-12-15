@@ -1,6 +1,11 @@
 name: DR24 cross-run checkpoint restore verification
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/dr24-checkpoint-restore-dispatch.yml"
   workflow_dispatch:
     inputs:
       source_commit:
@@ -24,6 +29,13 @@ concurrency:
 
 jobs:
   restore-and-verify:
+    if: >-
+      (github.event_name == 'workflow_dispatch') ||
+      (
+        github.event_name == 'push' &&
+        github.ref == 'refs/heads/main' &&
+        contains(github.event.head_commit.message, '[dr24-checkpoint-restore]')
+      )
     name: Restore checkpoints without re-querying completed DR24 batches
     runs-on: ubuntu-latest
     timeout-minutes: 120
@@ -31,14 +43,14 @@ jobs:
       - name: Check out the exact acquisition revision
         uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.source_commit }}
+          ref: ${{ inputs.source_commit || '2e70aa4e6f6e7a2be6681b89d134c8a22b419a0d' }}
           fetch-depth: 1
 
       - name: Verify source revision
         id: source
         shell: bash
         env:
-          REQUESTED_SOURCE_COMMIT: ${{ inputs.source_commit }}
+          REQUESTED_SOURCE_COMMIT: ${{ inputs.source_commit || '2e70aa4e6f6e7a2be6681b89d134c8a22b419a0d' }}
         run: |
           set -euo pipefail
           actual="$(git rev-parse HEAD)"
@@ -68,7 +80,7 @@ jobs:
         shell: bash
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          ARTIFACT_ID: ${{ inputs.resume_artifact_id }}
+          ARTIFACT_ID: ${{ inputs.resume_artifact_id || '16472160197' }}
           SOURCE_COMMIT: ${{ steps.source.outputs.sha }}
           BASELINE_PATH: ${{ runner.temp }}/dr24-checkpoint-restore-baseline.json
         run: |
