@@ -77,6 +77,8 @@ def test_checkpoint_restore_workflow_is_bound_to_the_original_run() -> None:
         "Restored output differs from original artifact",
         "sample_content_sha256",
         "checkpoint_manifest",
+        "source_snapshot_consistency",
+        "NOT_ATOMIC_ACROSS_LIVE_BATCH_READS",
     ):
         assert required in verify["run"]
 
