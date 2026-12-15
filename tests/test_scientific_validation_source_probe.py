@@ -34,6 +34,7 @@ def test_source_probe_writes_only_active_sources_without_live_network(tmp_path):
 def test_source_probe_fetch_rejects_oversized_responses(monkeypatch):
     class FakeResponse:
         status = 200
+
         def __init__(self):
             self.headers = {"Content-Type": "text/plain"}
 
@@ -60,6 +61,7 @@ def test_source_probe_fetch_rejects_oversized_responses(monkeypatch):
 def test_source_probe_fetch_rejects_cross_host_redirects(monkeypatch):
     class FakeResponse:
         status = 200
+
         def __init__(self):
             self.headers = {"Content-Type": "text/plain"}
 
