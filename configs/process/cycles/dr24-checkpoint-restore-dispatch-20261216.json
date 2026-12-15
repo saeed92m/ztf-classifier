@@ -27,7 +27,8 @@
     "Safely restore the pinned artifact and verify the 20 checkpoint files, run metadata, progress record and source/sample binding.",
     "Require 20/20 restored batches, unchanged catalog query counts, unchanged sample and checkpoint manifests, and byte-identical summary, epoch and QC output hashes.",
     "Keep the resulting report diagnostic-only and preserve all scientific identity and training-approval limitations.",
-    "Add a regression test that parses the workflow YAML and checks the guarded triggers, exact source/artifact pins, runtime pins and diagnostic-only acceptance boundary."
+    "Add a regression test that parses the workflow YAML and checks the guarded triggers, exact source/artifact pins, runtime pins and diagnostic-only acceptance boundary.",
+    "Preserve and assert the original non-atomic live-catalogue snapshot limitation during checkpoint restoration."
   ],
   "measurement": {
     "metrics": {
@@ -61,7 +62,8 @@
       "PR #417 is open and ready for review. The dispatcher is not yet present on main, and no cross-run restore has run.",
       "A dedicated PyYAML BaseLoader contract test was added to verify workflow syntax and the trigger, permissions, source/artifact pins, runtime pins and scientific non-acceptance wording.",
       "The initial Ruff format failure was traced to the WORKFLOW_PATH constant and corrected to Ruff's canonical one-line form.",
-      "The second Ruff format finding was the one-element push path assertion; it was corrected to one line."
+      "The second Ruff format finding was the one-element push path assertion; it was corrected to one line.",
+      "The restore workflow now records and asserts source_snapshot_consistency=NOT_ATOMIC_ACROSS_LIVE_BATCH_READS so a checkpoint resume cannot upgrade the scientific claim."
     ],
     "blocker": "Exact-head CI and workflow validation are pending. The dispatcher must be merged to main with the explicit [dr24-checkpoint-restore] commit marker. The cross-run restore remains NOT_RUN."
   },
@@ -95,7 +97,8 @@
       "The dispatcher is not yet present on main and the cross-run restore has not run.",
       "tests/test_dr24_checkpoint_restore_workflow.py parses the workflow YAML and asserts the exact trigger, path guard, commit marker, read-only permissions, source/artifact pins, runtime pins, resume checks and diagnostic-only status.",
       "The workflow YAML regression test was adjusted to Ruff's canonical formatting after the first exact-head format check.",
-      "The path-filter assertion in the workflow YAML test now uses Ruff's canonical one-line form."
+      "The path-filter assertion in the workflow YAML test now uses Ruff's canonical one-line form.",
+      "The YAML contract test requires the explicit non-atomic snapshot status check; the workflow compares it with the original artifact and emits it in the final evidence JSON."
     ],
     "open_blockers": [
       "Exact-head CI and workflow validation for PR #417.",
