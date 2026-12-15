@@ -144,8 +144,7 @@ def test_live_dr24_source_access_requires_explicit_heavy_opt_in() -> None:
     )
     assert "github.event_name == 'push' && github.ref == 'refs/heads/main'" in live_step
     assert (
-        "contains(github.event.head_commit.message, '[dr24-live-smoke]')"
-        in live_step
+        "contains(github.event.head_commit.message, '[dr24-live-smoke]')" in live_step
     )
     assert '$dr24SmokeStatus = "NOT_RUN"' in windows_workflow
     assert "$dr24SmokeReport = $null" in windows_workflow
