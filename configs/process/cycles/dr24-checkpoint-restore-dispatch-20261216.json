@@ -59,11 +59,12 @@
       "Archive inspection confirmed the flat artifact layout, sample schema v6, 200 unique OIDs, 20 checkpoint files, 20 completed progress entries, 21,365 epoch rows, and source revision 2e70aa4e6f6e7a2be6681b89d134c8a22b419a0d.",
       "Original runtime metadata was inspected: Python 3.11.16, pandas 2.3.3, lsdb 0.10.4 and s3fs 2026.9.0. The dispatcher pins the unpinned s3fs runtime to the recorded version.",
       "The workflow now supports a one-time explicit main-push trigger guarded by the [dr24-checkpoint-restore] commit marker; all input values fall back to the pinned source commit and artifact on push events.",
-      "PR #417 is open and ready for review. The dispatcher is not yet present on main, and no cross-run restore has run.",
+      "PR #418 is open and ready for review. The dispatcher is not yet present on main, and no cross-run restore has run.",
       "A dedicated PyYAML BaseLoader contract test was added to verify workflow syntax and the trigger, permissions, source/artifact pins, runtime pins and scientific non-acceptance wording.",
       "The initial Ruff format failure was traced to the WORKFLOW_PATH constant and corrected to Ruff's canonical one-line form.",
       "The second Ruff format finding was the one-element push path assertion; it was corrected to one line.",
-      "The restore workflow now records and asserts source_snapshot_consistency=NOT_ATOMIC_ACROSS_LIVE_BATCH_READS so a checkpoint resume cannot upgrade the scientific claim."
+      "The restore workflow now records and asserts source_snapshot_consistency=NOT_ATOMIC_ACROSS_LIVE_BATCH_READS so a checkpoint resume cannot upgrade the scientific claim.",
+      "PR #417 was closed as superseded after the branch was recreated from the current main head; PR #418 is the active review path."
     ],
     "blocker": "Exact-head CI and workflow validation are pending. The dispatcher must be merged to main with the explicit [dr24-checkpoint-restore] commit marker. The cross-run restore remains NOT_RUN."
   },
@@ -101,8 +102,8 @@
       "The YAML contract test requires the explicit non-atomic snapshot status check; the workflow compares it with the original artifact and emits it in the final evidence JSON."
     ],
     "open_blockers": [
-      "Exact-head CI and workflow validation for PR #417.",
-      "Review and merge PR #417 to main using the [dr24-checkpoint-restore] commit marker.",
+      "Exact-head CI and workflow validation for PR #418.",
+      "Review and merge PR #418 to main using the [dr24-checkpoint-restore] commit marker.",
       "Inspect the resulting main-branch cross-run restore evidence artifact.",
       "Keep WKS-01 PARTIAL until its remaining scientific and product acceptance requirements are met."
     ]
