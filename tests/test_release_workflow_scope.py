@@ -163,9 +163,14 @@ def test_preview6_windows_build_manifest_uses_full_worksheet_scope() -> None:
     live_step = workflow.split(
         "- name: Run bounded live DR24 single- and multi-OID smoke", maxsplit=1
     )[1].split("- name:", maxsplit=1)[0]
-    assert "github.event_name == 'workflow_dispatch' && inputs.run_heavy == true" in live_step
+    assert (
+        "github.event_name == 'workflow_dispatch' && inputs.run_heavy == true"
+        in live_step
+    )
     assert "github.event_name == 'push' && github.ref == 'refs/heads/main'" in live_step
-    assert "contains(github.event.head_commit.message, '[dr24-live-smoke]')" in live_step
+    assert (
+        "contains(github.event.head_commit.message, '[dr24-live-smoke]')" in live_step
+    )
 
 
 def _valid_preview6_scope_manifest(scope_file: Path) -> dict:
