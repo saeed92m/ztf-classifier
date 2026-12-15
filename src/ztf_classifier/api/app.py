@@ -1078,7 +1078,7 @@ def create_app(
             if not isinstance(report, dict) or not isinstance(
                 report.get("sources"), list
             ):
-                raise ValueError("source probe returned an invalid report")
+                raise TypeError("source probe returned an invalid report")
             with source_probe_state_lock:
                 source_probe_state.update({"status": "SUCCEEDED", "job_id": job_id})
         except (OSError, RuntimeError, TypeError, ValueError) as exc:
