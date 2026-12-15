@@ -52,7 +52,8 @@
     "evidence": [
       "The prior PR #406 revision demonstrated the profile correction on an older base; the current branch re-applies it after PR #412 and PR #415.",
       "The current branch also adds an explicit commit-message marker for a bounded DR24 live smoke on main; ordinary pushes do not trigger live acquisition.",
-      "Exact-head CI, lifecycle, product-scope and Windows build results are pending."
+      "Exact-head CI, lifecycle, product-scope and Windows build results are pending.",
+      "The first full test run after adding the marker identified two stale manual-only workflow assertions. Both tests were updated to preserve the explicit opt-in boundary."
     ],
     "blocker": "Do not claim the packaging or live-smoke trigger correction verified until exact-head CI passes and the Windows artifact records FULL_WORKSHEET_DEMONSTRATOR. The live smoke remains NOT_RUN until a main commit uses the explicit marker."
   },
@@ -61,9 +62,10 @@
     "root_causes": [
       "The first cycle record used PENDING_EXACT_HEAD_VALIDATION, but the lifecycle schema permits only ACCEPT, REVISE or BLOCKED.",
       "The first Ruff formatting run found an extra blank line in the regression test.",
-      "The later Ruff formatting run found two long assertions in the new live-smoke trigger regression test."
+      "The later Ruff formatting run found two long assertions in the new live-smoke trigger regression test.",
+      "Two existing contract tests required the live DR24 step to be manual-only and did not recognize the newly added explicit [dr24-live-smoke] main-push marker."
     ],
-    "correction": "Use REVISE while exact-head validation is pending. Apply Ruff formatting to both test changes. Keep validation and regression NOT_VERIFIED until the final exact-head CI and Windows build complete."
+    "correction": "Use REVISE while exact-head validation is pending. Apply Ruff formatting to all changed tests. Update the two existing live-smoke contract tests to accept either workflow_dispatch with run_heavy=true or a main push with the explicit marker. Keep ordinary pushes and PR builds offline."
   },
   "knowledge_extraction": {
     "status": "SUPPORTED",
@@ -80,7 +82,8 @@
       "The first exact-head attempt failed the lifecycle gate because the cycle decision used an unsupported value. It was corrected to REVISE.",
       "The first Ruff formatting failure was corrected by removing the extra blank line.",
       "The second Ruff formatting failure was corrected by wrapping the long assertions using Ruff's required format.",
-      "The current branch includes a guarded full-worksheet profile and opt-in main DR24 live-smoke trigger."
+      "The current branch includes a guarded full-worksheet profile and opt-in main DR24 live-smoke trigger.",
+      "Two existing tests failed because they encoded the former manual-only trigger. They now assert both the manual workflow_dispatch path and the explicit [dr24-live-smoke] main-push path; the marker and main-ref guards are checked."
     ],
     "open_blockers": [
       "Exact-head CI, including lifecycle and regression tests.",
