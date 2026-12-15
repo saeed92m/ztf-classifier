@@ -8,15 +8,17 @@ DR24_WORKFLOW = ROOT / ".github" / "workflows" / "dr24-api-live-smoke.yml"
 SCIENTIFIC_WORKFLOW = ROOT / ".github" / "workflows" / "scientific-validation.yml"
 
 
-def test_windows_live_dr24_smoke_requires_explicit_manual_opt_in() -> None:
+def test_windows_live_dr24_smoke_requires_explicit_opt_in() -> None:
     workflow = WINDOWS_WORKFLOW.read_text(encoding="utf-8")
 
     assert "run_heavy:" in workflow
     assert "default: false" in workflow
     assert (
-        "if: github.event_name == 'workflow_dispatch' && inputs.run_heavy == true"
+        "github.event_name == 'workflow_dispatch' && inputs.run_heavy == true"
         in workflow
     )
+    assert "github.event_name == 'push' && github.ref == 'refs/heads/main'" in workflow
+    assert "contains(github.event.head_commit.message, '[dr24-live-smoke]')" in workflow
     assert 'dr24SmokeStatus = "NOT_RUN"' in workflow
     assert "dr24_live_smoke_status = $dr24SmokeStatus" in workflow
     assert "dr24_live_smoke_report_sha256 = $dr24SmokeHash" in workflow

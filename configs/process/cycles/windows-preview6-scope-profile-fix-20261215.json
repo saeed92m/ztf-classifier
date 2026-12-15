@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "windows-preview6-scope-profile-fix-20261215",
+  "objective": "Bind the Windows Preview 6 build manifest to the committed full-worksheet acceptance profile and fail closed on any mismatch without changing worksheet scope or scientific gates.",
+  "scope": "Preview 6, AP-02-140503, WKS-01, WKS-11 and WKS-15 packaging/release evidence contract",
+  "previous_knowledge_consumed": [
+    "The main acceptance manifest declares release_scope.profile FULL_WORKSHEET_DEMONSTRATOR and all 15 WKS claims mandatory.",
+    "The runtime evidence builder in src/ztf_classifier/validation/preview6_release_evidence.py requires RELEASE_PROFILE FULL_WORKSHEET_DEMONSTRATOR.",
+    "The Windows desktop build workflow previously initialized release_scope_profile to PHASE_1_FEATURE_ANALYSIS_DEMONSTRATOR and did not replace it in the Preview 6 branch.",
+    "The lifecycle validator requires one machine-readable cycle record for every meaningful pull request."
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "fix/windows-full-worksheet-profile-20261215",
+    "revision": "e384876f6824dd5aed58e7b0a358f168dacb6f76",
+    "base_revision": "e384876f6824dd5aed58e7b0a358f168dacb6f76",
+    "scientific_baseline": "v0.2.0 preserved; no model, feature, class-order, schema or data changes",
+    "acceptance_profile": "FULL_WORKSHEET_DEMONSTRATOR",
+    "production_data_mutation": false,
+    "paid_resource_use": false
+  },
+  "expected_improvement": [
+    "Read release_scope.profile from the committed Preview 6 acceptance manifest during Windows packaging.",
+    "Fail closed if the acceptance manifest is missing or declares any profile other than FULL_WORKSHEET_DEMONSTRATOR.",
+    "Add regression coverage that keeps the Windows build and runtime evidence builder profile contracts aligned.",
+    "Keep ordinary Windows builds offline, but allow a bounded three-OID DR24 live smoke on main only when the commit message contains the explicit [dr24-live-smoke] marker; retain workflow_dispatch opt-in."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The code change corrects a manifest-field contract. Exact-head tests are still running; no product acceptance metric is measured."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "A successful hosted build does not measure operational reliability on the Owner's clean Windows machine."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "No WKS item is accepted by this packaging-contract correction."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "No scientific validation gate, cohort, model or scientific output is changed."
+      }
+    },
+    "trade_off": "Fail closed against the committed FULL_WORKSHEET_DEMONSTRATOR manifest. Keep live source access opt-in: default builds stay offline, while a main push with the explicit [dr24-live-smoke] marker embeds bounded source-backed evidence in the exact main build."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "The prior PR #406 revision demonstrated the profile correction on an older base; the current branch re-applies it after PR #412 and PR #415.",
+      "The current branch also adds an explicit commit-message marker for a bounded DR24 live smoke on main; ordinary pushes do not trigger live acquisition.",
+      "Exact-head CI, lifecycle, product-scope and Windows build results are pending.",
+      "The first full test run after adding the marker identified two stale manual-only workflow assertions. Both tests were updated to preserve the explicit opt-in boundary."
+    ],
+    "blocker": "Do not claim the packaging or live-smoke trigger correction verified until exact-head CI passes and the Windows artifact records FULL_WORKSHEET_DEMONSTRATOR. The live smoke remains NOT_RUN until a main commit uses the explicit marker."
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The first cycle record used PENDING_EXACT_HEAD_VALIDATION, but the lifecycle schema permits only ACCEPT, REVISE or BLOCKED.",
+      "The first Ruff formatting run found an extra blank line in the regression test.",
+      "The later Ruff formatting run found two long assertions in the new live-smoke trigger regression test.",
+      "Two existing contract tests required the live DR24 step to be manual-only and did not recognize the newly added explicit [dr24-live-smoke] main-push marker.",
+      "The first exact-head Ruff format check found long assertions in the two existing live-smoke contract tests after adding the marked-main trigger.",
+      "A subsequent Ruff check found one remaining marker assertion whose continuation line was split differently from Ruff's canonical format."
+    ],
+    "correction": "Use REVISE while exact-head validation is pending. Apply Ruff formatting to all changed tests. Update the two existing live-smoke contract tests to accept either workflow_dispatch with run_heavy=true or a main push with the explicit marker. Keep ordinary pushes and PR builds offline. The two existing contract tests were reformatted to Ruff's expected multiline assertion style. The final marker assertion was adjusted to Ruff's canonical multiline form."
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "The committed acceptance manifest is the single source for the Preview 6 release scope profile.",
+      "The Windows build manifest and runtime evidence builder must agree on the exact profile; a Phase 1 profile cannot be silently carried into a full-worksheet release.",
+      "A build-profile correction is an engineering fix only. It does not mark any of WKS-01–WKS-15 PASS.",
+      "The hosted Windows build and the Owner's clean-machine installation test are separate validation stages."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "evidence": [
+      "The first exact-head attempt failed the lifecycle gate because the cycle decision used an unsupported value. It was corrected to REVISE.",
+      "The first Ruff formatting failure was corrected by removing the extra blank line.",
+      "The second Ruff formatting failure was corrected by wrapping the long assertions using Ruff's required format.",
+      "The current branch includes a guarded full-worksheet profile and opt-in main DR24 live-smoke trigger.",
+      "Two existing tests failed because they encoded the former manual-only trigger. They now assert both the manual workflow_dispatch path and the explicit [dr24-live-smoke] main-push path; the marker and main-ref guards are checked.",
+      "The exact-head format check found two long assertions in existing tests; both were reformatted.",
+      "A final Ruff formatting check identified one remaining assertion layout; it was corrected to the exact formatter output."
+    ],
+    "open_blockers": [
+      "Exact-head CI, including lifecycle and regression tests.",
+      "Windows build manifest must record FULL_WORKSHEET_DEMONSTRATOR.",
+      "A later main commit with [dr24-live-smoke] must produce a PASS live DR24 report."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "The Preview 6 Windows build must read the committed PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json profile.",
+    "Reject a missing manifest or any profile other than FULL_WORKSHEET_DEMONSTRATOR.",
+    "Ordinary Windows builds remain offline; a live DR24 smoke requires workflow_dispatch opt-in or an explicit [dr24-live-smoke] main commit.",
+    "A build-profile correction does not mark any WKS claim PASS.",
+    "Hosted Windows tests do not replace owner acceptance on a clean Windows machine."
+  ]
+}
