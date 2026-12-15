@@ -22,9 +22,7 @@ def test_checkpoint_restore_workflow_has_only_guarded_entry_points() -> None:
     assert set(workflow["on"]) == {"push", "workflow_dispatch"}
     push = workflow["on"]["push"]
     assert push["branches"] == ["main"]
-    assert push["paths"] == [
-        ".github/workflows/dr24-checkpoint-restore-dispatch.yml"
-    ]
+    assert push["paths"] == [".github/workflows/dr24-checkpoint-restore-dispatch.yml"]
 
     job = workflow["jobs"]["restore-and-verify"]
     condition = job["if"]
