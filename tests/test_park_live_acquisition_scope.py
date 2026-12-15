@@ -13,7 +13,10 @@ def test_windows_live_dr24_smoke_requires_explicit_opt_in() -> None:
 
     assert "run_heavy:" in workflow
     assert "default: false" in workflow
-    assert "github.event_name == 'workflow_dispatch' && inputs.run_heavy == true" in workflow
+    assert (
+        "github.event_name == 'workflow_dispatch' && inputs.run_heavy == true"
+        in workflow
+    )
     assert "github.event_name == 'push' && github.ref == 'refs/heads/main'" in workflow
     assert "contains(github.event.head_commit.message, '[dr24-live-smoke]')" in workflow
     assert 'dr24SmokeStatus = "NOT_RUN"' in workflow
