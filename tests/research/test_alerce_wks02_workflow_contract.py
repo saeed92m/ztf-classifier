@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from pathlib import Path
 import re
+from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,16 +25,23 @@ def test_alerce_audit_workflow_pins_python_and_dependency_lock() -> None:
         if line.strip() and not line.lstrip().startswith("#")
     ]
     assert package_lines
-    assert all(re.fullmatch(r"[A-Za-z0-9_.-]+==[A-Za-z0-9_.+!-]+", line) for line in package_lines)
-    assert len(package_lines) == len(set(line.split("==", maxsplit=1)[0].lower().replace("_", "-") for line in package_lines))
+    assert all(
+        re.fullmatch(r"[A-Za-z0-9_.-]+==[A-Za-z0-9_.+!-]+", line)
+        for line in package_lines
+    )
+    normalized_names = {
+        line.split("==", maxsplit=1)[0].lower().replace("_", "-")
+        for line in package_lines
+    }
+    assert len(package_lines) == len(normalized_names)
 
 
 def test_alerce_audit_artifact_records_and_hashes_environment() -> None:
     workflow = WORKFLOW.read_text(encoding="utf-8")
 
     assert "python -m pip freeze --all" in workflow
-    assert 'environment.lock.txt' in workflow
-    assert 'environment.lock.sha256' in workflow
+    assert "environment.lock.txt" in workflow
+    assert "environment.lock.sha256" in workflow
     assert "sha256sum" in workflow
     assert "path: reports/scientific_validation/alerce_wks02/*" in workflow
     assert "if-no-files-found: error" in workflow
