@@ -167,7 +167,7 @@ jobs:
               },
           }
           Path(os.environ["BASELINE_PATH"]).write_text(
-              json.dumps(baseline, indent=2, sort_keys=True) + "\\n",
+              json.dumps(baseline, indent=2, sort_keys=True) + "\n",
               encoding="utf-8",
           )
           print(f"RESTORED_OIDS={len(sample['oids'])}")
