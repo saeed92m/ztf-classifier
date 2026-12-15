@@ -161,7 +161,6 @@ def test_preview6_windows_build_manifest_uses_full_worksheet_scope() -> None:
     assert 'RELEASE_PROFILE = "FULL_WORKSHEET_DEMONSTRATOR"' in runtime_builder
 
 
-
 def _valid_preview6_scope_manifest(scope_file: Path) -> dict:
     from ztf_classifier.validation.preview6_acceptance_manifest import (
         EXPECTED_CLAIMS,
