@@ -1240,6 +1240,11 @@ async function loadValidationDashboard() {
     </section>
     <section class="panel">
       <div class="panel-header"><div><div class="panel-title">Evidence status and interpretation</div><div class="panel-subtitle">Source reachability is provenance evidence, not scientific validation.</div></div></div>
+      <div class="object-actions">
+        <button class="primary-button" id="validationProbeRunButton" type="button">Run source probe</button>
+        <button class="secondary-button" id="validationProbeRefreshButton" type="button">Refresh probe status</button>
+      </div>
+      <p id="validationProbeExecution" class="muted" role="status">Checking saved probe status…</p>
       <p id="validationEvidenceNote" class="muted" role="status"></p>
       <p class="muted">A PASS requires a valid immutable evidence manifest, a benchmark result report, all required scientific checks, and complete provenance. Downloading source data or passing a CI workflow does not satisfy these requirements by itself.</p>
       <div class="panel-subtitle">Source provenance probe</div>
@@ -1286,6 +1291,61 @@ async function loadValidationDashboard() {
         external_reproduction: external,
         source_probe: probe
       }, null, 2);
+
+    const probeExecutionNode = document.getElementById("validationProbeExecution");
+    const probeRunButton = document.getElementById("validationProbeRunButton");
+    const probeRefreshButton = document.getElementById("validationProbeRefreshButton");
+    async function refreshProbeExecution() {
+      try {
+        const execution = await fetchJson("/v1/scientific-validation/source-probe");
+        if (!probeExecutionNode.isConnected) return;
+        const sourceSummary = execution.source_count !== undefined
+          ? " · " + execution.reachable_count + "/" + execution.source_count +
+            " reachable (" + (execution.source_status || "NOT_VERIFIED") + ")"
+          : "";
+        const outputSummary = execution.output_path
+          ? " · Evidence: " + execution.output_path : "";
+        probeExecutionNode.textContent =
+          (execution.status || "NOT_RUN") + sourceSummary + outputSummary;
+        if (execution.status === "RUNNING") {
+          window.setTimeout(() => {
+            if (probeExecutionNode.isConnected) void refreshProbeExecution();
+          }, 1000);
+        }
+      } catch (error) {
+        if (probeExecutionNode.isConnected) {
+          probeExecutionNode.textContent =
+            "Status unavailable: " + (error.message || "API unavailable");
+        }
+      }
+    }
+    probeRefreshButton.addEventListener("click", refreshProbeExecution);
+    probeRunButton.addEventListener("click", async () => {
+      probeRunButton.disabled = true;
+      probeExecutionNode.textContent = "QUEUED — waiting to start the fixed source probe.";
+      await new Promise(resolve => window.setTimeout(resolve, 0));
+      probeExecutionNode.textContent =
+        "RUNNING — checking the configured DR24 and ALeRCE endpoints.";
+      try {
+        const execution = await fetchJson(
+          "/v1/scientific-validation/source-probe",
+          { method: "POST" }
+        );
+        probeExecutionNode.textContent =
+          execution.status + " · " + execution.reachable_count + "/" +
+          execution.source_count + " sources reachable (" +
+          execution.source_status + "). Evidence: " + execution.output_path;
+        await loadValidationDashboard();
+      } catch (error) {
+        probeExecutionNode.textContent =
+          "FAILED — " + (error.message || "Source probe failed.");
+        setConnectionState("Source probe failed", false);
+      } finally {
+        if (probeRunButton.isConnected) probeRunButton.disabled = false;
+      }
+    });
+    await refreshProbeExecution();
+
     setConnectionState(
       product.status === "PASS" ? "Product scientific gate PASS" : "Product scientific gate NOT VERIFIED",
       product.status === "PASS"

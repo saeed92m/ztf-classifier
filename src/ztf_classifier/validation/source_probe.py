@@ -9,9 +9,11 @@ from __future__ import annotations
 import hashlib
 import json
 import sys
+import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
 from urllib.error import URLError
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 from ztf_classifier.validation.sources import SOURCES
@@ -24,14 +26,33 @@ PROBES = {
     ),
     "alerce_reference": "https://tap.alerce.online/tap/capabilities",
 }
+MAX_RESPONSE_BYTES = 5 * 1024 * 1024
 
 
 def fetch(url: str, timeout: int = 30) -> tuple[int, bytes, str]:
+    """Fetch a bounded response from the exact configured HTTPS host."""
+    expected = urlsplit(url)
+    if expected.scheme != "https" or not expected.hostname:
+        raise ValueError("source probes require a configured HTTPS URL")
+
     request = Request(
         url, headers={"User-Agent": "ztf-classifier-scientific-validation/1"}
     )
     with urlopen(request, timeout=timeout) as response:
-        payload = response.read()
+        final = urlsplit(response.geturl())
+        if (
+            final.scheme != "https"
+            or final.hostname != expected.hostname
+            or final.username is not None
+            or final.password is not None
+            or final.port not in {None, 443}
+        ):
+            raise ValueError("source probe redirect left the configured HTTPS host")
+        payload = response.read(MAX_RESPONSE_BYTES + 1)
+        if len(payload) > MAX_RESPONSE_BYTES:
+            raise ValueError(
+                f"source probe response exceeds the {MAX_RESPONSE_BYTES}-byte limit"
+            )
         content_type = response.headers.get("Content-Type", "")
         return response.status, payload, content_type
 
@@ -86,9 +107,23 @@ def run(output: str | Path, fetcher=fetch) -> dict[str, object]:
     }
     path = Path(output)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
+    serialized = json.dumps(report, indent=2, sort_keys=True) + "\n"
+    temporary_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=path.parent,
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as stream:
+            temporary_path = Path(stream.name)
+            stream.write(serialized)
+        temporary_path.replace(path)
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
     return report
 
 

@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "scientific-validation-workbench-source-probe-20261214",
+  "objective": "Expose the existing fixed-source provenance probe in the installed Workbench with bounded network reads, authenticated API execution, persisted evidence and regression coverage while preserving the fail-closed product benchmark gate.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Issue #414 — Scientific Validation evidence-generation workflow",
+      "status": "VERIFIED",
+      "detail": "The installed Workbench displayed NOT_VERIFIED and did not expose an operator action for the existing source-probe runner. The required labelled DR24 cohort manifest was absent from the inspected installed registry."
+    },
+    {
+      "source": "main@e355a74f91ae9a01721d68163b018d814d2e8226 — source_probe.py and API routes",
+      "status": "VERIFIED",
+      "detail": "A fixed-source probe runner and a read-only GET /v1/scientific-validation route existed. The route did not execute the probe. The runner read unbounded response bodies and wrote directly to its final output path."
+    },
+    {
+      "source": "src/ztf_classifier/desktop/runtime.py",
+      "status": "VERIFIED",
+      "detail": "The packaged desktop runtime configures scientific_evidence_dir under the per-user ZTFClassifier reports/scientific_validation directory."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "feat/scientific-validation-workbench-probe-20261214",
+    "revision": "e355a74f91ae9a01721d68163b018d814d2e8226",
+    "scientific_baseline": "v0.2.0 unchanged",
+    "production_data_mutation": false,
+    "paid_resource_use": false
+  },
+  "expected_improvement": [
+    "Add authenticated Workbench API execution for the existing fixed-source provenance probe.",
+    "Add a readable status endpoint with NOT_RUN, RUNNING, SUCCEEDED, FAILED and INVALID_EVIDENCE states.",
+    "Keep evidence output under the configured scientific_evidence_dir and recover successful status from the persisted report after API restart.",
+    "Limit each fixed endpoint response to 5 MiB and require redirects to remain on the configured HTTPS host.",
+    "Write source-probe reports atomically so an interrupted write does not replace a previous complete report.",
+    "Validate the exact two configured source IDs and allowed status values before reporting persisted evidence as valid.",
+    "Add API, Workbench and network-bound regression tests plus operator documentation."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "Exact-head tests have not run yet."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "Packaged Windows runtime has not been exercised on this branch."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "No live source probe was run as part of this change."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "Source reachability is provenance evidence only and does not validate a benchmark or model."
+      }
+    },
+    "trade_off": "This change exposes only the fixed-source probe. It does not add arbitrary benchmark acquisition or execution because the required labelled DR24 cohort is not available in the inspected installed registry."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "The current main branch and Issue #414 were inspected before creating this dedicated branch.",
+      "The source-probe operation uses only the fixed DR24 and ALeRCE endpoints already defined in source_probe.py.",
+      "No live source acquisition, benchmark execution, model training, production data mutation, release publication or merge was performed.",
+      "Exact-head CI, CodeQL, Product Scope Audit, Scientific Validation contract checks and Windows packaging/runtime checks are pending."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The Workbench exposed only the read-only scientific validation gate and had no operator action for the existing source-probe runner.",
+      "The source-probe runner read an unbounded response body and wrote directly to the final evidence path.",
+      "The current product gate requires benchmark evidence that source reachability cannot provide."
+    ],
+    "correction": "Expose the fixed probe through the authenticated local API, bound response reads and redirect destinations, persist the report atomically, and keep probe status separate from benchmark gate status."
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "A source-probe execution can complete successfully while one or more sources remain unreachable.",
+      "Source reachability and response hashes are provenance evidence, not labelled benchmark evaluation.",
+      "The Workbench must display execution state and source reachability as separate values.",
+      "The product gate must remain NOT_VERIFIED until benchmark evidence and all required checks are present."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "evidence": [],
+    "open_blockers": [
+      "Run exact-head CI and inspect all failures and skipped jobs.",
+      "Run CodeQL and Product Scope Audit on the exact PR head.",
+      "Run Windows desktop packaging and installed-runtime tests on the exact PR head.",
+      "Verify the source-probe evidence path and restart recovery in the packaged Windows runtime."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Do not interpret source-probe success as scientific benchmark validation.",
+    "Do not fabricate the missing labelled DR24 cohort or any class labels.",
+    "Keep the scientific release gate fail-closed.",
+    "Do not change the v0.2.0 model, feature schema, taxonomy, scientific thresholds or benchmark definitions.",
+    "Do not expose arbitrary URLs, client-controlled file paths or unrestricted benchmark execution in the Workbench."
+  ]
+}

@@ -857,3 +857,132 @@ def test_dr24_batch_endpoint_reports_source_failure_without_fallback() -> None:
     assert response.status_code == 502
     assert response.json()["code"] == "dr24_acquisition_failed"
     assert "No alternate source was used" in response.json()["message"]
+
+
+def test_scientific_source_probe_runs_and_survives_api_restart(
+    tmp_path: Path, monkeypatch
+) -> None:
+    import json
+
+    from ztf_classifier.validation import source_probe
+
+    def fake_run(output: str | Path) -> dict[str, object]:
+        path = Path(output)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        report: dict[str, object] = {
+            "retrieved_at": "2026-12-14T00:00:00+00:00",
+            "active_source_ids": ["ztf_dr24_source_subset", "alerce_reference"],
+            "scientific_interpretation": (
+                "Reachability and hashes are provenance evidence only."
+            ),
+            "sources": [
+                {"source_id": "ztf_dr24_source_subset", "status": "REACHABLE"},
+                {"source_id": "alerce_reference", "status": "REACHABLE"},
+            ],
+        }
+        path.write_text(json.dumps(report), encoding="utf-8")
+        return report
+
+    monkeypatch.setattr(source_probe, "run", fake_run)
+    settings = ApiSettings(
+        scientific_registry_dir=Path("configs/benchmarks"),
+        scientific_evidence_dir=tmp_path / "evidence",
+    )
+    client = TestClient(create_app(settings))
+
+    initial = client.get("/v1/scientific-validation/source-probe")
+    assert initial.status_code == 200
+    assert initial.json()["status"] == "NOT_RUN"
+
+    executed = client.post("/v1/scientific-validation/source-probe")
+    assert executed.status_code == 200
+    assert executed.json()["status"] == "SUCCEEDED"
+    assert executed.json()["source_status"] == "REACHABLE"
+    assert executed.json()["reachable_count"] == 2
+    assert Path(executed.json()["output_path"]).is_file()
+
+    # A new API instance must recover status from the persisted evidence file.
+    restarted = TestClient(create_app(settings))
+    recovered = restarted.get("/v1/scientific-validation/source-probe")
+    assert recovered.status_code == 200
+    assert recovered.json()["status"] == "SUCCEEDED"
+    assert recovered.json()["source_count"] == 2
+
+    # Source reachability must not satisfy the product benchmark gate.
+    gate = restarted.get("/v1/scientific-validation")
+    assert gate.status_code == 200
+    assert gate.json()["status"] == "NOT_VERIFIED"
+    assert gate.json()["release_blocking"] is True
+
+
+def test_scientific_source_probe_execution_requires_api_authentication(
+    tmp_path: Path,
+) -> None:
+    client = TestClient(
+        create_app(
+            ApiSettings(
+                api_key="test-secret",
+                scientific_evidence_dir=tmp_path / "evidence",
+            )
+        )
+    )
+    response = client.post("/v1/scientific-validation/source-probe")
+    assert response.status_code == 401
+    assert response.json()["code"] == "authentication_required"
+
+
+def test_scientific_source_probe_failure_is_reported(
+    tmp_path: Path, monkeypatch
+) -> None:
+    from ztf_classifier.validation import source_probe
+
+    def fail_run(_output: str | Path) -> dict[str, object]:
+        raise OSError("simulated evidence write failure")
+
+    monkeypatch.setattr(source_probe, "run", fail_run)
+    client = TestClient(
+        create_app(
+            ApiSettings(
+                scientific_registry_dir=Path("configs/benchmarks"),
+                scientific_evidence_dir=tmp_path / "evidence",
+            )
+        )
+    )
+    failed = client.post("/v1/scientific-validation/source-probe")
+    assert failed.status_code == 500
+    status = client.get("/v1/scientific-validation/source-probe")
+    assert status.status_code == 200
+    assert status.json()["status"] == "FAILED"
+    assert status.json()["error_code"] == "source_probe_failed"
+
+
+def test_scientific_source_probe_status_rejects_incomplete_persisted_report(
+    tmp_path: Path,
+) -> None:
+    import json
+
+    evidence_dir = tmp_path / "evidence"
+    evidence_dir.mkdir()
+    (evidence_dir / "source_probe.json").write_text(
+        json.dumps(
+            {
+                "active_source_ids": ["ztf_dr24_source_subset"],
+                "sources": [
+                    {"source_id": "ztf_dr24_source_subset", "status": "REACHABLE"}
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    client = TestClient(
+        create_app(
+            ApiSettings(
+                scientific_registry_dir=Path("configs/benchmarks"),
+                scientific_evidence_dir=evidence_dir,
+            )
+        )
+    )
+    response = client.get("/v1/scientific-validation/source-probe")
+    assert response.status_code == 200
+    assert response.json()["status"] == "INVALID_EVIDENCE"
+    assert response.json()["error_code"] == "invalid_source_probe_report"
