@@ -60,7 +60,8 @@
       "The workflow now supports a one-time explicit main-push trigger guarded by the [dr24-checkpoint-restore] commit marker; all input values fall back to the pinned source commit and artifact on push events.",
       "PR #417 is open and ready for review. The dispatcher is not yet present on main, and no cross-run restore has run.",
       "A dedicated PyYAML BaseLoader contract test was added to verify workflow syntax and the trigger, permissions, source/artifact pins, runtime pins and scientific non-acceptance wording.",
-      "The initial Ruff format failure was traced to the WORKFLOW_PATH constant and corrected to Ruff's canonical one-line form."
+      "The initial Ruff format failure was traced to the WORKFLOW_PATH constant and corrected to Ruff's canonical one-line form.",
+      "The second Ruff format finding was the one-element push path assertion; it was corrected to one line."
     ],
     "blocker": "Exact-head CI and workflow validation are pending. The dispatcher must be merged to main with the explicit [dr24-checkpoint-restore] commit marker. The cross-run restore remains NOT_RUN."
   },
@@ -70,9 +71,10 @@
       "The original sampler workflow exists only on a non-default PR branch. GitHub does not expose its workflow_dispatch trigger until a workflow is registered on the default branch.",
       "The original run metadata enforces exact equality for the code revision, sample, source schema, requested OIDs, batch size, batch count and runtime. A resume workflow must preserve those bindings.",
       "The source artifact was created with s3fs 2026.9.0. Leaving s3fs unpinned could make the runtime comparison fail after the package index changes.",
-      "The first exact-head Ruff format check found that the WORKFLOW_PATH constant in the new YAML contract test should be collapsed to one line."
+      "The first exact-head Ruff format check found that the WORKFLOW_PATH constant in the new YAML contract test should be collapsed to one line.",
+      "The second exact-head Ruff format check found that the one-element push path assertion should be collapsed to one line."
     ],
-    "correction": "Add a dedicated workflow with manual dispatch and a narrowly guarded main-push path. The push path requires both a change to this workflow file and the explicit [dr24-checkpoint-restore] commit marker. Check out the exact original commit, pin s3fs to the recorded version, safely extract the artifact, and assert all checkpoint, query-count and output-hash invariants. Ruff's required formatting was applied to the WORKFLOW_PATH constant, and exact-head CI is being rerun."
+    "correction": "Add a dedicated workflow with manual dispatch and a narrowly guarded main-push path. The push path requires both a change to this workflow file and the explicit [dr24-checkpoint-restore] commit marker. Check out the exact original commit, pin s3fs to the recorded version, safely extract the artifact, and assert all checkpoint, query-count and output-hash invariants. Ruff's required formatting was applied to the WORKFLOW_PATH constant, and exact-head CI is being rerun. The one-element path assertion was also collapsed to Ruff's canonical one-line form."
   },
   "knowledge_extraction": {
     "status": "SUPPORTED",
@@ -92,7 +94,8 @@
       "The workflow has a manual dispatch path and an explicit main-push path guarded by the workflow-file path filter, main ref and [dr24-checkpoint-restore] commit marker.",
       "The dispatcher is not yet present on main and the cross-run restore has not run.",
       "tests/test_dr24_checkpoint_restore_workflow.py parses the workflow YAML and asserts the exact trigger, path guard, commit marker, read-only permissions, source/artifact pins, runtime pins, resume checks and diagnostic-only status.",
-      "The workflow YAML regression test was adjusted to Ruff's canonical formatting after the first exact-head format check."
+      "The workflow YAML regression test was adjusted to Ruff's canonical formatting after the first exact-head format check.",
+      "The path-filter assertion in the workflow YAML test now uses Ruff's canonical one-line form."
     ],
     "open_blockers": [
       "Exact-head CI and workflow validation for PR #417.",
