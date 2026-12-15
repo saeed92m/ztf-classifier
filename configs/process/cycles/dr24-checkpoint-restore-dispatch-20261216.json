@@ -26,7 +26,8 @@
     "Check out the exact source commit used by the original acquisition and install matching runtime versions, including s3fs 2026.9.0.",
     "Safely restore the pinned artifact and verify the 20 checkpoint files, run metadata, progress record and source/sample binding.",
     "Require 20/20 restored batches, unchanged catalog query counts, unchanged sample and checkpoint manifests, and byte-identical summary, epoch and QC output hashes.",
-    "Keep the resulting report diagnostic-only and preserve all scientific identity and training-approval limitations."
+    "Keep the resulting report diagnostic-only and preserve all scientific identity and training-approval limitations.",
+    "Add a regression test that parses the workflow YAML and checks the guarded triggers, exact source/artifact pins, runtime pins and diagnostic-only acceptance boundary."
   ],
   "measurement": {
     "metrics": {
@@ -57,7 +58,8 @@
       "Archive inspection confirmed the flat artifact layout, sample schema v6, 200 unique OIDs, 20 checkpoint files, 20 completed progress entries, 21,365 epoch rows, and source revision 2e70aa4e6f6e7a2be6681b89d134c8a22b419a0d.",
       "Original runtime metadata was inspected: Python 3.11.16, pandas 2.3.3, lsdb 0.10.4 and s3fs 2026.9.0. The dispatcher pins the unpinned s3fs runtime to the recorded version.",
       "The workflow now supports a one-time explicit main-push trigger guarded by the [dr24-checkpoint-restore] commit marker; all input values fall back to the pinned source commit and artifact on push events.",
-      "PR #417 is open and ready for review. The dispatcher is not yet present on main, and no cross-run restore has run."
+      "PR #417 is open and ready for review. The dispatcher is not yet present on main, and no cross-run restore has run.",
+      "A dedicated PyYAML BaseLoader contract test was added to verify workflow syntax and the trigger, permissions, source/artifact pins, runtime pins and scientific non-acceptance wording."
     ],
     "blocker": "Exact-head CI and workflow validation are pending. The dispatcher must be merged to main with the explicit [dr24-checkpoint-restore] commit marker. The cross-run restore remains NOT_RUN."
   },
@@ -86,7 +88,8 @@
       "The preflight validates the sample schema, 200 unique OIDs, run revision, manifest revision, progress schema and 20 completed checkpoints.",
       "The post-resume assertions require 20/20 restored batches, unchanged query counts and attempts, unchanged sample and checkpoint metadata, and exact original output hashes.",
       "The workflow has a manual dispatch path and an explicit main-push path guarded by the workflow-file path filter, main ref and [dr24-checkpoint-restore] commit marker.",
-      "The dispatcher is not yet present on main and the cross-run restore has not run."
+      "The dispatcher is not yet present on main and the cross-run restore has not run.",
+      "tests/test_dr24_checkpoint_restore_workflow.py parses the workflow YAML and asserts the exact trigger, path guard, commit marker, read-only permissions, source/artifact pins, runtime pins, resume checks and diagnostic-only status."
     ],
     "open_blockers": [
       "Exact-head CI and workflow validation for PR #417.",
