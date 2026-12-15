@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "dr24-checkpoint-restore-dispatch-20261216",
+  "objective": "Register a manual-only default-branch workflow that can verify cross-run restoration of the existing 200-OID DR24 diagnostic checkpoints without re-querying completed batches.",
+  "scope": "Preview 6, WKS-01 bounded DR24 acquisition and checkpoint-resume engineering evidence only",
+  "previous_knowledge_consumed": [
+    "The 200-OID DR24 sample and retrieval artifact 16472160197 were produced from exact source commit 2e70aa4e6f6e7a2be6681b89d134c8a22b419a0d.",
+    "The artifact contains 200 unique OIDs, 20 completed batch checkpoints, 21,365 epoch rows, and stable summary, epoch and QC output hashes.",
+    "The sampler workflow and required scripts are not present on main, so its workflow_dispatch trigger cannot be used until a dispatcher is registered on the default branch.",
+    "The original retrieval metadata binds checkpoint reuse to the exact code revision, sample digest, source schema, requested OIDs, batch size and runtime versions.",
+    "A successful checkpoint restore is an engineering sub-check only; it does not prove physical-source identity or approve a training cohort."
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "ci/dr24-checkpoint-restore-dispatch-20261216",
+    "revision": "10cfed190dc1bad3988a48762e7ecede946d851e",
+    "base_revision": "79e64f99f4575298f6c8756bc7ddecf5545f16e8",
+    "scientific_baseline": "v0.2.0 preserved; no model, feature, class-order, schema, taxonomy or data changes",
+    "acceptance_profile": "FULL_WORKSHEET_DEMONSTRATOR",
+    "production_data_mutation": false,
+    "paid_resource_use": false
+  },
+  "expected_improvement": [
+    "Provide a manual-only workflow_dispatch entry point on the default branch.",
+    "Check out the exact source commit used by the original acquisition and install matching runtime versions, including s3fs 2026.9.0.",
+    "Safely restore the pinned artifact and verify the 20 checkpoint files, run metadata, progress record and source/sample binding.",
+    "Require 20/20 restored batches, unchanged catalog query counts, unchanged sample and checkpoint manifests, and byte-identical summary, epoch and QC output hashes.",
+    "Keep the resulting report diagnostic-only and preserve all scientific identity and training-approval limitations."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The workflow has not yet run. Static inspection does not prove checkpoint restoration."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "No cross-run restore has completed."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "No WKS item is accepted by adding the dispatcher."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "No scientific cohort, identity decision, model or scientific acceptance gate is changed."
+      }
+    },
+    "trade_off": "Use a manual-only workflow with read-only repository and Actions permissions. Require exact revision and artifact binding. Do not repeat completed live catalogue queries when all checkpoints are valid."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "The pinned source artifact was downloaded and its ZIP SHA-256 verified as ee515e0b02c740f20f103107e5f9f864fb5e5fffe635e6e06d712072eecfd9fb.",
+      "Archive inspection confirmed the flat artifact layout, sample schema v6, 200 unique OIDs, 20 checkpoint files, 20 completed progress entries, 21,365 epoch rows, and source revision 2e70aa4e6f6e7a2be6681b89d134c8a22b419a0d.",
+      "Original runtime metadata was inspected: Python 3.11.16, pandas 2.3.3, lsdb 0.10.4 and s3fs 2026.9.0. The dispatcher pins the unpinned s3fs runtime to the recorded version.",
+      "The workflow file was added to an isolated branch and PR #417 was opened as Draft. No default-branch change or dispatch has occurred."
+    ],
+    "blocker": "Exact-head CI and workflow validation are pending. The manual dispatcher cannot be used until PR #417 is reviewed and merged to main. The cross-run restore itself remains NOT_RUN."
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The original sampler workflow exists only on a non-default PR branch. GitHub does not expose its workflow_dispatch trigger until the workflow is present on the default branch.",
+      "The original run metadata enforces exact equality for the code revision, sample, source schema, requested OIDs, batch size, batch count and runtime. A resume workflow must preserve those bindings.",
+      "The source artifact was created with s3fs 2026.9.0. Leaving s3fs unpinned could make the runtime comparison fail after the package index changes."
+    ],
+    "correction": "Add a separate manual-only dispatcher on an isolated branch. Check out the exact original commit, pin s3fs to the recorded version, safely extract the artifact, and assert all checkpoint, query-count and output-hash invariants. Keep the PR Draft until exact-head checks pass."
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "The original artifact is available and unexpired, and its archive layout matches the extraction logic.",
+      "A valid restore must verify checkpoint hashes through the existing sampler code and must not issue any new catalogue query for completed batches.",
+      "Runtime versions are part of the resume contract and must match the original run.",
+      "Checkpoint restoration does not establish an atomic live-catalogue snapshot, physical-source identity, a training cohort or model validity."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "evidence": [
+      "The dispatcher checks the exact source commit before artifact extraction.",
+      "The preflight validates the sample schema, 200 unique OIDs, run revision, manifest revision, progress schema and 20 completed checkpoints.",
+      "The post-resume assertions require 20/20 restored batches, unchanged query counts and attempts, unchanged sample and checkpoint metadata, and exact original output hashes.",
+      "The workflow has not yet passed exact-head CI or run on the default branch."
+    ],
+    "open_blockers": [
+      "Exact-head CI and workflow validation for PR #417.",
+      "Review and merge PR #417 to make the manual dispatcher available on main.",
+      "Run the manual cross-run restore against artifact 16472160197 and inspect the resulting evidence artifact.",
+      "Keep WKS-01 PARTIAL until its remaining scientific and product acceptance requirements are met."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Never weaken code-revision, sample, source-schema or checkpoint-hash checks to make resume pass.",
+    "Use the exact original source commit and recorded runtime versions for cross-run restoration.",
+    "Require 20/20 checkpoint reuse and unchanged query counts for the all-complete restore test.",
+    "A successful restore is not source identity confirmation, training approval or Preview 6 acceptance.",
+    "Do not publish or merge the Preview 6 product based only on engineering CI."
+  ]
+}
