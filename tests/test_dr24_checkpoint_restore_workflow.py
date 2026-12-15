@@ -6,9 +6,7 @@ import yaml
 
 
 ROOT = Path(__file__).resolve().parents[1]
-WORKFLOW_PATH = (
-    ROOT / ".github" / "workflows" / "dr24-checkpoint-restore-dispatch.yml"
-)
+WORKFLOW_PATH = ROOT / ".github" / "workflows" / "dr24-checkpoint-restore-dispatch.yml"
 
 
 def _load_workflow() -> dict:
