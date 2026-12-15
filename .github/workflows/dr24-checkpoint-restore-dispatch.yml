@@ -69,6 +69,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ARTIFACT_ID: ${{ inputs.resume_artifact_id }}
+          SOURCE_COMMIT: ${{ steps.source.outputs.sha }}
+          BASELINE_PATH: ${{ runner.temp }}/dr24-checkpoint-restore-baseline.json
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -139,10 +141,10 @@ jobs:
               raise SystemExit("Expected 200 unique OIDs.")
           if manifest.get("sample_content_sha256") != sample.get("sample_content_sha256"):
               raise SystemExit("Sample content digest mismatch.")
-          if run.get("code_revision") != os.environ["GITHUB_SHA"]:
-              raise SystemExit("Artifact code revision does not match this workflow's source commit.")
-          if manifest.get("code_revision") != os.environ["GITHUB_SHA"]:
-              raise SystemExit("Manifest code revision does not match this workflow's source commit.")
+          if run.get("code_revision") != os.environ["SOURCE_COMMIT"]:
+              raise SystemExit("Artifact code revision does not match the checked-out source commit.")
+          if manifest.get("code_revision") != os.environ["SOURCE_COMMIT"]:
+              raise SystemExit("Manifest code revision does not match the checked-out source commit.")
           if progress.get("schema_version") != "dr24-retrieval-progress-v4":
               raise SystemExit("Unsupported progress schema.")
           if len(checkpoints) != 20 or len(progress.get("completed_batches", {})) != 20:
@@ -150,6 +152,24 @@ jobs:
           if len(manifest.get("outputs", {}).get("retrieval_checkpoints", [])) != 20:
               raise SystemExit("Manifest does not list all 20 checkpoints.")
 
+          baseline = {
+              "code_revision": run["code_revision"],
+              "sample_content_sha256": sample["sample_content_sha256"],
+              "sample_manifest_sha256": manifest["sample_manifest_sha256"],
+              "catalog_query_count": progress.get("catalog_query_count"),
+              "catalog_query_attempts": progress.get("catalog_query_attempts"),
+              "epoch_row_count": manifest.get("epoch_row_count"),
+              "batch_count": manifest.get("batch_count"),
+              "checkpoint_manifest": manifest.get("checkpoint_manifest"),
+              "output_hashes": {
+                  key: manifest["outputs"][key]["sha256"]
+                  for key in ("summary", "epochs", "qc")
+              },
+          }
+          Path(os.environ["BASELINE_PATH"]).write_text(
+              json.dumps(baseline, indent=2, sort_keys=True) + "\\n",
+              encoding="utf-8",
+          )
           print(f"RESTORED_OIDS={len(sample['oids'])}")
           print(f"RESTORED_CHECKPOINTS={len(checkpoints)}")
           print(f"PRIOR_QUERY_COUNT={progress.get('catalog_query_count')}")
@@ -173,6 +193,7 @@ jobs:
         shell: bash
         env:
           SOURCE_COMMIT: ${{ steps.source.outputs.sha }}
+          BASELINE_PATH: ${{ runner.temp }}/dr24-checkpoint-restore-baseline.json
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -182,6 +203,7 @@ jobs:
           from pathlib import Path
 
           root = Path("reports/dr24_sky_stratified200")
+          baseline = json.loads(Path(os.environ["BASELINE_PATH"]).read_text())
           manifest = json.loads((root / "dr24_sky_stratified200_retrieval_manifest.json").read_text())
           run = json.loads((root / "dr24_retrieval_run.json").read_text())
           progress = json.loads((root / "dr24_retrieval_progress.json").read_text())
@@ -191,17 +213,29 @@ jobs:
           def sha256(path: Path) -> str:
               return hashlib.sha256(path.read_bytes()).hexdigest()
 
-          if manifest.get("code_revision") != os.environ["SOURCE_COMMIT"]:
-              raise SystemExit("Final manifest is not bound to the exact source commit.")
+          if manifest.get("code_revision") != baseline["code_revision"]:
+              raise SystemExit("Final manifest is not bound to the original source revision.")
+          if run.get("code_revision") != baseline["code_revision"]:
+              raise SystemExit("Run metadata changed source revision.")
+          if manifest.get("sample_content_sha256") != baseline["sample_content_sha256"]:
+              raise SystemExit("Sample content digest changed.")
+          if manifest.get("sample_manifest_sha256") != baseline["sample_manifest_sha256"]:
+              raise SystemExit("Sample manifest checksum changed.")
+          if manifest.get("epoch_row_count") != baseline["epoch_row_count"]:
+              raise SystemExit("Epoch row count changed after checkpoint restore.")
+          if manifest.get("batch_count") != baseline["batch_count"]:
+              raise SystemExit("Batch count changed after checkpoint restore.")
+          if manifest.get("checkpoint_manifest") != baseline["checkpoint_manifest"]:
+              raise SystemExit("Checkpoint manifest changed after checkpoint restore.")
           if run.get("code_revision") != os.environ["SOURCE_COMMIT"]:
               raise SystemExit("Run metadata is not bound to the exact source commit.")
           if manifest.get("resumed_batch_count") != manifest.get("batch_count"):
               raise SystemExit("Not every completed batch was restored.")
           if manifest.get("batch_count") != 20 or manifest.get("resumed_batch_count") != 20:
               raise SystemExit("Expected 20/20 restored batches.")
-          if manifest.get("catalog_query_count") != progress.get("catalog_query_count"):
+          if manifest.get("catalog_query_count") != baseline["catalog_query_count"]:
               raise SystemExit("Catalog query count changed during resume.")
-          if manifest.get("catalog_query_attempts") != progress.get("catalog_query_attempts"):
+          if manifest.get("catalog_query_attempts") != baseline["catalog_query_attempts"]:
               raise SystemExit("Catalog query attempts changed during resume.")
           if len(manifest.get("requested_oids", [])) != 200:
               raise SystemExit("Expected 200 requested OIDs.")
@@ -221,10 +255,10 @@ jobs:
               ("epochs", "dr24_lightcurve_payload_epochs.csv"),
               ("qc", "dr24_lightcurve_qc_summary.json"),
           ):
-              expected = manifest["outputs"][key]["sha256"]
+              expected = baseline["output_hashes"][key]
               actual = sha256(root / filename)
-              if actual != expected:
-                  raise SystemExit(f"Output checksum mismatch: {filename}")
+              if actual != expected or manifest["outputs"][key]["sha256"] != expected:
+                  raise SystemExit(f"Restored output differs from original artifact: {filename}")
 
           print(json.dumps({
               "status": "PASS",
