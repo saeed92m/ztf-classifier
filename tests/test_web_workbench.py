@@ -190,6 +190,7 @@ def test_desktop_release_api_filters_stable_and_preview_installers(monkeypatch) 
     import ztf_classifier.api.app as api_module
 
     digest = "sha256:" + ("a" * 64)
+
     def release(tag: str, prerelease: bool, name: str = "ZTF-Classifier-Setup.exe"):
         return {
             "tag_name": tag,
@@ -231,6 +232,7 @@ def test_desktop_release_api_filters_stable_and_preview_installers(monkeypatch) 
     class FakeResponse:
         def __enter__(self):
             return self
+
         def __exit__(self, *_args):
             return None
 
@@ -253,7 +255,6 @@ def test_desktop_release_api_rejects_unknown_channel() -> None:
     client = TestClient(create_app())
     response = client.get("/v1/desktop/releases?channel=nightly")
     assert response.status_code == 422
-
 
 
 def _exercise_desktop_installer_download(
@@ -433,7 +434,6 @@ def test_desktop_installer_proxy_rejects_truncated_body_and_cleans_temp_file(
     assert list(temp_dir.iterdir()) == []
 
 
-
 def test_desktop_installer_proxy_rejects_insecure_redirect_scheme_and_cleans_temp_file(
     monkeypatch, tmp_path
 ) -> None:
@@ -450,7 +450,6 @@ def test_desktop_installer_proxy_rejects_insecure_redirect_scheme_and_cleans_tem
     assert response.status_code == 502
     assert response.json()["code"] == "desktop_installer_host_invalid"
     assert list(temp_dir.iterdir()) == []
-
 
 
 def test_desktop_dr24_failure_and_scientific_gate_are_explicit() -> None:
