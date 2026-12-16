@@ -33,6 +33,7 @@ except ModuleNotFoundError:
     from probe_ztf_dr24_lightcurve_payload import (
         CATALOG_COLUMNS,
         DR24_LIGHTCURVES_HATS,
+        PAYLOAD_COLUMNS,
         _nested_frame,
         _version,
         summarize_payload,
