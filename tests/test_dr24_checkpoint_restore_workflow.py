@@ -1,6 +1,7 @@
 """Contract tests for the guarded DR24 checkpoint-restore workflow."""
 
 import pathlib
+
 import yaml
 
 
