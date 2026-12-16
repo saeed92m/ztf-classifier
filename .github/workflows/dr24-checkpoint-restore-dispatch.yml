@@ -213,10 +213,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python workflow-tools/scripts/normalize_dr24_epoch_csv.py \\
-            --csv reports/dr24_sky_stratified200/dr24_lightcurve_payload_epochs.csv \\
-            --manifest reports/dr24_sky_stratified200/dr24_sky_stratified200_retrieval_manifest.json \\
-            --expected-rows 21365
+          python workflow-tools/scripts/normalize_dr24_epoch_csv.py --csv reports/dr24_sky_stratified200/dr24_lightcurve_payload_epochs.csv --manifest reports/dr24_sky_stratified200/dr24_sky_stratified200_retrieval_manifest.json --expected-rows 21365
 
       - name: Assert full checkpoint restore and byte-stable scientific outputs
         shell: bash
