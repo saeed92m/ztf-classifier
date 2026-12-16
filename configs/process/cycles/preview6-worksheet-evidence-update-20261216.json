@@ -30,6 +30,11 @@
       "source": "PR #413 prior exact-head lifecycle run 49742738190",
       "status": "VERIFIED",
       "detail": "The documentation update failed the cumulative lifecycle gate because a machine-readable cycle record was missing. The failure was a process-contract omission, not a scientific-data failure."
+    },
+    {
+      "source": "Git tag v0.2.0 tree and GitHub release assets, inspected 2026-12-16",
+      "status": "VERIFIED",
+      "detail": "The tag contains the 150-object/15-class/42-feature benchmark dataset, feature schema, model configuration and evaluation tables, but no serialized XGBoost model artifact. The v0.2.0 GitHub release has no assets."
     }
   ],
   "expected_improvement": [
@@ -64,7 +69,10 @@
       "Normalized epoch SHA-256 5c61ed8e40310896b2ce3729fbff195dad36d1b9bf53f3feb39ac72b61235428 exactly matched the original acquisition.",
       "Evidence artifact 16971704110; archive SHA-256 d6447a00b0119063e75bf9ee3270e198172bad421f6aa4eb62e214320fd02d5e.",
       "Source snapshot remains NOT_ATOMIC_ACROSS_LIVE_BATCH_READS and scientific status remains COMPLETE_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL.",
-      "The acceptance manifest records this result as WKS-01 partial evidence only; no WKS claim is marked PASS."
+      "The acceptance manifest records this result as WKS-01 partial evidence only; no WKS claim is marked PASS.",
+      "Exact-head CI run 49743508321 completed: 882 passed, 14 skipped, 9 warnings, 82% statement coverage. JUnit report was inspected.",
+      "The 14 skipped tests comprise 3 missing frozen-feature/raw-cache collection skips, 7 production-inference skips because the legacy v1.0 artifact or shared model inputs are unavailable, and 4 opt-in live integration tests not enabled in this run.",
+      "A read-only v0.2.0 tag audit found the benchmark feature data, schema, configuration and reports but no serialized XGBoost model artifact; the v0.2.0 GitHub release has no assets."
     ]
   },
   "failure_analysis": {
@@ -72,7 +80,9 @@
     "root_causes": [
       "The acceptance manifest and release notes had not yet recorded the latest successful cross-run checkpoint restore.",
       "The release notes retained a historical Phase 1-only scope statement after the Project Owner's 2026-12-13 directive restored all 15 worksheet claims as mandatory.",
-      "The first documentation PR update did not include a cumulative lifecycle cycle record, so the lifecycle gate correctly failed."
+      "The first documentation PR update did not include a cumulative lifecycle cycle record, so the lifecycle gate correctly failed.",
+      "The Park brief packaged by the Windows workflow still described the historical Phase 1-only profile, although the controlling acceptance target requires all 15 worksheet claims.",
+      "The frozen v0.2.0 repository tag contains benchmark features and evaluation metadata but no serialized model artifact; production inference tests remain skipped when legacy model files are absent."
     ]
   },
   "knowledge_extraction": {
@@ -82,7 +92,10 @@
       "A successful bounded DR24 acquisition does not approve a labelled training cohort or validate a model.",
       "All 15 worksheet claims remain mandatory; scope inclusion is not evidence of implementation or acceptance.",
       "WKS-14 is documentary-only and must not be treated as a software capability.",
-      "Documentation-only changes still require a valid cumulative lifecycle record."
+      "Documentation-only changes still require a valid cumulative lifecycle record.",
+      "A model configuration, feature dataset and historical metrics do not constitute a loadable serialized model artifact.",
+      "Skipped production-inference tests caused by missing model weights are acceptance blockers, not passing tests.",
+      "The Park brief included in the installer must show the current full 15-item acceptance status and NO-GO decision, not a superseded Phase 1 scope."
     ]
   },
   "regression": {
@@ -93,7 +106,9 @@
       "Run bounded live DR24 smoke on the final main commit and bind it to the same commit as the Windows build.",
       "Demonstrate all 15 worksheet claims in the installed application with exact-release evidence.",
       "Complete clean target-machine acceptance and obtain written Park evaluation/distribution terms and third-party rights confirmation.",
-      "Do not publish a tag or release while any acceptance or owner condition remains open."
+      "Do not publish a tag or release while any acceptance or owner condition remains open.",
+      "Recover and verify the original v0.2.0 model artifact, or approve and validate a separately versioned reconstruction; do not silently substitute weights.",
+      "Replace the historical Phase 1 Park brief with a current full-worksheet readiness brief and verify the exact installer embeds it."
     ]
   },
   "decision": "REVISE",
