@@ -10,7 +10,8 @@
       "partial_evidence": [
         "Dedicated bounded live DR24 API smoke run 46612455928 on commit b32ee26bded9006b44cd0c412205874e46b3b06d: three pinned OIDs, 417 epochs, three matching payload SHA-256 values, and a two-OID batch request. DR24 feature extraction ran; classification was NOT_EVALUATED. This was not the exact Windows build or release commit.",
         "Windows build run 46612333388 passed on PR merge ref c3af0f123caaf1da25df201d04b129caef97885a. Its embedded DR24 live smoke was NOT_RUN.",
-        "Cross-run checkpoint restore workflow 49742212131 on main commit a71a7b70b409d1b9d3dfd2aceae4caa0b77e9ae4 passed using original acquisition artifact 16472160197. Restored 20/20 checkpoints; 200/200 OIDs; 21,365 epoch rows; catalog query count and attempts remained 20; zero new catalogue queries. Summary SHA-256 3bc1041cf6a75c4f2a5cc10680b8c20d9606687ba09fdc7400c7b544565eaebe; QC SHA-256 fa0bc4a8ceed142762496b040fce7fe5e2f3cd3fb1deb52861c322a0bb3c586a; normalized epoch SHA-256 exactly matches original 5c61ed8e40310896b2ce3729fbff195dad36d1b9bf53f3feb39ac72b61235428. Artifact 16971704110, ZIP SHA-256 d6447a00b0119063e75bf9ee3270e198172bad421f6aa4eb62e214320fd02d5e. Source snapshot remains NOT_ATOMIC_ACROSS_LIVE_BATCH_READS and scientific status remains COMPLETE_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL. This is bounded acquisition/checkpoint reproducibility evidence only; not a GUI workflow acceptance, cohort approval, model validation, or WKS-01 PASS."
+        "Cross-run checkpoint restore workflow 49742212131 on main commit a71a7b70b409d1b9d3dfd2aceae4caa0b77e9ae4 passed using original acquisition artifact 16472160197. Restored 20/20 checkpoints; 200/200 OIDs; 21,365 epoch rows; catalog query count and attempts remained 20; zero new catalogue queries. Summary SHA-256 3bc1041cf6a75c4f2a5cc10680b8c20d9606687ba09fdc7400c7b544565eaebe; QC SHA-256 fa0bc4a8ceed142762496b040fce7fe5e2f3cd3fb1deb52861c322a0bb3c586a; normalized epoch SHA-256 exactly matches original 5c61ed8e40310896b2ce3729fbff195dad36d1b9bf53f3feb39ac72b61235428. Artifact 16971704110, ZIP SHA-256 d6447a00b0119063e75bf9ee3270e198172bad421f6aa4eb62e214320fd02d5e. Source snapshot remains NOT_ATOMIC_ACROSS_LIVE_BATCH_READS and scientific status remains COMPLETE_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL. This is bounded acquisition/checkpoint reproducibility evidence only; not a GUI workflow acceptance, cohort approval, model validation, or WKS-01 PASS.",
+        "Windows Desktop Preview Build run 49747410369 on main commit f49b06ea78dbbf0be5246ccc769bf0f9c1c7c2cc: three pinned DR24 OIDs returned 417 total epochs (78, 123, 216); catalog epoch counts matched returned rows and all three payload SHA-256 values matched their pinned expected hashes. The single-object API route ran for three OIDs; the batch route returned both requested OIDs with zero missing. strict_clean feature analysis ran for all three OIDs; classification_status=NOT_EVALUATED. Artifact 16975941205, ZIP SHA-256 137232b1df245355eedcbb0485d9277fe663630c4103ce501202e791a400126b. This is bounded smoke evidence only, not full ingestion or cohort approval."
       ],
       "evidence_requirements": [
         "dr24-live-smoke.json",
@@ -42,7 +43,8 @@
       "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
-        "strict_clean QC ran during the bounded DR24 live smoke for three pinned OIDs. This is operational evidence only; independent numerical QC validation and a complete source-quality study remain open."
+        "strict_clean QC ran during the bounded DR24 live smoke for three pinned OIDs. This is operational evidence only; independent numerical QC validation and a complete source-quality study remain open.",
+        "Same-commit Windows DR24 live smoke 49747410369 recorded strict_clean selection counts of 71, 115 and 191 epochs for the three pinned OIDs (377 selected from 417 returned). The report preserves catflags counts and raw payload hashes. This is a three-OID diagnostic, not independent broad QC validation or full rejection-accounting acceptance."
       ],
       "evidence_requirements": [
         "dr24-live-smoke.json",
@@ -54,7 +56,8 @@
       "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
-        "The 56-slot DR24-native feature extractor ran on three pinned OIDs in live smoke run 46612455928. Independent numerical reference validation and broad sample validation remain open."
+        "The 56-slot DR24-native feature extractor ran on three pinned OIDs in live smoke run 46612455928. Independent numerical reference validation and broad sample validation remain open.",
+        "Same-commit Windows DR24 live smoke 49747410369 executed the DR24-native feature endpoint for three OIDs under strict_clean and recorded feature-input and feature-output SHA-256 values under schema ztf-dr24-native-feature-v1. All three classification statuses are NOT_EVALUATED. This is bounded extraction evidence, not independent numerical reference validation or model inference."
       ],
       "evidence_requirements": [
         "dr24-live-smoke.json",
@@ -148,7 +151,8 @@
       "evidence": [],
       "partial_evidence": [
         "Windows Preview 6 build run 46612333388 passed frozen self-test, WebView2 GUI smoke, installer build, silent install, launch and uninstall on the hosted runner. The build used PR merge ref c3af0f123caaf1da25df201d04b129caef97885a. Clean Park target-machine acceptance remains open.",
-        "Latest hosted Windows Preview 6 build run 46614691926 on merge commit 7fc0900809fac35cb1a1314055e5a0de949a9641, from PR #329 head 543d20906f38e8b7a9645a1b197def2bfb6afa0a. Installer SHA-256 e750dedf105506caa65d6a0a2cd035b0df7a42183395f502f07c8a9e24c80420; artifact 15470772813 archive SHA-256 e02f8c3ea11aff53bed89c2b9ec96e77cf1f19780846511224cb5d03a0797a87. Frozen self-test, installed GUI smoke, silent install/launch/uninstall PASS. Hosted runner only; target-machine acceptance open. Embedded DR24 smoke NOT_RUN; unsigned checksummed; no publication."
+        "Latest hosted Windows Preview 6 build run 46614691926 on merge commit 7fc0900809fac35cb1a1314055e5a0de949a9641, from PR #329 head 543d20906f38e8b7a9645a1b197def2bfb6afa0a. Installer SHA-256 e750dedf105506caa65d6a0a2cd035b0df7a42183395f502f07c8a9e24c80420; artifact 15470772813 archive SHA-256 e02f8c3ea11aff53bed89c2b9ec96e77cf1f19780846511224cb5d03a0797a87. Frozen self-test, installed GUI smoke, silent install/launch/uninstall PASS. Hosted runner only; target-machine acceptance open. Embedded DR24 smoke NOT_RUN; unsigned checksummed; no publication.",
+        "Main-branch Windows Preview Build 49747410369 on commit f49b06ea78dbbf0be5246ccc769bf0f9c1c7c2cc passed runtime dependency checks, bounded live DR24 smoke, desktop tests, frozen self-test, real WebView2 GUI smoke, PDF generation, installer build, silent install, installed self-test/GUI smoke, silent uninstall and user-data preservation. Installer SHA-256 4dab689c781ff85fc4ae14d5fb85811f47c77e5ec63ee7674360b0cc8a42c1be; artifact 16975941205 ZIP SHA-256 137232b1df245355eedcbb0485d9277fe663630c4103ce501202e791a400126b. Build manifest signature_status=UNSIGNED_CHECKSUMMED. Publication job was skipped. Hosted-runner success does not replace clean Park target-machine acceptance."
       ],
       "evidence_requirements": [
         "Windows installer",
@@ -162,7 +166,8 @@
       "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
-        "DR24 API live smoke run 46612455928 retrieved three OIDs and completed a two-OID batch request with no missing OIDs. This does not demonstrate a shared validated classifier/model API."
+        "DR24 API live smoke run 46612455928 retrieved three OIDs and completed a two-OID batch request with no missing OIDs. This does not demonstrate a shared validated classifier/model API.",
+        "Same-commit Windows DR24 smoke 49747410369 exercised the single-object API for three OIDs and the batch API for two OIDs; both requested batch OIDs were returned and missing_oids was empty. This does not establish GUI/API/batch parity for a validated classifier or full accepted scientific workflow."
       ],
       "evidence_requirements": [
         "dr24-live-smoke.json",
@@ -174,7 +179,8 @@
       "evidence": [],
       "partial_evidence": [
         "Windows artifact 15469054938 includes generated User Manual and Quick Start PDFs. Scientific prediction, anomaly and explanation reports are not yet demonstrated.",
-        "Windows artifact 15470772813 includes User_Manual.pdf and Quick_Start.pdf. No scientific classification, anomaly or explanation report is evidenced."
+        "Windows artifact 15470772813 includes User_Manual.pdf and Quick_Start.pdf. No scientific classification, anomaly or explanation report is evidenced.",
+        "Windows build artifact 16975941205 contains User_Manual.pdf (SHA-256 884495ccc7d9c99da6885555cbb488cf5a6f4ed09833fdb88702d21e0855b538) and Quick_Start.pdf (SHA-256 2fa0ce06fdbcb96ca02436a6479aa193261e784d73747b46af8650d67cdb51d0). These verify document generation only; scientific prediction, anomaly and explanation reports remain unaccepted."
       ],
       "evidence_requirements": [
         "DR24 Workbench UI Contract run",
@@ -200,7 +206,8 @@
       "evidence": [],
       "partial_evidence": [
         "User Manual and Quick Start PDFs were generated and packaged in Windows artifact 15469054938. Release notes remain DRAFT — NO-GO; written Park evaluation/distribution terms and third-party rights confirmation remain outstanding.",
-        "Latest candidate packaging verified in run 46614691926. Build manifest records UNSIGNED_CHECKSUMMED; publication job skipped. Written Park evaluation/distribution terms and third-party rights confirmation remain outstanding."
+        "Latest candidate packaging verified in run 46614691926. Build manifest records UNSIGNED_CHECKSUMMED; publication job skipped. Written Park evaluation/distribution terms and third-party rights confirmation remain outstanding.",
+        "Main-branch Windows build 49747410369 generated and packaged User_Manual.pdf and Quick_Start.pdf with checksums recorded in desktop-build-manifest.json. API/developer documentation, dataset/model rights, support/upgrade policy and commercialization evidence remain incomplete."
       ],
       "evidence_requirements": [
         "User_Manual.pdf",
