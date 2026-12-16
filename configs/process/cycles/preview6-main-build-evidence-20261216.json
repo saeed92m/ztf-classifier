@@ -40,13 +40,19 @@
       "source": "Scientific Validation run 49747410339",
       "status": "VERIFIED",
       "detail": "Benchmark/lifecycle contract job passed. Source-provenance acquisition, DR24/ALeRCE source-backed evidence execution, and immutable historical ALeRCE verification jobs were skipped."
+    },
+    {
+      "source": "README.md at main commit f49b06ea78dbbf0be5246ccc769bf0f9c1c7c2cc",
+      "status": "VERIFIED",
+      "detail": "The delivery status block was dated 2026-12-02 and described several old PR/CI states as current. A new 2026-12-16 verified update is added; the old block is explicitly relabelled historical."
     }
   ],
   "expected_improvement": [
     "Record exact main-commit Windows build, live DR24 smoke and test-report evidence in the acceptance manifest.",
     "Correct the Park readiness brief so it no longer says the current Windows live smoke and install/uninstall checks are pending.",
     "Preserve PARTIAL/BLOCKED statuses and the distinction between bounded smoke evidence and scientific acceptance.",
-    "Rebuild the installer after the corrected brief is merged; verify the exact artifact embeds the updated brief."
+    "Rebuild the installer after the corrected brief is merged; verify the exact artifact embeds the updated brief.",
+    "Add a concise current-main status to README and relabel the 2026-12-02 delivery section as historical."
   ],
   "measurement": {
     "metrics": {
@@ -77,7 +83,8 @@
       "Build manifest signature_status=UNSIGNED_CHECKSUMMED; release publication job was skipped.",
       "CI 49747410429: 882 passed, 14 skipped, zero failures; coverage XML reports 81.85% line coverage. Skip reasons are recorded in the accompanying test report.",
       "Scientific Validation 49747410339: benchmark/lifecycle contract passed; three source-backed jobs were skipped. This is not a full scientific gate pass.",
-      "The packaged Park_Demonstrator_Brief.md was stale relative to this build: it said live DR24 smoke and install/uninstall were pending. The proposed documentation change corrects the brief and acceptance manifest; the current artifact still embeds the pre-correction brief."
+      "The packaged Park_Demonstrator_Brief.md was stale relative to this build: it said live DR24 smoke and install/uninstall were pending. The proposed documentation change corrects the brief and acceptance manifest; the current artifact still embeds the pre-correction brief.",
+      "README.md now records the current main-commit Windows build, live DR24 smoke, CI skip reasons, unsigned installer and NO-GO release decision; the 2026-12-02 status block is labelled historical."
     ]
   },
   "failure_analysis": {
@@ -112,7 +119,8 @@
       "Complete calibration, abstention, anomaly detection, SHAP and independent evaluation with exact model/data/split provenance.",
       "Complete the remaining 15-claim installed-workflow acceptance evidence and a clean target-machine test.",
       "Record written Park evaluation/distribution terms and third-party rights decisions.",
-      "Do not publish Preview 6 while any scientific or owner acceptance gate remains open."
+      "Do not publish Preview 6 while any scientific or owner acceptance gate remains open.",
+      "Verify the README update and exact evidence links in the PR; keep the prior 2026-12-02 delivery notes labelled historical."
     ]
   },
   "decision": "REVISE",
