@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "preview6-worksheet-evidence-update-20261216",
+  "objective": "Update the Preview 6 acceptance ledger and release notes with verified 2026-12-16 DR24 checkpoint-restore evidence and the controlling full-worksheet scope. Preserve the fail-closed acceptance status; do not mark any worksheet claim PASS from bounded engineering evidence.",
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "docs/worksheet-evidence-update-20261214",
+    "base_revision": "a71a7b70b409d1b9d3dfd2aceae4caa0b77e9ae4",
+    "scientific_baseline": "v0.2.0 unchanged",
+    "release_profile": "FULL_WORKSHEET_DEMONSTRATOR",
+    "worksheet_id": "AP-02-140503"
+  },
+  "previous_knowledge_consumed": [
+    {
+      "source": "Current main acceptance manifest at a71a7b70b409d1b9d3dfd2aceae4caa0b77e9ae4",
+      "status": "VERIFIED",
+      "detail": "All 15 WKS-01–WKS-15 claims are mandatory. The manifest contains no accepted evidence for full claim completion; WKS-14 is documentary-only."
+    },
+    {
+      "source": "DR24 checkpoint restore workflow 49742212131",
+      "status": "VERIFIED",
+      "detail": "The corrected workflow passed with 20/20 checkpoints, 200/200 OIDs, 21,365 epoch rows, unchanged catalog query count/attempts, and exact original summary, QC and epoch output hashes."
+    },
+    {
+      "source": "PR #419 merge commit a71a7b70b409d1b9d3dfd2aceae4caa0b77e9ae4",
+      "status": "VERIFIED",
+      "detail": "Canonical epoch CSV column normalization and regression tests were merged after exact-head CI, Scientific Validation, Product Scope Audit and CodeQL passed."
+    },
+    {
+      "source": "PR #413 prior exact-head lifecycle run 49742738190",
+      "status": "VERIFIED",
+      "detail": "The documentation update failed the cumulative lifecycle gate because a machine-readable cycle record was missing. The failure was a process-contract omission, not a scientific-data failure."
+    }
+  ],
+  "expected_improvement": [
+    "Record the latest DR24 checkpoint-restore result in the worksheet evidence manifest without changing WKS-01 from partial/in-scope.",
+    "Align Preview 6 release notes with the Project Owner's 2026-12-13 full worksheet scope.",
+    "Preserve the distinction between engineering reproducibility evidence and scientific acceptance.",
+    "Satisfy the repository cumulative lifecycle record requirement for the documentation update."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED"
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED"
+      },
+      "reliability": {
+        "status": "NOT_MEASURED"
+      }
+    },
+    "trade_off": "This is a documentation and traceability update. It does not implement a missing worksheet capability or change scientific validation."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Cross-run restore workflow 49742212131 passed on main commit a71a7b70b409d1b9d3dfd2aceae4caa0b77e9ae4.",
+      "20/20 checkpoints restored; 200/200 OIDs returned; zero missing OIDs; 21,365 epoch rows.",
+      "Catalog query count and attempts remained at 20; no new catalog queries were issued during resume.",
+      "Summary SHA-256 remained 3bc1041cf6a75c4f2a5cc10680b8c20d9606687ba09fdc7400c7b544565eaebe.",
+      "QC SHA-256 remained fa0bc4a8ceed142762496b040fce7fe5e2f3cd3fb1deb52861c322a0bb3c586a.",
+      "Normalized epoch SHA-256 5c61ed8e40310896b2ce3729fbff195dad36d1b9bf53f3feb39ac72b61235428 exactly matched the original acquisition.",
+      "Evidence artifact 16971704110; archive SHA-256 d6447a00b0119063e75bf9ee3270e198172bad421f6aa4eb62e214320fd02d5e.",
+      "Source snapshot remains NOT_ATOMIC_ACROSS_LIVE_BATCH_READS and scientific status remains COMPLETE_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL.",
+      "The acceptance manifest records this result as WKS-01 partial evidence only; no WKS claim is marked PASS."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The acceptance manifest and release notes had not yet recorded the latest successful cross-run checkpoint restore.",
+      "The release notes retained a historical Phase 1-only scope statement after the Project Owner's 2026-12-13 directive restored all 15 worksheet claims as mandatory.",
+      "The first documentation PR update did not include a cumulative lifecycle cycle record, so the lifecycle gate correctly failed."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "VERIFIED",
+    "findings": [
+      "A byte-identical checkpoint restore is evidence of acquisition reproducibility, not proof of an atomic live-catalogue snapshot.",
+      "A successful bounded DR24 acquisition does not approve a labelled training cohort or validate a model.",
+      "All 15 worksheet claims remain mandatory; scope inclusion is not evidence of implementation or acceptance.",
+      "WKS-14 is documentary-only and must not be treated as a software capability.",
+      "Documentation-only changes still require a valid cumulative lifecycle record."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Run exact-head CI, cumulative lifecycle validation, Product Scope Audit, Scientific Validation and CodeQL on the updated PR head.",
+      "Complete the exact-head Windows installer build and verify its embedded self-test, GUI smoke, install/launch/uninstall logs, manifest and checksums.",
+      "Run bounded live DR24 smoke on the final main commit and bind it to the same commit as the Windows build.",
+      "Demonstrate all 15 worksheet claims in the installed application with exact-release evidence.",
+      "Complete clean target-machine acceptance and obtain written Park evaluation/distribution terms and third-party rights confirmation.",
+      "Do not publish a tag or release while any acceptance or owner condition remains open."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Keep WKS-01 status PARTIAL until the installed application demonstrates the full required ingestion workflow on the exact release commit.",
+    "Do not promote bounded checkpoint restore evidence to scientific acceptance.",
+    "Do not mark any WKS claim PASS without the required evidence.",
+    "Keep Preview 6 publication NO-GO until all 15 worksheet claims and human release conditions pass.",
+    "Preserve the v0.2.0 scientific baseline and Preview 5.5 UI/UX."
+  ]
+}
