@@ -245,3 +245,14 @@ Cross-run restore workflow [49742212131](https://github.com/saeed92m/ztf-classif
 The source snapshot remains `NOT_ATOMIC_ACROSS_LIVE_BATCH_READS`. The scientific status remains `COMPLETE_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL`. This is checkpoint-resume engineering evidence only. It does not approve a labelled cohort, validate a model, or mark WKS-01 PASS.
 
 **Release decision remains NO-GO.**
+
+
+## Baseline model artifact availability audit — 2026-12-16
+
+A read-only inspection of the public `v0.2.0` tag found the frozen benchmark feature dataset (150 objects, 15 classes, 42 features), model configuration and evaluation tables. It did not find a serialized XGBoost model artifact in the tag tree. The GitHub `v0.2.0` release has no release assets.
+
+The current CI report also records seven production-inference tests as skipped because the legacy v1.0 artifact or shared model inputs are unavailable.
+
+**Interpretation:** historical metrics and a model configuration are not a loadable model. Do not claim production inference is available from the frozen baseline. Do not silently retrain and identify the new weights as the original model. Recover and hash the original artifact, or approve a separately versioned reconstruction with its own training record and validation.
+
+The Preview 6 release remains **DRAFT — NO-GO**.
