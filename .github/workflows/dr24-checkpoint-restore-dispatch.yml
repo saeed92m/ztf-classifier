@@ -67,6 +67,13 @@ jobs:
           python-version: "3.11.16"
           cache: pip
 
+      - name: Check out checkpoint-restore utilities
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          path: workflow-tools
+          persist-credentials: false
+
       - name: Install locked dependencies and DR24 reader
         run: |
           set -euo pipefail
@@ -202,6 +209,12 @@ jobs:
             --output-dir reports/dr24_sky_stratified200 \
             --resume
 
+      - name: Normalize epoch CSV columns after checkpoint JSON reload
+        shell: bash
+        run: |
+          set -euo pipefail
+          python workflow-tools/scripts/normalize_dr24_epoch_csv.py --csv reports/dr24_sky_stratified200/dr24_lightcurve_payload_epochs.csv --manifest reports/dr24_sky_stratified200/dr24_sky_stratified200_retrieval_manifest.json --expected-rows 21365
+
       - name: Assert full checkpoint restore and byte-stable scientific outputs
         shell: bash
         env:
@@ -291,6 +304,7 @@ jobs:
                   key: manifest["outputs"][key]["sha256"]
                   for key in ("summary", "epochs", "qc")
               },
+              "epoch_output_normalization": manifest.get("epoch_output_normalization"),
               "scientific_status": manifest["scientific_status"],
               "limitations": [
                   "This verifies checkpoint restoration, not an atomic live-catalogue snapshot.",

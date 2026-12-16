@@ -1,0 +1,153 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "dr24-checkpoint-csv-column-order-fix-20261216",
+  "objective": "Identify and correct the byte-level epoch CSV mismatch found by the cross-run DR24 checkpoint restore, without changing photometry values or weakening provenance checks.",
+  "scope": "WKS-01 bounded DR24 checkpoint-resume engineering evidence only",
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "fix/dr24-checkpoint-csv-column-order-20261216",
+    "base_revision": "75a6b1865e122119bce572d6f2f6b204498bfb07",
+    "acquisition_source_revision": "2e70aa4e6f6e7a2be6681b89d134c8a22b419a0d",
+    "original_artifact_id": "16472160197",
+    "failed_restore_run_id": "49729726291",
+    "scientific_status": "COMPLETE_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL",
+    "source_snapshot_consistency": "NOT_ATOMIC_ACROSS_LIVE_BATCH_READS",
+    "model_or_baseline_changed": false
+  },
+  "observed_results": {
+    "checkpoint_restore_step": "SUCCESS",
+    "resume_step": "SUCCESS",
+    "resumed_batches": 20,
+    "total_batches": 20,
+    "catalog_query_count_before": 20,
+    "catalog_query_count_after": 20,
+    "catalog_query_attempts_before": 20,
+    "catalog_query_attempts_after": 20,
+    "requested_oids": 200,
+    "returned_oids": 200,
+    "missing_oids": 0,
+    "failed_batches": 0,
+    "epoch_rows": 21365,
+    "summary_sha256_before_and_after": "3bc1041cf6a75c4f2a5cc10680b8c20d9606687ba09fdc7400c7b544565eaebe",
+    "qc_sha256_before_and_after": "fa0bc4a8ceed142762496b040fce7fe5e2f3cd3fb1deb52861c322a0bb3c586a",
+    "epochs_sha256_original": "5c61ed8e40310896b2ce3729fbff195dad36d1b9bf53f3feb39ac72b61235428",
+    "epochs_sha256_after_resume_before_normalization": "bd75d6c49b4941ee34d48a8b66bf3d4c9a30d7fbac067c774b036415161cd744",
+    "epochs_file_size_bytes": 2097285,
+    "row_value_comparison": "All 21,365 rows matched exactly as dictionaries after column-name alignment.",
+    "original_epoch_columns": [
+      "objectid",
+      "filterid",
+      "fieldid",
+      "rcid",
+      "hmjd",
+      "mag",
+      "magerr",
+      "clrcoeff",
+      "catflags"
+    ],
+    "resumed_epoch_columns": [
+      "catflags",
+      "clrcoeff",
+      "fieldid",
+      "filterid",
+      "hmjd",
+      "mag",
+      "magerr",
+      "objectid",
+      "rcid"
+    ]
+  },
+  "failure_analysis": {
+    "status": "ROOT_CAUSE_IDENTIFIED",
+    "root_cause": "Checkpoint JSON is written with sort_keys=True. After reload, each epoch dictionary has alphabetical key insertion order. pd.DataFrame(epochs) uses the first dictionary's key order as its column order. Initial acquisition used source payload order, but resumed acquisition used alphabetical order. The photometry values and row order remained identical; only CSV column order changed.",
+    "evidence": "The original and resumed CSV files have equal byte lengths and 21,365 rows. A DictReader comparison found zero row-value differences after aligning by column name. Reordering the resumed CSV fields to the original declared schema reproduces the original SHA-256 exactly.",
+    "correction": "Add a canonical epoch schema derived from PAYLOAD_COLUMNS in the sampler, construct the DataFrame with explicit columns, add a regression test for JSON-sorted checkpoint dictionaries, and normalize legacy checkpoint-resume output by reordering CSV fields only. Record the normalization in the manifest and verify the original output hash.",
+    "scientific_effect": "No photometry value, observation row, OID, model, feature, class order, taxonomy, or scientific acceptance criterion is changed."
+  },
+  "validation": {
+    "status": "PENDING",
+    "evidence": [
+      "The original artifact and restored artifact were downloaded and inspected.",
+      "The restore workflow passed source revision verification, artifact extraction, checkpoint hash verification and --resume execution.",
+      "The final assertion reached the epoch output hash comparison; all earlier assertions for 20/20 resumed batches, unchanged query counts and attempts, 200 returned OIDs, zero missing OIDs, 21,365 rows, unchanged sample digest, and unchanged diagnostic-only status passed.",
+      "Summary and QC output hashes match the original artifact exactly.",
+      "Only the epoch CSV header order differs before normalization."
+    ],
+    "blocker": "The new canonicalization utility, workflow integration, and regression tests must pass exact-head CI and a new cross-run restore before the restore can be marked PASS."
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "evidence": [
+      "A utility normalizes the CSV field order without changing row values.",
+      "The utility validates the exact DR24 epoch column set and row count.",
+      "The utility updates the epoch output checksum and records source and canonical column order in the manifest.",
+      "A unit test verifies that alphabetically ordered checkpoint dictionaries produce the canonical epoch CSV schema.",
+      "The DR24 sampler source fix is proposed on PR #402; that PR remains Draft and is not merged."
+    ],
+    "open_blockers": [
+      "Exact-head CI and cumulative lifecycle validation must pass.",
+      "A new cross-run restore must pass the original epoch CSV SHA-256 check after field-only normalization.",
+      "The restore must retain 20/20 resumed batches, unchanged query counts and attempts, 200 returned OIDs, 0 missing OIDs and 21,365 epoch rows.",
+      "The source snapshot limitation and diagnostic-only scientific status must remain unchanged."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Do not weaken the original SHA-256 acceptance check.",
+    "Checkpoint JSON key sorting must not determine tabular schema order.",
+    "Always construct DR24 epoch DataFrames with an explicit, versioned column list.",
+    "CSV normalization may reorder fields only; it must not transform values or row order.",
+    "A successful checkpoint restore does not establish an atomic live-catalogue snapshot, physical-source identity, training cohort approval or model validity."
+  ],
+  "previous_knowledge_consumed": [
+    {
+      "source": "Original DR24 200-OID acquisition artifact 16472160197",
+      "status": "VERIFIED",
+      "detail": "The source artifact contains 200 unique OIDs, 20 batches and 21,365 epoch rows. Its source snapshot is not atomic across live batch reads."
+    },
+    {
+      "source": "Cross-run checkpoint restore workflow 49729726291",
+      "status": "VERIFIED",
+      "detail": "All 20 checkpoints were restored and --resume completed without increasing catalog query counts or attempts. The strict epoch CSV hash comparison failed."
+    },
+    {
+      "source": "Failure analysis from restore run 49729726291",
+      "status": "VERIFIED",
+      "detail": "Summary and QC hashes matched. Epoch values matched row by row after aligning by column name; the epoch CSV column order differed after JSON checkpoint reload."
+    }
+  ],
+  "expected_improvement": [
+    "Make epoch CSV column order deterministic across initial acquisition and checkpoint resume.",
+    "Normalize legacy resumed epoch CSV fields to the declared canonical schema without changing row order or field values.",
+    "Retain exact SHA-256 checks against the original acquisition artifact.",
+    "Record the normalization and before/after hashes in the retrieval manifest.",
+    "Prove the correction with a regression test and a fresh cross-run restore."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The correction is intended to reorder CSV fields only. Scientific-value equivalence must be verified by regression and the exact cross-run restore."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "The corrected workflow has not yet passed a new cross-run restore with the original epoch CSV SHA-256."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "The exact-head restore workflow remains unverified."
+      }
+    },
+    "observed": "The failed restore returned 200/200 OIDs, 0 missing OIDs, 20/20 restored batches and 21,365 epoch rows. Query count and attempts remained unchanged at 20. Summary and QC hashes matched. The epoch CSV hash differed before normalization."
+  },
+  "knowledge_extraction": {
+    "status": "VERIFIED",
+    "findings": [
+      "Checkpoint JSON key sorting can change dictionary insertion order after reload.",
+      "A DataFrame created from reloaded dictionaries can therefore use a different CSV column order.",
+      "A byte-level hash detects this schema-order change even when row values match by column name.",
+      "The correction must preserve the original SHA-256 acceptance check and must not change row values or row order.",
+      "A successful resume is not sufficient until every output hash matches the original artifact."
+    ]
+  }
+}
