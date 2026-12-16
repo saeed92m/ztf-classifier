@@ -130,7 +130,9 @@ class FakeDR24Backend:
     os.getenv("ZTF_DR24_BATCH_UI_TEST") != "1",
     reason="Set ZTF_DR24_BATCH_UI_TEST=1 to run the deterministic browser test.",
 )
-def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path, monkeypatch) -> None:
+def test_workbench_loads_and_exports_multiple_dr24_oids(
+    tmp_path: Path, monkeypatch
+) -> None:
     from playwright.sync_api import sync_playwright
 
     settings = ApiSettings(
