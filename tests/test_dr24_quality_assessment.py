@@ -11,7 +11,13 @@ def test_dr24_qc_assessment_preserves_raw_epochs_and_separates_flag_policies() -
     raw = [
         {"hmjd": 60000.1, "mag": 18.2, "magerr": 0.03, "clrcoeff": 0.1, "catflags": 0},
         {"hmjd": 60000.2, "mag": 18.3, "magerr": 0.04, "clrcoeff": 0.1, "catflags": 1},
-        {"hmjd": 60000.3, "mag": 18.4, "magerr": 0.05, "clrcoeff": 0.1, "catflags": CATFLAGS_BIT_15},
+        {
+            "hmjd": 60000.3,
+            "mag": 18.4,
+            "magerr": 0.05,
+            "clrcoeff": 0.1,
+            "catflags": CATFLAGS_BIT_15,
+        },
     ]
     before = [dict(epoch) for epoch in raw]
 
@@ -61,6 +67,14 @@ def test_dr24_qc_assessment_flags_invalid_photometry_and_catflags() -> None:
 
 def test_dr24_qc_assessment_does_not_require_color_coefficient() -> None:
     result = assess_dr24_epochs(
-        [{"hmjd": 60000.1, "mag": 18.2, "magerr": 0.03, "clrcoeff": None, "catflags": 0}]
+        [
+            {
+                "hmjd": 60000.1,
+                "mag": 18.2,
+                "magerr": 0.03,
+                "clrcoeff": None,
+                "catflags": 0,
+            }
+        ]
     )
     assert result["counts"]["provisional_analysis_candidates"] == 1
