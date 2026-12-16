@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "preview6-main-build-evidence-20261216",
+  "objective": "Record independently inspected main-commit Windows Preview 6 build, bounded live DR24 smoke, package checks and CI test report. Correct the Park readiness brief and acceptance manifest while keeping all 15 worksheet claims fail-closed.",
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "docs/preview6-main-live-evidence-20261216",
+    "base_revision": "f49b06ea78dbbf0be5246ccc769bf0f9c1c7c2cc",
+    "scientific_baseline": "v0.2.0 unchanged",
+    "release_profile": "FULL_WORKSHEET_DEMONSTRATOR",
+    "worksheet_id": "AP-02-140503"
+  },
+  "previous_knowledge_consumed": [
+    {
+      "source": "Main commit f49b06ea78dbbf0be5246ccc769bf0f9c1c7c2cc",
+      "status": "VERIFIED",
+      "detail": "Current main revision inspected; push workflows 49747410339, 49747410429, 49747410394, 49747410393 and Windows build 49747410369 all completed."
+    },
+    {
+      "source": "Windows build workflow 49747410369 and artifact 16975941205",
+      "status": "VERIFIED",
+      "detail": "Hosted Windows runtime and installer job passed. Artifact ZIP SHA-256 137232b1df245355eedcbb0485d9277fe663630c4103ce501202e791a400126b. Installer SHA-256 4dab689c781ff85fc4ae14d5fb85811f47c77e5ec63ee7674360b0cc8a42c1be. Build manifest signature_status=UNSIGNED_CHECKSUMMED; publication job skipped."
+    },
+    {
+      "source": "Windows DR24 live smoke report embedded in artifact 16975941205",
+      "status": "VERIFIED",
+      "detail": "Three pinned OIDs returned 417 epochs; all three payload hashes matched expected values; two-OID batch route returned both OIDs; strict_clean feature analysis ran on all three; classification_status=NOT_EVALUATED."
+    },
+    {
+      "source": "Windows build manifest, self-test and installed GUI smoke reports",
+      "status": "VERIFIED",
+      "detail": "Frozen self-test PASS; build and installed WebView2 GUI smoke PASS; manual PDFs and installer checksums independently recomputed from artifact bytes."
+    },
+    {
+      "source": "CI run 49747410429 and test report artifact 16975960206",
+      "status": "VERIFIED",
+      "detail": "JUnit XML: 896 tests, 882 passed, 14 skipped, zero failures. Coverage XML: 8,054/9,840 lines, 81.85%. Skips: 3 missing frozen feature/raw cache inputs, 7 unavailable legacy v1.0 production model inputs, 4 optional integration tests."
+    },
+    {
+      "source": "Scientific Validation run 49747410339",
+      "status": "VERIFIED",
+      "detail": "Benchmark/lifecycle contract job passed. Source-provenance acquisition, DR24/ALeRCE source-backed evidence execution, and immutable historical ALeRCE verification jobs were skipped."
+    }
+  ],
+  "expected_improvement": [
+    "Record exact main-commit Windows build, live DR24 smoke and test-report evidence in the acceptance manifest.",
+    "Correct the Park readiness brief so it no longer says the current Windows live smoke and install/uninstall checks are pending.",
+    "Preserve PARTIAL/BLOCKED statuses and the distinction between bounded smoke evidence and scientific acceptance.",
+    "Rebuild the installer after the corrected brief is merged; verify the exact artifact embeds the updated brief."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED"
+      },
+      "reproducibility": {
+        "status": "PARTIAL"
+      },
+      "reliability": {
+        "status": "PARTIAL"
+      }
+    },
+    "trade_off": "The main-commit Windows artifact and reports were independently inspected. This is build/runtime and bounded acquisition evidence; it does not establish a validated labelled cohort or accepted model."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Main commit: f49b06ea78dbbf0be5246ccc769bf0f9c1c7c2cc.",
+      "Windows workflow 49747410369: all steps in the Windows runtime, installer and install/uninstall job completed successfully, including the bounded live DR24 smoke and artifact upload.",
+      "DR24 live smoke: three OIDs returned 78, 123 and 216 epochs; total 417; per-OID payload SHA-256 values matched pinned expected values.",
+      "DR24 batch endpoint: two requested OIDs returned; zero missing OIDs.",
+      "Feature analysis: strict_clean executed for three OIDs and emitted input/output hashes; all classification_status values are NOT_EVALUATED.",
+      "Desktop self-test PASS; build GUI smoke PASS; installed GUI smoke PASS; silent install, installed self-test, installed GUI smoke, silent uninstall and user-data preservation passed.",
+      "Installer SHA-256: 4dab689c781ff85fc4ae14d5fb85811f47c77e5ec63ee7674360b0cc8a42c1be.",
+      "Windows artifact 16975941205 ZIP SHA-256: 137232b1df245355eedcbb0485d9277fe663630c4103ce501202e791a400126b.",
+      "Build manifest signature_status=UNSIGNED_CHECKSUMMED; release publication job was skipped.",
+      "CI 49747410429: 882 passed, 14 skipped, zero failures; coverage XML reports 81.85% line coverage. Skip reasons are recorded in the accompanying test report.",
+      "Scientific Validation 49747410339: benchmark/lifecycle contract passed; three source-backed jobs were skipped. This is not a full scientific gate pass.",
+      "The packaged Park_Demonstrator_Brief.md was stale relative to this build: it said live DR24 smoke and install/uninstall were pending. The proposed documentation change corrects the brief and acceptance manifest; the current artifact still embeds the pre-correction brief."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The readiness brief embedded in the main-commit Windows artifact still described a previous PR build and incorrectly said live DR24 smoke and install/uninstall were pending.",
+      "The main-commit Windows workflow now provides exact same-commit bounded live DR24 and hosted installer evidence, but these results were not yet reflected in the Park brief and acceptance manifest.",
+      "The scientific validation workflow intentionally skipped source-backed ALeRCE/DR24 and immutable-reference jobs on the ordinary push event; green engineering CI cannot be treated as scientific validation.",
+      "The installer is unsigned and the hosted-runner install test does not establish acceptance on the Project Owner's clean target machine."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "VERIFIED",
+    "findings": [
+      "The main-commit Windows workflow now verifies bounded live DR24 single-object and batch API behavior on the same commit as the installer.",
+      "Three live OIDs and 417 epochs provide bounded smoke evidence only; they do not prove full-catalogue ingestion, physical-source identity, a training cohort or model performance.",
+      "A successful hosted silent install/launch/uninstall is not clean target-machine acceptance.",
+      "The installer is checksummed but unsigned; the publication job was skipped.",
+      "CI completed with 882 passed and 14 skipped; seven production-inference skips are caused by unavailable legacy model inputs, and three collection skips are caused by missing frozen feature/raw-cache artifacts.",
+      "Scientific Validation source-backed jobs were skipped; no scientific release gate can be declared PASS.",
+      "The Park brief must be rebuilt into the installer after its current-main evidence is corrected."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Run exact-head CI, lifecycle, Product Scope Audit, Scientific Validation and CodeQL on this documentation PR.",
+      "Rebuild the Windows installer from the merged documentation commit and verify the embedded Park brief and all checksums.",
+      "Run the same-commit live DR24 smoke and verify it is bound to the exact Windows build commit.",
+      "Restore and authenticate the frozen v0.2.0 production model artifact or approve a separately versioned reconstruction; do not silently substitute weights.",
+      "Approve a rights-reviewed and identity-adjudicated labelled cohort before model training.",
+      "Complete calibration, abstention, anomaly detection, SHAP and independent evaluation with exact model/data/split provenance.",
+      "Complete the remaining 15-claim installed-workflow acceptance evidence and a clean target-machine test.",
+      "Record written Park evaluation/distribution terms and third-party rights decisions.",
+      "Do not publish Preview 6 while any scientific or owner acceptance gate remains open."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Keep all WKS-01–WKS-15 claims in scope; no claim is marked PASS by this update.",
+    "Keep WKS-01, WKS-03, WKS-04, WKS-11, WKS-12, WKS-13 and WKS-15 at PARTIAL pending their full acceptance evidence.",
+    "Keep WKS-02 and WKS-05–WKS-10 blocked where approved data/model evidence is absent.",
+    "Keep the v0.2.0 scientific baseline unchanged and do not replace the missing serialized model silently.",
+    "Treat DR24 smoke as source-backed runtime evidence, not cohort or model validation.",
+    "Keep Preview 6 publication NO-GO until all 15 claims and human release conditions pass."
+  ]
+}
