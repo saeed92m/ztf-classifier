@@ -35,6 +35,11 @@
       "source": "Git tag v0.2.0 tree and GitHub release assets, inspected 2026-12-16",
       "status": "VERIFIED",
       "detail": "The tag contains the 150-object/15-class/42-feature benchmark dataset, feature schema, model configuration and evaluation tables, but no serialized XGBoost model artifact. The v0.2.0 GitHub release has no assets."
+    },
+    {
+      "source": "Windows Preview Build workflow 49743508314 on PR merge ref 7dca50dac4e739ecfef5498929b2ea544a1f0abc",
+      "status": "VERIFIED",
+      "detail": "Windows one-folder build, frozen self-test, WebView2 GUI smoke, manual generation, NSIS installer build, silent install/launch/uninstall, build manifest and checksum generation passed. Live DR24 smoke and artifact upload were skipped for the pull_request event. Signature status was UNSIGNED_CHECKSUMMED. This run predates the revised Park brief."
     }
   ],
   "expected_improvement": [
@@ -72,7 +77,9 @@
       "The acceptance manifest records this result as WKS-01 partial evidence only; no WKS claim is marked PASS.",
       "Exact-head CI run 49743508321 completed: 882 passed, 14 skipped, 9 warnings, 82% statement coverage. JUnit report was inspected.",
       "The 14 skipped tests comprise 3 missing frozen-feature/raw-cache collection skips, 7 production-inference skips because the legacy v1.0 artifact or shared model inputs are unavailable, and 4 opt-in live integration tests not enabled in this run.",
-      "A read-only v0.2.0 tag audit found the benchmark feature data, schema, configuration and reports but no serialized XGBoost model artifact; the v0.2.0 GitHub release has no assets."
+      "A read-only v0.2.0 tag audit found the benchmark feature data, schema, configuration and reports but no serialized XGBoost model artifact; the v0.2.0 GitHub release has no assets.",
+      "Windows Preview Build 49743508314 on PR merge ref 7dca50dac4e739ecfef5498929b2ea544a1f0abc passed one-folder build, frozen self-test, real WebView2 GUI smoke, manual generation, NSIS installer build, silent install/launch/uninstall, and build-manifest/checksum generation.",
+      "The same PR Windows run skipped live DR24 smoke and artifact upload because the event was pull_request; signature status was UNSIGNED_CHECKSUMMED. It predates the revised full-worksheet Park readiness brief and is not final main-branch evidence."
     ]
   },
   "failure_analysis": {
@@ -108,7 +115,9 @@
       "Complete clean target-machine acceptance and obtain written Park evaluation/distribution terms and third-party rights confirmation.",
       "Do not publish a tag or release while any acceptance or owner condition remains open.",
       "Recover and verify the original v0.2.0 model artifact, or approve and validate a separately versioned reconstruction; do not silently substitute weights.",
-      "Replace the historical Phase 1 Park brief with a current full-worksheet readiness brief and verify the exact installer embeds it."
+      "Replace the historical Phase 1 Park brief with a current full-worksheet readiness brief and verify the exact installer embeds it.",
+      "Build the revised full-worksheet Park readiness brief into a new exact-head Windows installer; verify silent install/launch/uninstall, manifest and checksum.",
+      "Run the same-commit bounded DR24 live smoke and upload the installer/evidence from a main-branch push."
     ]
   },
   "decision": "REVISE",
