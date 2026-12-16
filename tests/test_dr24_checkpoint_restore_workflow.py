@@ -71,8 +71,8 @@ def test_checkpoint_restore_workflow_is_bound_to_the_original_run() -> None:
 
     for required in (
         "20/20 restored batches",
-        "catalog query count changed",
-        "catalog query attempts changed",
+        "Catalog query count changed during resume.",
+        "Catalog query attempts changed during resume.",
         "Restored output differs from original artifact",
         "sample_content_sha256",
         "checkpoint_manifest",
@@ -95,4 +95,4 @@ def test_checkpoint_restore_workflow_does_not_claim_scientific_acceptance() -> N
 
     assert "COMPLETE_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL" in run
     assert "physical-source identity" in run
-    assert "model validity" in run
+    assert "does not approve a training cohort or validate a model." in run
