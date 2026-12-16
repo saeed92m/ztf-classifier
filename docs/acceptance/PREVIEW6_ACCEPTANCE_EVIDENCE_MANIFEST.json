@@ -2,14 +2,15 @@
   "schema_version": "2.0",
   "worksheet_id": "AP-02-140503",
   "description": "Full worksheet scope manifest. All 15 worksheet claims are mandatory for Preview 6. This scope declaration does not mark any claim as implemented or passed; exact-release evidence is required before acceptance.",
-  "last_reviewed": "2026-12-03",
+  "last_reviewed": "2026-12-16",
   "claims": {
     "WKS-01": {
       "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
         "Dedicated bounded live DR24 API smoke run 46612455928 on commit b32ee26bded9006b44cd0c412205874e46b3b06d: three pinned OIDs, 417 epochs, three matching payload SHA-256 values, and a two-OID batch request. DR24 feature extraction ran; classification was NOT_EVALUATED. This was not the exact Windows build or release commit.",
-        "Windows build run 46612333388 passed on PR merge ref c3af0f123caaf1da25df201d04b129caef97885a. Its embedded DR24 live smoke was NOT_RUN."
+        "Windows build run 46612333388 passed on PR merge ref c3af0f123caaf1da25df201d04b129caef97885a. Its embedded DR24 live smoke was NOT_RUN.",
+        "Cross-run checkpoint restore workflow 49742212131 on main commit a71a7b70b409d1b9d3dfd2aceae4caa0b77e9ae4 passed using original acquisition artifact 16472160197. Restored 20/20 checkpoints; 200/200 OIDs; 21,365 epoch rows; catalog query count and attempts remained 20; zero new catalogue queries. Summary SHA-256 3bc1041cf6a75c4f2a5cc10680b8c20d9606687ba09fdc7400c7b544565eaebe; QC SHA-256 fa0bc4a8ceed142762496b040fce7fe5e2f3cd3fb1deb52861c322a0bb3c586a; normalized epoch SHA-256 exactly matches original 5c61ed8e40310896b2ce3729fbff195dad36d1b9bf53f3feb39ac72b61235428. Artifact 16971704110, ZIP SHA-256 d6447a00b0119063e75bf9ee3270e198172bad421f6aa4eb62e214320fd02d5e. Source snapshot remains NOT_ATOMIC_ACROSS_LIVE_BATCH_READS and scientific status remains COMPLETE_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL. This is bounded acquisition/checkpoint reproducibility evidence only; not a GUI workflow acceptance, cohort approval, model validation, or WKS-01 PASS."
       ],
       "evidence_requirements": [
         "dr24-live-smoke.json",
