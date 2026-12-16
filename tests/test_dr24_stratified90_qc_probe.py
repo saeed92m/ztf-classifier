@@ -20,7 +20,6 @@ from scripts.probe_ztf_dr24_stratified90_qc import (
 from ztf_classifier.reproducibility.checksums import sha256_json_payload
 
 
-
 def test_epoch_frame_has_stable_columns_after_checkpoint_reload():
     # Checkpoint JSON is written with sort_keys=True, so dictionaries reload
     # in alphabetical key order. The output schema must not inherit that order.
