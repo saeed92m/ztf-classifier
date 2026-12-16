@@ -90,6 +90,7 @@ def test_checkpoint_restore_workflow_is_bound_to_the_original_run() -> None:
     assert "scripts/normalize_dr24_epoch_csv.py" in normalize["run"]
     assert "--expected-rows 21365" in normalize["run"]
 
+    assert steps.index(resume) < steps.index(normalize) < steps.index(verify)
     for required in (
         "20/20 restored batches",
         "Catalog query count changed during resume.",
@@ -99,6 +100,7 @@ def test_checkpoint_restore_workflow_is_bound_to_the_original_run() -> None:
         "checkpoint_manifest",
         "source_snapshot_consistency",
         "NOT_ATOMIC_ACROSS_LIVE_BATCH_READS",
+        "epoch_output_normalization",
     ):
         assert required in verify["run"]
 
