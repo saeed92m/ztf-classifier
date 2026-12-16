@@ -304,6 +304,7 @@ jobs:
                   key: manifest["outputs"][key]["sha256"]
                   for key in ("summary", "epochs", "qc")
               },
+              "epoch_output_normalization": manifest.get("epoch_output_normalization"),
               "scientific_status": manifest["scientific_status"],
               "limitations": [
                   "This verifies checkpoint restoration, not an atomic live-catalogue snapshot.",
