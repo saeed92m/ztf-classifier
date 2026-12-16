@@ -1,11 +1,10 @@
 """Contract tests for the guarded DR24 checkpoint-restore workflow."""
 
-from pathlib import Path
-
+import pathlib
 import yaml
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = pathlib.Path(__file__).resolve().parents[1]
 WORKFLOW_PATH = ROOT / ".github" / "workflows" / "dr24-checkpoint-restore-dispatch.yml"
 
 
