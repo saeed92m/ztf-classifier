@@ -60,10 +60,12 @@
         "status": "NOT_MEASURED"
       },
       "reproducibility": {
-        "status": "PARTIAL"
+        "status": "NOT_MEASURED",
+        "note": "No before/after metric pair was collected in this documentation and evidence reconciliation cycle."
       },
       "reliability": {
-        "status": "PARTIAL"
+        "status": "NOT_MEASURED",
+        "note": "No before/after reliability metric pair was collected in this documentation and evidence reconciliation cycle."
       }
     },
     "trade_off": "The main-commit Windows artifact and reports were independently inspected. This is build/runtime and bounded acquisition evidence; it does not establish a validated labelled cohort or accepted model."
