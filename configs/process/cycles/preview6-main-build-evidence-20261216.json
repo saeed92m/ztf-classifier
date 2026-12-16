@@ -54,7 +54,8 @@
     "Rebuild the installer after the corrected brief is merged; verify the exact artifact embeds the updated brief.",
     "Add a concise current-main status to README and relabel the 2026-12-02 delivery section as historical.",
     "Keep the Workbench Scientific Validation view aligned with the Park product scope by removing the retired CPVS panel without changing the product gate.",
-    "Exercise the source-probe button in the deterministic browser test with a local fake report; verify persistence and that source reachability does not satisfy the product gate."
+    "Exercise the source-probe button in the deterministic browser test with a local fake report; verify persistence and that source reachability does not satisfy the product gate.",
+    "Add a source-grounded WKS-14 phase-to-evidence crosswalk from the original AP-02-140503 worksheet; preserve its six-month duration, four stated phase budgets and outputs without inventing phase dates or actual expenditure."
   ],
   "measurement": {
     "metrics": {
@@ -91,7 +92,8 @@
       "README.md now records the current main-commit Windows build, live DR24 smoke, CI skip reasons, unsigned installer and NO-GO release decision; the 2026-12-02 status block is labelled historical.",
       "Owner scope decision dated 2026-12-17 excludes CPVS discrepancy research from active Preview 6 work; the internal acceptance target records this as an owner-approved exception and preserves the original worksheet unchanged.",
       "Main Workbench JavaScript still displayed a historical CPVS external-reproduction panel. The Preview 6 UI change removes that panel and its display bindings; backend evidence contracts remain unchanged.",
-      "The browser integration test now uses a deterministic local source-probe report to exercise the installed-style Run source probe control, verify the persisted output path, and assert the product gate remains NOT_VERIFIED."
+      "The browser integration test now uses a deterministic local source-probe report to exercise the installed-style Run source probe control, verify the persisted output path, and assert the product gate remains NOT_VERIFIED.",
+      "Draft WKS-14 crosswalk added at docs/acceptance/PREVIEW6_PHASE_TO_EVIDENCE_CROSSWALK.md. Original section 4-1 phase durations/budgets/outputs are transcribed; evidence and deviations are mapped. Actual expenditure and phase start/end dates are explicitly not asserted; owner review remains required."
     ]
   },
   "failure_analysis": {
@@ -114,7 +116,8 @@
       "CI completed with 882 passed and 14 skipped; seven production-inference skips are caused by unavailable legacy model inputs, and three collection skips are caused by missing frozen feature/raw-cache artifacts.",
       "Scientific Validation source-backed jobs were skipped; no scientific release gate can be declared PASS.",
       "The Park brief must be rebuilt into the installer after its current-main evidence is corrected.",
-      "The CPVS panel is not part of the 15 Park WKS product claims and is removed from the Preview 6 operator view under the 2026-12-17 owner scope decision."
+      "The CPVS panel is not part of the 15 Park WKS product claims and is removed from the Preview 6 operator view under the 2026-12-17 owner scope decision.",
+      "WKS-14 draft crosswalk now maps the four submitted phases to verified Preview 6 evidence and remaining gaps. It preserves the blank month grid and distinguishes planned budget from actual expenditure."
     ]
   },
   "regression": {
@@ -131,7 +134,8 @@
       "Do not publish Preview 6 while any scientific or owner acceptance gate remains open.",
       "Verify the README update and exact evidence links in the PR; keep the prior 2026-12-02 delivery notes labelled historical.",
       "Run exact-head CI, deterministic Workbench browser contract, Product Scope Audit, Scientific Validation contract, CodeQL and Windows packaging/runtime checks for the updated UI.",
-      "Verify that the browser test confirms source-probe execution persists evidence while the product gate remains fail-closed."
+      "Verify that the browser test confirms source-probe execution persists evidence while the product gate remains fail-closed.",
+      "Obtain Project Owner review of the WKS-14 phase-to-evidence crosswalk; do not mark WKS-14 complete before review."
     ]
   },
   "decision": "REVISE",
