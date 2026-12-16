@@ -153,8 +153,9 @@ def test_normalize_epoch_csv_reorders_fields_without_changing_values(tmp_path):
         writer.writeheader()
         writer.writerows(source_rows)
 
+    source_sha256 = hashlib.sha256(csv_path.read_bytes()).hexdigest()
     manifest_path.write_text(
-        json.dumps({"outputs": {"epochs": {"rows": 2, "sha256": "0" * 64}}}),
+        json.dumps({"outputs": {"epochs": {"rows": 2, "sha256": source_sha256}}}),
         encoding="utf-8",
     )
 
@@ -175,6 +176,8 @@ def test_normalize_epoch_csv_reorders_fields_without_changing_values(tmp_path):
     assert manifest["outputs"]["epochs"]["sha256"] == result["sha256"]
     assert manifest["outputs"]["epochs"]["columns"] == list(EPOCH_COLUMNS)
     assert manifest["epoch_output_normalization"]["values_transformed"] is False
+    assert manifest["epoch_output_normalization"]["source_sha256"] == source_sha256
+    assert manifest["epoch_output_normalization"]["normalized_sha256"] == result["sha256"]
 
 
 def test_normalize_epoch_csv_rejects_unexpected_columns(tmp_path):
