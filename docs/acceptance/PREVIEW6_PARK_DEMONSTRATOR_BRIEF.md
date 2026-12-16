@@ -9,7 +9,7 @@
 
 ## 1. Executive status
 
-The repository contains a working Windows desktop candidate, a WebView2 GUI, API and batch infrastructure, DR24 acquisition and feature-analysis components, and reporting/export functions. Hosted Windows build checks have passed for earlier Preview 6 candidates. The current PR candidate has passed its Linux CI test suite, runtime smoke tests, Product Scope Audit, Scientific Validation contract checks, CodeQL, and the Windows build/self-test/GUI smoke stages. Its silent install/launch/uninstall test and artifact upload are still running.
+The repository contains a Windows desktop candidate, a WebView2 GUI, API and batch infrastructure, DR24 acquisition and feature-analysis components, and reporting/export functions. On 2026-12-16, the previous PR merge ref `7dca50dac4e739ecfef5498929b2ea544a1f0abc` passed Windows build, frozen self-test, WebView2 GUI smoke, manual generation, installer build, silent install, launch and uninstall in workflow [49743508314](https://github.com/saeed92m/ztf-classifier/actions/runs/49743508314). The live DR24 smoke and artifact upload were skipped because this was a pull-request run. The build manifest recorded `UNSIGNED_CHECKSUMMED`. That run predates this revised Park brief and is not the final main-branch candidate. The current PR head is undergoing a new exact-head CI and Windows build.
 
 A bounded DR24 acquisition diagnostic has also passed cross-run checkpoint restoration:
 
