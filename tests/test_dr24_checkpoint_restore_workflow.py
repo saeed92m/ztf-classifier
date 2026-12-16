@@ -148,7 +148,7 @@ def test_normalize_epoch_csv_reorders_fields_without_changing_values(tmp_path):
     ]
 
     with csv_path.open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=source_columns, lineterminator="\\n")
+        writer = csv.DictWriter(stream, fieldnames=source_columns, lineterminator="\n")
         writer.writeheader()
         writer.writerows(source_rows)
 
@@ -179,7 +179,7 @@ def test_normalize_epoch_csv_reorders_fields_without_changing_values(tmp_path):
 def test_normalize_epoch_csv_rejects_unexpected_columns(tmp_path):
     csv_path = tmp_path / "epochs.csv"
     manifest_path = tmp_path / "manifest.json"
-    csv_path.write_text("objectid,mag\\n101,18.0\\n", encoding="utf-8")
+    csv_path.write_text("objectid,mag\n101,18.0\n", encoding="utf-8")
     manifest_path.write_text(
         json.dumps({"outputs": {"epochs": {"rows": 1, "sha256": "0" * 64}}}),
         encoding="utf-8",
