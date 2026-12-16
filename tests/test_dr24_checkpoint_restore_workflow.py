@@ -59,7 +59,8 @@ def test_checkpoint_restore_workflow_is_bound_to_the_original_run() -> None:
     normalize = next(
         step
         for step in steps
-        if step.get("name") == "Normalize epoch CSV columns after checkpoint JSON reload"
+        if step.get("name")
+        == "Normalize epoch CSV columns after checkpoint JSON reload"
     )
     restore = next(
         step
@@ -187,4 +188,3 @@ def test_normalize_epoch_csv_rejects_unexpected_columns(tmp_path):
 
     with pytest.raises(ValueError, match="columns do not match"):
         normalize_epoch_csv(csv_path, manifest_path, expected_rows=1)
-
