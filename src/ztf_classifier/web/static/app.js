@@ -1228,15 +1228,10 @@ async function loadValidationDashboard() {
       <article class="metric-card"><span>Product gate</span><strong id="validationStatus">—</strong><small>release-blocking scope</small></article>
       <article class="metric-card"><span>Product benchmarks</span><strong id="validationBenchmarks">—</strong><small>required evidence sets</small></article>
       <article class="metric-card"><span>Blocked checks</span><strong id="validationBlockers">—</strong><small>must reach zero for product gate</small></article>
-      <article class="metric-card"><span>External reproduction</span><strong id="validationExternal">—</strong><small>historical CPVS claim</small></article>
     </section>
     <section class="panel">
       <div class="panel-header"><div><div class="panel-title">Product validation gate</div><div class="panel-subtitle">These benchmarks are release-blocking. Missing evidence remains BLOCKED.</div></div></div>
       <div class="catalog-table-wrap"><table class="metadata"><thead><tr><th>Benchmark</th><th>Role</th><th>Status</th><th>Blockers</th></tr></thead><tbody id="validationProductRows"></tbody></table></div>
-    </section>
-    <section class="panel">
-      <div class="panel-header"><div><div class="panel-title">External reproduction evidence</div><div class="panel-subtitle">Historical CPVS reconstruction is a separate scientific claim; it does not replace product validation.</div></div></div>
-      <div class="catalog-table-wrap"><table class="metadata"><thead><tr><th>Benchmark</th><th>Role</th><th>Status</th><th>Blockers</th></tr></thead><tbody id="validationExternalRows"></tbody></table></div>
     </section>
     <section class="panel">
       <div class="panel-header"><div><div class="panel-title">Evidence status and interpretation</div><div class="panel-subtitle">Source reachability is provenance evidence, not scientific validation.</div></div></div>
@@ -1255,9 +1250,7 @@ async function loadValidationDashboard() {
     const payload = await fetchJson("/v1/scientific-validation");
     const benchmarks = Array.isArray(payload.benchmarks) ? payload.benchmarks : [];
     const product = payload.product_gate || {};
-    const external = payload.external_reproduction || {};
     const productItems = benchmarks.filter(item => item.validation_scope === "product");
-    const externalItems = benchmarks.filter(item => item.validation_scope === "external_reproduction");
     const productBlockers = Array.isArray(product.blockers) ? product.blockers :
       (Array.isArray(payload.blockers) ? payload.blockers : []);
     const renderRows = items => items.map(item =>
@@ -1268,9 +1261,7 @@ async function loadValidationDashboard() {
     document.getElementById("validationStatus").textContent = product.status || payload.status || "NOT_VERIFIED";
     document.getElementById("validationBenchmarks").textContent = productItems.length;
     document.getElementById("validationBlockers").textContent = productBlockers.length;
-    document.getElementById("validationExternal").textContent = external.status || "NOT_VERIFIED";
     document.getElementById("validationProductRows").innerHTML = renderRows(productItems);
-    document.getElementById("validationExternalRows").innerHTML = renderRows(externalItems);
     const missingManifest = productBlockers.some(item => item.includes("immutable evidence manifest is missing"));
     const missingReport = productBlockers.some(item => item.includes("benchmark evidence report is missing"));
     document.getElementById("validationEvidenceNote").textContent =
@@ -1288,7 +1279,6 @@ async function loadValidationDashboard() {
       JSON.stringify({
         interpretation: payload.interpretation,
         product_gate: product,
-        external_reproduction: external,
         source_probe: probe
       }, null, 2);
 
