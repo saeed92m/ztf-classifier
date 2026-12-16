@@ -197,3 +197,20 @@ def test_normalize_epoch_csv_rejects_unexpected_columns(tmp_path):
 
     with pytest.raises(ValueError, match="columns do not match"):
         normalize_epoch_csv(csv_path, manifest_path, expected_rows=1)
+
+
+def test_normalize_epoch_csv_rejects_manifest_hash_mismatch(tmp_path):
+    csv_path = tmp_path / "epochs.csv"
+    manifest_path = tmp_path / "manifest.json"
+    csv_path.write_text(
+        ",".join(EPOCH_COLUMNS) + "\n" + ",".join(["101", "2", "200", "33", "59104.3", "16.5", "0.02", "0.2", "0"]) + "\n",
+        encoding="utf-8",
+    )
+    manifest_path.write_text(
+        json.dumps({"outputs": {"epochs": {"rows": 1, "sha256": "0" * 64}}}),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="pre-normalization manifest"):
+        normalize_epoch_csv(csv_path, manifest_path, expected_rows=1)
+
