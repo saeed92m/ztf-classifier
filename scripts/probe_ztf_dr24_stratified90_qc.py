@@ -24,6 +24,7 @@ try:
     from scripts.probe_ztf_dr24_lightcurve_payload import (
         CATALOG_COLUMNS,
         DR24_LIGHTCURVES_HATS,
+        PAYLOAD_COLUMNS,
         _nested_frame,
         _version,
         summarize_payload,
@@ -36,6 +37,14 @@ except ModuleNotFoundError:
         _version,
         summarize_payload,
     )
+
+
+EPOCH_COLUMNS = ("objectid", "filterid", "fieldid", "rcid", *PAYLOAD_COLUMNS)
+
+
+def build_epoch_frame(epoch_rows: list[dict[str, Any]]) -> pd.DataFrame:
+    """Build the epoch table with a stable schema after checkpoint JSON reloads."""
+    return pd.DataFrame(epoch_rows, columns=EPOCH_COLUMNS)
 
 
 def sha256_file(path: Path) -> str:
@@ -851,7 +860,7 @@ def run(
     )
     summaries = enrich_payload_summaries(summaries, sample)
 
-    epoch_frame = pd.DataFrame(epochs)
+    epoch_frame = build_epoch_frame(epochs)
     epoch_groups = (
         {
             int(oid): group
