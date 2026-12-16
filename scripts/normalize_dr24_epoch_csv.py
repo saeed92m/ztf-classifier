@@ -49,6 +49,10 @@ def normalize_epoch_csv(
     if epoch_metadata.get("rows") != expected_rows:
         raise ValueError("Epoch row count in manifest does not match the expected count.")
 
+    source_sha256 = sha256_file(csv_path)
+    if epoch_metadata.get("sha256") != source_sha256:
+        raise ValueError("Epoch CSV hash does not match the pre-normalization manifest.")
+
     with csv_path.open("r", encoding="utf-8", newline="") as stream:
         reader = csv.DictReader(stream)
         source_columns = reader.fieldnames
@@ -84,6 +88,8 @@ def normalize_epoch_csv(
         "source_columns": source_columns,
         "canonical_columns": list(EPOCH_COLUMNS),
         "row_count": len(rows),
+        "source_sha256": source_sha256,
+        "normalized_sha256": output_sha256,
         "values_transformed": False,
         "reason": (
             "Checkpoint JSON sorts object keys. DataFrame construction from "
