@@ -202,12 +202,8 @@ def test_normalize_epoch_csv_rejects_unexpected_columns(tmp_path):
 def test_normalize_epoch_csv_rejects_manifest_hash_mismatch(tmp_path):
     csv_path = tmp_path / "epochs.csv"
     manifest_path = tmp_path / "manifest.json"
-    csv_content = "\n".join(
-        [
-            ",".join(EPOCH_COLUMNS),
-            ",".join(["101", "2", "200", "33", "59104.3", "16.5", "0.02", "0.2", "0"]),
-        ]
-    ) + "\n"
+    csv_row = ("101", "2", "200", "33", "59104.3", "16.5", "0.02", "0.2", "0")
+    csv_content = f"{','.join(EPOCH_COLUMNS)}\n{','.join(csv_row)}\n"
     csv_path.write_text(csv_content, encoding="utf-8")
     manifest_path.write_text(
         json.dumps({"outputs": {"epochs": {"rows": 1, "sha256": "0" * 64}}}),
