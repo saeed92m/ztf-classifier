@@ -5,6 +5,7 @@ import hashlib
 import json
 import pathlib
 
+import pytest
 import yaml
 
 from scripts.normalize_dr24_epoch_csv import EPOCH_COLUMNS, normalize_epoch_csv
@@ -188,8 +189,9 @@ def test_normalize_epoch_csv_rejects_unexpected_columns(tmp_path):
     csv_path = tmp_path / "epochs.csv"
     manifest_path = tmp_path / "manifest.json"
     csv_path.write_text("objectid,mag\n101,18.0\n", encoding="utf-8")
+    source_sha256 = hashlib.sha256(csv_path.read_bytes()).hexdigest()
     manifest_path.write_text(
-        json.dumps({"outputs": {"epochs": {"rows": 1, "sha256": "0" * 64}}}),
+        json.dumps({"outputs": {"epochs": {"rows": 1, "sha256": source_sha256}}}),
         encoding="utf-8",
     )
 
