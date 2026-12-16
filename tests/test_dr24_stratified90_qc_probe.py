@@ -8,6 +8,8 @@ import pytest
 
 from scripts.probe_ztf_dr24_stratified90_qc import (
     CATALOG_COLUMNS,
+    EPOCH_COLUMNS,
+    build_epoch_frame,
     is_sky_sample_schema,
     load_sample,
     retrieval_manifest_name,
@@ -16,6 +18,30 @@ from scripts.probe_ztf_dr24_stratified90_qc import (
     summarize_lightcurve_qc,
 )
 from ztf_classifier.reproducibility.checksums import sha256_json_payload
+
+
+
+def test_build_epoch_frame_uses_stable_columns_after_checkpoint_json_roundtrip():
+    # Checkpoint JSON is written with sort_keys=True, so dictionaries reload
+    # in alphabetical key order. The output schema must not inherit that order.
+    record = {
+        "catflags": 0,
+        "clrcoeff": 0.1,
+        "fieldid": 123,
+        "filterid": 1,
+        "hmjd": 60000.0,
+        "mag": 18.0,
+        "magerr": 0.1,
+        "objectid": 101,
+        "rcid": 4,
+    }
+
+    frame = build_epoch_frame([record])
+
+    assert tuple(frame.columns) == EPOCH_COLUMNS
+    assert frame.iloc[0].to_dict() == {
+        column: record[column] for column in EPOCH_COLUMNS
+    }
 
 
 def test_sample_content_sha256_ignores_generation_time_and_rejects_tampering():
