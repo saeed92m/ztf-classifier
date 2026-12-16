@@ -63,7 +63,7 @@ No synthetic prediction, fabricated confidence, mock anomaly score or fixture-on
 - Do not use OOD score as a substitute for scientific anomaly detection.
 - Do not report calibrated probabilities until calibration has been fitted and evaluated on an appropriate held-out set.
 - Do not claim model performance from fixture tests, synthetic data, or source retrieval success.
-- Preserve the CPVS discrepancy as an explicit unresolved scientific issue. It is not silently resolved by Preview 6 and must not be hidden in reports.
+- **Owner-approved scope exception (2026-12-17):** CPVS discrepancy research is excluded from all active Preview 6 work. Do not acquire, sample, reproduce or investigate it, and do not treat it as a Preview 6 blocker. This is a scope decision, not a scientific resolution. The submitted worksheet §2-10, step 5, contains a CPVS follow-up statement; literal compliance with that sentence requires Park acceptance of this documented exception or a formal amendment to the submitted scope. Do not claim that the CPVS discrepancy is resolved.
 - Do not expand this release into unrelated CIN, cross-platform packaging or other roadmap work unless a worksheet claim requires it.
 
 ## 5. Release gates
