@@ -67,8 +67,11 @@ def assess_dr24_epochs(epochs: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         for field in ("hmjd", "mag", "magerr"):
             if not _finite_number(epoch.get(field)):
                 photometry_reasons.append(f"invalid_{field}")
-        if _finite_number(epoch.get("magerr")) and epoch["magerr"] < 0:
-            photometry_reasons.append("negative_magerr")
+        if _finite_number(epoch.get("magerr")):
+            if epoch["magerr"] < 0:
+                photometry_reasons.append("negative_magerr")
+            elif epoch["magerr"] == 0:
+                photometry_reasons.append("zero_magerr")
         photometry_valid = not photometry_reasons
         provisional_candidate = likely_usable and photometry_valid
 
@@ -109,7 +112,7 @@ def assess_dr24_epochs(epochs: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         "interpretation": {
             "catalog_likely_usable": "catflags is a non-negative integer and bit 15 (32768) is not set.",
             "strict_clean": "catflags equals zero.",
-            "photometry_valid": "hmjd, mag and magerr are finite numbers and magerr is non-negative.",
+            "photometry_valid": "hmjd, mag and magerr are finite numbers and magerr is strictly positive.",
             "provisional_analysis_candidate": "catalog_likely_usable AND photometry_valid; diagnostic only.",
             "raw_epoch_policy": "No source epoch is deleted, reordered, or modified.",
             "model_policy": "This assessment is not an approved model-input QC or feature-generation policy.",
