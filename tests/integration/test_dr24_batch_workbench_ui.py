@@ -130,7 +130,7 @@ class FakeDR24Backend:
     os.getenv("ZTF_DR24_BATCH_UI_TEST") != "1",
     reason="Set ZTF_DR24_BATCH_UI_TEST=1 to run the deterministic browser test.",
 )
-def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
+def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path, monkeypatch) -> None:
     from playwright.sync_api import sync_playwright
 
     settings = ApiSettings(
@@ -138,7 +138,29 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
         job_store_path=tmp_path / "jobs.sqlite3",
         result_store_path=tmp_path / "results.sqlite3",
         application_state_path=tmp_path / "settings.json",
+        scientific_registry_dir=Path("configs/benchmarks"),
+        scientific_evidence_dir=tmp_path / "scientific-evidence",
     )
+    from ztf_classifier.validation import source_probe
+
+    def fake_source_probe(output: str | Path) -> dict[str, object]:
+        path = Path(output)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        report: dict[str, object] = {
+            "retrieved_at": "2026-12-17T00:00:00+00:00",
+            "active_source_ids": ["ztf_dr24_source_subset", "alerce_reference"],
+            "scientific_interpretation": (
+                "Reachability and hashes are provenance evidence only."
+            ),
+            "sources": [
+                {"source_id": "ztf_dr24_source_subset", "status": "REACHABLE"},
+                {"source_id": "alerce_reference", "status": "REACHABLE"},
+            ],
+        }
+        path.write_text(json.dumps(report), encoding="utf-8")
+        return report
+
+    monkeypatch.setattr(source_probe, "run", fake_source_probe)
     backend = FakeDR24Backend()
     service = ObservationService(
         client=object(),
@@ -289,6 +311,19 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
             ]
             page.locator('[data-view="validation"]').click()
             assert page.locator("#validationStatus").is_visible()
+            assert page.locator("#validationExternal").count() == 0
+            assert page.locator("#validationExternalRows").count() == 0
+            assert page.locator("#validationProbeRunButton").is_visible()
+            page.locator("#validationProbeRunButton").click()
+            page.wait_for_function(
+                "() => document.querySelector('#validationProbeExecution')?.textContent.includes('SUCCEEDED')",
+                timeout=10_000,
+            )
+            probe_status = page.locator("#validationProbeExecution").inner_text()
+            assert "2/2 sources reachable (REACHABLE)" in probe_status
+            assert "Evidence:" in probe_status
+            assert (settings.scientific_evidence_dir / "source_probe.json").is_file()
+            assert page.locator("#validationStatus").inner_text() == "NOT_VERIFIED"
             page.locator('[data-view="dr24"]').click()
             page.locator("#dr24ObjectIds").wait_for(state="visible")
             page.locator("#dr24ObjectIds").fill("101, 202")
