@@ -9,7 +9,7 @@
 
 ## 1. Executive status
 
-The repository contains a Windows desktop candidate, a WebView2 GUI, API and batch infrastructure, DR24 acquisition and feature-analysis components, and reporting/export functions. On 2026-12-16, the previous PR merge ref `7dca50dac4e739ecfef5498929b2ea544a1f0abc` passed Windows build, frozen self-test, WebView2 GUI smoke, manual generation, installer build, silent install, launch and uninstall in workflow [49743508314](https://github.com/saeed92m/ztf-classifier/actions/runs/49743508314). The live DR24 smoke and artifact upload were skipped because this was a pull-request run. The build manifest recorded `UNSIGNED_CHECKSUMMED`. That run predates this revised Park brief and is not the final main-branch candidate. The current PR head is undergoing a new exact-head CI and Windows build.
+The current main commit `f49b06ea78dbbf0be5246ccc769bf0f9c1c7c2cc` produced a Windows Preview 6 build in workflow [49747410369](https://github.com/saeed92m/ztf-classifier/actions/runs/49747410369). The hosted Windows job passed runtime checks, bounded live DR24 acquisition, frozen self-test, WebView2 GUI smoke, User Manual and Quick Start generation, installer build, silent install, installed-app self-test and GUI smoke, silent uninstall, and user-data preservation. The build artifact is [16975941205](https://github.com/saeed92m/ztf-classifier/actions/runs/49747410369/artifacts/16975941205), ZIP SHA-256 `137232b1df245355eedcbb0485d9277fe663630c4103ce501202e791a400126b`. The installer SHA-256 is `4dab689c781ff85fc4ae14d5fb85811f47c77e5ec63ee7674360b0cc8a42c1be`. The build manifest records `UNSIGNED_CHECKSUMMED`; the publication job was skipped. This is a hosted-runner build artifact, not a published release or clean Park target-machine acceptance.
 
 A bounded DR24 acquisition diagnostic has also passed cross-run checkpoint restoration:
 
@@ -23,10 +23,7 @@ A bounded DR24 acquisition diagnostic has also passed cross-run checkpoint resto
 
 This is acquisition and checkpoint-reproducibility evidence. It does not approve a labelled cohort, validate a model, or complete the full DR24 workflow in the installed application.
 
-The latest CI test suite reported **882 passed, 14 skipped, 9 warnings, 82% coverage**. The skipped tests are material:
-- 3 collection-level tests skipped because frozen feature artifacts or raw detection caches are absent.
-- 7 production-inference tests skipped because the legacy v1.0 model artifact or shared model inputs are unavailable.
-- 4 optional live integration tests were not enabled in that CI run.
+Main-commit CI run [49747410429](https://github.com/saeed92m/ztf-classifier/actions/runs/49747410429) completed with **882 passed, 14 skipped, 0 failed**; the inspected coverage XML reports **81.85% line coverage**. The 14 skips are material: 3 collection-level tests lack frozen feature/raw-cache inputs; 7 production-inference tests lack the legacy v1.0 model artifact or shared model inputs; 4 optional integration tests were not enabled. The separate Windows workflow did run its bounded DR24 live smoke. Scientific Validation run [49747410339](https://github.com/saeed92m/ztf-classifier/actions/runs/49747410339) passed the benchmark/lifecycle contract job, but source-provenance acquisition, DR24/ALeRCE source-backed evidence execution, and immutable historical ALeRCE verification were skipped. These are engineering and bounded runtime results, not full scientific validation.
 
 A read-only audit of Git tag `v0.2.0` found the 150-object, 15-class, 42-feature benchmark dataset, feature schema, model configuration and evaluation tables. It did **not** find a serialized XGBoost model artifact in the tag tree. The GitHub `v0.2.0` release has no release assets. The configured baseline therefore cannot currently be loaded from the public tag/release. Do not silently retrain and label a new model as the original baseline.
 
@@ -38,21 +35,21 @@ All 15 items remain in scope. A status of PARTIAL or BLOCKED is not a pass.
 
 | ID | Worksheet claim | Current status | Evidence and remaining gap |
 |---|---|---|---|
-| WKS-01 | Public ZTF DR24 light-curve ingestion | **PARTIAL** | Bounded real-data acquisition and exact checkpoint restoration passed. Same-commit Windows live smoke and complete installed-app ingestion evidence are still required. |
+| WKS-01 | Public ZTF DR24 light-curve ingestion | **PARTIAL** | Same-main-commit Windows smoke retrieved three pinned OIDs and 417 epochs with matching payload hashes; the two-OID batch route returned both IDs. Full ingestion, persistent user workflow and source-snapshot consistency remain unverified. |
 | WKS-02 | Traceable data management and labelled public data | **BLOCKED** | No rights-reviewed, identity-adjudicated labelled cohort is approved for training. ALeRCE labels remain weak/reference labels, not independent ground truth. |
-| WKS-03 | Preprocessing and quality control | **PARTIAL** | DR24 QC policies and tests exist. Full provenance, rejection accounting and end-to-end evidence in the installed product remain incomplete. |
-| WKS-04 | Scientific feature engineering | **PARTIAL** | DR24-native feature extraction exists. Full numerical reference, schema, provenance and persisted-run acceptance evidence remain incomplete. |
+| WKS-03 | Preprocessing and quality control | **PARTIAL** | strict_clean ran on three live OIDs (377 selected of 417 returned epochs) with catflags retained in the report. Broad QC validation and complete rejection accounting remain incomplete. |
+| WKS-04 | Scientific feature engineering | **PARTIAL** | DR24-native feature extraction ran on three live OIDs with input/output hashes. Classification was NOT_EVALUATED. Independent numerical reference and broad schema validation remain incomplete. |
 | WKS-05 | XGBoost/LightGBM classification and initial evaluation | **BLOCKED** | No approved labelled cohort and no verified loadable production model artifact. The required model comparison and installed inference workflow are not demonstrated. |
 | WKS-06 | Calibrated confidence and uncertainty | **BLOCKED** | Historical calibration reports exist, but the accepted model/cohort/calibration artifact chain and installed-product behavior are not verified. |
 | WKS-07 | Abstention when evidence is insufficient | **BLOCKED** | A complete, evaluated rejection policy and its GUI/API evidence are not accepted. |
 | WKS-08 | Anomaly detection | **BLOCKED** | A separate scientific anomaly method and evaluation are not accepted. An OOD score is not a substitute for anomaly detection. |
 | WKS-09 | Explainability, including SHAP evaluation | **BLOCKED** | Reproducible SHAP explanations for actual accepted model outputs are not available in the installed workflow. |
 | WKS-10 | Independent, leakage-aware scientific evaluation | **BLOCKED** | The approved independent object/source split, leakage audit and complete evaluation report are not available. |
-| WKS-11 | Installable application and analytical dashboard | **PARTIAL** | Hosted Windows build, frozen self-test, WebView2 GUI smoke and documentation generation have passed. Current install/launch/uninstall test is pending; clean target-machine acceptance is not recorded; installer is unsigned. |
-| WKS-12 | API and batch processing | **PARTIAL** | API and bounded batch infrastructure exist. Parity for the complete accepted scientific workflow is not demonstrated. |
-| WKS-13 | Reports and exports | **PARTIAL** | Reporting and export paths exist. Complete source, dataset, model, schema, metric, limitation and hash lineage for accepted runs remains incomplete. |
+| WKS-11 | Installable application and analytical dashboard | **PARTIAL** | Main-commit hosted Windows build, installer, silent install/launch/uninstall, installed self-test and GUI smoke passed. Installer is unsigned; clean Park target-machine acceptance is not recorded. |
+| WKS-12 | API and batch processing | **PARTIAL** | Live single-object API (3 OIDs) and batch API (2 OIDs) passed in the same Windows build. Parity for a validated classifier workflow is not demonstrated. |
+| WKS-13 | Reports and exports | **PARTIAL** | User Manual and Quick Start PDFs were generated and hashed in the main build. Scientific prediction, anomaly and explanation reports remain unaccepted. |
 | WKS-14 | Four submitted phases and six-month total | **DOCUMENTARY ONLY** | Preserve the original worksheet. The phase-to-artifact and deviation crosswalk is not complete. The submitted month grid is blank; do not invent phase start/end assignments. |
-| WKS-15 | Documentation and commercialization preparation | **PARTIAL** | User Manual and Quick Start are generated. Complete API/developer, model/data, support/upgrade, rights/licensing and commercialization records remain incomplete. |
+| WKS-15 | Documentation and commercialization preparation | **PARTIAL** | User Manual and Quick Start were generated in the main build. API/developer, model/data rights, support/upgrade and commercialization records remain incomplete. |
 
 ## 3. What can be demonstrated now
 
