@@ -4,7 +4,6 @@ import pathlib
 
 import yaml
 
-
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 WORKFLOW_PATH = ROOT / ".github" / "workflows" / "dr24-checkpoint-restore-dispatch.yml"
 
