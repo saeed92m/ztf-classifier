@@ -140,3 +140,18 @@ The corrected checkpoint-restore workflow passed after merge on main commit `a71
 The source snapshot remains `NOT_ATOMIC_ACROSS_LIVE_BATCH_READS`. The scientific status remains `COMPLETE_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL`.
 
 **Acceptance interpretation:** This is a verified checkpoint-resume and byte-stability result. It is not proof of an atomic catalogue snapshot, GUI acceptance, labelled-cohort approval, model validity, or full WKS-01 acceptance. The WKS-01 status remains PARTIAL.
+
+
+## 5. CI skip audit and frozen model artifact availability — 2026-12-16
+
+Exact-head CI run [49743508321](https://github.com/saeed92m/ztf-classifier/actions/runs/49743508321) completed with 882 passed, 14 skipped, 9 warnings and 82% statement coverage. The JUnit report was inspected. The 14 skips were:
+
+- 3 collection-level skips: frozen feature artifact or raw detection cache not present.
+- 7 production-inference skips: legacy v1.0 model artifact or shared model inputs unavailable.
+- 4 opt-in integration skips: bounded live DR24 API parity, DR24 batch Workbench UI, DR24 batch live API parity, and live Zubercal adapter parity were not enabled in this CI run.
+
+A separate read-only inspection of tag `v0.2.0` found the 150-object/15-class/42-feature benchmark dataset, feature schema, model configuration and evaluation tables. No serialized XGBoost model artifact was present in the tag tree; the GitHub `v0.2.0` release had no assets. The historical configuration and metrics do not replace model weights.
+
+The model artifact is therefore a release blocker. Do not silently rebuild and call the result the frozen v0.2.0 model. Recover and verify the original artifact, or approve a separately versioned reconstruction with a new training manifest and validation.
+
+These skips and missing artifacts are not treated as passes. The 14 skipped tests remain explicit evidence gaps.
