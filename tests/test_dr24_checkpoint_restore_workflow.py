@@ -212,4 +212,3 @@ def test_normalize_epoch_csv_rejects_manifest_hash_mismatch(tmp_path):
 
     with pytest.raises(ValueError, match="pre-normalization manifest"):
         normalize_epoch_csv(csv_path, manifest_path, expected_rows=1)
-
