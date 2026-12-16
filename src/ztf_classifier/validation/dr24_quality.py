@@ -9,6 +9,7 @@ Source basis:
 - IRSA DR24 HATS tutorial:
   https://caltech-ipac.github.io/irsa-tutorials/ztf-lightcurves/
 """
+
 from __future__ import annotations
 
 import math
