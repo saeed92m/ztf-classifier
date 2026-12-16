@@ -117,3 +117,26 @@ The following checks require the owner's environment or documentary confirmation
 - Supply or approve any missing rights evidence that cannot be obtained from public source records.
 - Review the documentary phase crosswalk against the original submitted worksheet.
 
+
+
+## 4. Addendum — cross-run DR24 checkpoint restore (2026-12-16)
+
+The corrected checkpoint-restore workflow passed after merge on main commit `a71a7b70b409d1b9d3dfd2aceae4caa0b77e9ae4`.
+
+- Workflow: [49742212131](https://github.com/saeed92m/ztf-classifier/actions/runs/49742212131)
+- Original acquisition artifact: `16472160197`
+- Restored checkpoints: 20/20
+- Requested / returned OIDs: 200 / 200
+- Missing OIDs: 0
+- Epoch rows: 21,365
+- Catalog query count before / after: 20 / 20
+- Query attempts before / after: 20 / 20
+- New catalogue queries during resume: 0
+- Summary SHA-256: `3bc1041cf6a75c4f2a5cc10680b8c20d9606687ba09fdc7400c7b544565eaebe`
+- QC SHA-256: `fa0bc4a8ceed142762496b040fce7fe5e2f3cd3fb1deb52861c322a0bb3c586a`
+- Epoch SHA-256 after field-only normalization: `5c61ed8e40310896b2ce3729fbff195dad36d1b9bf53f3feb39ac72b61235428` — exact match to the original acquisition.
+- Evidence artifact: `16971704110`; ZIP SHA-256: `d6447a00b0119063e75bf9ee3270e198172bad421f6aa4eb62e214320fd02d5e`.
+
+The source snapshot remains `NOT_ATOMIC_ACROSS_LIVE_BATCH_READS`. The scientific status remains `COMPLETE_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL`.
+
+**Acceptance interpretation:** This is a verified checkpoint-resume and byte-stability result. It is not proof of an atomic catalogue snapshot, GUI acceptance, labelled-cohort approval, model validity, or full WKS-01 acceptance. The WKS-01 status remains PARTIAL.
