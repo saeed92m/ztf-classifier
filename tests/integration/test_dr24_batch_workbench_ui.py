@@ -322,7 +322,7 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(
                 timeout=10_000,
             )
             probe_status = page.locator("#validationProbeExecution").inner_text()
-            assert "2/2 sources reachable (REACHABLE)" in probe_status
+            assert "2/2 reachable (REACHABLE)" in probe_status
             assert "Evidence:" in probe_status
             assert (settings.scientific_evidence_dir / "source_probe.json").is_file()
             assert page.locator("#validationStatus").inner_text() == "NOT_VERIFIED"
