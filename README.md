@@ -8,6 +8,18 @@ A CPU-first Astronomical Data Analysis & Discovery Platform for Zwicky Transient
 **Release:** `v1.0.1` (immutable)
 **Status:** v1.0.1 software release is published and immutable. Windows Preview 5 remains the latest published desktop pre-release. Preview 6 is under development against the full Park acceptance worksheet AP-02-140503 (WKS-01–WKS-15). It is not a published release. The earlier Phase 1-only demonstrator scope is superseded for final acceptance. Preview 6 must demonstrate the end-to-end scientific workflow in the installed Windows application. No capability is accepted without exact-release evidence. See [the full worksheet acceptance target](docs/acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md).
 
+## Latest verified update — 2026-12-16
+
+- Current main commit: `f49b06ea78dbbf0be5246ccc769bf0f9c1c7c2cc`.
+- Windows Preview Build [49747410369](https://github.com/saeed92m/ztf-classifier/actions/runs/49747410369) passed the hosted Windows runtime, installer, silent install/launch/uninstall, frozen self-test and installed WebView2 GUI smoke.
+- Its live DR24 smoke returned three pinned OIDs and 417 epochs with matching payload hashes. The two-OID batch route returned both IDs. Feature extraction ran; classification remained `NOT_EVALUATED`.
+- Windows artifact [16975941205](https://github.com/saeed92m/ztf-classifier/actions/runs/49747410369/artifacts/16975941205) contains installer SHA-256 `4dab689c781ff85fc4ae14d5fb85811f47c77e5ec63ee7674360b0cc8a42c1be`. The installer is `UNSIGNED_CHECKSUMMED`; the publication job was skipped.
+- Main-commit CI [49747410429](https://github.com/saeed92m/ztf-classifier/actions/runs/49747410429): 882 passed, 14 skipped, zero failures; 81.85% line coverage. Seven production-inference tests were skipped because the legacy v1.0 model artifact or shared inputs were unavailable. Three data-dependent tests and four opt-in integration tests were also skipped.
+- Scientific Validation [49747410339](https://github.com/saeed92m/ztf-classifier/actions/runs/49747410339) passed the benchmark/lifecycle contract but skipped source-backed acquisition, DR24/ALeRCE evidence execution and immutable historical ALeRCE verification.
+- Preview 6 remains unpublished and NO-GO. All 15 worksheet claims remain mandatory. No labelled cohort or model has been scientifically accepted.
+
+This update records bounded runtime and engineering evidence only. It does not establish physical-source identity, approve training data, validate a model, or satisfy the Park worksheet.
+
 ## Preview 6 acceptance target — 2026-12-02
 
 Preview 6 is being developed as a full-worksheet Windows laboratory product against AP-02-140503, WKS-01 through WKS-15. The earlier Phase 1-only DR24 feature demonstrator is historical evidence, not the final acceptance target.
@@ -32,7 +44,7 @@ The v0.2 software contracts and implementation define the following capabilities
 
 The current benchmark contains **150 ZTF objects across 15 ALeRCE classes**. ALeRCE classifications are used as benchmark labels and are not treated as independent ground truth.
 
-## Current delivery status — 2026-12-02
+## Historical delivery status — 2026-12-02
 
 - Latest published desktop pre-release: Preview 5. Preview 6 is not published.
 - PR #329 is merged. It delivered a bounded DR24-native feature-analysis demonstrator; it does not deliver the full worksheet workflow or a validated DR24 classifier.
