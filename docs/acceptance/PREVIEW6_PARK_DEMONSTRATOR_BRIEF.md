@@ -48,7 +48,7 @@ All 15 items remain in scope. A status of PARTIAL or BLOCKED is not a pass.
 | WKS-11 | Installable application and analytical dashboard | **PARTIAL** | Main-commit hosted Windows build, installer, silent install/launch/uninstall, installed self-test and GUI smoke passed. Installer is unsigned; clean Park target-machine acceptance is not recorded. |
 | WKS-12 | API and batch processing | **PARTIAL** | Live single-object API (3 OIDs) and batch API (2 OIDs) passed in the same Windows build. Parity for a validated classifier workflow is not demonstrated. |
 | WKS-13 | Reports and exports | **PARTIAL** | User Manual and Quick Start PDFs were generated and hashed in the main build. Scientific prediction, anomaly and explanation reports remain unaccepted. |
-| WKS-14 | Four submitted phases and six-month total | **DOCUMENTARY ONLY** | Preserve the original worksheet. The phase-to-artifact and deviation crosswalk is not complete. The submitted month grid is blank; do not invent phase start/end assignments. |
+| WKS-14 | Four submitted phases and six-month total | **DOCUMENTARY ONLY** | Draft phase-to-evidence crosswalk added at `PREVIEW6_PHASE_TO_EVIDENCE_CROSSWALK.md`; it records the submitted durations, planned budgets and outputs, maps verified evidence and gaps, and makes no claim about actual expenditure or phase dates. Project Owner review remains required. The submitted month grid is blank; no month assignments were invented. |
 | WKS-15 | Documentation and commercialization preparation | **PARTIAL** | User Manual and Quick Start were generated in the main build. API/developer, model/data rights, support/upgrade and commercialization records remain incomplete. |
 
 ## 3. What can be demonstrated now
