@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "preview6-scientific-source-probe-async-20261218",
+  "objective": "Make the existing installed Workbench source-provenance probe a real asynchronous, restart-aware operation with persistent execution state and no local absolute-path disclosure.",
+  "scope": "Limit changes to the fixed source-probe API, Workbench status polling, regression tests and operator documentation. Do not add benchmark execution for unavailable labelled data or change scientific acceptance criteria.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "GitHub Issue #414, current-main source inspection",
+      "status": "VERIFIED",
+      "detail": "The Workbench already exposed a synchronous source-probe action. Execution state was held only in process memory, the HTTP request waited for completion, and the API returned an absolute local output path."
+    },
+    {
+      "source": "Main revision 175ce097f19174160bfd6a670973f227b18667cd",
+      "status": "VERIFIED",
+      "detail": "The source-probe report was written under configured scientific_evidence_dir; the active benchmark gate remained fail-closed when labelled-cohort evidence was missing."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "fix/scientific-validation-source-probe-async-20261218",
+    "revision": "acf47b9b68511f9f66c43a71dcbec9ed0a6b5dc9",
+    "base_revision": "175ce097f19174160bfd6a670973f227b18667cd",
+    "scientific_baseline": "v0.2.0 preserved; no model, dataset, taxonomy, class order, feature schema, threshold or scientific acceptance criterion changed.",
+    "acceptance_basis": "Submitted worksheet AP-02-140503 unchanged; WKS-01–WKS-15 remain traceability aliases.",
+    "raw_data_mutation": false,
+    "paid_resource_use": false
+  },
+  "expected_improvement": [
+    "POST source-probe returns HTTP 202 and a durable job ID without waiting for network execution.",
+    "GET source-probe reports QUEUED, RUNNING, SUCCEEDED, FAILED or INTERRUPTED.",
+    "Execution state is atomically persisted under the configured scientific_evidence_dir.",
+    "An application restart converts stale QUEUED/RUNNING state to INTERRUPTED.",
+    "API responses expose only a relative evidence filename and logical configured-directory name.",
+    "The Workbench polls active jobs and recovers the action button when status polling fails.",
+    "Source reachability remains provenance evidence only; missing benchmark evidence continues to block release."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The change affects execution lifecycle and persistence, not scientific source contents or benchmark results."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "Exact-head API tests and packaged Windows runtime checks are pending."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "No worksheet claim is accepted by this engineering change."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "No scientific dataset or numerical result is recomputed."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "No scientific method, model, data or acceptance threshold is changed."
+      }
+    },
+    "trade_off": "The source probe becomes asynchronous and restart-aware. It remains a bounded provenance operation, not a benchmark executor."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "candidate_revision": "acf47b9b68511f9f66c43a71dcbec9ed0a6b5dc9",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Implementation and regression tests were added on the dedicated branch.",
+      "The tests cover HTTP 202 queueing, persisted completion, restart recovery, interrupted jobs, failure reporting and absolute-path redaction.",
+      "Exact-head CI, Workbench contract tests and packaged Windows runtime checks have not yet completed."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The source-probe endpoint performed network work inside the request handler, so the operator did not receive an immediate queued response.",
+      "Execution state existed only in process memory and could not distinguish a job interrupted by application restart.",
+      "The status API exposed an absolute local filesystem path."
+    ],
+    "correction": "Use FastAPI background tasks, atomically persist job state, mark stale active jobs INTERRUPTED on startup, poll status from the Workbench, and expose only a relative report name."
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "A durable evidence-generation operation needs a persisted lifecycle record separate from the scientific report.",
+      "An interrupted source-probe job must not be reported as succeeded after restart.",
+      "Source reachability must remain separate from benchmark validation and labelled-cohort approval."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "evidence": [
+      "Regression tests were updated for asynchronous queueing, persisted state, restart recovery, interruption, failure and path privacy."
+    ],
+    "open_blockers": [
+      "Await exact-head CI and Workbench tests.",
+      "Verify the installed Windows application can run and recover the source-probe operation."
+    ]
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "Only the fixed DR24 and ALeRCE source-provenance probe is currently exposed as an operator-run scientific-validation action.",
+    "Do not fabricate labelled DR24 cohort evidence or benchmark result files.",
+    "Keep the scientific release gate fail-closed until all required benchmark evidence exists.",
+    "No WKS claim is accepted by this cycle."
+  ]
+}
