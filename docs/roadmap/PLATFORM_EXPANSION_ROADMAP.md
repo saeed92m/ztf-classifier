@@ -1,8 +1,40 @@
 # ZTF Classifier — Roadmap
 
-**Revision date:** 2026-11-29  
+**Revision date:** 2026-12-17  
 **Roadmap status:** Current active plan plus explicitly deferred strategic direction  
 **Controlling delivery tracker:** Issue #158
+
+## Current execution order — 2026-12-17
+
+**Decision: Preview 6 remains NO-GO.** The active objective is the Windows-installed demonstrator for the unchanged Park worksheet AP-02-140503 (WKS-01–WKS-15). Do not expand into the wider platform vision before this delivery is accepted.
+
+Main is at `48190b507bfb53b9d47104ae93ff874d9d17dff9`. PR #421 and #422 are merged. Product Scope, CodeQL and DR24 Workbench UI contract checks passed on the merge commit. The Scientific Validation contract passed, but source-backed jobs were skipped. Main test suite was still in progress at the latest check.
+
+### Critical path
+
+1. Complete main CI and resolve failures without weakening gates.
+2. Build a fresh Windows candidate from the exact main commit. Verify manifest, checksums, self-test, install and uninstall logs.
+3. Test the same candidate on the owner's Windows machine.
+4. Verify the pinned DR24 acquisition → QC → feature → provenance/report path and its repeatability.
+5. Resolve cross-runtime feature hash drift (Issue #407 Finding A).
+6. Approve a lawful, immutable labelled cohort with source rights, taxonomy, identity and group-safe splits (WKS-02).
+7. Only then complete model comparison, calibration, abstention, separate anomaly evaluation, SHAP and independent evaluation (WKS-05–WKS-10).
+8. Verify GUI/API/batch/report parity, complete the four-phase documentary crosswalk, and finish written Park evaluation terms.
+
+### Explicit deferrals
+
+CIN, RAG, broader survey ingestion, deep learning/image analysis, GPU/NPU backends, native-language rewrites and the heterogeneous-computing roadmap remain deferred unless a worksheet claim requires them. Preserve the v0.2.0 42-feature baseline and keep the DR24 56-slot schema separate.
+
+### Latest merged engineering changes
+
+- PR #421: reject zero `magerr` in the diagnostic QC assessment; production QC remains unapproved.
+- PR #422: distinguish raw DR24 acquisition from feature-analysis quality selection; model classification remains `NOT_EVALUATED`.
+
+### Acceptance rule
+
+No stable release or Park acceptance claim until each applicable WKS item has exact-release operational evidence and the clean Windows owner test passes. See [Preview 6 readiness audit — 2026-12-17](../acceptance/PREVIEW6_READINESS_AUDIT_2026-12-17.md). The older dated sections below are retained as historical planning context and must not override this current status.
+
+---
 
 ## 1. Priority rule
 
@@ -13,7 +45,7 @@ The Founder-approved scope freeze remains active until the prototype is tested a
 This roadmap does not authorize data acquisition, model training, release publication, or scope expansion by itself. Use the repository's approval and review process.
 
 
-## 1A. Current execution sequence — 2026-11-29
+## 1A. Historical execution sequence — 2026-11-29
 
 1. **PR #332 — scope guard:** MERGED as `37431d5316e1b8ecc74449da978117f2ee85eab3`. Heavy source acquisition now requires explicit authorization.
 2. **PR #333 — metadata-probe contract:** MERGED as `da980fa7947d2d9d761cc21ae3111c295931aecd`. Metadata-only DR24 rows cannot enter the labelled benchmark path; malformed manifest types now fail closed in gate and CLI.
