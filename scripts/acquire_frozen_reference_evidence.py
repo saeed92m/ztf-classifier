@@ -131,8 +131,9 @@ def _summarize_csv_member(
             (
                 normalized_columns[name]
                 for name in (
-                    "class_name", "class", "label", "class_label",
-                    "classlabel", "lc_class", "type", "target",
+                    "classalerce", "class_name", "class", "label",
+                    "class_label", "classlabel", "lc_class",
+                    "predicted_class", "type", "target",
                 )
                 if name in normalized_columns
             ),
@@ -172,6 +173,15 @@ def _summarize_csv_member(
         "duplicate_id_count": duplicate_id_count if identifiers is not None else None,
         "missing_id_count": missing_id_count if identifiers is not None else None,
         "label_column": label_column,
+        "label_semantics": (
+            "ALeRCE_reference_label"
+            if label_column and label_column.strip().lower() == "classalerce"
+            else "ALeRCE_classifier_prediction"
+            if label_column and label_column.strip().lower() == "predicted_class"
+            else "unspecified_category"
+            if label_column
+            else None
+        ),
         "label_counts": dict(sorted(labels.items())),
         "missing_label_count": missing_label_count if label_column else None,
     }

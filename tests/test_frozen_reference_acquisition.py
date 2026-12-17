@@ -63,9 +63,9 @@ def test_frozen_reference_manifest_summarizes_member_schema_labels_and_id_overla
     tmp_path, monkeypatch
 ):
     members = {
-        "labeled.csv": "oid,class_name\nZTF1,RRL\nZTF2,CEP\nZTF2,CEP\n",
+        "labeled.csv": "oid,classALeRCE\nZTF1,RRL\nZTF2,CEP\nZTF2,CEP\n",
         "features.csv": "oid,feature\nZTF1,1\nZTF2,2\nZTF3,3\n",
-        "unlabeled.csv": "oid,class_name\nZTF3,Other\n",
+        "unlabeled.csv": "oid,predicted_class\nZTF3,Other\n",
     }
     payload = _valid_tar(members)
     monkeypatch.setitem(
@@ -93,9 +93,11 @@ def test_frozen_reference_manifest_summarizes_member_schema_labels_and_id_overla
     assert labeled["unique_id_count"] == 2
     assert labeled["duplicate_id_count"] == 1
     assert labeled["missing_id_count"] == 0
-    assert labeled["label_column"] == "class_name"
+    assert labeled["label_column"] == "classALeRCE"
+    assert labeled["label_semantics"] == "ALeRCE_reference_label"
     assert labeled["label_counts"] == {"CEP": 2, "RRL": 1}
     assert len(labeled["member_sha256"]) == 64
+    assert manifest["member_summaries"]["unlabeled.csv"]["label_semantics"] == "ALeRCE_classifier_prediction"
     assert manifest["id_overlaps"]["features.csv::labeled.csv"] == 2
     assert manifest["id_overlaps"]["labeled.csv::unlabeled.csv"] == 0
     assert "not independent" in manifest["scientific_interpretation"]

@@ -146,6 +146,14 @@ jobs:
                           raise SystemExit(f"{name}: missing member summary field {key}")
                   if not summary["columns"]:
                       raise SystemExit(f"{name}: CSV header is missing")
+              labeled_name = "labeled_set_lc_classifier_SanchezSaez_2020.csv"
+              unlabeled_name = "ALeRCE_lc_classifier_outputs_ZTF_unlabeled_set_20200609.csv"
+              if summaries[labeled_name].get("label_column") != "classALeRCE":
+                  raise SystemExit("frozen labeled set classALeRCE column was not detected")
+              if not summaries[labeled_name].get("label_counts"):
+                  raise SystemExit("frozen labeled set has no class counts")
+              if summaries[unlabeled_name].get("label_column") != "predicted_class":
+                  raise SystemExit("unlabeled output predicted_class column was not detected")
               print(json.dumps({
                   "benchmark_id": x["benchmark_id"],
                   "archive": x["archive"],
