@@ -1,8 +1,8 @@
 """Acquire and QC a pinned stratified sample of ZTF DR24 light curves.
 
 This is a bounded scientific diagnostic. It preserves per-OID identity and raw
-photometry fields. It does not infer physical-source identity or approve a
-training cohort.
+photometry fields. One OID is not proof of one physical source. The output does
+not approve a labelled training cohort or a production QC policy.
 """
 from __future__ import annotations
 
