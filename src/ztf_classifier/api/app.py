@@ -374,7 +374,7 @@ def create_app(
             ) as stream:
                 temporary_path = Path(stream.name)
                 json.dump(state, stream, indent=2, sort_keys=True)
-                stream.write("\\n")
+                stream.write("\n")
             temporary_path.replace(source_probe_status_path)
         finally:
             if temporary_path is not None:
