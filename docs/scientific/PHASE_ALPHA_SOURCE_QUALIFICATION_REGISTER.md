@@ -2,7 +2,7 @@
 
 **Document ID:** ZTF-ALPHA-DATA-001  
 **Status:** Evidence register — candidate sources are not approved training cohorts  
-**Last reviewed:** 2026-12-03  
+**Last reviewed:** 2026-12-06  
 **Scope:** WKS-01 through WKS-04 and prerequisites for WKS-05/WKS-10
 
 ## 1. Decision summary
@@ -14,7 +14,8 @@ The source portfolio must remain role-separated. No single candidate currently s
 | ZTF DR24 / IRSA | Raw observation source | Approved source family; exact experiment subsets still require pinning | Source-native acquisition, QC, time/photometry semantics, feature verification | Class labels, independent ground truth, complete transient population |
 | StarEmbed ZTF_40k | External variable-star benchmark candidate | Conditional; not approved for project training | Seven-class periodic-variable benchmark; separate known-class OOD experiment | Full 15-class taxonomy, generic transient discovery, DR24-equivalent photometry without reconciliation |
 | LEAVES DR1 | Cross-survey supplementary benchmark candidate | Conditional; not approved for commercial training or broad evaluation | Cross-survey robustness and selected variable-star taxonomy checks after rights/identity audit | A homogeneous DR24 cohort, universal truth labels, direct transfer without survey/time harmonization |
-| ALeRCE v0.2 snapshot/live TAP | Historical and live reference system | Reference-only | Historical reproduction, reference agreement and drift monitoring | Independent astrophysical ground truth |
+| ALeRCE Zenodo 4279623 v1 | Frozen 15-class catalogue-labelled dataset | **Selected primary label-source candidate; cohort NOT_APPROVED** | Candidate supervised-training labels for the 15-class laboratory workflow after source-ID, rights, identity and split gates | Independent astrophysical ground truth or an independent test against labels derived from the same catalogues |
+| ALeRCE live TAP / broker | Historical and live reference system | Reference-only | Historical reproduction, reference agreement and drift monitoring | Independent astrophysical ground truth or independent test labels |
 
 **Current Alpha decision:** continue source qualification and deterministic data/feature tests. Do not train a new Preview 6 model yet. The available evidence does not establish a fully approved labelled cohort with a clean independent test population.
 
@@ -188,11 +189,45 @@ Every pilot record retains `identity_confirmed=false`. No proper-motion propagat
 
 **Disposition:** the LEAVES record licence and source-file hash are verified; the ASASSN-V-only source audit and bounded DR24 retrieval are PARTIAL. The cohort is **not approved for model training or independent evaluation** because physical identity is unconfirmed, label conflicts remain excluded, the fixed sample is not representative, and label semantics are catalogue-derived. GaiaID records remain excluded pending component-rights clarification.
 
-## 5. ALeRCE — reference lane
+## 5. ALeRCE frozen labelled dataset — selected primary candidate; live TAP remains reference-only
 
-The frozen v0.2 benchmark is based on 150 objects, 15 ALeRCE reference classes and 42 features. The repository data card and reproducibility manifest explicitly state that ALeRCE labels are not ground truth.
+### 5.1 Frozen 2020 labelled set
 
-**Required action:** preserve ALeRCE as a historical/reference-system lane. Record the exact snapshot or query, service/schema version, retrieval timestamp and response hash. Report reference agreement separately from externally labelled accuracy. Do not use the ALeRCE output as an independent test label for a model trained or selected against the same output.
+Primary source:
+- [ALeRCE labelled set, Zenodo 4279623 v1](https://doi.org/10.5281/zenodo.4279623)
+- [WKS-02 source decision](WKS-02_PRIMARY_LABELLED_SOURCE_DECISION.md)
+- [Upstream catalogue rights register](ALERCE_SOURCE_CATALOGUE_RIGHTS_REGISTER_2026-12-06.md)
+- [Exact source-ID audit PR #388](https://github.com/saeed92m/ztf-classifier/pull/388)
+
+The Project Owner selected ALeRCE Zenodo 4279623 v1 as the primary 15-class labelled-source candidate for Preview 6 laboratory research. The dataset contains 123,496 labelled rows across 15 classes. Zenodo declares CC-BY-4.0 for the published dataset. The CSV uses classALeRCE for the class label and includes OID, source and id_source fields.
+
+The prior structural audit recorded:
+- 123,496 rows and 123,496 unique OIDs;
+- no blank OID, class or source fields;
+- no duplicate OID groups or conflicting OID labels;
+- 5,699 namespaced (source, id_source) pairs that map to multiple ALeRCE OIDs.
+
+The 5,699 multi-OID groups must remain together during splitting. Do not split by OID alone. The source namespace is part of the external identifier key. Exact numeric source-ID checks against Oh2015 and Gaia DR2, a leakage-safe source-group manifest, and an uncertainty-aware identity review are still required.
+
+The dataset labels are catalogue/literature-derived reference labels. They are not independent astrophysical ground truth. The dataset-level CC-BY-4.0 declaration does not automatically establish the licence of every upstream catalogue. Record each source's actual terms and attribution in the rights register.
+
+**Current disposition:** SELECTED PRIMARY CANDIDATE; NOT AN APPROVED TRAINING COHORT.
+
+**Required action:**
+1. Complete exact source-native numeric ID verification and inspect its artifact.
+2. Verify the source and identifier mapping for all rows, including non-numeric catalogue IDs.
+3. Build a source-group graph and leakage-safe split. Preserve multi-OID source groups.
+4. Resolve ambiguous and cross-catalogue identity cases without nearest-only matching.
+5. Record the exact dataset and upstream catalogue terms. Apply the Project Owner's noncommercial laboratory-use decision only where published terms support the intended use.
+6. Approve the cohort before training. Do not treat catalogue agreement as independent evaluation.
+
+### 5.2 Frozen v0.2.0 benchmark and live reference lane
+
+The frozen v0.2.0 benchmark is based on 150 objects, 15 ALeRCE reference classes and 42 features. The repository data card and reproducibility manifest explicitly state that ALeRCE labels are not ground truth.
+
+Keep the v0.2.0 benchmark unchanged as a historical regression reference. Preserve its original class order, feature schema, split and reported metrics. Report agreement with its ALeRCE reference labels separately from independent scientific accuracy.
+
+The live ALeRCE TAP/broker remains a reference and drift-monitoring lane. Record the exact query, service/schema version, retrieval timestamp and response hash. Do not use live ALeRCE output as an independent test label for a model trained or selected against the same reference system.
 
 ## 6. Required source-qualification gates
 
@@ -212,15 +247,16 @@ A source may pass one gate and fail another. For example, public availability do
 
 ## 7. Recommended Alpha execution order
 
-1. Freeze the current repository manifests and obtain the exact StarEmbed revision and prior audit artifact metadata.
-2. Re-run the bounded StarEmbed integrity audit on pinned bytes; do not train.
-3. Resolve StarEmbed source lineage and catalogue terms. If unresolved, keep it benchmark-only or exclude it from training.
-4. Reconcile LEAVES source-file hashes, component provenance, row counts, conflicts and rights. Do not download the full 4 GB archive as a first step.
-5. Complete the DR24 public/private and released/unreleased observation contract, then run deterministic source-native QC tests.
-6. Validate 42-feature v0.2 reproduction separately from the experimental 56-slot DR24 feature schema.
-7. Freeze a label ontology and object-level split protocol.
-8. Approve a bounded labelled cohort only after the Project Owner's explicit rights and scope decision.
-9. Only after those gates, register a training/validation/calibration/test experiment and run it.
+1. Complete the pinned ALeRCE Zenodo 4279623 archive audit and source-native numeric ID verification.
+2. Resolve ALeRCE source provenance, upstream catalogue terms, identity ambiguity and multi-OID source grouping.
+3. Build and validate a leakage-safe object/source-group split. Keep all aliases in one group.
+4. Complete the DR24 v3 deterministic sampling and repeatability audit. Inspect the raw-preserving QC artifact.
+5. Validate the DR24 QC policies and feature calculations with numerical reference tests.
+6. Preserve the frozen 42-feature v0.2.0 benchmark separately from the experimental DR24 feature schema.
+7. Keep StarEmbed as a bounded seven-class periodic-variable benchmark candidate; resolve its source lineage and catalogue terms before use.
+8. Keep LEAVES and BTS as separate supplementary/reference candidates. Do not merge their labels into the ALeRCE cohort.
+9. Approve a bounded labelled cohort only after the source, rights, identity, taxonomy and split gates pass.
+10. Only after those gates, register a predeclared training/validation/calibration/test experiment.
 
 ## 8. Current stop conditions
 
@@ -436,3 +472,63 @@ The official BTS page and TNS FAQ establish public access paths, but the pages i
 
 **Disposition:** high-value candidate for a transient-only independent test set; not approved for download, redistribution, training or Preview 6 acceptance until exact file rights, source identity and taxonomy are verified. No BTS data were downloaded or admitted in this review.
 
+
+
+## 15. Supplementary ZTF labelled-source candidates — literature and release audit (2026-12-06)
+
+This section records complementary sources found during the WKS-02 literature review. It does not replace the selected ALeRCE 2020 primary candidate and does not approve any additional training cohort.
+
+### 15.1 SCoPe III — manually reviewed training set versus prediction catalogue
+
+Primary sources:
+- [Healy et al., The ZTF Source Classification Project. III. A Catalog of Variable Sources](https://arxiv.org/abs/2312.00143)
+- [SCoPe data release, Zenodo 14155156](https://zenodo.org/records/14155156)
+- [SCoPe data-release documentation](https://zwickytransientfacility.github.io/scope-docs/zenodo.html)
+- [SCoPe data licence](https://zwickytransientfacility.github.io/scope-docs/license.html)
+
+The source must be separated into two products:
+
+1. `training_set.parquet`: manually reviewed labels for 85,136 sources, associated with 170,632 ZTF light curves. Labels originate from existing catalogues and human classifications, with iterative active-learning review. The feature generation described in the paper uses ZTF DR16.
+2. Wide-field catalogue: DNN/XGBoost predictions for ZTF light curves. These predictions are not independent labels and must not be ingested as ground truth.
+
+SCoPe uses 34 binary classifiers across overlapping ontological and phenomenological labels. It is not a mutually exclusive 34-class taxonomy. Its published row-level 81/9/10 split does not establish source-group separation. Multiple light curves can map to one astrophysical source through Gaia, AllWISE or PS1 identifiers.
+
+The inspected Zenodo release is v1.1.5 (April 2024). Its `training_set.parquet` file is 436.2 MB with publisher MD5 `d310d280134cd3f09e4ceab9799bf3a9`. The record page inspected for this review did not display a data licence. Treat the SCoPe data licence as NOT VERIFIED until a record version with explicit licence metadata or a rights statement from the depositors is obtained. The software's MIT licence is separate and does not license the dataset.
+
+**Disposition:** supplementary training candidate only. Before use, pin the exact record version and file hashes; audit source grouping, duplicate light curves, label provenance and upstream rights; define a versioned mapping to the Preview 6 taxonomy. Do not use the published prediction catalogue or its row-level test split for independent evaluation. Do not use SCoPe's multi-label taxonomy as a substitute for the 15-class ALeRCE lane.
+
+### 15.2 ZTF/4MOST DR11 — cross-matched labelled set
+
+Primary sources:
+- [Sánchez-Sáez et al. (2023), Astronomy & Astrophysics](https://www.aanda.org/articles/aa/full_html/2023/07/aa46077-23/aa46077-23.html)
+- [Paper preprint](https://arxiv.org/abs/2304.08519)
+- [Zenodo record 7826045](https://zenodo.org/records/7826045)
+
+The paper defines 17 classes: non-variable stars and galaxies; SNIa, SN-other and CV/Nova; lowz/midz/highz AGN, Blazar and YSO; LPV, EA, EB/EW, DSCT, RRL, CEP and Periodic-other.
+
+The labelled set is constructed by cross-matching ZTF DR11 light curves to external photometric and spectroscopic catalogues. It is distinct from the paper's classifier prediction catalogue. The paper reports 741,263 g-band and 936,145 r-band labelled-set rows after filtering and retaining the longest light curve per source and band. These are per-band counts, not unique object counts across both bands. ZTF DR11 spans March 2018 to March 2022. ZTF OIDs encode field/filter/CCD/quadrant context; preserve external source identity separately.
+
+The published 80/20 random split does not establish source-group or time-blocked separation. Zenodo record 7826045 is v1 (published 2023-04-13) and explicitly declares CC BY 4.0 for the deposited dataset. The labelled files are `LS_ZTFg.parquet.gz` (197.5 MB; MD5 `a69ba8bf8614259564d53a38bfe75338`) and `LS_ZTFr.parquet.gz` (251.0 MB; MD5 `fe401177bacf8cd0537fd8fbd40e0bf1`); the master catalogue is `mast_cat.parquet.gz` (38.3 MB; MD5 `ee5c2405fd5f3b666fcb252bd28f51e8`). The full deposited package is 56.8 GB, so the labelled sets and master catalogue are the bounded acquisition targets. Preserve attribution and record-level citation. Also preserve upstream catalogue provenance and review source-specific restrictions.
+
+**Disposition:** valuable supplementary candidate for source- and class-coverage analysis. It may support training only after exact file acquisition, record-level licence verification, upstream rights review, taxonomy mapping and source-group deduplication. Its published random split and prediction catalogue are not an independent evaluation set.
+
+### 15.3 ALeRCE 2025 TDE expansion — taxonomy reference, not a pinned dataset
+
+Primary source:
+- [Pavez-Herrera et al. (2025), ALeRCE light curve classifier: Tidal disruption event expansion pack](https://www.aanda.org/articles/aa/full_html/2025/04/aa51951-24/aa51951-24.html)
+
+The paper reports 219,792 labelled sources across 16 subclasses, including 60 TDEs. Its label sources combine spectroscopic and photometric catalogues; the evidence does not establish that all 219,792 labels are spectroscopic. The paper does not identify a fixed ZTF release/cutoff and does not provide a verified, immutable labelled-file manifest in the Zenodo record cited during this audit.
+
+Zenodo 8410825 resolves to a SCoPe data-release record, not an ALeRCE TDE expansion dataset. Do not use that record as evidence of a downloadable ALeRCE 2025 labelled cohort.
+
+**Disposition:** retain as a TDE taxonomy and source-provenance reference. Do not replace ALeRCE 4279623 v1 or approve a new training cohort until the authors' actual labelled file, stable identifiers, cutoff, checksums and upstream terms are established.
+
+### 15.4 WKS-02 source portfolio decision
+
+- **Primary 15-class baseline candidate:** ALeRCE Zenodo 4279623 v1, subject to the existing exact source-ID, provenance, rights and cohort gates.
+- **Supplementary training candidates:** SCoPe `training_set.parquet` and the ZTF/4MOST DR11 labelled set, each in a separate source lane with its own taxonomy and provenance.
+- **Independent transient evaluation candidate:** BTS, after its existing snapshot, rights, identity and taxonomy gates.
+- **TDE extension:** the 2025 ALeRCE paper is a taxonomy/provenance reference only until a real versioned labelled file is located.
+- **Calibration:** create a separate source-grouped held-out cohort. Do not reuse the published random splits or prediction catalogues from these sources as independent calibration/test evidence.
+
+No new dataset was downloaded, no labels were merged, and no model training was started by this literature review. WKS-02 remains BLOCKED until an exact, rights-reviewed cohort and its source-grouped split manifests pass the project validator.
