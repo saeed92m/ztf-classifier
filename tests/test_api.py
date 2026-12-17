@@ -1002,6 +1002,7 @@ def test_scientific_source_probe_status_rejects_incomplete_persisted_report(
     assert response.json()["status"] == "INVALID_EVIDENCE"
     assert response.json()["error_code"] == "invalid_source_probe_report"
 
+
 def test_scientific_source_probe_marks_running_job_interrupted_after_restart(
     tmp_path: Path,
 ) -> None:
