@@ -38,24 +38,65 @@
   "measurement": {
     "metrics": {
       "correctness": {
-        "status": "NOT_MEASURED",
-        "reason": "The three-seed comparison is measured and recorded in metrics_detail. This lifecycle metric has no before/after delta claim."
+        "status": "MEASURED",
+        "reason": "Three-seed XGBoost and LightGBM test metrics were verified from the downloaded seed-42, seed-43 and seed-44 artifacts. The observed performance is descriptive for this single fixed catalogue-labelled test split; it is not an acceptance PASS or independent scientific truth."
       },
       "reproducibility": {
-        "status": "NOT_MEASURED",
-        "reason": "The three seeds share the same source revision, source-manifest hash, feature-schema hash, cohort counts and validation-role hashes. This is fixed-split seed stability, not cross-source reproducibility."
+        "status": "MEASURED_WITHIN_FIXED_SPLIT",
+        "reason": "All three model seeds used the same pinned source revision, manifest hash, feature schema hash, curated cohort counts and validation-role hashes. This measures seed sensitivity on one fixed split only. It does not measure source, survey or population reproducibility."
       },
       "scientific_validity": {
-        "status": "NOT_MEASURED",
-        "reason": "Multi-seed stability does not resolve source-generation lineage or provide independent astrophysical ground truth. Numerical observations, where available, are recorded in metrics_detail; this record makes no before/after delta claim."
+        "status": "BLOCKED",
+        "reason": "Three-seed stability on the same StarEmbed catalogue split does not resolve source-generation lineage, upstream rights, catalogue-label limitations or independent cross-survey validation."
       },
       "coverage": {
-        "status": "NOT_MEASURED",
-        "reason": "Marginal conformal coverage is stable across seeds; RRd class-conditional coverage remains poor. Numerical results are in metrics_detail."
+        "status": "MEASURED_WITH_CLASSWISE_FAILURE",
+        "reason": "Marginal split-conformal coverage is near nominal across the three seeds. RRd class-conditional coverage remains severely low. Do not claim class-conditional coverage or a successful coverage guarantee for each class."
       },
       "reliability": {
-        "status": "NOT_MEASURED",
-        "reason": "All three artifacts were generated and inspected. The seed-43/44 workflow exited non-zero only after training because of an incorrect post-run status assertion; the workflow check was corrected."
+        "status": "BLOCKED",
+        "reason": "OOD discrimination remains weak. In addition, the seed-43/44 workflow jobs returned non-zero after successfully producing and uploading model artifacts because a post-run assertion expected the wrong status string. The assertion is corrected in the PR head but that corrected workflow has not been rerun."
+      },
+      "metrics_detail": {
+        "artifact_integrity_verification": {
+          "verified_utc": "2026-12-17",
+          "method": "Downloaded the three GitHub Actions artifact ZIPs and independently recalculated SHA-256. Parsed run_manifest.json from each ZIP and checked model_seed, status, dataset revision, feature count and cohort counts.",
+          "artifacts": [
+            {
+              "seed": 42,
+              "run_id": 47550493219,
+              "artifact_id": 15945303762,
+              "sha256": "b0f8e5affbe65387b33fe269f0c6403e54c3be81403d0980c666696001028b39",
+              "verified_model_seed": 42,
+              "status": "EXPERIMENTAL_MODEL_RUN_COMPLETE"
+            },
+            {
+              "seed": 43,
+              "run_id": 47552155565,
+              "artifact_id": 15946760478,
+              "sha256": "4453070d95b428b60a034a8aeb43b54b5958c34e089e1378e8c7bb1f8be39410",
+              "verified_model_seed": 43,
+              "status": "EXPERIMENTAL_MODEL_RUN_COMPLETE"
+            },
+            {
+              "seed": 44,
+              "run_id": 47552155565,
+              "artifact_id": 15946351980,
+              "sha256": "b827f3c921bb84860b97995d293078bb590c7e6e4e95416c3c9ecf188a8cae89",
+              "verified_model_seed": 44,
+              "status": "EXPERIMENTAL_MODEL_RUN_COMPLETE"
+            }
+          ],
+          "common_dataset_revision": "33046797fb619f93a991aa4e38a9dc36f27e2d24",
+          "common_feature_count": 52,
+          "common_cohort_counts": {
+            "train": 27996,
+            "validation": 3967,
+            "test": 7953,
+            "anom": 1039
+          }
+        },
+        "multi_seed_workflow_status": "Seed-43 and seed-44 training completed and artifacts uploaded. The workflow jobs returned non-zero only at a post-run assertion because the assertion expected EXPERIMENTAL_NOT_PRODUCTION while the produced manifests correctly stated EXPERIMENTAL_MODEL_RUN_COMPLETE. The assertion was corrected in the current PR head; the corrected workflow has not been rerun."
       }
     },
     "metrics_detail": {
@@ -367,24 +408,36 @@
       "RRd remains weak across all seeds; its class-conditional conformal coverage is not acceptable.",
       "Marginal conformal coverage is near nominal, but this does not imply class-conditional coverage.",
       "OOD discrimination is weak across all seeds and does not support astrophysical anomaly detection.",
-      "The 52-feature schema and all validation-role hashes are identical across seeds."
+      "The 52-feature schema and all validation-role hashes are identical across seeds.",
+      "Independent re-download and SHA-256 verification confirmed the integrity of the seed-42, seed-43 and seed-44 model artifacts.",
+      "The seed-43 and seed-44 model jobs produced valid manifests and artifacts; their workflow failures occurred only in a post-run status assertion.",
+      "The three-seed experiment is complete as an exploratory fixed-split model comparison, but its scientific and product acceptance decision remains BLOCKED."
     ]
   },
   "regression": {
     "status": "BLOCKED",
     "open_blockers": [
-      "Address RRd class-wise performance and conformal undercoverage without weakening the acceptance criteria.",
+      "Define and apply predeclared acceptance thresholds for between-seed stability before claiming multi_seed_reproducibility; all three runs exist, but no acceptance threshold was established in advance.",
+      "Address RRd class-wise performance and conformal undercoverage without weakening acceptance criteria.",
       "Improve or explicitly retain the weak OOD detector as experimental only.",
-      "Do not mark multi_seed_reproducibility true until all three seeds complete and the aggregate comparison passes its predeclared criteria.",
-      "Source-generation lineage and independent cross-survey evaluation remain separate blockers."
+      "Reconstruct StarEmbed source-generation lineage and upstream rights, and perform independent cross-survey evaluation.",
+      "Do not promote this seven-class 52-feature experiment into the frozen 15-class 42-feature production registry."
     ],
-    "evidence": []
+    "evidence": [
+      "Seed-42 artifact 15945303762 was downloaded; ZIP SHA-256 independently verified and run_manifest.json confirms model_seed=42.",
+      "Seed-43 artifact 15946760478 was downloaded; ZIP SHA-256 independently verified and run_manifest.json confirms model_seed=43.",
+      "Seed-44 artifact 15946351980 was downloaded; ZIP SHA-256 independently verified and run_manifest.json confirms model_seed=44.",
+      "All three artifacts report the same pinned dataset revision, 52-feature schema and curated cohort counts.",
+      "Seed-43/44 job logs show the training script completed and artifacts were uploaded before the post-run assertion failure.",
+      "The current PR #379 workflow source expects EXPERIMENTAL_MODEL_RUN_COMPLETE; the earlier failed run was not repeated."
+    ]
   },
   "decision": "BLOCKED",
   "knowledge_carried_forward": [
     "No model-seed stability claim until seeds 42, 43 and 44 are compared.",
     "Keep the 52-feature seven-class model separate from the 42-feature 15-class production registry.",
     "Do not weaken acceptance criteria to obtain a PASS.",
-    "No merge, release, tag or main-branch modification is authorized."
+    "No merge, release, tag or main-branch modification is authorized.",
+    "Artifact hashes and model_seed fields were independently verified on 2026-12-17; this does not establish source lineage, rights, cross-survey validity or production readiness."
   ]
 }
