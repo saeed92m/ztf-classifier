@@ -70,3 +70,17 @@ The installed registry currently lacks the required labelled DR24 cohort manifes
 - Responses above 5 MiB are rejected.
 - The API does not accept client-controlled paths or URLs.
 - A failed run does not mark the product scientific gate as passed.
+
+
+## Source-probe execution and recovery
+
+The installed Workbench can queue the fixed, bounded source-provenance probe.
+
+- `POST /v1/scientific-validation/source-probe` returns HTTP 202 and a job ID.
+- `GET /v1/scientific-validation/source-probe` reports `QUEUED`, `RUNNING`, `SUCCEEDED`, `FAILED`, or `INTERRUPTED`.
+- Execution state is persisted in `source_probe_status.json` under the configured `scientific_evidence_dir`.
+- The report is written atomically to `source_probe.json` in that same directory.
+- API responses expose the relative file name, not the machine's absolute local path.
+- If the application restarts while a job is queued or running, the next instance records `INTERRUPTED`. The operator can then start a new probe.
+- A completed source probe proves endpoint reachability and response hashing only. It does not create a labelled cohort, validate a benchmark, or satisfy the scientific release gate.
+- Benchmark execution remains unavailable when its immutable labelled dataset or required benchmark evidence is missing. The gate stays fail-closed.
