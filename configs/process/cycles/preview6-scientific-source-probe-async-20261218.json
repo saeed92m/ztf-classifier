@@ -18,7 +18,7 @@
   "baseline": {
     "repository": "saeed92m/ztf-classifier",
     "branch": "fix/scientific-validation-source-probe-async-20261218",
-    "revision": "acf47b9b68511f9f66c43a71dcbec9ed0a6b5dc9",
+    "revision": "0c99d8f51eb40955ac855f5a6cfa9e1f676a17ae",
     "base_revision": "175ce097f19174160bfd6a670973f227b18667cd",
     "scientific_baseline": "v0.2.0 preserved; no model, dataset, taxonomy, class order, feature schema, threshold or scientific acceptance criterion changed.",
     "acceptance_basis": "Submitted worksheet AP-02-140503 unchanged; WKS-01–WKS-15 remain traceability aliases.",
@@ -61,7 +61,7 @@
   },
   "validation": {
     "status": "NOT_VERIFIED",
-    "candidate_revision": "acf47b9b68511f9f66c43a71dcbec9ed0a6b5dc9",
+    "candidate_revision": "0c99d8f51eb40955ac855f5a6cfa9e1f676a17ae",
     "scientific_gate_affected": false,
     "evidence": [
       "Implementation and regression tests were added on the dedicated branch.",
