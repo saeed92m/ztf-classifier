@@ -40,7 +40,7 @@ def test_invalid_cached_archive_is_retried_and_replaced(tmp_path, monkeypatch):
 
     monkeypatch.setattr(evidence, "_download", fake_download)
 
-    manifest_path = evidence.acquire("test_reference", tmp_path)
+    manifest_path = evidence.acquire("test_reference", tmp_path, repo_root=tmp_path)
 
     assert len(attempts) == 2
     assert target.read_bytes() == payload
@@ -96,6 +96,7 @@ def test_frozen_reference_manifest_summarizes_member_schema_labels_and_id_overla
     assert labeled["label_column"] == "classALeRCE"
     assert labeled["label_semantics"] == "ALeRCE_reference_label"
     assert labeled["label_counts"] == {"CEP": 2, "RRL": 1}
+    assert labeled["label_conflict_count"] == 0
     assert len(labeled["member_sha256"]) == 64
     assert manifest["member_summaries"]["unlabeled.csv"]["label_semantics"] == "ALeRCE_classifier_prediction"
     assert manifest["id_overlaps"]["features.csv::labeled.csv"] == 2

@@ -162,6 +162,7 @@ jobs:
                   "member_count": x["member_count"],
                   "member_summaries": summaries,
                   "id_overlaps": x.get("id_overlaps", {}),
+                  "baseline_v02_audit": x.get("baseline_v02_audit", {}),
               }, indent=2))
           PY
 

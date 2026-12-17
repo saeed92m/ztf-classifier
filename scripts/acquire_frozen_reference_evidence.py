@@ -102,7 +102,7 @@ def _summarize_csv_member(
     archive_path: Path,
     archive_type: str,
     member_name: str,
-) -> tuple[dict[str, object], set[str] | None]:
+) -> tuple[dict[str, object], set[str] | None, dict[str, str] | None]:
     """Record member hash, CSV schema, row counts, IDs and label counts."""
     digest = hashlib.sha256()
     member_bytes = 0
@@ -145,6 +145,10 @@ def _summarize_csv_member(
         duplicate_id_count = 0
         missing_label_count = 0
         identifiers: set[str] | None = set() if id_column else None
+        label_map: dict[str, str] | None = (
+            {} if id_column and label_column else None
+        )
+        label_conflict_count = 0
         labels: Counter[str] = Counter()
         for row in reader:
             row_count += 1
@@ -160,6 +164,11 @@ def _summarize_csv_member(
                 label = (row.get(label_column) or "").strip()
                 if label:
                     labels[label] += 1
+                    if label_map is not None and identifier:
+                        previous_label = label_map.get(identifier)
+                        if previous_label is not None and previous_label != label:
+                            label_conflict_count += 1
+                        label_map[identifier] = label
                 else:
                     missing_label_count += 1
 
@@ -184,8 +193,9 @@ def _summarize_csv_member(
         ),
         "label_counts": dict(sorted(labels.items())),
         "missing_label_count": missing_label_count if label_column else None,
+        "label_conflict_count": label_conflict_count if label_map is not None else None,
     }
-    return summary, identifiers
+    return summary, identifiers, label_map
 
 
 def _summarize_required_members(
@@ -193,10 +203,15 @@ def _summarize_required_members(
     archive_type: str,
     members: list[str],
     required_members: set[str],
-) -> tuple[dict[str, dict[str, object]], dict[str, int]]:
+) -> tuple[
+    dict[str, dict[str, object]],
+    dict[str, int],
+    dict[str, set[str]],
+    dict[str, dict[str, str]],
+]:
     """Summarize required CSV members and calculate exact object-ID overlaps."""
     if not required_members:
-        return {}, {}
+        return {}, {}, {}, {}
 
     member_paths: dict[str, str] = {}
     for member_path in members:
@@ -209,8 +224,9 @@ def _summarize_required_members(
 
     summaries: dict[str, dict[str, object]] = {}
     identifier_sets: dict[str, set[str]] = {}
+    label_maps: dict[str, dict[str, str]] = {}
     for basename in sorted(required_members):
-        summary, identifiers = _summarize_csv_member(
+        summary, identifiers, label_map = _summarize_csv_member(
             archive_path,
             archive_type,
             member_paths[basename],
@@ -218,6 +234,8 @@ def _summarize_required_members(
         summaries[basename] = summary
         if identifiers is not None:
             identifier_sets[basename] = identifiers
+        if label_map is not None:
+            label_maps[basename] = label_map
 
     overlaps: dict[str, int] = {}
     names = sorted(identifier_sets)
@@ -226,7 +244,7 @@ def _summarize_required_members(
             overlaps[f"{left}::{right}"] = len(
                 identifier_sets[left] & identifier_sets[right]
             )
-    return summaries, overlaps
+    return summaries, overlaps, identifier_sets, label_maps
 
 def _download_verified(source: dict, archive: Path, benchmark_id: str) -> str:
     """Download to a temporary file and retry once if transport bytes fail MD5."""
@@ -261,7 +279,162 @@ def _download_verified(source: dict, archive: Path, benchmark_id: str) -> str:
     ) from last_error
 
 
-def acquire(benchmark_id: str, output: Path) -> Path:
+
+def _audit_v02_baseline(
+    repo_root: Path,
+    member_identifier_sets: dict[str, set[str]],
+    member_label_maps: dict[str, dict[str, str]],
+    raw_feature_columns: set[str],
+) -> dict[str, object]:
+    """Compare the frozen 150-object baseline with its recorded ALeRCE source."""
+    manifest_path = repo_root / "data/processed/benchmark_v0.2/reproducibility_manifest.json"
+    dataset_path = repo_root / "data/processed/benchmark_v0.2/features.parquet"
+    schema_path = repo_root / "reports/tables/final_feature_set_v0.2.parquet"
+    if not all(path.is_file() for path in (manifest_path, dataset_path, schema_path)):
+        return {
+            "status": "NOT_AVAILABLE",
+            "reason": "One or more frozen v0.2 dataset/schema files are unavailable.",
+        }
+
+    try:
+        import pandas as pd
+
+        reproducibility = json.loads(manifest_path.read_text(encoding="utf-8"))
+        dataset = pd.read_parquet(dataset_path)
+        feature_schema = pd.read_parquet(schema_path)
+    except Exception as exc:
+        return {
+            "status": "ERROR",
+            "reason": f"Could not read the frozen v0.2 baseline: {type(exc).__name__}",
+        }
+
+    expected_dataset_hash = reproducibility.get("dataset", {}).get("sha256")
+    expected_schema_hash = reproducibility.get("feature_schema", {}).get("sha256")
+    actual_dataset_hash = _sha256(dataset_path)
+    actual_schema_hash = _sha256(schema_path)
+
+    feature_column = next(
+        (
+            name
+            for name in ("feature", "feature_name", "name")
+            if name in feature_schema.columns
+        ),
+        None,
+    )
+    id_column = next(
+        (
+            name
+            for name in ("oid", "object_id", "objectid", "ztf_id")
+            if name in dataset.columns
+        ),
+        None,
+    )
+    label_column = next(
+        (
+            name
+            for name in ("classALeRCE", "class_alerce", "class_name", "class", "label")
+            if name in dataset.columns
+        ),
+        None,
+    )
+    if feature_column is None or id_column is None or label_column is None:
+        return {
+            "status": "NOT_AVAILABLE",
+            "reason": "The baseline Parquet schema lacks a recognized feature, OID or label column.",
+            "dataset_columns": list(dataset.columns),
+            "feature_schema_columns": list(feature_schema.columns),
+        }
+
+    feature_names = [
+        str(value) for value in feature_schema[feature_column].dropna().tolist()
+    ]
+    baseline_ids = set(dataset[id_column].dropna().astype(str).str.strip())
+    baseline_labels = {
+        str(oid).strip(): str(label).strip()
+        for oid, label in zip(dataset[id_column], dataset[label_column], strict=False)
+        if pd.notna(oid) and pd.notna(label)
+    }
+    class_counts = {
+        str(key): int(value)
+        for key, value in dataset[label_column].value_counts(dropna=False).items()
+    }
+
+    labeled_name = "labeled_set_lc_classifier_SanchezSaez_2020.csv"
+    feature_name = "features_for_lc_classifier_20200609.csv"
+    frozen_label_map = member_label_maps.get(labeled_name, {})
+    frozen_labeled_ids = member_identifier_sets.get(labeled_name, set())
+    frozen_feature_ids = member_identifier_sets.get(feature_name, set())
+
+    label_mismatches = [
+        {
+            "oid": oid,
+            "baseline_label": baseline_labels[oid],
+            "frozen_ALeRCE_label": frozen_label_map[oid],
+        }
+        for oid in sorted(baseline_ids & frozen_labeled_ids)
+        if oid in baseline_labels
+        and oid in frozen_label_map
+        and baseline_labels[oid] != frozen_label_map[oid]
+    ]
+    missing_feature_names = sorted(set(feature_names) - set(dataset.columns))
+    raw_feature_overlap = sorted(set(feature_names) & raw_feature_columns)
+    missing_from_frozen_labels = sorted(baseline_ids - frozen_labeled_ids)
+    missing_from_frozen_features = sorted(baseline_ids - frozen_feature_ids)
+
+    expected_objects = reproducibility.get("dataset", {}).get("object_count")
+    expected_features = reproducibility.get("dataset", {}).get("feature_count")
+    checks = {
+        "dataset_hash_matches_manifest": actual_dataset_hash == expected_dataset_hash,
+        "feature_schema_hash_matches_manifest": actual_schema_hash == expected_schema_hash,
+        "object_count_matches_manifest": len(dataset) == expected_objects,
+        "unique_oid_count_matches_rows": len(baseline_ids) == len(dataset),
+        "feature_count_matches_manifest": len(feature_names) == expected_features,
+        "all_schema_features_present_in_dataset": not missing_feature_names,
+        "class_count_is_15": len(class_counts) == 15,
+        "class_distribution_is_10_each": bool(class_counts) and set(class_counts.values()) == {10},
+        "all_baseline_oids_in_frozen_ALeRCE_labels": not missing_from_frozen_labels,
+        "all_baseline_oids_in_frozen_feature_table": not missing_from_frozen_features,
+        "baseline_labels_match_frozen_ALeRCE": not label_mismatches,
+    }
+    status = "PASS" if all(checks.values()) else "BLOCKED"
+    return {
+        "status": status,
+        "source_interpretation": (
+            "This audit verifies consistency with frozen ALeRCE reference labels only. "
+            "Those labels are not independent astrophysical ground truth."
+        ),
+        "dataset_path": str(dataset_path.relative_to(repo_root)),
+        "dataset_sha256": actual_dataset_hash,
+        "expected_dataset_sha256": expected_dataset_hash,
+        "feature_schema_path": str(schema_path.relative_to(repo_root)),
+        "feature_schema_sha256": actual_schema_hash,
+        "expected_feature_schema_sha256": expected_schema_hash,
+        "dataset_rows": len(dataset),
+        "unique_oid_count": len(baseline_ids),
+        "oid_column": id_column,
+        "label_column": label_column,
+        "class_count": len(class_counts),
+        "class_counts": dict(sorted(class_counts.items())),
+        "feature_schema_count": len(feature_names),
+        "feature_columns_present_in_dataset": len(feature_names) - len(missing_feature_names),
+        "missing_feature_names_in_dataset": missing_feature_names,
+        "feature_names_also_present_in_frozen_ALeRCE_table": len(raw_feature_overlap),
+        "feature_names_missing_from_frozen_ALeRCE_table": sorted(
+            set(feature_names) - set(raw_feature_columns)
+        ),
+        "baseline_oids_missing_from_frozen_ALeRCE_labels": len(missing_from_frozen_labels),
+        "baseline_oids_missing_from_frozen_ALeRCE_features": len(missing_from_frozen_features),
+        "baseline_label_mismatch_count": len(label_mismatches),
+        "baseline_label_mismatch_examples": label_mismatches[:10],
+        "checks": checks,
+    }
+
+def acquire(
+    benchmark_id: str,
+    output: Path,
+    *,
+    repo_root: Path | None = None,
+) -> Path:
     source = SOURCES[benchmark_id]
     output.mkdir(parents=True, exist_ok=True)
     archive = output / source["filename"]
@@ -275,11 +448,28 @@ def acquire(benchmark_id: str, output: Path) -> Path:
             f"{benchmark_id}: required archive members are missing: {missing}"
         )
 
-    member_summaries, id_overlaps = _summarize_required_members(
-        archive,
-        source["archive_type"],
-        members,
-        set(source["required_members"]),
+    member_summaries, id_overlaps, member_identifier_sets, member_label_maps = (
+        _summarize_required_members(
+            archive,
+            source["archive_type"],
+            members,
+            set(source["required_members"]),
+        )
+    )
+    raw_feature_columns = set(
+        member_summaries.get("features_for_lc_classifier_20200609.csv", {}).get(
+            "columns", []
+        )
+    )
+    baseline_audit = (
+        _audit_v02_baseline(
+            repo_root or Path.cwd(),
+            member_identifier_sets,
+            member_label_maps,
+            raw_feature_columns,
+        )
+        if benchmark_id == "alerce_reference_frozen_20200609"
+        else {"status": "NOT_APPLICABLE"}
     )
     manifest = {
         "benchmark_id": benchmark_id,
@@ -292,6 +482,7 @@ def acquire(benchmark_id: str, output: Path) -> Path:
         "members": sorted(members),
         "member_summaries": member_summaries,
         "id_overlaps": id_overlaps,
+        "baseline_v02_audit": baseline_audit,
         "scientific_interpretation": (
             "Archive hashes, schemas, row counts, ID overlaps and label counts are "
             "source-provenance diagnostics. ALeRCE classifier labels are reference "
