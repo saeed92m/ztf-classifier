@@ -18,7 +18,7 @@
   "baseline": {
     "repository": "saeed92m/ztf-classifier",
     "branch": "fix/scientific-validation-source-probe-async-20261218",
-    "revision": "ab16b97c901a5389d881114bf3410f0f076bb77e",
+    "revision": "2bc9e6bb4709551c333cebef0eaf2f754d8bbf23",
     "base_revision": "175ce097f19174160bfd6a670973f227b18667cd",
     "scientific_baseline": "v0.2.0 preserved; no model, dataset, taxonomy, class order, feature schema, threshold or scientific acceptance criterion changed.",
     "acceptance_basis": "Submitted worksheet AP-02-140503 unchanged; WKS-01–WKS-15 remain traceability aliases.",
@@ -61,12 +61,16 @@
   },
   "validation": {
     "status": "NOT_VERIFIED",
-    "candidate_revision": "ab16b97c901a5389d881114bf3410f0f076bb77e",
+    "candidate_revision": "2bc9e6bb4709551c333cebef0eaf2f754d8bbf23",
     "scientific_gate_affected": false,
     "evidence": [
-      "Implementation and regression tests were added on the dedicated branch.",
-      "The tests cover HTTP 202 queueing, persisted completion, restart recovery, interrupted jobs, failure reporting and absolute-path redaction.",
-      "Exact-head CI, Workbench contract tests and packaged Windows runtime checks have not yet completed."
+      "Exact-head CI run 50173186032 passed: Format Check, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and CI Gate.",
+      "Product Scope Audit run 50173185948 passed.",
+      "Scientific Validation contract run 50173186057 passed. Source-backed DR24/ALeRCE acquisition, immutable-reference verification and source-provenance readiness jobs were skipped.",
+      "CodeQL run 50173185944 passed.",
+      "DR24 Batch Workbench UI Contract run 50173186119 passed.",
+      "Windows Desktop Preview Build run 50173185937 passed, including desktop runtime tests, real WebView2 GUI smoke, installer build and silent install/launch/uninstall. The bounded live DR24 step, installer evidence upload and preview publication were skipped.",
+      "No WKS claim is accepted by this operational change."
     ]
   },
   "failure_analysis": {
@@ -87,20 +91,24 @@
     ]
   },
   "regression": {
-    "status": "NOT_VERIFIED",
+    "status": "PASS",
     "evidence": [
-      "Regression tests were updated for asynchronous queueing, persisted state, restart recovery, interruption, failure and path privacy."
+      "Exact-head CI run 50173186032 passed all eight jobs: Format Check, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and CI Gate.",
+      "Exact-head CodeQL run 50173185944 passed.",
+      "Exact-head Product Scope Audit run 50173185948 passed.",
+      "Exact-head Scientific Validation contract run 50173186057 passed; source-backed scientific jobs were skipped.",
+      "Exact-head Workbench UI contract run 50173186119 passed.",
+      "Exact-head Windows Desktop Preview Build run 50173185937 passed, including real WebView2 GUI smoke and silent install, launch and uninstall.",
+      "The live DR24 smoke and Preview publication were not run. This result proves only the source-probe execution lifecycle and packaged application engineering checks."
     ],
-    "open_blockers": [
-      "Await exact-head CI and Workbench tests.",
-      "Verify the installed Windows application can run and recover the source-probe operation."
-    ]
+    "open_blockers": []
   },
-  "decision": "BLOCKED",
+  "decision": "ACCEPT",
   "knowledge_carried_forward": [
     "Only the fixed DR24 and ALeRCE source-provenance probe is currently exposed as an operator-run scientific-validation action.",
     "Do not fabricate labelled DR24 cohort evidence or benchmark result files.",
     "Keep the scientific release gate fail-closed until all required benchmark evidence exists.",
-    "No WKS claim is accepted by this cycle."
+    "No WKS claim is accepted by this cycle.",
+    "ACCEPT applies only to the asynchronous source-probe execution lifecycle. It does not validate scientific data, accept any WKS claim or make Preview 6 ready."
   ]
 }
