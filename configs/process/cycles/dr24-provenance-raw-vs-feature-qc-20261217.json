@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "dr24-provenance-raw-vs-feature-qc-20261217",
+  "objective": "Clarify the distinction between unfiltered raw DR24 acquisition and explicitly quality-filtered feature analysis, with a regression fixture that contains one flagged epoch. Preserve all scientific policies and model status.",
+  "scope": "Preview 6 DR24 raw-acquisition provenance and feature-analysis diagnostic wording; no worksheet acceptance claim is changed.",
+  "previous_knowledge_consumed": [
+    "PR #422 previously failed Ruff formatting on the two changed Python files.",
+    "The raw DR24 acquisition adapter preserves source epochs; the strict_clean feature-analysis policy operates on the analysis copy and reports selected counts.",
+    "The DR24 feature schema is experimental and classification_status remains NOT_EVALUATED."
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "fix/dr24-provenance-raw-vs-feature-qc-20261217",
+    "revision": "f3a22666d865267c125d7480fecc678b56d76af2",
+    "base_revision": "f49b06ea78dbbf0be5246ccc769bf0f9c1c7c2cc",
+    "scientific_baseline": "v0.2.0 preserved; no model, feature calculation, feature order, class order, taxonomy, data, QC threshold, or acceptance criterion changed.",
+    "acceptance_profile": "FULL_WORKSHEET_DEMONSTRATOR",
+    "production_data_mutation": false,
+    "paid_resource_use": false
+  },
+  "expected_improvement": [
+    "State explicitly that raw acquisition applies no catflags mask.",
+    "State explicitly that feature-analysis quality selection is separately reported in feature diagnostics.",
+    "Test that 40 raw epochs remain available and strict_clean selects 39 when one epoch is flagged.",
+    "Require the repository cumulative lifecycle record for this meaningful code/test change."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The change clarifies provenance wording and tests a deterministic fixture; it does not establish scientific correctness of the feature calculations."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "No target-machine or operational reliability claim is measured."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "No worksheet item is accepted by this change."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "No cohort, model, feature method, quality threshold, or scientific gate is changed."
+      }
+    },
+    "trade_off": "No scientific or product-scope expansion. Formatting changes are limited to Ruff-required formatting in the two modified Python files."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Exact PR head f3a22666d865267c125d7480fecc678b56d76af2: Ruff Format Check passed (workflow 49957854955, job 153985442434).",
+      "Lint passed (workflow 49957854955, job 153985881125).",
+      "DR24 Batch Workbench UI Contract passed (workflow 49957854925).",
+      "Product Scope Audit passed (workflow 49957854926).",
+      "CodeQL passed (workflow 49957854948).",
+      "Scientific Validation benchmark/lifecycle contract job passed (workflow 49957854953); three source-backed jobs were skipped.",
+      "CI workflow 49957854955 failed at Cumulative Lifecycle Gate (job 153986407606) because the PR changed source and test files but did not include a machine-readable cycle record. Test Suite, Runtime Smoke Tests, Build & Verify Package and Dependency Audit were skipped.",
+      "A cycle record is being added to satisfy the explicit repository process contract; no test result is inferred from this change."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The PR modified meaningful source and test files but omitted the required machine-readable cumulative cycle record under configs/process/cycles/.",
+      "The lifecycle gate correctly rejected the PR before the test suite could run."
+    ],
+    "correction": "Add this stage record with validation and regression status explicitly NOT_VERIFIED. Re-run exact-head CI and inspect the resulting test report; do not treat the process-gate repair as scientific validation."
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Ruff formatting passed after the formatting-only correction.",
+      "The cumulative lifecycle gate requires a cycle record for meaningful code/test changes.",
+      "A skipped test suite is not a passing test suite.",
+      "Passing CodeQL, product-scope, UI-contract and benchmark/lifecycle checks do not replace source-backed scientific validation."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "evidence": [
+      "The exact-head CI test suite was skipped because the cumulative lifecycle gate failed."
+    ],
+    "open_blockers": [
+      "Re-run exact-head CI after adding this cycle record.",
+      "Inspect the exact-head test-suite result and all downstream jobs.",
+      "Source-backed scientific validation jobs remain skipped; no scientific acceptance claim may be made."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Keep classification_status NOT_EVALUATED.",
+    "Do not change raw acquisition payloads, QC policy definitions, thresholds, features, model, or v0.2.0 baseline.",
+    "Do not mark any Preview 6 worksheet claim PASS from this engineering correction.",
+    "Do not merge or publish while required acceptance gates remain open."
+  ]
+}
