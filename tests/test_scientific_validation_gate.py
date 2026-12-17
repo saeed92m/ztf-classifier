@@ -70,26 +70,18 @@ def test_manifest_rejects_unknown_scientific_checks():
         BenchmarkManifest.from_dict(payload)
 
 
-def test_external_reproduction_does_not_block_product_gate(tmp_path):
-    evidence = tmp_path / "alerce_reference"
-    evidence.mkdir()
-    checks = {name: "PASS" for name in REQUIRED_SCIENTIFIC_CHECKS}
-    (evidence / "benchmark_result.json").write_text(
-        json.dumps({"status": "PASS", "provenance_complete": True, "checks": checks}),
-        encoding="utf-8",
-    )
+def test_retired_cpvs_is_excluded_from_active_release_gate(tmp_path):
     result = evaluate_release_gate(
         registry_dir="configs/benchmarks", evidence_dir=tmp_path
     )
+    benchmark_ids = {item["benchmark_id"] for item in result["benchmarks"]}
     assert result["release_blocking"] is True
-    assert result["product_gate"]["release_blocking"] is True
-    assert result["external_reproduction"]["release_blocking"] is False
     assert result["status"] == "NOT_VERIFIED"
-    assert any(
-        "ztf_dr24_labelled_cohort: manifest unavailable" in item
-        for item in result["blockers"]
-    )
-    assert not any("star_embed_ztf_40k" in item for item in result["blockers"])
+    assert result["product_gate"]["release_blocking"] is True
+    assert benchmark_ids == {"ztf_dr24_labelled_cohort", "alerce_reference"}
+    assert "external_reproduction" not in result
+    assert "external_blockers" not in result
+    assert not any("ztf_periodic_" in item for item in result["blockers"])
     labelled = next(
         item
         for item in result["benchmarks"]
@@ -97,7 +89,6 @@ def test_external_reproduction_does_not_block_product_gate(tmp_path):
     )
     assert labelled["validation_scope"] == "product"
     assert labelled["status"] == "BLOCKED"
-    assert result["external_blockers"]
 
 
 def _malformed_manifest_payload():
