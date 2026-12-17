@@ -10,7 +10,7 @@
 > - Preview 6: **NO-GO** for Park acceptance and stable release. The controlling source is unchanged worksheet AP-02-140503; all 15 internal WKS claims remain in scope.
 > - Latest desktop release remains `desktop-v0.1.0-preview.5` (2026-11-27). Package v1.0.1 is a separate immutable Python release.
 > - PR #421 and #422 are merged. Their changes fix the diagnostic zero-`magerr` case and clarify raw acquisition versus feature-QC scope. They do not approve a production QC policy or model.
-> - Post-merge Product Scope Audit, CodeQL and DR24 Batch Workbench UI Contract passed. The main Test Suite was in progress at the audit snapshot. Scientific Validation contract passed; three source-backed jobs were skipped.
+> - Post-merge Product Scope Audit, CodeQL and DR24 Batch Workbench UI Contract passed. Main CI format, lint, lifecycle, Test Suite, Runtime Smoke Tests and Build & Verify Package passed; Dependency Audit remained in progress at the follow-up check. Scientific Validation contract passed; three source-backed jobs were skipped.
 > - No accepted labelled cohort exists for Preview 6. WKS-05 is blocked. WKS-06–WKS-10 are not verified end to end. DR24-native 56-slot features remain experimental and separate from frozen v0.2.0 42-feature schema.
 > - The exact installed Windows candidate has not passed owner clean-machine acceptance. Written Park evaluation terms and third-party rights review remain open under Issue #293.
 > - No WKS claim is marked PASS. See [Preview 6 readiness audit — 2026-12-17](acceptance/PREVIEW6_READINESS_AUDIT_2026-12-17.md) for the full claim matrix, issue/PR state, evidence IDs and next actions.
