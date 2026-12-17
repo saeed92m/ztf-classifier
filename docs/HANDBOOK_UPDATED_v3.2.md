@@ -24,10 +24,6 @@
 > 5. Preserve Preview 5.5 UI/UX. Keep the delivery Windows-first; defer broad platform, CIN, RAG, GPU/NPU and multi-survey work.
 > 6. The current bounded product path is a DR24 acquisition/QC/feature/provenance demonstrator. Classification remains `NOT_EVALUATED` until a lawful, approved cohort and validated model exist.
 >
-> ### CPVS discrepancy
->
-> Issue #170 was reopened on 2026-12-17 under the current project directive, which supersedes the earlier `not_planned` closure. The discrepancy remains an active scientific-validation blocker; its root cause is NOT PROVEN. The historical counts (781,602 parent rows; 730,184 published IDs; 741,786 candidates; 11,602 candidate-only IDs; zero published-only IDs) are not reverified in this checkpoint. Re-derive them from pinned source artifacts, trace complete object IDs, run the fixed 100-object and 1,000-object diagnostics, and calculate false positives/false negatives against an explicit published-membership definition. Keep this track distinct from the immediate Windows DR24 demo; do not modify selectors, thresholds, or the frozen v0.2.0 baseline to force agreement.
->
 > ### Evidence links
 >
 > - [Main commit](https://github.com/saeed92m/ztf-classifier/commit/48190b507bfb53b9d47104ae93ff874d9d17dff9)

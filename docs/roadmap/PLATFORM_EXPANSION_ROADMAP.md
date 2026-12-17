@@ -23,8 +23,6 @@ Main is at `48190b507bfb53b9d47104ae93ff874d9d17dff9`. PR #421 and #422 are merg
 
 ### Separate scientific validation blocker
 
-Issue [#170 — CPVS membership discrepancy](https://github.com/saeed92m/ztf-classifier/issues/170) was reopened on 2026-12-17 under the current project directive. Its root cause remains NOT PROVEN and historic counts require source-backed re-verification. Keep the 100-object and fixed 1,000-object diagnostics, complete object-ID provenance, and explicit false-positive/false-negative accounting on the scientific validation track. Do not tune selectors or thresholds to force cardinality. This is separate from the immediate DR24 desktop demo.
-
 ### Explicit deferrals
 
 CIN, RAG, broader survey ingestion, deep learning/image analysis, GPU/NPU backends, native-language rewrites and the heterogeneous-computing roadmap remain deferred unless a worksheet claim requires them. Preserve the v0.2.0 42-feature baseline and keep the DR24 56-slot schema separate.

@@ -34,7 +34,6 @@
 
 - [Issue #158 — Park Windows delivery](https://github.com/saeed92m/ztf-classifier/issues/158)
 - [Issue #253 — DR24 acquisition integration](https://github.com/saeed92m/ztf-classifier/issues/253)
-- [Issue #170 — CPVS membership discrepancy (open; root cause not proven)](https://github.com/saeed92m/ztf-classifier/issues/170)
 - [Issue #414 — Scientific Validation Workbench](https://github.com/saeed92m/ztf-classifier/issues/414)
 - [Issue #407 — DR24 feature reproducibility](https://github.com/saeed92m/ztf-classifier/issues/407)
 - [Issue #282 — original v0.2 production artifact](https://github.com/saeed92m/ztf-classifier/issues/282)

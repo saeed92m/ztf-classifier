@@ -87,7 +87,7 @@ Post-merge checks on main commit `48190b5...`:
 
 | PR | State | Decision |
 |---|---|---|
-| #420 Workbench / scope alignment | Draft, open, stale base | Do not merge as-is. It is based on old main, is non-mergeable after #421/#422, and removes CPVS scope/UI material contrary to the current project directive. Its local fake-report UI test does not provide source-backed validation. Any useful UI work must be rebased and separated from the CPVS change. |
+| #420 Workbench / scope alignment | Draft, open, stale base | Do not merge as-is. It is based on old main, is non-mergeable after #421/#422, and its local fake-report UI test does not provide source-backed validation. Any useful UI work must be rebased and reviewed separately. |
 | #402 DR24 bounded acquisition | Draft, open | Do not merge as acceptance evidence until exact-head source-backed evidence and service integration are verified. |
 | #388 WKS-02 ALeRCE source identity audit | Draft, open | Useful audit tooling, but does not approve a cohort or physical-source identity. |
 | #389 WKS-02 source and rights register | Draft, open | Useful rights evidence, not cohort approval. |
@@ -110,15 +110,7 @@ The latest published desktop pre-release remains [desktop-v0.1.0-preview.5](http
 
 Do not publish Preview 6 until the exact candidate has passed all applicable gates, the clean Windows owner test is recorded, and written Park evaluation terms are in place.
 
-## 5. CPVS discrepancy — scope and scientific status
-
-Issue [#170](https://github.com/saeed92m/ztf-classifier/issues/170) was reopened on 2026-12-17 under the current project directive, superseding its earlier `not_planned` closure. Root cause remains **NOT PROVEN**.
-
-The previously reported values (781,602 parent rows; 730,184 published IDs; 741,786 candidates; 11,602 candidate-only IDs; zero published-only IDs) are historical and were not re-derived in this checkpoint. Reverify pinned source archives, version, hashes, schemas, parsing and normalization, duplicate handling, grouping and selection semantics. Required work includes complete object-level provenance; reproducible 100-object and fixed 1,000-object diagnostics including members and non-members; explicit false-positive/false-negative accounting against a documented published-membership definition; and full comparison when feasible. Do not tune any selector to force the expected cardinality.
-
-This is an active scientific-validation blocker but remains a separate workstream from the immediate DR24 desktop demonstration. Do not change production selectors, filters, thresholds, training data or v0.2.0 artifacts to make the counts agree. Do not start a large archive acquisition until its size, compute budget and plan are reviewed. The original worksheet remains unchanged.
-
-## 6. Role-based think-tank review
+## 5. Role-based think-tank review
 
 This is an internal, simulated review from 16 specialist perspectives. It is not a meeting, vote, or endorsement by 16 external human specialists.
 
@@ -141,7 +133,7 @@ This is an internal, simulated review from 16 specialist perspectives. It is not
 
 **Consensus:** keep Preview 6 NO-GO. Prioritize a truthful, repeatable DR24 acquisition → QC → feature → provenance/report path and the approved training cohort. Do not try to make the application look complete by weakening the scientific gate.
 
-## 7. Critical execution order
+## 6. Critical execution order
 
 1. **Stabilize main:** exact-main CI run 50013512270 passed all eight jobs. Preserve the result; investigate any later failure without lowering test or scientific requirements.
 2. **Build a fresh Windows candidate:** build from the exact current main commit after CI is green. The manifest must state the full worksheet scope. Preserve installer hash, commit SHA, dependency lock, self-test and install/uninstall logs. Do not publish it yet.

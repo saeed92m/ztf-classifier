@@ -1,0 +1,114 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "preview6-readiness-scope-correction-20261217",
+  "objective": "Align Preview 6 readiness and operational documentation with the Project Owner scope lock in Issue #158, and add the required lifecycle record for this documentation-only PR update. Do not change the worksheet, product code, data, model or scientific acceptance criteria.",
+  "scope": "Documentation-only change to the Preview 6 readiness PR. The retired external catalogue-membership reconstruction is excluded from active Preview 6 tasks, gates, tests, reports and release criteria under the 2026-12-13 Owner Scope Lock in Issue #158.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "GitHub Issue #158 Owner Scope Lock comment #7662947931, 2026-12-13",
+      "status": "VERIFIED",
+      "detail": "The external catalogue-membership reconstruction is discontinued and must not be resumed or counted in Preview 6 readiness. It is not an active task, blocker, acceptance gate, CI dependency, test, report item, release item or progress denominator."
+    },
+    {
+      "source": "GitHub PR #423 exact-head CI run 50016842389",
+      "status": "VERIFIED",
+      "detail": "The initial documentation PR run failed at the cumulative lifecycle gate because a machine-readable JSON cycle record was missing. The test suite and downstream build stages were skipped."
+    },
+    {
+      "source": "Main commit 48190b507bfb53b9d47104ae93ff874d9d17dff9",
+      "status": "VERIFIED",
+      "detail": "PR #421 and #422 are merged; main CI completed all eight engineering jobs successfully. Three source-backed Scientific Validation jobs were skipped."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "docs/preview6-readiness-audit-20261217",
+    "revision": "34171d465c9b94a634421292e96ac71135504270",
+    "base_revision": "48190b507bfb53b9d47104ae93ff874d9d17dff9",
+    "pull_request": 423,
+    "scientific_baseline": "v0.2.0 preserved; no model, feature schema, taxonomy, class order, historical cutoff or artifact changed.",
+    "desktop_baseline": "Preview 5.5 UI unchanged.",
+    "acceptance_basis": "Submitted worksheet AP-02-140503 unchanged; internal WKS-01–WKS-15 traceability preserved.",
+    "raw_data_mutation": false,
+    "paid_resource_use": false
+  },
+  "expected_improvement": [
+    "Remove stale CPVS issue and discrepancy references from current Preview 6 operational documentation.",
+    "Keep the retired external catalogue-membership reconstruction out of Preview 6 readiness, CI, report and release criteria.",
+    "Align the PR #420 assessment with the verified stale-base and non-source-backed test findings.",
+    "Preserve the WKS-01–WKS-15 acceptance matrix without marking any claim PASS.",
+    "Record the documentation-only scope correction in the cumulative lifecycle system."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "This is a documentation and scope-alignment change. No runtime or scientific computation is changed."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "No installed application or live data workflow is executed by this documentation change."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "No worksheet claim is accepted or changed by this PR."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "No scientific data or numerical output is recomputed by this documentation change."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "No scientific methodology, cohort, feature, model, threshold, or validation criterion is changed."
+      }
+    },
+    "trade_off": "The active delivery documentation becomes consistent with the Owner Scope Lock. Historical research artifacts remain preserved in the issue/archive and are not deleted."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Issue #158 comment #7662947931 explicitly retires the external catalogue-membership reconstruction from Preview 6 readiness.",
+      "PR #423 CI run 50016842389 failed because the required lifecycle JSON record was absent; the workflow message identifies that exact cause.",
+      "Main CI run 50013512270 completed all eight engineering jobs successfully. Main Scientific Validation contract passed but its three source-backed jobs were skipped.",
+      "The corrected PR head must rerun the exact-head CI, Product Scope Audit, CodeQL, Scientific Validation contract and Windows build before merge."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The prior readiness documentation incorrectly treated the retired external catalogue-membership research as active Preview 6 work after the Owner Scope Lock.",
+      "The initial PR #423 CI run correctly stopped at the cumulative lifecycle gate because no cycle record accompanied meaningful documentation changes."
+    ],
+    "correction": "Remove the retired track from active Preview 6 documents, preserve historical records, add this lifecycle record, and rerun checks on the corrected exact PR head. Do not weaken the lifecycle gate."
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "The 2026-12-13 Owner Scope Lock in Issue #158 is the governing scope interpretation for Preview 6 and explicitly retires the external catalogue-membership task from readiness accounting.",
+      "Historical research records can remain archived without being active acceptance requirements.",
+      "Documentation-only meaningful PRs still require a schema-valid cumulative lifecycle record.",
+      "A skipped scientific source-backed job is NOT RUN and is not a PASS.",
+      "No WKS claim can be marked accepted from documentation-only scope correction."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "evidence": [
+      "The initial exact-head CI run exposed the missing lifecycle record before the test suite or downstream build stages ran."
+    ],
+    "open_blockers": [
+      "Exact-head CI, Product Scope Audit, CodeQL, Scientific Validation contract and Windows packaging must be checked on the corrected PR head.",
+      "The owner must still test the exact Windows installer and user workflow on a clean target machine."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Do not reopen or count the retired external catalogue-membership task in Preview 6.",
+    "Preserve its historical issue, evidence artifacts and archival material; do not delete research history.",
+    "Keep the submitted worksheet unchanged and retain WKS-01–WKS-15 traceability.",
+    "Do not change the v0.2.0 baseline, Preview 5.5 UI, datasets, model, schema, class order, scientific thresholds or acceptance criteria.",
+    "Do not mark any worksheet claim PASS from a documentation-only change.",
+    "Do not merge or publish until the corrected exact-head workflows pass and all applicable release gates are satisfied."
+  ]
+}
