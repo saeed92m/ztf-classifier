@@ -6,6 +6,8 @@ on:
     branches:
       - "ci/heavy/dr24-lightcurve/**"
     paths:
+      - ".github/workflows/dr24-stratified90-full-lightcurve-qc.yml"
+      - "tests/test_dr24_stratified90_qc_probe.py"
       - "scripts/probe_ztf_dr24_stratified90_qc.py"
       - "configs/scientific/phase_alpha_dr24_stratified90_oids.json"
       - "requirements.lock"
