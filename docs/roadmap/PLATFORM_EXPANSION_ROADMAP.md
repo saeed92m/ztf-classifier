@@ -8,7 +8,7 @@
 
 **Decision: Preview 6 remains NO-GO.** The active objective is the Windows-installed demonstrator for the unchanged Park worksheet AP-02-140503 (WKS-01–WKS-15). Do not expand into the wider platform vision before this delivery is accepted.
 
-Main is at `48190b507bfb53b9d47104ae93ff874d9d17dff9`. PR #421 and #422 are merged. Product Scope, CodeQL and DR24 Workbench UI contract checks passed on the merge commit. The Scientific Validation contract passed, but source-backed jobs were skipped. Main test suite was still in progress at the latest check.
+Main is at `48190b507bfb53b9d47104ae93ff874d9d17dff9`. PR #421 and #422 are merged. Product Scope, CodeQL and DR24 Workbench UI contract checks passed on the merge commit. The Scientific Validation contract passed, but source-backed jobs were skipped. All eight jobs in main CI run 50013512270 completed successfully. The Scientific Validation contract passed, but source-backed jobs were skipped.
 
 ### Critical path
 
@@ -20,6 +20,10 @@ Main is at `48190b507bfb53b9d47104ae93ff874d9d17dff9`. PR #421 and #422 are merg
 6. Approve a lawful, immutable labelled cohort with source rights, taxonomy, identity and group-safe splits (WKS-02).
 7. Only then complete model comparison, calibration, abstention, separate anomaly evaluation, SHAP and independent evaluation (WKS-05–WKS-10).
 8. Verify GUI/API/batch/report parity, complete the four-phase documentary crosswalk, and finish written Park evaluation terms.
+
+### Separate scientific validation blocker
+
+Issue [#170 — CPVS membership discrepancy](https://github.com/saeed92m/ztf-classifier/issues/170) was reopened on 2026-12-17 under the current project directive. Its root cause remains NOT PROVEN and historic counts require source-backed re-verification. Keep the 100-object and fixed 1,000-object diagnostics, complete object-ID provenance, and explicit false-positive/false-negative accounting on the scientific validation track. Do not tune selectors or thresholds to force cardinality. This is separate from the immediate DR24 desktop demo.
 
 ### Explicit deferrals
 
