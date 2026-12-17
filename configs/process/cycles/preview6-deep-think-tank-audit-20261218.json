@@ -2,13 +2,13 @@
   "schema_version": "1.1",
   "stage_id": "preview6-deep-think-tank-audit-20261218",
   "objective": "Record an evidence-based 16-role internal review of current Preview 6 worksheet delivery, source qualification, scientific risks, product readiness and dependency-aware execution.",
-  "scope": "Read-only audit of current main, controlling worksheet, acceptance matrix, issues, PRs and workflow evidence. No model, data, baseline, threshold or acceptance-criteria changes.",
+  "scope": "Read-only scientific/repository audit plus documentation-only evidence update. No scientific source code, raw data, model, baseline, thresholds, acceptance criteria or release publication changed.",
   "baseline": {
     "repository": "saeed92m/ztf-classifier",
     "branch": "review/think-tank-deep-audit-20261218",
     "base_revision": "175ce097f19174160bfd6a670973f227b18667cd",
     "scientific_baseline": "v0.2.0 preserved",
-    "acceptance_basis": "AP-02-140503 WKS-01–WKS-15 under Issue #158 owner scope lock",
+    "acceptance_basis": "AP-02-140503 WKS-01–WKS-15 under the current owner-approved scope.",
     "raw_data_mutation": false,
     "model_training": false,
     "release_publication": false,
@@ -24,11 +24,6 @@
       "source": "Current acceptance evidence manifest",
       "status": "VERIFIED",
       "detail": "All 15 WKS claims remain in scope; no accepted WKS claim found."
-    },
-    {
-      "source": "Issue #158 owner scope lock",
-      "status": "VERIFIED",
-      "detail": "Retired CPVS external reconstruction excluded from active Preview 6; worksheet remains controlling."
     },
     {
       "source": "PR #427 exact-head workflows",
@@ -52,8 +47,8 @@
       "reason": "No new scientific data/model execution was performed."
     },
     "reproducibility": {
-      "status": "NOT_MEASURED",
-      "reason": "Retained evidence was audited; acquisition/training was not rerun."
+      "status": "PARTIAL_EVIDENCE",
+      "reason": "Existing workflow and model artifacts were independently downloaded and SHA-256 checked; acquisition and training were not rerun."
     },
     "reliability": {
       "status": "PARTIAL_EVIDENCE",
@@ -74,7 +69,13 @@
       "PR #427 Windows build 50175213769 passed hosted runtime/installer/install-launch-uninstall smoke; publication skipped.",
       "PR #428 CI 50173643732, CodeQL 50173643712 and Product Scope Audit 50173643839 passed.",
       "PR #428 Scientific Validation 50173643604 passed contract checks; source-backed jobs skipped.",
-      "DR24 diagnostic 50170283708 returned 129 OIDs and 52,347 epoch rows; mapping covers 41 distinct source IDs and does not establish a physical-source cohort."
+      "DR24 diagnostic 50170283708 returned 129 OIDs and 52,347 epoch rows; mapping covers 41 distinct source IDs and does not establish a physical-source cohort.",
+      "Source-backed Scientific Validation run 50169155546: all four jobs succeeded at main code SHA 175ce097f19174160bfd6a670973f227b18667cd, but the run branch was ci/heavy/scientific-validation/recheck-main-20261218, not main; current release gate rejects it.",
+      "Source-backed artifact ZIP hashes independently checked: 17169703090 c66a8810ac41a6701d7a01bb8535e79a152ab31598d1d4a88eae79e722f301f5; 17169518227 a5bfdea3e6e34b632067fa4f5f803b8af56e7d447bc1db115303437e538eb43a; 17169479299 a61e23d8874d12beb487881a2aed9a6ccdd76b09f5861403669ba20fdbf9c94f.",
+      "DR24 full-lightcurve diagnostic 50170283708: 129 OIDs, 52,347 epoch rows, 13 batches, zero missing OIDs; filtercode absent, checkpoint restore not exercised, source mapping artifact expired.",
+      "ALeRCE audit artifact 16608165253 independently checked: 123,496 labels, 15 classes, 32,320 GAIADR2VS rows, 117,587 source-id pairs, 5,699 pairs with multiple OIDs, eight Gaia identifier tokens unresolved.",
+      "StarEmbed artifacts 15945303762, 15946760478 and 15946351980 independently downloaded and SHA-256 checked; three-seed XGBoost/LightGBM results remain exploratory and are not an approved Preview 6 model.",
+      "Release workflow review found artifact-name mismatch, hard-coded StarEmbed artifact requirements, missing source-backed run binding in Windows publication, seven of fifteen runtime claim adapters, and a latent development_plan KeyError."
     ]
   },
   "failure_analysis": {
@@ -84,7 +85,11 @@
       "The exploratory StarEmbed experiment is not an approved cohort and has unresolved source lineage and rights.",
       "The installed application does not yet demonstrate the full accepted scientific workflow through one GUI/API/batch pipeline.",
       "Source-backed scientific jobs remain skipped in the latest inspected ordinary PR validation runs.",
-      "Park distribution terms and third-party rights review remain open."
+      "Park distribution terms and third-party rights review remain open.",
+      "The successful source-backed validation run is on a dedicated heavy branch, while the release workflow requires head_branch=main.",
+      "The package release workflow expects scientific-validation-heavy and StarEmbed artifacts that the current Scientific Validation workflow does not upload.",
+      "The Windows Preview 6 publication workflow does not bind to an explicit source-backed Scientific Validation run.",
+      "The runtime evidence builder has only seven claim adapters, omits eight in-scope claims, and assigns PASS to several claims from evidence that is only partial."
     ]
   },
   "knowledge_extraction": {
@@ -97,7 +102,14 @@
       "The 129-OID DR24 diagnostic is not a 90-physical-source sample.",
       "OOD is not astrophysical anomaly detection.",
       "Hosted Windows install smoke is not owner-device acceptance.",
-      "Retired CPVS reconstruction remains archived and is not an active Preview 6 gate under owner scope lock."
+      "The 150-row live ALeRCE query contains model predictions from ztf.probability, not independent labels; it mixes two classifier versions and covers only eight classes.",
+      "The ALeRCE archive declares CC BY 4.0, but 32,320 rows are sourced from Gaia DR2; ESA terms use CC BY-NC 3.0 IGO, so commercial use of those rows requires rights review or exclusion.",
+      "Excluding the Gaia-derived ALeRCE rows leaves 91,176 candidate labels and retains all 15 classes; rights for the other catalogue sources and the source-pair split key remain unapproved.",
+      "LEAVES declares CC BY 4.0 at dataset level, but Gaia-derived records require separate CC BY-NC review for commercial use.",
+      "StarEmbed declares MIT and the paper describes ZTF DR23; an older preparation script references DR14, and time-scale/heliocentric semantics remain unverified.",
+      "StarEmbed three-seed experiments demonstrate exploratory calibration, abstention and SHAP, but marginal conformal coverage hides weak RRd class coverage; IsolationForest OOD ROC-AUC is only 0.628–0.638.",
+      "The 2026 nuclear-transient dataset is a possible external test source for a subset of transient classes, but its exact licence and object overlap are not verified.",
+      "The package and Windows publication evidence contracts require correction before a release attempt."
     ]
   },
   "regression": {
@@ -113,6 +125,8 @@
     "Prioritize WKS-02 source approval before training.",
     "Keep exploratory model metrics separate from accepted Preview 6 model evidence.",
     "Do not change protected v0.2.0 or Preview 5 assets.",
-    "Do not reactivate retired CPVS work or deferred CIN/multi-survey scope without an owner decision."
+    "Require a successful source-backed Scientific Validation run on the exact main release SHA.",
+    "Align release artifact names with the current workflow and require a generic approved labelled-cohort manifest, not a hard-coded dataset.",
+    "Bind Windows Preview 6 publication to an explicit source-backed validation run and require evidence for all 15 WKS claims."
   ]
 }
