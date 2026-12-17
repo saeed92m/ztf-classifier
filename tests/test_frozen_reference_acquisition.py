@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import io
 import zipfile
 import tarfile
@@ -62,9 +63,9 @@ def test_frozen_reference_manifest_summarizes_member_schema_labels_and_id_overla
     tmp_path, monkeypatch
 ):
     members = {
-        "labeled.csv": "oid,class_name\\nZTF1,RRL\\nZTF2,CEP\\nZTF2,CEP\\n",
-        "features.csv": "oid,feature\\nZTF1,1\\nZTF2,2\\nZTF3,3\\n",
-        "unlabeled.csv": "oid,class_name\\nZTF3,Other\\n",
+        "labeled.csv": "oid,class_name\nZTF1,RRL\nZTF2,CEP\nZTF2,CEP\n",
+        "features.csv": "oid,feature\nZTF1,1\nZTF2,2\nZTF3,3\n",
+        "unlabeled.csv": "oid,class_name\nZTF3,Other\n",
     }
     payload = _valid_tar(members)
     monkeypatch.setitem(
@@ -84,7 +85,7 @@ def test_frozen_reference_manifest_summarizes_member_schema_labels_and_id_overla
 
     monkeypatch.setattr(evidence, "_download", fake_download)
     manifest_path = evidence.acquire("test_reference", tmp_path)
-    manifest = __import__("json").loads(manifest_path.read_text(encoding="utf-8"))
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 
     labeled = manifest["member_summaries"]["labeled.csv"]
     assert labeled["row_count"] == 3

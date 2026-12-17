@@ -58,7 +58,10 @@ def _sha256(path: Path) -> str:
 
 
 def _download(url: str, target: Path) -> None:
-    request = Request(url, headers={"User-Agent": "ztf-classifier-scientific-validation/1.0"})
+    request = Request(
+        url,
+        headers={"User-Agent": "ztf-classifier-scientific-validation/1.0"},
+    )
     with urlopen(request, timeout=120) as response, target.open("wb") as handle:
         while chunk := response.read(1024 * 1024):
             handle.write(chunk)
@@ -86,7 +89,9 @@ def _open_member(path: Path, archive_type: str, member_name: str):
             member = archive.getmember(member_name)
             stream = archive.extractfile(member)
             if stream is None:
-                raise RuntimeError(f"archive member is not a regular file: {member_name}")
+                raise RuntimeError(
+                    f"archive member is not a regular file: {member_name}"
+                )
             with stream:
                 yield stream
         return
@@ -233,7 +238,8 @@ def _download_verified(source: dict, archive: Path, benchmark_id: str) -> str:
                 temporary.replace(archive)
                 return actual_md5
             last_error = RuntimeError(
-                f"MD5 mismatch on attempt {attempt}: expected {source['md5']}, got {actual_md5}"
+                f"MD5 mismatch on attempt {attempt}: expected "
+                f"{source['md5']}, got {actual_md5}"
             )
         except Exception as exc:
             last_error = exc
@@ -280,6 +286,9 @@ def acquire(benchmark_id: str, output: Path) -> Path:
             "Archive hashes, schemas, row counts, ID overlaps and label counts are "
             "source-provenance diagnostics. ALeRCE classifier labels are reference "
             "outputs, not independent astrophysical ground truth."
+            if benchmark_id == "alerce_reference_frozen_20200609"
+            else "Archive metadata and label counts do not establish independent "
+            "ground truth or approve a training cohort."
         ),
     }
     manifest_path = output / "evidence_manifest.json"
