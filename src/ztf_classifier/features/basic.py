@@ -59,13 +59,15 @@ def basic_band_features(
 
     median_abs_norm_resid = np.median(np.abs(residuals / e))
 
+    sample_std = float(np.std(x, ddof=1)) if len(x) >= 2 else float("nan")
+
     return {
         "n_obs": len(x),
         "baseline_days": np.max(t) - np.min(t),
         "mean_mag": mean,
         "median_mag": median,
         "weighted_mean_mag": weighted_mean,
-        "std_mag": np.std(x, ddof=1),
+        "std_mag": sample_std,
         "mad_mag": mad,
         "min_mag": np.min(x),
         "max_mag": np.max(x),
