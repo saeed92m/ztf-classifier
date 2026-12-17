@@ -157,4 +157,3 @@ def test_cli_returns_blocked_exit_code_for_malformed_class_mapping(tmp_path, cap
     assert exit_code == 2
     assert "error: class_mapping must be an object" in captured.err
     assert "Traceback" not in captured.err
-}
