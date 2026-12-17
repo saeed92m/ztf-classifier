@@ -1039,4 +1039,3 @@ def test_scientific_source_probe_marks_running_job_interrupted_after_restart(
     assert str(tmp_path) not in response.text
     persisted = json.loads(status_path.read_text(encoding="utf-8"))
     assert persisted["status"] == "INTERRUPTED"
-
