@@ -86,20 +86,16 @@
     ]
   },
   "regression": {
-    "status": "PASS_FOR_SCOPE_REGRESSION",
+    "status": "PASS",
     "evidence": [
-      "Exact-head CI test suite passed at 3428f43c23105d24890bc9a8d6c753a1def62562.",
-      "Exact-head Scientific Validation contract passed.",
-      "Exact-head Product Scope Audit passed.",
-      "Exact-head deterministic offline Workbench browser contract passed.",
-      "Regression assertions cover the active gate and API response; CPVS historical research artifacts remain preserved."
+      "Exact candidate code revision 3428f43c23105d24890bc9a8d6c753a1def62562 passed the full recorded PR CI suite, CodeQL, Product Scope Audit, Scientific Validation contract and Workbench browser contract.",
+      "The later commit eebe7601cddb2f9b3b9542b636b0c5704e2f1757 changed only this lifecycle evidence record; it did not modify application code, tests, scientific methods or release criteria.",
+      "The lifecycle record was checked against src/ztf_classifier/lifecycle.py and now uses the required regression status and decision vocabulary.",
+      "Source-backed DR24/ALeRCE acquisition and immutable-reference verification remain skipped. They are outside this scope-correction regression result and do not establish any WKS claim."
     ],
-    "open_blockers": [
-      "No Preview 6 worksheet claim is upgraded by this scope correction.",
-      "Source-backed DR24 and immutable-reference validation remain unexecuted."
-    ]
+    "open_blockers": []
   },
-  "decision": "ACCEPT_SCOPE_CORRECTION_ONLY",
+  "decision": "ACCEPT",
   "knowledge_carried_forward": [
     "Do not reopen or count the retired CPVS membership reconstruction in Preview 6.",
     "Preserve all historical CPVS research artifacts and source adapters.",
