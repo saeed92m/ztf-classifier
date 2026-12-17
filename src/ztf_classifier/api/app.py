@@ -1117,21 +1117,20 @@ def create_app(
 
     def _run_scientific_source_probe(job_id: str) -> None:
         """Execute the fixed probe in a background task and persist every state change."""
-        with source_probe_state_lock:
-            if source_probe_state.get("job_id") != job_id:
-                source_probe_run_lock.release()
-                return
-            source_probe_state.update(
-                {
-                    "status": "RUNNING",
-                    "started_at_utc": datetime.now(UTC).isoformat(),
-                    "updated_at_utc": datetime.now(UTC).isoformat(),
-                }
-            )
-            _persist_source_probe_state(source_probe_state)
-
-        output_path = api_settings.scientific_evidence_dir / "source_probe.json"
         try:
+            with source_probe_state_lock:
+                if source_probe_state.get("job_id") != job_id:
+                    return
+                source_probe_state.update(
+                    {
+                        "status": "RUNNING",
+                        "started_at_utc": datetime.now(UTC).isoformat(),
+                        "updated_at_utc": datetime.now(UTC).isoformat(),
+                    }
+                )
+                _persist_source_probe_state(source_probe_state)
+
+            output_path = api_settings.scientific_evidence_dir / "source_probe.json"
             from ztf_classifier.validation.source_probe import run as run_source_probe
 
             report = run_source_probe(output_path)
