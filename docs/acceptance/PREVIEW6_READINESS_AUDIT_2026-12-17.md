@@ -178,3 +178,21 @@ If the Park requires the full worksheet workflow in this defense, the current ev
 ## 10. Stable-release rule
 
 Preview 6 may become the first stable applied release only after all applicable WKS claims have exact-release operational evidence, all scientific gates pass without weakened criteria, the exact Windows package is tested on a clean target machine, and Park evaluation/distribution terms are confirmed. A successful demonstration of only the ingestion and feature path is not enough.
+
+
+## Follow-up check — 2026-12-17, after 08:55 UTC
+
+The main CI run [50013512270](https://github.com/saeed92m/ztf-classifier/actions/runs/50013512270) advanced:
+- Format Check: PASS.
+- Lint: PASS.
+- Cumulative Lifecycle Gate: PASS.
+- Test Suite: PASS.
+- Runtime Smoke Tests: PASS.
+- Build & Verify Package: PASS.
+- Dependency Audit: still IN_PROGRESS at this follow-up check.
+
+The three main push workflows that had already completed remain PASS: Product Scope Audit [50013512384](https://github.com/saeed92m/ztf-classifier/actions/runs/50013512384), CodeQL [50013512305](https://github.com/saeed92m/ztf-classifier/actions/runs/50013512305), and DR24 Batch Workbench UI Contract [50013512365](https://github.com/saeed92m/ztf-classifier/actions/runs/50013512365). Scientific Validation [50013512235](https://github.com/saeed92m/ztf-classifier/actions/runs/50013512235) completed its contract test successfully, but its source-provenance, DR24/ALeRCE evidence execution, and immutable ALeRCE reference jobs were SKIPPED.
+
+Documentation PR #423 has Product Scope Audit PASS and Scientific Validation contract PASS with the same three source-backed jobs skipped. Its CI Format Check and Lint passed; the cumulative lifecycle job and remaining CI were still running. PR #423 remains Draft and unmerged.
+
+PR #420's exact recorded head `f37a70217694c1eaae4d5180d4660d7494b73a03` has successful CI, Product Scope, CodeQL, Workbench UI contract and hosted Windows runtime/installer smoke. However, the Windows DR24 live smoke, installer upload, and publication were skipped. The branch is two commits behind current main (PR base `f49b06e...`, current main `48190b5...`). It remains Draft and is not merged because the exact current-main integration has not been re-tested.
