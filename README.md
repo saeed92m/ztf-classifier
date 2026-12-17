@@ -4,9 +4,12 @@ A CPU-first Astronomical Data Analysis & Discovery Platform for Zwicky Transient
 
 ## Project status
 
-**Version:** v1.0.1
-**Release:** `v1.0.1` (immutable)
-**Status:** v1.0.1 software release is published and immutable. Windows Preview 5 remains the latest published desktop pre-release. Preview 6 is under development against the full Park acceptance worksheet AP-02-140503 (WKS-01–WKS-15). It is not a published release. The earlier Phase 1-only demonstrator scope is superseded for final acceptance. Preview 6 must demonstrate the end-to-end scientific workflow in the installed Windows application. No capability is accepted without exact-release evidence. See [the full worksheet acceptance target](docs/acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md).
+**Python package:** v1.0.1 (published and immutable).  
+**Latest desktop pre-release:** `desktop-v0.1.0-preview.5` (2026-11-27).  
+**Preview 6:** **NO-GO for stable release and Park acceptance** as of 2026-12-17. All 15 worksheet claims remain in scope; the current evidence manifest has no accepted PASS evidence for any claim.  
+**Main:** `48190b507bfb53b9d47104ae93ff874d9d17dff9`. PR #421 and #422 are merged. Post-merge Product Scope, CodeQL and Workbench UI Contract checks passed; the main test suite was still running at the latest audit snapshot. The Scientific Validation contract passed, but all source-backed jobs were skipped.  
+**Scientific boundary:** DR24-native 56-slot features are experimental and separate from the frozen v0.2.0 42-feature baseline. Classification remains `NOT_EVALUATED` on the DR24-native workflow. No approved Preview 6 labelled cohort or independently validated model is available.  
+**Latest readiness audit:** [Preview 6 readiness audit — 2026-12-17](docs/acceptance/PREVIEW6_READINESS_AUDIT_2026-12-17.md).
 
 ## Preview 6 acceptance target — 2026-12-02
 
@@ -32,7 +35,7 @@ The v0.2 software contracts and implementation define the following capabilities
 
 The current benchmark contains **150 ZTF objects across 15 ALeRCE classes**. ALeRCE classifications are used as benchmark labels and are not treated as independent ground truth.
 
-## Current delivery status — 2026-12-02
+## Historical delivery status — 2026-12-02 (superseded by the 2026-12-17 readiness audit)
 
 - Latest published desktop pre-release: Preview 5. Preview 6 is not published.
 - PR #329 is merged. It delivered a bounded DR24-native feature-analysis demonstrator; it does not deliver the full worksheet workflow or a validated DR24 classifier.
