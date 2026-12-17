@@ -116,8 +116,9 @@ def test_dr24_feature_endpoint_runs_source_native_analysis_without_model() -> No
         "At acquisition, no catflags mask is applied"
         in payload["observation_provenance"]["limitations"][2]
     )
-    assert "feature-analysis quality selection is reported separately" in (
-        payload["observation_provenance"]["limitations"][2]
+    assert (
+        "feature-analysis quality selection is reported separately"
+        in payload["observation_provenance"]["limitations"][2]
     )
     assert len(payload["feature_provenance"]["input_observation_sha256"]) == 64
     assert payload["feature_provenance"]["parameters"]["min_basic_observations"] == 10
