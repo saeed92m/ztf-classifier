@@ -8,6 +8,18 @@ A CPU-first Astronomical Data Analysis & Discovery Platform for Zwicky Transient
 **Release:** `v1.0.1` (immutable)
 **Status:** v1.0.1 software release is published and immutable. Windows Preview 5 remains the latest published desktop pre-release. Preview 6 is under development against the full Park acceptance worksheet AP-02-140503 (WKS-01–WKS-15). It is not a published release. The earlier Phase 1-only demonstrator scope is superseded for final acceptance. Preview 6 must demonstrate the end-to-end scientific workflow in the installed Windows application. No capability is accepted without exact-release evidence. See [the full worksheet acceptance target](docs/acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md).
 
+## Latest verified update — 2026-12-17
+
+- Current main: `48190b507bfb53b9d47104ae93ff874d9d17dff9`.
+- PR [#421](https://github.com/saeed92m/ztf-classifier/pull/421) merged as `8e9658502fabe3bda6d48ed948c35a7e8006a48e`. The experimental DR24 QC diagnostic now rejects zero photometric uncertainty as `zero_magerr`; raw epochs and the frozen model/schema are unchanged.
+- PR [#422](https://github.com/saeed92m/ztf-classifier/pull/422) merged as `48190b507bfb53b9d47104ae93ff874d9d17dff9`. Raw DR24 acquisition preserves flagged epochs; the `strict_clean` policy is applied to feature analysis. Its regression fixture retains 40 raw epochs and selects 39 for feature analysis. This does not approve production QC.
+- Exact-main Format Check, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke, Product Scope Audit, CodeQL and DR24 Batch Workbench UI Contract passed. The package-build job was still running at the last inspection. Scientific Validation passed its benchmark/lifecycle contract only; source-backed acquisition and reference-evidence jobs were skipped.
+- The latest Windows build with live DR24 evidence is run [49747410369](https://github.com/saeed92m/ztf-classifier/actions/runs/49747410369) on the parent commit `f49b06ea78dbbf0be5246ccc769bf0f9c1c7c2cc`, before PRs #421/#422. It retrieved 3 pinned OIDs and 417 epochs, ran feature extraction, and returned `classification_status=NOT_EVALUATED`. Its installer is `UNSIGNED_CHECKSUMMED`; publication was skipped. It is not an exact-current-main Windows build or clean Park-machine acceptance.
+- All 15 worksheet claims remain mandatory. The final-evidence array remains empty for every WKS claim; partial evidence is not acceptance. Preview 6 remains unpublished and NO-GO for stable release.
+- CPVS membership remains unresolved. Issue [#170](https://github.com/saeed92m/ztf-classifier/issues/170) was reopened on 2026-12-17 under the current project directive. Historical membership counts require fresh source-artifact verification before they are reported as current.
+
+See the [Preview 6 readiness audit — 2026-12-17](docs/acceptance/PREVIEW6_READINESS_AUDIT_2026-12-17.md) and [full worksheet acceptance target](docs/acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md).
+
 ## Preview 6 acceptance target — 2026-12-02
 
 Preview 6 is being developed as a full-worksheet Windows laboratory product against AP-02-140503, WKS-01 through WKS-15. The earlier Phase 1-only DR24 feature demonstrator is historical evidence, not the final acceptance target.
@@ -32,7 +44,7 @@ The v0.2 software contracts and implementation define the following capabilities
 
 The current benchmark contains **150 ZTF objects across 15 ALeRCE classes**. ALeRCE classifications are used as benchmark labels and are not treated as independent ground truth.
 
-## Current delivery status — 2026-12-02
+## Historical delivery status — 2026-12-02
 
 - Latest published desktop pre-release: Preview 5. Preview 6 is not published.
 - PR #329 is merged. It delivered a bounded DR24-native feature-analysis demonstrator; it does not deliver the full worksheet workflow or a validated DR24 classifier.
