@@ -1317,6 +1317,7 @@ async function loadValidationDashboard() {
         if (probeExecutionNode.isConnected) {
           probeExecutionNode.textContent =
             "Status unavailable: " + (error.message || "API unavailable");
+          probeRunButton.disabled = false;
         }
       }
     }
