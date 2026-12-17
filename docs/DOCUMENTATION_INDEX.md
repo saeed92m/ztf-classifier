@@ -9,6 +9,7 @@
 - [README](../README.md) — product summary, current status and usage.
 - [Handbook v3.2](HANDBOOK_UPDATED_v3.2.md) — current operational rules, baseline, blockers and release policy.
 - [Preview 6 readiness audit — 2026-12-17](acceptance/PREVIEW6_READINESS_AUDIT_2026-12-17.md) — current WKS status, GitHub evidence, PR decisions, think-tank review and execution order.
+- [Submitted phase-to-evidence crosswalk](acceptance/PREVIEW6_PHASE_TO_EVIDENCE_CROSSWALK.md) — preserves the original 2+1+2+1 month phases and blank month grid.
 - [Project Status & Execution Ledger](PROJECT_STATUS_AND_EXECUTION_LEDGER_2026-11-29.md) — exact evidence, PR state and next actions.
 - [Park Preview 6 Roadmap](roadmap/PLATFORM_EXPANSION_ROADMAP.md) — active acceptance path and deferred strategic work.
 - [Think Tank Session 14](THINK_TANK_SESSION_2026-11-29_DOCUMENTATION_AND_SCOPE_REVIEW.md) — historical 16-role review.
@@ -33,6 +34,7 @@
 
 - [Issue #158 — Park Windows delivery](https://github.com/saeed92m/ztf-classifier/issues/158)
 - [Issue #253 — DR24 acquisition integration](https://github.com/saeed92m/ztf-classifier/issues/253)
+- [Issue #170 — CPVS membership discrepancy (open; root cause not proven)](https://github.com/saeed92m/ztf-classifier/issues/170)
 - [Issue #414 — Scientific Validation Workbench](https://github.com/saeed92m/ztf-classifier/issues/414)
 - [Issue #407 — DR24 feature reproducibility](https://github.com/saeed92m/ztf-classifier/issues/407)
 - [Issue #282 — original v0.2 production artifact](https://github.com/saeed92m/ztf-classifier/issues/282)
