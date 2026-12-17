@@ -154,6 +154,9 @@ jobs:
                   raise SystemExit("frozen labeled set has no class counts")
               if summaries[unlabeled_name].get("label_column") != "predicted_class":
                   raise SystemExit("unlabeled output predicted_class column was not detected")
+              baseline_audit = x.get("baseline_v02_audit")
+              if not isinstance(baseline_audit, dict) or not baseline_audit.get("status"):
+                  raise SystemExit("frozen v0.2 baseline audit is missing")
               print(json.dumps({
                   "benchmark_id": x["benchmark_id"],
                   "archive": x["archive"],
