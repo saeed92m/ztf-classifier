@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "preview6-active-gate-cpvs-retirement-20261217",
+  "objective": "Align the active scientific release-gate API and Workbench with the Project Owner Scope Lock. Retired external catalogue-membership reconstruction must not appear in active Preview 6 gate output or UI. Preserve historical research artifacts and do not alter product scientific acceptance criteria.",
+  "scope": "Remove the retired CPVS external-reproduction benchmarks from the active release-gate response and Workbench. Keep archived CPVS manifests, source adapters, reports and historical research untouched.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "GitHub Issue #158 owner scope-lock comment #7662947931, 2026-12-13",
+      "status": "VERIFIED",
+      "detail": "CPVS membership reconstruction is discontinued and excluded from Preview 6 tasks, blockers, gates, CI dependencies, tests, reports, releases and readiness denominator."
+    },
+    {
+      "source": "Main commit 48190b507bfb53b9d47104ae93ff874d9d17dff9, gate.py and Workbench app.js",
+      "status": "VERIFIED",
+      "detail": "The active API gate still returned external_reproduction and external_blockers for ztf_periodic_730k/781k; Workbench displayed an External reproduction section and historical CPVS metric."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "fix/retire-cpvs-from-active-preview6-gate-20261217",
+    "revision": "3428f43c23105d24890bc9a8d6c753a1def62562",
+    "base_revision": "48190b507bfb53b9d47104ae93ff874d9d17dff9",
+    "scientific_baseline": "v0.2.0 preserved; no model, dataset, taxonomy, class order, feature schema, threshold, or scientific acceptance criterion changed.",
+    "acceptance_basis": "Submitted worksheet AP-02-140503 unchanged; WKS-01–WKS-15 remain internal traceability aliases.",
+    "raw_data_mutation": false,
+    "paid_resource_use": false
+  },
+  "expected_improvement": [
+    "Active release-gate output contains only the two currently declared product benchmarks.",
+    "The API no longer emits external_reproduction or external_blockers fields.",
+    "Workbench no longer displays CPVS external-reproduction status.",
+    "Regression tests fail if retired CPVS benchmarks return to the active gate or UI.",
+    "Historical CPVS manifests, adapters, research records and archived reports remain preserved."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The code change aligns active reporting scope; it does not execute scientific validation."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "Runtime behavior awaits exact-head CI and installed application checks."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "No worksheet claim is accepted by this scope correction."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "No scientific data or numerical output is recomputed."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "No scientific method, data, model or acceptance threshold is changed."
+      }
+    },
+    "trade_off": "The active Preview 6 gate and UI stop surfacing a retired research track. Historical evidence remains available in the repository archive."
+  },
+  "validation": {
+    "status": "SCOPE_CORRECTION_VERIFIED",
+    "candidate_revision": "3428f43c23105d24890bc9a8d6c753a1def62562",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Owner scope lock is recorded in GitHub Issue #158 comment #7662947931.",
+      "Exact-main source inspection found active CPVS fields in gate.py, API schema/serialization, Workbench markup and regression tests.",
+      "Exact-head CI completed successfully: CI Gate, Format, Lint, Test Suite, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and Cumulative Lifecycle Gate.",
+      "Exact-head CodeQL, Product Scope Audit, deterministic offline Workbench browser contract and Scientific Validation contract passed.",
+      "The source-backed DR24/ALeRCE acquisition, immutable historical ALeRCE verification and source provenance/scientific readiness jobs were skipped. They remain unverified and are not represented as passing."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The earlier separation of product and external reproduction prevented CPVS from blocking release, but still left it in active gate output and Workbench reporting.",
+      "The implementation did not fully apply the later Owner Scope Lock to the active product interface."
+    ],
+    "correction": "Restrict the active gate to PRODUCT_BENCHMARKS, remove retired fields from API response and UI, and add regression coverage. Preserve historical CPVS records and adapters."
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "A non-release-blocking benchmark can still violate scope if it remains in active reports and user-facing UI.",
+      "Retiring a research track from Preview 6 does not require deleting its historical artifacts.",
+      "A scope correction must be covered by tests at the gate, API and Workbench layers."
+    ]
+  },
+  "regression": {
+    "status": "PASS",
+    "evidence": [
+      "Exact candidate code revision 3428f43c23105d24890bc9a8d6c753a1def62562 passed the full recorded PR CI suite, CodeQL, Product Scope Audit, Scientific Validation contract and Workbench browser contract.",
+      "The later commit eebe7601cddb2f9b3b9542b636b0c5704e2f1757 changed only this lifecycle evidence record; it did not modify application code, tests, scientific methods or release criteria.",
+      "The lifecycle record was checked against src/ztf_classifier/lifecycle.py and now uses the required regression status and decision vocabulary.",
+      "Source-backed DR24/ALeRCE acquisition and immutable-reference verification remain skipped. They are outside this scope-correction regression result and do not establish any WKS claim."
+    ],
+    "open_blockers": []
+  },
+  "decision": "ACCEPT",
+  "knowledge_carried_forward": [
+    "Do not reopen or count the retired CPVS membership reconstruction in Preview 6.",
+    "Preserve all historical CPVS research artifacts and source adapters.",
+    "Keep the v0.2.0 baseline and submitted worksheet unchanged.",
+    "Do not mark any WKS claim PASS from a scope/UI correction."
+  ]
+}

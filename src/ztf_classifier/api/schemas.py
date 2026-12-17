@@ -92,8 +92,6 @@ class ScientificValidationResponse(BaseModel):
     blockers: list[str]
     required_checks: list[str] = Field(default_factory=list)
     product_gate: dict[str, Any] = Field(default_factory=dict)
-    external_reproduction: dict[str, Any] = Field(default_factory=dict)
-    external_blockers: list[str] = Field(default_factory=list)
     source_probe: dict[str, Any] | None = None
     interpretation: str
 
