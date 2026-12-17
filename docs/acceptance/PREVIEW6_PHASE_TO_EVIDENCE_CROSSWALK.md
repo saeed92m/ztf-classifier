@@ -13,7 +13,7 @@
 | Phase 2 — Main model (XGBoost / LightGBM) | 1 month | 1,200 | Baseline and main model with initial evaluation |
 | Phase 3 — Uncertainty, anomaly and validation | 2 months | 1,600 | Calibrated confidence, abstention rule, anomaly score and transferability report |
 | Phase 4 — Dashboard, documentation and commercialisation preparation | 1 month | 1,200 | Live dashboard, documentation and software-registration dossier |
-| **Total** | **6 months** | **5,500** | **Prototype suitable for presentation, subject to acceptance evidence** |
+| **Total** | **6 months** | **5,500** | **Not separately specified in the total row** |
 
 These are submitted planned budgets, not verified expenses. No invoice or accounting evidence was reviewed. Section 4-2's month grid is blank; no dates, overlap or phase start/end assignments are inferred.
 
