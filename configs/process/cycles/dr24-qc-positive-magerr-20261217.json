@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "dr24-qc-positive-magerr-20261217",
+  "objective": "Align the DR24 raw-QC diagnostic with the DR24-native feature extractor by rejecting zero photometric uncertainty, while preserving all source epochs and keeping the QC policy diagnostic-only.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "src/ztf_classifier/features/dr24_native.py at main f49b06ea78dbbf0be5246ccc769bf0f9c1c7c2cc",
+      "status": "VERIFIED",
+      "detail": "The DR24-native feature extractor requires finite, strictly positive magerr values for photometric calculations."
+    },
+    {
+      "source": "src/ztf_classifier/validation/dr24_quality.py at main f49b06ea78dbbf0be5246ccc769bf0f9c1c7c2cc",
+      "status": "VERIFIED",
+      "detail": "The previous diagnostic QC implementation rejected negative magerr but treated zero magerr as photometrically valid, creating a mismatch with feature eligibility."
+    },
+    {
+      "source": "tests/test_dr24_quality_assessment.py at main f49b06ea78dbbf0be5246ccc769bf0f9c1c7c2cc",
+      "status": "VERIFIED",
+      "detail": "The previous regression tests covered negative and non-finite uncertainty but did not cover zero uncertainty."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "fix/dr24-qc-zero-magerr-20261217",
+    "base_commit": "f49b06ea78dbbf0be5246ccc769bf0f9c1c7c2cc",
+    "head_commit_before_cycle_record": "c83601e7ad799e4f76762c0860ccb25060b0856d",
+    "pull_request": 421,
+    "scientific_baseline": "v0.2.0 unchanged",
+    "feature_schema": "unchanged",
+    "raw_data_mutation": false,
+    "production_qc_policy_change": false
+  },
+  "expected_improvement": [
+    "Reject finite magerr values equal to zero in the raw DR24 diagnostic QC.",
+    "Retain the existing negative_magerr reason for negative values.",
+    "Add the explicit zero_magerr reason and regression coverage.",
+    "Keep positive finite magerr values eligible under the existing diagnostic rule.",
+    "Preserve raw source rows and keep the QC policy marked DIAGNOSTIC_NOT_PRODUCTION_APPROVED."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The code-level rule and regression test are present, but the complete exact-head test suite has not passed yet."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "No installed application or live DR24 run was executed for this focused QC correction."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "This aligns two software eligibility rules; it does not establish a production QC policy or a validated model-input cohort."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "Exact-head regression rerun is still required."
+      }
+    },
+    "trade_off": "Zero-uncertainty rows are now explicitly ineligible for provisional feature analysis. Raw epochs remain unchanged, and the diagnostic policy is not promoted to production acceptance."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "PR #421 code inspection confirms that the QC rule now rejects magerr == 0 as zero_magerr.",
+      "The regression test asserts invalid_photometry_epochs increments, photometry_valid is false, and provisional_analysis_candidate is false for a zero-magerr epoch.",
+      "The first exact-head CI attempt passed Format Check and Ruff Lint.",
+      "Scientific Validation contract, Product Scope Audit and CodeQL passed on the first attempt.",
+      "The first exact-head CI attempt stopped at the cumulative lifecycle gate because this PR did not yet include a cycle record; the Test Suite and downstream CI jobs were therefore skipped.",
+      "No live DR24 acquisition, model training, model inference, production QC approval, baseline change or release operation was performed."
+    ],
+    "blocker": "Re-run exact-head CI after this record is added and verify the focused QC tests and complete Test Suite."
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The diagnostic QC accepted zero uncertainty while the DR24-native feature extractor required strictly positive uncertainty.",
+      "The focused tests did not previously include a zero-magerr epoch.",
+      "The first CI run did not reach the Test Suite because the PR lacked the required cumulative lifecycle record."
+    ],
+    "correction": "Treat zero magerr as invalid with an explicit reason, add a regression test, and add this lifecycle record before rerunning CI."
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Finite does not mean physically or computationally valid for a photometric uncertainty; the current feature contract requires magerr > 0.",
+      "A raw-preserving diagnostic QC must distinguish zero and negative uncertainty instead of accepting both.",
+      "The diagnostic result must not be interpreted as a production-approved model-input selection policy.",
+      "A source or QC diagnostic is not evidence that a labelled cohort, model or scientific release gate has passed."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Run exact-head CI after adding the lifecycle record.",
+      "Verify the zero-magerr regression test and full Test Suite.",
+      "Verify the raw epoch input remains unchanged.",
+      "Keep the diagnostic policy status unchanged and do not promote it to production QC."
+    ],
+    "evidence": []
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Keep the v0.2.0 scientific baseline, feature schema and model artifacts unchanged.",
+    "Do not change source data, delete epochs or alter the raw DR24 payload.",
+    "Do not treat this diagnostic QC rule as approved production model QC.",
+    "Do not mark any Preview 6 worksheet claim PASS from this focused correction.",
+    "Do not merge or publish until the Project Owner authorizes it and all required checks pass."
+  ]
+}
