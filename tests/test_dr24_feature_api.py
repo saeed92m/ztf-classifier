@@ -33,7 +33,7 @@ class FakeDR24ObservationService:
                 "mag": 19.0 + 0.2 * np.sin(2.0 * np.pi * index / 10.0),
                 "magerr": 0.05,
                 "clrcoeff": 0.1,
-                "catflags": 0,
+                "catflags": 1 if index == 0 else 0,
             }
             for index in range(40)
         ]
@@ -62,7 +62,7 @@ class FakeDR24ObservationService:
                 "limitations": [
                     "Raw acquisition only; no production feature normalization.",
                     "HMJD is not relabeled as MJD.",
-                    "No color correction or catflags selection is applied.",
+                    "At acquisition, no catflags mask is applied; any feature-analysis quality selection is reported separately in feature diagnostics. No color correction is applied.",
                     "No physical-source identity is inferred across OIDs.",
                     "Missing OIDs are reported and are not replaced by another source.",
                 ],
@@ -96,9 +96,9 @@ def test_dr24_feature_endpoint_runs_source_native_analysis_without_model() -> No
     assert payload["objectid"] == 12345
     assert payload["filterid"] == 1
     assert payload["raw_epoch_count"] == 40
-    assert payload["selected_epoch_count"] == 40
+    assert payload["selected_epoch_count"] == 39
     assert payload["feature_schema_version"] == "ztf-dr24-native-feature-v1"
-    assert payload["features"]["g_n_obs"] == 40.0
+    assert payload["features"]["g_n_obs"] == 39.0
     assert payload["features"]["r_n_obs"] is None
     assert payload["classification_status"] == "NOT_EVALUATED"
     assert payload["runtime_provenance"]["python_version"]
@@ -113,7 +113,11 @@ def test_dr24_feature_endpoint_runs_source_native_analysis_without_model() -> No
     assert payload["diagnostics"]["quality_definition"] == "catflags == 0"
     assert payload["diagnostics"]["grouping_applied"] is False
     assert (
-        "No color correction or catflags selection is applied"
+        "At acquisition, no catflags mask is applied"
+        in payload["observation_provenance"]["limitations"][2]
+    )
+    assert (
+        "feature-analysis quality selection is reported separately"
         in payload["observation_provenance"]["limitations"][2]
     )
     assert len(payload["feature_provenance"]["input_observation_sha256"]) == 64
