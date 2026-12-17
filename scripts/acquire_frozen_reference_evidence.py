@@ -7,10 +7,14 @@ ALeRCE/VizieR services. Large archives are never committed to Git.
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
+import io
 import json
 import tarfile
 import zipfile
+from collections import Counter
+from contextlib import contextmanager
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -68,6 +72,147 @@ def _members(path: Path, archive_type: str) -> list[str]:
         return archive.getnames()
 
 
+
+@contextmanager
+def _open_member(path: Path, archive_type: str, member_name: str):
+    """Open one archive member as a byte stream without extracting it."""
+    if archive_type == "zip":
+        with zipfile.ZipFile(path) as archive:
+            with archive.open(member_name) as stream:
+                yield stream
+        return
+    if archive_type == "tar.gz":
+        with tarfile.open(path, "r:gz") as archive:
+            member = archive.getmember(member_name)
+            stream = archive.extractfile(member)
+            if stream is None:
+                raise RuntimeError(f"archive member is not a regular file: {member_name}")
+            with stream:
+                yield stream
+        return
+    raise ValueError(f"unsupported archive type: {archive_type}")
+
+
+def _summarize_csv_member(
+    archive_path: Path,
+    archive_type: str,
+    member_name: str,
+) -> tuple[dict[str, object], set[str] | None]:
+    """Record member hash, CSV schema, row counts, IDs and label counts."""
+    digest = hashlib.sha256()
+    member_bytes = 0
+    with _open_member(archive_path, archive_type, member_name) as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+            member_bytes += len(chunk)
+
+    with _open_member(archive_path, archive_type, member_name) as stream:
+        text_stream = io.TextIOWrapper(stream, encoding="utf-8-sig", newline="")
+        reader = csv.DictReader(text_stream)
+        columns = list(reader.fieldnames or [])
+        normalized_columns = {column.strip().lower(): column for column in columns}
+        id_column = next(
+            (
+                normalized_columns[name]
+                for name in (
+                    "oid", "object_id", "objectid", "ztf_id",
+                    "ztfid", "source_id", "sourceid", "id",
+                )
+                if name in normalized_columns
+            ),
+            None,
+        )
+        label_column = next(
+            (
+                normalized_columns[name]
+                for name in (
+                    "class_name", "class", "label", "class_label",
+                    "classlabel", "lc_class", "type", "target",
+                )
+                if name in normalized_columns
+            ),
+            None,
+        )
+
+        row_count = 0
+        missing_id_count = 0
+        duplicate_id_count = 0
+        missing_label_count = 0
+        identifiers: set[str] | None = set() if id_column else None
+        labels: Counter[str] = Counter()
+        for row in reader:
+            row_count += 1
+            if id_column and identifiers is not None:
+                identifier = (row.get(id_column) or "").strip()
+                if not identifier:
+                    missing_id_count += 1
+                elif identifier in identifiers:
+                    duplicate_id_count += 1
+                else:
+                    identifiers.add(identifier)
+            if label_column:
+                label = (row.get(label_column) or "").strip()
+                if label:
+                    labels[label] += 1
+                else:
+                    missing_label_count += 1
+
+    summary: dict[str, object] = {
+        "member_sha256": digest.hexdigest(),
+        "member_bytes": member_bytes,
+        "row_count": row_count,
+        "columns": columns,
+        "id_column": id_column,
+        "unique_id_count": len(identifiers) if identifiers is not None else None,
+        "duplicate_id_count": duplicate_id_count if identifiers is not None else None,
+        "missing_id_count": missing_id_count if identifiers is not None else None,
+        "label_column": label_column,
+        "label_counts": dict(sorted(labels.items())),
+        "missing_label_count": missing_label_count if label_column else None,
+    }
+    return summary, identifiers
+
+
+def _summarize_required_members(
+    archive_path: Path,
+    archive_type: str,
+    members: list[str],
+    required_members: set[str],
+) -> tuple[dict[str, dict[str, object]], dict[str, int]]:
+    """Summarize required CSV members and calculate exact object-ID overlaps."""
+    if not required_members:
+        return {}, {}
+
+    member_paths: dict[str, str] = {}
+    for member_path in members:
+        basename = Path(member_path).name
+        if basename not in required_members:
+            continue
+        if basename in member_paths:
+            raise RuntimeError(f"duplicate archive member basename: {basename}")
+        member_paths[basename] = member_path
+
+    summaries: dict[str, dict[str, object]] = {}
+    identifier_sets: dict[str, set[str]] = {}
+    for basename in sorted(required_members):
+        summary, identifiers = _summarize_csv_member(
+            archive_path,
+            archive_type,
+            member_paths[basename],
+        )
+        summaries[basename] = summary
+        if identifiers is not None:
+            identifier_sets[basename] = identifiers
+
+    overlaps: dict[str, int] = {}
+    names = sorted(identifier_sets)
+    for index, left in enumerate(names):
+        for right in names[index + 1 :]:
+            overlaps[f"{left}::{right}"] = len(
+                identifier_sets[left] & identifier_sets[right]
+            )
+    return summaries, overlaps
+
 def _download_verified(source: dict, archive: Path, benchmark_id: str) -> str:
     """Download to a temporary file and retry once if transport bytes fail MD5."""
     if archive.exists():
@@ -114,6 +259,12 @@ def acquire(benchmark_id: str, output: Path) -> Path:
             f"{benchmark_id}: required archive members are missing: {missing}"
         )
 
+    member_summaries, id_overlaps = _summarize_required_members(
+        archive,
+        source["archive_type"],
+        members,
+        set(source["required_members"]),
+    )
     manifest = {
         "benchmark_id": benchmark_id,
         "source_url": source["url"].split("?")[0],
@@ -123,6 +274,13 @@ def acquire(benchmark_id: str, output: Path) -> Path:
         "member_count": len(members),
         "required_members": sorted(source["required_members"]),
         "members": sorted(members),
+        "member_summaries": member_summaries,
+        "id_overlaps": id_overlaps,
+        "scientific_interpretation": (
+            "Archive hashes, schemas, row counts, ID overlaps and label counts are "
+            "source-provenance diagnostics. ALeRCE classifier labels are reference "
+            "outputs, not independent astrophysical ground truth."
+        ),
     }
     manifest_path = output / "evidence_manifest.json"
     manifest_path.write_text(

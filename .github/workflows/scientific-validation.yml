@@ -135,7 +135,26 @@ jobs:
           for k in ("benchmark_id","source_url","archive","md5","sha256","member_count"):
               if not x.get(k):
                   raise SystemExit(f"missing evidence field: {k}")
-          print(json.dumps({k:x[k] for k in ("benchmark_id","archive","md5","sha256","member_count")}, indent=2))
+          if x["benchmark_id"] == "alerce_reference_frozen_20200609":
+              summaries = x.get("member_summaries")
+              required = set(x.get("required_members", []))
+              if not isinstance(summaries, dict) or set(summaries) != required:
+                  raise SystemExit("frozen reference member summaries are incomplete")
+              for name, summary in summaries.items():
+                  for key in ("member_sha256", "member_bytes", "row_count", "columns"):
+                      if key not in summary:
+                          raise SystemExit(f"{name}: missing member summary field {key}")
+                  if not summary["columns"]:
+                      raise SystemExit(f"{name}: CSV header is missing")
+              print(json.dumps({
+                  "benchmark_id": x["benchmark_id"],
+                  "archive": x["archive"],
+                  "md5": x["md5"],
+                  "sha256": x["sha256"],
+                  "member_count": x["member_count"],
+                  "member_summaries": summaries,
+                  "id_overlaps": x.get("id_overlaps", {}),
+              }, indent=2))
           PY
 
       - name: Remove large source archive before artifact upload
