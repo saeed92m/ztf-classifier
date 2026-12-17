@@ -7,7 +7,7 @@ A CPU-first Astronomical Data Analysis & Discovery Platform for Zwicky Transient
 **Python package:** v1.0.1 (published and immutable).  
 **Latest desktop pre-release:** `desktop-v0.1.0-preview.5` (2026-11-27).  
 **Preview 6:** **NO-GO for stable release and Park acceptance** as of 2026-12-17. All 15 worksheet claims remain in scope; the current evidence manifest has no accepted PASS evidence for any claim.  
-**Main:** `48190b507bfb53b9d47104ae93ff874d9d17dff9`. PR #421 and #422 are merged. Post-merge Product Scope, CodeQL and Workbench UI Contract checks passed; the main test suite was still running at the latest audit snapshot. The Scientific Validation contract passed, but all source-backed jobs were skipped.  
+**Main:** `48190b507bfb53b9d47104ae93ff874d9d17dff9`. PR #421 and #422 are merged. Post-merge Product Scope, CodeQL and Workbench UI Contract checks passed. Main CI format, lint, lifecycle, Test Suite, Runtime Smoke Tests and Build & Verify Package passed; Dependency Audit was still running at the follow-up check. The Scientific Validation contract passed, but all source-backed jobs were skipped.  
 **Scientific boundary:** DR24-native 56-slot features are experimental and separate from the frozen v0.2.0 42-feature baseline. Classification remains `NOT_EVALUATED` on the DR24-native workflow. No approved Preview 6 labelled cohort or independently validated model is available.  
 **Latest readiness audit:** [Preview 6 readiness audit — 2026-12-17](docs/acceptance/PREVIEW6_READINESS_AUDIT_2026-12-17.md).
 
