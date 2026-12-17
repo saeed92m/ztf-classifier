@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "preview6-dr24-stratified90-full-lightcurve-qc-20261218",
+  "objective": "Provide a reproducible, bounded full-lightcurve acquisition and diagnostic QC workflow for the pinned 90-source, 129-OID DR24 sample.",
+  "scope": "Add a fixed sample manifest, resumable per-OID retrieval/QC script, pinned optional dependencies, workflow automation and regression tests. This is a diagnostic sample only; it is not an approved labelled training cohort and does not change scientific release criteria.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "GitHub Issue #253 and prior DR24 acquisition diagnostics",
+      "status": "VERIFIED",
+      "detail": "A prior 200-OID live acquisition took approximately 91 minutes. The project requires resumable retrieval, per-object provenance and explicit limits; no arbitrary minimum sample-size gate is imposed."
+    },
+    {
+      "source": "Main revision 175ce097f19174160bfd6a670973f227b18667cd",
+      "status": "VERIFIED",
+      "detail": "Current main contains the DR24 lightcurve payload adapter and source contracts, but not the complete pinned stratified-90 full-lightcurve QC workflow."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "ci/heavy/dr24-lightcurve/recheck-main-20261218",
+    "revision": "56b7e732e2b1f608fdaf67406962748dae98b618",
+    "base_revision": "175ce097f19174160bfd6a670973f227b18667cd",
+    "scientific_baseline": "v0.2.0 preserved; no model, dataset labels, taxonomy, class order, feature schema, threshold or scientific acceptance criterion changed.",
+    "acceptance_basis": "Submitted worksheet AP-02-140503 unchanged; WKS-01–WKS-15 remain traceability aliases.",
+    "raw_data_mutation": false,
+    "paid_resource_use": false
+  },
+  "expected_improvement": [
+    "Pin the 90-source / 129-OID diagnostic sample and its provenance in the repository.",
+    "Retrieve full DR24 lightcurves in bounded, resumable batches.",
+    "Preserve raw per-OID payloads, response hashes, row counts and retrieval status.",
+    "Calculate explicit photometric and quality-control summaries without silently changing HMJD semantics.",
+    "Use a 120-minute job timeout based on prior long-running retrieval evidence.",
+    "Allow main-branch execution only with the explicit [dr24-full-lightcurve-qc] commit marker."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The full-lightcurve acquisition and QC workflow is still running; no numerical results have been accepted."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "Exact-head contract tests and acquisition are pending."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "This sample is a diagnostic subset and does not establish full-catalog coverage."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "The sample manifest and workflow are pinned; exact-head artifact and checkpoint/restore evidence are pending."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "The sample does not provide independent labels or approve a training cohort."
+      }
+    },
+    "trade_off": "The workflow is bounded and resumable, but it is not a full DR24 survey ingestion or labelled benchmark."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "candidate_revision": "56b7e732e2b1f608fdaf67406962748dae98b618",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Pinned sample, acquisition script, contract tests and workflow are present on the dedicated branch.",
+      "The contract-test job passed on an earlier code revision before the final workflow-trigger refinement.",
+      "The full-lightcurve acquisition is still running; exact-head workflow evidence and artifact hashes are pending."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The previous project main line did not contain the complete pinned 90-source / 129-OID full-lightcurve QC workflow.",
+      "The earlier acquisition experience showed that a short timeout can terminate a legitimate long-running retrieval."
+    ],
+    "correction": "Add a reproducible sample manifest, resumable acquisition script, regression tests and an explicit main-branch trigger. Set the job timeout to 120 minutes and prevent accidental cancellation of the active run."
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "OID-level samples do not prove physical-source identity; the diagnostic workflow must preserve the distinction.",
+      "A successful lightcurve download is not independent class validation or training-cohort approval.",
+      "The full-lightcurve run must retain per-object provenance and QC outputs."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "evidence": [
+      "The bounded workflow contract tests passed in run 50170283708 on the dedicated branch.",
+      "Full-lightcurve acquisition remains in progress."
+    ],
+    "open_blockers": [
+      "Await completion of the 129-OID full-lightcurve acquisition.",
+      "Verify per-OID payload hashes, QC summaries, checkpoint/restore and exact-main execution.",
+      "Await exact-head CI and Product Scope Audit on the final PR revision."
+    ]
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "This is a diagnostic DR24 sample, not a labelled training cohort.",
+    "Do not infer physical-source identity from one OID.",
+    "Do not convert HMJD to MJD without an explicit, validated transformation.",
+    "Do not accept any WKS claim from source reachability or bounded retrieval alone."
+  ]
+}
