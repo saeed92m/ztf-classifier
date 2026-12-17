@@ -16,7 +16,7 @@ permissions:
 
 concurrency:
   group: dr24-stratified90-full-lightcurve-qc
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   contract-tests:
@@ -41,7 +41,7 @@ jobs:
     name: Retrieve pinned DR24 light curves and calculate QC diagnostics
     needs: contract-tests
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
