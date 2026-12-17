@@ -1,6 +1,6 @@
 # ZTF Classifier — Preview 6 Park Demonstrator Readiness Brief
 
-- **Date:** 2026-12-16
+- **Date:** 2026-12-17
 - **Worksheet:** AP-02-140503, submitted 10-page application worksheet
 - **Release profile:** `FULL_WORKSHEET_DEMONSTRATOR`
 - **Product candidate:** Windows Desktop `0.1.0-preview.6`
@@ -8,6 +8,14 @@
 - **Purpose:** Evidence-based status for project-owner and Park preparation. This is not an acceptance certificate and does not claim that the 15 worksheet items are complete.
 
 ## 1. Executive status
+
+## Post-merge status — 2026-12-17
+
+The current main commit is `48190b507bfb53b9d47104ae93ff874d9d17dff9`. PR #421 and PR #422 are merged. Exact-main Format Check, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke, Product Scope Audit, CodeQL and DR24 Batch Workbench UI Contract passed. The exact-main package-build job was still in progress at the last inspection. Scientific Validation passed only its benchmark/lifecycle contract; source-backed acquisition and immutable-reference jobs were skipped. Skipped jobs are NOT RUN, not PASS.
+
+The most recent Windows build with a live DR24 smoke is run [49747410369](https://github.com/saeed92m/ztf-classifier/actions/runs/49747410369) on the parent commit `f49b06ea78dbbf0be5246ccc769bf0f9c1c7c2cc`, before #421/#422. It passed hosted Windows packaging, install, launch, installed GUI smoke and uninstall. It retrieved three pinned OIDs and 417 epochs with matching payload hashes, ran feature extraction, and kept classification `NOT_EVALUATED`. The installer is unsigned/checksummed; publication was skipped. This is not a Windows artifact built from the current main commit and not a clean Park-machine test.
+
+PR #421 corrected the experimental diagnostic's treatment of `magerr=0`; PR #422 clarified that raw acquisition preserves flagged epochs and `strict_clean` is a feature-analysis policy. These changes do not approve production QC or satisfy a WKS item by themselves.
 
 The repository contains a Windows desktop candidate, a WebView2 GUI, API and batch infrastructure, DR24 acquisition and feature-analysis components, and reporting/export functions. On 2026-12-16, the previous PR merge ref `7dca50dac4e739ecfef5498929b2ea544a1f0abc` passed Windows build, frozen self-test, WebView2 GUI smoke, manual generation, installer build, silent install, launch and uninstall in workflow [49743508314](https://github.com/saeed92m/ztf-classifier/actions/runs/49743508314). The live DR24 smoke and artifact upload were skipped because this was a pull-request run. The build manifest recorded `UNSIGNED_CHECKSUMMED`. That run predates this revised Park brief and is not the final main-branch candidate. The current PR head is undergoing a new exact-head CI and Windows build.
 
@@ -40,7 +48,7 @@ All 15 items remain in scope. A status of PARTIAL or BLOCKED is not a pass.
 |---|---|---|---|
 | WKS-01 | Public ZTF DR24 light-curve ingestion | **PARTIAL** | Bounded real-data acquisition and exact checkpoint restoration passed. Same-commit Windows live smoke and complete installed-app ingestion evidence are still required. |
 | WKS-02 | Traceable data management and labelled public data | **BLOCKED** | No rights-reviewed, identity-adjudicated labelled cohort is approved for training. ALeRCE labels remain weak/reference labels, not independent ground truth. |
-| WKS-03 | Preprocessing and quality control | **PARTIAL** | DR24 QC policies and tests exist. Full provenance, rejection accounting and end-to-end evidence in the installed product remain incomplete. |
+| WKS-03 | Preprocessing and quality control | **PARTIAL** | PR #421 rejects zero photometric uncertainty in the experimental diagnostic; PR #422 preserves raw flagged epochs and applies strict_clean only to feature analysis (40 raw / 39 selected in a regression fixture). Broad source-backed QC, full rejection accounting and installed end-to-end evidence remain incomplete. |
 | WKS-04 | Scientific feature engineering | **PARTIAL** | DR24-native feature extraction exists. Full numerical reference, schema, provenance and persisted-run acceptance evidence remain incomplete. |
 | WKS-05 | XGBoost/LightGBM classification and initial evaluation | **BLOCKED** | No approved labelled cohort and no verified loadable production model artifact. The required model comparison and installed inference workflow are not demonstrated. |
 | WKS-06 | Calibrated confidence and uncertainty | **BLOCKED** | Historical calibration reports exist, but the accepted model/cohort/calibration artifact chain and installed-product behavior are not verified. |
