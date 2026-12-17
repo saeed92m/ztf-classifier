@@ -18,7 +18,7 @@
   "baseline": {
     "repository": "saeed92m/ztf-classifier",
     "branch": "fix/retire-cpvs-from-active-preview6-gate-20261217",
-    "revision": "1c33fb0c9a87be8095c1eb1c082c926d4e9d74e9",
+    "revision": "3428f43c23105d24890bc9a8d6c753a1def62562",
     "base_revision": "48190b507bfb53b9d47104ae93ff874d9d17dff9",
     "scientific_baseline": "v0.2.0 preserved; no model, dataset, taxonomy, class order, feature schema, threshold, or scientific acceptance criterion changed.",
     "acceptance_basis": "Submitted worksheet AP-02-140503 unchanged; WKS-01–WKS-15 remain internal traceability aliases.",
@@ -58,12 +58,15 @@
     "trade_off": "The active Preview 6 gate and UI stop surfacing a retired research track. Historical evidence remains available in the repository archive."
   },
   "validation": {
-    "status": "NOT_VERIFIED",
+    "status": "SCOPE_CORRECTION_VERIFIED",
+    "candidate_revision": "3428f43c23105d24890bc9a8d6c753a1def62562",
     "scientific_gate_affected": false,
     "evidence": [
-      "Owner scope lock is recorded in Issue #158 comment #7662947931.",
+      "Owner scope lock is recorded in GitHub Issue #158 comment #7662947931.",
       "Exact-main source inspection found active CPVS fields in gate.py, API schema/serialization, Workbench markup and regression tests.",
-      "Exact-head CI and scientific contract tests are pending."
+      "Exact-head CI completed successfully: CI Gate, Format, Lint, Test Suite, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and Cumulative Lifecycle Gate.",
+      "Exact-head CodeQL, Product Scope Audit, deterministic offline Workbench browser contract and Scientific Validation contract passed.",
+      "The source-backed DR24/ALeRCE acquisition, immutable historical ALeRCE verification and source provenance/scientific readiness jobs were skipped. They remain unverified and are not represented as passing."
     ]
   },
   "failure_analysis": {
@@ -83,16 +86,20 @@
     ]
   },
   "regression": {
-    "status": "NOT_VERIFIED",
+    "status": "PASS_FOR_SCOPE_REGRESSION",
     "evidence": [
-      "Regression assertions have been updated but have not yet run on the exact candidate head."
+      "Exact-head CI test suite passed at 3428f43c23105d24890bc9a8d6c753a1def62562.",
+      "Exact-head Scientific Validation contract passed.",
+      "Exact-head Product Scope Audit passed.",
+      "Exact-head deterministic offline Workbench browser contract passed.",
+      "Regression assertions cover the active gate and API response; CPVS historical research artifacts remain preserved."
     ],
     "open_blockers": [
-      "Exact-head CI, Product Scope Audit, CodeQL and Scientific Validation contract must pass.",
-      "No WKS claim is upgraded by this change."
+      "No Preview 6 worksheet claim is upgraded by this scope correction.",
+      "Source-backed DR24 and immutable-reference validation remain unexecuted."
     ]
   },
-  "decision": "REVISE",
+  "decision": "ACCEPT_SCOPE_CORRECTION_ONLY",
   "knowledge_carried_forward": [
     "Do not reopen or count the retired CPVS membership reconstruction in Preview 6.",
     "Preserve all historical CPVS research artifacts and source adapters.",
