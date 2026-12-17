@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 import hashlib
-import json
 import io
-import zipfile
+import json
 import tarfile
+import zipfile
 
 from scripts import acquire_frozen_reference_evidence as evidence
 
