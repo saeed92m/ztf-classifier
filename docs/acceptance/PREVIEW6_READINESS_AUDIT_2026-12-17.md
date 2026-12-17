@@ -38,7 +38,7 @@ ALeRCE labels are reference-system labels, not independent astrophysical ground 
 |---|---|---|
 | WKS-01 DR24 ingestion | PARTIAL | Bounded live DR24 retrieval and checkpoint/restore evidence exists. It is not evidence from the exact installed Preview 6 release. Reads across live batches were not atomic. The DR24 adapter is still separate from the default application observation path; Issue #253 remains open. |
 | WKS-02 labelled data and provenance | NOT VERIFIED / BLOCKED | No cohort is approved for training. ALeRCE and LEAVES audits provide useful source/label evidence, but rights, taxonomy, source identity, ambiguity, feature semantics and leakage-safe splits are not all closed. StarEmbed has unresolved source lineage and rights. |
-| WKS-03 preprocessing and QC | PARTIAL | QC and regression tests exist. PR #421 now rejects zero magnitude error in the diagnostic QC path. This does not approve a production QC policy or a scientific selection mask. |
+| WKS-03 preprocessing and QC | PARTIAL | PR #421 rejects zero magnitude error in the experimental diagnostic QC path. PR #422 preserves raw epochs and separates raw acquisition from feature-level strict_clean selection (40 raw / 39 selected in a regression fixture). Neither change approves production QC or broad source-backed validation. |
 | WKS-04 feature engineering | PARTIAL | DR24-native feature extraction runs on bounded examples. The 56-slot schema is experimental. Cross-environment feature hash drift remains open in Issue #407; root cause is not established. |
 | WKS-05 XGBoost/LightGBM | BLOCKED | A group-aware engine exists in open PR #367, with synthetic-only tests. StarEmbed experiments are not an approved cohort or Preview 6 model. No accepted-cohort training and evaluation is available. |
 | WKS-06 calibration and uncertainty | NOT VERIFIED | No Preview 6 calibration artifact and report tied to an approved model and untouched evaluation cohort. Existing v0.2 components do not prove DR24 model calibration. |
@@ -49,7 +49,7 @@ ALeRCE labels are reference-system labels, not independent astrophysical ground 
 | WKS-11 Windows application | PARTIAL | Hosted Windows build, WebView2 smoke, and install/launch/uninstall evidence exists on earlier candidate heads. A clean target-machine test of the exact post-merge candidate and the full scientific workflow is not recorded. |
 | WKS-12 API and batch | PARTIAL | API/runtime and bounded batch contracts exist. The accepted DR24 → approved cohort → inference workflow is not integrated across GUI, API and batch. |
 | WKS-13 reports and exports | PARTIAL | Raw acquisition and feature-report infrastructure exists. There is no reproducible full report from an accepted model, uncertainty layer, anomaly method and independent evaluation. |
-| WKS-14 four-phase plan | INCOMPLETE | A draft documentary crosswalk exists in PR #420. It needs owner review and must preserve the worksheet's blank month grid. Do not invent phase start/end months. |
+| WKS-14 four-phase plan | INCOMPLETE | A draft [submitted phase-to-evidence crosswalk](PREVIEW6_PHASE_TO_EVIDENCE_CROSSWALK.md) is included in the documentation update and still needs owner review. It preserves the worksheet's blank month grid. Do not invent phase start/end months. |
 | WKS-15 documentation and commercialization | PARTIAL | Documentation exists but is stale in places. Proprietary ownership is approved; written Park evaluation terms and a complete third-party rights review are not complete. |
 
 The evidence manifest `docs/acceptance/PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json` was last reviewed 2026-12-16. Its accepted `evidence` list is empty for WKS-01 through WKS-15. It is a scope manifest, not proof of completion.
@@ -112,13 +112,11 @@ Do not publish Preview 6 until the exact candidate has passed all applicable gat
 
 ## 5. CPVS discrepancy — scope and scientific status
 
-Issue [#170](https://github.com/saeed92m/ztf-classifier/issues/170) was closed on 2026-12-16 with a `not_planned` disposition under the latest owner scope decision. **Closure does not mean scientific resolution.** The retained audit still records the historical counts: 781,602 parent rows, 730,184 published reference IDs, 741,786 reconstructed candidates, 11,602 candidate-only IDs, and zero published-only IDs. The 11,602-object root cause remains NOT PROVEN.
+Issue [#170](https://github.com/saeed92m/ztf-classifier/issues/170) was reopened on 2026-12-17 under the current project directive, superseding its earlier `not_planned` closure. Root cause remains **NOT PROVEN**.
 
-The submitted worksheet §2-10 contains a requirement to follow this discrepancy until its cause is determined. A later owner scope directive recorded in Issue #158 says that this separate historical research track is superseded and is not an active Preview 6 task or denominator. Keep both facts visible:
-- For current Preview 6 scheduling, follow the latest owner scope directive and do not restart the retired research track.
-- For scientific integrity and handover, preserve the discrepancy as unresolved. Do not say it was fixed, explained, or scientifically cleared.
+The previously reported values (781,602 parent rows; 730,184 published IDs; 741,786 candidates; 11,602 candidate-only IDs; zero published-only IDs) are historical and were not re-derived in this checkpoint. Reverify pinned source archives, version, hashes, schemas, parsing and normalization, duplicate handling, grouping and selection semantics. Required work includes complete object-level provenance; reproducible 100-object and fixed 1,000-object diagnostics including members and non-members; explicit false-positive/false-negative accounting against a documented published-membership definition; and full comparison when feasible. Do not tune any selector to force the expected cardinality.
 
-The original worksheet must remain unchanged. The owner should be prepared to explain this scope interpretation to the Park if asked.
+This is an active scientific-validation blocker but remains a separate workstream from the immediate DR24 desktop demonstration. Do not change production selectors, filters, thresholds, training data or v0.2.0 artifacts to make the counts agree. Do not start a large archive acquisition until its size, compute budget and plan are reviewed. The original worksheet remains unchanged.
 
 ## 6. Role-based think-tank review
 
@@ -145,7 +143,7 @@ This is an internal, simulated review from 16 specialist perspectives. It is not
 
 ## 7. Critical execution order
 
-1. **Stabilize main:** wait for CI run 50013512270 to finish. Investigate any failure; do not lower test or scientific requirements.
+1. **Stabilize main:** exact-main CI run 50013512270 passed all eight jobs. Preserve the result; investigate any later failure without lowering test or scientific requirements.
 2. **Build a fresh Windows candidate:** build from the exact current main commit after CI is green. The manifest must state the full worksheet scope. Preserve installer hash, commit SHA, dependency lock, self-test and install/uninstall logs. Do not publish it yet.
 3. **Verify the installed primary path:** on the owner's Windows machine, install the exact candidate; retrieve a fixed, owner-approved set of real DR24 OIDs; record source, release, query, OID, filter, field, raw payload hashes, epoch counts, QC reasons and feature schema/hash; repeat the same request and verify cache reuse and no silent source fallback.
 4. **Resolve WKS-04 reproducibility:** reproduce Issue #407 Finding A on the same pinned input in the exact Windows and Linux environments. Export full-precision values and package versions. Identify fields that cause hash drift. Do not round values or change scientific tolerances to force equality.
