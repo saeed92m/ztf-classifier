@@ -358,7 +358,9 @@ def create_app(
     app.state.application_service = service
     source_probe_run_lock = Lock()
     source_probe_state_lock = Lock()
-    source_probe_status_path = api_settings.scientific_evidence_dir / "source_probe_status.json"
+    source_probe_status_path = (
+        api_settings.scientific_evidence_dir / "source_probe_status.json"
+    )
 
     def _persist_source_probe_state(state: dict[str, Any]) -> None:
         source_probe_status_path.parent.mkdir(parents=True, exist_ok=True)
@@ -392,8 +394,13 @@ def create_app(
                 "error_code": "invalid_source_probe_status",
             }
         allowed = {
-            "NOT_RUN", "QUEUED", "RUNNING", "SUCCEEDED", "FAILED",
-            "INTERRUPTED", "INVALID_EVIDENCE",
+            "NOT_RUN",
+            "QUEUED",
+            "RUNNING",
+            "SUCCEEDED",
+            "FAILED",
+            "INTERRUPTED",
+            "INVALID_EVIDENCE",
         }
         if not isinstance(loaded, dict) or loaded.get("status") not in allowed:
             return {
@@ -1134,7 +1141,9 @@ def create_app(
             from ztf_classifier.validation.source_probe import run as run_source_probe
 
             report = run_source_probe(output_path)
-            if not isinstance(report, dict) or not isinstance(report.get("sources"), list):
+            if not isinstance(report, dict) or not isinstance(
+                report.get("sources"), list
+            ):
                 raise TypeError("source probe returned an invalid report")
             with source_probe_state_lock:
                 source_probe_state.update(
