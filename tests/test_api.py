@@ -704,7 +704,9 @@ def test_scientific_validation_dashboard_is_fail_closed(tmp_path: Path) -> None:
     assert payload["blockers"]
     assert "external_reproduction" not in payload
     assert "external_blockers" not in payload
-    assert all("ztf_periodic_" not in item["benchmark_id"] for item in payload["benchmarks"])
+    assert all(
+        "ztf_periodic_" not in item["benchmark_id"] for item in payload["benchmarks"]
+    )
 
 
 def test_application_settings_are_persisted_and_validated(tmp_path: Path) -> None:
