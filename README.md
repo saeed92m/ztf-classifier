@@ -359,7 +359,7 @@ The project is evolving from a classifier-centered research pipeline into an **A
 
 A benchmark is evidence about this system; it is not the system's architecture.
 
-### Current CPVS reconstruction finding
+### Historical CPVS reconstruction snapshot — NOT REVERIFIED 2026-12-17
 
 | Population | Objects |
 |---|---:|
@@ -371,7 +371,7 @@ A benchmark is evidence about this system; it is not the system's architecture.
 | Candidate-only | 11,602 |
 | Duplicate / unmapped published names | 0 / 0 |
 
-The Seq-based heavy run [#38121913146](https://github.com/saeed92m/ztf-classifier/actions/runs/38121913146) has completed derivation and an independent membership audit. All 730,184 published names map to actual Table2 Seq/SourceID values; the candidate set contains all published objects but 11,602 additional objects, so exact reconstruction remains **UNRESOLVED**. Earlier metrics 725,101 / 16,686 / 5,083 were invalid because they mapped names to row ordinals. The official CPVS ReadMe defines Table2 `Seq` at bytes 24–29 as the internal source identifier used by the lightcurve attachments. Source: https://cdsarc.cds.unistra.fr/viz-bin/ReadMe/J/ApJS/249/18?format=html&tex=true
+The following counts are historical outputs from the cited run, not values re-derived in the 2026-12-17 audit. Issue #170 is open for source-backed re-verification. The Seq-based heavy run [#38121913146](https://github.com/saeed92m/ztf-classifier/actions/runs/38121913146) completed derivation and an independent membership audit. All 730,184 published names map to actual Table2 Seq/SourceID values; the candidate set contains all published objects but 11,602 additional objects, so exact reconstruction remains **UNRESOLVED**. Earlier metrics 725,101 / 16,686 / 5,083 were invalid because they mapped names to row ordinals. The official CPVS ReadMe defines Table2 `Seq` at bytes 24–29 as the internal source identifier used by the lightcurve attachments. Source: https://cdsarc.cds.unistra.fr/viz-bin/ReadMe/J/ApJS/249/18?format=html&tex=true
 
 No threshold or predicate is to be introduced solely to force the candidate cardinality to 730,184 without independent scientific evidence.
 
