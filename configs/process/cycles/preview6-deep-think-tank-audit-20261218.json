@@ -42,22 +42,25 @@
     }
   ],
   "measurement": {
-    "correctness": {
-      "status": "NOT_MEASURED",
-      "reason": "No new scientific data/model execution was performed."
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "No new scientific data or model execution was performed; this cycle audited retained artifacts and source metadata."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "Artifact ZIP hashes were independently checked, but acquisition and training were not rerun."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "Workflow states and release contracts were inspected; no production reliability measurement was performed."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "No approved labelled cohort or independent model evaluation was created in this cycle."
+      }
     },
-    "reproducibility": {
-      "status": "PARTIAL_EVIDENCE",
-      "reason": "Existing workflow and model artifacts were independently downloaded and SHA-256 checked; acquisition and training were not rerun."
-    },
-    "reliability": {
-      "status": "PARTIAL_EVIDENCE",
-      "reason": "Engineering checks for PR #427/#428 were inspected; exact release workflow remains incomplete."
-    },
-    "scientific_validity": {
-      "status": "BLOCKED",
-      "reason": "No approved Preview 6 labelled cohort or independent model evaluation."
-    }
+    "trade_off": "The audit records partial evidence and unresolved rights/identity issues. It does not convert exploratory artifacts into acceptance evidence."
   },
   "validation": {
     "status": "REVIEW_RECORDED",
@@ -113,11 +116,13 @@
     ]
   },
   "regression": {
-    "status": "NOT_APPLICABLE",
+    "status": "NOT_VERIFIED",
     "open_blockers": [
-      "Documentation-only audit; no code or scientific behavior changed.",
-      "Any follow-up implementation requires its own tests and exact-head validation."
-    ]
+      "The documentation branch must pass exact-head formatting, lifecycle validation and CI before merge.",
+      "No scientific source code, raw data, model, baseline or release artifact was changed.",
+      "Preview 6 still has no approved labelled cohort or complete accepted end-to-end scientific workflow."
+    ],
+    "evidence": []
   },
   "decision": "REVISE",
   "knowledge_carried_forward": [
@@ -128,5 +133,12 @@
     "Require a successful source-backed Scientific Validation run on the exact main release SHA.",
     "Align release artifact names with the current workflow and require a generic approved labelled-cohort manifest, not a hard-coded dataset.",
     "Bind Windows Preview 6 publication to an explicit source-backed validation run and require evidence for all 15 WKS claims."
+  ],
+  "expected_improvement": [
+    "Complete an evidence-based 16-role review of the current Preview 6 worksheet, labelled-data sources, model experiments and release gates.",
+    "Independently verify retained workflow artifacts and record their hashes without claiming a new acquisition or training run.",
+    "Separate source rights, catalogue labels, model predictions and independent evaluation evidence.",
+    "Keep Preview 6 and Stable release gates fail-closed until all 15 worksheet claims have accepted evidence.",
+    "Update the active audit and README without changing scientific code, raw data, model artifacts or acceptance criteria."
   ]
 }
