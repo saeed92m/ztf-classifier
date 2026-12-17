@@ -81,13 +81,13 @@ Post-merge checks on main commit `48190b5...`:
 - CodeQL: PASS — run [50013512305](https://github.com/saeed92m/ztf-classifier/actions/runs/50013512305).
 - DR24 Batch Workbench UI Contract: PASS — run [50013512365](https://github.com/saeed92m/ztf-classifier/actions/runs/50013512365).
 - Scientific Validation workflow: completed; benchmark/lifecycle contract passed, but the three source-backed jobs were SKIPPED — run [50013512235](https://github.com/saeed92m/ztf-classifier/actions/runs/50013512235).
-- Main CI run [50013512270](https://github.com/saeed92m/ztf-classifier/actions/runs/50013512270): format, lint and lifecycle gate passed; Test Suite was still running at the audit snapshot. Do not report the complete main CI suite as passed until GitHub reports its final conclusion.
+- Main CI run [50013512270](https://github.com/saeed92m/ztf-classifier/actions/runs/50013512270): all eight jobs subsequently completed successfully — Format Check, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests, Build & Verify Package, Dependency Audit and CI Gate. This is engineering CI, not source-backed scientific validation.
 
 ### Open PRs requiring restraint
 
 | PR | State | Decision |
 |---|---|---|
-| #420 Workbench / scope alignment | Draft, open | Keep Draft. Its offline browser test uses a local fake report; source-backed checks and publication are skipped. Review its final exact-head run and the CPVS scope wording before merging. |
+| #420 Workbench / scope alignment | Draft, open, stale base | Do not merge as-is. It is based on old main, is non-mergeable after #421/#422, and removes CPVS scope/UI material contrary to the current project directive. Its local fake-report UI test does not provide source-backed validation. Any useful UI work must be rebased and separated from the CPVS change. |
 | #402 DR24 bounded acquisition | Draft, open | Do not merge as acceptance evidence until exact-head source-backed evidence and service integration are verified. |
 | #388 WKS-02 ALeRCE source identity audit | Draft, open | Useful audit tooling, but does not approve a cohort or physical-source identity. |
 | #389 WKS-02 source and rights register | Draft, open | Useful rights evidence, not cohort approval. |
