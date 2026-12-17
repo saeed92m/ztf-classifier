@@ -2,7 +2,7 @@
 Date: 2026-12-18
 Repository: saeed92m/ztf-classifier
 Audited main: 175ce097f19174160bfd6a670973f227b18667cd
-Acceptance: AP-02-140503, WKS-01–WKS-15, under Issue #158 owner scope lock
+Acceptance: AP-02-140503, WKS-01–WKS-15, under the current owner-approved scope.
 Decision: Preview 6 NO-GO; Stable NO-GO
 Review method: structured internal simulation of 16 expert roles, not an external 16-person panel.
 
@@ -13,8 +13,6 @@ The project has real engineering progress and useful research experiments. It do
 WKS-02 is the critical dependency: no labelled cohort has passed source, rights, lineage, taxonomy, physical-identity, ambiguity and leakage-safe split approval. Therefore a Preview 6 model cannot yet be accepted. Calibration, abstention, SHAP and independent model evaluation cannot be promoted from exploratory experiments to product claims.
 
 No WKS item is PASS in the inspected current acceptance manifest. A green CI job, skipped scientific job, installer build, UI, or documentation file is not scientific acceptance. WKS-14 is documentary-only.
-
-The retired external CPVS catalogue-membership reconstruction is excluded from active Preview 6 scope by the owner scope lock. Preserve historical evidence; do not count it as a Preview 6 blocker or claim it was scientifically resolved.
 
 ## 2. Current repository and exact evidence
 
@@ -152,15 +150,12 @@ Do not invent personal, legal, market or financial facts.
 Active Preview 6: unchanged worksheet, full functional Windows demonstrator, exact-release evidence, owner clean-machine test, Park handover and written distribution/rights review.
 
 Not active Preview 6:
-- Retired CPVS external reconstruction.
 - 100,000-light-curve volume as a separate gate.
 - CIN runtime implementation.
 - macOS/Linux desktop packaging.
 - GPU/NPU, heterogeneous compute or C++/Fortran/Rust rewrite.
 - Broad Rubin/LSST, TESS, Gaia or JWST adapters.
 - RAG, image CNNs, gamification and community network.
-
-Historical CPVS evidence remains archived. Exclusion from Preview 6 does not mean scientific resolution. Revisit only with a new owner-approved scope decision or separate research track.
 
 ## 10. Internal 16-role review
 
@@ -197,7 +192,7 @@ P0:
 1. WKS-02 source qualification: rights, lineage, taxonomy, identity, ambiguity, immutable manifest, conflict/exclusion ledger and split plan.
 2. WKS-01 DR24 app integration: actual installed app retrieval, native provenance and explicit failures.
 3. WKS-03/04: production QC and numerical feature validation; hashes and selection-bias report.
-4. WKS-414/427: operator-run evidence workflow, durable jobs and fail-closed missing-cohort state.
+4. Issue #414 / PR #427: operator-run evidence workflow, durable jobs and fail-closed missing-cohort state.
 5. WKS-05: XGBoost/LightGBM comparison on approved cohort with immutable split/model manifests.
 6. WKS-06/07: held-out calibration and measurable abstention.
 7. WKS-08: distinct anomaly method and independent evaluation.
@@ -248,9 +243,157 @@ Stable is a separate subsequent release decision. It needs its own release revie
 
 ## 15. Audit limitations
 
-This review used repository files, GitHub workflow metadata, issue/PR bodies and uploaded project documents available on 2026-12-18. It did not acquire new astronomy data, train a model, modify source code or publish a release. The 16-role review is simulated. Recheck current evidence before a release decision.
+This review used repository files, GitHub workflow metadata, issue/PR bodies, uploaded project documents and previously generated workflow artifacts available on 2026-12-18. It did not acquire new astronomy data, train a model, modify scientific source code or publish a release. Documentation was updated only. The 16-role review is simulated. Recheck current evidence before a release decision.
 
-## 16. Final verdict
+## 16. Supplemental verification of existing workflow artifacts
+
+### 16.1 Source-backed validation run
+
+Run [50169155546](https://github.com/saeed92m/ztf-classifier/actions/runs/50169155546) completed successfully with four successful jobs:
+
+- `scientific-validation`
+- `alerce-live-evidence`
+- `alerce-frozen-reference`
+- `source-provenance`
+
+The run used the exact code SHA `175ce097f19174160bfd6a670973f227b18667cd`, which was the audited main SHA. However, its branch was `ci/heavy/scientific-validation/recheck-main-20261218`, not `main`. The current package release workflow requires `head_branch == main`; therefore this run is useful source-backed evidence but is not eligible for that release gate.
+
+Three artifacts were independently downloaded and SHA-256 checked:
+
+| Artifact | GitHub artifact ID | ZIP SHA-256 |
+|---|---:|---|
+| `scientific-validation-external-source-evidence` | 17169703090 | `c66a8810ac41a6701d7a01bb8535e79a152ab31598d1d4a88eae79e722f301f5` |
+| `scientific-validation-provenance` | 17169518227 | `a5bfdea3e6e34b632067fa4f5f803b8af56e7d447bc1db115303437e538eb43a` |
+| `frozen-reference-evidence-alerce_reference_frozen_20200609` | 17169479299 | `a61e23d8874d12beb487881a2aed9a6ccdd76b09f5861403669ba20fdbf9c94f` |
+
+The frozen ALeRCE archive itself was checked by the workflow against SHA-256 `427c258d7c53d8709845818add42af71968887f81271b39e568ba7e384952878` and MD5 `f0c8c47fb530613718a3cf0c4678a3e4`. The uploaded frozen-reference artifact contains the verification manifest, not the 1.12 GB source archive.
+
+The 150-row live ALeRCE query is not a labelled reference set. It queries `ztf.probability` with `classifier_name=lc_classifier` and `ranking=1`; it therefore contains model predictions. It has eight predicted classes and mixes two classifier versions: 143 rows from `lc_classifier_1.1.13` and seven from `hierarchical_rf_1.1.0`. Do not use these rows as training labels or independent truth.
+
+The accompanying DR24 source subset is object metadata, not a light-curve cohort. The source-probe artifact proves source reachability only. None of these artifacts approves WKS-02.
+
+### 16.2 DR24 full-lightcurve diagnostic
+
+Run [50170283708](https://github.com/saeed92m/ztf-classifier/actions/runs/50170283708) completed on the heavy diagnostic branch at code SHA `27fdff013fd235ae59f8d476ab444e7774ef37b8`. It retrieved:
+
+- 129 DR24 OIDs in 13 batches.
+- 52,347 photometric rows.
+- Zero missing OIDs, zero zero-epoch OIDs and zero returned-row-count mismatches.
+- Finite HMJD, magnitude and magnitude-error values for all returned rows; all magnitude errors were positive.
+- 65 OIDs with filter ID 1 and 64 with filter ID 2.
+
+This is a successful raw-acquisition and structural-QC diagnostic. It is not a production QC policy, a feature-validation result, or a model evaluation.
+
+Important limits:
+
+- The light-curve response does not contain `filtercode`; the filtercode/filterid mapping was not verified by this artifact.
+- 6,632 of 52,347 rows have non-zero `catflags`. The diagnostic did not establish a production bit-mask policy.
+- The run reports no resumed batches. Checkpoint restoration was not exercised.
+- The reads were separate live requests, not one atomic source snapshot.
+- The 90-entry parent-sample artifact, ID 15459359384, is no longer retrievable. The retained manifest reports 129 candidate OID rows across 41 distinct source IDs. The exact parent-to-candidate mapping cannot now be independently reconstructed. Do not infer a count of unmatched physical sources from 90 versus 41.
+
+The full-lightcurve artifact ZIP, ID 17169918219, has SHA-256 `9e8995dcddcd36b0d846b750b723879aa230bf5c8c970c37a8c0789ed844ac28`.
+
+## 17. Label-source and licensing review
+
+### 17.1 ALeRCE: strongest 15-class candidate, not yet approved
+
+The frozen ALeRCE record declares CC BY 4.0. The audit artifact 16608165253 has ZIP SHA-256 `d56bf9263cd1dfcc4762de2d24770e1af4247a3abd0b3d304ada7ddf8e103be5`. It verifies:
+
+- 123,496 labelled rows, 123,496 unique OIDs and 15 classes.
+- No blank OIDs, blank source identifiers, duplicate OID groups or conflicting class labels in the audited table.
+- 11 catalogue sources.
+- 117,587 unique `(source, id_source)` pairs.
+- 5,699 pairs map to multiple ALeRCE OIDs; no OID maps to multiple source pairs.
+- The proposed source-pair split key remains unapproved. It is a catalogue crosswalk, not proof of physical-source identity.
+
+The class distribution is highly imbalanced. Counts include 37,901 E, 32,482 RRL, 26,168 QSO and 14,076 LPV, but only 24 SLSN, 94 SNIbc and 328 SNII. Several classes are represented by only one catalogue source. A random object split would not establish cross-catalogue generalization.
+
+The audit identifies 32,320 rows from `GAIADR2VS`. Gaia data are distributed under CC BY-NC 3.0 IGO terms; ESA states that commercial use requires separate authorization. See the [ESA data-use terms](https://www.cosmos.esa.int/web/esdc/terms-and-conditions). The ALeRCE record's CC BY 4.0 declaration does not, by itself, resolve the upstream Gaia component's commercial rights.
+
+Excluding those 32,320 Gaia-derived rows leaves 91,176 candidate rows and retains all 15 classes. This is a promising commercial-cohort candidate, not an approved cohort. Rights for the remaining catalogue sources, source-native identifier fidelity, taxonomy mapping and the group split still require review.
+
+The audit recovered 31,675 Gaia identifier tokens with eight unresolved, and recovered the 1,535 Oh2015 unique tokens. It did not establish exact source-native numeric-ID fidelity. A separate 100-object positional pilot found candidates within one arcsecond for 88 objects; 85 of those had multiple OID candidates. This confirms that positional proximity alone is not a safe identity rule.
+
+The published ALeRCE feature input has 152 features, including ten inferred external/metadata features. It has zero exact-name overlap with the frozen v0.2.0 42-feature schema. The source notebook was not independently executed, and the published split does not provide a reproducible random seed. Do not feed this feature table into the DR24-native 56-slot pipeline without a validated feature contract.
+
+### 17.2 LEAVES and Gaia
+
+The LEAVES DR1 record declares CC BY 4.0. However, Gaia DR3 data have separate CC BY-NC 3.0 IGO terms. Do not use Gaia-derived LEAVES records in a commercial training cohort unless ESA authorization or another valid rights basis is documented.
+
+The existing LEAVES audit still records 81 conflicting ASASSN-V labels, 409 unparseable designations and a 30-row discrepancy between the NADC record total and the audited CSV. These records need quarantine or source-specific adjudication. The 90-entry DR24 diagnostic does not resolve these issues.
+
+### 17.3 StarEmbed
+
+The public StarEmbed/ZTF_40k dataset card declares MIT, and the 2026 PMLR paper describes a public ZTF DR23 dataset with expert-vetted catalogue labels. See the [dataset card](https://huggingface.co/datasets/StarEmbed/ZTF_40k) and [PMLR paper](https://proceedings.mlr.press/v306/banerjee26a.html).
+
+The project audit still identifies an older preparation script that references DR14, while the paper and dataset card identify DR23. This is a provenance discrepancy, not proof that the published Parquet files are DR14. The source audit also does not establish the time scale or heliocentric-correction semantics. The upstream CSPVS/VizieR rights chain must be documented before commercial distribution.
+
+StarEmbed is a seven-class variable-star benchmark. It is useful for exploratory modelling and as a possible external catalogue test for overlapping variable-star classes. It is not a replacement for the 15-class WKS-02 cohort.
+
+### 17.4 Independent evaluation candidates
+
+A 2026 ZTF nuclear-transient dataset reports 12,251 sources, including 6,221 catalogue-classified sources and 6,030 unclassified candidates. Its source-cited labels make it a promising external evaluation candidate for a subset of extragalactic transient classes. It does not cover all 15 classes, and its exact reuse licence and overlap with the training cohort must be checked before use. DOI: [10.5281/zenodo.21628415](https://doi.org/10.5281/zenodo.21628415).
+
+BTSbot v10 is a bright-extragalactic-transient triage dataset with alert images and metadata. It is a different task from 15-class light-curve classification; its dataset licence was not confirmed in this audit. Do not merge its labels into the 15-class cohort.
+
+## 18. Independent verification of StarEmbed model experiments
+
+Three existing model artifacts were downloaded and their ZIP hashes independently verified:
+
+| Seed | Artifact ID | ZIP SHA-256 | XGBoost test macro-F1 | LightGBM test macro-F1 |
+|---:|---:|---|---:|---:|
+| 42 | 15945303762 | `b0f8e5affbe65387b33fe269f0c6403e54c3be81403d0980c666696001028b39` | 0.7797 | 0.7801 |
+| 43 | 15946760478 | `4453070d95b428b60a034a8aeb43b54b5958c34e089e1378e8c7bb1f8be39410` | 0.7931 | 0.7848 |
+| 44 | 15946351980 | `b827f3c921bb84860b97995d293078bb590c7e6e4e95416c3c9ecf188a8cae89` | 0.7885 | 0.7838 |
+
+Across the three model seeds, XGBoost macro-F1 is 0.7871 ± 0.0068 and LightGBM macro-F1 is 0.7829 ± 0.0025. The same publisher splits and feature schema were used; this measures model-seed variation, not dataset or source variation.
+
+Additional findings:
+
+- Temperature calibration produced mean top-label ECE of about 0.0078 for XGBoost and 0.0057 for LightGBM. These are exploratory results on the same held-out dataset.
+- At nominal 90% split-conformal coverage, marginal test coverage is near 90%, but RRd class coverage is only 42.2–44.6% for XGBoost and 27.7–31.3% for LightGBM. Marginal coverage therefore hides severe class-conditional undercoverage.
+- At an 80% target coverage, observed test coverage is about 78.3–79.8%, with selective risk about 3.6–4.5%. This is useful experimental abstention evidence, not product acceptance.
+- IsolationForest OOD ROC-AUC is only 0.628–0.638. This is not sufficient evidence for a scientific anomaly-detection claim.
+- XGBoost TreeSHAP global feature-rank correlation across two samples is 0.9979–0.9990, with maximum additivity error below 8.2e-6. This is global model-attribution evidence; it does not prove causal or astrophysical explanations and is not integrated into the application.
+
+Two feature-contract issues need correction before any production reuse:
+
+1. The 52-feature experiment contains no period or periodogram features. It uses g/r statistics and requires both bands plus at least 32 valid observations. The curation code also requires valid period metadata even though period is not a model feature. This creates a selection restriction that must be documented and tested.
+2. The feature named `chi2_red` is calculated as the mean squared residual divided by measurement error, with residuals measured from the median. It is not the conventional reduced chi-square statistic. Rename it or justify and document the exact definition in a new schema version before reuse.
+
+The seed-42 artifact's `run_manifest.json` does not contain a top-level `model_seed` field. Seed 42 is inferable from the training function's default argument and workflow invocation, but the artifact itself is less self-describing than the seed-43 and seed-44 artifacts. Future manifests must record the model seed explicitly.
+
+These experiments remain exploratory. They do not satisfy WKS-05 through WKS-10 because the cohort is not approved, the test split is from the same dataset/source, and the results are not connected to the installed application.
+
+## 19. Release-gate integrity findings
+
+The release pipeline has important contract gaps:
+
+1. The source-backed run 50169155546 was executed on a dedicated heavy branch at the main code SHA, not on branch `main`. The current package release workflow rejects it. A release-eligible source-backed run must execute on `main` at the exact release SHA.
+2. The current `.github/workflows/scientific-validation.yml` uploads three artifacts: `scientific-validation-external-source-evidence`, `frozen-reference-evidence-alerce_reference_frozen_20200609` and `scientific-validation-provenance`. The package `release.yml` also attempts to download `scientific-validation-heavy`, which no current workflow uploads, and requires `ztf_star_embed.acquisition.json` and a `ztf_star_embed` directory that the current scientific workflow does not produce. This is a release-artifact contract mismatch.
+3. The Windows Preview 6 publication workflow does not accept an explicit `scientific_validation_run_id`. The runtime evidence builder's `REQUIRED_WORKFLOWS` list does not include Scientific Validation. This does not bind publication to an exact source-backed run.
+4. `preview6_release_evidence.py` currently has adapters for only seven of the 15 in-scope WKS claims. Eight claims have no adapter. The current builder fails closed because of these missing adapters, but several of the seven existing adapters assign PASS using partial evidence. In particular, UI-contract evidence is not a persisted scientific report, and documentation files alone do not prove commercialization or third-party rights.
+5. The same module's `main()` prints `manifest["development_plan"]`, but the returned runtime manifest does not contain that key. The scope file uses `development_plan_wks`. If all claim adapters are later supplied, the manifest may be written and then the command may terminate with a KeyError.
+
+The package release workflow is manually gated by `publish=true`, an exact release SHA and a successful Scientific Validation run on `main`. The manual gate is appropriate; the artifact contract and source-run binding must be corrected before any future release attempt.
+
+The audit branch CI run [50180345468](https://github.com/saeed92m/ztf-classifier/actions/runs/50180345468) was cancelled. Its dependent jobs were cancelled; this is not evidence of a test failure. Rerun CI after this documentation update.
+
+## 20. Updated execution sequence
+
+1. Approve a WKS-02 candidate only after source-specific rights, source-native identifiers, taxonomy, conflict handling and group-split evidence are complete. The 91,176-row non-Gaia ALeRCE subset is the strongest current 15-class candidate, but it is not approved.
+2. Keep ALeRCE live predictions out of the label set. Use catalogue-derived labels with explicit source and confidence tiers.
+3. Rebuild and preserve the LEAVES parent sample and source-to-DR24 mapping artifact before any further cross-match claim.
+4. Validate DR24 filter/time/flag semantics and feature calculations with independent numerical reference tests.
+5. Train XGBoost and LightGBM only on the approved cohort, with source-grouped train/calibration/test roles and immutable manifests.
+6. Evaluate calibration, abstention, anomaly detection and SHAP separately. Require class-wise and source-wise metrics.
+7. Reserve a genuinely independent source for WKS-10. Use the 2026 nuclear-transient dataset only after its licence and object overlap are checked; use StarEmbed as a seven-class external benchmark only after its provenance and rights review.
+8. Correct the release artifact contract and bind Windows publication to a successful source-backed validation run on the exact release SHA.
+9. Re-run the exact Windows installer on the owner device and record the clean-machine/Park acceptance evidence.
+10. Publish nothing until every WKS claim has accepted evidence and the owner approves the release.
+
+## 21. Final verdict
 
 ZTF Classifier is an active scientific software prototype with real engineering progress and useful exploratory research. It is not yet a Park-accepted end-to-end scientific product.
 
