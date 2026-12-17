@@ -104,11 +104,7 @@ def evaluate_release_gate(
             {
                 "benchmark_id": benchmark_id,
                 "evaluation_role": manifest.evaluation_role,
-                "validation_scope": (
-                    "product"
-                    if benchmark_id in PRODUCT_BENCHMARKS
-                    else "product"
-                ),
+                "validation_scope": "product",
                 "status": "PASS" if not manifest_blockers else "BLOCKED",
                 "blockers": manifest_blockers,
             }
