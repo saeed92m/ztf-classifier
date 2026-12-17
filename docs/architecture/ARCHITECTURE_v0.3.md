@@ -14,6 +14,7 @@ This is a status addendum. It does not change the target architecture or frozen 
 - PR #421 and #422 are merged. Their scope is diagnostic QC validity and raw-versus-feature provenance. They do not approve production QC or model inference.
 - Cross-runtime feature hash drift remains unresolved (Issue #407). Do not silently round values, alter scientific algorithms or relax tolerances.
 - No accepted labelled cohort or validated Preview 6 model exists. Classification remains `NOT_EVALUATED`.
+- CPVS membership discrepancy Issue #170 is open again under the current project directive. Its root cause remains NOT PROVEN; keep source reconstruction separate from the immediate DR24 product workflow and do not alter frozen selectors or v0.2.0 contracts.
 - The v0.3 architecture remains a target contract. Do not begin broad compute-backend, GPU/NPU, cross-platform or CIN implementation before Park acceptance unless a worksheet item requires it.
 
 Current delivery evidence and blockers: [Preview 6 readiness audit — 2026-12-17](../acceptance/PREVIEW6_READINESS_AUDIT_2026-12-17.md).
