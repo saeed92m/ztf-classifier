@@ -32,19 +32,21 @@ The v0.2 software contracts and implementation define the following capabilities
 
 The current benchmark contains **150 ZTF objects across 15 ALeRCE classes**. ALeRCE classifications are used as benchmark labels and are not treated as independent ground truth.
 
-## Current delivery status — 2026-12-02
+## Current delivery status — 2026-12-18
 
-- Latest published desktop pre-release: Preview 5. Preview 6 is not published.
-- PR #329 is merged. It delivered a bounded DR24-native feature-analysis demonstrator; it does not deliver the full worksheet workflow or a validated DR24 classifier.
-- PR #342 is merged and fixes DR24 export ownership across workspace changes.
-- PR #343 contains CI condition-test corrections. Its current CI and Windows build are still running; source-backed scientific jobs are skipped on this ordinary PR event.
-- The repository does not contain the authenticated frozen `baseline_v0.2` production model artifact. Do not substitute the lab-smoke artifact.
-- The current DR24-native 56-slot feature schema is experimental and is not compatible with the frozen v0.2 42-feature schema.
-- WKS-02 labelled-data rights, source identity and cohort acceptance remain incomplete. The LEAVES audit is not an approved training cohort.
-- Model training on an approved DR24 cohort, calibrated uncertainty, abstention, scientific anomaly detection, SHAP and independent evaluation are not yet demonstrated end-to-end in the installed application.
-- The CPVS membership discrepancy remains a separate unresolved scientific validation issue.
+- Main branch: `175ce097f19174160bfd6a670973f227b18667cd`.
+- Latest published desktop pre-release: Preview 5. Preview 6 is not published. Preview 5.5 was installed and accepted by the owner as the UI/UX baseline; it is not a public release.
+- PR #425 is merged. PRs #427 and #428 remain open; their engineering checks pass, but source-backed scientific jobs are skipped in ordinary pull-request runs.
+- Source-backed Scientific Validation run [50169155546](https://github.com/saeed92m/ztf-classifier/actions/runs/50169155546) passed all four jobs at the same code SHA as main, but it ran on a dedicated heavy branch. The current release workflow requires a successful run on `main`, so this run is not release-eligible.
+- DR24 full-lightcurve diagnostic [50170283708](https://github.com/saeed92m/ztf-classifier/actions/runs/50170283708) retrieved 129 OIDs and 52,347 photometric rows. It is a raw-acquisition diagnostic, not an approved labelled cohort or trained model.
+- The committed acceptance manifest contains all 15 WKS claims; **0 of 15 have accepted evidence**.
+- No WKS-02 labelled cohort is approved. ALeRCE, LEAVES and StarEmbed remain candidate sources with unresolved source-specific rights, identity, lineage or evaluation requirements.
+- The StarEmbed XGBoost/LightGBM experiments are exploratory seven-class results. They are not a Preview 6 production model and are not integrated into the installed application.
+- The original frozen v0.2.0 production model artifact is not authenticated or present in the repository. Do not substitute the lab-smoke artifact.
+- The DR24-native 56-slot feature schema is experimental and is not compatible with the frozen v0.2.0 42-feature schema.
+- Calibration, abstention, scientific anomaly detection, SHAP and independent evaluation are not yet demonstrated as one accepted GUI/API/batch workflow.
 
-The frozen scientific baseline v0.2.0 and Windows Preview 5 remain unchanged. A passing engineering workflow does not establish scientific validity or Park acceptance.
+The frozen scientific baseline v0.2.0 and owner-accepted Preview 5.5 UI/UX baseline remain protected. A passing engineering workflow does not establish scientific validity or Park acceptance.
 
 See the [full Preview 6 acceptance target](docs/acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md), [current handbook](docs/HANDBOOK_UPDATED_v3.1.md), [status ledger](docs/PROJECT_STATUS_AND_EXECUTION_LEDGER_2026-11-29.md), and [documentation index](docs/DOCUMENTATION_INDEX.md).
 
@@ -355,41 +357,17 @@ The project is evolving from a classifier-centered research pipeline into an **A
 
 A benchmark is evidence about this system; it is not the system's architecture.
 
-### Current CPVS reconstruction finding
-
-| Population | Objects |
-|---|---:|
-| CPVS parent | 781,602 rows |
-| Published membership | 730,184 |
-| Current Seq-based candidates | 741,786 |
-| Published ∩ candidate | 730,184 |
-| Published-only | 0 |
-| Candidate-only | 11,602 |
-| Duplicate / unmapped published names | 0 / 0 |
-
-The Seq-based heavy run [#38121913146](https://github.com/saeed92m/ztf-classifier/actions/runs/38121913146) has completed derivation and an independent membership audit. All 730,184 published names map to actual Table2 Seq/SourceID values; the candidate set contains all published objects but 11,602 additional objects, so exact reconstruction remains **UNRESOLVED**. Earlier metrics 725,101 / 16,686 / 5,083 were invalid because they mapped names to row ordinals. The official CPVS ReadMe defines Table2 `Seq` at bytes 24–29 as the internal source identifier used by the lightcurve attachments. Source: https://cdsarc.cds.unistra.fr/viz-bin/ReadMe/J/ApJS/249/18?format=html&tex=true
-
-No threshold or predicate is to be introduced solely to force the candidate cardinality to 730,184 without independent scientific evidence.
-
 ### Scientific gate architecture
 
-The repository separates:
-
-- **Product Scientific Gate — release blocking:** validates the actual ingestion/analysis/inference product and its declared evidence contracts.
-- **External CPVS Reproduction Evidence — claim-specific fail-closed:** exact historical 730,184/781,602 reproduction remains unresolved until source evidence proves the selection semantics.
-
-An unresolved external reproduction claim must not silently become a product failure. Conversely, the project must not claim exact historical reproduction without exact evidence.
+The Product Scientific Gate is release-blocking. It validates the actual ingestion, analysis and inference workflow. Partial evidence, exploratory benchmarks and skipped scientific jobs cannot satisfy a WKS claim.
 
 ### v1.0.1 release state
 
 - Software release: v1.0.1, published and immutable.
-- Release infrastructure is event-driven from successful Scientific Validation and no longer depends on manual dispatch.
-- Curated release notes are mandatory for every future release.
-- The frozen scientific baseline remains v0.2.0 and the production model remains baseline_v0.2.
-- Exact CPVS reconstruction remains UNRESOLVED: the current Seq-based run finds 741,786 candidates, all 730,184 published objects, and 11,602 candidate-only objects with zero published-only or unmapped names. Selection semantics for the extra candidates remain under investigation; no threshold or flag rule may be tuned solely to force the published cardinality.
-- This reconstruction discrepancy is not an ML or production failure and must not be hidden or forced away by threshold tuning.
+- Release publication is manual and requires an explicit `publish=true`, a successful Scientific Validation run on `main`, and the exact `release_sha`.
+- The frozen scientific baseline v0.2.0 remains protected. The original production model artifact has not been authenticated or found in the repository; do not substitute the lab-smoke artifact.
+- No Preview 6 release is published.
 
-The v1.0.1 software release is published and immutable. The broader discovery platform continues through documented product expansion and independent scientific benchmarking.
 
 ## Astronomical Data Analysis & Discovery Platform layer
 
