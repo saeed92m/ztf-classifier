@@ -61,7 +61,7 @@ jobs:
         run: |
           rm -rf "${RUNNER_TEMP}/cpvs-parent" "${RUNNER_TEMP}/cpvs-published"
 
-      - name: Upload metadata-only evidence
+      - name: Upload bounded inventory evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
