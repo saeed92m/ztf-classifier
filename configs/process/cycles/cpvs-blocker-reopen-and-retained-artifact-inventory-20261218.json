@@ -31,26 +31,25 @@
   ],
   "measurement": {
     "metrics": {
-      "parent_rows": {
-        "value": 781602,
-        "status": "REPRODUCED_FROM_RETAINED_ARTIFACT"
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The retained archive inventory reproduces structural counts, but the complete published membership and parent crosswalk are absent; membership correctness cannot be calculated."
       },
-      "unique_parent_seq": {
-        "value": 781602,
-        "status": "REPRODUCED_FROM_RETAINED_ARTIFACT"
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "The retained archive hashes and structural counts were rechecked, but the full membership comparison and fixed diagnostic samples cannot be reproduced from the retained inputs."
       },
-      "candidate_rows": {
-        "value": 741786,
-        "status": "REPRODUCED_FROM_RETAINED_ARTIFACT"
-      },
-      "unique_candidate_source_ids": {
-        "value": 741786,
-        "status": "REPRODUCED_FROM_RETAINED_ARTIFACT"
-      },
-      "candidate_ids_outside_parent": {
-        "value": 0,
-        "status": "REPRODUCED_FROM_RETAINED_ARTIFACT"
-      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "The 11,602 historical candidate-only discrepancy has no proven root cause and no selector rule is validated."
+      }
+    },
+    "reproduced_counts": {
+      "parent_rows": 781602,
+      "unique_parent_seq": 781602,
+      "candidate_rows": 741786,
+      "unique_candidate_source_ids": 741786,
+      "candidate_ids_outside_parent": 0,
       "published_membership_count": {
         "value": 730184,
         "status": "HISTORICAL_NOT_INDEPENDENTLY_REVERIFIED"
