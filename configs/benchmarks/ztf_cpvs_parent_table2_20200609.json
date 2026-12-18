@@ -57,8 +57,9 @@
     "note": "Parent catalogue membership is not the 730,184-object quality-selected CPVS reference membership. Use only for object-level crosswalk and parent-set containment diagnostics."
   },
   "reference_system_provenance": {
-    "kind": "published source catalogue",
-    "is_ground_truth": false
+    "kind": "published parent catalogue source for CPVS membership reconstruction",
+    "is_ground_truth": false,
+    "notes": "Use only for parent SourceID and crosswalk comparison. It is not the 730,184-object published quality-selected membership and is not a Preview 6 training or evaluation cohort."
   },
   "benchmark_code_version": "cpvs-parent-table2-archive-v1",
   "required_leakage_checks": [
@@ -68,5 +69,5 @@
     "source_crosswalk",
     "provenance"
   ],
-  "evaluation_role": "parent_catalog_source_for_cpvs_membership_reconstruction"
+  "evaluation_role": "reference_system"
 }
