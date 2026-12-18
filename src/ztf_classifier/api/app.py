@@ -1005,13 +1005,7 @@ def create_app(
             registry_dir=api_settings.scientific_registry_dir,
             evidence_dir=api_settings.scientific_evidence_dir,
         )
-        probe_path = api_settings.scientific_evidence_dir / "source_probe.json"
-        source_probe = None
-        if probe_path.is_file():
-            try:
-                source_probe = json.loads(probe_path.read_text(encoding="utf-8"))
-            except (OSError, ValueError):
-                source_probe = {"status": "INVALID_EVIDENCE"}
+        source_probe = _source_probe_snapshot()
         return ScientificValidationResponse(
             status=result["status"],
             release_blocking=result["release_blocking"],
@@ -1037,7 +1031,8 @@ def create_app(
                 **state,
                 "output_path": public_path,
                 "output_location": public_location,
-                "evidence_exists": output_path.is_file(),
+                "evidence_exists": False,
+                "previous_report_retained": output_path.is_file(),
             }
 
         if not output_path.is_file():
@@ -1098,6 +1093,29 @@ def create_app(
                 "error_code": "invalid_source_probe_report",
             }
 
+        expected_hash = state.get("report_sha256")
+        if status != "SUCCEEDED" or not isinstance(expected_hash, str):
+            return {
+                "status": "INVALID_EVIDENCE",
+                "job_id": state.get("job_id"),
+                "output_path": public_path,
+                "output_location": public_location,
+                "evidence_exists": False,
+                "previous_report_retained": True,
+                "error_code": "unbound_source_probe_report",
+            }
+        actual_hash = hashlib.sha256(output_path.read_bytes()).hexdigest()
+        if actual_hash != expected_hash:
+            return {
+                "status": "INVALID_EVIDENCE",
+                "job_id": state.get("job_id"),
+                "output_path": public_path,
+                "output_location": public_location,
+                "evidence_exists": False,
+                "previous_report_retained": True,
+                "error_code": "source_probe_hash_mismatch",
+            }
+
         reachable = sum(item.get("status") == "REACHABLE" for item in sources)
         if reachable == len(sources):
             source_status = "REACHABLE"
@@ -1145,10 +1163,12 @@ def create_app(
                 report.get("sources"), list
             ):
                 raise TypeError("source probe returned an invalid report")
+            report_sha256 = hashlib.sha256(output_path.read_bytes()).hexdigest()
             with source_probe_state_lock:
                 source_probe_state.update(
                     {
                         "status": "SUCCEEDED",
+                        "report_sha256": report_sha256,
                         "completed_at_utc": datetime.now(UTC).isoformat(),
                         "updated_at_utc": datetime.now(UTC).isoformat(),
                     }
@@ -1201,6 +1221,7 @@ def create_app(
                 {
                     "status": "QUEUED",
                     "job_id": job_id,
+                    "report_sha256": None,
                     "queued_at_utc": now,
                     "updated_at_utc": now,
                 }
