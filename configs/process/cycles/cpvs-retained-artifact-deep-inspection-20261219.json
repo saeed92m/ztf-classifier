@@ -114,7 +114,8 @@
       "The prior membership_audit.json reports 730,184 published IDs, 730,184 intersection, zero published-only IDs and 11,602 candidate-only IDs.",
       "VizieR Table4 ReadMe confirms 730,184 records, 63-byte fixed-width records and fields ZTF, ID, Class, RAdeg, DEdeg and Score.",
       "DataCite metadata for VizieR DOI 10.26093/cds/vizier/ba-x4-3p records rights as 'Refer to CDS usage'; this is not an explicit CC-BY grant.",
-      "Zenodo 5764899 is a separate secondary archive. Its CC-BY-4.0 license does not establish that it is byte-identical to VizieR Table4."
+      "Zenodo 5764899 is a separate secondary archive. Its CC-BY-4.0 license does not establish that it is byte-identical to VizieR Table4.",
+      "Corrected workflow .github/workflows/cpvs-membership-archive-inventory.yml now downloads the retained candidate artifact, parent Table2.zip and authoritative VizieR Table4; maximum external bytes 123,989,551; maximum job time 45 minutes; raw files are removed before artifact upload."
     ]
   },
   "failure_analysis": {
@@ -158,6 +159,7 @@
     "Preserve the complete candidate-only list and its diagnostics from artifact 11935357767.",
     "The primary reference is VizieR J/ApJ/932/118/table4.dat; Zenodo 5764899 is secondary until equivalence is demonstrated.",
     "Do not apply a parent mean-magnitude filter without direct support from the published methodology.",
-    "Do not change the selector, threshold or v0.2.0 baseline before a reproducible root cause is established."
+    "Do not change the selector, threshold or v0.2.0 baseline before a reproducible root cause is established.",
+    "The bounded source-inventory workflow uses VizieR Table4 as primary membership reference and treats Zenodo 5764899 only as secondary corroboration."
   ]
 }
