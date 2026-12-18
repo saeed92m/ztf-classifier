@@ -28,7 +28,7 @@
     {
       "source": "Zenodo 5764899 API record",
       "status": "VERIFIED",
-      "detail": "The published CPVS membership record is open and CC-BY-4.0; it describes 730,184 periodic transients and a SIMBAD cross-match."
+      "detail": "A separate CC-BY-4.0 archive of 1st_layer.csv, 2nd_layer.csv and SIMBAD_ZTF_crossmatch.csv. It is secondary corroboration; object-level membership equivalence to VizieR Table 4 is not verified."
     },
     {
       "source": "Frozen reference acquisition script",
@@ -69,11 +69,21 @@
       "published_membership_file": "Zenodo.zip",
       "published_membership_size_bytes": 186371469,
       "published_membership_md5": "7fc6562d4208cbfa97366351984810e3",
-      "bounded_first_acquisition_bytes": 250361020,
+      "bounded_first_acquisition_bytes": 123989551,
       "parent_g_band_archive_bytes": 753721838,
       "parent_r_band_archive_bytes": 881495303,
       "parent_table6_archive_bytes": 56961232,
-      "parent_photometry_archives_excluded_from_first_run": true
+      "parent_photometry_archives_excluded_from_first_run": true,
+      "primary_published_source": "VizieR J/ApJ/932/118/table4.dat",
+      "primary_published_doi": "10.26093/cds/vizier/ba-x4-3p",
+      "primary_published_rows": 730184,
+      "primary_published_record_length_bytes": 63,
+      "primary_published_rights": "Refer to CDS usage; commercial reuse and redistribution terms not yet verified",
+      "secondary_zenodo_doi": "10.5281/zenodo.5764899",
+      "secondary_zenodo_license": "CC-BY-4.0",
+      "secondary_zenodo_size_bytes": 186371469,
+      "secondary_zenodo_md5": "7fc6562d4208cbfa97366351984810e3",
+      "vizier_table4_max_size_bytes": 60000000
     }
   },
   "validation": {
@@ -85,7 +95,8 @@
       "Parent Table2 archive source and exact size are pinned in configs/benchmarks/ztf_cpvs_parent_table2_20200609.json.",
       "Published 730,184-object archive exact size is corrected in configs/benchmarks/ztf_periodic_730k_published.json.",
       "The acquisition helper now checks Content-Length, streamed byte count, published MD5, expected size and records SHA-256; it retries at most once.",
-      "Dedicated bounded inventory workflow: .github/workflows/cpvs-membership-archive-inventory.yml (manual run_cpvs_audit=true or ci/heavy/cpvs-membership-audit/** branch trigger; 45-minute timeout; JSON metadata and bounded header samples only)."
+      "Dedicated bounded inventory workflow: .github/workflows/cpvs-membership-archive-inventory.yml (manual run_cpvs_audit=true or ci/heavy/cpvs-membership-audit/** branch trigger; 45-minute timeout; JSON metadata and bounded header samples only).",
+      "Correction from retained-artifact inspection: the primary membership source used in the prior audit is VizieR J/ApJ/932/118/table4.dat (730,184 records, 63-byte records, DOI 10.26093/cds/vizier/ba-x4-3p; rights refer to CDS usage). Zenodo 5764899 is secondary."
     ]
   },
   "failure_analysis": {
@@ -116,16 +127,19 @@
       "Run the predeclared 100-object diagnostic and fixed 1,000-object sample including reference members and non-members.",
       "Calculate false positives and false negatives and investigate the 11,602 candidate-only IDs.",
       "Recover Table4 or establish whether the published Zenodo archive is a complete, authoritative replacement for its membership rows.",
-      "Merge and trigger the dedicated bounded inventory workflow, then inspect the actual archive members and headers."
+      "Merge and trigger the dedicated bounded inventory workflow, then inspect the actual archive members and headers.",
+      "Do not use Zenodo 5764899 as the primary membership reference until object-level equivalence to VizieR Table 4 is proven."
     ],
     "evidence": []
   },
   "decision": "REVISE",
   "knowledge_carried_forward": [
     "CPVS remains the highest-priority independent scientific blocker and remains separate from Preview 6 worksheet acceptance.",
-    "The first bounded source acquisition is 250,361,020 bytes, with exact byte limits, published MD5 values, project SHA-256 output and at most one retry per file.",
     "Do not download the 1.63 GB g/r photometry archives until membership comparison shows they are required.",
     "Do not change the selector, threshold or v0.2.0 baseline before a reproducible root cause is established.",
-    "The first CPVS acquisition is separated from Preview 6 scientific validation and has a dedicated manual workflow; it has not been triggered."
-  ]
+    "The first CPVS acquisition is separated from Preview 6 scientific validation and has a dedicated manual workflow; it has not been triggered.",
+    "The primary membership source is VizieR J/ApJ/932/118/table4.dat; the Zenodo 5764899 archive is secondary and not proven identical.",
+    "The corrected first acquisition bound is 123,989,551 external bytes: 63,989,551 parent Table2 plus a 60,000,000-byte maximum for VizieR Table4."
+  ],
+  "superseded_by": "cpvs-retained-artifact-deep-inspection-20261219"
 }
