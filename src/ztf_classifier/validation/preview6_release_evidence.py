@@ -159,7 +159,7 @@ def validate_scientific_validation_run(
             f"and required main-branch dispatch: {mismatches}"
         )
     if not isinstance(run.get("id"), int):
-        raise ValueError("Scientific Validation run has no numeric run ID")
+        raise TypeError("Scientific Validation run ID must be numeric")
 
     jobs_by_name = {job.get("name", ""): job for job in jobs}
     verified_jobs = []
