@@ -125,3 +125,11 @@ def test_download_rejects_stream_shorter_than_expected_size(tmp_path, monkeypatc
 
     assert target.read_bytes() == b"123"
 
+def test_published_archive_sources_have_exact_size_and_checksum_pins() -> None:
+    assert evidence.SOURCES["alerce_reference_frozen_20200609"]["expected_size_bytes"] == 1121636335
+    assert evidence.SOURCES["ztf_periodic_730k_published"]["expected_size_bytes"] == 186371469
+    assert evidence.SOURCES["ztf_cpvs_parent_table2_20200609"]["expected_size_bytes"] == 63989551
+    assert evidence.SOURCES["ztf_cpvs_parent_table2_20200609"]["md5"] == (
+        "24dd4cf138a2687901d64b2d029cc624"
+    )
+
