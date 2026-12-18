@@ -218,6 +218,7 @@ def test_preview6_full_scope_does_not_mark_any_claim_as_accepted() -> None:
     # Scope inclusion is not acceptance. The runtime evidence builder still fails closed
     # until all claim adapters and exact-release evidence exist.
 
+
 def test_runtime_claim_validator_rejects_partial_evidence_even_with_hashes() -> None:
     from ztf_classifier.validation.preview6_release_evidence import (
         validate_runtime_claims,
