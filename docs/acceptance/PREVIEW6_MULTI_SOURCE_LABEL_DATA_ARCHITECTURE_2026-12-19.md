@@ -24,7 +24,7 @@ WKS-02 requires a pinned, rights-reviewed, source-traceable labelled dataset and
 5. Do not infer labels from light-curve features, identifiers, coordinates, model agreement or predictions.
 6. Keep disagreements. A conflict is a first-class state, not a row to drop or resolve by majority vote.
 7. Split by physical-object group, not alert, epoch, band, catalogue row or light-curve file.
-8. Separate research permission from commercial and redistribution permission. Rights are component-specific and include upstream data.
+8. Apply the Project Owner's Preview 6 rights decision: public/free datasets may be used for non-commercial research when their published terms permit that use. Record the exact terms and attribution. Do not invent a separate permission requirement where the published terms do not require one. Commercial use and redistribution remain separate rights questions.
 9. Do not train until source, rights, taxonomy, identity and split gates pass.
 10. CPVS reconstruction and the 11,602-object discrepancy are outside Preview 6. This architecture must not depend on that work.
 
@@ -54,7 +54,8 @@ These are candidates for qualification, not approved training or evaluation data
 | ASAS-SN Variable Stars Database / VSX-derived catalogues | Supplementary Silver/Weak candidate | Large variable-star catalogue and light curves | Published catalogues combine heterogeneous literature sources and automated reclassification. Do not treat all rows as independent ground truth. Pin catalogue version and rights. |
 | Transient Name Server (TNS) public objects | Spectroscopic/transient label candidate | Public transient records and classification reports; potential supernova subclass coverage | A classification string is not automatically a verified spectrum. Retain report/spectrum provenance, classifier, date and quality. Validate ZTF association and rights. Prefer public staged files over extensive API polling. |
 | ALeRCE | Weak/reference system | Existing v0.2 reference labels and live broker outputs | Keep as reference/weak labels. Not independent astrophysical ground truth; public query access does not establish a reusable bulk-export licence. |
-| BTSbot and other broker/model outputs | Weak/reference only unless separately justified | Candidate prioritization or model-agreement studies | Scores/predictions are not object-class truth. No inclusion in the Preview 6 cohort without source qualification and owner decision. |
+| BTS spectroscopic classification sample (including Zenodo 21628415 candidate) | Transient-class reference candidate | Potential SN/TDE/AGN coverage; some labels cite BTS/TNS and other literature | Existing project audit found 6,221 records but no clear data-file licence on the inspected record. AGN labels are catalogue-based, not spectroscopic. Verify exact record files, rights, source evidence and ZTF identity. Not approved. |
+| BTSbot and other broker/model outputs | Weak/reference only | Candidate prioritization or model-agreement studies | BTSbot emits a bright-transient score for individual alerts; it is not a class label or independent truth. Keep its scores out of ground-truth labels. |
 
 ### 4.1 Source qualification states
 
@@ -218,13 +219,13 @@ Rights are evaluated per source file and upstream component.
 | Intended use | Required evidence |
 |---|---|
 | Read-only scientific inspection | Public access terms, citation and acceptable access method |
-| Research training | Explicit permission for machine-learning use, licence and upstream rights |
+| Non-commercial Preview 6 research training | Public access and published terms that permit the intended research/ML use; record licence, attribution, restrictions and upstream components. No separate permission artifact is required unless the terms require it. |
 | Commercial product training | Explicit commercial-use permission for all included components |
 | Redistribution of raw labels/data | Explicit redistribution permission and attribution obligations |
 | Redistribution of derived model/weights | Review of licence, database rights, attribution and restrictions |
 | Public benchmark release | Redistribution and derivative-work terms for every component |
 
-UNKNOWN means not approved. CC BY-NC is not approved for commercial training or redistribution. A dataset-level licence declaration does not automatically clear upstream components. Ambiguous rights require written clarification and owner approval.
+UNKNOWN means not approved for the intended use. CC BY-NC is not approved for commercial training or redistribution. A dataset-level licence declaration does not automatically clear upstream components. For the Preview 6 non-commercial research prototype, follow the published terms and do not demand a separate permission letter unless the terms require one. Commercial training and redistribution require a separate review.
 
 ## 9. Multi-source cohort construction
 
