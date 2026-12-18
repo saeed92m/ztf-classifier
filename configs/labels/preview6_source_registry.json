@@ -186,6 +186,24 @@
         "https://doi.org/10.3847/1538-4357/ad5666",
         "https://doi.org/10.5281/zenodo.10839691"
       ]
+    },
+    {
+      "id": "bts_spectroscopic_sample",
+      "name": "ZTF Bright Transient Survey / Zenodo 21628415 candidate",
+      "role": [
+        "transient_class_reference_candidate",
+        "external_validation_candidate"
+      ],
+      "label_status": "mixed_spectroscopic_and_catalogue_derived_labels",
+      "scientific_status": "discovered_content_and_label_lineage_audit_required",
+      "rights_status": "data_file_terms_not_verified",
+      "cohort_eligible": false,
+      "notes": "Prior project audit recorded 6,221 classified sources (5,113 AGN, 1,042 SN, 66 TDE). SN/TDE labels cite BTS/TNS/manyTDE; AGN labels are catalogue-based rather than spectroscopic. No clear data-file licence was verified in the inspected record. Do not equate every row with spectroscopic confirmation.",
+      "references": [
+        "https://zenodo.org/records/21628415",
+        "https://sites.astro.caltech.edu/ztf/bts/bts.php",
+        "https://www.wis-tns.org/"
+      ]
     }
   ],
   "hard_rules": [
