@@ -85,7 +85,7 @@
       "Parent Table2 archive source and exact size are pinned in configs/benchmarks/ztf_cpvs_parent_table2_20200609.json.",
       "Published 730,184-object archive exact size is corrected in configs/benchmarks/ztf_periodic_730k_published.json.",
       "The acquisition helper now checks Content-Length, streamed byte count, published MD5, expected size and records SHA-256; it retries at most once.",
-      "Dedicated bounded inventory workflow: .github/workflows/cpvs-membership-archive-inventory.yml (manual run_cpvs_audit=true or ci/heavy/cpvs-membership-audit/** branch trigger; 45-minute timeout; metadata-only artifact)."
+      "Dedicated bounded inventory workflow: .github/workflows/cpvs-membership-archive-inventory.yml (manual run_cpvs_audit=true or ci/heavy/cpvs-membership-audit/** branch trigger; 45-minute timeout; JSON metadata and bounded header samples only)."
     ]
   },
   "failure_analysis": {
