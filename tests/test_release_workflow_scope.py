@@ -642,11 +642,20 @@ def test_preview6_scientific_validation_run_rejects_skipped_source_job() -> None
     }
     jobs = [
         {
-            "id": 1,
-            "name": "Execute DR24 and ALeRCE source-backed evidence",
+            "id": index,
+            "name": name,
             "status": "completed",
-            "conclusion": "skipped",
+            "conclusion": "skipped" if index == 1 else "success",
         }
+        for index, name in enumerate(
+            (
+                "Validate benchmark and cumulative lifecycle contracts",
+                "Execute DR24 and ALeRCE source-backed evidence",
+                "Verify immutable historical ALeRCE reference (alerce_reference_frozen_20200609)",
+                "Source provenance acquisition and scientific gate readiness",
+            ),
+            start=1,
+        )
     ]
     artifacts = []
 
@@ -663,6 +672,7 @@ def test_preview6_scientific_validation_run_requires_all_retained_artifacts() ->
     run = {
         "id": 123,
         "name": "Scientific Validation",
+        "path": ".github/workflows/scientific-validation.yml",
         "head_sha": expected,
         "head_branch": "main",
         "event": "workflow_dispatch",
