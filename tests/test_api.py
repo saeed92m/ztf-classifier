@@ -1007,6 +1007,11 @@ def test_scientific_source_probe_failure_does_not_expose_previous_report(
     successful = client.get("/v1/scientific-validation/source-probe")
     assert successful.json()["status"] == "SUCCEEDED"
     assert successful.json()["evidence_exists"] is True
+    successful_validation = client.get("/v1/scientific-validation")
+    assert successful_validation.status_code == 200
+    assert successful_validation.json()["source_probe"]["sources"][0]["source_id"] == (
+        "ztf_dr24_source_subset"
+    )
 
     def failed_run(_output: str | Path) -> dict[str, object]:
         raise OSError("simulated failure before report replacement")
@@ -1022,8 +1027,7 @@ def test_scientific_source_probe_failure_does_not_expose_previous_report(
     # The previous successful file remains on disk, but it is not current evidence.
     validation = client.get("/v1/scientific-validation")
     assert validation.status_code == 200
-    assert validation.json()["source_probe"]["status"] == "FAILED"
-    assert "sources" not in validation.json()["source_probe"]
+    assert validation.json()["source_probe"] is None
 
 
 def test_scientific_source_probe_status_rejects_incomplete_persisted_report(
