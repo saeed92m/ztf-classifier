@@ -70,6 +70,7 @@ jobs:
               "status": "completed",
               "conclusion": "success",
               "head_branch": "main",
+              "event": "workflow_dispatch",
               "head_sha": event_sha,
           }
           mismatches = {key: (run.get(key), value) for key, value in expected.items() if run.get(key) != value}
