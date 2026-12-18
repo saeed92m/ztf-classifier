@@ -84,8 +84,10 @@
         "classifier_version",
         "probability"
       ],
-      "specific_zenodo_license": "NOT_RETRIEVED",
-      "upstream_rights": "NOT_VERIFIED"
+      "specific_zenodo_license": "CC-BY-4.0",
+      "upstream_rights": "NOT_VERIFIED",
+      "zenodo_file_size_bytes": 1121636335,
+      "zenodo_file_md5": "f0c8c47fb530613718a3cf0c4678a3e4"
     }
   },
   "validation": {
@@ -96,13 +98,14 @@
       "The 2020 paper identifies the upstream catalogues used to build the labelled set: https://arxiv.org/abs/2008.03311",
       "The current ALeRCE probability table identifies classifier name/version and class probabilities: https://tap.alerce.online/tableinfo/ztf.probability",
       "The official access guide describes live TAP access and continuing updates: https://science.alerce.online/services/accessing-data-tap/",
-      "Zenodo's licence documentation states that reuse depends on the licence specified for each record: https://help.zenodo.org/docs/deposit/describe-records/licenses/"
+      "Zenodo's licence documentation states that reuse depends on the licence specified for each record: https://help.zenodo.org/docs/deposit/describe-records/licenses/",
+      "Zenodo record API declares open access and CC-BY-4.0; exact file size 1,121,636,335 bytes and MD5 f0c8c47fb530613718a3cf0c4678a3e4: https://zenodo.org/api/records/4279623"
     ]
   },
   "failure_analysis": {
     "status": "SUPPORTED",
     "root_causes": [
-      "The frozen archive's specific licence metadata was not retrieved in this review.",
+      "The archive declares CC-BY-4.0, but rights for the upstream catalogue components have not been independently established.",
       "The labelled set inherits labels from multiple external catalogues with separate provenance and potential rights conditions.",
       "Live TAP probability rows are classifier predictions, not independent reference labels."
     ]
@@ -113,16 +116,18 @@
       "The frozen 2020 archive is distinct from the continuously updated TAP probability service.",
       "ALeRCE labels are catalogue-derived and must be treated as weak/reference labels unless independently confirmed.",
       "Current TAP probability records preserve classifier name and version and can support reference-agreement studies when snapshotted.",
-      "The Zenodo default licence is not evidence of the licence selected for record 4279623."
+      "The Zenodo default licence is not evidence of the licence selected for record 4279623.",
+      "The specific Zenodo archive is declared CC-BY-4.0; this is a positive dataset-level licence result but does not independently establish sublicensing authority for all upstream catalogue components."
     ]
   },
   "regression": {
     "status": "NOT_VERIFIED",
     "open_blockers": [
-      "Retrieve the Zenodo record's exact machine-readable licence metadata.",
+      "Download the frozen archive through the approved bounded workflow, verify the published MD5, and record a project SHA-256.",
       "Resolve reuse rights for all upstream catalogues used in the labelled set.",
       "Pin and hash the frozen archive and its source-to-label provenance.",
-      "Keep live ALeRCE predictions out of the ground-truth role."
+      "Keep live ALeRCE predictions out of the ground-truth role.",
+      "Review upstream catalogue rights, including Gaia DR2, TNS and the other catalogues used for the labelled set."
     ],
     "evidence": []
   },
@@ -131,6 +136,7 @@
     "WKS-02 remains NOT VERIFIED.",
     "ALeRCE frozen labels remain a weak-label/reference candidate, not independent ground truth.",
     "Live ALeRCE classifier outputs remain reference-system data only.",
-    "Do not train or release a Preview 6 model from this source until the rights and provenance gates pass."
+    "Do not train or release a Preview 6 model from this source until the rights and provenance gates pass.",
+    "The frozen ALeRCE archive is declared CC-BY-4.0; upstream third-party rights and source-to-label provenance still require verification."
   ]
 }
