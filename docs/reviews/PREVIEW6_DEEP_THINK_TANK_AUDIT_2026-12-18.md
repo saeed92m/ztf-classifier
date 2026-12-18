@@ -393,7 +393,39 @@ The audit branch CI run [50180345468](https://github.com/saeed92m/ztf-classifier
 9. Re-run the exact Windows installer on the owner device and record the clean-machine/Park acceptance evidence.
 10. Publish nothing until every WKS claim has accepted evidence and the owner approves the release.
 
-## 21. Final verdict
+## 21. Independent CPVS scientific-validation blocker
+
+The current project directive reinstates the CPVS reconstructed-candidate versus published-reference discrepancy as a separate, highest-priority scientific-validation workstream. Issue [#170](https://github.com/saeed92m/ztf-classifier/issues/170) was reopened on 2026-12-18. This workstream is **outside** the Preview 6 WKS-01–WKS-15 denominator and does not authorize changes to the Preview 6 DR24 product path, training cohort, production selector, or frozen v0.2.0 baseline.
+
+### Retained-artifact inventory
+
+The retained artifact from workflow run [38635891449](https://github.com/saeed92m/ztf-classifier/actions/runs/38635891449), artifact 11935357767, was downloaded and inspected on 2026-12-18.
+
+- ZIP size: 34,104,786 bytes; SHA-256: `346cd0a22d1490c9d3c5f6ff290ca2377e1c5458895c0c0d4b616b0708630c36`.
+- Parent metadata: 781,602 rows and 781,602 unique Seq IDs; SHA-256: `3675b1274f73fcb15d47e7a780f194ef8fa335cd248c6ff53ea4f01559c86591`.
+- Candidate table: 741,786 rows and 741,786 unique SourceIDs; SHA-256: `699ff34bcf8dd4b5043eed48384973cb5109fd86ca260f831a502097370238df`.
+- All 741,786 candidate IDs are present in the parent Seq set; zero candidate IDs are outside that set.
+- The parent metadata has no ZTF-name column. The artifact has no raw Table 4 membership list and no complete parent ZTF-name-to-Seq crosswalk.
+- The g/r photometry acquisition logs are empty.
+- The retained membership audit contains aggregate counts and a 25-ID candidate-only sample, not the complete published ID set.
+- The artifact's reconstruction status is UNRESOLVED; both derivation and audit outcomes are failure.
+
+The historical report records 730,184 published IDs, 730,184 intersection, 11,602 candidate-only IDs, and zero published-only IDs. The downloaded bytes do **not** contain the complete reference membership or name crosswalk needed to independently recompute those membership figures. Therefore the 11,602 discrepancy remains NOT EXPLAINED, and the historical membership counts remain NOT INDEPENDENTLY REVERIFIED by this inventory.
+
+### Required next evidence
+
+1. Obtain or recover the complete Table 4 published object-name list.
+2. Obtain the complete Table 2 ZTF-name-to-Seq crosswalk from the same pinned source version.
+3. Recover the exact candidate derivation inputs and per-candidate provenance.
+4. Trace all candidates to their original source records and compare full object-level IDs.
+5. Reproduce the fixed 100-object diagnostic and a predeclared 1,000-object sample from the full parent, including reference members and non-members.
+6. Calculate false positives and false negatives against an explicit publisher-reference definition.
+7. Perform the full object-level comparison when the exact inputs are available and the run is feasible.
+8. Establish a reproducible root cause before changing code or methodology.
+
+No new large acquisition was started. No selector, threshold, model, feature, taxonomy, or baseline was changed. Do not treat the four-field diagnostic as the publisher's proven selection rule.
+
+## 22. Final verdict
 
 ZTF Classifier is an active scientific software prototype with real engineering progress and useful exploratory research. It is not yet a Park-accepted end-to-end scientific product.
 
