@@ -1,0 +1,120 @@
+{
+  "benchmark_id": "ztf_cpvs_vizier_table4_2022",
+  "dataset_name": "Published CPVS membership reference — VizieR Table 4",
+  "source": "VizieR J/ApJ/932/118/table4.dat",
+  "version": "VizieR record 10.26093/cds/vizier/ba-x4-3p; inserted 2025-04-16; last modified 2026-07-02",
+  "retrieval_date": "2026-12-19",
+  "source_url": "https://cdsarc.cds.unistra.fr/ftp/J/ApJ/932/118/table4.dat",
+  "doi": "10.26093/cds/vizier/ba-x4-3p",
+  "license": "Refer to CDS usage; commercial reuse and redistribution terms not yet verified",
+  "archive": {
+    "filename": "table4.dat",
+    "expected_record_count": 730184,
+    "record_length_bytes": 63,
+    "max_size_bytes": 60000000,
+    "checksum_status": "NOT_YET_ACQUIRED"
+  },
+  "parent_catalog": {
+    "source": "ZTF Catalog of Periodic Variable Stars, parent population",
+    "object_count": 781602,
+    "parent_table": "ZTF DR2 Table 2"
+  },
+  "object_id_column": "ZTF",
+  "label_column": "Class",
+  "internal_id_column": "ID",
+  "internal_id_semantics": "VizieR catalogue internal identifier; do not use as the join key until independently validated",
+  "label_taxonomy": "Published CPVS class labels; labels are catalog outputs, not independent astrophysical ground truth",
+  "class_mapping": {
+    "source_native": "source_native"
+  },
+  "split_definition": {
+    "strategy": "not_applicable_published_membership_reference",
+    "notes": "This is the published membership reference for CPVS reconstruction, not a Preview 6 training or independent evaluation cohort."
+  },
+  "leakage_exclusions": [
+    "Do not use as Preview 6 training data.",
+    "Do not treat published catalogue labels as independent ground truth.",
+    "Do not join by the internal ID column without an independently verified mapping.",
+    "Do not redistribute the table or use it commercially until CDS usage terms are reviewed.",
+    "Preserve the raw ZTF identifier and version any normalization used for comparison."
+  ],
+  "preprocessing_contract": {
+    "ingestion": "bounded fixed-width file acquisition; maximum 60,000,000 bytes",
+    "source_schema": "63-byte fixed-width records; preserve original bytes and field positions",
+    "normalization": "retain raw ZTF identifier; any normalized join key must be separately recorded and tested",
+    "qc": "verify exactly 730,184 records and 63-byte records",
+    "feature_generation": "NOT_APPLICABLE"
+  },
+  "input_contract": {
+    "adapter": "ztf_cpvs_vizier_table4_2022",
+    "source_artifact": "VizieR J/ApJ/932/118/table4.dat",
+    "expected_rows": 730184,
+    "record_length_bytes": 63,
+    "columns": [
+      {
+        "name": "ZTF",
+        "format": "A22",
+        "role": "published ZTF object identifier",
+        "start": 1,
+        "end": 22
+      },
+      {
+        "name": "ID",
+        "format": "I6",
+        "role": "internal catalogue ID; not join key",
+        "start": 24,
+        "end": 29
+      },
+      {
+        "name": "Class",
+        "format": "A5",
+        "role": "published class label",
+        "start": 31,
+        "end": 35
+      },
+      {
+        "name": "RAdeg",
+        "format": "F9.5",
+        "role": "right ascension",
+        "start": 37,
+        "end": 45
+      },
+      {
+        "name": "DEdeg",
+        "format": "F9.5",
+        "role": "declination",
+        "start": 47,
+        "end": 55
+      },
+      {
+        "name": "Score",
+        "format": "F7.3",
+        "role": "published score; not a calibrated probability",
+        "start": 57,
+        "end": 63
+      }
+    ],
+    "join_key": "ZTF",
+    "parent_crosswalk": "Zenodo 3886372 Table2.txt.zip; schema and SourceID/Seq mapping must be inspected"
+  },
+  "ground_truth_provenance": {
+    "kind": "published CPVS membership reference",
+    "is_model_agreement": false,
+    "note": "The published catalogue is the reference for membership reproduction only. It is not independent astrophysical ground truth."
+  },
+  "reference_system_provenance": {
+    "kind": "published VizieR Table 4 membership reference",
+    "is_ground_truth": false,
+    "doi": "10.26093/cds/vizier/ba-x4-3p",
+    "rights_status": "Refer to CDS usage; commercial reuse not verified"
+  },
+  "benchmark_code_version": "cpvs-vizier-table4-reference-v1",
+  "required_leakage_checks": [
+    "duplicate_ztf_names",
+    "object_identity",
+    "parent_crosswalk",
+    "published_membership_subset",
+    "provenance"
+  ],
+  "evaluation_role": "reference_system"
+}
