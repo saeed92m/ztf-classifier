@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "cpvs-blocker-reopen-and-retained-artifact-inventory-20261218",
+  "objective": "Restore the CPVS membership discrepancy as an independently tracked scientific-validation blocker and record a reproducible inventory of the retained historical artifact.",
+  "scope": "Documentation and issue-tracking only. No scientific selector, threshold, dataset, model, feature schema, taxonomy, baseline, acceptance criterion, production data, or release was changed. No new external data acquisition was started.",
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "review/think-tank-deep-audit-20261218",
+    "base_revision": "175ce097f19174160bfd6a670973f227b18667cd",
+    "scientific_baseline": "v0.2.0 preserved",
+    "preview6_scope": "AP-02-140503 WKS-01 through WKS-15; CPVS remains separate from Preview 6 product acceptance",
+    "raw_data_mutation": false,
+    "model_training": false,
+    "release_publication": false,
+    "paid_resource_use": false
+  },
+  "actions": [
+    {
+      "action": "Reopened GitHub Issue #170 under current project directive",
+      "status": "VERIFIED",
+      "evidence": "Issue is OPEN; historical retired/not-planned decision preserved as audit history."
+    },
+    {
+      "action": "Downloaded retained workflow artifact 11935357767 from run 38635891449",
+      "status": "VERIFIED",
+      "evidence": "ZIP SHA-256 346cd0a22d1490c9d3c5f6ff290ca2377e1c5458895c0c0d4b616b0708630c36."
+    },
+    {
+      "action": "Recomputed parent and candidate cardinalities, uniqueness, containment, and file hashes",
+      "status": "VERIFIED",
+      "evidence": "Parent 781602 unique Seq IDs; candidates 741786 unique SourceIDs; 0 candidate IDs absent from parent."
+    },
+    {
+      "action": "Checked artifact completeness for published membership and source crosswalk",
+      "status": "VERIFIED_GAP",
+      "evidence": "Raw Table 4 and complete ZTF-name-to-Seq crosswalk absent; no full membership re-computation possible."
+    }
+  ],
+  "findings": {
+    "historical_published_count": 730184,
+    "historical_candidate_only_count": 11602,
+    "historical_published_only_count": 0,
+    "root_cause": "NOT_PROVEN",
+    "membership_counts": "NOT_INDEPENDENTLY_REVERIFIED",
+    "candidate_parent_containment": "VERIFIED",
+    "missing_inputs": [
+      "complete Table 4 membership rows",
+      "complete Table 2 ZTF-name-to-Seq crosswalk",
+      "exact candidate derivation inputs and per-candidate provenance"
+    ]
+  },
+  "next_actions": [
+    "recover exact missing inputs from retained sources before any new acquisition",
+    "reproduce 100-object diagnostic",
+    "predeclare and run fixed 1000-object parent sample including members and non-members",
+    "calculate object-level false positives and false negatives",
+    "perform full comparison when feasible",
+    "identify reproducible root cause before any selector or methodology change"
+  ],
+  "guardrails": [
+    "do not use CPVS candidates as Preview 6 training cohort",
+    "do not change production selectors or v0.2.0 baseline",
+    "do not promote four-field diagnostic to publisher rule",
+    "no large acquisition without bounded plan and explicit resource authorization"
+  ]
+}
