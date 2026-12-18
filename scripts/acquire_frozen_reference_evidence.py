@@ -36,6 +36,14 @@ SOURCES = {
         "archive_type": "zip",
         "required_members": set(),
     },
+    "ztf_cpvs_parent_table2_20200609": {
+        "url": "https://zenodo.org/records/3886372/files/Table2.txt.zip?download=1",
+        "filename": "Table2.txt.zip",
+        "md5": "24dd4cf138a2687901d64b2d029cc624",
+        "expected_size_bytes": 63989551,
+        "archive_type": "zip",
+        "required_members": {"Table2.txt"},
+    },
 }
 
 
