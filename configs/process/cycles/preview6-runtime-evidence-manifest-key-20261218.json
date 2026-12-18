@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "preview6-runtime-evidence-manifest-key-20261218",
+  "objective": "Correct the Preview 6 runtime evidence CLI so it exposes the development-plan field returned by the manifest builder and cannot fail with a missing-key error.",
+  "scope": "Small release-evidence tooling correction and regression test only. No scientific source code, raw data, model, feature schema, taxonomy, class order, baseline, thresholds, acceptance criteria or release artifact changed.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Current main preview6_release_evidence.py",
+      "status": "VERIFIED",
+      "detail": "The builder returned development_plan_wks, but the CLI attempted to read development_plan."
+    },
+    {
+      "source": "Preview 6 runtime evidence tests",
+      "status": "VERIFIED",
+      "detail": "The full worksheet remains fail-closed when claim adapters or evidence are missing."
+    },
+    {
+      "source": "Project release policy",
+      "status": "VERIFIED",
+      "detail": "This fix must not mark any scientific claim accepted or weaken release requirements."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "fix/preview6-runtime-evidence-manifest-key-20261218",
+    "base_revision": "175ce097f19174160bfd6a670973f227b18667cd",
+    "pull_request": 430,
+    "scientific_baseline": "v0.2.0 unchanged",
+    "desktop_baseline": "Preview 5.5 UI/UX baseline unchanged"
+  },
+  "expected_improvement": [
+    "Return development_plan_wks from the runtime evidence manifest builder.",
+    "Make the CLI summary read the exact key that the builder returns.",
+    "Add a regression test that exercises manifest construction and checks the development-plan field.",
+    "Keep all existing fail-closed claim evidence checks unchanged."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "No astronomical data, model output or scientific calculation changed."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "This is a manifest serialization and CLI-key correction; no scientific experiment was rerun."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "The code change has not yet passed exact-head CI."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "No scientific validation claim is changed or accepted."
+      }
+    },
+    "trade_off": "The change only corrects a runtime manifest key mismatch. The broader missing claim adapters and source-backed release gate remain unresolved."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": []
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The runtime evidence builder returned development_plan_wks while the CLI summary accessed development_plan.",
+      "The existing tests did not exercise the CLI summary path for this return-field contract."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Manifest producers and consumers must use the same explicit field name.",
+      "A regression test must exercise the returned manifest contract, not only helper functions.",
+      "This correction does not provide missing WKS evidence and does not make Preview 6 release-ready."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Exact-head Format, Lint, Cumulative Lifecycle Gate, Test Suite and CI Gate must pass.",
+      "The broader release artifact contract and explicit source-backed validation run binding remain unresolved."
+    ],
+    "evidence": []
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Do not infer scientific acceptance from a successful runtime-manifest build.",
+    "Keep the full worksheet gate fail-closed when any claim lacks evidence or an adapter.",
+    "Do not merge or publish until exact-head checks pass and the Project Owner authorizes the next step."
+  ]
+}
