@@ -502,3 +502,172 @@ def test_phase_alpha_bounded_source_workflow_does_not_publish_raw_rows() -> None
     assert "ztf_dr24_source_subset/query.json" in upload
     assert "ztf_dr24_source_subset/response.tsv\n" not in upload
     assert "alerce_reference/response.tsv\n" not in upload
+
+
+
+def test_preview6_scientific_validation_run_is_bound_to_exact_main_commit() -> None:
+    from ztf_classifier.validation.preview6_release_evidence import (
+        validate_scientific_validation_run,
+    )
+
+    expected = "a" * 40
+    run = {
+        "id": 123,
+        "name": "Scientific Validation",
+        "head_sha": expected,
+        "head_branch": "main",
+        "event": "workflow_dispatch",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/example/repo/actions/runs/123",
+    }
+    required_jobs = [
+        "Execute DR24 and ALeRCE source-backed evidence",
+        "Verify immutable historical ALeRCE reference",
+        "Source provenance acquisition and scientific gate readiness",
+    ]
+    jobs = [
+        {"id": index, "name": name, "status": "completed", "conclusion": "success"}
+        for index, name in enumerate(required_jobs, start=1)
+    ]
+    required_artifacts = [
+        "scientific-validation-external-source-evidence",
+        "frozen-reference-evidence-alerce_reference_frozen_20200609",
+        "scientific-validation-provenance",
+    ]
+    artifacts = [
+        {
+            "id": index,
+            "name": name,
+            "digest": "sha256:" + str(index) * 64,
+            "expired": False,
+            "size_in_bytes": 1024,
+        }
+        for index, name in enumerate(required_artifacts, start=1)
+    ]
+
+    record = validate_scientific_validation_run(run, jobs, artifacts, expected)
+
+    assert record["run_id"] == 123
+    assert record["head_sha"] == expected
+    assert {item["name"] for item in record["artifacts"]} == set(required_artifacts)
+
+
+def test_preview6_scientific_validation_run_rejects_wrong_commit() -> None:
+    from ztf_classifier.validation.preview6_release_evidence import (
+        validate_scientific_validation_run,
+    )
+
+    run = {
+        "id": 123,
+        "name": "Scientific Validation",
+        "head_sha": "b" * 40,
+        "head_branch": "main",
+        "event": "workflow_dispatch",
+        "status": "completed",
+        "conclusion": "success",
+    }
+    jobs = []
+    artifacts = []
+
+    with pytest.raises(ValueError, match="exact release commit"):
+        validate_scientific_validation_run(run, jobs, artifacts, "a" * 40)
+
+
+def test_preview6_scientific_validation_run_rejects_skipped_source_job() -> None:
+    from ztf_classifier.validation.preview6_release_evidence import (
+        validate_scientific_validation_run,
+    )
+
+    expected = "a" * 40
+    run = {
+        "id": 123,
+        "name": "Scientific Validation",
+        "head_sha": expected,
+        "head_branch": "main",
+        "event": "workflow_dispatch",
+        "status": "completed",
+        "conclusion": "success",
+    }
+    jobs = [
+        {
+            "id": 1,
+            "name": "Execute DR24 and ALeRCE source-backed evidence",
+            "status": "completed",
+            "conclusion": "skipped",
+        }
+    ]
+    artifacts = []
+
+    with pytest.raises(ValueError, match="source-backed job"):
+        validate_scientific_validation_run(run, jobs, artifacts, expected)
+
+
+def test_preview6_scientific_validation_run_requires_all_retained_artifacts() -> None:
+    from ztf_classifier.validation.preview6_release_evidence import (
+        validate_scientific_validation_run,
+    )
+
+    expected = "a" * 40
+    run = {
+        "id": 123,
+        "name": "Scientific Validation",
+        "head_sha": expected,
+        "head_branch": "main",
+        "event": "workflow_dispatch",
+        "status": "completed",
+        "conclusion": "success",
+    }
+    jobs = [
+        {
+            "id": index,
+            "name": name,
+            "status": "completed",
+            "conclusion": "success",
+        }
+        for index, name in enumerate(
+            (
+                "Execute DR24 and ALeRCE source-backed evidence",
+                "Verify immutable historical ALeRCE reference",
+                "Source provenance acquisition and scientific gate readiness",
+            ),
+            start=1,
+        )
+    ]
+    artifacts = [
+        {
+            "id": 1,
+            "name": "scientific-validation-external-source-evidence",
+            "digest": "sha256:" + "1" * 64,
+            "expired": False,
+            "size_in_bytes": 1024,
+        }
+    ]
+
+    with pytest.raises(ValueError, match="required source evidence artifact"):
+        validate_scientific_validation_run(run, jobs, artifacts, expected)
+
+
+def test_windows_preview_publication_requires_scientific_validation_run_id() -> None:
+    workflow = (
+        ROOT / ".github" / "workflows" / "windows-desktop-shell-spike.yml"
+    ).read_text(encoding="utf-8")
+
+    assert "scientific_validation_run_id:" in workflow
+    assert "inputs.scientific_validation_run_id" in workflow
+    assert "--scientific-validation-run-id" in workflow
+    assert "scientific_validation_run_id" in workflow.split(
+        "Generate exact-commit runtime evidence manifest", maxsplit=1
+    )[1]
+
+
+def test_package_release_downloads_only_artifacts_produced_by_scientific_workflow() -> None:
+    workflow = RELEASE_WORKFLOW.read_text(encoding="utf-8")
+
+    assert "scientific-validation-heavy" not in workflow
+    assert "ztf_star_embed.acquisition.json" not in workflow
+    assert "ztf_star_embed" not in workflow
+    assert "scientific-validation-provenance" in workflow
+    assert "source_probe.json" in workflow
+    assert "scientific-validation-external-source-evidence" in workflow
+    assert "frozen-reference-evidence-alerce_reference_frozen_20200609" in workflow
