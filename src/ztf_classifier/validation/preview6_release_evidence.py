@@ -592,6 +592,7 @@ def build_runtime_evidence_manifest(
             name: record["record"] for name, record in workflow_runs.items()
         },
         "source_backed_scientific_validation": scientific_validation_run,
+        "development_plan_wks": scope.get("development_plan_wks", []),
         "claims": claims,
         "scientific_status": {
             "classification_status": "NOT_EVALUATED",
