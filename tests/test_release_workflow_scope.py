@@ -482,6 +482,23 @@ def test_preview6_runtime_manifest_fails_closed_for_unadapted_in_scope_claim() -
                 "event": "workflow_dispatch",
                 "status": "completed",
                 "conclusion": "success",
+                "jobs": [
+                    {
+                        "id": index,
+                        "name": name,
+                        "status": "completed",
+                        "conclusion": "success",
+                    }
+                    for index, name in enumerate(
+                        (
+                            "Validate benchmark and cumulative lifecycle contracts",
+                            "Execute DR24 and ALeRCE source-backed evidence",
+                            "Verify immutable historical ALeRCE reference (alerce_reference_frozen_20200609)",
+                            "Source provenance acquisition and scientific gate readiness",
+                        ),
+                        start=1,
+                    )
+                ],
                 "artifacts": [
                     {
                         "id": index,
@@ -553,6 +570,7 @@ def test_preview6_scientific_validation_run_is_bound_to_exact_main_commit() -> N
         "html_url": "https://github.com/example/repo/actions/runs/123",
     }
     required_jobs = [
+        "Validate benchmark and cumulative lifecycle contracts",
         "Execute DR24 and ALeRCE source-backed evidence",
         "Verify immutable historical ALeRCE reference",
         "Source provenance acquisition and scientific gate readiness",
@@ -660,6 +678,7 @@ def test_preview6_scientific_validation_run_requires_all_retained_artifacts() ->
         }
         for index, name in enumerate(
             (
+                "Validate benchmark and cumulative lifecycle contracts",
                 "Execute DR24 and ALeRCE source-backed evidence",
                 "Verify immutable historical ALeRCE reference",
                 "Source provenance acquisition and scientific gate readiness",
@@ -811,6 +830,23 @@ def test_preview6_runtime_manifest_includes_development_plan_wks() -> None:
         "event": "workflow_dispatch",
         "status": "completed",
         "conclusion": "success",
+        "jobs": [
+            {
+                "id": index,
+                "name": name,
+                "status": "completed",
+                "conclusion": "success",
+            }
+            for index, name in enumerate(
+                (
+                    "Validate benchmark and cumulative lifecycle contracts",
+                    "Execute DR24 and ALeRCE source-backed evidence",
+                    "Verify immutable historical ALeRCE reference (alerce_reference_frozen_20200609)",
+                    "Source provenance acquisition and scientific gate readiness",
+                ),
+                start=1,
+            )
+        ],
         "artifacts": [
             {
                 "id": index,
