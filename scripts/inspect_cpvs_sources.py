@@ -165,6 +165,12 @@ def _inspect_candidate_artifact(root: Path) -> dict[str, Any]:
         raise RuntimeError("prior membership audit reports unmapped published names")
     if membership["published_duplicate_name_count"] != 0:
         raise RuntimeError("prior membership audit reports duplicate published names")
+    if membership["parent_name_mapping_count"] != EXPECTED_PARENT_ROWS:
+        raise RuntimeError("prior membership audit parent mapping count is inconsistent")
+    if membership["published_mapped_sourceid_count"] != EXPECTED_PUBLISHED_ROWS:
+        raise RuntimeError("prior membership audit mapped membership count is inconsistent")
+    if selected_diagnostic["expected_selected_rows"] != EXPECTED_PUBLISHED_ROWS:
+        raise RuntimeError("selected.tsv diagnostic expected count is inconsistent")
     if not candidate_only_ids.issubset(selected_ids):
         raise RuntimeError("candidate-only diagnostic IDs are not a subset of selected.tsv")
 
@@ -192,6 +198,10 @@ def _inspect_candidate_artifact(root: Path) -> dict[str, Any]:
     seq_gaps = sorted(set(range(seq_min, seq_max + 1)) - parent_sequences)
 
     residual = diagnostics["candidate_only_residual_analysis"]
+    if residual["both_parent_mean_magnitudes_nonzero_count"] != 17:
+        raise RuntimeError("candidate-only parent mean-magnitude diagnostic count changed")
+    if residual["both_parent_mean_magnitudes_zero_or_one_zero_count"] != 11585:
+        raise RuntimeError("candidate-only missing/zero mean-magnitude diagnostic count changed")
     return {
         "candidate_count": len(selected_ids),
         "candidate_selected_tsv_sha256": selected_hash,
