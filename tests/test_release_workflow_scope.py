@@ -74,8 +74,12 @@ def test_release_workflow_requires_product_evidence_without_cpvs() -> None:
     for value in forbidden:
         assert value not in workflow
 
-    assert "scientific-validation-heavy" in workflow
-    assert "ztf_star_embed.acquisition.json" in workflow
+    assert "scientific-validation-heavy" not in workflow
+    assert "ztf_star_embed.acquisition.json" not in workflow
+    assert "ztf_star_embed" not in workflow
+    assert "scientific-validation-external-source-evidence" in workflow
+    assert "scientific-validation-provenance" in workflow
+    assert "source_probe.json" in workflow
     assert "ztf_dr24_source_subset" in workflow
     assert "alerce_reference" in workflow
     assert "frozen-reference-evidence-alerce_reference_frozen_20200609" in workflow
@@ -469,6 +473,22 @@ def test_preview6_runtime_manifest_fails_closed_for_unadapted_in_scope_claim() -
             repository_files=repository_files,
             build_manifest=build_manifest,
             live_smoke_report=live_smoke,
+            scientific_validation_run={
+                "run_id": 321,
+                "head_sha": release_commit,
+                "head_branch": "main",
+                "event": "workflow_dispatch",
+                "status": "completed",
+                "conclusion": "success",
+                "artifacts": [
+                    {"name": name}
+                    for name in (
+                        "scientific-validation-external-source-evidence",
+                        "frozen-reference-evidence-alerce_reference_frozen_20200609",
+                        "scientific-validation-provenance",
+                    )
+                ],
+            },
         )
 
 
