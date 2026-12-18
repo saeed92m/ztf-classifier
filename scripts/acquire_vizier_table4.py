@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 from datetime import UTC, datetime
 from pathlib import Path
 from urllib.error import URLError
@@ -125,7 +126,9 @@ def validate_table(
                 raise ValueError(f"Table 4 row {row_count} has an empty class")
             for field in ("ra", "dec", "score"):
                 try:
-                    float(parsed[field])
+                    numeric_value = float(parsed[field])
+                    if not math.isfinite(numeric_value):
+                        raise ValueError(f"Table 4 row {row_count} has a non-finite {field} value")
                 except ValueError as exc:
                     raise ValueError(
                         f"Table 4 row {row_count} has an invalid {field} value"
@@ -175,6 +178,7 @@ def acquire(
     output_dir.mkdir(parents=True, exist_ok=True)
     target = output_dir / "table4.dat"
     temporary = output_dir / ".table4.dat.part"
+    target.unlink(missing_ok=True)
     last_error: Exception | None = None
     response_metadata: dict[str, str | None] = {}
     successful_url: str | None = None
@@ -211,6 +215,7 @@ def acquire(
         "file_name": target.name,
         "file_size_bytes": target.stat().st_size,
         "max_size_bytes": MAX_SIZE_BYTES,
+        "expected_sha256": expected_sha256,
         "http": response_metadata,
         "validation": validation,
         "raw_file_retained_in_artifact": False,
