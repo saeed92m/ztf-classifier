@@ -32,7 +32,7 @@ def test_invalid_cached_archive_is_retried_and_replaced(tmp_path, monkeypatch):
     )
     target = tmp_path / "sample.zip"
     target.write_bytes(b"stale-corrupt-cache")
-    downloads = iter((b"first-transfer-corrupt", payload))
+    downloads = iter((b"x" * len(payload), payload))
     attempts = []
 
     def fake_download(url, path, *, expected_size_bytes=None):
