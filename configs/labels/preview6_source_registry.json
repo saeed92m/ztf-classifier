@@ -183,7 +183,8 @@
       "cohort_eligible": false,
       "notes": "Prediction/score is not ground truth. New inclusion requires source qualification and explicit scope review.",
       "references": [
-        "https://doi.org/10.3847/1538-4357/ad33c6"
+        "https://doi.org/10.3847/1538-4357/ad5666",
+        "https://doi.org/10.5281/zenodo.10839691"
       ]
     }
   ],
