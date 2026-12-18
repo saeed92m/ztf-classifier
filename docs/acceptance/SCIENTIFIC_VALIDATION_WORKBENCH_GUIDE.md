@@ -79,7 +79,8 @@ The installed Workbench can queue the fixed, bounded source-provenance probe.
 - `POST /v1/scientific-validation/source-probe` returns HTTP 202 and a job ID.
 - `GET /v1/scientific-validation/source-probe` reports `QUEUED`, `RUNNING`, `SUCCEEDED`, `FAILED`, or `INTERRUPTED`.
 - Execution state is persisted in `source_probe_status.json` under the configured `scientific_evidence_dir`.
-- The report is written atomically to `source_probe.json` in that same directory.
+- The report is written atomically to `source_probe.json` in that same directory. Its SHA-256 is stored with the successful job state.
+- Both status endpoints verify that the report hash matches the current successful job. A failed or interrupted rerun cannot expose a previous report as current evidence; the previous file is retained but marked historical.
 - API responses expose the relative file name, not the machine's absolute local path.
 - If the application restarts while a job is queued or running, the next instance records `INTERRUPTED`. The operator can then start a new probe.
 - A completed source probe proves endpoint reachability and response hashing only. It does not create a labelled cohort, validate a benchmark, or satisfy the scientific release gate.
