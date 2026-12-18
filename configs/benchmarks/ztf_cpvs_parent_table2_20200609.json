@@ -21,10 +21,8 @@
   },
   "object_id_column": "SourceID",
   "label_column": null,
-  "label_taxonomy": "Published ZTF DR2 periodic-variable taxonomy; exact Table2 schema must be inspected before mapping",
-  "class_mapping": {
-    "source_native": "source_native"
-  },
+  "label_taxonomy": null,
+  "class_mapping": {},
   "split_definition": {
     "strategy": "not_applicable_parent_catalog_source",
     "notes": "This archive is a parent catalogue source for CPVS membership reconstruction, not a Preview 6 training or evaluation split."
@@ -55,23 +53,21 @@
     "crosswalk_status": "NOT_VERIFIED"
   },
   "ground_truth_provenance": {
-    "kind": "published ZTF DR2 parent catalogue",
+    "kind": "not_applicable_parent_crosswalk",
     "is_model_agreement": false,
-    "note": "Parent catalogue membership is not the 730,184-object quality-selected CPVS reference membership. Use only for object-level crosswalk and parent-set containment diagnostics."
+    "note": "Parent Table2 is a source and identity crosswalk, not a labeled ground-truth dataset."
   },
   "reference_system_provenance": {
-    "kind": "published parent catalogue source for CPVS membership reconstruction",
+    "kind": "not_applicable_parent_crosswalk",
     "is_ground_truth": false,
-    "notes": "Use only for parent SourceID and crosswalk comparison. It is not the 730,184-object published quality-selected membership and is not a Preview 6 training or evaluation cohort."
+    "note": "This source supports identity mapping only; it is not the published membership reference."
   },
   "benchmark_code_version": "cpvs-parent-table2-archive-v1",
   "required_leakage_checks": [
-    "object_identity",
-    "duplicate_source_ids",
-    "parent_membership_subset",
-    "source_crosswalk",
+    "duplicate_objects",
+    "schema_compatibility",
     "provenance"
   ],
-  "evaluation_role": "reference_system",
+  "evaluation_role": "metadata_probe",
   "source_id_semantics": "SourceID is described by the Zenodo record as an internal identifier for the parent catalogue table. Its mapping to ZTF OID and astrophysical source identity is NOT VERIFIED."
 }
