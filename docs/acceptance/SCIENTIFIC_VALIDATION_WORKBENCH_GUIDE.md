@@ -28,7 +28,7 @@ The Windows desktop runtime configures this directory under:
 
 `%LOCALAPPDATA%\ZTFClassifier\reports\scientific_validation`
 
-The API returns the resolved output path. The report is written through a temporary file and an atomic replacement. The Workbench can read the saved report after an application restart.
+The API returns the relative report filename and a logical configured-directory label, not the machine's absolute path. The report is written through a temporary file and an atomic replacement. The Workbench can read the saved report after an application restart.
 
 ## Status meanings
 
@@ -70,3 +70,21 @@ The installed registry currently lacks the required labelled DR24 cohort manifes
 - Responses above 5 MiB are rejected.
 - The API does not accept client-controlled paths or URLs.
 - A failed run does not mark the product scientific gate as passed.
+
+
+## Source-probe execution and recovery
+
+The installed Workbench can queue the fixed, bounded source-provenance probe.
+
+- `POST /v1/scientific-validation/source-probe` returns HTTP 202 and a job ID.
+- `GET /v1/scientific-validation/source-probe` reports `QUEUED`, `RUNNING`, `SUCCEEDED`, `FAILED`, or `INTERRUPTED`.
+- Execution state is persisted in `source_probe_status.json` under the configured `scientific_evidence_dir`.
+- The report is written atomically to `source_probe.json` in that same directory. Its SHA-256 is stored with the successful job state.
+- Both status endpoints verify that the report hash matches the current successful job. A failed or interrupted rerun cannot expose an old or unbound report as current evidence. Any report file that remains on disk is not presented as current evidence.
+- API responses expose the relative file name, not the machine's absolute local path.
+- If the application restarts while a job is queued or running, the next instance records `INTERRUPTED`. The operator can then start a new probe.
+- A completed source probe proves endpoint reachability and response hashing only. It does not create a labelled cohort, validate a benchmark, or satisfy the scientific release gate.
+- Benchmark execution remains unavailable when its immutable labelled dataset or required benchmark evidence is missing. The gate stays fail-closed.
+
+
+The existing `GET /v1/scientific-validation` response keeps the original `source_probe` report shape for a current, hash-verified successful run. It returns `null` for that field while a probe is queued, running, failed, interrupted or invalid. The dedicated `GET /v1/scientific-validation/source-probe` endpoint reports the execution state. This prevents a previous report file from appearing as evidence for a failed rerun without changing the existing successful response contract.

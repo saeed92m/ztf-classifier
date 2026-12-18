@@ -900,18 +900,27 @@ def test_scientific_source_probe_runs_and_survives_api_restart(
     assert initial.json()["status"] == "NOT_RUN"
 
     executed = client.post("/v1/scientific-validation/source-probe")
-    assert executed.status_code == 200
-    assert executed.json()["status"] == "SUCCEEDED"
-    assert executed.json()["source_status"] == "REACHABLE"
-    assert executed.json()["reachable_count"] == 2
-    assert Path(executed.json()["output_path"]).is_file()
+    assert executed.status_code == 202
+    assert executed.json()["status"] in {"QUEUED", "RUNNING"}
+    assert executed.json()["output_path"] == "source_probe.json"
+    assert str(tmp_path) not in json.dumps(executed.json())
 
-    # A new API instance must recover status from the persisted evidence file.
+    # TestClient completes background tasks before the next request.
+    completed = client.get("/v1/scientific-validation/source-probe")
+    assert completed.status_code == 200
+    assert completed.json()["status"] == "SUCCEEDED"
+    assert completed.json()["source_status"] == "REACHABLE"
+    assert completed.json()["reachable_count"] == 2
+    assert completed.json()["output_path"] == "source_probe.json"
+    assert (tmp_path / "evidence" / "source_probe_status.json").is_file()
+
+    # A new API instance must recover state and evidence after restart.
     restarted = TestClient(create_app(settings))
     recovered = restarted.get("/v1/scientific-validation/source-probe")
     assert recovered.status_code == 200
     assert recovered.json()["status"] == "SUCCEEDED"
     assert recovered.json()["source_count"] == 2
+    assert recovered.json()["output_path"] == "source_probe.json"
 
     # Source reachability must not satisfy the product benchmark gate.
     gate = restarted.get("/v1/scientific-validation")
@@ -953,12 +962,72 @@ def test_scientific_source_probe_failure_is_reported(
             )
         )
     )
-    failed = client.post("/v1/scientific-validation/source-probe")
-    assert failed.status_code == 500
+    queued = client.post("/v1/scientific-validation/source-probe")
+    assert queued.status_code == 202
+    assert queued.json()["status"] in {"QUEUED", "RUNNING"}
     status = client.get("/v1/scientific-validation/source-probe")
     assert status.status_code == 200
     assert status.json()["status"] == "FAILED"
     assert status.json()["error_code"] == "source_probe_failed"
+
+
+def test_scientific_source_probe_failure_does_not_expose_previous_report(
+    tmp_path: Path, monkeypatch
+) -> None:
+    import json
+
+    from ztf_classifier.validation import source_probe
+
+    def successful_run(output: str | Path) -> dict[str, object]:
+        report: dict[str, object] = {
+            "retrieved_at": "2026-12-14T00:00:00+00:00",
+            "active_source_ids": ["ztf_dr24_source_subset", "alerce_reference"],
+            "scientific_interpretation": (
+                "Reachability and hashes are provenance evidence only."
+            ),
+            "sources": [
+                {"source_id": "ztf_dr24_source_subset", "status": "REACHABLE"},
+                {"source_id": "alerce_reference", "status": "REACHABLE"},
+            ],
+        }
+        Path(output).write_text(json.dumps(report), encoding="utf-8")
+        return report
+
+    monkeypatch.setattr(source_probe, "run", successful_run)
+    client = TestClient(
+        create_app(
+            ApiSettings(
+                scientific_registry_dir=Path("configs/benchmarks"),
+                scientific_evidence_dir=tmp_path / "evidence",
+            )
+        )
+    )
+    first = client.post("/v1/scientific-validation/source-probe")
+    assert first.status_code == 202
+    successful = client.get("/v1/scientific-validation/source-probe")
+    assert successful.json()["status"] == "SUCCEEDED"
+    assert successful.json()["evidence_exists"] is True
+    successful_validation = client.get("/v1/scientific-validation")
+    assert successful_validation.status_code == 200
+    assert successful_validation.json()["source_probe"]["sources"][0]["source_id"] == (
+        "ztf_dr24_source_subset"
+    )
+
+    def failed_run(_output: str | Path) -> dict[str, object]:
+        raise OSError("simulated failure before report replacement")
+
+    monkeypatch.setattr(source_probe, "run", failed_run)
+    second = client.post("/v1/scientific-validation/source-probe")
+    assert second.status_code == 202
+    failed = client.get("/v1/scientific-validation/source-probe")
+    assert failed.json()["status"] == "FAILED"
+    assert failed.json()["evidence_exists"] is False
+    assert failed.json()["unbound_report_present"] is True
+
+    # The previous successful file remains on disk, but it is not current evidence.
+    validation = client.get("/v1/scientific-validation")
+    assert validation.status_code == 200
+    assert validation.json()["source_probe"] is None
 
 
 def test_scientific_source_probe_status_rejects_incomplete_persisted_report(
@@ -991,3 +1060,41 @@ def test_scientific_source_probe_status_rejects_incomplete_persisted_report(
     assert response.status_code == 200
     assert response.json()["status"] == "INVALID_EVIDENCE"
     assert response.json()["error_code"] == "invalid_source_probe_report"
+
+
+def test_scientific_source_probe_marks_running_job_interrupted_after_restart(
+    tmp_path: Path,
+) -> None:
+    import json
+
+    evidence_dir = tmp_path / "evidence"
+    evidence_dir.mkdir()
+    status_path = evidence_dir / "source_probe_status.json"
+    status_path.write_text(
+        json.dumps(
+            {
+                "status": "RUNNING",
+                "job_id": "interrupted-job",
+                "started_at_utc": "2026-12-17T00:00:00+00:00",
+            }
+        ),
+        encoding="utf-8",
+    )
+    client = TestClient(
+        create_app(
+            ApiSettings(
+                scientific_registry_dir=Path("configs/benchmarks"),
+                scientific_evidence_dir=evidence_dir,
+            )
+        )
+    )
+
+    response = client.get("/v1/scientific-validation/source-probe")
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "INTERRUPTED"
+    assert response.json()["error_code"] == "source_probe_interrupted_by_restart"
+    assert response.json()["output_path"] == "source_probe.json"
+    assert str(tmp_path) not in response.text
+    persisted = json.loads(status_path.read_text(encoding="utf-8"))
+    assert persisted["status"] == "INTERRUPTED"

@@ -1297,7 +1297,18 @@ async function loadValidationDashboard() {
           ? " · Evidence: " + execution.output_path : "";
         probeExecutionNode.textContent =
           (execution.status || "NOT_RUN") + sourceSummary + outputSummary;
-        if (execution.status === "RUNNING") {
+        const active = ["QUEUED", "RUNNING"].includes(execution.status);
+        probeRunButton.disabled = active;
+        if (execution.source_probe) {
+          const items = Array.isArray(execution.source_probe.sources)
+            ? execution.source_probe.sources : [];
+          const reachable = items.filter(item => item.status === "REACHABLE").length;
+          document.getElementById("validationProbe").textContent =
+            reachable + "/" + items.length + " sources reachable";
+          document.getElementById("validationProbeDetails").textContent =
+            JSON.stringify(execution.source_probe, null, 2);
+        }
+        if (active) {
           window.setTimeout(() => {
             if (probeExecutionNode.isConnected) void refreshProbeExecution();
           }, 1000);
@@ -1306,32 +1317,25 @@ async function loadValidationDashboard() {
         if (probeExecutionNode.isConnected) {
           probeExecutionNode.textContent =
             "Status unavailable: " + (error.message || "API unavailable");
+          probeRunButton.disabled = false;
         }
       }
     }
     probeRefreshButton.addEventListener("click", refreshProbeExecution);
     probeRunButton.addEventListener("click", async () => {
       probeRunButton.disabled = true;
-      probeExecutionNode.textContent = "QUEUED — waiting to start the fixed source probe.";
-      await new Promise(resolve => window.setTimeout(resolve, 0));
-      probeExecutionNode.textContent =
-        "RUNNING — checking the configured DR24 and ALeRCE endpoints.";
+      probeExecutionNode.textContent = "QUEUED — saving the source-probe job.";
       try {
-        const execution = await fetchJson(
+        await fetchJson(
           "/v1/scientific-validation/source-probe",
           { method: "POST" }
         );
-        probeExecutionNode.textContent =
-          execution.status + " · " + execution.reachable_count + "/" +
-          execution.source_count + " sources reachable (" +
-          execution.source_status + "). Evidence: " + execution.output_path;
-        await loadValidationDashboard();
+        await refreshProbeExecution();
       } catch (error) {
         probeExecutionNode.textContent =
-          "FAILED — " + (error.message || "Source probe failed.");
+          "FAILED — " + (error.message || "Source probe could not be queued.");
         setConnectionState("Source probe failed", false);
-      } finally {
-        if (probeRunButton.isConnected) probeRunButton.disabled = false;
+        probeRunButton.disabled = false;
       }
     });
     await refreshProbeExecution();
