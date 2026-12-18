@@ -143,6 +143,9 @@ def _inspect_candidate_artifact(root: Path) -> dict[str, Any]:
     parent_acquisition = json.loads(
         parent_acquisition_path.read_text(encoding="utf-8")
     )
+    prior_parent_sha256 = parent_acquisition["artifact"]["sha256"]
+    if prior_parent_sha256 != EXPECTED_PARENT_TABLE2_SHA256:
+        raise RuntimeError("retained parent Table2 acquisition SHA-256 does not match")
 
     parent_sequences: set[int] = set()
     physical_lines = 0
@@ -187,9 +190,8 @@ def _inspect_candidate_artifact(root: Path) -> dict[str, Any]:
         "parent_seq_min": seq_min,
         "parent_seq_max": seq_max,
         "parent_seq_gaps": seq_gaps,
-        "parent_table2_archive_sha256_from_prior_run": parent_acquisition.get(
-            "archive_sha256"
-        ),
+        "parent_table2_archive_sha256_from_prior_run": prior_parent_sha256,
+        "parent_table2_archive_size_from_prior_run": parent_acquisition["artifact"]["size_bytes"],
         "parent_table2_archive_sha256_expected": EXPECTED_PARENT_TABLE2_SHA256,
         "parent_mean_magnitude_diagnostic": residual,
         "fixed_1000_sample_from_full_parent_present": False,
@@ -204,10 +206,18 @@ def _inspect_candidate_artifact(root: Path) -> dict[str, Any]:
 def inspect_sources(
     parent_archive: Path,
     table4_file: Path,
+    parent_manifest_path: Path,
     table4_manifest_path: Path,
     candidate_artifact_dir: Path,
 ) -> dict[str, Any]:
     parent = _inspect_parent_archive(parent_archive)
+    parent_manifest = json.loads(parent_manifest_path.read_text(encoding="utf-8"))
+    if parent_manifest["sha256"] != parent["archive_sha256"]:
+        raise RuntimeError("parent Table2 archive hash differs from its evidence manifest")
+    if parent_manifest["sha256"] != EXPECTED_PARENT_TABLE2_SHA256:
+        raise RuntimeError("reacquired parent Table2 archive differs from the retained prior-run hash")
+    if parent_manifest["size_bytes"] != parent["archive_size_bytes"]:
+        raise RuntimeError("parent Table2 archive size differs from its evidence manifest")
     table4_manifest = json.loads(table4_manifest_path.read_text(encoding="utf-8"))
     if table4_manifest["validation"]["row_count"] != EXPECTED_PUBLISHED_ROWS:
         raise RuntimeError("VizieR Table4 evidence manifest has an unexpected row count")
@@ -234,7 +244,7 @@ def inspect_sources(
             "rights_status": "Refer to CDS usage; commercial reuse not verified",
             "manifest": table4_manifest,
         },
-        "parent_table2": parent,
+        "parent_table2": {**parent, "evidence_manifest": parent_manifest},
         "retained_candidate_artifact": candidate,
         "secondary_zenodo_archive": {
             "doi": "10.5281/zenodo.5764899",
@@ -253,6 +263,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--parent-archive", type=Path, required=True)
     parser.add_argument("--table4-file", type=Path, required=True)
+    parser.add_argument("--parent-manifest", type=Path, required=True)
     parser.add_argument("--table4-manifest", type=Path, required=True)
     parser.add_argument("--candidate-artifact-dir", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
@@ -261,6 +272,7 @@ def main() -> int:
     report = inspect_sources(
         args.parent_archive,
         args.table4_file,
+        args.parent_manifest,
         args.table4_manifest,
         args.candidate_artifact_dir,
     )
