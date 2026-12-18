@@ -1,0 +1,200 @@
+{
+  "schema_version": "1.0",
+  "registry_id": "preview6_label_source_registry",
+  "status": "candidate_inventory_only",
+  "generated_for": "AP-02-140503 WKS-02",
+  "as_of": "2026-12-19",
+  "policy_document": "docs/acceptance/PREVIEW6_MULTI_SOURCE_LABEL_DATA_ARCHITECTURE_2026-12-19.md",
+  "baseline_taxonomy": {
+    "id": "final_feature_set_v0.2_taxonomy",
+    "immutable": true,
+    "classes": [
+      "SNIa",
+      "SNIbc",
+      "SNII",
+      "SLSN",
+      "QSO",
+      "AGN",
+      "Blazar",
+      "CV/Nova",
+      "YSO",
+      "LPV",
+      "E",
+      "DSCT",
+      "RRL",
+      "CEP",
+      "Periodic-Other"
+    ]
+  },
+  "sources": [
+    {
+      "id": "ztf_dr24_irsa",
+      "name": "ZTF DR24 / IRSA",
+      "role": [
+        "observation_source"
+      ],
+      "label_status": "no_labels",
+      "scientific_status": "approved_observation_source",
+      "rights_status": "review_source_terms_and_acknowledgements",
+      "cohort_eligible": false,
+      "notes": "Current project metadata probe has no label column. Do not infer labels.",
+      "references": [
+        "https://ztf.ipac.caltech.edu/page/dr24",
+        "https://irsa.ipac.caltech.edu/Missions/ztf.html"
+      ]
+    },
+    {
+      "id": "scope_ztf_source_classification",
+      "name": "ZTF Source Classification Project (SCoPe)",
+      "role": [
+        "curated_training_candidate",
+        "benchmark_candidate"
+      ],
+      "label_status": "task_specific_manual_training_labels_to_audit",
+      "scientific_status": "discovered",
+      "rights_status": "verify_release_and_component_rights",
+      "cohort_eligible": false,
+      "notes": "Published manually constructed 170,632-light-curve training set; dichotomous tasks are not automatically a 15-class taxonomy. Do not use catalog predictions as labels.",
+      "references": [
+        "https://doi.org/10.3847/1538-4365/ad33c6",
+        "https://doi.org/10.5281/zenodo.8410825"
+      ]
+    },
+    {
+      "id": "leaves_dr1",
+      "name": "LEAVES DR1",
+      "role": [
+        "cross_survey_variable_star_candidate"
+      ],
+      "label_status": "catalogue_derived_labels",
+      "scientific_status": "content_audit_exists_reconciliation_required",
+      "rights_status": "pending_upstream_component_review",
+      "cohort_eligible": false,
+      "notes": "NADC displays CC BY 4.0. Project audit found 81 cross-band conflicts, 409 unparseable identifiers and a 30-row discrepancy. Gaia-derived component has separate CC BY-NC 3.0 IGO concerns. Rehash official current files; no raw-DR24 equivalence.",
+      "references": [
+        "https://nadc.china-vo.org/res/r100962/?lang=en",
+        "https://doi.org/10.3847/1538-4365/ad785b"
+      ]
+    },
+    {
+      "id": "star_embed_ztf_40k",
+      "name": "StarEmbed ZTF_40k",
+      "role": [
+        "periodic_variable_benchmark_candidate",
+        "known_class_ood_candidate"
+      ],
+      "label_status": "catalogue_derived_labels",
+      "scientific_status": "pinned_snapshot_audited_but_lineage_unresolved",
+      "rights_status": "upstream_catalina_rights_pending",
+      "cohort_eligible": false,
+      "notes": "Pinned revision exists in project manifest. Raw publisher splits contain duplicate and cross-split IDs; a group-safe derivative exists but is not training-approved. Paper DR23 versus builder-script DR14 lineage remains unresolved. OOD is not generic anomaly truth.",
+      "references": [
+        "https://huggingface.co/datasets/StarEmbed/ZTF_40k",
+        "https://arxiv.org/abs/2510.06200"
+      ]
+    },
+    {
+      "id": "gaia_dr3_variability",
+      "name": "Gaia DR3 variability tables",
+      "role": [
+        "catalogue_reference_candidate"
+      ],
+      "label_status": "automated_catalogue_classification",
+      "scientific_status": "reference_candidate",
+      "rights_status": "noncommercial_restriction_seen_verify_exact_product_terms",
+      "cohort_eligible": false,
+      "notes": "24 variability class definitions and classifier scores. Gaia@AIP metadata lists CC BY-NC 3.0 IGO for relevant tables. Not independent spectroscopic truth.",
+      "references": [
+        "https://gea.esac.esa.int/archive/documentation/GDR3/Data_analysis/chap_cu7var/sec_cu7var_cls/",
+        "https://gaia.aip.de/metadata/gaiadr3/vari_classifier_class_definition/"
+      ]
+    },
+    {
+      "id": "ogle_ocvs",
+      "name": "OGLE Collection of Variable Stars",
+      "role": [
+        "external_validation_candidate",
+        "curated_catalogue_candidate"
+      ],
+      "label_status": "catalogue_curated_labels",
+      "scientific_status": "discovered",
+      "rights_status": "exact_release_terms_pending",
+      "cohort_eligible": false,
+      "notes": "Potential external holdout for selected periodic-variable classes. Verify class-specific releases, object identifiers, selection methods and reuse rights.",
+      "references": [
+        "https://ogledb.astrouw.edu.pl/~ogle/OCVS/index.php"
+      ]
+    },
+    {
+      "id": "asas_sn_variables",
+      "name": "ASAS-SN Variable Stars Database",
+      "role": [
+        "supplementary_catalogue_candidate"
+      ],
+      "label_status": "mixed_literature_and_automated_labels",
+      "scientific_status": "discovered",
+      "rights_status": "exact_catalogue_terms_pending",
+      "cohort_eligible": false,
+      "notes": "Published work describes heterogeneous VSX inputs and automated reclassification. Preserve label method and do not assume all rows are independent truth.",
+      "references": [
+        "https://asas-sn.osu.edu/variables"
+      ]
+    },
+    {
+      "id": "tns_public_objects",
+      "name": "Transient Name Server public objects",
+      "role": [
+        "spectroscopic_transient_reference_candidate"
+      ],
+      "label_status": "classification_reports_to_audit",
+      "scientific_status": "discovered",
+      "rights_status": "staged_file_and_reuse_terms_pending",
+      "cohort_eligible": false,
+      "notes": "Use report-level provenance and verified spectrum details. Validate ZTF physical-object association; avoid extensive API polling.",
+      "references": [
+        "https://www.wis-tns.org/"
+      ]
+    },
+    {
+      "id": "alerce_reference",
+      "name": "ALeRCE",
+      "role": [
+        "weak_label_reference_system"
+      ],
+      "label_status": "broker_classifier_output",
+      "scientific_status": "reference_only",
+      "rights_status": "service_terms_and_export_rights_pending",
+      "cohort_eligible": false,
+      "notes": "Keep as weak/reference system. Never promote broker predictions to independent astrophysical ground truth.",
+      "references": [
+        "https://alerce.online/",
+        "https://science.alerce.online/services/accessing-data-tap/"
+      ]
+    },
+    {
+      "id": "btsbot_broker_outputs",
+      "name": "BTSbot and other broker/model outputs",
+      "role": [
+        "weak_reference_only"
+      ],
+      "label_status": "model_or_broker_prediction",
+      "scientific_status": "not_qualified_for_training",
+      "rights_status": "not_reviewed",
+      "cohort_eligible": false,
+      "notes": "Prediction/score is not ground truth. New inclusion requires source qualification and explicit scope review.",
+      "references": [
+        "https://doi.org/10.3847/1538-4357/ad33c6"
+      ]
+    }
+  ],
+  "hard_rules": [
+    "No source is currently cohort_eligible.",
+    "No source is approved for commercial training by this registry.",
+    "Never flatten source assertions into one label without retaining provenance.",
+    "Never majority-vote across dependent sources.",
+    "Keep physical-object groups intact across all splits.",
+    "Keep training, calibration and independent evaluation disjoint.",
+    "Do not change the frozen 15-class taxonomy in this work.",
+    "CPVS reconstruction is out of Preview 6 scope."
+  ]
+}
