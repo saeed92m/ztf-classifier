@@ -893,3 +893,24 @@ def test_preview6_runtime_manifest_includes_development_plan_wks() -> None:
     )
 
     assert manifest["development_plan_wks"] == ["WKS-14"]
+
+
+def test_preview6_scientific_validation_run_rejects_heavy_branch_push() -> None:
+    from ztf_classifier.validation.preview6_release_evidence import (
+        validate_scientific_validation_run,
+    )
+
+    expected = "a" * 40
+    run = {
+        "id": 123,
+        "name": "Scientific Validation",
+        "path": ".github/workflows/scientific-validation.yml",
+        "head_sha": expected,
+        "head_branch": "ci/heavy/scientific-validation/recheck-main-20261218",
+        "event": "push",
+        "status": "completed",
+        "conclusion": "success",
+    }
+
+    with pytest.raises(ValueError, match="main-branch dispatch"):
+        validate_scientific_validation_run(run, [], [], expected)
