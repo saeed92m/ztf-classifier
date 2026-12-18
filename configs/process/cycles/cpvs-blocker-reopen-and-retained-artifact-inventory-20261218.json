@@ -114,6 +114,19 @@
     "Keep Issue #170 open as a separate scientific-validation blocker.",
     "Do not change selectors, thresholds, features, taxonomy, model, or v0.2.0 baseline before a reproducible root cause is established.",
     "Do not use CPVS candidates as the Preview 6 training cohort.",
-    "Do not start a new large acquisition without a bounded plan and explicit resource authorization."
-  ]
+    "Do not start a new large acquisition without a bounded plan and explicit resource authorization.",
+    "Correction 2026-12-19: the full 11,602 candidate-only list is retained in selection_diagnostics.json; the 25-ID membership_audit sample is not the complete discrepancy list."
+  ],
+  "correction_2026_12_19": {
+    "status": "SUPPORTED",
+    "detail": "Direct inspection of artifact 11935357767 shows selection_diagnostics.json contains the complete 11,602-row candidate_only_all_objects list and a 100-object candidate-only sample. The 25 IDs in membership_audit.json are only a short sample, not the full discrepancy list.",
+    "verified_hashes": {
+      "artifact_sha256": "346cd0a22d1490c9d3c5f6ff290ca2377e1c5458895c0c0d4b616b0708630c36",
+      "selected_tsv_sha256": "699ff34bcf8dd4b5043eed48384973cb5109fd86ca260f831a502097370238df",
+      "selection_diagnostics_sha256": "7e763d8804a57d75d1633d0a4089a4a6ac5aa40bb4695964d35e645b67ad5b61",
+      "parent_metadata_tsv_sha256": "3675b1274f73fcb15d47e7a780f194ef8fa335cd248c6ff53ea4f01559c86591",
+      "selected_diagnostic_sha256": "7c6ae465f3316f1c9e547e56911abe63af709fc739434477f7fe62845201e965"
+    },
+    "clarification": "The artifact still does not retain the raw VizieR Table4 membership file or raw parent Table2 crosswalk ZIP. It does retain the full candidate-only list and the previous audit summary."
+  }
 }
