@@ -77,6 +77,29 @@ jobs:
           mismatches = {key: (run.get(key), value) for key, value in expected.items() if run.get(key) != value}
           if mismatches:
               raise SystemExit(f"validation run does not match requested release provenance: {mismatches}")
+
+          jobs_payload = json.loads(subprocess.check_output([
+              "gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{run_id}/jobs?per_page=100"
+          ], text=True))
+          jobs = jobs_payload.get("jobs", [])
+          required_jobs = (
+              "Validate benchmark and cumulative lifecycle contracts",
+              "Execute DR24 and ALeRCE source-backed evidence",
+              "Verify immutable historical ALeRCE reference",
+              "Source provenance acquisition and scientific gate readiness",
+          )
+          for required_name in required_jobs:
+              job = next(
+                  (
+                      item for item in jobs
+                      if item.get("name") == required_name
+                      or item.get("name", "").startswith(required_name + " (")
+                  ),
+                  None,
+              )
+              if job is None or job.get("status") != "completed" or job.get("conclusion") != "success":
+                  raise SystemExit(f"required Scientific Validation job did not PASS: {required_name}")
+
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as o:
               o.write(
                   f'tag={tag}\n'
