@@ -244,9 +244,7 @@ def _collect_scientific_validation_evidence(
 ) -> dict[str, Any]:
     if not validation_run_id.isdigit():
         raise ValueError("scientific_validation_run_id must be numeric")
-    run = _gh_api(
-        f"repos/{repository}/actions/runs/{validation_run_id}"
-    )
+    run = _gh_api(f"repos/{repository}/actions/runs/{validation_run_id}")
     jobs_payload = _gh_api(
         f"repos/{repository}/actions/runs/{validation_run_id}/jobs?per_page=100"
     )
