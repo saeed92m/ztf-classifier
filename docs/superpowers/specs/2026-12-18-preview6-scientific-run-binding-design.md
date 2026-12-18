@@ -46,3 +46,23 @@ The package release workflow downloads the three actual artifact names emitted b
 - Workflow contract tests prove package release no longer expects nonexistent scientific-validation-heavy or StarEmbed files.
 - CI, Python tests, lint, formatting, CodeQL, and Windows build smoke must pass on the final PR head.
 - Preview 6 remains NO-GO while any of the 15 worksheet claims lacks accepted evidence.
+
+
+## Worksheet claim acceptance gate
+
+The committed Preview 6 scope manifest places all 15 WKS claims in scope. This is a scope declaration, not evidence that the claims pass.
+
+The runtime evidence builder must fail closed under these rules:
+
+1. Every in-scope WKS claim must have a runtime evidence adapter.
+2. Every adapter must report `status: PASS`. `PARTIAL`, `NOT_VERIFIED`, missing and unknown states block publication.
+3. Every evidence record must contain a non-empty reference, a lowercase SHA-256 digest and the exact release commit as `source_revision`.
+4. Runtime evidence for a claim outside the committed worksheet scope is rejected.
+5. The builder must not produce a release manifest if any one of the 15 claims is missing, partial or lacks evidence.
+
+Current adapter inventory on this branch:
+
+- **PARTIAL adapters:** WKS-01, WKS-03, WKS-04, WKS-11, WKS-12, WKS-13 and WKS-15.
+- **No adapter yet:** WKS-02, WKS-05, WKS-06, WKS-07, WKS-08, WKS-09, WKS-10 and WKS-14.
+
+This inventory is not an acceptance result. The builder must stop until every adapter has complete, claim-specific evidence. A successful CI run, an installer, a DR24 source probe or a UI contract test cannot independently promote a worksheet claim to PASS.
