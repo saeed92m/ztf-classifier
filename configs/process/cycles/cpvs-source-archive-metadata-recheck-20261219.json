@@ -23,7 +23,7 @@
     {
       "source": "Zenodo 3886372 API record",
       "status": "VERIFIED",
-      "detail": "The parent ZTF DR2 catalogue record is open and CC-BY-4.0; it includes Table2.txt.zip with the SourceID crosswalk description."
+      "detail": "The parent ZTF DR2 catalogue record is open and CC-BY-4.0; it includes Table2.txt.zip and describes SourceID as an internal table identifier. Its mapping to ZTF OID remains unverified."
     },
     {
       "source": "Zenodo 5764899 API record",
@@ -103,7 +103,8 @@
       "The first object-level comparison can be bounded to 250,361,020 bytes before extraction.",
       "The parent g/r photometry archives and Table6 are not required for the initial membership/crosswalk comparison; they remain available if later root-cause work requires them.",
       "Archive metadata is not evidence that the actual downloaded bytes match; MD5 and project SHA-256 verification remain mandatory.",
-      "The CPVS 11,602 discrepancy remains unexplained."
+      "The CPVS 11,602 discrepancy remains unexplained.",
+      "The Zenodo record's SourceID description is not proof of a ZTF OID or astrophysical-source crosswalk; inspect the actual Table2 schema before using it as an identity key."
     ]
   },
   "regression": {
