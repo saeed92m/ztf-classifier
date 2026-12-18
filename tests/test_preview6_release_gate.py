@@ -309,4 +309,3 @@ def test_runtime_claim_validator_requires_nonempty_commit_bound_evidence() -> No
             },
             "b" * 40,
         )
-
