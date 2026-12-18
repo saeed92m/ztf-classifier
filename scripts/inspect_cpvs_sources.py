@@ -140,12 +140,33 @@ def _inspect_candidate_artifact(root: Path) -> dict[str, Any]:
     selected_diagnostic = json.loads(
         selected_diagnostic_path.read_text(encoding="utf-8")
     )
+    if selected_diagnostic["candidate_sha256"] != selected_hash:
+        raise RuntimeError("selected.tsv diagnostic hash does not match selected.tsv")
+    if selected_diagnostic["observed_selected_rows"] != EXPECTED_CANDIDATE_COUNT:
+        raise RuntimeError("selected.tsv diagnostic row count does not match candidate list")
     parent_acquisition = json.loads(
         parent_acquisition_path.read_text(encoding="utf-8")
     )
     prior_parent_sha256 = parent_acquisition["artifact"]["sha256"]
     if prior_parent_sha256 != EXPECTED_PARENT_TABLE2_SHA256:
         raise RuntimeError("retained parent Table2 acquisition SHA-256 does not match")
+
+    if membership["candidate_count"] != EXPECTED_CANDIDATE_COUNT:
+        raise RuntimeError("prior membership audit candidate count is inconsistent")
+    if membership["published_count"] != EXPECTED_PUBLISHED_ROWS:
+        raise RuntimeError("prior membership audit published count is inconsistent")
+    if membership["intersection_count"] != EXPECTED_PUBLISHED_ROWS:
+        raise RuntimeError("prior membership audit intersection count is inconsistent")
+    if membership["candidate_only_count"] != EXPECTED_CANDIDATE_ONLY_COUNT:
+        raise RuntimeError("prior membership audit candidate-only count is inconsistent")
+    if membership["published_only_count"] != 0:
+        raise RuntimeError("prior membership audit reports unexpected published-only IDs")
+    if membership["published_unmapped_name_count"] != 0:
+        raise RuntimeError("prior membership audit reports unmapped published names")
+    if membership["published_duplicate_name_count"] != 0:
+        raise RuntimeError("prior membership audit reports duplicate published names")
+    if not candidate_only_ids.issubset(selected_ids):
+        raise RuntimeError("candidate-only diagnostic IDs are not a subset of selected.tsv")
 
     parent_sequences: set[int] = set()
     physical_lines = 0
@@ -180,9 +201,12 @@ def _inspect_candidate_artifact(root: Path) -> dict[str, Any]:
             diagnostics.get("candidate_only_sample_by_source_id", [])
         ),
         "membership_audit_from_prior_run": membership,
-        "selected_predicate_from_prior_run": selected_diagnostic.get(
-            "selection_predicate"
-        ),
+        "selected_predicate_from_prior_run": selected_diagnostic[
+            "quality_diagnostics"
+        ]["intersection"]["selection_predicate"],
+        "snr_candidates_removed_by_magnitude_quality": selected_diagnostic[
+            "quality_diagnostics"
+        ]["intersection"]["snr_candidates_removed_by_magnitude_quality"],
         "selected_diagnostic_sha256": selected_diagnostic_hash,
         "parent_metadata_physical_lines": physical_lines,
         "parent_metadata_data_rows": len(parent_sequences),
