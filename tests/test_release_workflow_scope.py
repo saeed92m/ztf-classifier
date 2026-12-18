@@ -706,3 +706,137 @@ def test_package_release_downloads_only_artifacts_produced_by_scientific_workflo
     assert "source_probe.json" in workflow
     assert "scientific-validation-external-source-evidence" in workflow
     assert "frozen-reference-evidence-alerce_reference_frozen_20200609" in workflow
+
+
+
+def test_preview6_runtime_manifest_includes_development_plan_wks() -> None:
+    from ztf_classifier.validation.preview6_release_evidence import (
+        ASSET_FILES,
+        RELEASE_PROFILE,
+        REPOSITORY_FILES,
+        REQUIRED_SCIENTIFIC_ARTIFACTS,
+        REQUIRED_WORKFLOWS,
+        build_runtime_evidence_manifest,
+    )
+
+    release_commit = "a" * 40
+    supported_claims = (
+        "WKS-01",
+        "WKS-03",
+        "WKS-04",
+        "WKS-11",
+        "WKS-12",
+        "WKS-13",
+        "WKS-15",
+    )
+    scope = {
+        "release_scope": {
+            "profile": RELEASE_PROFILE,
+            "development_plan_wks": ["WKS-14"],
+            "limitations": ["Model inference is not evaluated."],
+        },
+        "claims": {claim_id: {"status": "IN_SCOPE"} for claim_id in supported_claims},
+    }
+    release_assets = {
+        filename: "c" * 64
+        for filename in ASSET_FILES.values()
+        if filename != ASSET_FILES["checksums"]
+    }
+    repository_files = {key: "b" * 64 for key in REPOSITORY_FILES}
+    workflow_runs = {}
+    for index, name in enumerate(REQUIRED_WORKFLOWS, start=1):
+        run = {
+            "id": index,
+            "name": name,
+            "html_url": f"https://github.com/example/repo/actions/runs/{index}",
+            "head_sha": release_commit,
+            "head_branch": "main",
+            "event": "push",
+            "status": "completed",
+            "conclusion": "success",
+        }
+        artifacts = (
+            [
+                {
+                    "id": 100,
+                    "name": "dr24-ui-contract-report",
+                    "digest": "sha256:" + "e" * 64,
+                    "expired": False,
+                }
+            ]
+            if name == "DR24 Batch Workbench UI Contract"
+            else []
+        )
+        workflow_runs[name] = {
+            "run": run,
+            "record": {
+                "run_metadata_sha256": "d" * 64,
+                "artifacts": artifacts,
+            },
+        }
+
+    build_manifest = {
+        "source_commit": release_commit,
+        "release_scope_profile": RELEASE_PROFILE,
+        "signature_status": "UNSIGNED_CHECKSUMMED",
+        "dr24_live_smoke_status": "PASS",
+    }
+    for field, asset_key in (
+        ("installer_sha256", "installer"),
+        ("user_manual_sha256", "user_manual"),
+        ("quick_start_sha256", "quick_start"),
+        ("park_demonstrator_brief_sha256", "park_brief"),
+        ("desktop_self_test_sha256", "self_test"),
+        ("gui_smoke_test_build_sha256", "gui_smoke_build"),
+        ("gui_smoke_test_installed_sha256", "gui_smoke_installed"),
+        ("dependency_manifest_sha256", "dependencies"),
+        ("dr24_live_smoke_report_sha256", "live_smoke"),
+    ):
+        build_manifest[field] = release_assets[ASSET_FILES[asset_key]]
+
+    live_smoke = {
+        "status": "PASS",
+        "code_revision": release_commit,
+        "classification_status": "NOT_EVALUATED",
+        "feature_output_sha256": ["f" * 64],
+        "feature_order_sha256": ["e" * 64],
+    }
+    scientific_validation_run = {
+        "run_id": 321,
+        "head_sha": release_commit,
+        "head_branch": "main",
+        "event": "workflow_dispatch",
+        "status": "completed",
+        "conclusion": "success",
+        "artifacts": [
+            {
+                "id": index,
+                "name": name,
+                "digest": "sha256:" + str(index) * 64,
+                "expired": False,
+                "size_in_bytes": 1024,
+            }
+            for index, name in enumerate(REQUIRED_SCIENTIFIC_ARTIFACTS, start=1)
+        ],
+    }
+    current_run = {
+        "id": 999,
+        "name": "Windows Desktop Preview Build",
+        "head_sha": release_commit,
+        "head_branch": "main",
+        "event": "workflow_dispatch",
+    }
+
+    manifest = build_runtime_evidence_manifest(
+        scope_manifest=scope,
+        release_commit=release_commit,
+        current_run=current_run,
+        workflow_runs=workflow_runs,
+        release_assets=release_assets,
+        repository_files=repository_files,
+        build_manifest=build_manifest,
+        live_smoke_report=live_smoke,
+        scientific_validation_run=scientific_validation_run,
+    )
+
+    assert manifest["development_plan_wks"] == ["WKS-14"]
