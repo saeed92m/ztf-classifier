@@ -1032,7 +1032,7 @@ def create_app(
                 "output_path": public_path,
                 "output_location": public_location,
                 "evidence_exists": False,
-                "previous_report_retained": output_path.is_file(),
+                "unbound_report_present": output_path.is_file(),
             }
 
         if not output_path.is_file():
@@ -1101,7 +1101,7 @@ def create_app(
                 "output_path": public_path,
                 "output_location": public_location,
                 "evidence_exists": False,
-                "previous_report_retained": True,
+                "unbound_report_present": True,
                 "error_code": "unbound_source_probe_report",
             }
         actual_hash = hashlib.sha256(output_path.read_bytes()).hexdigest()
@@ -1112,7 +1112,7 @@ def create_app(
                 "output_path": public_path,
                 "output_location": public_location,
                 "evidence_exists": False,
-                "previous_report_retained": True,
+                "unbound_report_present": True,
                 "error_code": "source_probe_hash_mismatch",
             }
 
