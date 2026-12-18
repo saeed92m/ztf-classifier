@@ -4,9 +4,12 @@ A CPU-first Astronomical Data Analysis & Discovery Platform for Zwicky Transient
 
 ## Project status
 
-**Version:** v1.0.1
-**Release:** `v1.0.1` (immutable)
-**Status:** v1.0.1 software release is published and immutable. Windows Preview 5 remains the latest published desktop pre-release. Preview 6 is under development against the full Park acceptance worksheet AP-02-140503 (WKS-01–WKS-15). It is not a published release. The earlier Phase 1-only demonstrator scope is superseded for final acceptance. Preview 6 must demonstrate the end-to-end scientific workflow in the installed Windows application. No capability is accepted without exact-release evidence. See [the full worksheet acceptance target](docs/acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md).
+**Python package:** v1.0.1 (published and immutable).  
+**Latest desktop pre-release:** `desktop-v0.1.0-preview.5` (2026-11-27).  
+**Preview 6:** **NO-GO for stable release and Park acceptance** as of 2026-12-17. All 15 worksheet claims remain in scope; the current evidence manifest has no accepted PASS evidence for any claim.  
+**Main:** `48190b507bfb53b9d47104ae93ff874d9d17dff9`. PR #421 and #422 are merged. Post-merge Product Scope, CodeQL, DR24 Workbench UI Contract and all eight main CI jobs (Format, Lint, Lifecycle, Test Suite, Runtime Smoke, Build & Verify Package, Dependency Audit and CI Gate) passed. The Scientific Validation workflow passed its benchmark/lifecycle contract, but three source-backed jobs were skipped.  
+**Scientific boundary:** DR24-native 56-slot features are experimental and separate from the frozen v0.2.0 42-feature baseline. Classification remains `NOT_EVALUATED` on the DR24-native workflow. No approved Preview 6 labelled cohort or independently validated model is available.  
+**Latest readiness audit:** [Preview 6 readiness audit — 2026-12-17](docs/acceptance/PREVIEW6_READINESS_AUDIT_2026-12-17.md).
 
 ## Preview 6 acceptance target — 2026-12-02
 
@@ -32,7 +35,7 @@ The v0.2 software contracts and implementation define the following capabilities
 
 The current benchmark contains **150 ZTF objects across 15 ALeRCE classes**. ALeRCE classifications are used as benchmark labels and are not treated as independent ground truth.
 
-## Current delivery status — 2026-12-02
+## Historical delivery status — 2026-12-02 (superseded by the 2026-12-17 readiness audit)
 
 - Latest published desktop pre-release: Preview 5. Preview 6 is not published.
 - PR #329 is merged. It delivered a bounded DR24-native feature-analysis demonstrator; it does not deliver the full worksheet workflow or a validated DR24 classifier.
@@ -42,7 +45,6 @@ The current benchmark contains **150 ZTF objects across 15 ALeRCE classes**. ALe
 - The current DR24-native 56-slot feature schema is experimental and is not compatible with the frozen v0.2 42-feature schema.
 - WKS-02 labelled-data rights, source identity and cohort acceptance remain incomplete. The LEAVES audit is not an approved training cohort.
 - Model training on an approved DR24 cohort, calibrated uncertainty, abstention, scientific anomaly detection, SHAP and independent evaluation are not yet demonstrated end-to-end in the installed application.
-- The CPVS membership discrepancy remains a separate unresolved scientific validation issue.
 
 The frozen scientific baseline v0.2.0 and Windows Preview 5 remain unchanged. A passing engineering workflow does not establish scientific validity or Park acceptance.
 
@@ -355,39 +357,12 @@ The project is evolving from a classifier-centered research pipeline into an **A
 
 A benchmark is evidence about this system; it is not the system's architecture.
 
-### Current CPVS reconstruction finding
-
-| Population | Objects |
-|---|---:|
-| CPVS parent | 781,602 rows |
-| Published membership | 730,184 |
-| Current Seq-based candidates | 741,786 |
-| Published ∩ candidate | 730,184 |
-| Published-only | 0 |
-| Candidate-only | 11,602 |
-| Duplicate / unmapped published names | 0 / 0 |
-
-The Seq-based heavy run [#38121913146](https://github.com/saeed92m/ztf-classifier/actions/runs/38121913146) has completed derivation and an independent membership audit. All 730,184 published names map to actual Table2 Seq/SourceID values; the candidate set contains all published objects but 11,602 additional objects, so exact reconstruction remains **UNRESOLVED**. Earlier metrics 725,101 / 16,686 / 5,083 were invalid because they mapped names to row ordinals. The official CPVS ReadMe defines Table2 `Seq` at bytes 24–29 as the internal source identifier used by the lightcurve attachments. Source: https://cdsarc.cds.unistra.fr/viz-bin/ReadMe/J/ApJS/249/18?format=html&tex=true
-
-No threshold or predicate is to be introduced solely to force the candidate cardinality to 730,184 without independent scientific evidence.
-
-### Scientific gate architecture
-
-The repository separates:
-
-- **Product Scientific Gate — release blocking:** validates the actual ingestion/analysis/inference product and its declared evidence contracts.
-- **External CPVS Reproduction Evidence — claim-specific fail-closed:** exact historical 730,184/781,602 reproduction remains unresolved until source evidence proves the selection semantics.
-
-An unresolved external reproduction claim must not silently become a product failure. Conversely, the project must not claim exact historical reproduction without exact evidence.
-
 ### v1.0.1 release state
 
 - Software release: v1.0.1, published and immutable.
 - Release infrastructure is event-driven from successful Scientific Validation and no longer depends on manual dispatch.
 - Curated release notes are mandatory for every future release.
 - The frozen scientific baseline remains v0.2.0 and the production model remains baseline_v0.2.
-- Exact CPVS reconstruction remains UNRESOLVED: the current Seq-based run finds 741,786 candidates, all 730,184 published objects, and 11,602 candidate-only objects with zero published-only or unmapped names. Selection semantics for the extra candidates remain under investigation; no threshold or flag rule may be tuned solely to force the published cardinality.
-- This reconstruction discrepancy is not an ML or production failure and must not be hidden or forced away by threshold tuning.
 
 The v1.0.1 software release is published and immutable. The broader discovery platform continues through documented product expansion and independent scientific benchmarking.
 

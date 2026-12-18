@@ -2,7 +2,7 @@
   "schema_version": "2.0",
   "worksheet_id": "AP-02-140503",
   "description": "Full worksheet scope manifest. All 15 worksheet claims are mandatory for Preview 6. This scope declaration does not mark any claim as implemented or passed; exact-release evidence is required before acceptance.",
-  "last_reviewed": "2026-12-16",
+  "last_reviewed": "2026-12-17",
   "claims": {
     "WKS-01": {
       "status": "IN_SCOPE",
@@ -42,7 +42,9 @@
       "status": "IN_SCOPE",
       "evidence": [],
       "partial_evidence": [
-        "strict_clean QC ran during the bounded DR24 live smoke for three pinned OIDs. This is operational evidence only; independent numerical QC validation and a complete source-quality study remain open."
+        "strict_clean QC ran during the bounded DR24 live smoke for three pinned OIDs. This is operational evidence only; independent numerical QC validation and a complete source-quality study remain open.",
+        "PR #421 merged to main as 8e9658502fabe3bda6d48ed948c35a7e8006a48e: the experimental DR24 QC diagnostic now rejects finite zero photometric uncertainty with reason zero_magerr; negative uncertainty retains its separate reason. Regression coverage was added. This is diagnostic QC evidence, not production-policy approval or broad numerical validation.",
+        "PR #422 merged to main as 48190b507bfb53b9d47104ae93ff874d9d17dff9: raw DR24 acquisition retains all 40 epochs without a catflags mask; strict_clean feature analysis selects 39. Regression coverage verifies raw_epoch_count=40 and feature g_n_obs=39. This is a raw-vs-feature-QC contract correction, not broad source-backed QC acceptance."
       ],
       "evidence_requirements": [
         "dr24-live-smoke.json",
