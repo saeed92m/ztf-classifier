@@ -6,11 +6,11 @@
   "retrieval_date": "2026-10-04",
   "source_url": "https://zenodo.org/records/4279623",
   "doi": "10.5281/zenodo.4279623",
-  "license": "source dataset terms",
+  "license": "CC-BY-4.0",
   "archive": {
     "filename": "files_for_lc_classifier_SanchezSaez2020.tar.gz",
     "md5": "f0c8c47fb530613718a3cf0c4678a3e4",
-    "size_bytes": 1181116000
+    "size_bytes": 1121636335
   },
   "artifacts": [
     "labeled_set_lc_classifier_SanchezSaez_2020.csv",
