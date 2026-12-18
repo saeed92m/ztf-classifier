@@ -483,9 +483,11 @@ def test_preview6_runtime_manifest_fails_closed_for_unadapted_in_scope_claim() -
                 "conclusion": "success",
                 "artifacts": [
                     {
+                        "id": index,
                         "name": name,
                         "digest": "sha256:" + str(index) * 64,
                         "expired": False,
+                        "size_in_bytes": 1024,
                     }
                     for index, name in enumerate(
                         (
