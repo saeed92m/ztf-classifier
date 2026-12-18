@@ -367,6 +367,13 @@ def validate_runtime_claims(
                 f"{claim_id} is in scope but has no runtime evidence adapter"
             )
 
+    unexpected_claims = sorted(set(runtime_claims) - set(scope_claims))
+    if unexpected_claims:
+        raise ValueError(
+            "runtime evidence contains claims outside the committed scope: "
+            + ", ".join(unexpected_claims)
+        )
+
     for claim_id, claim in runtime_claims.items():
         if claim.get("status") != "PASS":
             raise ValueError(
