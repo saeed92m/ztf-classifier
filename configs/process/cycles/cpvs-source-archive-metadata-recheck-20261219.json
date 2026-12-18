@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "cpvs-source-archive-metadata-recheck-20261219",
+  "objective": "Verify the immutable Zenodo metadata for the CPVS parent Table 2 source and the 730,184-object published membership archive, then define a bounded acquisition plan for the missing object-level comparison inputs.",
+  "scope": "Read-only Zenodo API metadata inspection and source-registry preparation. No archive bytes downloaded in this cycle, no data extracted, no candidate selector changed, no model training and no release action.",
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "review/think-tank-deep-audit-20261218",
+    "base_revision": "175ce097f19174160bfd6a670973f227b18667cd",
+    "scientific_baseline": "v0.2.0 preserved",
+    "issue": 170,
+    "raw_data_mutation": false,
+    "model_training": false,
+    "release_publication": false,
+    "paid_resource_use": false
+  },
+  "previous_knowledge_consumed": [
+    {
+      "source": "CPVS blocker reopen and retained-artifact inventory, 2026-12-18",
+      "status": "VERIFIED",
+      "detail": "The retained artifact reproduces parent and candidate cardinalities but lacks the complete published membership list and complete ZTF-name-to-Seq crosswalk."
+    },
+    {
+      "source": "Zenodo 3886372 API record",
+      "status": "VERIFIED",
+      "detail": "The parent ZTF DR2 catalogue record is open and CC-BY-4.0; it includes Table2.txt.zip with the SourceID crosswalk description."
+    },
+    {
+      "source": "Zenodo 5764899 API record",
+      "status": "VERIFIED",
+      "detail": "The published CPVS membership record is open and CC-BY-4.0; it describes 730,184 periodic transients and a SIMBAD cross-match."
+    },
+    {
+      "source": "Frozen reference acquisition script",
+      "status": "VERIFIED",
+      "detail": "The acquisition helper now enforces exact published byte sizes, MD5 checksums, bounded retries and records SHA-256 without committing raw archives."
+    }
+  ],
+  "expected_improvement": [
+    "Pin the exact parent Table 2 and published membership archive bytes.",
+    "Avoid downloading the much larger parent light-curve archives when only object membership and crosswalk are needed.",
+    "Make the first CPVS membership comparison bounded and reproducible.",
+    "Preserve the 11,602 historical discrepancy as unresolved until a full object-level comparison identifies its cause."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "No archive bytes or membership rows were downloaded or compared in this metadata-only cycle."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "Published metadata, sizes and MD5 values were inspected; the archive bytes have not yet been verified."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "No false-positive/false-negative calculation or root-cause analysis was performed."
+      }
+    },
+    "summary": {
+      "parent_doi": "10.5281/zenodo.3886372",
+      "parent_license": "CC-BY-4.0",
+      "parent_table2_file": "Table2.txt.zip",
+      "parent_table2_size_bytes": 63989551,
+      "parent_table2_md5": "24dd4cf138a2687901d64b2d029cc624",
+      "parent_catalog_rows": 781602,
+      "published_membership_doi": "10.5281/zenodo.5764899",
+      "published_membership_license": "CC-BY-4.0",
+      "published_membership_file": "Zenodo.zip",
+      "published_membership_size_bytes": 186371469,
+      "published_membership_md5": "7fc6562d4208cbfa97366351984810e3",
+      "bounded_first_acquisition_bytes": 250361020,
+      "parent_g_band_archive_bytes": 753721838,
+      "parent_r_band_archive_bytes": 881495303,
+      "parent_table6_archive_bytes": 56961232,
+      "parent_photometry_archives_excluded_from_first_run": true
+    }
+  },
+  "validation": {
+    "status": "PARTIAL",
+    "scientific_gate_affected": true,
+    "evidence": [
+      "Zenodo 3886372 API metadata: CC-BY-4.0; Table2.txt.zip size 63,989,551 bytes; MD5 24dd4cf138a2687901d64b2d029cc624; record describes 781,602 parent objects: https://zenodo.org/api/records/3886372",
+      "Zenodo 5764899 API metadata: CC-BY-4.0; Zenodo.zip size 186,371,469 bytes; MD5 7fc6562d4208cbfa97366351984810e3; record describes 730,184 published objects: https://zenodo.org/api/records/5764899",
+      "Parent Table2 archive source and exact size are pinned in configs/benchmarks/ztf_cpvs_parent_table2_20200609.json.",
+      "Published 730,184-object archive exact size is corrected in configs/benchmarks/ztf_periodic_730k_published.json.",
+      "The acquisition helper now checks Content-Length, streamed byte count, published MD5, expected size and records SHA-256; it retries at most once."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The previously retained CPVS diagnostic artifact did not include the full Table2 source crosswalk or full published membership list.",
+      "The original CPVS archive inventory had not pinned the exact byte size for the two required source archives.",
+      "The full parent g/r single-exposure archives are substantially larger and are not needed for the first membership-only comparison."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "The parent Table2 archive and the 730,184-object published membership archive are both publicly accessible under record-level CC-BY-4.0 declarations.",
+      "The first object-level comparison can be bounded to 250,361,020 bytes before extraction.",
+      "The parent g/r photometry archives and Table6 are not required for the initial membership/crosswalk comparison; they remain available if later root-cause work requires them.",
+      "Archive metadata is not evidence that the actual downloaded bytes match; MD5 and project SHA-256 verification remain mandatory.",
+      "The CPVS 11,602 discrepancy remains unexplained."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Run the dedicated bounded acquisition for Table2.txt.zip and Zenodo.zip using the pinned sizes and MD5 values.",
+      "Inspect the exact archive member names and parse the parent SourceID/ZTF-name crosswalk without normalizing identifiers.",
+      "Extract the full published membership IDs from Zenodo.zip and compare them with the complete candidate list at object level.",
+      "Run the predeclared 100-object diagnostic and fixed 1,000-object sample including reference members and non-members.",
+      "Calculate false positives and false negatives and investigate the 11,602 candidate-only IDs.",
+      "Recover Table4 or establish whether the published Zenodo archive is a complete, authoritative replacement for its membership rows."
+    ],
+    "evidence": []
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "CPVS remains the highest-priority independent scientific blocker and remains separate from Preview 6 worksheet acceptance.",
+    "The first bounded source acquisition is 250,361,020 bytes, with exact byte limits, published MD5 values, project SHA-256 output and at most one retry per file.",
+    "Do not download the 1.63 GB g/r photometry archives until membership comparison shows they are required.",
+    "Do not change the selector, threshold or v0.2.0 baseline before a reproducible root cause is established."
+  ]
+}
