@@ -481,11 +481,18 @@ def test_preview6_runtime_manifest_fails_closed_for_unadapted_in_scope_claim() -
                 "status": "completed",
                 "conclusion": "success",
                 "artifacts": [
-                    {"name": name}
-                    for name in (
-                        "scientific-validation-external-source-evidence",
-                        "frozen-reference-evidence-alerce_reference_frozen_20200609",
-                        "scientific-validation-provenance",
+                    {
+                        "name": name,
+                        "digest": "sha256:" + str(index) * 64,
+                        "expired": False,
+                    }
+                    for index, name in enumerate(
+                        (
+                            "scientific-validation-external-source-evidence",
+                            "frozen-reference-evidence-alerce_reference_frozen_20200609",
+                            "scientific-validation-provenance",
+                        ),
+                        start=1,
                     )
                 ],
             },
