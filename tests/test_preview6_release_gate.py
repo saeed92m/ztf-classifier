@@ -102,7 +102,8 @@ def test_preview6_publication_requires_claim_evidence_and_human_terms_gates() ->
         "inputs.third_party_rights_confirmed == true",
     ):
         assert required_gate in publish_job
-    assert "scientific_validation_run_id" not in workflow
+    assert "scientific_validation_run_id:" in workflow
+    assert "inputs.scientific_validation_run_id != ''" in publish_job
     assert "alerce_reference" not in publish_job
     assert "frozen-reference-evidence" not in publish_job
     assert "PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json" in publish_job
