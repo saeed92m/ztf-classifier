@@ -1,0 +1,72 @@
+{
+  "benchmark_id": "ztf_cpvs_parent_table2_20200609",
+  "dataset_name": "ZTF DR2 parent periodic-variable catalog — Table 2",
+  "source": "Zenodo 3886372 / Table2.txt.zip",
+  "version": "v1 published 2020-06-11",
+  "retrieval_date": "2026-12-19",
+  "source_url": "https://zenodo.org/records/3886372",
+  "doi": "10.5281/zenodo.3886372",
+  "license": "CC-BY-4.0",
+  "archive": {
+    "filename": "Table2.txt.zip",
+    "size_bytes": 63989551,
+    "md5": "24dd4cf138a2687901d64b2d029cc624",
+    "expected_size_bytes": 63989551
+  },
+  "parent_catalog": {
+    "object_count": 781602,
+    "release": "ZTF DR2",
+    "table": "Table2",
+    "description": "ZTF Variables Catalog"
+  },
+  "object_id_column": "SourceID",
+  "label_column": null,
+  "label_taxonomy": "Published ZTF DR2 periodic-variable taxonomy; exact Table2 schema must be inspected before mapping",
+  "class_mapping": {
+    "source_native": "source_native"
+  },
+  "split_definition": {
+    "strategy": "not_applicable_parent_catalog_source",
+    "notes": "This archive is a parent catalogue source for CPVS membership reconstruction, not a Preview 6 training or evaluation split."
+  },
+  "leakage_exclusions": [
+    "Do not treat parent membership as the 730,184-object published quality-selected membership.",
+    "Do not infer the CPVS selector or quality thresholds from aggregate counts.",
+    "Do not use this archive as Preview 6 training data.",
+    "Do not merge SourceID with ZTF OID or astrophysical source identity without an explicit crosswalk and ambiguity record."
+  ],
+  "preprocessing_contract": {
+    "ingestion": "bounded archive download with exact byte size and MD5 verification",
+    "normalization": "preserve raw Table2 bytes and original column names",
+    "qc": "NOT_APPLICABLE",
+    "feature_generation": "NOT_APPLICABLE"
+  },
+  "input_contract": {
+    "adapter": "ztf_cpvs_parent_table2_20200609",
+    "source_artifact": "immutable Zenodo archive",
+    "archive_member": "Table2.txt",
+    "expected_archive_size_bytes": 63989551,
+    "expected_archive_md5": "24dd4cf138a2687901d64b2d029cc624",
+    "expected_parent_rows": 781602,
+    "source_id_column": "SourceID",
+    "query": "published Table2 parent catalogue; no live query"
+  },
+  "ground_truth_provenance": {
+    "kind": "published ZTF DR2 parent catalogue",
+    "is_model_agreement": false,
+    "note": "Parent catalogue membership is not the 730,184-object quality-selected CPVS reference membership. Use only for object-level crosswalk and parent-set containment diagnostics."
+  },
+  "reference_system_provenance": {
+    "kind": "published source catalogue",
+    "is_ground_truth": false
+  },
+  "benchmark_code_version": "cpvs-parent-table2-archive-v1",
+  "required_leakage_checks": [
+    "object_identity",
+    "duplicate_source_ids",
+    "parent_membership_subset",
+    "source_crosswalk",
+    "provenance"
+  ],
+  "evaluation_role": "parent_catalog_source_for_cpvs_membership_reconstruction"
+}
