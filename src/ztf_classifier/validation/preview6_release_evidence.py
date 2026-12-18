@@ -140,6 +140,7 @@ def validate_scientific_validation_run(
     """Validate the exact source-backed Scientific Validation run for a release."""
     expected = {
         "name": "Scientific Validation",
+        "path": ".github/workflows/scientific-validation.yml",
         "head_sha": expected_commit,
         "head_branch": "main",
         "event": "workflow_dispatch",
@@ -226,6 +227,7 @@ def validate_scientific_validation_run(
     return {
         "run_id": run["id"],
         "name": run["name"],
+        "workflow_path": run["path"],
         "html_url": run.get("html_url"),
         "head_sha": run["head_sha"],
         "head_branch": run["head_branch"],
@@ -362,7 +364,9 @@ def build_runtime_evidence_manifest(
 ) -> dict[str, Any]:
     scope = scope_manifest["release_scope"]
     if (
-        scientific_validation_run.get("head_sha") != release_commit
+        scientific_validation_run.get("workflow_path")
+        != ".github/workflows/scientific-validation.yml"
+        or scientific_validation_run.get("head_sha") != release_commit
         or scientific_validation_run.get("head_branch") != "main"
         or scientific_validation_run.get("event") != "workflow_dispatch"
         or scientific_validation_run.get("status") != "completed"
