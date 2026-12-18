@@ -85,3 +85,6 @@ The installed Workbench can queue the fixed, bounded source-provenance probe.
 - If the application restarts while a job is queued or running, the next instance records `INTERRUPTED`. The operator can then start a new probe.
 - A completed source probe proves endpoint reachability and response hashing only. It does not create a labelled cohort, validate a benchmark, or satisfy the scientific release gate.
 - Benchmark execution remains unavailable when its immutable labelled dataset or required benchmark evidence is missing. The gate stays fail-closed.
+
+
+The existing `GET /v1/scientific-validation` response keeps the original `source_probe` report shape for a current, hash-verified successful run. It returns `null` for that field while a probe is queued, running, failed, interrupted or invalid. The dedicated `GET /v1/scientific-validation/source-probe` endpoint reports the execution state. This prevents a previous report file from appearing as evidence for a failed rerun without changing the existing successful response contract.
