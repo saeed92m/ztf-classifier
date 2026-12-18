@@ -95,6 +95,7 @@ def test_release_publication_is_manual_and_explicitly_authorized() -> None:
     assert "inputs.validation_run_id" in workflow
     assert "inputs.release_sha" in workflow
     assert '"head_branch": "main"' in workflow
+    assert '"event": "workflow_dispatch"' in workflow
     assert '"conclusion": "success"' in workflow
 
 
