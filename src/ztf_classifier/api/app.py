@@ -1005,7 +1005,12 @@ def create_app(
             registry_dir=api_settings.scientific_registry_dir,
             evidence_dir=api_settings.scientific_evidence_dir,
         )
-        source_probe = _source_probe_snapshot()
+        probe_snapshot = _source_probe_snapshot()
+        source_probe = (
+            probe_snapshot.get("source_probe")
+            if probe_snapshot.get("status") == "SUCCEEDED"
+            else None
+        )
         return ScientificValidationResponse(
             status=result["status"],
             release_blocking=result["release_blocking"],
