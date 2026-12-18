@@ -971,6 +971,61 @@ def test_scientific_source_probe_failure_is_reported(
     assert status.json()["error_code"] == "source_probe_failed"
 
 
+def test_scientific_source_probe_failure_does_not_expose_previous_report(
+    tmp_path: Path, monkeypatch
+) -> None:
+    import json
+
+    from ztf_classifier.validation import source_probe
+
+    def successful_run(output: str | Path) -> dict[str, object]:
+        report: dict[str, object] = {
+            "retrieved_at": "2026-12-14T00:00:00+00:00",
+            "active_source_ids": ["ztf_dr24_source_subset", "alerce_reference"],
+            "scientific_interpretation": (
+                "Reachability and hashes are provenance evidence only."
+            ),
+            "sources": [
+                {"source_id": "ztf_dr24_source_subset", "status": "REACHABLE"},
+                {"source_id": "alerce_reference", "status": "REACHABLE"},
+            ],
+        }
+        Path(output).write_text(json.dumps(report), encoding="utf-8")
+        return report
+
+    monkeypatch.setattr(source_probe, "run", successful_run)
+    client = TestClient(
+        create_app(
+            ApiSettings(
+                scientific_registry_dir=Path("configs/benchmarks"),
+                scientific_evidence_dir=tmp_path / "evidence",
+            )
+        )
+    )
+    first = client.post("/v1/scientific-validation/source-probe")
+    assert first.status_code == 202
+    successful = client.get("/v1/scientific-validation/source-probe")
+    assert successful.json()["status"] == "SUCCEEDED"
+    assert successful.json()["evidence_exists"] is True
+
+    def failed_run(_output: str | Path) -> dict[str, object]:
+        raise OSError("simulated failure before report replacement")
+
+    monkeypatch.setattr(source_probe, "run", failed_run)
+    second = client.post("/v1/scientific-validation/source-probe")
+    assert second.status_code == 202
+    failed = client.get("/v1/scientific-validation/source-probe")
+    assert failed.json()["status"] == "FAILED"
+    assert failed.json()["evidence_exists"] is False
+    assert failed.json()["previous_report_retained"] is True
+
+    # The previous successful file remains on disk, but it is not current evidence.
+    validation = client.get("/v1/scientific-validation")
+    assert validation.status_code == 200
+    assert validation.json()["source_probe"]["status"] == "FAILED"
+    assert "sources" not in validation.json()["source_probe"]
+
+
 def test_scientific_source_probe_status_rejects_incomplete_persisted_report(
     tmp_path: Path,
 ) -> None:
