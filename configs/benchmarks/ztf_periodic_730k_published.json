@@ -1,7 +1,7 @@
 {
   "benchmark_id": "ztf_periodic_730k_published",
-  "dataset_name": "Published ZTF CPVS 730,184-object quality-selected membership",
-  "source": "Zenodo 5764899 / ZTF CPVS quality-selected release",
+  "dataset_name": "Secondary ZTF periodic-transient classification archive — membership equivalence not verified",
+  "source": "Zenodo 5764899 / 1st-layer, 2nd-layer and SIMBAD cross-match archive",
   "version": "v1 published 2021-12-07",
   "retrieval_date": "2026-10-04",
   "source_url": "https://zenodo.org/records/5764899",
@@ -17,13 +17,13 @@
     "object_count": 781602,
     "doi": "10.5281/zenodo.3886372"
   },
-  "object_id_column": "SourceID",
-  "label_column": "class",
-  "label_taxonomy": "published ZTF CPVS periodic-variable taxonomy",
+  "object_id_column": "UNVERIFIED",
+  "label_column": null,
+  "label_taxonomy": "Secondary classification archive; exact field mapping has not been inspected",
   "ground_truth_provenance": {
-    "kind": "published catalog classification",
+    "kind": "secondary published classification archive",
     "is_model_agreement": false,
-    "note": "This is the published 730,184-object population. It is the authoritative membership benchmark for exact release reproduction; the current-light-curve threshold derivation remains a separate diagnostic."
+    "note": "Not the primary membership source used in CPVS issue #170. Do not treat its 730,184-object description as proof of identity equivalence with VizieR J/ApJ/932/118/table4.dat."
   },
   "acceptance": {
     "required": [
@@ -36,7 +36,7 @@
     "derivation_reproduction": "diagnostic_only",
     "current_vizier_reconstruction": "diagnostic_only"
   },
-  "evaluation_role": "ground_truth",
+  "evaluation_role": "metadata_probe",
   "class_mapping": {
     "source_native": "source_native"
   },
@@ -55,14 +55,19 @@
     "normalization": "versioned"
   },
   "reference_system_provenance": {
-    "kind": "independent historical reference evidence",
-    "is_ground_truth": false
+    "kind": "secondary corroborating archive",
+    "is_ground_truth": false,
+    "notes": "CC-BY-4.0 archive containing 1st_layer.csv, 2nd_layer.csv and SIMBAD_ZTF_crossmatch.csv. Its object-level membership equivalence with VizieR Table4 is NOT VERIFIED."
   },
   "benchmark_code_version": "benchmark-registry-v1",
   "input_contract": {
     "adapter": "ztf_periodic_730k_published",
-    "prediction_column": "y_pred",
     "source_artifact": "immutable Zenodo archive",
-    "selection": "published 730,184-object quality-selected population"
+    "expected_members": [
+      "1st_layer.csv",
+      "2nd_layer.csv",
+      "SIMBAD_ZTF_crossmatch.csv"
+    ],
+    "selection": "secondary archive only; not authoritative CPVS membership until identity equivalence is tested"
   }
 }
