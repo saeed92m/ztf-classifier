@@ -51,7 +51,7 @@ def _text_sample(archive: zipfile.ZipFile, info: zipfile.ZipInfo) -> dict[str, A
         "sample_lines": [
             line[:MAX_SAMPLE_LINE_CHARS] for line in lines[:MAX_SAMPLE_LINES]
         ],
-        "sample_truncated": len(sample) == SAMPLE_BYTES,
+        "sample_truncated": info.file_size > len(sample),
     }
 
 
