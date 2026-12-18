@@ -95,7 +95,10 @@
       }
     ],
     "join_key": "ZTF",
-    "parent_crosswalk": "Zenodo 3886372 Table2.txt.zip; schema and SourceID/Seq mapping must be inspected"
+    "parent_crosswalk": "Zenodo 3886372 Table2.txt.zip; schema and SourceID/Seq mapping must be inspected",
+    "position_convention": "1-based inclusive byte positions as defined by the VizieR ReadMe",
+    "internal_id_join_key": false,
+    "rights_status": "Refer to CDS usage; commercial reuse and redistribution terms not yet verified"
   },
   "ground_truth_provenance": {
     "kind": "published CPVS membership reference",
