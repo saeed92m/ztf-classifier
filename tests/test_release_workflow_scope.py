@@ -683,12 +683,17 @@ def test_windows_preview_publication_requires_scientific_validation_run_id() -> 
     assert "scientific_validation_run_id:" in workflow
     assert "inputs.scientific_validation_run_id" in workflow
     assert "--scientific-validation-run-id" in workflow
-    assert "scientific_validation_run_id" in workflow.split(
-        "Generate exact-commit runtime evidence manifest", maxsplit=1
-    )[1]
+    assert (
+        "scientific_validation_run_id"
+        in workflow.split(
+            "Generate exact-commit runtime evidence manifest", maxsplit=1
+        )[1]
+    )
 
 
-def test_package_release_downloads_only_artifacts_produced_by_scientific_workflow() -> None:
+def test_package_release_downloads_only_artifacts_produced_by_scientific_workflow() -> (
+    None
+):
     workflow = RELEASE_WORKFLOW.read_text(encoding="utf-8")
 
     assert "scientific-validation-heavy" not in workflow
