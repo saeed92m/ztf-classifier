@@ -1,10 +1,10 @@
-name: CPVS Membership Archive Inventory
+name: CPVS Membership Source Inventory
 
 on:
   workflow_dispatch:
     inputs:
       run_cpvs_audit:
-        description: "Download and inspect the two pinned CPVS membership archives (250,361,020 bytes total)."
+        description: "Acquire parent Table2 and VizieR Table4 (max 123,989,551 external bytes) and verify the retained candidate artifact."
         required: true
         default: false
         type: boolean
@@ -14,9 +14,10 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
-  group: cpvs-membership-archive-inventory-${{ github.ref }}
+  group: cpvs-membership-source-inventory-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -33,33 +34,49 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Acquire pinned parent and published membership archives
+      - name: Download retained candidate and discrepancy evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: cpvs-blocker-reopen-20261218
+          run-id: 38635891449
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/cpvs-retained
+
+      - name: Acquire immutable parent Table2 crosswalk archive
         run: |
           set -euo pipefail
           python scripts/acquire_frozen_reference_evidence.py \
             ztf_cpvs_parent_table2_20200609 \
             --output "${RUNNER_TEMP}/cpvs-parent"
-          python scripts/acquire_frozen_reference_evidence.py \
-            ztf_periodic_730k_published \
-            --output "${RUNNER_TEMP}/cpvs-published"
 
-      - name: Inspect archive members and header candidates
+      - name: Acquire authoritative VizieR Table4 membership
+        run: |
+          set -euo pipefail
+          python scripts/acquire_vizier_table4.py \
+            --output-dir "${RUNNER_TEMP}/cpvs-table4"
+
+      - name: Inspect source schemas and retained candidate evidence
         run: |
           set -euo pipefail
           mkdir -p "${RUNNER_TEMP}/cpvs-output"
-          python scripts/inspect_cpvs_archive_members.py \
+          python scripts/inspect_cpvs_sources.py \
             --parent-archive "${RUNNER_TEMP}/cpvs-parent/Table2.txt.zip" \
-            --published-archive "${RUNNER_TEMP}/cpvs-published/Zenodo.zip" \
+            --table4-file "${RUNNER_TEMP}/cpvs-table4/table4.dat" \
+            --parent-manifest "${RUNNER_TEMP}/cpvs-parent/evidence_manifest.json" \
+            --table4-manifest "${RUNNER_TEMP}/cpvs-table4/table4_evidence.json" \
+            --candidate-artifact-dir "${RUNNER_TEMP}/cpvs-retained" \
             --output "${RUNNER_TEMP}/cpvs-output/cpvs-source-inventory.json"
           cp "${RUNNER_TEMP}/cpvs-parent/evidence_manifest.json" \
             "${RUNNER_TEMP}/cpvs-output/parent-table2-evidence.json"
-          cp "${RUNNER_TEMP}/cpvs-published/evidence_manifest.json" \
-            "${RUNNER_TEMP}/cpvs-output/published-membership-evidence.json"
+          cp "${RUNNER_TEMP}/cpvs-table4/table4_evidence.json" \
+            "${RUNNER_TEMP}/cpvs-output/vizier-table4-evidence.json"
 
-      - name: Remove raw archives before artifact upload
+      - name: Remove raw source files and retained candidate artifact
         if: always()
         run: |
-          rm -rf "${RUNNER_TEMP}/cpvs-parent" "${RUNNER_TEMP}/cpvs-published"
+          rm -rf "${RUNNER_TEMP}/cpvs-parent" \
+            "${RUNNER_TEMP}/cpvs-table4" \
+            "${RUNNER_TEMP}/cpvs-retained"
 
       - name: Upload bounded inventory evidence
         if: always()
