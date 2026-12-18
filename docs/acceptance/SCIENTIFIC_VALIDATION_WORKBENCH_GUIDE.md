@@ -28,7 +28,7 @@ The Windows desktop runtime configures this directory under:
 
 `%LOCALAPPDATA%\ZTFClassifier\reports\scientific_validation`
 
-The API returns the resolved output path. The report is written through a temporary file and an atomic replacement. The Workbench can read the saved report after an application restart.
+The API returns the relative report filename and a logical configured-directory label, not the machine's absolute path. The report is written through a temporary file and an atomic replacement. The Workbench can read the saved report after an application restart.
 
 ## Status meanings
 
