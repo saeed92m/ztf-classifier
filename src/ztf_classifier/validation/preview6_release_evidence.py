@@ -200,7 +200,8 @@ def validate_scientific_validation_run(
             )
         digest = artifact.get("digest")
         if (
-            artifact.get("expired") is not False
+            not isinstance(artifact.get("id"), int)
+            or artifact.get("expired") is not False
             or not isinstance(artifact.get("size_in_bytes"), int)
             or artifact["size_in_bytes"] <= 0
             or not isinstance(digest, str)
@@ -373,7 +374,10 @@ def build_runtime_evidence_manifest(
         }
         != set(REQUIRED_SCIENTIFIC_ARTIFACTS)
         or any(
-            artifact.get("expired") is not False
+            not isinstance(artifact.get("id"), int)
+            or artifact.get("expired") is not False
+            or not isinstance(artifact.get("size_in_bytes"), int)
+            or artifact.get("size_in_bytes") <= 0
             or not isinstance(artifact.get("digest"), str)
             or len(artifact["digest"]) != 71
             or not artifact["digest"].startswith("sha256:")
