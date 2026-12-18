@@ -374,8 +374,7 @@ def build_runtime_evidence_manifest(
         or scientific_validation_run.get("conclusion") != "success"
         or not scientific_validation_run.get("run_id")
         or any(
-            job.get("status") != "completed"
-            or job.get("conclusion") != "success"
+            job.get("status") != "completed" or job.get("conclusion") != "success"
             for job in scientific_validation_run.get("jobs", [])
         )
         or any(
