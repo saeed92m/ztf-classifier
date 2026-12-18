@@ -216,7 +216,7 @@ jobs:
           assert actual == tag.removeprefix("v").split("-",1)[0], (actual, tag)
           PY
 
-      - name: Enforce scientific validation gate
+      - name: Validate source evidence artifact contract
         if: steps.ref.outputs.existing_immutable != 'true'
         env:
           RELEASE_TAG: ${{ steps.ref.outputs.tag }}
@@ -270,8 +270,11 @@ jobs:
               if payload.get("immutable") is False:
                   raise SystemExit(f"scientific evidence is not immutable: {path}")
 
-          print("scientific_gate=PASS")
-          print("release evidence is bound to the successful Scientific Validation workflow-run artifacts")
+          print("source_evidence_gate=PASS")
+          print(
+              "Source and provenance artifacts are present and structurally valid. "
+              "This does not assert model validation or worksheet acceptance."
+          )
           PY
           fi
 
