@@ -271,3 +271,30 @@ Before approval:
 3. Pin the exact archive bytes and the source-to-label mapping.
 4. Keep current TAP predictions in a separate reference-system role with classifier name, version and retrieval snapshot.
 5. Define an independent evaluation set that does not reuse ALeRCE predictions or the same source labels as ground truth.
+
+## Addendum — Zenodo rights metadata resolved for the frozen ALeRCE archive (2026-12-19)
+
+A direct read of the Zenodo record's machine-readable API metadata resolved one part of the previous rights question:
+
+- Record: `10.5281/zenodo.4279623`, version v1.
+- Access: `open`.
+- Declared dataset licence: `CC-BY-4.0`.
+- File: `files_for_lc_classifier_SanchezSaez2020.tar.gz`.
+- Exact file size: 1,121,636,335 bytes.
+- Published MD5: `f0c8c47fb530613718a3cf0c4678a3e4`.
+- Record created: 2020-11-18; metadata last modified: 2021-02-19.
+
+This supersedes the earlier statement that the record-specific licence had not been retrieved. The dataset-level CC-BY-4.0 declaration permits commercial reuse with attribution under that licence. It does **not** by itself prove that the uploader could sublicense every third-party catalogue component included in the labelled set. The upstream catalogue rights and label provenance remain open.
+
+Source: https://zenodo.org/api/records/4279623
+
+### Updated disposition
+
+The frozen ALeRCE labelled archive is now a **stronger conditional WKS-02 candidate** because its record-specific CC-BY-4.0 licence, exact file size and published checksum are verified. It is still **NOT APPROVED** as the Preview 6 training cohort until:
+1. the downloaded bytes match the published MD5 and a project SHA-256 is recorded;
+2. the exact labelled-set schema, class counts, identifiers, duplicates and source provenance are audited;
+3. the upstream catalogue rights are reviewed, including Gaia DR2, TNS and the other catalogues listed in the paper;
+4. object-level train/calibration/test partitions are rebuilt and leakage is tested; and
+5. an independent evaluation set is reserved.
+
+Do not substitute current ALeRCE TAP probabilities for this frozen labelled archive. The live probability table remains model output and reference-system data.
