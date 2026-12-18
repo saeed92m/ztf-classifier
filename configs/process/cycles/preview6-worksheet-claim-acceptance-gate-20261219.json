@@ -97,7 +97,8 @@
       "Regression tests: tests/test_preview6_release_gate.py",
       "Design contract: docs/superpowers/specs/2026-12-18-preview6-scientific-run-binding-design.md",
       "Code commits: 8b50f8d30a1c1bf1aa8e371ab6c16580f8887929, 3e320bfcce0d5d4055cb6f69396db276161ac695",
-      "Test commits: 67cded9f9e1d42a784cb88d0812fe65bef098994, c4351c38038d0345166825abd5d20fb4a4bcef80"
+      "Test commits: 67cded9f9e1d42a784cb88d0812fe65bef098994, c4351c38038d0345166825abd5d20fb4a4bcef80",
+      "Initial Scientific Validation run 50397539495 encountered a transient main-branch registry manifest with an unsupported evaluation_role. That direct main-branch file was reverted in commit 51256ca8472e4ef4dc9a5e38f1c5ece30640f163 and moved to the PR-429 review branch with the supported reference_system role. A fresh exact-head run is required."
     ]
   },
   "failure_analysis": {
@@ -124,7 +125,8 @@
       "Wait for CI, Windows build and release-gate tests on the latest PR head.",
       "Verify the new tests reject partial, empty, unbound and out-of-scope claim evidence.",
       "Implement and validate the eight missing WKS adapters.",
-      "Replace partial adapters with claim-specific accepted evidence only after the underlying acceptance tests pass."
+      "Replace partial adapters with claim-specific accepted evidence only after the underlying acceptance tests pass.",
+      "Confirm the registry and cumulative lifecycle gates pass on a fresh PR merge ref after the main-branch manifest correction."
     ],
     "evidence": []
   },
