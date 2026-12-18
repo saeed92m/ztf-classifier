@@ -534,6 +534,7 @@ def test_phase_alpha_bounded_source_workflow_does_not_publish_raw_rows() -> None
     assert "ztf_dr24_source_subset/response.tsv\n" not in upload
     assert "alerce_reference/response.tsv\n" not in upload
 
+
 def test_preview6_scientific_validation_run_is_bound_to_exact_main_commit() -> None:
     from ztf_classifier.validation.preview6_release_evidence import (
         validate_scientific_validation_run,
