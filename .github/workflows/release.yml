@@ -67,6 +67,7 @@ jobs:
           ], text=True))
           expected = {
               "name": "Scientific Validation",
+              "path": ".github/workflows/scientific-validation.yml",
               "status": "completed",
               "conclusion": "success",
               "head_branch": "main",
