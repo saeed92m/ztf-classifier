@@ -476,6 +476,7 @@ def test_preview6_runtime_manifest_fails_closed_for_unadapted_in_scope_claim() -
             live_smoke_report=live_smoke,
             scientific_validation_run={
                 "run_id": 321,
+                "workflow_path": ".github/workflows/scientific-validation.yml",
                 "head_sha": release_commit,
                 "head_branch": "main",
                 "event": "workflow_dispatch",
@@ -544,6 +545,7 @@ def test_preview6_scientific_validation_run_is_bound_to_exact_main_commit() -> N
     run = {
         "id": 123,
         "name": "Scientific Validation",
+        "path": ".github/workflows/scientific-validation.yml",
         "head_sha": expected,
         "head_branch": "main",
         "event": "workflow_dispatch",
@@ -591,6 +593,7 @@ def test_preview6_scientific_validation_run_rejects_wrong_commit() -> None:
     run = {
         "id": 123,
         "name": "Scientific Validation",
+        "path": ".github/workflows/scientific-validation.yml",
         "head_sha": "b" * 40,
         "head_branch": "main",
         "event": "workflow_dispatch",
@@ -613,6 +616,7 @@ def test_preview6_scientific_validation_run_rejects_skipped_source_job() -> None
     run = {
         "id": 123,
         "name": "Scientific Validation",
+        "path": ".github/workflows/scientific-validation.yml",
         "head_sha": expected,
         "head_branch": "main",
         "event": "workflow_dispatch",
@@ -803,6 +807,7 @@ def test_preview6_runtime_manifest_includes_development_plan_wks() -> None:
     }
     scientific_validation_run = {
         "run_id": 321,
+        "workflow_path": ".github/workflows/scientific-validation.yml",
         "head_sha": release_commit,
         "head_branch": "main",
         "event": "workflow_dispatch",
