@@ -84,7 +84,8 @@
       "Zenodo 5764899 API metadata: CC-BY-4.0; Zenodo.zip size 186,371,469 bytes; MD5 7fc6562d4208cbfa97366351984810e3; record describes 730,184 published objects: https://zenodo.org/api/records/5764899",
       "Parent Table2 archive source and exact size are pinned in configs/benchmarks/ztf_cpvs_parent_table2_20200609.json.",
       "Published 730,184-object archive exact size is corrected in configs/benchmarks/ztf_periodic_730k_published.json.",
-      "The acquisition helper now checks Content-Length, streamed byte count, published MD5, expected size and records SHA-256; it retries at most once."
+      "The acquisition helper now checks Content-Length, streamed byte count, published MD5, expected size and records SHA-256; it retries at most once.",
+      "Dedicated bounded inventory workflow: .github/workflows/cpvs-membership-archive-inventory.yml (manual run_cpvs_audit=true or ci/heavy/cpvs-membership-audit/** branch trigger; 45-minute timeout; metadata-only artifact)."
     ]
   },
   "failure_analysis": {
@@ -113,7 +114,8 @@
       "Extract the full published membership IDs from Zenodo.zip and compare them with the complete candidate list at object level.",
       "Run the predeclared 100-object diagnostic and fixed 1,000-object sample including reference members and non-members.",
       "Calculate false positives and false negatives and investigate the 11,602 candidate-only IDs.",
-      "Recover Table4 or establish whether the published Zenodo archive is a complete, authoritative replacement for its membership rows."
+      "Recover Table4 or establish whether the published Zenodo archive is a complete, authoritative replacement for its membership rows.",
+      "Merge and trigger the dedicated bounded inventory workflow, then inspect the actual archive members and headers."
     ],
     "evidence": []
   },
@@ -122,6 +124,7 @@
     "CPVS remains the highest-priority independent scientific blocker and remains separate from Preview 6 worksheet acceptance.",
     "The first bounded source acquisition is 250,361,020 bytes, with exact byte limits, published MD5 values, project SHA-256 output and at most one retry per file.",
     "Do not download the 1.63 GB g/r photometry archives until membership comparison shows they are required.",
-    "Do not change the selector, threshold or v0.2.0 baseline before a reproducible root cause is established."
+    "Do not change the selector, threshold or v0.2.0 baseline before a reproducible root cause is established.",
+    "The first CPVS acquisition is separated from Preview 6 scientific validation and has a dedicated manual workflow; it has not been triggered."
   ]
 }
