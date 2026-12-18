@@ -120,6 +120,7 @@ def verify_successful_jobs(
 
 
 REQUIRED_SCIENTIFIC_JOBS = (
+    "Validate benchmark and cumulative lifecycle contracts",
     "Execute DR24 and ALeRCE source-backed evidence",
     "Verify immutable historical ALeRCE reference",
     "Source provenance acquisition and scientific gate readiness",
@@ -372,6 +373,19 @@ def build_runtime_evidence_manifest(
         or scientific_validation_run.get("status") != "completed"
         or scientific_validation_run.get("conclusion") != "success"
         or not scientific_validation_run.get("run_id")
+        or any(
+            job.get("status") != "completed"
+            or job.get("conclusion") != "success"
+            for job in scientific_validation_run.get("jobs", [])
+        )
+        or any(
+            not any(
+                job.get("name") == required_name
+                or job.get("name", "").startswith(required_name + " (")
+                for job in scientific_validation_run.get("jobs", [])
+            )
+            for required_name in REQUIRED_SCIENTIFIC_JOBS
+        )
         or {
             artifact.get("name")
             for artifact in scientific_validation_run.get("artifacts", [])
