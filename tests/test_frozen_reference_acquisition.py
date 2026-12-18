@@ -4,6 +4,8 @@ import hashlib
 import io
 import zipfile
 
+import pytest
+
 from scripts import acquire_frozen_reference_evidence as evidence
 
 
@@ -24,6 +26,7 @@ def test_invalid_cached_archive_is_retried_and_replaced(tmp_path, monkeypatch):
             "filename": "sample.zip",
             "md5": hashlib.md5(payload).hexdigest(),
             "archive_type": "zip",
+            "expected_size_bytes": len(payload),
             "required_members": set(),
         },
     )
@@ -32,8 +35,9 @@ def test_invalid_cached_archive_is_retried_and_replaced(tmp_path, monkeypatch):
     downloads = iter((b"first-transfer-corrupt", payload))
     attempts = []
 
-    def fake_download(url, path):
+    def fake_download(url, path, *, expected_size_bytes=None):
         attempts.append(url)
+        assert expected_size_bytes == len(payload)
         path.write_bytes(next(downloads))
 
     monkeypatch.setattr(evidence, "_download", fake_download)
@@ -44,3 +48,80 @@ def test_invalid_cached_archive_is_retried_and_replaced(tmp_path, monkeypatch):
     assert target.read_bytes() == payload
     assert manifest_path.exists()
     assert zipfile.is_zipfile(target)
+    import json
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    assert manifest["size_bytes"] == len(payload)
+    assert manifest["expected_size_bytes"] == len(payload)
+
+class _FakeResponse:
+    def __init__(self, payload: bytes, content_length: str | None = None) -> None:
+        self.payload = payload
+        self.headers = {}
+        if content_length is not None:
+            self.headers["Content-Length"] = content_length
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_args) -> None:
+        return None
+
+    def read(self, _size: int) -> bytes:
+        payload, self.payload = self.payload, b""
+        return payload
+
+
+def test_download_rejects_unexpected_content_length(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(
+        evidence,
+        "urlopen",
+        lambda *_args, **_kwargs: _FakeResponse(b"data", "4"),
+    )
+    target = tmp_path / "archive.bin"
+
+    with pytest.raises(RuntimeError, match="Content-Length mismatch"):
+        evidence._download(
+            "https://example.invalid/archive",
+            target,
+            expected_size_bytes=5,
+        )
+
+    assert not target.exists()
+
+
+def test_download_rejects_stream_larger_than_expected_size(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(
+        evidence,
+        "urlopen",
+        lambda *_args, **_kwargs: _FakeResponse(b"12345"),
+    )
+    target = tmp_path / "archive.bin"
+
+    with pytest.raises(RuntimeError, match="exceeds the 4-byte size limit"):
+        evidence._download(
+            "https://example.invalid/archive",
+            target,
+            expected_size_bytes=4,
+        )
+
+    assert target.read_bytes() == b""
+
+
+def test_download_rejects_stream_shorter_than_expected_size(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(
+        evidence,
+        "urlopen",
+        lambda *_args, **_kwargs: _FakeResponse(b"123"),
+    )
+    target = tmp_path / "archive.bin"
+
+    with pytest.raises(RuntimeError, match="size mismatch: expected 4, got 3"):
+        evidence._download(
+            "https://example.invalid/archive",
+            target,
+            expected_size_bytes=4,
+        )
+
+    assert target.read_bytes() == b"123"
+
