@@ -755,15 +755,6 @@ def test_preview6_runtime_manifest_rejects_incomplete_development_plan_wks() -> 
     )
 
     release_commit = "a" * 40
-    supported_claims = (
-        "WKS-01",
-        "WKS-03",
-        "WKS-04",
-        "WKS-11",
-        "WKS-12",
-        "WKS-13",
-        "WKS-15",
-    )
     scope = {
         "release_scope": {
             "profile": RELEASE_PROFILE,
