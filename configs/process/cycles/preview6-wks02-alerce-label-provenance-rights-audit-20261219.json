@@ -65,7 +65,7 @@
     "summary": {
       "frozen_archive_doi": "10.5281/zenodo.4279623",
       "frozen_archive_cutoff": "2020-06-09",
-      "frozen_archive_size_bytes": 1100000000,
+      "frozen_archive_size_displayed": "1.1 GB (Zenodo page display; exact byte size not reverified)",
       "label_source_families": [
         "ASAS-SN",
         "Catalina Surveys",
