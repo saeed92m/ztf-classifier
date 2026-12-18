@@ -1,0 +1,126 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "preview6-wks02-starembed-lineage-rights-recheck-20261219",
+  "objective": "Recheck StarEmbed's published ZTF release lineage, dataset licence and upstream CSPVS reuse rights using primary public sources.",
+  "scope": "Read-only source audit of the published paper, StarEmbed GitHub repository, dataset card, CSPVS VizieR record and CDS reuse terms. No data acquisition, model training, code change to the scientific pipeline, taxonomy change or release action.",
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "review/think-tank-deep-audit-20261218",
+    "base_revision": "175ce097f19174160bfd6a670973f227b18667cd",
+    "scientific_baseline": "v0.2.0 preserved",
+    "acceptance_basis": "AP-02-140503 WKS-01–WKS-15; WKS-02 remains the training-source approval dependency.",
+    "raw_data_mutation": false,
+    "model_training": false,
+    "release_publication": false,
+    "paid_resource_use": false
+  },
+  "previous_knowledge_consumed": [
+    {
+      "source": "WKS-02 label-source audit, 2026-11-30 and 2026-12-01 addenda",
+      "status": "VERIFIED",
+      "detail": "StarEmbed was already a candidate, not an approved cohort; the paper/DR14 helper discrepancy and upstream rights remained open."
+    },
+    {
+      "source": "PMLR 306 StarEmbed paper",
+      "status": "VERIFIED",
+      "detail": "The paper describes ZTF DR23 light curves matched to CSPVS and a seven-class periodic-variable dataset."
+    },
+    {
+      "source": "StarEmbed public GitHub repository",
+      "status": "VERIFIED",
+      "detail": "The dataset README points to a ZTF preparation helper that currently reads CSDR1_varstars.txt and queries the ZTF DR14 HATS source."
+    },
+    {
+      "source": "Hugging Face StarEmbed/ZTF_40k dataset card",
+      "status": "VERIFIED",
+      "detail": "The dataset card declares MIT; this does not alone establish the upstream rightsholder's authority to relicense source material."
+    },
+    {
+      "source": "VizieR J/ApJS/213/9 and CDS legal terms",
+      "status": "VERIFIED",
+      "detail": "CSPVS is an upstream third-party catalogue; reuse is subject to its applicable licence and contributor-held rights."
+    }
+  ],
+  "expected_improvement": [
+    "Separate paper claims, preparation-code evidence, dataset-card declarations and upstream rights.",
+    "Determine whether the public preparation script proves the released Parquet source release.",
+    "Record whether commercial training and redistribution rights are actually established.",
+    "Keep WKS-02 fail-closed if source lineage or rights remain unresolved."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "No source-to-Parquet reconstruction or label validation was run."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "The full dataset preparation pipeline and exact source inputs were not available for reproduction."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "This audit does not establish label accuracy or model performance."
+      }
+    },
+    "summary": {
+      "paper_source_release": "ZTF DR23",
+      "preparation_helper_source_release": "ZTF DR14 HATS",
+      "helper_default_sample_size": 20,
+      "dataset_card_license": "MIT",
+      "upstream_catalogue": "VizieR J/ApJS/213/9",
+      "upstream_catalogue_table": "table3",
+      "upstream_catalogue_records": 47055,
+      "helper_last_commit": "b76a83af49af29c7042e436b950fc1fd360fa7bd",
+      "helper_last_commit_date": "2025-10-07"
+    }
+  },
+  "validation": {
+    "status": "PARTIAL",
+    "scientific_gate_affected": true,
+    "evidence": [
+      "PMLR paper identifies ZTF DR23 and CSPVS as the benchmark sources: https://proceedings.mlr.press/v306/li26t.html",
+      "StarEmbed dataset README points to src/datasets/ZTF/query_csdr1_from_ztf.py: https://github.com/skai-institute/StarEmbed/blob/master/src/datasets/ZTF/README.md",
+      "The helper sets ZTF_SOURCES to https://data.lsdb.io/hats/ztf_dr14/ztf_source and reads CSDR1_varstars.txt: https://github.com/skai-institute/StarEmbed/blob/master/src/datasets/ZTF/query_csdr1_from_ztf.py",
+      "GitHub file history identifies commit b76a83af49af29c7042e436b950fc1fd360fa7bd dated 2025-10-07.",
+      "Hugging Face dataset card declares MIT: https://huggingface.co/datasets/StarEmbed/ZTF_40k",
+      "The GitHub repository's MIT licence applies to its code; upstream dataset rights remain separate: https://github.com/skai-institute/StarEmbed/blob/master/LICENSE",
+      "VizieR identifies CSPVS as J/ApJS/213/9; table3 contains 47,055 records: https://cdsarc.cds.unistra.fr/viz-bin/ReadMe/J/ApJS/213/9?format=html&tex=true",
+      "CDS legal terms state reuse must follow the relevant dataset licence and may be subject to third-party rights: https://cds.unistra.fr/legals/"
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The paper and preparation helper identify different ZTF data releases, and no exact source-to-Parquet provenance manifest resolves the discrepancy.",
+      "The dataset's MIT declaration does not establish that all upstream CSPVS and ZTF components can be sublicensed for the project's commercial use.",
+      "The applicable reuse licence for the specific CSPVS VizieR record was not resolved in the accessible catalogue metadata."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "The paper's DR23 statement is verified from the published paper.",
+      "The current public helper's DR14 HATS endpoint and CSDR1 input are verified from the repository source.",
+      "The helper's n_stars=20 call is not a complete explanation of the released 42,585-row Parquet preparation.",
+      "The MIT dataset-card declaration and MIT code licence are not sufficient evidence of upstream rights.",
+      "The CSPVS record and CDS terms require a source-specific rights decision; public access alone does not establish commercial reuse permission."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Obtain author confirmation of the actual ZTF release and the exact preparation code revision used for the published Parquet files.",
+      "Obtain a source-to-Parquet manifest with pinned source bytes and row-level provenance.",
+      "Resolve CSPVS and ZTF data rights for training, commercial use and redistribution.",
+      "Keep StarEmbed out of the Preview 6 training cohort until WKS-02 is explicitly approved."
+    ],
+    "evidence": []
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "WKS-02 remains NOT VERIFIED; StarEmbed is a candidate, not an approved cohort.",
+    "Do not train or release a model from StarEmbed until source lineage and rights are established.",
+    "Do not infer data rights from a public GitHub MIT licence or a dataset-card declaration alone.",
+    "Preserve the frozen v0.2.0 baseline and the Preview 5.5 UI/UX baseline."
+  ]
+}
