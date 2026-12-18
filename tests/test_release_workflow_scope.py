@@ -711,7 +711,6 @@ def test_package_release_downloads_only_artifacts_produced_by_scientific_workflo
     assert "frozen-reference-evidence-alerce_reference_frozen_20200609" in workflow
 
 
-
 def test_preview6_runtime_manifest_includes_development_plan_wks() -> None:
     from ztf_classifier.validation.preview6_release_evidence import (
         ASSET_FILES,
