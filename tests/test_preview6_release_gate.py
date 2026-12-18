@@ -244,6 +244,40 @@ def test_runtime_claim_validator_rejects_partial_evidence_even_with_hashes() -> 
         validate_runtime_claims(scope_claims, runtime_claims, "b" * 40)
 
 
+def test_runtime_claim_validator_rejects_claims_outside_scope() -> None:
+    from ztf_classifier.validation.preview6_release_evidence import (
+        validate_runtime_claims,
+    )
+
+    with pytest.raises(ValueError, match="outside the committed scope: WKS-16"):
+        validate_runtime_claims(
+            {"WKS-01": {"status": "IN_SCOPE"}},
+            {
+                "WKS-01": {
+                    "status": "PASS",
+                    "evidence": [
+                        {
+                            "reference": "release-assets/live-smoke.json",
+                            "sha256": "a" * 64,
+                            "source_revision": "b" * 40,
+                        }
+                    ],
+                },
+                "WKS-16": {
+                    "status": "PASS",
+                    "evidence": [
+                        {
+                            "reference": "release-assets/extra.json",
+                            "sha256": "c" * 64,
+                            "source_revision": "b" * 40,
+                        }
+                    ],
+                },
+            },
+            "b" * 40,
+        )
+
+
 def test_runtime_claim_validator_requires_nonempty_commit_bound_evidence() -> None:
     from ztf_classifier.validation.preview6_release_evidence import (
         validate_runtime_claims,
