@@ -744,7 +744,7 @@ def test_package_release_downloads_only_artifacts_produced_by_scientific_workflo
     assert "frozen-reference-evidence-alerce_reference_frozen_20200609" in workflow
 
 
-def test_preview6_runtime_manifest_includes_development_plan_wks() -> None:
+def test_preview6_runtime_manifest_rejects_incomplete_development_plan_wks() -> None:
     from ztf_classifier.validation.preview6_release_evidence import (
         ASSET_FILES,
         RELEASE_PROFILE,
@@ -770,7 +770,7 @@ def test_preview6_runtime_manifest_includes_development_plan_wks() -> None:
             "development_plan_wks": ["WKS-14"],
             "limitations": ["Model inference is not evaluated."],
         },
-        "claims": {claim_id: {"status": "IN_SCOPE"} for claim_id in supported_claims},
+        "claims": {f"WKS-{index:02d}": {"status": "IN_SCOPE"} for index in range(1, 16)},
     }
     release_assets = {
         filename: "c" * 64
@@ -880,19 +880,24 @@ def test_preview6_runtime_manifest_includes_development_plan_wks() -> None:
         "event": "workflow_dispatch",
     }
 
-    manifest = build_runtime_evidence_manifest(
-        scope_manifest=scope,
-        release_commit=release_commit,
-        current_run=current_run,
-        workflow_runs=workflow_runs,
-        release_assets=release_assets,
-        repository_files=repository_files,
-        build_manifest=build_manifest,
-        live_smoke_report=live_smoke,
-        scientific_validation_run=scientific_validation_run,
-    )
+    assert "WKS-14" in scope["release_scope"]["development_plan_wks"]
+    assert scope["claims"]["WKS-14"]["status"] == "IN_SCOPE"
 
-    assert manifest["development_plan_wks"] == ["WKS-14"]
+    with pytest.raises(
+        ValueError,
+        match="WKS-02 is in scope but has no runtime evidence adapter",
+    ):
+        build_runtime_evidence_manifest(
+            scope_manifest=scope,
+            release_commit=release_commit,
+            current_run=current_run,
+            workflow_runs=workflow_runs,
+            release_assets=release_assets,
+            repository_files=repository_files,
+            build_manifest=build_manifest,
+            live_smoke_report=live_smoke,
+            scientific_validation_run=scientific_validation_run,
+        )
 
 
 def test_preview6_scientific_validation_run_rejects_heavy_branch_push() -> None:
