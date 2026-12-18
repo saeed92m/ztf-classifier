@@ -170,3 +170,60 @@ No source epoch exceeded MJD 59830, the documented DR14 public-data cutoff used 
 The first implementation tested one assumed `feat_dynamic_real` alignment. That assumption is not accepted. The audit code has been revised to test preceding/following offsets, signed/absolute adjacent-MJD differences, and elapsed-time-from-first alternatives. Do not interpret the preliminary delta_t mismatch counters from run 46625056659. Review the revised report before using this field.
 
 **Disposition remains unchanged:** source release lineage NOT VERIFIED; WKS-02 PARTIAL; StarEmbed not approved for model training.
+
+
+## Addendum — independent StarEmbed source-lineage and rights recheck (2026-12-19)
+
+This addendum records a read-only recheck of the public StarEmbed paper, repository, dataset card and the upstream CSPVS catalogue. It does not approve the candidate or authorize model training.
+
+### Verified source evidence
+
+1. **Published paper.** The ICML 2026 paper in Proceedings of Machine Learning Research describes the released benchmark as ZTF DR23 light curves matched to the Catalina Surveys Periodic Variable Star Catalog (CSPVS). It describes a seven-class periodic-variable dataset.  
+   Source: https://proceedings.mlr.press/v306/li26t.html
+
+2. **Public preparation repository.** The StarEmbed repository README points to its dataset-preparation scripts. Its ZTF dataset README points to `src/datasets/ZTF/query_csdr1_from_ztf.py`. The current script:
+   - reads `CSDR1_varstars.txt`;
+   - loads `https://data.lsdb.io/hats/ztf_dr14/ztf_source`;
+   - uses a 2-arcsecond cone search;
+   - currently calls the helper with `n_stars=20`.
+
+   The file history shows this script and the README were last changed in commit `b76a83af49af29c7042e436b950fc1fd360fa7bd` on 2025-10-07. The script is an exploratory helper. It does not document or prove the complete process that generated the released 42,585-row Parquet files.  
+   Sources:
+   - https://github.com/skai-institute/StarEmbed
+   - https://github.com/skai-institute/StarEmbed/blob/master/src/datasets/ZTF/README.md
+   - https://github.com/skai-institute/StarEmbed/blob/master/src/datasets/ZTF/query_csdr1_from_ztf.py
+   - https://github.com/skai-institute/StarEmbed/commit/b76a83af49af29c7042e436b950fc1fd360fa7bd
+
+3. **Dataset and code licences.** The Hugging Face dataset card declares MIT. The GitHub repository also contains an MIT licence for its code. These declarations are relevant evidence, but they do not independently establish that the dataset publisher had authority to relicense every upstream CSPVS catalogue record and ZTF observation under MIT. Dataset rights and software-code rights must remain separate.  
+   Sources:
+   - https://huggingface.co/datasets/StarEmbed/ZTF_40k
+   - https://github.com/skai-institute/StarEmbed/blob/master/LICENSE
+
+4. **Upstream CSPVS catalogue.** The official VizieR record identifies catalogue `J/ApJS/213/9`, Drake et al. (2014), and table3 contains 47,055 periodic-variable records. The accessible catalogue page does not resolve a specific reuse licence for this source in the current inspection. CDS legal terms state that reuse must follow the relevant dataset licence and that contributor-held or third-party rights may apply. Public access alone is not a commercial redistribution permission.  
+   Sources:
+   - https://cdsarc.cds.unistra.fr/viz-bin/cat/J/ApJS/213/9
+   - https://cdsarc.cds.unistra.fr/viz-bin/ReadMe/J/ApJS/213/9?format=html&tex=true
+   - https://cds.unistra.fr/legals/
+
+5. **Time-series compatibility.** The previous pinned-data audit reported a maximum MJD of 59829 in the g and r bands. That range is compatible with the DR14 cutoff used in the prior diagnostic. It does not prove that the released Parquet files were generated from DR14, and it does not resolve the paper's DR23 statement. The time scale and timestamp semantics also remain unverified.
+
+### Interpretation
+
+- The paper's DR23 statement and the repository helper's DR14 HATS endpoint are inconsistent records of source lineage.
+- The helper does not prove the released dataset came from DR14; it may be an older or exploratory script.
+- The dataset card's MIT declaration does not, by itself, resolve upstream rights for CSPVS or the ZTF observations.
+- The exact data-preparation commit, source query, source-release identifier, row-level lineage and rights basis for the released Parquet files remain unverified.
+
+### Decision
+
+**WKS-02 remains NOT VERIFIED. StarEmbed remains a candidate, not an approved Preview 6 training cohort.**
+
+Do not train or publish a Preview 6 model from this candidate until the following evidence is obtained:
+
+1. Author confirmation of the actual ZTF release used to create the released Parquet files.
+2. The exact preparation code revision and reproducible source-to-Parquet manifest.
+3. Written clarification of the rights to use CSPVS labels and ZTF observations for model training, commercial product use and any dataset redistribution.
+4. A source-level mapping between each released row and its CSPVS record, with unmatched and ambiguous records retained.
+5. Reproduction of the published split and the project's group-safe split checks from the pinned source bytes.
+
+If the source lineage or rights cannot be established, reject StarEmbed for the product training cohort. Do not infer permission from public availability or from the repository's software licence.
