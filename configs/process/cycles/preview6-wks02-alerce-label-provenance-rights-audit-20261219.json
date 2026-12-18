@@ -1,0 +1,136 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "preview6-wks02-alerce-label-provenance-rights-audit-20261219",
+  "objective": "Separate ALeRCE's frozen labelled archive from live classifier predictions and recheck label provenance and reuse rights for WKS-02.",
+  "scope": "Read-only review of the 2020 ALeRCE paper, Zenodo archive record, current TAP probability table and official ALeRCE access documentation. No bulk download, live TAP acquisition, model training or label promotion.",
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "review/think-tank-deep-audit-20261218",
+    "base_revision": "175ce097f19174160bfd6a670973f227b18667cd",
+    "scientific_baseline": "v0.2.0 preserved",
+    "acceptance_basis": "AP-02-140503 WKS-02",
+    "raw_data_mutation": false,
+    "model_training": false,
+    "release_publication": false,
+    "paid_resource_use": false
+  },
+  "previous_knowledge_consumed": [
+    {
+      "source": "WKS-02 label-source audit",
+      "status": "VERIFIED",
+      "detail": "ALeRCE was already classified as a conditional reference/weak-label candidate; the exact data-file licence and upstream rights were unresolved."
+    },
+    {
+      "source": "Sánchez-Sáez et al. 2020 paper",
+      "status": "VERIFIED",
+      "detail": "The labelled set is assembled from multiple public catalogues and the model's reported evaluation is not independent truth for this project."
+    },
+    {
+      "source": "Zenodo 10.5281/zenodo.4279623",
+      "status": "VERIFIED",
+      "detail": "The frozen archive through 2020-06-09 contains a labelled set, unlabeled-set features and classifier outputs."
+    },
+    {
+      "source": "ALeRCE TAP ztf.probability metadata",
+      "status": "VERIFIED",
+      "detail": "The table exposes class name, classifier name, classifier version and probability; it represents model outputs."
+    },
+    {
+      "source": "Zenodo licence documentation",
+      "status": "VERIFIED",
+      "detail": "Reuse depends on the specific record's declared licence; Zenodo's default must not be assumed for a specific record without checking metadata."
+    }
+  ],
+  "expected_improvement": [
+    "Keep archived labelled records separate from current classifier predictions.",
+    "Preserve the classifier/version and retrieval snapshot for any ALeRCE comparison.",
+    "Do not use live predictions as independent ground truth.",
+    "Keep WKS-02 blocked until the archive licence and upstream rights are established."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "No label-level accuracy or independent truth comparison was performed."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "The 1.1 GB archive was not downloaded or rehashed in this read-only review."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "No new training cohort or independent evaluation set was constructed."
+      }
+    },
+    "summary": {
+      "frozen_archive_doi": "10.5281/zenodo.4279623",
+      "frozen_archive_cutoff": "2020-06-09",
+      "frozen_archive_size_bytes": 1100000000,
+      "label_source_families": [
+        "ASAS-SN",
+        "Catalina Surveys",
+        "LINEAR",
+        "Gaia DR2",
+        "TNS",
+        "Roma-BZCAT",
+        "MILLIQUAS",
+        "Oh2015",
+        "SIMBAD",
+        "CV catalogues compiled by Abril et al."
+      ],
+      "live_tap_probability_fields": [
+        "class_name",
+        "classifier_name",
+        "classifier_version",
+        "probability"
+      ],
+      "specific_zenodo_license": "NOT_RETRIEVED",
+      "upstream_rights": "NOT_VERIFIED"
+    }
+  },
+  "validation": {
+    "status": "PARTIAL",
+    "scientific_gate_affected": true,
+    "evidence": [
+      "Zenodo record describes the frozen labelled archive and its files: https://zenodo.org/records/4279623",
+      "The 2020 paper identifies the upstream catalogues used to build the labelled set: https://arxiv.org/abs/2008.03311",
+      "The current ALeRCE probability table identifies classifier name/version and class probabilities: https://tap.alerce.online/tableinfo/ztf.probability",
+      "The official access guide describes live TAP access and continuing updates: https://science.alerce.online/services/accessing-data-tap/",
+      "Zenodo's licence documentation states that reuse depends on the licence specified for each record: https://help.zenodo.org/docs/deposit/describe-records/licenses/"
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The frozen archive's specific licence metadata was not retrieved in this review.",
+      "The labelled set inherits labels from multiple external catalogues with separate provenance and potential rights conditions.",
+      "Live TAP probability rows are classifier predictions, not independent reference labels."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "The frozen 2020 archive is distinct from the continuously updated TAP probability service.",
+      "ALeRCE labels are catalogue-derived and must be treated as weak/reference labels unless independently confirmed.",
+      "Current TAP probability records preserve classifier name and version and can support reference-agreement studies when snapshotted.",
+      "The Zenodo default licence is not evidence of the licence selected for record 4279623."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Retrieve the Zenodo record's exact machine-readable licence metadata.",
+      "Resolve reuse rights for all upstream catalogues used in the labelled set.",
+      "Pin and hash the frozen archive and its source-to-label provenance.",
+      "Keep live ALeRCE predictions out of the ground-truth role."
+    ],
+    "evidence": []
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "WKS-02 remains NOT VERIFIED.",
+    "ALeRCE frozen labels remain a weak-label/reference candidate, not independent ground truth.",
+    "Live ALeRCE classifier outputs remain reference-system data only.",
+    "Do not train or release a Preview 6 model from this source until the rights and provenance gates pass."
+  ]
+}
