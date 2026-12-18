@@ -351,6 +351,55 @@ def _workflow_record(
     }
 
 
+def validate_runtime_claims(
+    scope_claims: dict[str, Any],
+    runtime_claims: dict[str, Any],
+    expected_commit: str,
+) -> None:
+    """Fail closed unless every in-scope worksheet claim has accepted evidence."""
+    for claim_id, scope_claim in scope_claims.items():
+        if scope_claim.get("status") != "IN_SCOPE":
+            raise ValueError(
+                f"{claim_id} is not IN_SCOPE in the committed scope manifest"
+            )
+        if claim_id not in runtime_claims:
+            raise ValueError(
+                f"{claim_id} is in scope but has no runtime evidence adapter"
+            )
+
+    for claim_id, claim in runtime_claims.items():
+        if claim.get("status") != "PASS":
+            raise ValueError(
+                f"{claim_id} runtime evidence status is "
+                f"{claim.get('status')!r}; PASS is required"
+            )
+        evidence = claim.get("evidence")
+        if not isinstance(evidence, list) or not evidence:
+            raise ValueError(f"{claim_id} has no accepted runtime evidence records")
+        for index, record in enumerate(evidence):
+            if not isinstance(record, dict):
+                raise TypeError(f"{claim_id}.evidence[{index}] must be an object")
+            reference = record.get("reference")
+            digest = record.get("sha256")
+            source_revision = record.get("source_revision")
+            if not isinstance(reference, str) or not reference.strip():
+                raise ValueError(
+                    f"{claim_id}.evidence[{index}].reference must be non-empty"
+                )
+            if (
+                not isinstance(digest, str)
+                or len(digest) != 64
+                or any(character not in "0123456789abcdef" for character in digest)
+            ):
+                raise ValueError(
+                    f"{claim_id}.evidence[{index}].sha256 must be a lowercase SHA-256"
+                )
+            if source_revision != expected_commit:
+                raise ValueError(
+                    f"{claim_id}.evidence[{index}] is not bound to the release commit"
+                )
+
+
 def build_runtime_evidence_manifest(
     *,
     scope_manifest: dict[str, Any],
@@ -520,21 +569,21 @@ def build_runtime_evidence_manifest(
 
     claims = {
         "WKS-01": {
-            "status": "PASS",
+            "status": "PARTIAL",
             "evidence": [
                 asset_record(ASSET_FILES["live_smoke"]),
                 asset_record(ASSET_FILES["build_manifest"]),
             ],
         },
         "WKS-03": {
-            "status": "PASS",
+            "status": "PARTIAL",
             "evidence": [
                 asset_record(ASSET_FILES["live_smoke"]),
                 asset_record(ASSET_FILES["self_test"]),
             ],
         },
         "WKS-04": {
-            "status": "PASS",
+            "status": "PARTIAL",
             "evidence": [
                 asset_record(ASSET_FILES["live_smoke"]),
             ],
@@ -546,7 +595,7 @@ def build_runtime_evidence_manifest(
             ),
         },
         "WKS-11": {
-            "status": "PASS",
+            "status": "PARTIAL",
             "evidence": [
                 asset_record(ASSET_FILES["installer"]),
                 asset_record(ASSET_FILES["build_manifest"]),
@@ -555,11 +604,11 @@ def build_runtime_evidence_manifest(
             ],
         },
         "WKS-12": {
-            "status": "PASS",
+            "status": "PARTIAL",
             "evidence": [asset_record(ASSET_FILES["live_smoke"])],
         },
         "WKS-13": {
-            "status": "PASS",
+            "status": "PARTIAL",
             "evidence": [
                 workflow_record("DR24 Batch Workbench UI Contract"),
                 ui_artifact_record(),
@@ -567,7 +616,7 @@ def build_runtime_evidence_manifest(
             ],
         },
         "WKS-15": {
-            "status": "PASS",
+            "status": "PARTIAL",
             "evidence": [
                 asset_record(ASSET_FILES["user_manual"]),
                 asset_record(ASSET_FILES["quick_start"]),
@@ -577,15 +626,11 @@ def build_runtime_evidence_manifest(
         },
     }
 
-    for claim_id, claim in scope_manifest["claims"].items():
-        if claim.get("status") != "IN_SCOPE":
-            raise ValueError(
-                f"{claim_id} is not IN_SCOPE in the committed scope manifest"
-            )
-        if claim_id not in claims:
-            raise ValueError(
-                f"{claim_id} is in scope but has no runtime evidence adapter"
-            )
+    validate_runtime_claims(
+        scope_manifest["claims"],
+        claims,
+        release_commit,
+    )
 
     return {
         "schema_version": "preview6-runtime-evidence-v1",
