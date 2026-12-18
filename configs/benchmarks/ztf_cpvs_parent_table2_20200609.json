@@ -33,7 +33,8 @@
     "Do not treat parent membership as the 730,184-object published quality-selected membership.",
     "Do not infer the CPVS selector or quality thresholds from aggregate counts.",
     "Do not use this archive as Preview 6 training data.",
-    "Do not merge SourceID with ZTF OID or astrophysical source identity without an explicit crosswalk and ambiguity record."
+    "Do not merge SourceID with ZTF OID or astrophysical source identity without an explicit crosswalk and ambiguity record.",
+    "Do not treat SourceID as a ZTF OID or physical source identity until the Table2 schema and crosswalk are inspected."
   ],
   "preprocessing_contract": {
     "ingestion": "bounded archive download with exact byte size and MD5 verification",
@@ -49,7 +50,9 @@
     "expected_archive_md5": "24dd4cf138a2687901d64b2d029cc624",
     "expected_parent_rows": 781602,
     "source_id_column": "SourceID",
-    "query": "published Table2 parent catalogue; no live query"
+    "query": "published Table2 parent catalogue; no live query",
+    "source_id_semantics": "SourceID is described by the Zenodo record as an internal identifier for the parent catalogue table. Its mapping to ZTF OID and astrophysical source identity is NOT VERIFIED.",
+    "crosswalk_status": "NOT_VERIFIED"
   },
   "ground_truth_provenance": {
     "kind": "published ZTF DR2 parent catalogue",
@@ -69,5 +72,6 @@
     "source_crosswalk",
     "provenance"
   ],
-  "evaluation_role": "reference_system"
+  "evaluation_role": "reference_system",
+  "source_id_semantics": "SourceID is described by the Zenodo record as an internal identifier for the parent catalogue table. Its mapping to ZTF OID and astrophysical source identity is NOT VERIFIED."
 }
