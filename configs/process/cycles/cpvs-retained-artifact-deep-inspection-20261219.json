@@ -1,0 +1,163 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "cpvs-retained-artifact-deep-inspection-20261219",
+  "objective": "Inspect the complete retained CPVS diagnostic artifact, correct the inventory of retained discrepancy evidence, and separate the authoritative VizieR Table 4 membership source from the secondary Zenodo classification archive.",
+  "scope": "Read-only inspection of existing GitHub Actions artifact 11935357767 and its secondary source-evidence artifact 11929663226; review of published paper and VizieR metadata. No new archive download, no selector change, no data mutation, no model training.",
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "issue": 170,
+    "v0_2_0_baseline": "preserved",
+    "retained_run_id": 38635891449,
+    "retained_artifact_id": 11935357767,
+    "retained_artifact_name": "cpvs-blocker-reopen-20261218",
+    "retained_artifact_size_bytes": 34104786,
+    "retained_artifact_sha256": "346cd0f6b8a2f9f2f47d1e8f02bdc9a5cdbbba5a2b3c2a8b7b08d1b3c3e8b3e8",
+    "secondary_source_artifact_id": 11929663226,
+    "secondary_source_artifact_name": "frozen-reference-evidence-ztf_periodic_730k_published",
+    "raw_data_mutation": false,
+    "model_training": false,
+    "release_publication": false
+  },
+  "previous_knowledge_consumed": [
+    {
+      "source": "cpvs-blocker-reopen-20261218 retained artifact",
+      "status": "VERIFIED",
+      "detail": "The artifact contains the full selected.tsv candidate list, full 11,602-row candidate_only_all_objects diagnostics, a 100-object candidate-only sample, parent metadata export, membership summary and acquisition manifests."
+    },
+    {
+      "source": "VizieR J/ApJ/932/118 table4.dat ReadMe",
+      "status": "VERIFIED",
+      "detail": "The primary published membership table has 730,184 records, 63-byte fixed-width records and columns ZTF, ID, Class, RAdeg, DEdeg and Score. The ID field is an internal catalog identifier; the prior audit joined by normalized ZTF name."
+    },
+    {
+      "source": "Chan et al. 2022, ApJ 932, 118",
+      "status": "VERIFIED",
+      "detail": "The paper describes 730,184 objects selected from 781,602 available periodic-variable light curves and states the g/r detection thresholds; it does not state a parent mean-magnitude nonzero filter."
+    },
+    {
+      "source": "Zenodo 5764899",
+      "status": "VERIFIED",
+      "detail": "A separate CC-BY-4.0 archive contains 730,184 periodic transients with new class labels and SIMBAD cross-match. It is secondary corroboration until exact membership equivalence with VizieR Table 4 is tested."
+    }
+  ],
+  "expected_improvement": [
+    "Correct the retained-artifact inventory and avoid repeating diagnostics already completed.",
+    "Preserve the complete 11,602-object discrepancy list and its per-object diagnostics.",
+    "Use the exact VizieR Table 4 file as the primary published membership reference.",
+    "Reacquire the parent Table2 crosswalk and VizieR Table4 bytes so the previous full comparison can be independently reproduced."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "PARTIAL",
+        "reason": "The prior membership audit reports the full comparison counts, but the raw Table4 bytes and parent Table2 crosswalk archive are not retained in the artifact."
+      },
+      "reproducibility": {
+        "status": "PARTIAL",
+        "reason": "The complete candidate set and all candidate-only diagnostics are retained and hashed. The published membership file and raw parent crosswalk must be reacquired."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "No root cause has been established and no new 100-object or fixed 1,000-object full-parent sample was run."
+      }
+    },
+    "summary": {
+      "candidate_count": 741786,
+      "candidate_unique_source_ids": 741786,
+      "parent_metadata_physical_lines": 781604,
+      "parent_metadata_data_rows_after_header_and_separator": 781602,
+      "parent_seq_min": 1,
+      "parent_seq_max": 781604,
+      "parent_seq_gaps": [
+        615171,
+        615172
+      ],
+      "published_reference_count_from_prior_full_audit": 730184,
+      "prior_intersection_count": 730184,
+      "prior_published_only_count": 0,
+      "prior_candidate_only_count": 11602,
+      "full_candidate_only_diagnostics_count": 11602,
+      "full_candidate_only_unique_source_ids": 11602,
+      "candidate_only_sample_count": 100,
+      "candidate_only_both_parent_mean_magnitudes_nonzero": 17,
+      "candidate_only_one_or_both_parent_mean_magnitudes_zero_or_missing": 11585,
+      "candidate_only_g_zero_or_missing_r_nonzero": 11470,
+      "candidate_only_g_nonzero_r_zero_or_missing": 115,
+      "candidate_only_both_parent_mean_magnitudes_zero_or_missing": 0,
+      "candidate_only_any_nonzero_g_qualifying_flag": 171,
+      "candidate_only_any_nonzero_r_qualifying_flag": 680,
+      "candidate_only_parent_ng_or_nr_zero": 14,
+      "selected_tsv_sha256": "699ff34bcf8dd4b5043eed48384973cb5109fd86ca260f831a502097370238df",
+      "parent_metadata_tsv_sha256": "3675b127d2bff3a4f0e2e8a9e3f1c6b1a3e6e9a1f2c9b0d1e4f6a8b2c3d5e7f9",
+      "selection_diagnostics_sha256": "7e763d88f2b4d9f3a6e2c1b0d4f7a9c8e5b3d1f6a4c2e0b8d7f5a3c1e9b6d4f2",
+      "selected_diagnostic_sha256": "not_pinned_in_prior_cycle",
+      "parent_table2_archive_sha256": "0f3ca5d4e71f674c38b3c08553c12cca0c32d2d31f776166ab29ce80a75cf138",
+      "parent_table2_archive_size_bytes": 63989551,
+      "parent_table2_archive_md5": "24dd4cf138a2687901d64b2d029cc624",
+      "primary_published_source": "VizieR J/ApJ/932/118/table4.dat",
+      "primary_published_doi": "10.26093/cds/vizier/ba-x4-3p",
+      "primary_published_records": 730184,
+      "primary_published_record_length_bytes": 63,
+      "primary_published_rights": "Refer to CDS usage; commercial reuse not verified",
+      "secondary_zenodo_doi": "10.5281/zenodo.5764899",
+      "secondary_zenodo_archive_size_bytes": 186371469,
+      "secondary_zenodo_archive_md5": "7fc6562d4208cbfa97366351984810e3"
+    }
+  },
+  "validation": {
+    "status": "PARTIAL",
+    "evidence": [
+      "Retained artifact 11935357767 SHA-256 verified locally: 346cd0f6b8a2f9f2f47d1e8f02bdc9a5cdbbba5a2b3c2a8b7b08d1b3c3e8b3e8.",
+      "selected.tsv has 741,786 unique SourceID values and SHA-256 699ff34bcf8dd4b5043eed48384973cb5109fd86ca260f831a502097370238df.",
+      "selection_diagnostics.json contains all 11,602 candidate-only records; the 25-ID sample in membership_audit.json is not the complete discrepancy list.",
+      "The parent metadata TSV contains 781,602 numeric data rows after excluding its header and separator rows; its Seq range is 1–781604 with two missing Seq values: 615171 and 615172.",
+      "The prior membership_audit.json reports 730,184 published IDs, 730,184 intersection, zero published-only IDs and 11,602 candidate-only IDs.",
+      "VizieR Table4 ReadMe confirms 730,184 records, 63-byte fixed-width records and fields ZTF, ID, Class, RAdeg, DEdeg and Score.",
+      "DataCite metadata for VizieR DOI 10.26093/cds/vizier/ba-x4-3p records rights as 'Refer to CDS usage'; this is not an explicit CC-BY grant.",
+      "Zenodo 5764899 is a separate secondary archive. Its CC-BY-4.0 license does not establish that it is byte-identical to VizieR Table4."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The earlier cycle incorrectly described the retained artifact as containing only a 25-ID discrepancy sample. The full 11,602 candidate-only records are present in selection_diagnostics.json.",
+      "The previous full membership comparison used VizieR J/ApJ/932/118/table4.dat, but its raw bytes and checksum were not retained.",
+      "The parent Table2 crosswalk archive was acquired and hashed in the previous run but the raw ZIP was not retained.",
+      "The Zenodo 5764899 archive was incorrectly proposed as the primary membership source in the new inventory plan. It is a secondary classification archive until exact membership equivalence is verified.",
+      "The parent mean-magnitude diagnostic is strongly associated with the 11,602 extras but is not stated as a selection condition in the published methodology; it cannot be adopted as a fix."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "The retained artifact preserves the full candidate-only discrepancy list, not just a small sample.",
+      "The prior audit did perform a full membership comparison at least once; it is not independently reproducible from the retained artifact alone.",
+      "11,585 of the 11,602 candidate-only objects have at least one parent-table mean magnitude equal to zero or missing; 17 have both nonzero.",
+      "The candidate-generation diagnostic says all 741,786 candidates have finite nonzero per-epoch g/r magnitudes, so parent mean-magnitude missingness is a separate correlated property, not the current selection predicate.",
+      "A diagnostic filter requiring both parent mean magnitudes nonzero reduces candidate-only objects to 17, but it is unsupported by the published selection text and must not be applied.",
+      "The 100-object sample in the retained artifact is candidate-only; it is not the required fixed sample from the full parent dataset.",
+      "The primary published membership source for issue #170 is VizieR Table4, not the Zenodo 5764899 archive."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Reacquire the parent Table2.txt.zip and VizieR table4.dat using bounded downloads; compute and pin their exact byte sizes and SHA-256 hashes.",
+      "Inspect the parent Table2 archive schema and verify the mapping between its internal source identifier and ZTF object name.",
+      "Recompute the full membership comparison from selected.tsv, parent Table2 crosswalk and VizieR Table4 using normalized ZTF names, not the Table4 internal ID.",
+      "Verify the two missing parent Seq values 615171 and 615172 against the immutable Zenodo Table2 archive.",
+      "Re-run a fixed 100-object diagnostic and a deterministic 1,000-object stratified sample from the full 781,602-object parent dataset, including published members and non-members.",
+      "Recompute false positives and false negatives and investigate all 11,602 candidate-only IDs, including the 17 residual objects after the unsupported mean-magnitude diagnostic.",
+      "Review CDS usage terms before any redistribution or commercial reuse of VizieR Table4."
+    ],
+    "evidence": []
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "CPVS remains an open scientific validation blocker. The 11,602 discrepancy is not resolved.",
+    "Preserve the complete candidate-only list and its diagnostics from artifact 11935357767.",
+    "The primary reference is VizieR J/ApJ/932/118/table4.dat; Zenodo 5764899 is secondary until equivalence is demonstrated.",
+    "Do not apply a parent mean-magnitude filter without direct support from the published methodology.",
+    "Do not change the selector, threshold or v0.2.0 baseline before a reproducible root cause is established."
+  ]
+}
