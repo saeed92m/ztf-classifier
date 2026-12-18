@@ -2,65 +2,119 @@
   "schema_version": "1.1",
   "stage_id": "cpvs-blocker-reopen-and-retained-artifact-inventory-20261218",
   "objective": "Restore the CPVS membership discrepancy as an independently tracked scientific-validation blocker and record a reproducible inventory of the retained historical artifact.",
-  "scope": "Documentation and issue-tracking only. No scientific selector, threshold, dataset, model, feature schema, taxonomy, baseline, acceptance criterion, production data, or release was changed. No new external data acquisition was started.",
-  "baseline": {
-    "repository": "saeed92m/ztf-classifier",
-    "branch": "review/think-tank-deep-audit-20261218",
-    "base_revision": "175ce097f19174160bfd6a670973f227b18667cd",
-    "scientific_baseline": "v0.2.0 preserved",
-    "preview6_scope": "AP-02-140503 WKS-01 through WKS-15; CPVS remains separate from Preview 6 product acceptance",
-    "raw_data_mutation": false,
-    "model_training": false,
-    "release_publication": false,
-    "paid_resource_use": false
-  },
-  "actions": [
+  "previous_knowledge_consumed": [
     {
-      "action": "Reopened GitHub Issue #170 under current project directive",
+      "source": "Current ZTF Classifier project directive, 2026-12-18",
       "status": "VERIFIED",
-      "evidence": "Issue is OPEN; historical retired/not-planned decision preserved as audit history."
+      "detail": "CPVS reconstructed-candidate versus published-reference discrepancy is the highest-priority unresolved scientific issue; historical counts require re-verification."
     },
     {
-      "action": "Downloaded retained workflow artifact 11935357767 from run 38635891449",
+      "source": "GitHub Issue #170 and retained workflow artifact 11935357767 from run 38635891449",
       "status": "VERIFIED",
-      "evidence": "ZIP SHA-256 346cd0a22d1490c9d3c5f6ff290ca2377e1c5458895c0c0d4b616b0708630c36."
-    },
-    {
-      "action": "Recomputed parent and candidate cardinalities, uniqueness, containment, and file hashes",
-      "status": "VERIFIED",
-      "evidence": "Parent 781602 unique Seq IDs; candidates 741786 unique SourceIDs; 0 candidate IDs absent from parent."
-    },
-    {
-      "action": "Checked artifact completeness for published membership and source crosswalk",
-      "status": "VERIFIED_GAP",
-      "evidence": "Raw Table 4 and complete ZTF-name-to-Seq crosswalk absent; no full membership re-computation possible."
+      "detail": "Issue #170 was reopened. Retained ZIP was downloaded and inspected; source membership table and complete name-to-Seq crosswalk are absent."
     }
   ],
-  "findings": {
-    "historical_published_count": 730184,
-    "historical_candidate_only_count": 11602,
-    "historical_published_only_count": 0,
-    "root_cause": "NOT_PROVEN",
-    "membership_counts": "NOT_INDEPENDENTLY_REVERIFIED",
-    "candidate_parent_containment": "VERIFIED",
-    "missing_inputs": [
-      "complete Table 4 membership rows",
-      "complete Table 2 ZTF-name-to-Seq crosswalk",
-      "exact candidate derivation inputs and per-candidate provenance"
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "commit": "48e4586a8149e98a5407f24a904994d1a9e1c6f2",
+    "scientific_baseline": "v0.2.0 preserved",
+    "preview6_scope": "AP-02-140503 WKS-01 through WKS-15; CPVS remains a separate scientific-validation workstream",
+    "raw_data_mutation": false,
+    "model_training": false,
+    "release_publication": false
+  },
+  "expected_improvement": [
+    "Restore CPVS discrepancy as an open scientific blocker without changing product acceptance scope.",
+    "Record hashes and cardinalities reproduced from the retained archive.",
+    "Identify exact missing inputs before any new acquisition.",
+    "Prevent unsupported selector changes or claims of scientific resolution."
+  ],
+  "measurement": {
+    "metrics": {
+      "parent_rows": {
+        "value": 781602,
+        "status": "REPRODUCED_FROM_RETAINED_ARTIFACT"
+      },
+      "unique_parent_seq": {
+        "value": 781602,
+        "status": "REPRODUCED_FROM_RETAINED_ARTIFACT"
+      },
+      "candidate_rows": {
+        "value": 741786,
+        "status": "REPRODUCED_FROM_RETAINED_ARTIFACT"
+      },
+      "unique_candidate_source_ids": {
+        "value": 741786,
+        "status": "REPRODUCED_FROM_RETAINED_ARTIFACT"
+      },
+      "candidate_ids_outside_parent": {
+        "value": 0,
+        "status": "REPRODUCED_FROM_RETAINED_ARTIFACT"
+      },
+      "published_membership_count": {
+        "value": 730184,
+        "status": "HISTORICAL_NOT_INDEPENDENTLY_REVERIFIED"
+      },
+      "candidate_only_count": {
+        "value": 11602,
+        "status": "HISTORICAL_NOT_INDEPENDENTLY_REVERIFIED"
+      },
+      "published_only_count": {
+        "value": 0,
+        "status": "HISTORICAL_NOT_INDEPENDENTLY_REVERIFIED"
+      }
+    },
+    "summary": {
+      "archive_size_bytes": 34104786,
+      "archive_sha256": "346cd0a22d1490c9d3c5f6ff290ca2377e1c5458895c0c0d4b616b0708630c36",
+      "parent_metadata_sha256": "3675b1274f73fcb15d47e7a780f194ef8fa335cd248c6ff53ea4f01559c86591",
+      "selected_tsv_sha256": "699ff34bcf8dd4b5043eed48384973cb5109fd86ca260f831a502097370238df"
+    }
+  },
+  "validation": {
+    "status": "PARTIAL",
+    "evidence": [
+      "Recomputed parent and candidate row counts and unique object-ID counts from the exact retained ZIP.",
+      "Recomputed that every candidate SourceID is present in the parent Seq set.",
+      "Inspected archive contents and confirmed that raw Table 4 published membership rows and complete ZTF-name-to-Seq crosswalk are absent.",
+      "Confirmed retained membership audit contains aggregate counts and a 25-ID candidate-only sample, not the complete reference membership."
+    ],
+    "scientific_gate_affected": true
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The retained artifact lacks the complete Table 4 published membership list.",
+      "The retained parent metadata lacks the complete ZTF-name-to-Seq crosswalk.",
+      "The retained archive lacks full candidate derivation inputs and per-candidate provenance.",
+      "Therefore full membership false-positive/false-negative rates and the 11,602 discrepancy cannot be independently recomputed from this artifact."
     ]
   },
-  "next_actions": [
-    "recover exact missing inputs from retained sources before any new acquisition",
-    "reproduce 100-object diagnostic",
-    "predeclare and run fixed 1000-object parent sample including members and non-members",
-    "calculate object-level false positives and false negatives",
-    "perform full comparison when feasible",
-    "identify reproducible root cause before any selector or methodology change"
-  ],
-  "guardrails": [
-    "do not use CPVS candidates as Preview 6 training cohort",
-    "do not change production selectors or v0.2.0 baseline",
-    "do not promote four-field diagnostic to publisher rule",
-    "no large acquisition without bounded plan and explicit resource authorization"
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Parent and candidate cardinalities, uniqueness, containment and file hashes are independently reproduced.",
+      "Historical published-membership counts are not independently reverified by the retained artifact.",
+      "The 11,602 candidate-only discrepancy remains unexplained; root cause is not proven.",
+      "The four-field diagnostic is not an approved publisher-selection rule."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Recover complete Table 4 published object-name list.",
+      "Recover complete Table 2 ZTF-name-to-Seq crosswalk from the same pinned source version.",
+      "Recover exact candidate derivation inputs and per-candidate provenance.",
+      "Reproduce 100-object diagnostic and predeclared 1,000-object sample including reference members and non-members.",
+      "Calculate object-level false positives and false negatives, then perform full comparison when feasible."
+    ],
+    "evidence": []
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Keep Issue #170 open as a separate scientific-validation blocker.",
+    "Do not change selectors, thresholds, features, taxonomy, model, or v0.2.0 baseline before a reproducible root cause is established.",
+    "Do not use CPVS candidates as the Preview 6 training cohort.",
+    "Do not start a new large acquisition without a bounded plan and explicit resource authorization."
   ]
 }
