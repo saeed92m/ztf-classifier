@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "dr24-partial-checkpoint-resume-20261211",
+  "objective": "Validate partial DR24 checkpoint recovery on an isolated test branch. Remove exactly one completed batch checkpoint from a verified source artifact, resume the same pinned acquisition revision, and measure whether only the missing batch is queried while all other checkpoints are reused.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "PR #403 cross-run restore run 48629852267",
+      "status": "VERIFIED",
+      "detail": "A full 20-checkpoint artifact restore passed. The resume operation reused all 20 checkpoints with unchanged catalog_query_count=20 and catalog_query_attempts=20. This does not test a partial checkpoint set."
+    },
+    {
+      "source": "PR #402 acquisition revision dd5a86da52e50aff15cacda2dd7d3e680f629f2e",
+      "status": "VERIFIED",
+      "detail": "The retrieval implementation validates checkpoint hashes, requested OIDs, sample content, catalog schema and code revision. A missing checkpoint without a completed progress entry is eligible for a bounded query on explicit resume."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "base_branch": "main",
+    "base_commit": "57802a32b3390d39984fd112013b6ef8b0e63fbf",
+    "branch": "test/dr24-cross-run-checkpoint-restore-harness",
+    "source_commit": "dd5a86da52e50aff15cacda2dd7d3e680f629f2e",
+    "source_run": 48599845646,
+    "source_artifact": 16437656004,
+    "pull_request": 403
+  },
+  "expected_improvement": [
+    "Prove partial checkpoint recovery with a source-backed artifact rather than unit tests alone.",
+    "Verify that 19 completed batches are reused and exactly one missing batch is queried.",
+    "Preserve bounded batch size, exact source revision, sample identity and checkpoint hash checks.",
+    "Keep the test isolated from main, production data, model artifacts and scientific acceptance criteria."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The cycle schema requires before/after comparison for a measured metric. The observed execution result is recorded in validation evidence; no predeclared quantitative before/after metric was specified."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "A single controlled recovery test does not estimate reliability across repeated failure modes."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "No before/after comparative reproducibility metric was predeclared. Exact checkpoint-hash comparisons are recorded as execution evidence in validation."
+      }
+    },
+    "trade_off": "The test performs one bounded live DR24 batch query for at most 10 OIDs. It does not rerun the full 200-OID acquisition and does not create or modify a training dataset."
+  },
+  "validation": {
+    "status": "VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Workflow run 48761767133 completed successfully. It reused 19 checkpoints and queried only the deliberately removed batch 2.",
+      "Recovery artifact 16509663244 was downloaded. Its ZIP SHA-256 is a71344518ec7502cbad3af0e6fc71c6d4b39ac13dc1e1c8768ca15cc56725fe4.",
+      "Source artifact 16437656004 was downloaded and its ZIP SHA-256 verified as 89d3d0b8eabb5ad97beaf5607d30fe477abb6fc772a64a10a7cce48290297f54.",
+      "Direct checkpoint-manifest comparison confirmed that all 19 retained checkpoint hashes match the source artifact. Batch 2 has a newly generated checkpoint.",
+      "Final counters: resumed_batch_count=19; catalog_query_count=21; catalog_query_attempts=21; 20 final checkpoints; 200/200 OIDs; zero missing OIDs; zero failed batches; 21,365 epoch rows.",
+      "QC evidence reports zero epoch-count mismatches, zero filtercode/filterid mismatches, zero zero-epoch OIDs and no row filtering."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The previous live restore test covered only the all-checkpoints-complete case. Partial recovery and failed-batch retry were not measured."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "VERIFIED",
+    "findings": [
+      "The complete-checkpoint restore result cannot be generalized to partial recovery.",
+      "The implementation's resume loop distinguishes a checkpoint with a matching progress record from a missing batch. A missing checkpoint and missing completed_batches entry lead to the bounded retrieval path.",
+      "The workflow must verify the exact query-counter delta. A successful process exit alone is not sufficient evidence that only the missing batch was queried."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Failed-batch retry remains a separate untested recovery case.",
+      "Exact-head CI must pass after this lifecycle-schema correction.",
+      "PR #403 requires review; keep it Draft and unmerged until review is complete."
+    ],
+    "evidence": [
+      "Partial checkpoint recovery workflow run 48761767133 passed and its artifact was independently inspected.",
+      "Exact-head CI run 48764974515 failed only in the Cumulative Lifecycle Gate because this record used unsupported metric statuses and regression.status=VERIFIED. The validator requires NOT_MEASURED for metrics without before/after fields and regression.status in PASS, FAIL, BLOCKED, or NOT_VERIFIED."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Do not treat complete-checkpoint restore as proof of partial recovery.",
+    "Do not change source identity, schema, checkpoint hashes or query acceptance criteria to make the test pass.",
+    "A partial recovery pass does not prove atomic DR24 snapshot consistency, physical-source identity, training-cohort approval, model validity or Preview 6 acceptance.",
+    "Keep PR #403 Draft and unmerged pending exact-head review.",
+    "Partial checkpoint recovery is verified for one deliberately missing completed batch: 19 checkpoints were reused and exactly one batch was queried once. This does not verify failed-batch retry."
+  ]
+}
