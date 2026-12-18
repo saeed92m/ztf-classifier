@@ -1017,7 +1017,7 @@ def test_scientific_source_probe_failure_does_not_expose_previous_report(
     failed = client.get("/v1/scientific-validation/source-probe")
     assert failed.json()["status"] == "FAILED"
     assert failed.json()["evidence_exists"] is False
-    assert failed.json()["previous_report_retained"] is True
+    assert failed.json()["unbound_report_present"] is True
 
     # The previous successful file remains on disk, but it is not current evidence.
     validation = client.get("/v1/scientific-validation")
