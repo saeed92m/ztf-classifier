@@ -369,8 +369,22 @@ def build_runtime_evidence_manifest(
         or scientific_validation_run.get("status") != "completed"
         or scientific_validation_run.get("conclusion") != "success"
         or not scientific_validation_run.get("run_id")
-        or len(scientific_validation_run.get("artifacts", []))
-        != len(REQUIRED_SCIENTIFIC_ARTIFACTS)
+        or {
+            artifact.get("name")
+            for artifact in scientific_validation_run.get("artifacts", [])
+        }
+        != set(REQUIRED_SCIENTIFIC_ARTIFACTS)
+        or any(
+            artifact.get("expired") is not False
+            or not isinstance(artifact.get("digest"), str)
+            or len(artifact["digest"]) != 71
+            or not artifact["digest"].startswith("sha256:")
+            or any(
+                character not in "0123456789abcdef"
+                for character in artifact["digest"][7:]
+            )
+            for artifact in scientific_validation_run.get("artifacts", [])
+        )
     ):
         raise ValueError(
             "source-backed Scientific Validation evidence is not bound to "
