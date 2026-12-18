@@ -89,7 +89,7 @@ A separate workflow is prepared at `.github/workflows/cpvs-membership-archive-in
 - Network inputs: only the two pinned archives listed above (250,361,020 bytes combined).
 - Each archive: exact byte count, published MD5, project SHA-256, at most one retry.
 - The workflow inspects ZIP member names and bounded header samples. It does not extract full data tables or compare membership yet.
-- Raw archives are deleted before artifact upload. The retained artifact contains JSON metadata only and expires after seven days.
+- Raw archives are deleted before artifact upload. The retained artifact contains JSON metadata plus bounded first-line/header samples only; it does not contain the raw archives or full tables. It expires after seven days.
 - The 1.63 GB parent g/r photometry archives are not part of this workflow.
 
 The workflow has not been triggered. It becomes available after this review branch is merged. A successful inventory run will identify the actual member names and column headers. It will not, by itself, resolve the 11,602 discrepancy.
