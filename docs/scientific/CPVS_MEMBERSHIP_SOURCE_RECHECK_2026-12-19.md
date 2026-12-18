@@ -14,6 +14,7 @@ The record metadata declares:
 - Parent table archive: `Table2.txt.zip`.
 - Size: 63,989,551 bytes.
 - MD5: `24dd4cf138a2687901d64b2d029cc624`.
+- `SourceID` is described as an internal table identifier. Its mapping to a ZTF OID or physical source identity is not yet verified.
 
 The same Zenodo record also lists:
 - `ztf2g.zip`: 753,721,838 bytes.
