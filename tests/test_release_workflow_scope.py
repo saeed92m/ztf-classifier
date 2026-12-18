@@ -97,6 +97,10 @@ def test_release_publication_is_manual_and_explicitly_authorized() -> None:
     assert '"head_branch": "main"' in workflow
     assert '"event": "workflow_dispatch"' in workflow
     assert '"conclusion": "success"' in workflow
+    assert "Validate benchmark and cumulative lifecycle contracts" in workflow
+    assert "Execute DR24 and ALeRCE source-backed evidence" in workflow
+    assert "Verify immutable historical ALeRCE reference" in workflow
+    assert "Source provenance acquisition and scientific gate readiness" in workflow
 
 
 def test_release_workflow_never_moves_existing_tags_or_overwrites_releases() -> None:
