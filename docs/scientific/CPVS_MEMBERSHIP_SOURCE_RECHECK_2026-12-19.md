@@ -77,3 +77,19 @@ The current retained artifact still lacks the complete Table 4 membership rows a
 8. Download the parent photometry archives only if the membership comparison shows they are required to reproduce the selector.
 
 **Decision:** Issue #170 remains open. The 11,602 discrepancy remains unexplained. No scientific fix is approved.
+
+
+## 6. Bounded inventory workflow
+
+A separate workflow is prepared at `.github/workflows/cpvs-membership-archive-inventory.yml`.
+
+- Manual input: `run_cpvs_audit=true`.
+- Dedicated branch trigger: `ci/heavy/cpvs-membership-audit/**`.
+- Maximum job time: 45 minutes.
+- Network inputs: only the two pinned archives listed above (250,361,020 bytes combined).
+- Each archive: exact byte count, published MD5, project SHA-256, at most one retry.
+- The workflow inspects ZIP member names and bounded header samples. It does not extract full data tables or compare membership yet.
+- Raw archives are deleted before artifact upload. The retained artifact contains JSON metadata only and expires after seven days.
+- The 1.63 GB parent g/r photometry archives are not part of this workflow.
+
+The workflow has not been triggered. It becomes available after this review branch is merged. A successful inventory run will identify the actual member names and column headers. It will not, by itself, resolve the 11,602 discrepancy.
