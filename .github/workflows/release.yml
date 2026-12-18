@@ -84,14 +84,6 @@ jobs:
 
           PY
 
-      - name: Download scientific validation evidence
-        uses: actions/download-artifact@v8
-        with:
-          name: scientific-validation-heavy
-          path: ${{ runner.temp }}/scientific-evidence
-          run-id: ${{ steps.target.outputs.validation_run_id }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-
       - name: Download external source evidence
         uses: actions/download-artifact@v8
         with:
@@ -105,6 +97,14 @@ jobs:
         with:
           name: frozen-reference-evidence-alerce_reference_frozen_20200609
           path: ${{ runner.temp }}/scientific-frozen-alerce
+          run-id: ${{ steps.target.outputs.validation_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download provenance evidence
+        uses: actions/download-artifact@v8
+        with:
+          name: scientific-validation-provenance
+          path: ${{ runner.temp }}/scientific-provenance
           run-id: ${{ steps.target.outputs.validation_run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -175,17 +175,13 @@ jobs:
           test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
 
       - name: Restore scientific evidence
-        if: steps.ref.outputs.existing_immutable != 'true'
         shell: bash
         run: |
           set -euo pipefail
-          source="$RUNNER_TEMP/scientific-evidence"
-          root="$source"
-          [ -d "$source/reports/scientific_validation" ] && root="$source/reports/scientific_validation"
-          [ -d "$source/scientific_validation" ] && root="$source/scientific_validation"
-          mkdir -p reports
-          rm -rf reports/scientific_validation
-          mv "$root" reports/scientific_validation
+          mkdir -p reports/scientific_validation
+          probe="$RUNNER_TEMP/scientific-provenance/source_probe.json"
+          test -s "$probe"
+          cp "$probe" reports/scientific_validation/source_probe.json
           if [ -d "$RUNNER_TEMP/scientific-external-evidence" ]; then
             mkdir -p reports/scientific_validation/external_source_evidence
             find "$RUNNER_TEMP/scientific-external-evidence" -mindepth 1 -maxdepth 1 -exec mv -t reports/scientific_validation/external_source_evidence {} +
@@ -232,8 +228,7 @@ jobs:
           from pathlib import Path
           root=Path("reports/scientific_validation")
           required=[
-            root/"ztf_star_embed.acquisition.json",
-            root/"ztf_star_embed",
+            root/"source_probe.json",
             root/"external_source_evidence"/"ztf_dr24_source_subset"/"response.tsv.evidence.json",
             root/"external_source_evidence"/"alerce_reference"/"response.tsv.evidence.json",
             root/"frozen_reference"/"alerce_reference_frozen_20200609"/"evidence_manifest.json",
@@ -252,8 +247,7 @@ jobs:
 
           root = Path("reports/scientific_validation")
           required = [
-              root / "ztf_star_embed.acquisition.json",
-              root / "ztf_star_embed",
+              root / "source_probe.json",
               root / "external_source_evidence" / "ztf_dr24_source_subset" / "response.tsv.evidence.json",
               root / "external_source_evidence" / "alerce_reference" / "response.tsv.evidence.json",
               root / "frozen_reference" / "alerce_reference_frozen_20200609" / "evidence_manifest.json",
