@@ -1,0 +1,125 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "phase-alpha-gaia-dr24-three-way-evidence-update-20261205",
+  "objective": "Consume the completed Gaia DR4–ASAS-SN–DR24 three-way positional association artifact in the Phase Alpha claim matrix and internal review. Preserve positional-only status and all ambiguities.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "PR #378 workflow 47550860542 artifact 15946081968",
+      "status": "VERIFIED",
+      "detail": "Downloaded and inspected the three-way candidate CSV, source summary, Gaia candidate ledger and manifest."
+    },
+    {
+      "source": "PR #378 source artifact 15459359384",
+      "status": "VERIFIED",
+      "detail": "Archive and candidate CSV hashes were verified by the workflow before the association was calculated."
+    },
+    {
+      "source": "Phase Alpha claim/evidence matrix and 16-role internal review",
+      "status": "VERIFIED",
+      "detail": "Updated WKS-02 and the cross-match specialist role with the new positional evidence."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "research/phase-alpha-think-tank-review-20261205",
+    "base_commit": "56f502f70e82eaa03c36dc8fa58c643a27da4917",
+    "head_commit_before_cycle_record": "094eb27c0c7c57098d256671437be7c4222372b4",
+    "pull_request": 372,
+    "scientific_baseline": "v0.2.0 unchanged.",
+    "desktop_baseline": "Preview 5.5 unchanged."
+  },
+  "expected_improvement": [
+    "Record the measured three-way positional consistency in WKS-02.",
+    "Keep the six ambiguous OID rows unresolved.",
+    "Keep all identity_confirmed fields false until epoch and uncertainty evidence is sufficient."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "This cycle records positional association evidence; it does not establish physical identity or classification correctness."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "The source artifact and output hashes are pinned, but no before/after improvement metric is defined."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "DR24 OID epoch and ASAS-SN coordinate uncertainties remain unresolved."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "The 41-source pilot is not representative of the full DR24 population."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "The workflow artifact was produced, but the run exited non-zero after the output step due to a summary-key defect; a fixed rerun is pending."
+      }
+    },
+    "metrics_detail": {
+      "workflow_run_id": 47550860542,
+      "artifact_id": 15946081968,
+      "artifact_zip_sha256": "53873e24f35134d2c6e586d67d58d5c783c17d0ee8daa8854995b696a581a877",
+      "gaia_query_http_status": 200,
+      "asassn_sources": 41,
+      "dr24_oid_rows": 129,
+      "gaia_unique_sources_within_1_arcsec": 40,
+      "gaia_ambiguous_sources_within_1_arcsec": 1,
+      "dr24_oid_rows_with_unique_gaia_candidate": 123,
+      "dr24_oid_rows_within_1_arcsec_of_propagated_gaia_j2000": 123,
+      "ambiguous_dr24_oid_rows": 6,
+      "identity_confirmed": false,
+      "follow_up_code_fix_commit": "d0ac9cbb7084dd43693b441e8351e0ef7f1937fb"
+    },
+    "trade_off": "The result strengthens positional consistency evidence. It does not resolve physical identity because source-position uncertainties and DR24 epoch semantics remain unknown."
+  },
+  "validation": {
+    "status": "BLOCKED",
+    "scientific_gate_affected": true,
+    "blocker": "No physical identity is confirmed. DR24 OID position epoch and ASAS-SN source-coordinate uncertainty are not established. The 41-source pilot is not representative of DR24.",
+    "evidence": [
+      "The three-way artifact contains 129 DR24 OID rows across 41 ASAS-SN sources.",
+      "123 rows have a unique Gaia candidate and are within 1 arcsec of its propagated J2000 position.",
+      "Six rows remain ambiguous because one ASAS-SN source has multiple Gaia candidates within 1 arcsec.",
+      "The source archive and candidate CSV SHA-256 values were verified before the join.",
+      "The workflow produced and uploaded all six output files. It then exited non-zero because main() printed obsolete report keys; the defect was fixed in the follow-up commit.",
+      "Every output row retains physical_identity_confirmed=false."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The initial Gaia output omitted propagated coordinates, so a direct DR24-to-Gaia positional comparison was not possible.",
+      "The three-way run generated the output artifact but failed at the final console summary because it referenced obsolete report keys.",
+      "One ASAS-SN source has multiple Gaia candidates within 1 arcsec and remains ambiguous.",
+      "DR24 OID position epoch and ASAS-SN source-coordinate uncertainties are not established."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "123/129 OID rows in this bounded pilot are positionally consistent within 1 arcsec with a unique Gaia candidate propagated to J2000.",
+      "Six OID rows remain ambiguous because one source has multiple Gaia candidates within 1 arcsec.",
+      "Positional consistency does not establish physical identity.",
+      "A fixed rerun is required to verify the corrected workflow exit status."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "Verify the fixed Gaia workflow rerun completes successfully and compare its output hashes with artifact 15946081968.",
+      "Establish DR24 OID position epoch semantics.",
+      "Establish ASAS-SN source-coordinate uncertainty and review the ambiguous source.",
+      "Do not mark any OID physical identity as confirmed from this positional result alone."
+    ],
+    "evidence": []
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "Keep the 123/129 result as positional consistency only.",
+    "Keep the six ambiguous OID rows unresolved.",
+    "Do not use this pilot as a full DR24 population validation or as a confirmed training identity ledger.",
+    "No WKS-02 PASS is granted.",
+    "No merge, release, tag or main-branch modification is authorized."
+  ]
+}

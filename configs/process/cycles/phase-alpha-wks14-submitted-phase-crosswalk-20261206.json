@@ -1,0 +1,118 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "phase-alpha-wks14-submitted-phase-crosswalk-20261206",
+  "objective": "Complete the documentary portion of WKS-14 by preserving the submitted worksheet's four phase names, durations, budgets and outputs, then mapping current evidence and deviations without inventing a schedule.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Submitted worksheet AP-02-140503, file 261007-091750-354.docx",
+      "status": "VERIFIED",
+      "detail": "Read the original phase table and the month-by-month schedule grid. The four phases total six months and 5,500 million Rials. The month grid contains no phase start/end assignments."
+    },
+    {
+      "source": "docs/acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md",
+      "status": "VERIFIED",
+      "detail": "Confirmed the WKS-14 rule: documentary-only; preserve the original worksheet; do not invent month allocations, overlaps, dates or a replacement calendar."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "working_branch": "research/phase-alpha-think-tank-review-20261205",
+    "original_worksheet": "261007-091750-354.docx",
+    "original_worksheet_sha256": "91fe556e2fcc97175f155180cc182d1917c3b4be13c37981167b2d4feb24294f",
+    "acceptance_target_sha256": "790c34eea27c5920f2b0def809d3085ec476d499",
+    "v0_2_0_baseline": "unchanged"
+  },
+  "expected_improvement": [
+    "Record all four worksheet phase names, durations, budgets and outputs exactly.",
+    "Map each submitted phase to verified current evidence and outstanding deviations.",
+    "Preserve the blank month grid without assigning dates or overlaps.",
+    "Keep documentary traceability separate from scientific/product acceptance."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "Documentary crosswalk; no before/after correctness metric applies."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "Documentary crosswalk; no executable scientific result is generated."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "WKS-14 is documentary-only."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "No operational component is changed by this crosswalk."
+      }
+    },
+    "metrics_detail": {
+      "submitted_phase_count": 4,
+      "submitted_total_duration_months": 6,
+      "submitted_total_budget_million_rials": 5500,
+      "phase_durations_months": [
+        2,
+        1,
+        2,
+        1
+      ],
+      "phase_budgets_million_rials": [
+        1500,
+        1200,
+        1600,
+        1200
+      ],
+      "month_grid_phase_assignments": 0,
+      "original_worksheet_modified": false,
+      "crosswalk_document": "docs/acceptance/PREVIEW6_WKS14_PHASE_TO_EVIDENCE_CROSSWALK_2026-12-06.md",
+      "crosswalk_status": "DRAFTED_OWNER_REVIEW_OPEN"
+    }
+  },
+  "validation": {
+    "status": "PARTIAL",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "The original DOCX was inspected directly. Its phase table records Phase 1 (2 months, 1,500 million Rials), Phase 2 (1 month, 1,200 million Rials), Phase 3 (2 months, 1,600 million Rials), and Phase 4 (1 month, 1,200 million Rials).",
+      "The original phase outputs were reproduced in the crosswalk without changing their meaning.",
+      "The original month grid has 12 columns, but the four phase rows contain no month assignments.",
+      "The original DOCX was not modified.",
+      "The crosswalk maps existing source-backed DR24, ALeRCE, feature/QC, model and application evidence to the submitted phase outputs. It records those phase outputs as partial or blocked where the required evidence is absent."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The submitted month-by-month grid does not provide phase timing, overlap or dependency assignments.",
+      "Current evidence does not demonstrate completion of the four submitted phase outputs."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "The worksheet's four implementation phases are distinct from the project's internal scientific stage named Phase Alpha.",
+      "WKS-14 can be documented without assigning months, dates or overlaps.",
+      "A documentary crosswalk does not imply acceptance of software features or completion of the four submitted phases."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Project Owner review of the WKS-14 crosswalk is still open.",
+      "Do not change the original worksheet or infer any month assignments.",
+      "Keep the four submitted phase outputs classified according to their actual evidence."
+    ],
+    "evidence": [
+      "Created docs/acceptance/PREVIEW6_WKS14_PHASE_TO_EVIDENCE_CROSSWALK_2026-12-06.md.",
+      "Updated docs/scientific/PHASE_ALPHA_CLAIM_EVIDENCE_MATRIX.md with the crosswalk reference and PARTIAL status."
+    ]
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "WKS-14 is documentary-only.",
+    "The original worksheet remains unmodified and controlling.",
+    "The month-by-month schedule remains blank.",
+    "No calendar date, overlap or phase ordering has been inferred.",
+    "No Preview 6 claim is promoted to PASS by this documentary work."
+  ]
+}
