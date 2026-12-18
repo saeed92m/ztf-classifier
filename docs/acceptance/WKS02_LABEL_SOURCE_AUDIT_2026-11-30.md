@@ -227,3 +227,47 @@ Do not train or publish a Preview 6 model from this candidate until the followin
 5. Reproduction of the published split and the project's group-safe split checks from the pinned source bytes.
 
 If the source lineage or rights cannot be established, reject StarEmbed for the product training cohort. Do not infer permission from public availability or from the repository's software licence.
+
+
+## Addendum — ALeRCE label semantics, archive and rights recheck (2026-12-19)
+
+This read-only review separates the frozen 2020 labelled archive from the live ALeRCE classifier outputs. They are different data products and must not share a single `ground_truth` designation.
+
+### Frozen labelled archive
+
+- Zenodo record `10.5281/zenodo.4279623` describes a frozen snapshot through 2020-06-09. It includes a labelled-set CSV, features for the unlabeled ZTF set, and ALeRCE classifier outputs. The archive is approximately 1.1 GB.
+- The 2020 paper states that the labelled set was assembled from multiple external catalogues: ASAS-SN, Catalina Surveys, LINEAR, Gaia DR2, TNS, Roma-BZCAT, MILLiQUAS, Oh2015, SIMBAD and additional CV catalogues compiled by Abril et al.
+- The paper says that the labels from those catalogues were used; other catalogue properties such as periods, colours and redshifts were not used as label inputs. This does not make the labels independent spectroscopic truth. Their provenance and confirmation method remain catalogue-specific.
+- The paper reports a strongly imbalanced labelled set. Its reported bottom-level classifier results are not an independent validation result for ZTF Classifier.
+- The accessible Zenodo record confirms that the dataset is open and identifies the files, but the specific `license` value was not independently retrieved in this review. Zenodo's general documentation says each record's uploaded files are subject to the licence specified in that record; its default CC-BY-4.0 must not be assumed for this specific record without reading its metadata.
+
+Sources:
+- https://zenodo.org/records/4279623
+- https://arxiv.org/abs/2008.03311
+- https://github.com/alercebroker/light_curve_classifier_SanchezSaez_2020
+- https://help.zenodo.org/docs/deposit/describe-records/licenses/
+- https://support.zenodo.org/help/en-gb/2-content/21-can-i-get-permission-to-use-a-specific-record
+
+### Live ALeRCE TAP output
+
+- The current `ztf.probability` table describes classification probabilities assigned by ALeRCE classifiers. It exposes `class_name`, `classifier_name`, `classifier_version` and `probability`.
+- Those records are model outputs. They are suitable for a clearly named reference-agreement or monitoring comparison when the classifier name/version and retrieval snapshot are pinned. They are not independent labels and must not be promoted to ground truth.
+- ALeRCE's access guide states that its TAP service remains live and updated. A live query therefore does not produce a frozen training cohort unless the exact query, timestamp, result bytes and hashes are retained.
+
+Sources:
+- https://tap.alerce.online/tableinfo/ztf.probability
+- https://science.alerce.online/services/accessing-data-tap/
+- https://tap.alerce.online/tap
+
+### Rights and WKS-02 disposition
+
+The frozen archive and the live TAP service have different provenance and licensing questions. The archive's exact Zenodo licence and the rights for the upstream catalogue components have not been established here. The live TAP service's public query availability is not, by itself, a redistribution licence for a pinned export.
+
+**ALeRCE remains a reference/weak-label candidate, not an approved Preview 6 training cohort. WKS-02 remains NOT VERIFIED.**
+
+Before approval:
+1. Retrieve and preserve the Zenodo record's machine-readable rights metadata for DOI `10.5281/zenodo.4279623`.
+2. Review the applicable rights for each upstream catalogue used to construct the labelled set, including any restrictions on commercial training and redistribution.
+3. Pin the exact archive bytes and the source-to-label mapping.
+4. Keep current TAP predictions in a separate reference-system role with classifier name, version and retrieval snapshot.
+5. Define an independent evaluation set that does not reuse ALeRCE predictions or the same source labels as ground truth.
