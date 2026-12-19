@@ -11,7 +11,7 @@
 
 1. Healy et al. (2024), *The ZTF Source Classification Project. III. A Catalog of Variable Sources*, ApJS 272:14, DOI: https://doi.org/10.3847/1538-4365/ad33c6
 2. The paper's data DOI: https://doi.org/10.5281/zenodo.8410825
-3. The DOI currently resolves to Zenodo record 17156386: https://zenodo.org/records/17156386
+3. The concept DOI currently resolves to Zenodo record 20057104, version 1.1.2: https://zenodo.org/records/20057104 (version DOI: https://doi.org/10.5281/zenodo.20057104)
 4. IPAC publication record: https://www.ipac.caltech.edu/publication/2024ApJS..272...14H
 
 The paper describes work on ZTF DR16. The published training material is not a ready-made replacement for the project's frozen 15-class target taxonomy.
@@ -23,8 +23,8 @@ The paper describes work on ZTF DR16. The published training material is not a r
 | Source | ZTF Source Classification Project (SCoPe) |
 | Published training-set scale | 85,136 source objects and 170,632 associated ZTF light curves |
 | Data file | `training_set.parquet` |
-| Zenodo record | 17156386, reached through DOI 10.5281/zenodo.8410825 |
-| Publisher-listed file size | 436.2 MB |
+| Zenodo record | 20057104, version 1.1.2; concept DOI 10.5281/zenodo.8410825; version DOI 10.5281/zenodo.20057104 |
+| Publisher-listed file size | 436,156,804 bytes (about 436.2 MB) |
 | Publisher-listed MD5 | `d310d280134cd3f09e4ceab9799bf3a9` |
 | Zenodo record licence | CC BY 4.0 |
 | ZTF data release described in paper | DR16 |
@@ -91,7 +91,7 @@ For Preview 6 non-commercial research, retain the exact record, licence, attribu
 | Gate | Status | Reason |
 |---|---|---|
 | Primary paper identified | PASS | Published ApJS paper and IPAC record |
-| Data DOI resolved | PASS | DOI resolves to Zenodo record 17156386 |
+| Data DOI resolved | PASS | Concept DOI resolves to current record 20057104, version 1.1.2 |
 | File metadata recorded | PASS | Size and MD5 listed by publisher |
 | Dataset licence metadata | PASS | Zenodo record displays CC BY 4.0 |
 | Exact file bytes and hashes | NOT VERIFIED | 436.2 MB Parquet file was not downloaded |
@@ -104,7 +104,7 @@ For Preview 6 non-commercial research, retain the exact record, licence, attribu
 
 ## 8. Next bounded audit
 
-The next technical step is a controlled acquisition of the single 436.2 MB `training_set.parquet` file from the pinned Zenodo record. The audit must:
+The next technical step is a controlled acquisition of the single 436,156,804-byte `training_set.parquet` file from the pinned Zenodo record. The audit must:
 - verify the publisher MD5 and calculate SHA-256;
 - record retrieval timestamp, exact URL, size and record version;
 - inspect Parquet schema and metadata;
@@ -119,5 +119,9 @@ No source cohort, model training, baseline change or WKS-02 PASS is authorized b
 
 - Healy et al. (2024), paper: https://doi.org/10.3847/1538-4365/ad33c6
 - Zenodo DOI: https://doi.org/10.5281/zenodo.8410825
-- Current Zenodo record: https://zenodo.org/records/17156386
+- Current Zenodo record: https://zenodo.org/records/20057104 (version 1.1.2)
 - IPAC publication record: https://www.ipac.caltech.edu/publication/2024ApJS..272...14H
+
+## 10. Publisher metadata recheck — 2026-12-19
+
+The official Zenodo concept DOI API was re-read. It currently resolves to record **20057104**, version **1.1.2**, with version DOI `10.5281/zenodo.20057104`. The `training_set.parquet` entry is **436,156,804 bytes** and lists MD5 `d310d280134cd3f09e4ceab9799bf3a9`; the record declares CC BY 4.0. This corrects the earlier record identifier 17156386. The expected MD5 is unchanged. The file itself was not downloaded in this session, so no local checksum, SHA-256, Parquet schema, row count or content audit is claimed. `cohort_eligible=false` remains unchanged.
