@@ -54,7 +54,7 @@
         "reason": "No object-level class counts or coverage analysis was performed."
       },
       "scientific_validity": {
-        "status": "NOT_VERIFIED",
+        "status": "NOT_MEASURED",
         "reason": "Published method and metadata were reviewed, but exact training-set contents, source lineage and group split isolation remain unverified."
       }
     },
