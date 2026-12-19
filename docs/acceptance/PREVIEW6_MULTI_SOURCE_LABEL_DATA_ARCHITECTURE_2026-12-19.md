@@ -41,23 +41,35 @@ Each source may have multiple roles, but every role must be explicit per dataset
 
 ## 4. Initial source portfolio
 
-These are candidates for qualification, not approved training or evaluation datasets.
+These entries distinguish active Preview 6 work from deferred portfolio candidates. A source may appear in the architecture without being approved for acquisition or active qualification. The controlling scope reset in PR #338 keeps BTS/TNS, StarEmbed and unrelated catalogue sweeps outside active Preview 6 work. The later multi-source architecture approval does not silently reverse those source-specific exclusions.
 
 | Source | Candidate role | Useful coverage | Current limitation and required gate |
 |---|---|---|---|
 | ZTF DR24 / IRSA | Native observations; no labels | Project target light curves, native identifiers and photometry | Current project metadata probe has no label column. Keep raw DR24 separate from external catalogue light curves. |
 | SCoPe / ZTF Source Classification Project | ZTF-specific curated training/benchmark candidate | Published manually constructed training set of 170,632 light curves | The cited release describes dichotomous classification tasks, not a ready-made 15-class taxonomy. Pin exact Zenodo version/files, inspect label semantics and source overlap, and confirm licence/attribution. Never use SCoPe predictions as labels. |
 | LEAVES DR1 | Cross-survey variable-star candidate | Nine variable-star subclasses; ASAS-SN, Gaia DR3 and ZTF DR2 components; NADC record displays CC BY 4.0 | Existing project audit found 81 ASASSN-V cross-band label conflicts, 409 unparseable ASASSN-V designations, a 30-row discrepancy between the NADC stated total and audited CSV, and Gaia-derived records with separate CC BY-NC 3.0 IGO concerns. Rehash the exact current official download. The light curves are transformed and are not raw DR24. |
-| StarEmbed ZTF_40k | Periodic-variable benchmark and known-class OOD candidate | Seven in-distribution periodic-variable classes and ten known OOD classes; pinned five-file snapshot hashes exist | Existing audit found duplicate and cross-split IDs, a group-safe derivative, a DR23 paper versus DR14 builder-script lineage discrepancy, and unresolved upstream Catalina rights. The OOD split is not generic anomaly ground truth. Not approved. |
+| StarEmbed ZTF_40k | **DEFERRED — outside active Preview 6 scope** | Periodic-variable benchmark candidate; prior pinned snapshot audit exists | PR #338 records the Project Owner's scope reset excluding StarEmbed from active Preview 6 work. Do not acquire, extend or admit it unless the owner explicitly reopens this source. Historical duplicate/split and DR14/DR23 lineage findings remain unresolved. |
 | Gaia DR3 variability tables | Broad catalogue-derived reference candidate | 24 published variability classes, classifier scores and class definitions | Gaia@AIP records display CC BY-NC 3.0 IGO for relevant variability products. Research-only unless rights are clarified in writing. Classifier scores are not independent spectroscopic truth. |
-| OGLE OCVS | Curated external validation / Silver candidate | Class-specific catalogues and time series for Cepheids, RR Lyrae, eclipsing binaries, Miras, DSCT and other variables | Survey-domain shift is substantial. Verify exact class-specific release, identifiers, selection, version and reuse terms before commercial use. |
+| OGLE OCVS | **DEFERRED — portfolio inventory only** | Potential class-specific external validation source | No active acquisition or qualification is authorized in the current Preview 6 source plan. Reopen only through an explicit scope decision; verify release, identifiers, selection and rights before use. |
 | ASAS-SN Variable Stars Database / VSX-derived catalogues | Supplementary Silver/Weak candidate | Large variable-star catalogue and light curves | Published catalogues combine heterogeneous literature sources and automated reclassification. Do not treat all rows as independent ground truth. Pin catalogue version and rights. |
-| Transient Name Server (TNS) public objects | Spectroscopic/transient label candidate | Public transient records and classification reports; potential supernova subclass coverage | A classification string is not automatically a verified spectrum. Retain report/spectrum provenance, classifier, date and quality. Validate ZTF association and rights. Prefer public staged files over extensive API polling. |
+| Transient Name Server (TNS) public objects | **DEFERRED — explicitly outside active Preview 6 scope** | Potential transient reference source | PR #338 records the Project Owner's scope reset excluding TNS. Do not acquire or qualify TNS records for this Preview 6 plan without a new explicit owner decision. |
 | ALeRCE | Weak/reference system | Existing v0.2 reference labels and live broker outputs | Keep as reference/weak labels. Not independent astrophysical ground truth; public query access does not establish a reusable bulk-export licence. |
-| BTS spectroscopic classification sample (including Zenodo 21628415 candidate) | Transient-class reference candidate | Potential SN/TDE/AGN coverage; some labels cite BTS/TNS and other literature | Existing project audit found 6,221 records but no clear data-file licence on the inspected record. AGN labels are catalogue-based, not spectroscopic. Verify exact record files, rights, source evidence and ZTF identity. Not approved. |
-| BTSbot and other broker/model outputs | Weak/reference only | Candidate prioritization or model-agreement studies | BTSbot emits a bright-transient score for individual alerts; it is not a class label or independent truth. Keep its scores out of ground-truth labels. |
+| BTS spectroscopic classification sample (including Zenodo 21628415 candidate) | **DEFERRED — explicitly outside active Preview 6 scope** | Potential transient reference source | PR #338 records the Project Owner's scope reset excluding BTS. Do not acquire, qualify or substitute this source in active Preview 6 work without a new explicit owner decision. Historical rights and label-lineage concerns remain unresolved. |
+| BTSbot and other broker/model outputs | **DEFERRED — portfolio inventory only** | Potential weak-reference or prioritization signals | Not part of active Preview 6 source acquisition. In any future scope, a broker score is not a class label or independent truth. |
 
-### 4.1 Source qualification states
+### 4.1 Active Preview 6 source work and deferred inventory
+
+Active WKS-02 source work is limited to:
+
+- **LEAVES DR1:** the only conditional labelled-source candidate previously approved for active WKS-02 investigation; continue the existing audit in PR #338 rather than duplicate it. Keep conflicting labels and unresolved Gaia component rights excluded.
+- **SCoPe:** a newly reviewed ZTF-specific candidate. Its metadata and paper-level semantics are recorded in `SCOPE_SOURCE_QUALIFICATION_2026-12-19.md`; file-level audit is still pending.
+- **ALeRCE:** retain the existing frozen archive audit in PR #388 as Weak/Reference only. It is not independent astrophysical ground truth.
+- **ZTF DR24:** observation source only; it does not supply labels by itself.
+- **ASAS-SN and Gaia:** retain only as upstream component provenance for the existing LEAVES audit. Do not start separate catalogue sweeps under this plan.
+
+StarEmbed, OGLE, TNS, BTS, BTSbot and unrelated catalogue sweeps remain deferred or outside active Preview 6 scope. Their presence in this inventory is not acquisition approval. A source-specific scope reset is required before work resumes.
+
+### 4.2 Source qualification states
 
 Use separate scientific and legal status fields. Valid qualification states are:
 
@@ -74,13 +86,13 @@ Use separate scientific and legal status fields. Valid qualification states are:
 
 A source can be scientifically useful but not legally eligible for commercial use. UNKNOWN means not approved for that use.
 
-### 4.2 Initial review priority
+### 4.3 Active review priority
 
-1. Reconcile existing LEAVES and StarEmbed audits against exact upstream revisions and bytes.
-2. Qualify the SCoPe manual training set and its precise task labels.
-3. Inspect OGLE class-specific catalogues and TNS transient reports as possible independent evaluation sources.
-4. Inspect ASAS-SN as a supplementary source, separating literature-confirmed from classifier-derived rows.
-5. Keep Gaia DR3 and ALeRCE in restricted research/reference lanes until rights and independence are clear.
+1. Complete the existing LEAVES source and label audit in PR #338; do not repeat its verified download or bounded DR24 candidate search.
+2. Perform a bounded file-level audit of the SCoPe training Parquet after its exact bytes can be acquired and hashed.
+3. Reconcile the existing ALeRCE audit in PR #388; keep it Weak/Reference only.
+4. Review Gaia and ASAS-SN rights only where they are components of LEAVES; do not launch separate bulk catalogue sweeps.
+5. Keep StarEmbed, OGLE, TNS, BTS and BTSbot deferred unless the Project Owner explicitly changes scope.
 
 Use metadata and bounded samples before large downloads. Any large acquisition requires a documented size, bandwidth, retry and storage budget.
 
