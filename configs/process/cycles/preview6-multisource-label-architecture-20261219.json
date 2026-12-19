@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "preview6-multisource-label-architecture-20261219",
+  "objective": "Record the Preview 6 multi-source label-data architecture proposal, its source qualification boundaries and the exact-head validation findings. Preserve the v0.2.0 scientific baseline and keep every unqualified source out of training.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Project Owner direction in the current ZTF Classifier project conversation",
+      "status": "VERIFIED",
+      "detail": "Use a multi-source label architecture for Preview 6. Keep the 15-class v0.2 compatibility taxonomy frozen. CPVS reconstruction and its 11,602-object discrepancy are outside Preview 6 scope."
+    },
+    {
+      "source": "Park acceptance worksheet AP-02-140503 and existing Preview 6 acceptance records",
+      "status": "VERIFIED",
+      "detail": "WKS-02 requires traceable labelled data and source provenance. A source URL or catalogue label alone does not establish cohort eligibility. No WKS claim is accepted by this architecture proposal."
+    },
+    {
+      "source": "Existing StarEmbed and LEAVES audit records in the repository",
+      "status": "VERIFIED",
+      "detail": "Prior audits record unresolved source-lineage, identifier, duplicate, split, label-conflict and rights issues. Those findings require exact-source reconciliation before any cohort approval."
+    },
+    {
+      "source": "PR #434 exact-head CI run 50409310002 and Scientific Validation run 50409310010",
+      "status": "VERIFIED",
+      "detail": "Format Check, Lint, CodeQL, Product Scope Audit and the lightweight scientific contract passed. Cumulative Lifecycle Gate failed because the PR changed meaningful files without adding a cycle record. Test Suite, Runtime Smoke Tests and package build were skipped as downstream CI jobs. All three source-backed scientific jobs were skipped on the pull_request event."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "docs/preview6-label-data-architecture",
+    "base_revision": "3880a20222ea8e449625b100f51f24d933c2c9c3",
+    "head_revision_before_cycle_record": "b5b6adb2fed34d26af3ebb09d4af0ab1b8ef7f11",
+    "pull_request": 434,
+    "scientific_baseline": "v0.2.0 preserved; no model, dataset, taxonomy, class order, feature schema, threshold or scientific acceptance criterion changed.",
+    "desktop_baseline": "Preview 5 remains unchanged.",
+    "worksheet_id": "AP-02-140503",
+    "raw_data_mutation": false,
+    "paid_resource_use": false
+  },
+  "expected_improvement": [
+    "Define a provenance-preserving multi-source label architecture for WKS-02 and dependent Preview 6 work.",
+    "Separate observation sources, curated catalogues, literature/spectroscopic evidence and broker/model predictions.",
+    "Keep the frozen 15-class taxonomy and require reviewed, versioned source-to-project crosswalks.",
+    "Preserve source assertions, identity associations, conflicts, rights and group-level split provenance.",
+    "Keep all candidate sources ineligible for training until their scientific and rights gates pass.",
+    "Add the required machine-readable cumulative lifecycle record so the PR satisfies the repository process contract."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "No labelled cohort or model prediction was generated."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "No source dataset was downloaded or reassembled in this cycle."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "The complete CI chain did not run because the lifecycle gate failed."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "No qualified object-level label cohort or class-coverage analysis exists."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "The architecture is a proposal and no source-backed qualification or independent evaluation was performed."
+      }
+    },
+    "trade_off": "The architecture creates a controlled path for multiple label sources, but does not approve any source, cohort, model or scientific claim."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "candidate_revision": "b5b6adb2fed34d26af3ebb09d4af0ab1b8ef7f11",
+    "scientific_gate_affected": true,
+    "evidence": [
+      "PR #434 contains exactly two files: configs/labels/preview6_source_registry.json and docs/acceptance/PREVIEW6_MULTI_SOURCE_LABEL_DATA_ARCHITECTURE_2026-12-19.md.",
+      "Exact-head CI run 50409310002: Format Check passed; Lint passed; Cumulative Lifecycle Gate failed at the requirement for a cycle record; Test Suite, Runtime Smoke Tests and Build & Verify Package were skipped; CI Gate failed.",
+      "Exact-head CodeQL run 50409310019 passed.",
+      "Exact-head Product Scope Audit run 50409310003 passed.",
+      "Exact-head Scientific Validation run 50409310010 passed its benchmark and cumulative lifecycle contract job. Source provenance acquisition, DR24/ALeRCE evidence acquisition and immutable historical reference jobs were skipped.",
+      "The lifecycle job log confirms that all existing cycle records validated, but the PR's two meaningful changed files had no new configs/process/cycles/*.json record.",
+      "The registry explicitly marks every candidate source cohort_eligible=false. No dataset was downloaded, no label cohort was assembled and no model was trained.",
+      "No WKS claim is accepted by this proposal. Preview 6 remains NO-GO."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The PR omitted the machine-readable cumulative lifecycle record required for every meaningful pull request. The workflow correctly rejected the change.",
+      "The scientific source-backed jobs are intentionally gated away from ordinary pull_request events; their skipped state is not evidence of source qualification.",
+      "The proposal contains candidate sources only. Source content, rights, object identity, taxonomy mapping and split eligibility remain unverified."
+    ],
+    "correction": "Add this schema-versioned cycle record to the same PR branch. Preserve the lifecycle gate. Re-run exact-head CI and inspect every downstream job. Keep source-backed jobs marked NOT_VERIFIED until an explicitly authorized bounded acquisition is executed and its evidence is inspected."
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "A multi-source label architecture must preserve each source assertion and its provenance; concatenation or majority voting across dependent catalogues is not acceptable.",
+      "Gold, Silver and Weak/Reference are evidence lanes, not automatic approvals of entire catalogues.",
+      "Source label taxonomies cannot be forced into the frozen 15-class target when their semantics are broader, narrower, ambiguous or incompatible.",
+      "Physical-object grouping is required to prevent alert, band, epoch and catalogue-row leakage across splits.",
+      "Public availability does not establish commercial reuse or redistribution rights.",
+      "A passing lightweight scientific contract is not a source-backed scientific validation result."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "Re-run exact-head CI after adding the lifecycle record; require the full test, smoke, build and dependency-audit chain to execute.",
+      "Complete exact-source metadata, content, hash, schema, label-method and rights qualification for candidate sources before cohort assembly.",
+      "Reconcile the existing LEAVES and StarEmbed findings against exact pinned upstream revisions and preserve unresolved conflicts.",
+      "Qualify SCoPe's manual training labels, task definitions, object identifiers and release rights.",
+      "Create no training cohort until source eligibility, object identity, taxonomy crosswalk and group split checks pass.",
+      "Do not train or claim WKS acceptance from this architecture-only change.",
+      "Keep all CPVS reconstruction work outside Preview 6."
+    ],
+    "evidence": []
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "PR #434 remains a design proposal until its review and required checks pass.",
+    "No source is approved for training by this cycle.",
+    "No model, dataset, taxonomy, feature schema, threshold or baseline artifact may change under this architecture-only proposal.",
+    "Skipped source-backed jobs remain NOT_VERIFIED and must never be counted as PASS.",
+    "Keep WKS-02 and all dependent claims unaccepted until source qualification and object-level evidence are complete.",
+    "Keep Preview 6 publication NO-GO until all required worksheet claims and release conditions pass.",
+    "CPVS reconstruction and the 11,602-object discrepancy remain outside Preview 6 scope."
+  ]
+}
