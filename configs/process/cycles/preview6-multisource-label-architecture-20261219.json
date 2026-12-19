@@ -74,14 +74,15 @@
     "candidate_revision": "b5b6adb2fed34d26af3ebb09d4af0ab1b8ef7f11",
     "scientific_gate_affected": true,
     "evidence": [
-      "PR #434 contains exactly two files: configs/labels/preview6_source_registry.json and docs/acceptance/PREVIEW6_MULTI_SOURCE_LABEL_DATA_ARCHITECTURE_2026-12-19.md.",
+      "At original candidate revision b5b6adb2fed34d26af3ebb09d4af0ab1b8ef7f11, PR #434 contained two files. Follow-on commits added two lifecycle records and the SCoPe source qualification report; the current PR contains five files.",
       "Exact-head CI run 50409310002: Format Check passed; Lint passed; Cumulative Lifecycle Gate failed at the requirement for a cycle record; Test Suite, Runtime Smoke Tests and Build & Verify Package were skipped; CI Gate failed.",
       "Exact-head CodeQL run 50409310019 passed.",
       "Exact-head Product Scope Audit run 50409310003 passed.",
       "Exact-head Scientific Validation run 50409310010 passed its benchmark and cumulative lifecycle contract job. Source provenance acquisition, DR24/ALeRCE evidence acquisition and immutable historical reference jobs were skipped.",
       "The lifecycle job log confirms that all existing cycle records validated, but the PR's two meaningful changed files had no new configs/process/cycles/*.json record.",
       "The registry explicitly marks every candidate source cohort_eligible=false. No dataset was downloaded, no label cohort was assembled and no model was trained.",
-      "No WKS claim is accepted by this proposal. Preview 6 remains NO-GO."
+      "No WKS claim is accepted by this proposal. Preview 6 remains NO-GO.",
+      "Current PR #434 head after the SCoPe qualification follow-up is 23ebccb0375900b3d1c7bc6b0a4fff33d1d0e223. The current PR file list was fetched from GitHub and contains five paths."
     ]
   },
   "failure_analysis": {
