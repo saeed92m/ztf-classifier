@@ -26,7 +26,8 @@ def test_windows_live_dr24_smoke_requires_explicit_opt_in() -> None:
     assert "inputs.distribution_terms_confirmed == true" in workflow
     assert "third_party_rights_confirmed:" in workflow
     assert "inputs.third_party_rights_confirmed == true" in workflow
-    assert "scientific_validation_run_id" not in workflow
+    assert "scientific_validation_run_id:" in workflow
+    assert "inputs.scientific_validation_run_id != ''" in workflow
     assert "PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json" in workflow
     assert "preview6_acceptance_manifest.py" in workflow
     assert "frozen-reference-evidence" not in workflow

@@ -1,0 +1,140 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "preview6-worksheet-claim-acceptance-gate-20261219",
+  "objective": "Prevent Preview 6 publication from treating partial runtime evidence as accepted evidence for any of the 15 worksheet claims.",
+  "scope": "Release-gate hardening only. Require all 15 in-scope WKS claims to have an adapter, PASS status, non-empty claim-specific evidence and exact-release SHA-256 provenance. No scientific model, dataset, taxonomy, baseline, UI or release artifact changes.",
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "fix/preview6-scientific-run-binding-20261218",
+    "base_revision": "175ce097f19174160bfd6a670973f227b18667cd",
+    "acceptance_basis": "AP-02-140503 WKS-01 through WKS-15",
+    "scope_manifest_status": "All 15 claims IN_SCOPE; zero accepted evidence records",
+    "scientific_baseline": "v0.2.0 preserved",
+    "ui_baseline": "Preview 5.5 frozen",
+    "raw_data_mutation": false,
+    "model_training": false,
+    "release_publication": false,
+    "paid_resource_use": false
+  },
+  "previous_knowledge_consumed": [
+    {
+      "source": "Preview 6 deep think-tank audit, 2026-12-18",
+      "status": "VERIFIED",
+      "detail": "The release builder had seven adapters marked PASS from partial evidence and eight missing adapters."
+    },
+    {
+      "source": "PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json",
+      "status": "VERIFIED",
+      "detail": "All 15 WKS claims are in scope; scope status is not acceptance and evidence arrays remain empty."
+    },
+    {
+      "source": "Preview 6 release evidence builder",
+      "status": "VERIFIED",
+      "detail": "The builder failed on missing WKS adapters but did not independently require PASS status and claim-specific evidence from adapters."
+    }
+  ],
+  "expected_improvement": [
+    "Require an adapter for every one of the 15 in-scope claims.",
+    "Require PASS status for each adapter before a runtime evidence manifest can be created.",
+    "Require each evidence record to include a reference, valid SHA-256 and exact release commit.",
+    "Reject runtime claims outside the committed worksheet scope.",
+    "Preserve the release block until all 15 claims have complete evidence."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "No scientific model or dataset correctness was measured by this release-gate change."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "The code and regression tests were updated; CI for the new head is still required."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "No installed application or full acceptance run was executed by this change."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "This is release-gate engineering, not scientific validation."
+      }
+    },
+    "summary": {
+      "partial_adapters": [
+        "WKS-01",
+        "WKS-03",
+        "WKS-04",
+        "WKS-11",
+        "WKS-12",
+        "WKS-13",
+        "WKS-15"
+      ],
+      "missing_adapters": [
+        "WKS-02",
+        "WKS-05",
+        "WKS-06",
+        "WKS-07",
+        "WKS-08",
+        "WKS-09",
+        "WKS-10",
+        "WKS-14"
+      ],
+      "accepted_claims": 0,
+      "new_gate_rules": [
+        "all in-scope adapters required",
+        "PASS required",
+        "non-empty evidence required",
+        "exact release SHA-256 provenance required",
+        "out-of-scope claims rejected"
+      ]
+    }
+  },
+  "validation": {
+    "status": "PARTIAL",
+    "scientific_gate_affected": true,
+    "evidence": [
+      "Runtime claim validator: src/ztf_classifier/validation/preview6_release_evidence.py",
+      "Regression tests: tests/test_preview6_release_gate.py",
+      "Design contract: docs/superpowers/specs/2026-12-18-preview6-scientific-run-binding-design.md",
+      "Code commits: 8b50f8d30a1c1bf1aa8e371ab6c16580f8887929, 3e320bfcce0d5d4055cb6f69396db276161ac695",
+      "Test commits: 67cded9f9e1d42a784cb88d0812fe65bef098994, c4351c38038d0345166825abd5d20fb4a4bcef80",
+      "Initial Scientific Validation run 50397539495 encountered a transient main-branch registry manifest with an unsupported evaluation_role. That direct main-branch file was reverted in commit 51256ca8472e4ef4dc9a5e38f1c5ece30640f163 and moved to the PR-429 review branch with the supported reference_system role. A fresh exact-head run is required."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The release evidence builder previously assigned PASS to seven adapters even though the audit classified their evidence as partial.",
+      "The builder stopped at missing adapters, but did not contain a separate rule that rejects PARTIAL status if the remaining adapters are later implemented.",
+      "Scope inclusion and CI success can be misread as acceptance unless runtime claim status and evidence integrity are checked independently."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "All 15 WKS claims remain mandatory and in scope.",
+      "A runtime adapter is not acceptance evidence by itself.",
+      "A claim can be marked PASS only when its claim-specific evidence is complete, hash-bound and tied to the exact release commit.",
+      "The current seven adapters are now explicitly PARTIAL; eight adapters remain absent.",
+      "No runtime evidence manifest can be produced and no Preview 6 publication is allowed until all 15 claims pass."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Wait for CI, Windows build and release-gate tests on the latest PR head.",
+      "Verify the new tests reject partial, empty, unbound and out-of-scope claim evidence.",
+      "Implement and validate the eight missing WKS adapters.",
+      "Replace partial adapters with claim-specific accepted evidence only after the underlying acceptance tests pass.",
+      "Confirm the registry and cumulative lifecycle gates pass on a fresh PR merge ref after the main-branch manifest correction."
+    ],
+    "evidence": []
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "The 15 WKS claims remain mandatory; no development-plan exclusion is permitted.",
+    "Seven existing adapters are PARTIAL, eight are missing and zero claims are accepted.",
+    "The release builder must remain fail-closed; do not weaken thresholds to make CI pass.",
+    "No Preview 6 release manifest or public release is authorized by this engineering change."
+  ]
+}

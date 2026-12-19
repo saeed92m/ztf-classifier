@@ -74,8 +74,12 @@ def test_release_workflow_requires_product_evidence_without_cpvs() -> None:
     for value in forbidden:
         assert value not in workflow
 
-    assert "scientific-validation-heavy" in workflow
-    assert "ztf_star_embed.acquisition.json" in workflow
+    assert "scientific-validation-heavy" not in workflow
+    assert "ztf_star_embed.acquisition.json" not in workflow
+    assert "ztf_star_embed" not in workflow
+    assert "scientific-validation-external-source-evidence" in workflow
+    assert "scientific-validation-provenance" in workflow
+    assert "source_probe.json" in workflow
     assert "ztf_dr24_source_subset" in workflow
     assert "alerce_reference" in workflow
     assert "frozen-reference-evidence-alerce_reference_frozen_20200609" in workflow
@@ -91,7 +95,12 @@ def test_release_publication_is_manual_and_explicitly_authorized() -> None:
     assert "inputs.validation_run_id" in workflow
     assert "inputs.release_sha" in workflow
     assert '"head_branch": "main"' in workflow
+    assert '"event": "workflow_dispatch"' in workflow
     assert '"conclusion": "success"' in workflow
+    assert "Validate benchmark and cumulative lifecycle contracts" in workflow
+    assert "Execute DR24 and ALeRCE source-backed evidence" in workflow
+    assert "Verify immutable historical ALeRCE reference" in workflow
+    assert "Source provenance acquisition and scientific gate readiness" in workflow
 
 
 def test_release_workflow_never_moves_existing_tags_or_overwrites_releases() -> None:
@@ -469,6 +478,49 @@ def test_preview6_runtime_manifest_fails_closed_for_unadapted_in_scope_claim() -
             repository_files=repository_files,
             build_manifest=build_manifest,
             live_smoke_report=live_smoke,
+            scientific_validation_run={
+                "run_id": 321,
+                "workflow_path": ".github/workflows/scientific-validation.yml",
+                "head_sha": release_commit,
+                "head_branch": "main",
+                "event": "workflow_dispatch",
+                "status": "completed",
+                "conclusion": "success",
+                "jobs": [
+                    {
+                        "id": index,
+                        "name": name,
+                        "status": "completed",
+                        "conclusion": "success",
+                    }
+                    for index, name in enumerate(
+                        (
+                            "Validate benchmark and cumulative lifecycle contracts",
+                            "Execute DR24 and ALeRCE source-backed evidence",
+                            "Verify immutable historical ALeRCE reference (alerce_reference_frozen_20200609)",
+                            "Source provenance acquisition and scientific gate readiness",
+                        ),
+                        start=1,
+                    )
+                ],
+                "artifacts": [
+                    {
+                        "id": index,
+                        "name": name,
+                        "digest": "sha256:" + str(index) * 64,
+                        "expired": False,
+                        "size_in_bytes": 1024,
+                    }
+                    for index, name in enumerate(
+                        (
+                            "scientific-validation-external-source-evidence",
+                            "frozen-reference-evidence-alerce_reference_frozen_20200609",
+                            "scientific-validation-provenance",
+                        ),
+                        start=1,
+                    )
+                ],
+            },
         )
 
 
@@ -502,3 +554,361 @@ def test_phase_alpha_bounded_source_workflow_does_not_publish_raw_rows() -> None
     assert "ztf_dr24_source_subset/query.json" in upload
     assert "ztf_dr24_source_subset/response.tsv\n" not in upload
     assert "alerce_reference/response.tsv\n" not in upload
+
+
+def test_preview6_scientific_validation_run_is_bound_to_exact_main_commit() -> None:
+    from ztf_classifier.validation.preview6_release_evidence import (
+        validate_scientific_validation_run,
+    )
+
+    expected = "a" * 40
+    run = {
+        "id": 123,
+        "name": "Scientific Validation",
+        "path": ".github/workflows/scientific-validation.yml",
+        "head_sha": expected,
+        "head_branch": "main",
+        "event": "workflow_dispatch",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/example/repo/actions/runs/123",
+    }
+    required_jobs = [
+        "Validate benchmark and cumulative lifecycle contracts",
+        "Execute DR24 and ALeRCE source-backed evidence",
+        "Verify immutable historical ALeRCE reference",
+        "Source provenance acquisition and scientific gate readiness",
+    ]
+    jobs = [
+        {"id": index, "name": name, "status": "completed", "conclusion": "success"}
+        for index, name in enumerate(required_jobs, start=1)
+    ]
+    required_artifacts = [
+        "scientific-validation-external-source-evidence",
+        "frozen-reference-evidence-alerce_reference_frozen_20200609",
+        "scientific-validation-provenance",
+    ]
+    artifacts = [
+        {
+            "id": index,
+            "name": name,
+            "digest": "sha256:" + str(index) * 64,
+            "expired": False,
+            "size_in_bytes": 1024,
+        }
+        for index, name in enumerate(required_artifacts, start=1)
+    ]
+
+    record = validate_scientific_validation_run(run, jobs, artifacts, expected)
+
+    assert record["run_id"] == 123
+    assert record["head_sha"] == expected
+    assert {item["name"] for item in record["artifacts"]} == set(required_artifacts)
+
+
+def test_preview6_scientific_validation_run_rejects_wrong_commit() -> None:
+    from ztf_classifier.validation.preview6_release_evidence import (
+        validate_scientific_validation_run,
+    )
+
+    run = {
+        "id": 123,
+        "name": "Scientific Validation",
+        "path": ".github/workflows/scientific-validation.yml",
+        "head_sha": "b" * 40,
+        "head_branch": "main",
+        "event": "workflow_dispatch",
+        "status": "completed",
+        "conclusion": "success",
+    }
+    jobs = []
+    artifacts = []
+
+    with pytest.raises(ValueError, match="exact release commit"):
+        validate_scientific_validation_run(run, jobs, artifacts, "a" * 40)
+
+
+def test_preview6_scientific_validation_run_rejects_skipped_source_job() -> None:
+    from ztf_classifier.validation.preview6_release_evidence import (
+        validate_scientific_validation_run,
+    )
+
+    expected = "a" * 40
+    run = {
+        "id": 123,
+        "name": "Scientific Validation",
+        "path": ".github/workflows/scientific-validation.yml",
+        "head_sha": expected,
+        "head_branch": "main",
+        "event": "workflow_dispatch",
+        "status": "completed",
+        "conclusion": "success",
+    }
+    jobs = [
+        {
+            "id": index,
+            "name": name,
+            "status": "completed",
+            "conclusion": "skipped" if index == 1 else "success",
+        }
+        for index, name in enumerate(
+            (
+                "Validate benchmark and cumulative lifecycle contracts",
+                "Execute DR24 and ALeRCE source-backed evidence",
+                "Verify immutable historical ALeRCE reference (alerce_reference_frozen_20200609)",
+                "Source provenance acquisition and scientific gate readiness",
+            ),
+            start=1,
+        )
+    ]
+    artifacts = []
+
+    with pytest.raises(ValueError, match="source-backed job"):
+        validate_scientific_validation_run(run, jobs, artifacts, expected)
+
+
+def test_preview6_scientific_validation_run_requires_all_retained_artifacts() -> None:
+    from ztf_classifier.validation.preview6_release_evidence import (
+        validate_scientific_validation_run,
+    )
+
+    expected = "a" * 40
+    run = {
+        "id": 123,
+        "name": "Scientific Validation",
+        "path": ".github/workflows/scientific-validation.yml",
+        "head_sha": expected,
+        "head_branch": "main",
+        "event": "workflow_dispatch",
+        "status": "completed",
+        "conclusion": "success",
+    }
+    jobs = [
+        {
+            "id": index,
+            "name": name,
+            "status": "completed",
+            "conclusion": "success",
+        }
+        for index, name in enumerate(
+            (
+                "Validate benchmark and cumulative lifecycle contracts",
+                "Execute DR24 and ALeRCE source-backed evidence",
+                "Verify immutable historical ALeRCE reference",
+                "Source provenance acquisition and scientific gate readiness",
+            ),
+            start=1,
+        )
+    ]
+    artifacts = [
+        {
+            "id": 1,
+            "name": "scientific-validation-external-source-evidence",
+            "digest": "sha256:" + "1" * 64,
+            "expired": False,
+            "size_in_bytes": 1024,
+        }
+    ]
+
+    with pytest.raises(ValueError, match="required source evidence artifact"):
+        validate_scientific_validation_run(run, jobs, artifacts, expected)
+
+
+def test_windows_preview_publication_requires_scientific_validation_run_id() -> None:
+    workflow = (
+        ROOT / ".github" / "workflows" / "windows-desktop-shell-spike.yml"
+    ).read_text(encoding="utf-8")
+
+    assert "scientific_validation_run_id:" in workflow
+    assert "inputs.scientific_validation_run_id" in workflow
+    assert "--scientific-validation-run-id" in workflow
+    assert (
+        "scientific_validation_run_id"
+        in workflow.split(
+            "Generate exact-commit runtime evidence manifest", maxsplit=1
+        )[1]
+    )
+
+
+def test_package_release_downloads_only_artifacts_produced_by_scientific_workflow() -> (
+    None
+):
+    workflow = RELEASE_WORKFLOW.read_text(encoding="utf-8")
+
+    assert "scientific-validation-heavy" not in workflow
+    assert "ztf_star_embed.acquisition.json" not in workflow
+    assert "ztf_star_embed" not in workflow
+    assert "scientific-validation-provenance" in workflow
+    assert "source_probe.json" in workflow
+    assert "scientific-validation-external-source-evidence" in workflow
+    assert "frozen-reference-evidence-alerce_reference_frozen_20200609" in workflow
+
+
+def test_preview6_runtime_manifest_rejects_incomplete_development_plan_wks() -> None:
+    from ztf_classifier.validation.preview6_release_evidence import (
+        ASSET_FILES,
+        RELEASE_PROFILE,
+        REPOSITORY_FILES,
+        REQUIRED_SCIENTIFIC_ARTIFACTS,
+        REQUIRED_WORKFLOWS,
+        build_runtime_evidence_manifest,
+    )
+
+    release_commit = "a" * 40
+    scope = {
+        "release_scope": {
+            "profile": RELEASE_PROFILE,
+            "development_plan_wks": ["WKS-14"],
+            "limitations": ["Model inference is not evaluated."],
+        },
+        "claims": {
+            f"WKS-{index:02d}": {"status": "IN_SCOPE"} for index in range(1, 16)
+        },
+    }
+    release_assets = {
+        filename: "c" * 64
+        for filename in ASSET_FILES.values()
+        if filename != ASSET_FILES["checksums"]
+    }
+    repository_files = {key: "b" * 64 for key in REPOSITORY_FILES}
+    workflow_runs = {}
+    for index, name in enumerate(REQUIRED_WORKFLOWS, start=1):
+        run = {
+            "id": index,
+            "name": name,
+            "html_url": f"https://github.com/example/repo/actions/runs/{index}",
+            "head_sha": release_commit,
+            "head_branch": "main",
+            "event": "push",
+            "status": "completed",
+            "conclusion": "success",
+        }
+        artifacts = (
+            [
+                {
+                    "id": 100,
+                    "name": "dr24-ui-contract-report",
+                    "digest": "sha256:" + "e" * 64,
+                    "expired": False,
+                }
+            ]
+            if name == "DR24 Batch Workbench UI Contract"
+            else []
+        )
+        workflow_runs[name] = {
+            "run": run,
+            "record": {
+                "run_metadata_sha256": "d" * 64,
+                "artifacts": artifacts,
+            },
+        }
+
+    build_manifest = {
+        "source_commit": release_commit,
+        "release_scope_profile": RELEASE_PROFILE,
+        "signature_status": "UNSIGNED_CHECKSUMMED",
+        "dr24_live_smoke_status": "PASS",
+    }
+    for field, asset_key in (
+        ("installer_sha256", "installer"),
+        ("user_manual_sha256", "user_manual"),
+        ("quick_start_sha256", "quick_start"),
+        ("park_demonstrator_brief_sha256", "park_brief"),
+        ("desktop_self_test_sha256", "self_test"),
+        ("gui_smoke_test_build_sha256", "gui_smoke_build"),
+        ("gui_smoke_test_installed_sha256", "gui_smoke_installed"),
+        ("dependency_manifest_sha256", "dependencies"),
+        ("dr24_live_smoke_report_sha256", "live_smoke"),
+    ):
+        build_manifest[field] = release_assets[ASSET_FILES[asset_key]]
+
+    live_smoke = {
+        "status": "PASS",
+        "code_revision": release_commit,
+        "classification_status": "NOT_EVALUATED",
+        "feature_output_sha256": ["f" * 64],
+        "feature_order_sha256": ["e" * 64],
+    }
+    scientific_validation_run = {
+        "run_id": 321,
+        "workflow_path": ".github/workflows/scientific-validation.yml",
+        "head_sha": release_commit,
+        "head_branch": "main",
+        "event": "workflow_dispatch",
+        "status": "completed",
+        "conclusion": "success",
+        "jobs": [
+            {
+                "id": index,
+                "name": name,
+                "status": "completed",
+                "conclusion": "success",
+            }
+            for index, name in enumerate(
+                (
+                    "Validate benchmark and cumulative lifecycle contracts",
+                    "Execute DR24 and ALeRCE source-backed evidence",
+                    "Verify immutable historical ALeRCE reference (alerce_reference_frozen_20200609)",
+                    "Source provenance acquisition and scientific gate readiness",
+                ),
+                start=1,
+            )
+        ],
+        "artifacts": [
+            {
+                "id": index,
+                "name": name,
+                "digest": "sha256:" + str(index) * 64,
+                "expired": False,
+                "size_in_bytes": 1024,
+            }
+            for index, name in enumerate(REQUIRED_SCIENTIFIC_ARTIFACTS, start=1)
+        ],
+    }
+    current_run = {
+        "id": 999,
+        "name": "Windows Desktop Preview Build",
+        "head_sha": release_commit,
+        "head_branch": "main",
+        "event": "workflow_dispatch",
+    }
+
+    assert "WKS-14" in scope["release_scope"]["development_plan_wks"]
+    assert scope["claims"]["WKS-14"]["status"] == "IN_SCOPE"
+
+    with pytest.raises(
+        ValueError,
+        match="WKS-02 is in scope but has no runtime evidence adapter",
+    ):
+        build_runtime_evidence_manifest(
+            scope_manifest=scope,
+            release_commit=release_commit,
+            current_run=current_run,
+            workflow_runs=workflow_runs,
+            release_assets=release_assets,
+            repository_files=repository_files,
+            build_manifest=build_manifest,
+            live_smoke_report=live_smoke,
+            scientific_validation_run=scientific_validation_run,
+        )
+
+
+def test_preview6_scientific_validation_run_rejects_heavy_branch_push() -> None:
+    from ztf_classifier.validation.preview6_release_evidence import (
+        validate_scientific_validation_run,
+    )
+
+    expected = "a" * 40
+    run = {
+        "id": 123,
+        "name": "Scientific Validation",
+        "path": ".github/workflows/scientific-validation.yml",
+        "head_sha": expected,
+        "head_branch": "ci/heavy/scientific-validation/recheck-main-20261218",
+        "event": "push",
+        "status": "completed",
+        "conclusion": "success",
+    }
+
+    with pytest.raises(ValueError, match="main-branch dispatch"):
+        validate_scientific_validation_run(run, [], [], expected)

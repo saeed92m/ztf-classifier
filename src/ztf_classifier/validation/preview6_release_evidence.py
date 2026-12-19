@@ -119,6 +119,150 @@ def verify_successful_jobs(
     return summaries
 
 
+REQUIRED_SCIENTIFIC_JOBS = (
+    "Validate benchmark and cumulative lifecycle contracts",
+    "Execute DR24 and ALeRCE source-backed evidence",
+    "Verify immutable historical ALeRCE reference",
+    "Source provenance acquisition and scientific gate readiness",
+)
+REQUIRED_SCIENTIFIC_ARTIFACTS = (
+    "scientific-validation-external-source-evidence",
+    "frozen-reference-evidence-alerce_reference_frozen_20200609",
+    "scientific-validation-provenance",
+)
+
+
+def validate_scientific_validation_run(
+    run: dict[str, Any],
+    jobs: list[dict[str, Any]],
+    artifacts: list[dict[str, Any]],
+    expected_commit: str,
+) -> dict[str, Any]:
+    """Validate the exact source-backed Scientific Validation run for a release."""
+    expected = {
+        "name": "Scientific Validation",
+        "path": ".github/workflows/scientific-validation.yml",
+        "head_sha": expected_commit,
+        "head_branch": "main",
+        "event": "workflow_dispatch",
+        "status": "completed",
+        "conclusion": "success",
+    }
+    mismatches = {
+        key: (run.get(key), value)
+        for key, value in expected.items()
+        if run.get(key) != value
+    }
+    if mismatches:
+        raise ValueError(
+            "Scientific Validation run does not match the exact release commit "
+            f"and required main-branch dispatch: {mismatches}"
+        )
+    if not isinstance(run.get("id"), int):
+        raise TypeError("Scientific Validation run ID must be numeric")
+
+    jobs_by_name = {job.get("name", ""): job for job in jobs}
+    verified_jobs = []
+    for required_name in REQUIRED_SCIENTIFIC_JOBS:
+        matched = next(
+            (
+                job
+                for name, job in jobs_by_name.items()
+                if name == required_name or name.startswith(required_name + " (")
+            ),
+            None,
+        )
+        if matched is None:
+            raise ValueError(f"required source-backed job is missing: {required_name}")
+        if (
+            matched.get("status") != "completed"
+            or matched.get("conclusion") != "success"
+        ):
+            raise ValueError(
+                f"source-backed job {matched.get('name')!r} did not PASS "
+                f"(status={matched.get('status')!r}, "
+                f"conclusion={matched.get('conclusion')!r})"
+            )
+        verified_jobs.append(
+            {
+                "id": matched.get("id"),
+                "name": matched.get("name"),
+                "status": matched.get("status"),
+                "conclusion": matched.get("conclusion"),
+            }
+        )
+
+    artifacts_by_name = {artifact.get("name"): artifact for artifact in artifacts}
+    verified_artifacts = []
+    for required_name in REQUIRED_SCIENTIFIC_ARTIFACTS:
+        artifact = artifacts_by_name.get(required_name)
+        if artifact is None:
+            raise ValueError(
+                f"required source evidence artifact is missing: {required_name}"
+            )
+        digest = artifact.get("digest")
+        if (
+            not isinstance(artifact.get("id"), int)
+            or artifact.get("expired") is not False
+            or not isinstance(artifact.get("size_in_bytes"), int)
+            or artifact["size_in_bytes"] <= 0
+            or not isinstance(digest, str)
+            or len(digest) != 71
+            or not digest.startswith("sha256:")
+            or any(character not in "0123456789abcdef" for character in digest[7:])
+        ):
+            raise ValueError(
+                f"required source evidence artifact is expired, empty, or unhashed: "
+                f"{required_name}"
+            )
+        verified_artifacts.append(
+            {
+                "id": artifact.get("id"),
+                "name": required_name,
+                "size_in_bytes": artifact["size_in_bytes"],
+                "digest": digest,
+                "expired": False,
+            }
+        )
+
+    return {
+        "run_id": run["id"],
+        "name": run["name"],
+        "workflow_path": run["path"],
+        "html_url": run.get("html_url"),
+        "head_sha": run["head_sha"],
+        "head_branch": run["head_branch"],
+        "event": run["event"],
+        "status": run["status"],
+        "conclusion": run["conclusion"],
+        "run_metadata_sha256": sha256_json(run),
+        "jobs": verified_jobs,
+        "artifacts": verified_artifacts,
+    }
+
+
+def _collect_scientific_validation_evidence(
+    repository: str,
+    validation_run_id: str,
+    expected_commit: str,
+) -> dict[str, Any]:
+    if not validation_run_id.isdigit():
+        raise ValueError("scientific_validation_run_id must be numeric")
+    run = _gh_api(f"repos/{repository}/actions/runs/{validation_run_id}")
+    jobs_payload = _gh_api(
+        f"repos/{repository}/actions/runs/{validation_run_id}/jobs?per_page=100"
+    )
+    artifacts_payload = _gh_api(
+        f"repos/{repository}/actions/runs/{validation_run_id}/artifacts?per_page=100"
+    )
+    return validate_scientific_validation_run(
+        run,
+        jobs_payload.get("jobs", []),
+        artifacts_payload.get("artifacts", []),
+        expected_commit,
+    )
+
+
 def verify_checksum_file(assets_dir: Path) -> dict[str, str]:
     checksum_path = assets_dir / "SHA256SUMS.txt"
     if not checksum_path.is_file():
@@ -207,6 +351,62 @@ def _workflow_record(
     }
 
 
+def validate_runtime_claims(
+    scope_claims: dict[str, Any],
+    runtime_claims: dict[str, Any],
+    expected_commit: str,
+) -> None:
+    """Fail closed unless every in-scope worksheet claim has accepted evidence."""
+    for claim_id, scope_claim in scope_claims.items():
+        if scope_claim.get("status") != "IN_SCOPE":
+            raise ValueError(
+                f"{claim_id} is not IN_SCOPE in the committed scope manifest"
+            )
+        if claim_id not in runtime_claims:
+            raise ValueError(
+                f"{claim_id} is in scope but has no runtime evidence adapter"
+            )
+
+    unexpected_claims = sorted(set(runtime_claims) - set(scope_claims))
+    if unexpected_claims:
+        raise ValueError(
+            "runtime evidence contains claims outside the committed scope: "
+            + ", ".join(unexpected_claims)
+        )
+
+    for claim_id, claim in runtime_claims.items():
+        if claim.get("status") != "PASS":
+            raise ValueError(
+                f"{claim_id} runtime evidence status is "
+                f"{claim.get('status')!r}; PASS is required"
+            )
+        evidence = claim.get("evidence")
+        if not isinstance(evidence, list) or not evidence:
+            raise ValueError(f"{claim_id} has no accepted runtime evidence records")
+        for index, record in enumerate(evidence):
+            if not isinstance(record, dict):
+                raise TypeError(f"{claim_id}.evidence[{index}] must be an object")
+            reference = record.get("reference")
+            digest = record.get("sha256")
+            source_revision = record.get("source_revision")
+            if not isinstance(reference, str) or not reference.strip():
+                raise ValueError(
+                    f"{claim_id}.evidence[{index}].reference must be non-empty"
+                )
+            if (
+                not isinstance(digest, str)
+                or len(digest) != 64
+                or any(character not in "0123456789abcdef" for character in digest)
+            ):
+                raise ValueError(
+                    f"{claim_id}.evidence[{index}].sha256 must be a lowercase SHA-256"
+                )
+            if source_revision != expected_commit:
+                raise ValueError(
+                    f"{claim_id}.evidence[{index}] is not bound to the release commit"
+                )
+
+
 def build_runtime_evidence_manifest(
     *,
     scope_manifest: dict[str, Any],
@@ -217,8 +417,54 @@ def build_runtime_evidence_manifest(
     repository_files: dict[str, str],
     build_manifest: dict[str, Any],
     live_smoke_report: dict[str, Any],
+    scientific_validation_run: dict[str, Any],
 ) -> dict[str, Any]:
     scope = scope_manifest["release_scope"]
+    if (
+        scientific_validation_run.get("workflow_path")
+        != ".github/workflows/scientific-validation.yml"
+        or scientific_validation_run.get("head_sha") != release_commit
+        or scientific_validation_run.get("head_branch") != "main"
+        or scientific_validation_run.get("event") != "workflow_dispatch"
+        or scientific_validation_run.get("status") != "completed"
+        or scientific_validation_run.get("conclusion") != "success"
+        or not scientific_validation_run.get("run_id")
+        or any(
+            job.get("status") != "completed" or job.get("conclusion") != "success"
+            for job in scientific_validation_run.get("jobs", [])
+        )
+        or any(
+            not any(
+                job.get("name") == required_name
+                or job.get("name", "").startswith(required_name + " (")
+                for job in scientific_validation_run.get("jobs", [])
+            )
+            for required_name in REQUIRED_SCIENTIFIC_JOBS
+        )
+        or {
+            artifact.get("name")
+            for artifact in scientific_validation_run.get("artifacts", [])
+        }
+        != set(REQUIRED_SCIENTIFIC_ARTIFACTS)
+        or any(
+            not isinstance(artifact.get("id"), int)
+            or artifact.get("expired") is not False
+            or not isinstance(artifact.get("size_in_bytes"), int)
+            or artifact.get("size_in_bytes") <= 0
+            or not isinstance(artifact.get("digest"), str)
+            or len(artifact["digest"]) != 71
+            or not artifact["digest"].startswith("sha256:")
+            or any(
+                character not in "0123456789abcdef"
+                for character in artifact["digest"][7:]
+            )
+            for artifact in scientific_validation_run.get("artifacts", [])
+        )
+    ):
+        raise ValueError(
+            "source-backed Scientific Validation evidence is not bound to "
+            "the exact release commit"
+        )
     if scope.get("profile") != RELEASE_PROFILE:
         raise ValueError("unexpected Preview 6 release profile")
     if build_manifest.get("source_commit") != release_commit:
@@ -330,21 +576,21 @@ def build_runtime_evidence_manifest(
 
     claims = {
         "WKS-01": {
-            "status": "PASS",
+            "status": "PARTIAL",
             "evidence": [
                 asset_record(ASSET_FILES["live_smoke"]),
                 asset_record(ASSET_FILES["build_manifest"]),
             ],
         },
         "WKS-03": {
-            "status": "PASS",
+            "status": "PARTIAL",
             "evidence": [
                 asset_record(ASSET_FILES["live_smoke"]),
                 asset_record(ASSET_FILES["self_test"]),
             ],
         },
         "WKS-04": {
-            "status": "PASS",
+            "status": "PARTIAL",
             "evidence": [
                 asset_record(ASSET_FILES["live_smoke"]),
             ],
@@ -356,7 +602,7 @@ def build_runtime_evidence_manifest(
             ),
         },
         "WKS-11": {
-            "status": "PASS",
+            "status": "PARTIAL",
             "evidence": [
                 asset_record(ASSET_FILES["installer"]),
                 asset_record(ASSET_FILES["build_manifest"]),
@@ -365,11 +611,11 @@ def build_runtime_evidence_manifest(
             ],
         },
         "WKS-12": {
-            "status": "PASS",
+            "status": "PARTIAL",
             "evidence": [asset_record(ASSET_FILES["live_smoke"])],
         },
         "WKS-13": {
-            "status": "PASS",
+            "status": "PARTIAL",
             "evidence": [
                 workflow_record("DR24 Batch Workbench UI Contract"),
                 ui_artifact_record(),
@@ -377,7 +623,7 @@ def build_runtime_evidence_manifest(
             ],
         },
         "WKS-15": {
-            "status": "PASS",
+            "status": "PARTIAL",
             "evidence": [
                 asset_record(ASSET_FILES["user_manual"]),
                 asset_record(ASSET_FILES["quick_start"]),
@@ -387,15 +633,11 @@ def build_runtime_evidence_manifest(
         },
     }
 
-    for claim_id, claim in scope_manifest["claims"].items():
-        if claim.get("status") != "IN_SCOPE":
-            raise ValueError(
-                f"{claim_id} is not IN_SCOPE in the committed scope manifest"
-            )
-        if claim_id not in claims:
-            raise ValueError(
-                f"{claim_id} is in scope but has no runtime evidence adapter"
-            )
+    validate_runtime_claims(
+        scope_manifest["claims"],
+        claims,
+        release_commit,
+    )
 
     return {
         "schema_version": "preview6-runtime-evidence-v1",
@@ -418,6 +660,8 @@ def build_runtime_evidence_manifest(
         "workflow_runs": {
             name: record["record"] for name, record in workflow_runs.items()
         },
+        "source_backed_scientific_validation": scientific_validation_run,
+        "development_plan_wks": scope.get("development_plan_wks", []),
         "claims": claims,
         "scientific_status": {
             "classification_status": "NOT_EVALUATED",
@@ -464,6 +708,7 @@ def build_from_environment(
     expected_commit: str,
     run_id: str,
     repository: str,
+    scientific_validation_run_id: str,
 ) -> dict[str, Any]:
     if not expected_commit or len(expected_commit) != 40:
         raise ValueError("GITHUB_SHA must be a full Git commit SHA")
@@ -521,6 +766,9 @@ def build_from_environment(
     ):
         raise ValueError("dependency lock hash does not match repository source")
     workflow_runs = _collect_workflow_evidence(repository, expected_commit)
+    scientific_validation_run = _collect_scientific_validation_evidence(
+        repository, scientific_validation_run_id, expected_commit
+    )
     manifest = build_runtime_evidence_manifest(
         scope_manifest=scope_manifest,
         release_commit=expected_commit,
@@ -530,6 +778,7 @@ def build_from_environment(
         repository_files=repository_files,
         build_manifest=build_manifest,
         live_smoke_report=live_smoke,
+        scientific_validation_run=scientific_validation_run,
     )
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -558,6 +807,7 @@ def main() -> int:
     parser.add_argument("--expected-commit", default=os.environ.get("GITHUB_SHA"))
     parser.add_argument("--run-id", default=os.environ.get("GITHUB_RUN_ID"))
     parser.add_argument("--repository", default=os.environ.get("GITHUB_REPOSITORY"))
+    parser.add_argument("--scientific-validation-run-id", required=True)
     args = parser.parse_args()
 
     try:
@@ -568,6 +818,7 @@ def main() -> int:
             args.expected_commit or "",
             args.run_id or "",
             args.repository or "",
+            args.scientific_validation_run_id,
         )
     except (
         OSError,
@@ -580,7 +831,7 @@ def main() -> int:
     print(
         "Preview 6 runtime evidence: PASS "
         f"({len(manifest['claims'])} release claims; "
-        f"{len(manifest['development_plan'])} development-plan items)"
+        f"{len(manifest['development_plan_wks'])} development-plan items)"
     )
     print(f"Runtime manifest: {args.output}")
     return 0

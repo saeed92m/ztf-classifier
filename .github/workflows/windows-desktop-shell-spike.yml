@@ -61,6 +61,11 @@ on:
         required: true
         default: false
         type: boolean
+      scientific_validation_run_id:
+        description: "Successful source-backed Scientific Validation run ID on main for this exact commit; dispatch that workflow with run_heavy=true first."
+        required: false
+        default: ""
+        type: string
       publish_preview:
         description: "Publish the Preview 6 pre-release. Requires both acceptance confirmations below."
         required: true
@@ -490,7 +495,8 @@ jobs:
       inputs.publish_preview == true &&
       inputs.park_acceptance_confirmed == true &&
       inputs.distribution_terms_confirmed == true &&
-      inputs.third_party_rights_confirmed == true
+      inputs.third_party_rights_confirmed == true &&
+      inputs.scientific_validation_run_id != ''
     needs: windows-build
     runs-on: ubuntu-latest
     permissions:
@@ -523,7 +529,8 @@ jobs:
           python scripts/build_preview6_runtime_evidence_manifest.py \
             --repo-root . \
             --assets-dir release-assets \
-            --output release-assets/preview6-runtime-evidence-manifest.json
+            --output release-assets/preview6-runtime-evidence-manifest.json \
+            --scientific-validation-run-id "${{ inputs.scientific_validation_run_id }}"
 
       - name: Verify release payload
         shell: bash

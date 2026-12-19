@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "preview6-scientific-run-binding-20261218",
+  "objective": "Bind Preview 6 publication to successful source-backed Scientific Validation evidence for the exact release commit, and correct the package release artifact contract without weakening the fifteen-claim acceptance gate.",
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "pull_request": 431,
+    "branch": "fix/preview6-scientific-run-binding-20261218",
+    "base_revision": "175ce097f19174160bfd6a670973f227b18667cd",
+    "scientific_baseline": "v0.2.0 immutable",
+    "release_profile": "FULL_WORKSHEET_DEMONSTRATOR",
+    "worksheet_id": "AP-02-140503"
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The Preview 6 Windows publication path did not bind a successful source-backed Scientific Validation run to the exact release commit.",
+      "The package release workflow referenced a scientific-validation-heavy artifact that the current Scientific Validation workflow does not produce.",
+      "The first exact-head CI run for this change failed its cumulative lifecycle gate because the pull request did not include a machine-readable cycle record under configs/process/cycles/.",
+      "Earlier stale regression assertions expected the Windows workflow not to accept a scientific_validation_run_id input; those assertions were updated to test the new fail-closed input gate."
+    ]
+  },
+  "expected_improvement": [
+    "Require a successful workflow_dispatch Scientific Validation run on main for the exact Windows release SHA.",
+    "Require the benchmark/lifecycle contract job and all three source-backed Scientific Validation jobs.",
+    "Require the three evidence artifacts produced by the current workflow and validate their identifiers, sizes, expiry state and SHA-256 digests.",
+    "Record exact-run and artifact provenance in the runtime evidence manifest.",
+    "Remove obsolete package-release artifact dependencies and use only artifact names produced by the current Scientific Validation workflow.",
+    "Preserve the fail-closed status of all fifteen worksheet claims and keep Preview 6 and Stable NO-GO."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED"
+      },
+      "reliability": {
+        "status": "NOT_MEASURED"
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED"
+      }
+    },
+    "trade_off": "This change strengthens evidence binding and workflow contracts. It does not implement worksheet capabilities or establish scientific model validity."
+  },
+  "validation": {
+    "status": "PENDING",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "PR #431 head at initial validation: 4046da3eff165b32eacfb91459d6202e54eeea72.",
+      "Exact-head CI run 50258922255: Format Check passed; Lint passed; Cumulative Lifecycle Gate failed because the pull request omitted a machine-readable cycle record. Downstream runtime smoke, test suite, package build and dependency audit were skipped.",
+      "Exact-head Product Scope Audit run 50258922083 passed.",
+      "Exact-head CodeQL run 50258922088 passed.",
+      "Exact-head Scientific Validation run 50258922135 passed its benchmark/lifecycle contract job. Its three source-backed jobs were skipped because this was an ordinary pull_request event; this is not source-backed scientific validation.",
+      "Windows Desktop Preview Build run 50258921972 was in progress at the time of this record; no completion result is asserted.",
+      "No model, dataset, feature schema, threshold, taxonomy, scientific baseline, tag or release was changed."
+    ],
+    "open_blockers": [
+      "Add and validate this cumulative lifecycle record, then rerun exact-head CI.",
+      "Complete the exact-head Windows runtime, installer, install and uninstall smoke checks.",
+      "Obtain a successful source-backed Scientific Validation workflow_dispatch run on main for the exact eventual release SHA.",
+      "Verify the three required source evidence artifacts and their provenance on that main-branch run.",
+      "All fifteen worksheet claims still require complete, inspectable, exact-release evidence.",
+      "Written evaluation/distribution terms, third-party rights review and clean target-Windows acceptance remain release conditions.",
+      "Do not publish Preview 6 or Stable while any scientific, worksheet or human release condition remains open."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Rerun exact-head CI after adding the lifecycle record and inspect all failed and skipped stages.",
+      "Complete the Windows runtime, installer and install/uninstall smoke checks for the updated exact head.",
+      "Verify source-backed run rejection for wrong workflow path, wrong branch, wrong event, wrong SHA, failed jobs and missing/expired/malformed artifacts.",
+      "Run source-backed Scientific Validation on main for the exact eventual release SHA.",
+      "Keep all fifteen worksheet claims fail-closed and verify that no source-evidence result is promoted to model validation or worksheet acceptance.",
+      "Keep Preview 6 and Stable NO-GO until every required gate passes."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "A successful ordinary pull_request Scientific Validation contract job is not a source-backed scientific validation run.",
+    "A source-backed run from a different branch or commit cannot satisfy the exact-release evidence gate.",
+    "Source evidence and model validation are separate acceptance dimensions.",
+    "The v0.2.0 scientific baseline remains unchanged.",
+    "All fifteen worksheet claims remain mandatory; WKS-14 is documentary-only.",
+    "No tag or release is authorized by this workflow change."
+  ],
+  "previous_knowledge_consumed": [
+    "The current Scientific Validation workflow produces external source evidence, frozen historical reference evidence and provenance artifacts.",
+    "The previous successful source-backed run 50169155546 was on a heavy branch with a push event and must be rejected by the exact-main workflow_dispatch release gate.",
+    "The repository cumulative lifecycle gate requires a machine-readable cycle record for meaningful pull-request changes."
+  ],
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Preview 6 publication must be bound to a successful source-backed Scientific Validation run for the exact release commit.",
+      "The PR event intentionally skips source-backed Scientific Validation jobs; that skip must not be interpreted as scientific validation.",
+      "A missing lifecycle record is a process-contract failure and must be corrected without weakening the gate.",
+      "The current PR evidence does not establish acceptance of any worksheet claim."
+    ]
+  }
+}
