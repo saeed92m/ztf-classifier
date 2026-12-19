@@ -88,7 +88,7 @@
     "status": "SUPPORTED",
     "findings": [
       "SCoPe is a potentially useful ZTF-specific human-reviewed training candidate, not an already qualified 15-class cohort.",
-      "SCoPe's phenomological labels must not be confused with astrophysical source classes.",
+      "SCoPe's phenomenological labels must not be confused with astrophysical source classes.",
       "A multi-label, independent-binary taxonomy must not be flattened into one exclusive class without explicit adjudication.",
       "The 81/9/10 row split is not accepted as object-group isolation until source IDs are checked across partitions.",
       "The Zenodo CC BY 4.0 metadata is positive licence evidence, but upstream catalogue lineage and the project's commercial/redistribution rights remain separate questions."
