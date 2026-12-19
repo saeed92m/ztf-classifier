@@ -55,7 +55,7 @@
         "reason": "No labelled cohort or class coverage was generated."
       },
       "scientific_validity": {
-        "status": "NOT_VERIFIED",
+        "status": "NOT_MEASURED",
         "reason": "Source eligibility and cohort approval remain open."
       }
     },
