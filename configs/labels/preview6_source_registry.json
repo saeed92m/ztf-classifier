@@ -50,14 +50,15 @@
         "curated_training_candidate",
         "benchmark_candidate"
       ],
-      "label_status": "task_specific_manual_training_labels_to_audit",
-      "scientific_status": "discovered",
-      "rights_status": "verify_release_and_component_rights",
+      "label_status": "human_reviewed_multilabel_training_assertions_mixed_catalogue_and_seed_origin",
+      "scientific_status": "metadata_reviewed_content_and_group_split_audit_required",
+      "rights_status": "zenodo_cc_by_4_0_record_verified_upstream_component_rights_review_pending",
       "cohort_eligible": false,
-      "notes": "Published manually constructed 170,632-light-curve training set; dichotomous tasks are not automatically a 15-class taxonomy. Do not use catalog predictions as labels.",
+      "notes": "The paper reports 85,136 source objects with 170,632 associated ZTF DR16 light curves. The training set began with existing source catalogues plus seed manual classifications, then active-learning human review using up/down votes and added labels; do not treat every assertion as independently spectroscopically confirmed. It uses ontological and phenomenological taxonomies with independent dichotomous classifiers, not one flat exclusive class set. The paper describes an 81/9/10 split over rows; physical-object split isolation is not demonstrated. Current DOI resolves to Zenodo record 17156386; training_set.parquet is listed as 436.2 MB with MD5 d310d280134cd3f09e4ceab9799bf3a9. The record lists CC BY 4.0. File bytes and Parquet schema were not downloaded or verified in this review. Keep cohort_eligible=false.",
       "references": [
         "https://doi.org/10.3847/1538-4365/ad33c6",
-        "https://doi.org/10.5281/zenodo.8410825"
+        "https://doi.org/10.5281/zenodo.8410825",
+        "https://zenodo.org/records/17156386"
       ]
     },
     {
