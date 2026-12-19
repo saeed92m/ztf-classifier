@@ -81,14 +81,13 @@
       "id": "star_embed_ztf_40k",
       "name": "StarEmbed ZTF_40k",
       "role": [
-        "periodic_variable_benchmark_candidate",
-        "known_class_ood_candidate"
+        "deferred_future_candidate_not_active_preview6"
       ],
       "label_status": "catalogue_derived_labels",
-      "scientific_status": "pinned_snapshot_audited_but_lineage_unresolved",
+      "scientific_status": "deferred_outside_active_preview6_scope",
       "rights_status": "upstream_catalina_rights_pending",
       "cohort_eligible": false,
-      "notes": "Pinned revision exists in project manifest. Raw publisher splits contain duplicate and cross-split IDs; a group-safe derivative exists but is not training-approved. Paper DR23 versus builder-script DR14 lineage remains unresolved. OOD is not generic anomaly truth.",
+      "notes": "PR #338 records the Project Owner's scope reset excluding StarEmbed from active Preview 6 work. Do not acquire or extend this source without a new explicit owner decision. Historical raw duplicate/cross-split IDs, DR14/DR23 lineage discrepancy and upstream Catalina rights remain unresolved.",
       "references": [
         "https://huggingface.co/datasets/StarEmbed/ZTF_40k",
         "https://arxiv.org/abs/2510.06200"
@@ -98,13 +97,13 @@
       "id": "gaia_dr3_variability",
       "name": "Gaia DR3 variability tables",
       "role": [
-        "catalogue_reference_candidate"
+        "leaves_component_rights_reference_only"
       ],
       "label_status": "automated_catalogue_classification",
-      "scientific_status": "reference_candidate",
+      "scientific_status": "component_rights_review_for_leaves_only",
       "rights_status": "noncommercial_restriction_seen_verify_exact_product_terms",
       "cohort_eligible": false,
-      "notes": "24 variability class definitions and classifier scores. Gaia@AIP metadata lists CC BY-NC 3.0 IGO for relevant tables. Not independent spectroscopic truth.",
+      "notes": "Do not start a separate Gaia DR3 catalogue sweep under the active Preview 6 plan. Review the Gaia-derived LEAVES component's CC BY-NC 3.0 IGO terms separately; automated classifier outputs are not independent spectroscopic truth.",
       "references": [
         "https://gea.esac.esa.int/archive/documentation/GDR3/Data_analysis/chap_cu7var/sec_cu7var_cls/",
         "https://gaia.aip.de/metadata/gaiadr3/vari_classifier_class_definition/"
@@ -114,14 +113,13 @@
       "id": "ogle_ocvs",
       "name": "OGLE Collection of Variable Stars",
       "role": [
-        "external_validation_candidate",
-        "curated_catalogue_candidate"
+        "deferred_future_external_validation_candidate"
       ],
       "label_status": "catalogue_curated_labels",
-      "scientific_status": "discovered",
+      "scientific_status": "deferred_outside_active_preview6_scope",
       "rights_status": "exact_release_terms_pending",
       "cohort_eligible": false,
-      "notes": "Potential external holdout for selected periodic-variable classes. Verify class-specific releases, object identifiers, selection methods and reuse rights.",
+      "notes": "Portfolio inventory only. No active Preview 6 acquisition or qualification is authorized. Reopen only after an explicit owner scope decision and exact release, identifier, selection and rights review.",
       "references": [
         "https://ogledb.astrouw.edu.pl/~ogle/OCVS/index.php"
       ]
@@ -130,13 +128,13 @@
       "id": "asas_sn_variables",
       "name": "ASAS-SN Variable Stars Database",
       "role": [
-        "supplementary_catalogue_candidate"
+        "leaves_component_provenance_only"
       ],
       "label_status": "mixed_literature_and_automated_labels",
-      "scientific_status": "discovered",
+      "scientific_status": "component_provenance_review_for_leaves_only",
       "rights_status": "exact_catalogue_terms_pending",
       "cohort_eligible": false,
-      "notes": "Published work describes heterogeneous VSX inputs and automated reclassification. Preserve label method and do not assume all rows are independent truth.",
+      "notes": "Use only to trace the ASAS-SN component already present in LEAVES. No separate ASAS-SN catalogue acquisition is authorized under this plan. Preserve the existing LEAVES label conflicts and exclusions.",
       "references": [
         "https://asas-sn.osu.edu/variables"
       ]
@@ -145,13 +143,13 @@
       "id": "tns_public_objects",
       "name": "Transient Name Server public objects",
       "role": [
-        "spectroscopic_transient_reference_candidate"
+        "deferred_future_transient_reference_candidate"
       ],
       "label_status": "classification_reports_to_audit",
-      "scientific_status": "discovered",
+      "scientific_status": "deferred_outside_active_preview6_scope",
       "rights_status": "staged_file_and_reuse_terms_pending",
       "cohort_eligible": false,
-      "notes": "Use report-level provenance and verified spectrum details. Validate ZTF physical-object association; avoid extensive API polling.",
+      "notes": "PR #338 records the Project Owner's scope reset excluding TNS from active Preview 6 work. Do not acquire or qualify TNS records without a new explicit owner decision.",
       "references": [
         "https://www.wis-tns.org/"
       ]
@@ -176,13 +174,13 @@
       "id": "btsbot_broker_outputs",
       "name": "BTSbot and other broker/model outputs",
       "role": [
-        "weak_reference_only"
+        "deferred_future_weak_reference_only"
       ],
       "label_status": "model_or_broker_prediction",
-      "scientific_status": "not_qualified_for_training",
+      "scientific_status": "deferred_outside_active_preview6_scope",
       "rights_status": "not_reviewed",
       "cohort_eligible": false,
-      "notes": "Prediction/score is not ground truth. New inclusion requires source qualification and explicit scope review.",
+      "notes": "Not part of active Preview 6 source acquisition. A broker score is not a class label or independent ground truth.",
       "references": [
         "https://doi.org/10.3847/1538-4357/ad5666",
         "https://doi.org/10.5281/zenodo.10839691"
@@ -192,14 +190,13 @@
       "id": "bts_spectroscopic_sample",
       "name": "ZTF Bright Transient Survey / Zenodo 21628415 candidate",
       "role": [
-        "transient_class_reference_candidate",
-        "external_validation_candidate"
+        "deferred_future_transient_reference_candidate"
       ],
       "label_status": "mixed_spectroscopic_and_catalogue_derived_labels",
-      "scientific_status": "discovered_content_and_label_lineage_audit_required",
+      "scientific_status": "deferred_outside_active_preview6_scope",
       "rights_status": "data_file_terms_not_verified",
       "cohort_eligible": false,
-      "notes": "Prior project audit recorded 6,221 classified sources (5,113 AGN, 1,042 SN, 66 TDE). SN/TDE labels cite BTS/TNS/manyTDE; AGN labels are catalogue-based rather than spectroscopic. No clear data-file licence was verified in the inspected record. Do not equate every row with spectroscopic confirmation.",
+      "notes": "PR #338 records the Project Owner's scope reset excluding BTS from active Preview 6 work. Do not acquire or qualify this source without a new explicit owner decision. Historical file-rights and label-lineage questions remain unresolved.",
       "references": [
         "https://zenodo.org/records/21628415",
         "https://sites.astro.caltech.edu/ztf/bts/bts.php",
