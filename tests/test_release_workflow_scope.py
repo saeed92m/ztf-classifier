@@ -761,7 +761,9 @@ def test_preview6_runtime_manifest_rejects_incomplete_development_plan_wks() -> 
             "development_plan_wks": ["WKS-14"],
             "limitations": ["Model inference is not evaluated."],
         },
-        "claims": {f"WKS-{index:02d}": {"status": "IN_SCOPE"} for index in range(1, 16)},
+        "claims": {
+            f"WKS-{index:02d}": {"status": "IN_SCOPE"} for index in range(1, 16)
+        },
     }
     release_assets = {
         filename: "c" * 64
