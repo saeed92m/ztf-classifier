@@ -1,0 +1,227 @@
+name: DR24 Sky-Stratified 200 Full Lightcurve QC — stable sample-content hash v6
+
+on:
+  workflow_dispatch:
+    inputs:
+      resume_artifact_id:
+        description: "Optional artifact ID from a previous partial run. Leave empty for a fresh sample."
+        required: false
+        type: string
+      resume_checkpoints:
+        description: "Set true only when the artifact contains matching hash-verified retrieval checkpoints."
+        required: false
+        default: false
+        type: boolean
+  push:
+    branches:
+      - "ci/heavy/dr24-sky-sample/**"
+    paths:
+      - "scripts/probe_ztf_dr24_stratified90_qc.py"
+      - "scripts/research/build_dr24_sky_stratified_sample.py"
+      - "src/ztf_classifier/reproducibility/checksums.py"
+      - ".github/workflows/phase-alpha-dr24-sky-sample.yml"
+  pull_request:
+    branches:
+      - main
+      - "ci/heavy/dr24-sky-sample/**"
+    paths:
+      - "scripts/probe_ztf_dr24_stratified90_qc.py"
+      - "scripts/research/build_dr24_sky_stratified_sample.py"
+      - "src/ztf_classifier/reproducibility/checksums.py"
+      - "tests/test_dr24_sky_stratified_sample.py"
+      - "tests/test_dr24_stratified90_qc_probe.py"
+      - ".github/workflows/phase-alpha-dr24-sky-sample.yml"
+  # Re-run the source-backed job when this trigger contract changes on the
+  # dedicated heavy branch; the same-commit job rerun is the repeatability check.
+  # The dedicated heavy branch is run once per PR-head workflow update.
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: dr24-sky-stratified-200-full-lightcurve-qc-${{ github.event.pull_request.head.ref || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  contract-tests:
+    name: Validate deterministic sky-stratified sample
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11.16"
+          cache: pip
+      - name: Install locked project dependencies
+        run: |
+          python -m pip install --upgrade pip==26.2 setuptools==84.1.0 wheel==0.48.0
+          python -m pip install -r requirements.lock
+          python -m pip install -e .
+      - name: Run deterministic sampling and DR24 QC tests
+        run: |
+          python -m pytest -q \
+            tests/test_dr24_sky_stratified_sample.py \
+            tests/test_dr24_stratified90_qc_probe.py \
+            tests/test_dr24_lightcurve_payload_probe.py
+
+  sample-and-qc:
+    name: Build sky-stratified sample and retrieve DR24 light curves
+    if: >-
+      (github.event_name == 'workflow_dispatch') ||
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/ci/heavy/dr24-sky-sample/'))
+    needs: contract-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11.16"
+          cache: pip
+      - name: Install locked dependencies and HATS reader
+        run: |
+          python -m pip install --upgrade pip==26.2 setuptools==84.1.0 wheel==0.48.0
+          python -m pip install -r requirements.lock
+          python -m pip install -e .
+          python -m pip install "lsdb==0.10.4" s3fs
+      - name: Restore prior DR24 evidence artifact
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_artifact_id != '' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ARTIFACT_ID: ${{ inputs.resume_artifact_id }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import requests
+          import stat
+          import zipfile
+          from io import BytesIO
+
+          artifact_id = os.environ["ARTIFACT_ID"]
+          if not artifact_id.isdigit():
+              raise SystemExit("resume_artifact_id must be a numeric GitHub artifact ID.")
+          url = (
+              f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}"
+              f"/actions/artifacts/{artifact_id}/zip"
+          )
+          response = requests.get(
+              url,
+              headers={
+                  "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
+                  "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28",
+              },
+              timeout=180,
+          )
+          response.raise_for_status()
+          root = Path("reports/dr24_sky_stratified200").resolve()
+          root.mkdir(parents=True, exist_ok=True)
+          with zipfile.ZipFile(BytesIO(response.content)) as archive:
+              for item in archive.infolist():
+                  relative = Path(item.filename)
+                  if relative.is_absolute() or ".." in relative.parts:
+                      raise SystemExit(f"Unsafe artifact path: {item.filename}")
+                  if stat.S_ISLNK(item.external_attr >> 16):
+                      raise SystemExit(f"Symlink is not allowed in artifact: {item.filename}")
+                  destination = (root / relative).resolve()
+                  if root not in destination.parents and destination != root:
+                      raise SystemExit(f"Artifact path escapes output directory: {item.filename}")
+                  if item.is_dir():
+                      destination.mkdir(parents=True, exist_ok=True)
+                  else:
+                      destination.parent.mkdir(parents=True, exist_ok=True)
+                      destination.write_bytes(archive.read(item))
+          sample = root / "dr24_sky_stratified200_sample.json"
+          if not sample.is_file():
+              raise SystemExit("Restored artifact has no DR24 sample manifest.")
+          print(f"Restored prior DR24 artifact {artifact_id} into {root}")
+          PY
+      - name: Generate deterministic DR24 OID sample
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.resume_artifact_id == '' }}
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          python scripts/research/build_dr24_sky_stratified_sample.py \
+            --sample-size 200 \
+            --seed 20261205 \
+            --output reports/dr24_sky_stratified200/dr24_sky_stratified200_sample.json
+      - name: Retrieve full light curves and calculate raw-preserving QC
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+          RESUME_CHECKPOINTS: ${{ inputs.resume_checkpoints }}
+        run: |
+          set -euo pipefail
+          RESUME_ARGS=()
+          if [[ "$RESUME_CHECKPOINTS" == "true" ]]; then
+            RESUME_ARGS+=(--resume)
+          fi
+          python scripts/probe_ztf_dr24_stratified90_qc.py \
+            --sample reports/dr24_sky_stratified200/dr24_sky_stratified200_sample.json \
+            --output-dir reports/dr24_sky_stratified200 \
+            "${RESUME_ARGS[@]}"
+          python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          root = Path("reports/dr24_sky_stratified200")
+          sample = json.loads((root / "dr24_sky_stratified200_sample.json").read_text())
+          manifest = json.loads((root / "dr24_sky_stratified200_retrieval_manifest.json").read_text())
+          assert sample["schema_version"] == "dr24-sky-stratified-200-lightcurve-sample-v6"
+          assert len(sample["sample_content_sha256"]) == 64
+          assert manifest["sample_content_sha256"] == sample["sample_content_sha256"]
+          assert manifest["sample"]["sample_content_sha256"] == sample["sample_content_sha256"]
+          sample_bytes = (root / "dr24_sky_stratified200_sample.json").read_bytes()
+          assert manifest["sample_manifest_sha256"] == hashlib.sha256(sample_bytes).hexdigest()
+          assert len(manifest["sample_manifest_sha256"]) == 64
+          assert all(
+              len(row["selected_partition_content_sha256"]) == 64
+              and row["selected_partition_row_count"] > 0
+              for row in sample["objects"]
+          )
+          assert sample["oid_count"] == 200
+          assert len(set(sample["oids"])) == 200
+          assert len({row["stratum_pixel"] for row in sample["objects"]}) == 200
+          assert sample["classification_status"] == "NOT_EVALUATED"
+          assert sample["physical_identity_confirmed"] is False
+          assert manifest["sample"]["sample_id"] == sample["sample_id"]
+          requested = set(manifest["requested_oids"])
+          returned = set(manifest["returned_oids"])
+          missing = set(manifest["missing_oids"])
+          assert len(requested) == 200
+          assert returned.isdisjoint(missing)
+          assert returned | missing == requested
+          assert manifest["summary_count"] == len(returned)
+          assert manifest["batch_size"] <= 10
+          assert manifest["catalog_query_count"] >= manifest["batch_count"]
+          assert manifest["retrieval_method"] == (
+              "bounded_indexed_query_per_batch_with_atomic_checkpoints"
+          )
+          assert len(manifest["checkpoint_manifest"]) == manifest["batch_count"]
+          assert len(manifest["outputs"]["retrieval_checkpoints"]) == manifest["batch_count"]
+          assert manifest["source_snapshot_consistency"] == (
+              "NOT_ATOMIC_ACROSS_LIVE_BATCH_READS"
+          )
+          assert len(manifest["failed_batches"]) == 0
+          assert len(manifest["epoch_count_mismatch_oids"]) == 0
+          assert len(manifest["filtercode_filterid_mismatch_oids"]) == 0
+          assert len(manifest["zero_epoch_oids"]) == 0
+          assert len(manifest["ngoodobsrel_exceeds_payload_oids"]) == 0
+          assert manifest["scientific_status"] in {
+              "COMPLETE_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL",
+              "COMPLETE_ACCOUNTED_WITH_MISSING_NOT_COHORT_APPROVAL",
+          }
+          PY
+      - name: Upload sky-stratified DR24 evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: dr24-sky-stratified-200-full-lightcurve-qc
+          path: reports/dr24_sky_stratified200/
+          if-no-files-found: warn
+          retention-days: 30

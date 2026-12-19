@@ -52,8 +52,14 @@ def test_backend_requires_objectid_index() -> None:
 
     class Catalog:
         all_columns: ClassVar[set[str]] = {
-            "objectid", "filterid", "fieldid", "rcid", "objra", "objdec",
-            "nepochs", "lightcurve",
+            "objectid",
+            "filterid",
+            "fieldid",
+            "rcid",
+            "objra",
+            "objdec",
+            "nepochs",
+            "lightcurve",
         }
         hc_collection: ClassVar[Collection] = Collection()
 
@@ -93,8 +99,14 @@ def test_backend_reports_missing_oids_and_source_provenance() -> None:
 
     class Catalog:
         all_columns: ClassVar[set[str]] = {
-            "objectid", "filterid", "fieldid", "rcid", "objra", "objdec",
-            "nepochs", "lightcurve",
+            "objectid",
+            "filterid",
+            "fieldid",
+            "rcid",
+            "objra",
+            "objdec",
+            "nepochs",
+            "lightcurve",
         }
         hc_collection: ClassVar[Collection] = Collection()
 
@@ -102,15 +114,21 @@ def test_backend_reports_missing_oids_and_source_provenance() -> None:
             assert values == {"objectid": [123, 456]}
             return Query()
 
-    result = DR24LightcurveBackend(
-        lambda *_args, **_kwargs: Catalog()
-    ).acquire(DR24LightcurveRequest((123, 456)))
+    result = DR24LightcurveBackend(lambda *_args, **_kwargs: Catalog()).acquire(
+        DR24LightcurveRequest((123, 456))
+    )
 
     assert len(result.records) == 1
     assert result.records[0].objectid == 123
     assert result.records[0].catalog_nepochs == 2
     assert result.provenance["missing_oids"] == [456]
+    survey_program = result.provenance["survey_program_provenance"]
+    assert survey_program["value"] is None
+    assert survey_program["status"] == "NOT_EXPOSED_BY_CURRENT_QUERY_SCHEMA"
+    assert "do not infer" in survey_program["note"].lower()
     interpretation = result.provenance["interpretation"]
+    assert "UNKNOWN" in interpretation["survey_program"]
+    assert "not be inferred from filterid" in interpretation["survey_program"]
     assert interpretation["time_column"] == "hmjd"
     assert "HJD - 2400000.5" in interpretation["time_scale"]
     assert "AB g-r=0" in interpretation["photometry"]
@@ -120,7 +138,6 @@ def test_backend_reports_missing_oids_and_source_provenance() -> None:
     assert "per filter/field/quadrant" in interpretation["identity"]
     assert "multiple OIDs" in interpretation["identity"]
     assert result.provenance["epoch_count"] == 2
-
 
 
 def test_backend_rejects_catalog_epoch_count_mismatch() -> None:
@@ -154,8 +171,14 @@ def test_backend_rejects_catalog_epoch_count_mismatch() -> None:
 
     class Catalog:
         all_columns: ClassVar[set[str]] = {
-            "objectid", "filterid", "fieldid", "rcid", "objra", "objdec",
-            "nepochs", "lightcurve",
+            "objectid",
+            "filterid",
+            "fieldid",
+            "rcid",
+            "objra",
+            "objdec",
+            "nepochs",
+            "lightcurve",
         }
         hc_collection: ClassVar[Collection] = Collection()
 
@@ -217,8 +240,14 @@ def test_backend_rejects_invalid_catalog_identity_metadata(
 
     class Catalog:
         all_columns: ClassVar[set[str]] = {
-            "objectid", "filterid", "fieldid", "rcid", "objra", "objdec",
-            "nepochs", "lightcurve",
+            "objectid",
+            "filterid",
+            "fieldid",
+            "rcid",
+            "objra",
+            "objdec",
+            "nepochs",
+            "lightcurve",
         }
         hc_collection: ClassVar[Collection] = Collection()
 
