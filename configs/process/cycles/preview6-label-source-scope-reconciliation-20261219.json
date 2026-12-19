@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "preview6-label-source-scope-reconciliation-20261219",
+  "objective": "Reconcile the multi-source label architecture with the controlling Preview 6 source-scope decisions. Separate active WKS-02 candidates from deferred portfolio inventory and prevent acquisition of sources previously excluded by the Project Owner.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "PR #338, Project Owner scope reset dated 2026-11-30",
+      "status": "VERIFIED",
+      "detail": "The PR records LEAVES DR1 as the only then-active conditional WKS-02 source candidate and explicitly excludes BTS, TNS, StarEmbed and unrelated catalogue sweeps from active Preview 6 scope unless the Project Owner issues a new written scope decision."
+    },
+    {
+      "source": "PR #388, frozen ALeRCE source audit",
+      "status": "VERIFIED",
+      "detail": "ALeRCE has an existing source audit and remains catalogue-derived Weak/Reference evidence. Its training cohort approval is NOT_GRANTED."
+    },
+    {
+      "source": "Project Owner approval of multi-source label architecture",
+      "status": "VERIFIED",
+      "detail": "The Owner approved a multi-source architecture and a frozen 15-class compatibility taxonomy. This approval does not automatically reopen every source that an earlier scope decision excluded."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "docs/preview6-label-data-architecture",
+    "pull_request": 434,
+    "scientific_baseline": "v0.2.0 and frozen 15-class taxonomy unchanged.",
+    "worksheet_id": "AP-02-140503",
+    "raw_data_mutation": false,
+    "paid_resource_use": false
+  },
+  "expected_improvement": [
+    "Make the active Preview 6 source qualification sequence explicit.",
+    "Keep LEAVES as the existing conditional source candidate and avoid repeating its verified audit work.",
+    "Add SCoPe as a newly reviewed candidate, with file-level qualification still pending.",
+    "Keep ALeRCE in the existing Weak/Reference lane.",
+    "Mark StarEmbed, OGLE, TNS, BTS and BTSbot as deferred or outside active Preview 6 scope.",
+    "Limit Gaia and ASAS-SN review to their existing LEAVES component provenance unless the Owner approves separate work."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "No new source data were acquired or reassembled."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "This is a scope and documentation reconciliation, not a data experiment."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "Exact-head CI for the updated PR is pending."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "No labelled cohort or class coverage was generated."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "Source eligibility and cohort approval remain open."
+      }
+    },
+    "trade_off": "The active source plan is narrower than the candidate inventory. This avoids unapproved acquisition and prevents the architecture proposal from silently expanding the Owner-approved scope."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": true,
+    "evidence": [
+      "PR #338 explicitly states that BTS, TNS and StarEmbed are outside active Preview 6 scope unless the Project Owner issues a new written scope decision.",
+      "PR #338 records LEAVES DR1 as the only active conditional WKS-02 source candidate at that scope reset.",
+      "PR #388 contains an existing frozen ALeRCE archive audit; its training cohort approval remains NOT_GRANTED.",
+      "The multi-source architecture and source registry were updated to separate active candidates from deferred inventory.",
+      "Active source work is now limited to the existing LEAVES audit, SCoPe file-level qualification, ALeRCE as Weak/Reference, and ZTF DR24 as the observation source.",
+      "Gaia and ASAS-SN are limited to LEAVES component provenance in this plan. No separate catalogue sweep is started.",
+      "No dataset was downloaded, no training cohort was assembled and no model was trained by this scope reconciliation."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The first architecture portfolio listed sources previously excluded from active Preview 6 scope without clearly separating portfolio inventory from authorized source work.",
+      "Approval of a multi-source architecture does not, by itself, reverse source-specific exclusions in the earlier Owner scope reset."
+    ],
+    "correction": "Maintain a two-level source register: active Preview 6 work and deferred portfolio inventory. Require an explicit Owner scope decision before any deferred source is acquired or qualified."
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "A candidate appearing in an architecture document is not automatically authorized for acquisition.",
+      "Existing LEAVES and ALeRCE audits should be continued and reconciled, not duplicated.",
+      "SCoPe is a new candidate whose file-level schema, provenance and group split still need verification.",
+      "The earlier BTS/TNS/StarEmbed exclusions remain controlling until explicitly changed by the Owner.",
+      "A multi-source architecture can support future sources without expanding the active Preview 6 acquisition scope."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "Run exact-head CI, Product Scope Audit, Scientific Validation contract tests and CodeQL after the scope reconciliation commits.",
+      "Complete the existing LEAVES audit gates in PR #338 without duplicating already verified downloads or diagnostics.",
+      "Perform the bounded SCoPe Parquet audit after the exact file can be acquired and hashed.",
+      "Keep ALeRCE as Weak/Reference and do not claim independent ground truth.",
+      "Obtain explicit Owner approval before resuming StarEmbed, OGLE, TNS, BTS, BTSbot or separate Gaia/ASAS-SN catalogue acquisition.",
+      "Do not train or claim WKS-02 PASS until a rights-reviewed, provenance-complete, object-group-safe cohort is approved."
+    ],
+    "evidence": []
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Keep Preview 6 source acquisition within the reconciled active scope.",
+    "Do not infer source approval from a candidate inventory entry.",
+    "Keep every unqualified source cohort_eligible=false.",
+    "Do not change the frozen v0.2.0 taxonomy, features, model or release criteria.",
+    "CPVS reconstruction remains outside Preview 6 scope."
+  ]
+}

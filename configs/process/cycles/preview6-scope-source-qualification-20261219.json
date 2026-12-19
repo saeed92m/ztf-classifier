@@ -1,0 +1,119 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "preview6-scope-source-qualification-20261219",
+  "objective": "Qualify the published SCoPe training-set metadata and scientific semantics for Preview 6 WKS-02 without downloading the full file, approving a cohort or changing the frozen taxonomy.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Healy et al. (2024), ApJS 272:14, DOI 10.3847/1538-4365/ad33c6",
+      "status": "VERIFIED",
+      "detail": "The paper describes a ZTF DR16 training set with 85,136 source objects and 170,632 associated light curves. It uses mixed catalogue and seed-manual origins followed by active-learning human review."
+    },
+    {
+      "source": "Zenodo DOI 10.5281/zenodo.8410825, current record 17156386",
+      "status": "VERIFIED",
+      "detail": "The record lists training_set.parquet at 436.2 MB, publisher MD5 d310d280134cd3f09e4ceab9799bf3a9, and CC BY 4.0. File bytes and hash were not independently checked."
+    },
+    {
+      "source": "Existing WKS-02 work in PR #338 (LEAVES) and PR #388 (frozen ALeRCE archive)",
+      "status": "VERIFIED",
+      "detail": "Substantial LEAVES and ALeRCE source audits already exist. This cycle does not duplicate their downloads or claim their unresolved source-identity and rights questions are closed."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "docs/preview6-label-data-architecture",
+    "pull_request": 434,
+    "scientific_baseline": "v0.2.0 preserved; frozen 15-class taxonomy unchanged.",
+    "worksheet_id": "AP-02-140503",
+    "raw_data_mutation": false,
+    "paid_resource_use": false
+  },
+  "expected_improvement": [
+    "Record SCoPe's current Zenodo record, file size, publisher MD5 and displayed licence.",
+    "Correctly describe SCoPe labels as mixed-origin and human-reviewed rather than universally spectroscopic or purely manual.",
+    "Preserve the distinction between ontological and phenomenological labels and the independent dichotomous classifier design.",
+    "Identify the physical-object split-isolation question as an explicit unverified gate.",
+    "Keep SCoPe ineligible for training until file-level schema, provenance and object-group audit pass."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "No Parquet rows were downloaded or audited."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "Publisher MD5 was recorded from metadata only; no local digest was computed."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "No acquisition or source adapter was executed."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "No object-level class counts or coverage analysis was performed."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "Published method and metadata were reviewed, but exact training-set contents, source lineage and group split isolation remain unverified."
+      }
+    },
+    "trade_off": "Metadata and paper-level qualification were completed without a 436.2 MB acquisition. File-level conclusions remain open."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": true,
+    "evidence": [
+      "The 2024 paper states that the training set began with existing source catalogues and seed manual classifications, then underwent active-learning human review with up/down votes and added labels.",
+      "The paper reports 85,136 source objects and 170,632 associated light curves.",
+      "The paper describes separate ontological and phenomenological taxonomies and independent dichotomous classifiers; multiple labels may apply to one source.",
+      "The paper describes an 81/9/10 split over learning-set rows. The publication does not demonstrate physical-source group isolation across partitions.",
+      "The DOI resolves to Zenodo record 17156386. The record lists training_set.parquet as 436.2 MB with MD5 d310d280134cd3f09e4ceab9799bf3a9 and displays CC BY 4.0.",
+      "The Parquet file was not downloaded. No SHA-256, schema, row count, source-ID uniqueness, duplicate or split-overlap result is claimed.",
+      "The SCoPe registry entry was updated to preserve these findings and remains cohort_eligible=false.",
+      "A source qualification report was added at docs/acceptance/SCOPE_SOURCE_QUALIFICATION_2026-12-19.md."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The published dataset's 170,632 light curves are associated with 85,136 source objects, so row-level split metadata cannot be assumed to provide object-level isolation.",
+      "The training labels have mixed catalogue, seed-manual and active-learning origins. The publication does not make every assertion an independent spectroscopic confirmation.",
+      "The paper's two hierarchical taxonomies and independent dichotomous classifiers do not map directly to the frozen 15-class exclusive target taxonomy.",
+      "Publisher metadata is not a substitute for inspecting the exact Parquet bytes and source-level records."
+    ],
+    "correction": "Keep SCoPe ineligible. Run a bounded, single-file acquisition only when the environment can retrieve the exact publisher file within a documented size cap; verify MD5 and SHA-256 before parsing. Then audit schema, source grouping, partition overlap, label provenance and taxonomy crosswalk."
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "SCoPe is a potentially useful ZTF-specific human-reviewed training candidate, not an already qualified 15-class cohort.",
+      "SCoPe's phenomenological labels must not be confused with astrophysical source classes.",
+      "A multi-label, independent-binary taxonomy must not be flattened into one exclusive class without explicit adjudication.",
+      "The 81/9/10 row split is not accepted as object-group isolation until source IDs are checked across partitions.",
+      "The Zenodo CC BY 4.0 metadata is positive licence evidence, but upstream catalogue lineage and the project's commercial/redistribution rights remain separate questions."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "Acquire the exact 436.2 MB training_set.parquet file from the pinned Zenodo record under a bounded size and retry policy.",
+      "Verify publisher MD5 and compute SHA-256 for the downloaded file.",
+      "Inspect Parquet schema, row count, source identifiers, label columns and partition fields.",
+      "Measure repeated-source groups and cross-partition physical-object overlap.",
+      "Recover source-level label lineage and distinguish catalogue-derived, seed-manual and human-reviewed assertions where the file supports it.",
+      "Review the source-label crosswalk against the frozen 15-class taxonomy without forcing ambiguous labels.",
+      "Keep training_cohort_approval and independent_evaluation_approval NOT_GRANTED until all gates pass."
+    ],
+    "evidence": []
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "SCoPe remains a candidate only; cohort_eligible=false.",
+    "Do not use SCoPe's published row split as an independent test split until physical-object group isolation is verified.",
+    "Do not treat SCoPe classifier predictions as labels or independent ground truth.",
+    "Do not change the frozen v0.2.0 taxonomy, class order, feature schema, thresholds or model baseline.",
+    "No dataset, model, WKS-02 PASS or Preview 6 release is approved by this metadata review.",
+    "CPVS reconstruction remains outside Preview 6 scope."
+  ]
+}
