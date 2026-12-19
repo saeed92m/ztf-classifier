@@ -54,11 +54,11 @@
       "scientific_status": "metadata_reviewed_content_and_group_split_audit_required",
       "rights_status": "zenodo_cc_by_4_0_record_verified_upstream_component_rights_review_pending",
       "cohort_eligible": false,
-      "notes": "The paper reports 85,136 source objects with 170,632 associated ZTF DR16 light curves. The training set began with existing source catalogues plus seed manual classifications, then active-learning human review using up/down votes and added labels; do not treat every assertion as independently spectroscopically confirmed. It uses ontological and phenomenological taxonomies with independent dichotomous classifiers, not one flat exclusive class set. The paper describes an 81/9/10 split over rows; physical-object split isolation is not demonstrated. Current DOI resolves to Zenodo record 17156386; training_set.parquet is listed as 436.2 MB with MD5 d310d280134cd3f09e4ceab9799bf3a9. The record lists CC BY 4.0. File bytes and Parquet schema were not downloaded or verified in this review. Keep cohort_eligible=false.",
+      "notes": "The paper reports 85,136 source objects with 170,632 associated ZTF DR16 light curves. The training set began with existing source catalogues plus seed manual classifications, then active-learning human review using up/down votes and added labels; do not treat every assertion as independently spectroscopically confirmed. It uses ontological and phenomenological taxonomies with independent dichotomous classifiers, not one flat exclusive class set. The paper describes an 81/9/10 split over rows; physical-object split isolation is not demonstrated. The concept DOI 10.5281/zenodo.8410825 currently resolves to Zenodo record 20057104, version 1.1.2 (version DOI 10.5281/zenodo.20057104). training_set.parquet is listed as 436,156,804 bytes with MD5 d310d280134cd3f09e4ceab9799bf3a9; the record lists CC BY 4.0. File bytes and Parquet schema were not downloaded or independently verified. Keep cohort_eligible=false.",
       "references": [
         "https://doi.org/10.3847/1538-4365/ad33c6",
         "https://doi.org/10.5281/zenodo.8410825",
-        "https://zenodo.org/records/17156386"
+        "https://zenodo.org/records/20057104"
       ]
     },
     {
