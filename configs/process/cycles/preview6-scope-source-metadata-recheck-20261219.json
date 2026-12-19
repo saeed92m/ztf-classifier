@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "cycle_id": "preview6-scope-source-metadata-recheck-20261219",
+  "created_at": "2026-12-19",
+  "branch": "docs/preview6-label-data-architecture",
+  "objective": "Correct the SCoPe concept-DOI current-record reference using a fresh read of the official Zenodo API. Preserve the earlier qualification record and its original uncertainty.",
+  "source": {
+    "concept_doi": "10.5281/zenodo.8410825",
+    "current_record_id": 20057104,
+    "version": "1.1.2",
+    "version_doi": "10.5281/zenodo.20057104",
+    "file": "training_set.parquet",
+    "publisher_size_bytes": 436156804,
+    "publisher_md5": "d310d280134cd3f09e4ceab9799bf3a9",
+    "licence": "CC BY 4.0",
+    "api_url": "https://zenodo.org/api/records/8410825"
+  },
+  "verified": [
+    "The official concept DOI API resolves to current record 20057104, version 1.1.2.",
+    "The current record lists training_set.parquet at 436156804 bytes with MD5 d310d280134cd3f09e4ceab9799bf3a9.",
+    "The current record metadata declares CC BY 4.0.",
+    "The paper describes ZTF DR16, 85,136 source objects and 170,632 light curves, dual ontological/phenomenological taxonomies and dichotomous classifiers.",
+    "The paper describes an 81/9/10 row split; object-group isolation is not established by that statement."
+  ],
+  "not_verified": [
+    "The Parquet file was not downloaded.",
+    "Publisher MD5 was not independently recomputed; no SHA-256 exists from this audit.",
+    "Parquet schema, row count, source identifiers, label lineage and split overlap remain unaudited.",
+    "No DR24 object identity join was performed."
+  ],
+  "decision": "METADATA_CORRECTED_CONTENT_AUDIT_PENDING",
+  "cohort_eligible": false,
+  "model_training_authorized": false,
+  "baseline_changed": false,
+  "references": [
+    "https://zenodo.org/api/records/8410825",
+    "https://arxiv.org/html/2312.00143",
+    "https://doi.org/10.3847/1538-4365/ad33c6"
+  ]
+}
