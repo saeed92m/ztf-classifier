@@ -10,6 +10,7 @@ from pathlib import Path
 from scripts.research.wks02_leaves_dr24_match import (
     angular_separation_arcsec,
     audit_source_csv,
+    build_asassn_v_cohort,
     classify_candidate_counts,
     parse_asassn_v_identifier,
     parse_ztfj_identifier,
@@ -132,8 +133,8 @@ class SourceAuditTests(unittest.TestCase):
             )
             self.assertEqual(result["actual_sample_size"], 1)
             self.assertEqual(result["unique_ids_by_namespace"]["ZTFJ"], 1)
-            self.assertEqual(result["ztfj_sample"]["actual_sample_size"], 1)
-            self.assertEqual(result["ztfj_sample"]["sample_class_counts"], {"RRAB": 1})
+            self.assertEqual(result["ztfj_sample"]["status"], "OUT_OF_SCOPE_NOT_PROCESSED")
+            self.assertFalse((output / "wks02_leaves_ztfj_sample.csv").exists())
             self.assertEqual(result["unique_ids_by_namespace"]["GaiaID"], 1)
             self.assertEqual(result["unique_ids_by_namespace"]["AP"], 1)
             sample_path = output / "wks02_leaves_asassn_sample.csv"
@@ -160,54 +161,6 @@ class SourceAuditTests(unittest.TestCase):
                     "ASASSN-V J123457.78+123456.7",
                     "ASASSN-V invalid",
                 },
-            )
-
-    def test_ztfj_sample_is_stratified_and_deterministic(self) -> None:
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            source = root / "labels.csv"
-            rows = [("ID", "Band", "Class")]
-            for class_index, label in enumerate(("EA", "EW", "RRAB")):
-                for index in range(4):
-                    source_num = class_index * 10 + index
-                    rows.append(
-                        (
-                            (f"ZTFJ1234{source_num:02d}.00+1234{source_num:02d}.0"),
-                            "g",
-                            label,
-                        )
-                    )
-            with source.open("w", newline="", encoding="utf-8") as stream:
-                csv.writer(stream).writerows(rows)
-            expected_hash = hashlib.sha256(source.read_bytes()).hexdigest()
-
-            first = audit_source_csv(
-                source,
-                root / "first",
-                sample_size=10,
-                seed=20261203,
-                expected_sha256=expected_hash,
-                sample_strategy="stratified",
-                samples_per_class=2,
-            )
-            second = audit_source_csv(
-                source,
-                root / "second",
-                sample_size=10,
-                seed=20261203,
-                expected_sha256=expected_hash,
-                sample_strategy="stratified",
-                samples_per_class=2,
-            )
-
-            self.assertEqual(first["ztfj_sample"]["actual_sample_size"], 6)
-            self.assertEqual(
-                first["ztfj_sample"]["sample_class_counts"],
-                {"EA": 2, "EW": 2, "RRAB": 2},
-            )
-            self.assertEqual(
-                (root / "first" / "wks02_leaves_ztfj_sample.csv").read_bytes(),
-                (root / "second" / "wks02_leaves_ztfj_sample.csv").read_bytes(),
             )
 
     def test_hash_mismatch_is_recorded_without_source_promotion(self) -> None:
@@ -276,6 +229,138 @@ class SourceAuditTests(unittest.TestCase):
                 (root / "first" / "wks02_leaves_asassn_sample.csv").read_bytes(),
                 (root / "second" / "wks02_leaves_asassn_sample.csv").read_bytes(),
             )
+
+
+class AsassnVCohortTests(unittest.TestCase):
+    def _write_fixture(self, root: Path) -> tuple[Path, str]:
+        source = root / "labels.csv"
+        rows = [("ID", "Band", "Class")]
+        source_classes = ("EA", "EW", "RRAB", "RRC", "CEP", "SR", "M", "DSCT")
+        source_index = 0
+        for label in source_classes:
+            for index in range(4):
+                source_id = (
+                    f"ASASSN-V J1234{source_index:02d}.00"
+                    f"+1234{source_index:02d}.0"
+                )
+                rows.append((source_id, "g", label))
+                if source_index == 0:
+                    rows.append((source_id, "v", label))
+                source_index += 1
+        rows.extend(
+            [
+                ("ASASSN-V J123455.00+123455.0", "g", "ROT"),
+                ("ASASSN-V J123456.00+123456.0", "g", "Non-var"),
+                ("ASASSN-V J123457.00+123457.0", "g", "EA"),
+                ("ASASSN-V J123457.00+123457.0", "v", "EW"),
+                ("ASASSN-V invalid", "g", "SR"),
+                ("ZTFJ123456.78+123456.7", "g", "RRAB"),
+                ("GaiaID123456789", "g", "EB"),
+                ("AP123456", "g", "Nonvar"),
+            ]
+        )
+        with source.open("w", newline="", encoding="utf-8") as stream:
+            csv.writer(stream).writerows(rows)
+        return source, hashlib.sha256(source.read_bytes()).hexdigest()
+
+    def test_builds_asassn_v_only_source_native_group_split(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source, expected_hash = self._write_fixture(root)
+            output = root / "out"
+            audit = audit_source_csv(
+                source,
+                output,
+                sample_size=100,
+                seed=20261220,
+                expected_sha256=expected_hash,
+            )
+            result = build_asassn_v_cohort(
+                source,
+                output,
+                audit,
+                seed=20261220,
+                train_fraction=0.5,
+                validation_fraction=0.25,
+            )
+
+            cohort = json.loads(
+                (output / result["cohort_manifest"]).read_text(encoding="utf-8")
+            )
+            split = json.loads(
+                (output / result["group_split_manifest"]).read_text(encoding="utf-8")
+            )
+            with (output / result["group_split_assignments"]).open(
+                encoding="utf-8", newline=""
+            ) as stream:
+                assignments = list(csv.DictReader(stream))
+
+            self.assertEqual(result["cohort_group_count"], 32)
+            self.assertEqual(result["rot_candidate_ids"], 1)
+            self.assertEqual(result["control_only_ids"], 1)
+            self.assertEqual(result["cross_split_group_overlap_count"], 0)
+            self.assertEqual(split["cross_split_group_overlap_count"], 0)
+            self.assertEqual(split["split_counts"], {"train": 16, "validation": 8, "test": 8})
+            self.assertEqual(
+                result["target_class_counts"],
+                {"CEP": 4, "DSCT": 4, "E": 8, "LPV": 8, "RRL": 8},
+            )
+            self.assertNotIn("source_id", assignments[0])
+            self.assertIn("source_id_sha256", assignments[0])
+            self.assertEqual(len({item["source_id_sha256"] for item in assignments}), 32)
+            self.assertFalse(
+                {item["source_class"] for item in assignments} & {"ROT", "Non-var", "Nonvar"}
+            )
+            self.assertEqual(cohort["training_approval"], "NOT_GRANTED")
+            self.assertEqual(cohort["independent_evaluation_approval"], "NOT_GRANTED")
+            self.assertEqual(cohort["active_wks02_subset"], "ASASSN-V namespace only")
+            self.assertEqual(cohort["counts"]["asassn_v_conflict_ids"], 1)
+            self.assertEqual(cohort["counts"]["asassn_v_unparseable_ids"], 1)
+
+            first_group = next(
+                item for item in assignments
+                if item["source_class"] == "EA" and item["source_row_count"] == "2"
+            )
+            self.assertEqual(first_group["bands"], "g;v")
+
+    def test_group_split_is_deterministic(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source, expected_hash = self._write_fixture(root)
+            outputs = [root / "first", root / "second"]
+            for output in outputs:
+                audit = audit_source_csv(
+                    source,
+                    output,
+                    sample_size=100,
+                    seed=20261220,
+                    expected_sha256=expected_hash,
+                )
+                build_asassn_v_cohort(
+                    source,
+                    output,
+                    audit,
+                    seed=20261220,
+                    train_fraction=0.5,
+                    validation_fraction=0.25,
+                )
+            first = outputs[0] / "wks02_leaves_asassn_v_group_split_assignments.csv"
+            second = outputs[1] / "wks02_leaves_asassn_v_group_split_assignments.csv"
+            self.assertEqual(first.read_bytes(), second.read_bytes())
+
+    def test_cohort_refuses_source_hash_mismatch(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source, expected_hash = self._write_fixture(root)
+            audit = audit_source_csv(
+                source,
+                root / "out",
+                sample_size=100,
+                seed=20261220,
+                expected_sha256="0" * 64,
+            )
+            with self.assertRaises(RuntimeError):
+                build_asassn_v_cohort(source, root / "out", audit)
 
 
 if __name__ == "__main__":
