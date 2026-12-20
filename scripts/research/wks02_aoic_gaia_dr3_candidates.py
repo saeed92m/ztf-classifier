@@ -11,9 +11,9 @@ import argparse
 import csv
 import hashlib
 import json
+import time
 from datetime import UTC, datetime
 from math import asin, cos, radians, sin, sqrt
-import time
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -243,7 +243,11 @@ def fetch_gaia_votable(
                 raise
             retry_after = exc.headers.get("Retry-After") if exc.headers else None
             try:
-                delay = min(30.0, max(0.0, float(retry_after))) if retry_after else 2**attempt
+                delay = (
+                    min(30.0, max(0.0, float(retry_after)))
+                    if retry_after
+                    else 2**attempt
+                )
             except ValueError:
                 delay = 2**attempt
             time.sleep(delay)
