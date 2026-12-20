@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
-from math import cos, exp, isfinite, pi, radians, sin, sqrt
+from math import cos, exp, isfinite, pi, radians, sqrt
 from typing import Iterable
 
 
@@ -31,6 +31,7 @@ class AstrometricPosition:
     pm_dec_mas_yr: float = 0.0
     pm_ra_sigma_mas_yr: float = 0.0
     pm_dec_sigma_mas_yr: float = 0.0
+    proper_motion_available: bool = False
 
     def __post_init__(self) -> None:
         numeric = (
@@ -45,6 +46,8 @@ class AstrometricPosition:
             raise ValueError("ra_deg must be in [0, 360).")
         if not -90.0 <= self.dec_deg <= 90.0:
             raise ValueError("dec_deg must be in [-90, 90].")
+        if not isinstance(self.proper_motion_available, bool):
+            raise TypeError("proper_motion_available must be boolean.")
         if min(
             self.position_sigma_mas,
             self.pm_ra_sigma_mas_yr,
@@ -102,6 +105,10 @@ def propagate_position(
     if not isfinite(target_epoch_jyear):
         raise ValueError("target epoch must be finite.")
     dt = target_epoch_jyear - position.epoch_jyear
+    if abs(dt) > 1e-12 and not position.proper_motion_available:
+        raise ValueError(
+            "proper motion is unavailable; refusing unsupported epoch propagation."
+        )
     cos_dec = cos(radians(position.dec_deg))
     if abs(cos_dec) < 1e-8 and position.pm_ra_cosdec_mas_yr != 0:
         raise ValueError("RA propagation is ill-conditioned at the pole.")
@@ -126,6 +133,7 @@ def propagate_position(
         pm_dec_mas_yr=position.pm_dec_mas_yr,
         pm_ra_sigma_mas_yr=position.pm_ra_sigma_mas_yr,
         pm_dec_sigma_mas_yr=position.pm_dec_sigma_mas_yr,
+        proper_motion_available=position.proper_motion_available,
     )
 
 
