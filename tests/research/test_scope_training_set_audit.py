@@ -76,7 +76,7 @@ def test_audit_groups_lightcurves_by_obj_id_and_profiles_multilabels(
     assert identity["distinct_filter_count_per_obj_id_histogram"] == {"1": 2, "2": 1}
     assert identity["obj_id_filter_pairs_with_multiple_rows"] == 0
     assert (
-        identity["external_catalog_identity_graph"]["shared_external_ids_by_namespace"][
+        identity["external_catalog_identifier_diagnostics"]["by_namespace"][
             "Gaia_EDR3___id"
         ]["shared_external_identifier_count"]
         == 1
@@ -90,6 +90,15 @@ def test_audit_groups_lightcurves_by_obj_id_and_profiles_multilabels(
         == 0
     )
     assert result["published_split_audit"]["status"] == "NOT_MEASURABLE_FROM_PARQUET"
+    assert result["published_split_risk"]["status"] == "EXPECTED_NOT_OBSERVED"
+    assert result["published_split_risk"]["train_rows"] == 2
+    assert result["published_split_risk"]["validation_rows"] == 1
+    assert result["published_split_risk"]["test_rows"] == 1
+    assert result["published_split_risk"]["expected_obj_id_groups_spanning_multiple_partitions"] > 0
+    assert result["object_level_label_profiles"]["variable"]["objects_with_score_gt_0_5"] == 1
+    assert result["object_level_label_profiles"]["YSO"]["objects_with_fractional_score"] == 2
+    assert result["object_level_label_summary"]["objects_with_any_label_score_gt_0_5"] == 1
+    assert result["variable_nonvariable_relation"]["status"] == "NOT_AVAILABLE"
     assert (
         result["label_provenance"]["status"]
         == "NO_PER_ASSERTION_PROVENANCE_FIELD_DETECTED"
