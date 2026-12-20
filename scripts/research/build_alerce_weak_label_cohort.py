@@ -256,6 +256,9 @@ def main() -> int:
     parser.add_argument("--benchmark-manifest", required=True, type=Path)
     parser.add_argument("--reference-config", required=True, type=Path)
     parser.add_argument("--binary64-reconciliation", required=True, type=Path)
+    parser.add_argument("--numeric-id-fidelity", type=Path, default=None)
+    parser.add_argument("--reconciliation-run-id", type=int, default=None)
+    parser.add_argument("--reconciliation-artifact-id", type=int, default=None)
     parser.add_argument("--output-dir", required=True, type=Path)
     args = parser.parse_args()
 
@@ -267,6 +270,10 @@ def main() -> int:
 
     reference_config = json.loads(args.reference_config.read_text(encoding="utf-8"))
     numeric_reconciliation = json.loads(args.binary64_reconciliation.read_text(encoding="utf-8"))
+    numeric_fidelity = (
+        json.loads(args.numeric_id_fidelity.read_text(encoding="utf-8"))
+        if args.numeric_id_fidelity else {}
+    )
 
     with tarfile.open(args.archive, "r:gz") as archive:
         label_stream = open_member(archive, LABEL_MEMBER)
@@ -419,6 +426,29 @@ def main() -> int:
             "fractions_target": {"train": 0.8, "validation": 0.1, "test": 0.1},
             "physical_identity_claim": False,
         },
+        "source_id_reconciliation": {
+            "evidence_workflow_run_id": args.reconciliation_run_id,
+            "evidence_artifact_id": args.reconciliation_artifact_id,
+            "archive_sha256": EXPECTED_ARCHIVE_SHA256,
+            "binary64_report_schema": numeric_reconciliation.get("schema_version"),
+            "numeric_fidelity_report_schema": numeric_fidelity.get("schema_version"),
+            "source_native_numeric_id_value_fidelity": numeric_reconciliation.get("source_native_numeric_id_value_fidelity", "NOT_PROVIDED"),
+            "numeric_fidelity_status": numeric_fidelity.get("source_native_numeric_id_value_fidelity", "NOT_PROVIDED"),
+            "source_checks": {
+                name: {
+                    "alerce_rows": report.get("alerce_rows"),
+                    "recovered_rows": report.get("recovered_rows", report.get("recovered_unique_tokens")),
+                    "unresolved_rows": report.get("unresolved_rows", report.get("unresolved_unique_tokens_after_recovery")),
+                    "status": report.get("status"),
+                }
+                for name, report in numeric_fidelity.get("source_checks", {}).items()
+            },
+            "limitations": [
+                "The numeric source-ID fidelity report remains NOT_VERIFIED.",
+                "Eight Gaia DR2 source-ID rows remain unresolved and are excluded from development splits.",
+                "Coordinate corroboration supports candidate recovery but does not prove physical identity.",
+            ],
+        },
         "features": {
             "152_alerce_reconstructed": {
                 "count": 152,
@@ -450,6 +480,8 @@ def main() -> int:
             "The 150-object frozen benchmark is excluded from all development source groups.",
             "Low-support classes must abstain until independent data increase source-group support.",
             "Source-pair grouping is a conservative leakage control, not proof of physical identity.",
+            "The Gaia DR2 numeric source-ID fidelity report remains NOT_VERIFIED; unresolved rows are quarantined.",
+            "The 150-object frozen benchmark is maintained separately; only exact OID overlaps in the ALeRCE labelled subset are excluded.",
         ],
     }
     manifest_path = args.output_dir / "manifest.json"
