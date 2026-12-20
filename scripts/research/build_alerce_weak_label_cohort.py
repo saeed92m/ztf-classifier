@@ -121,9 +121,11 @@ def assign_group_splits(
             raise ValueError(f"Conflicting labels for ALeRCE OID {oid}")
         labels_by_oid[oid] = label
         rows_by_oid[oid] = row
-    if not benchmark_oids.issubset(labels_by_oid):
-        missing = sorted(benchmark_oids - set(labels_by_oid))
-        raise ValueError(f"Frozen benchmark OIDs missing from ALeRCE labelled set: {missing[:5]}")
+    # The frozen v0.2 benchmark is a separate immutable dataset. It is not
+    # required to appear in the ALeRCE labelled subset. Exclude only exact OID
+    # overlaps from development; record absent benchmark OIDs explicitly.
+    benchmark_present = set(labels_by_oid).intersection(benchmark_oids)
+    benchmark_missing = set(benchmark_oids).difference(labels_by_oid)
 
     group_by_oid, excluded = build_group_keys(rows, numeric_reconciliation)
     groups: dict[str, dict] = {}
@@ -139,7 +141,7 @@ def assign_group_splits(
             group["label"] = None
 
     conflict_groups = {key for key, value in groups.items() if value["label"] is None}
-    benchmark_groups = {group_by_oid[oid] for oid in benchmark_oids if oid in group_by_oid}
+    benchmark_groups = {group_by_oid[oid] for oid in benchmark_present if oid in group_by_oid}
     split_by_group: dict[str, str] = {}
     assignments: list[dict] = []
 
@@ -192,8 +194,8 @@ def assign_group_splits(
 
     oid_split: dict[str, str] = {}
     for oid in labels_by_oid:
-        if oid in benchmark_oids:
-            oid_split[oid] = "benchmark_holdout"
+        if oid in benchmark_present:
+            oid_split[oid] = "excluded_benchmark_overlap"
         elif oid in excluded:
             oid_split[oid] = "excluded_unresolved_identifier"
         else:
@@ -219,6 +221,9 @@ def assign_group_splits(
         "labelled_oids": len(labels_by_oid),
         "unique_source_groups": len(groups),
         "benchmark_oids": len(benchmark_oids),
+        "benchmark_oids_present_in_source_labels": len(benchmark_present),
+        "benchmark_oids_absent_from_source_labels": len(benchmark_missing),
+        "benchmark_absent_oids_sha256": sha256_text("\n".join(sorted(benchmark_missing))),
         "benchmark_groups_excluded_from_development": len(benchmark_groups),
         "conflicting_groups_excluded": len(conflict_groups),
         "unresolved_numeric_oids_excluded": sum(v == "UNRESOLVED_SOURCE_NATIVE_NUMERIC_ID" for v in excluded.values()),
@@ -232,6 +237,15 @@ def assign_group_splits(
         "summary": summary,
         "group_by_oid": group_by_oid,
         "exclusion_reasons": excluded,
+        "benchmark_overlap_audit": {
+            "benchmark_objects": len(benchmark_oids),
+            "present_in_alerce_labelled_set": len(benchmark_present),
+            "absent_from_alerce_labelled_set": len(benchmark_missing),
+            "present_oids": sorted(benchmark_present),
+            "absent_oids": sorted(benchmark_missing),
+            "overlap_groups_excluded": len(benchmark_groups),
+            "note": "The frozen v0.2 benchmark remains separate and unchanged; only exact OID overlaps are excluded from this ALeRCE development cohort.",
+        },
     }
 
 
@@ -315,11 +329,9 @@ def main() -> int:
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     split_files = {}
-    for split in ["train", "validation", "test", "benchmark_holdout"]:
+    for split in ["train", "validation", "test"]:
         subset = merged[merged["split"] == split].copy()
-        if split == "benchmark_holdout" and set(subset["oid"]) != benchmark_oids:
-            raise ValueError("Benchmark holdout does not exactly match the frozen 150-object set")
-        if split in {"train", "validation", "test"} and set(subset["oid"]) & benchmark_oids:
+        if set(subset["oid"]) & benchmark_oids:
             raise ValueError("Benchmark leakage into development split")
         for schema_name, features in [("142_ztf_candidate", ztf_features), ("152_alerce_reconstructed", model_features)]:
             out_path = args.output_dir / f"{split}_{schema_name}.parquet"
@@ -331,6 +343,11 @@ def main() -> int:
                 "size_bytes": out_path.stat().st_size,
             }
 
+    benchmark_audit_path = args.output_dir / "benchmark_overlap_audit.json"
+    benchmark_audit_path.write_text(
+        json.dumps(details["benchmark_overlap_audit"], indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
     assignment_path = args.output_dir / "group_assignments.csv"
     pd.DataFrame(assignments).to_csv(assignment_path, index=False)
     exclusion_path = args.output_dir / "exclusion_ledger.csv"
@@ -350,7 +367,7 @@ def main() -> int:
         split: dict(sorted(Counter(
             merged.loc[merged["split"] == split, "classALeRCE"].astype(str)
         ).items()))
-        for split in ["train", "validation", "test", "benchmark_holdout"]
+        for split in ["train", "validation", "test"]
     }
     group_counts = {
         split: dict(sorted(Counter(
@@ -388,6 +405,10 @@ def main() -> int:
             "benchmark_oids_excluded_from_development": True,
             "all_known_benchmark_source_groups_excluded": True,
             "benchmark_objects": 150,
+            "benchmark_oids_present_in_alerce_labelled_set": details["summary"]["benchmark_oids_present_in_source_labels"],
+            "benchmark_oids_absent_from_alerce_labelled_set": details["summary"]["benchmark_oids_absent_from_source_labels"],
+            "benchmark_overlap_audit": details["benchmark_overlap_audit"],
+            "benchmark_holdout": "The frozen v0.2 benchmark remains a separate unchanged artifact; it is not reconstructed from the ALeRCE labelled subset.",
             "benchmark_class_counts": dict(sorted(Counter(benchmark["class"].astype(str)).items())),
         },
         "identity_and_split": {
@@ -418,6 +439,7 @@ def main() -> int:
         "artifacts": split_files,
         "group_assignments_sha256": sha256_file(assignment_path),
         "exclusion_ledger_sha256": sha256_file(exclusion_path),
+        "benchmark_overlap_audit_sha256": sha256_file(benchmark_audit_path),
         "training_approval": "EXPERIMENTAL_WEAK_LABEL_TRAINING_ONLY_OWNER_AUTHORIZED_2026-12-21",
         "independent_evaluation_approval": "NOT_GRANTED",
         "scientific_limitations": [
