@@ -9,10 +9,10 @@ and arcsec for returned separations and covariance.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import Enum
 from math import cos, exp, isfinite, pi, radians, sqrt
-from typing import Iterable
 
 
 class AssociationDecision(str, Enum):
