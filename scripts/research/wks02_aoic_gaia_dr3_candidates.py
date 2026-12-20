@@ -13,7 +13,9 @@ import hashlib
 import json
 from datetime import UTC, datetime
 from math import asin, cos, radians, sin, sqrt
+import time
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
@@ -200,8 +202,15 @@ def assign_candidates(
     return output
 
 
-def fetch_gaia_votable(query: str, timeout_seconds: int = 240) -> bytes:
-    """Submit a bounded Gaia TAP query with machine-readable overflow status."""
+def fetch_gaia_votable(
+    query: str, timeout_seconds: int = 240, max_attempts: int = 3
+) -> bytes:
+    """Submit a bounded read-only TAP query with limited transient-error retries."""
+    if timeout_seconds <= 0:
+        raise ValueError("timeout_seconds must be positive.")
+    if max_attempts < 1:
+        raise ValueError("max_attempts must be at least one.")
+
     body = urlencode(
         {
             "REQUEST": "doQuery",
@@ -221,11 +230,29 @@ def fetch_gaia_votable(query: str, timeout_seconds: int = 240) -> bytes:
         },
         method="POST",
     )
-    with urlopen(request, timeout=timeout_seconds) as response:
-        payload = response.read(GAIA_MAX_RESPONSE_BYTES + 1)
-    if len(payload) > GAIA_MAX_RESPONSE_BYTES:
-        raise ValueError("Gaia TAP response exceeds the 25 MiB safety limit.")
-    return payload
+    retryable_statuses = {408, 429, 500, 502, 503, 504}
+    for attempt in range(max_attempts):
+        try:
+            with urlopen(request, timeout=timeout_seconds) as response:
+                payload = response.read(GAIA_MAX_RESPONSE_BYTES + 1)
+            if len(payload) > GAIA_MAX_RESPONSE_BYTES:
+                raise ValueError("Gaia TAP response exceeds the 25 MiB safety limit.")
+            return payload
+        except HTTPError as exc:
+            if exc.code not in retryable_statuses or attempt + 1 >= max_attempts:
+                raise
+            retry_after = exc.headers.get("Retry-After") if exc.headers else None
+            try:
+                delay = min(30.0, max(0.0, float(retry_after))) if retry_after else 2**attempt
+            except ValueError:
+                delay = 2**attempt
+            time.sleep(delay)
+        except (URLError, TimeoutError):
+            if attempt + 1 >= max_attempts:
+                raise
+            time.sleep(min(30, 2**attempt))
+
+    raise RuntimeError("Gaia TAP request exhausted retries without a response.")
 
 
 def run(
