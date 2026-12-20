@@ -38,65 +38,36 @@
   "measurement": {
     "metrics": {
       "correctness": {
+        "before": 0.779737,
+        "after": 0.787105,
+        "unit": "macro_f1",
         "status": "MEASURED",
-        "reason": "Three-seed XGBoost and LightGBM test metrics were verified from the downloaded seed-42, seed-43 and seed-44 artifacts. The observed performance is descriptive for this single fixed catalogue-labelled test split; it is not an acceptance PASS or independent scientific truth."
+        "reason": "Seed-42 macro-F1 versus the mean across seeds 42, 43 and 44 on the same fixed test split. This is a three-seed summary, not a claim of improvement or independent scientific accuracy."
       },
       "reproducibility": {
+        "before": 1,
+        "after": 3,
+        "unit": "completed_model_seeds",
         "status": "MEASURED_WITHIN_FIXED_SPLIT",
-        "reason": "All three model seeds used the same pinned source revision, manifest hash, feature schema hash, curated cohort counts and validation-role hashes. This measures seed sensitivity on one fixed split only. It does not measure source, survey or population reproducibility."
+        "reason": "One model seed was completed in the first experiment; three seeds are now complete on the same fixed source revision, split and validation-role hashes. This does not measure source or survey reproducibility."
       },
       "scientific_validity": {
-        "status": "BLOCKED",
-        "reason": "Three-seed stability on the same StarEmbed catalogue split does not resolve source-generation lineage, upstream rights, catalogue-label limitations or independent cross-survey validation."
+        "status": "NOT_MEASURED",
+        "reason": "No independent cross-survey evaluation or independently verified astrophysical truth is available. The experiment remains scientifically blocked."
       },
       "coverage": {
+        "before": 0.905067,
+        "after": 0.903322,
+        "unit": "XGBoost_marginal_conformal_coverage_alpha_0.1",
         "status": "MEASURED_WITH_CLASSWISE_FAILURE",
-        "reason": "Marginal split-conformal coverage is near nominal across the three seeds. RRd class-conditional coverage remains severely low. Do not claim class-conditional coverage or a successful coverage guarantee for each class."
+        "reason": "Seed-42 marginal coverage versus the mean across three seeds. RRd class-conditional coverage remains severely low; marginal coverage must not be presented as class-wise coverage."
       },
       "reliability": {
-        "status": "BLOCKED",
-        "reason": "OOD discrimination remains weak. In addition, the seed-43/44 workflow jobs returned non-zero after successfully producing and uploading model artifacts because a post-run assertion expected the wrong status string. The assertion is corrected in the PR head but that corrected workflow has not been rerun."
-      },
-      "metrics_detail": {
-        "artifact_integrity_verification": {
-          "verified_utc": "2026-12-17",
-          "method": "Downloaded the three GitHub Actions artifact ZIPs and independently recalculated SHA-256. Parsed run_manifest.json from each ZIP and checked model_seed, status, dataset revision, feature count and cohort counts.",
-          "artifacts": [
-            {
-              "seed": 42,
-              "run_id": 47550493219,
-              "artifact_id": 15945303762,
-              "sha256": "b0f8e5affbe65387b33fe269f0c6403e54c3be81403d0980c666696001028b39",
-              "verified_model_seed": 42,
-              "status": "EXPERIMENTAL_MODEL_RUN_COMPLETE"
-            },
-            {
-              "seed": 43,
-              "run_id": 47552155565,
-              "artifact_id": 15946760478,
-              "sha256": "4453070d95b428b60a034a8aeb43b54b5958c34e089e1378e8c7bb1f8be39410",
-              "verified_model_seed": 43,
-              "status": "EXPERIMENTAL_MODEL_RUN_COMPLETE"
-            },
-            {
-              "seed": 44,
-              "run_id": 47552155565,
-              "artifact_id": 15946351980,
-              "sha256": "b827f3c921bb84860b97995d293078bb590c7e6e4e95416c3c9ecf188a8cae89",
-              "verified_model_seed": 44,
-              "status": "EXPERIMENTAL_MODEL_RUN_COMPLETE"
-            }
-          ],
-          "common_dataset_revision": "33046797fb619f93a991aa4e38a9dc36f27e2d24",
-          "common_feature_count": 52,
-          "common_cohort_counts": {
-            "train": 27996,
-            "validation": 3967,
-            "test": 7953,
-            "anom": 1039
-          }
-        },
-        "multi_seed_workflow_status": "Seed-43 and seed-44 training completed and artifacts uploaded. The workflow jobs returned non-zero only at a post-run assertion because the assertion expected EXPERIMENTAL_NOT_PRODUCTION while the produced manifests correctly stated EXPERIMENTAL_MODEL_RUN_COMPLETE. The assertion was corrected in the current PR head; the corrected workflow has not been rerun."
+        "before": 0.627716,
+        "after": 0.634398,
+        "unit": "IsolationForest_OOD_ROC_AUC",
+        "status": "MEASURED_WEAK",
+        "reason": "Seed-42 OOD ROC-AUC versus the three-seed mean. Discrimination remains weak and does not establish reliable astrophysical anomaly detection."
       }
     },
     "metrics_detail": {
