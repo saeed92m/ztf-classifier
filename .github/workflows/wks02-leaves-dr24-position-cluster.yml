@@ -1,0 +1,61 @@
+name: WKS-02 LEAVES DR24 Position Cluster Audit
+
+on:
+  push:
+    branches:
+      - "ci/heavy/wks02/leaves-dr24-cluster-20261221"
+    paths:
+      - ".github/workflows/wks02-leaves-dr24-position-cluster.yml"
+      - "scripts/research/cluster_wks02_leaves_dr24_candidates.py"
+      - "tests/research/test_leaves_position_clusters.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact branch
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11.18"
+
+      - name: Install pinned analysis dependencies
+        run: |
+          python -m pip install --disable-pip-version-check -r requirements/alerce-wks02-audit.lock
+          python -m pip check
+
+      - name: Test positional clustering
+        run: |
+          python -m pytest -q tests/research/test_leaves_position_clusters.py
+
+      - name: Download prior DR24 evidence artifact
+        uses: actions/download-artifact@v6
+        with:
+          name: wks02-leaves-dr24-lightcurve-evidence
+          run-id: 50692877461
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/leaves-evidence
+
+      - name: Build position-cluster audit
+        run: |
+          python scripts/research/cluster_wks02_leaves_dr24_candidates.py \
+            --input-dir "${{ runner.temp }}/leaves-evidence" \
+            --output-dir reports/wks02_leaves_dr24_position_cluster \
+            --cluster-threshold-arcsec 0.20
+
+      - name: Upload cluster evidence
+        uses: actions/upload-artifact@v6
+        with:
+          name: wks02-leaves-dr24-position-cluster
+          path: reports/wks02_leaves_dr24_position_cluster/
+          if-no-files-found: error
+          retention-days: 90
