@@ -204,6 +204,38 @@ Required actions:
 4. Report agreement and disagreement, not ground-truth accuracy.
 5. Do not train on reference predictions unless a separate weak-supervision experiment is approved and independently evaluated.
 
+#### Option E — Gaia DR4 supervised variability catalogue
+
+Potential value:
+- Official Gaia DR4 was released on 2026-12-02 and covers 66 months of observations from 2014-07-25 to 2020-01-20.
+- Its variability release reports 27 million classified stars grouped into 36 published best classes, derived from a larger set of 48 trained variability classes.
+- The Gaia DR4 supervised-classification paper documents the training, validation, feature construction and class taxonomy.
+- The classifier input is Gaia photometric time series, mean spectrophotometry and astrometry. This is a separate survey/instrument input path from ZTF photometry and may support a bounded cross-survey weak-label study.
+- ESA DR4 usage instructions state that Gaia data are open and free to use with the required ESA/Gaia/DPAC credit.
+
+Limits:
+- Gaia DR4 training labels are drawn from cross-matches to literature catalogues; they inherit catalogue selection bias, contradictory labels and misclassification.
+- Previous Gaia data releases are included in the literature cross-match. Gaia outputs are not independent spectroscopic truth.
+- The paper reports that no separate independent validation set was available after model selection, and notes overconfident scores for some classes.
+- Gaia uses 158 Gaia-specific features. These are not the frozen ZTF v0.2.0 42-feature schema or the experimental DR24 56-slot schema.
+- The Gaia taxonomy differs from the frozen project taxonomy. A versioned class crosswalk is required.
+- The Gaia observation window overlaps only part of the ZTF DR24 observing period; time overlap does not establish physical-source identity.
+
+Feasibility: **High as a public weak-label source candidate; not approved for model training or independent evaluation.**
+
+Required actions:
+1. Use the official ESA Gaia archive as the authoritative source. Pin exact DR4 table, release, query, timestamp, schema and file hashes.
+2. Keep the Gaia source paper's literature labels, Gaia classifier outputs and independent spectroscopic confirmations in separate fields.
+3. Build a deterministic ZTF DR24 cross-match sample with proper-motion propagation, coordinate uncertainties, nearest and second-nearest candidates, and an ambiguity ledger.
+4. Measure unmatched and ambiguous rates. Do not assume a fixed one-arcsecond radius proves identity.
+5. Preserve original Gaia class scores and apply the paper's documented calibration limitations.
+6. Recompute ZTF features from ZTF observations; never substitute Gaia feature values into the frozen ZTF feature contract.
+7. Approve an explicit class mapping and out-of-scope policy with the scientific reviewers.
+8. Keep Gaia classifier predictions out of the independent test set if they are used as training pseudo-labels.
+9. Record the required ESA/Gaia/DPAC acknowledgements and cite the release and supervised-classification papers.
+
+Current disposition: **PREQUALIFIED FOR A SMALL, READ-ONLY SOURCE AND CROSS-MATCH AUDIT; TRAINING_APPROVAL=NOT_GRANTED; INDEPENDENT_GROUND_TRUTH=NOT_ESTABLISHED.** See `docs/scientific/GAIA_DR4_LABEL_SOURCE_PREQUALIFICATION_2026-12-04.md`.
+
 ### 5.3 Recommended data portfolio
 
 Do not force one source to satisfy every scientific purpose.
@@ -613,3 +645,95 @@ Phase Beta owns the remaining engineering work required to make scientifically a
 The immediate critical path is source qualification, label provenance, source semantics, QC and feature validation. The original v0.2.0 production-artifact recovery is explicitly deferred until after Preview 6 under issue #282; it is not an Alpha acceptance prerequisite. WKS-05 requires a separately identified model trained only after an approved labelled cohort and experiment protocol exist.
 
 No training run, scientific PASS, release, merge or product-development GO is authorized by this document.
+
+
+## 24. Execution addendum — LightGBM and Preview 6 experiment engine (2026-12-04)
+
+A separate engineering foundation is under review in PR #367:
+
+- LightGBM is added as a second experimental model family. It does not replace XGBoost.
+- The frozen v0.2.0 XGBoost trainer and 42-feature contract remain unchanged.
+- The Preview 6 runner uses source-group-aware stratified folds, explicit class order, deterministic CPU settings and canonical SHA-256 checks for dataset content, feature schema, taxonomy and split assignments.
+- The runner accepts only a training/model-selection cohort. Calibration and independent-test manifests remain separate and are hash-referenced.
+- The training gate requires explicit cohort, rights, identity, taxonomy, split, calibration, independent-test and Project Owner approvals.
+- Synthetic fixtures test software behavior only. They are not astronomical training or validation data.
+- The current CI skip and warning causes are recorded in the associated think-tank review and cycle record. Two avoidable warnings have targeted, output-preserving fixes. Starlette/httpx2 and Astropy warnings remain under review.
+- The user-provided hardware context is recorded. The current CPU-only policy remains in force; no GPU or hosted GPU resource has been used.
+
+**Status:** implementation submitted for review; CI validation pending. WKS-05 remains BLOCKED. No astronomical model training is authorized until the cohort and experiment gates pass.
+
+
+## 25. Execution addendum — Preview 6 uncertainty and explainability primitives (2026-12-04)
+
+A separate engineering extension is under review in PR #367. It does not change the frozen v0.2.0 calibration, conformal, or inference paths.
+
+### WKS-06 — Calibration
+
+- Added a Preview 6 temperature-scaling primitive for an arbitrary declared class order.
+- Calibration state records model-content, ordered feature-schema, calibration dataset, sample-ID and prediction hashes.
+- The fitter requires a locked calibration split and rejects overlap with the supplied training and independent-test sample IDs.
+- The artifact records raw and calibrated log loss, multiclass Brier score and top-label ECE.
+- Applying the artifact checks model, feature-schema and class-order identity.
+
+**Evidence status:** software primitive and synthetic tests submitted; no astronomical model or calibration cohort has been approved or evaluated. WKS-06 remains NOT_VERIFIED.
+
+### WKS-07 — Abstention
+
+- Added a Preview 6 confidence-threshold policy.
+- Threshold selection uses a separately locked policy-selection cohort.
+- The selection routine rejects overlap with training, calibration and independent-test sample IDs.
+- The policy records the predeclared maximum risk and minimum coverage targets, observed selection-set coverage/risk, model hash, calibration artifact hash and feature-schema hash.
+- Inference abstains for low confidence or invalid scientific evidence.
+
+**Evidence status:** software primitive and synthetic tests submitted; no real-model coverage-risk curve or independent abstention evaluation exists. WKS-07 remains NOT_VERIFIED.
+
+### WKS-09 — Explainability
+
+- Added TreeSHAP evidence for XGBoost and LightGBM.
+- The implementation hashes the serialized tree ensemble and verifies the ordered feature-schema digest.
+- It checks the TreeSHAP reconstruction against raw model outputs and records the maximum absolute additivity error.
+- The evidence records sample IDs, class order, feature order and a canonical evidence hash.
+
+**Evidence status:** synthetic XGBoost and LightGBM tests submitted. No approved astronomical model has been explained. SHAP stability, class-wise interpretation and astrophysical review remain outstanding. WKS-09 remains NOT_VERIFIED.
+
+### Remaining scientific blockers
+
+- WKS-02: no approved rights-cleared and identity-qualified labelled cohort.
+- WKS-05: no astronomical training run is authorized.
+- WKS-06/07/09: code foundations only; no model-bound scientific evidence.
+- WKS-08: no independently evaluated OOD detector or astrophysical anomaly method.
+- WKS-10: no untouched independent astronomical test cohort or independent evaluation report.
+
+**Decision:** these additions are engineering progress only. They do not change the Phase Alpha exit decision. Phase Alpha remains OPEN. No synthetic result may be described as astronomical performance, and no training gate may be bypassed.
+
+
+## 26. Commercial data-rights audit — StarEmbed, Gaia DR4 and alternatives (2026-12-05)
+
+A public-source rights audit is recorded in `docs/scientific/STAR_EMBED_COMMERCIAL_RIGHTS_AUDIT_2026-12-05.md`.
+
+### StarEmbed
+
+- The StarEmbed GitHub `LICENSE` is MIT and its README scopes that statement to code.
+- The separate Hugging Face `StarEmbed/ZTF_40k` dataset card declares `license: mit`. This is a relevant uploader declaration, but it does not document the rights holder and licence chain for the embedded Catalina CSDR1 catalogue.
+- The Catalina VizieR record `J/ApJS/213/9` has no visible dataset-specific licence identifier. CDS legal terms require compliance with the user licence specific to each dataset. The generic CDS statement about public-information datasets does not identify which licence applies to this record.
+- The StarEmbed paper describes DR23, while the public data-preparation script points to a DR14 HATS source. The published split builder stratifies by class but does not group by physical source ID. The project audit has reported duplicate identifiers and split overlap.
+- **Decision:** `commercial_use=NOT_CLEARED`; `training_approval=NOT_GRANTED`. Do not use the StarEmbed composite for commercial training or redistribution. Rights, provenance and leakage are separate blockers.
+
+### Gaia DR4 correction
+
+A prior prequalification note described Gaia as open/free with attribution. The official ESA licence and archive terms have now been checked directly and supersede any implication that Gaia is cleared for commercial use:
+
+- Gaia data are distributed under **CC BY-NC 3.0 IGO**.
+- ESA requires a detailed prior authorisation/licence request before any commercial use, including use that directly or indirectly generates financial gain.
+- No ESA commercial authorisation is recorded.
+- **Decision:** Gaia DR4 and Gaia-derived labels are not approved for commercial model training or commercial product use. Keep Gaia classifier outputs as weak labels, not independent ground truth.
+
+### Rights-cleared auxiliary source
+
+DESI DR1 is explicitly released under CC BY 4.0, and the official DESI documentation expressly permits commercial use with attribution and acknowledgements. Its `STAR/GALAXY/QSO` spectroscopic labels do not map directly to the project's 15 variable/transient classes. It may support a bounded source-type diagnostic; it does not replace WKS-02 approval for the primary classifier.
+
+### ZTF public observations
+
+IRSA states that most public datasets have no usage restrictions. DR24 also contains private-survey products. Use only the public-survey portion and preserve release and product provenance. ZTF public observations can continue to support unlabelled acquisition, QC and feature validation; they do not supply supervised labels.
+
+**Updated Alpha disposition:** WKS-02 remains BLOCKED. WKS-05 remains BLOCKED. No training was performed. The source-rights audit does not close Phase Alpha.
