@@ -1,10 +1,10 @@
 from __future__ import annotations
 
+import unittest
 from email.message import Message
 from io import BytesIO
-from urllib.error import HTTPError
 from unittest.mock import patch
-import unittest
+from urllib.error import HTTPError
 
 
 from scripts.research.wks02_aoic_gaia_dr3_candidates import (
