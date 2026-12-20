@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "source-probe-redirect-policy-20261220",
+  "objective": "Reject unsafe source-probe redirects before urllib sends a request to an unintended host, downgrade target, user-info authority or nonstandard port.",
+  "scope": "Limit changes to source_probe.py, its focused regression tests and this lifecycle record. Preserve the existing source-probe allowlist, response-size cap, scientific interpretation and release criteria.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Stage 16 transport audit and current source_probe.py inspection",
+      "status": "VERIFIED",
+      "detail": "The source probe used urllib.request.urlopen, which could follow a redirect before the final URL check. The post-response check could reject the response only after the redirected request had already been sent."
+    },
+    {
+      "source": "Main revision 3880a20222ea8e449625b100f51f24d933c2c9c3",
+      "status": "VERIFIED",
+      "detail": "The existing source probe is a provenance operation. It does not create benchmark truth or satisfy the scientific release gate."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "fix/source-probe-redirect-policy-20261220",
+    "base_revision": "3880a20222ea8e449625b100f51f24d933c2c9c3",
+    "candidate_revision_before_cycle_record": "8a7a183c6eb2159e47f4a34070e45d8b0fdddcea",
+    "scientific_baseline": "v0.2.0 preserved; no model, dataset, taxonomy, class order, feature schema, threshold or scientific acceptance criterion changed.",
+    "raw_data_mutation": false,
+    "paid_resource_use": false
+  },
+  "expected_improvement": [
+    "Validate redirect targets before following them.",
+    "Allow only HTTPS redirects to the configured hostname on the default HTTPS port.",
+    "Reject cross-host redirects, HTTPS-to-HTTP downgrade, URL user-info and nonstandard ports.",
+    "Keep the final-response URL check as defense in depth.",
+    "Add offline regression tests for safe and unsafe redirect cases."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The exact-head full test suite did not run because the cumulative lifecycle gate stopped the CI job."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "No production source-probe execution or TLS endpoint integration test was performed."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "No scientific cohort or benchmark coverage is affected or measured."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "No dataset or scientific result was recomputed."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "No scientific method, model, data or acceptance threshold is changed."
+      }
+    },
+    "trade_off": "Redirects to other hosts are rejected, even when a remote service might use them for legitimate content delivery. This is a deliberate restrictive policy for the fixed source-probe allowlist."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "candidate_revision": "8a7a183c6eb2159e47f4a34070e45d8b0fdddcea",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Exact-head Format Check passed in CI run 50566348593.",
+      "Exact-head Lint passed in CI run 50566348593.",
+      "Exact-head CodeQL passed in run 50566348550.",
+      "Exact-head Product Scope Audit passed in run 50566348586.",
+      "Scientific Validation contract job passed in run 50566348533; source-backed provenance and live DR24/ALeRCE jobs were skipped.",
+      "The Cumulative Lifecycle Gate initially failed because this meaningful PR change did not yet include a machine-readable cycle record. The full test suite, runtime smoke, package build and dependency audit were skipped as a result.",
+      "No live source probe, DR24 acquisition, model training, scientific validation, release or tag was performed."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "urllib's default redirect handler could follow a redirect before the application checked the final URL.",
+      "The initial implementation therefore did not reject an unsafe redirect target before the redirected request was sent."
+    ],
+    "correction": "Use a custom HTTPRedirectHandler that validates the redirect target before delegating to the standard redirect implementation. Retain the final URL validation after the response."
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "A post-response URL check does not prevent a request from being sent to an unsafe redirect target.",
+      "Redirect policy must be enforced in the redirect handler before the follow-up request is created.",
+      "Source reachability remains provenance evidence only and must not be interpreted as benchmark validation."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "evidence": [
+      "Focused regression tests were added for cross-host redirects, HTTPS downgrade, same-host HTTPS redirects, user-info, nonstandard ports and invalid initial URLs.",
+      "Format Check, Lint, CodeQL and Product Scope Audit passed on the recorded candidate revision."
+    ],
+    "open_blockers": [
+      "Re-run exact-head CI after adding this lifecycle record.",
+      "Verify the full test suite, runtime smoke, package build and dependency audit on the resulting exact head.",
+      "Do not infer production transport safety from offline redirect-handler tests."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Do not merge or mark the PR ready until exact-head CI passes.",
+    "Do not treat this narrow security fix as completion of Issue #414 or Preview 6 scientific validation.",
+    "Do not run live DR24 acquisition or a live source probe as part of this change.",
+    "Keep v0.2.0, Preview 5.5 UI and all scientific acceptance criteria unchanged.",
+    "Do not merge, tag or release without explicit authorization."
+  ]
+}
