@@ -111,6 +111,30 @@ def test_source_probe_fetch_allows_same_host_https_redirect():
     assert redirected.full_url == "https://irsa.ipac.caltech.edu/new-path"
 
 
-def test_source_probe_fetch_rejects_invalid_initial_url():
+@pytest.mark.parametrize(
+    "target_url",
+    [
+        "https://user@irsa.ipac.caltech.edu/data",
+        "https://irsa.ipac.caltech.edu:8443/data",
+    ],
+)
+def test_source_probe_fetch_rejects_unsafe_redirect_authority(target_url):
+    from urllib.request import Request
+
+    handler = source_probe._SameHostHTTPSRedirectHandler("irsa.ipac.caltech.edu")
+    request = Request(PROBES["ztf_dr24_source_subset"])
+    with pytest.raises(ValueError, match="redirect"):
+        handler.redirect_request(request, None, 302, "Found", {}, target_url)
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://irsa.ipac.caltech.edu/data",
+        "https://user@irsa.ipac.caltech.edu/data",
+        "https://irsa.ipac.caltech.edu:8443/data",
+    ],
+)
+def test_source_probe_fetch_rejects_invalid_initial_url(url):
     with pytest.raises(ValueError, match="configured HTTPS URL"):
-        source_probe.fetch("http://irsa.ipac.caltech.edu/data")
+        source_probe.fetch(url)
