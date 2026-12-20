@@ -15,8 +15,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
-
-from scripts.research.wks02_leaves_dr24_match import angular_separation_arcsec
+from math import asin, cos, radians, sin, sqrt
 
 GAIA_TAP_SYNC = "https://gea.esac.esa.int/tap-server/tap/sync"
 GAIA_COLUMNS = (
@@ -24,6 +23,19 @@ GAIA_COLUMNS = (
     "pmra_error, pmdec_error, parallax, parallax_error, ruwe, "
     "phot_g_mean_mag, duplicated_source, astrometric_params_solved"
 )
+
+
+def angular_separation_arcsec(ra1: float, dec1: float, ra2: float, dec2: float) -> float:
+    """Return great-circle separation in arcseconds."""
+    dra = radians((ra2 - ra1 + 180.0) % 360.0 - 180.0)
+    ddec = radians(dec2 - dec1)
+    dec1_rad = radians(dec1)
+    dec2_rad = radians(dec2)
+    value = (
+        sin(ddec / 2.0) ** 2
+        + cos(dec1_rad) * cos(dec2_rad) * sin(dra / 2.0) ** 2
+    )
+    return 2.0 * asin(sqrt(min(1.0, max(0.0, value)))) * 206264.80624709636
 
 
 def build_adql_query(
