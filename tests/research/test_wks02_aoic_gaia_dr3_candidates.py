@@ -5,7 +5,7 @@ import unittest
 from scripts.research.wks02_aoic_gaia_dr3_candidates import (
     assign_candidates,
     build_adql_query,
-    parse_gaia_csv,
+    parse_gaia_votable,
 )
 
 
@@ -24,14 +24,49 @@ class GaiaQueryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_adql_query([(0.0, 0.0)], 61.0)
 
-    def test_parses_gaia_csv(self) -> None:
-        rows = parse_gaia_csv(b"source_id,ra,dec,pmra\n123,12.5,-4.25,10.0\n")
+    def test_parses_gaia_votable_and_status(self) -> None:
+        payload = b"""<?xml version="1.0"?>
+        <VOTABLE xmlns="http://www.ivoa.net/xml/VOTable/v1.3">
+          <RESOURCE type="results">
+            <INFO name="QUERY_STATUS" value="OK">OK</INFO>
+            <TABLE>
+              <FIELD name="source_id" datatype="long"/>
+              <FIELD name="ra" datatype="double"/>
+              <FIELD name="dec" datatype="double"/>
+              <FIELD name="pmra" datatype="double"/>
+              <DATA><TABLEDATA>
+                <TR><TD>123</TD><TD>12.5</TD><TD>-4.25</TD><TD>10.0</TD></TR>
+              </TABLEDATA></DATA>
+            </TABLE>
+          </RESOURCE>
+        </VOTABLE>"""
+        rows = parse_gaia_votable(payload)
         self.assertEqual(rows[0]["source_id"], "123")
         self.assertEqual(rows[0]["pmra"], "10.0")
 
-    def test_rejects_unexpected_csv(self) -> None:
+    def test_rejects_gaia_votable_overflow(self) -> None:
+        payload = b"""<VOTABLE><RESOURCE type="results">
+          <INFO name="QUERY_STATUS" value="OK"/>
+          <TABLE><FIELD name="source_id" datatype="long"/>
+            <DATA><TABLEDATA><TR><TD>123</TD></TR></TABLEDATA></DATA>
+          </TABLE>
+          <INFO name="QUERY_STATUS" value="OVERFLOW"/>
+        </RESOURCE></VOTABLE>"""
+        with self.assertRaisesRegex(ValueError, "OVERFLOW"):
+            parse_gaia_votable(payload)
+
+    def test_rejects_missing_gaia_query_status(self) -> None:
+        payload = b"""<VOTABLE><RESOURCE type="results">
+          <TABLE><FIELD name="source_id" datatype="long"/>
+            <DATA><TABLEDATA><TR><TD>123</TD></TR></TABLEDATA></DATA>
+          </TABLE>
+        </RESOURCE></VOTABLE>"""
+        with self.assertRaisesRegex(ValueError, "QUERY_STATUS"):
+            parse_gaia_votable(payload)
+
+    def test_rejects_unexpected_gaia_votable(self) -> None:
         with self.assertRaises(ValueError):
-            parse_gaia_csv(b"error\nno results\n")
+            parse_gaia_votable(b"error\\nno results\\n")
 
     def test_preserves_all_candidates_and_source_mapping(self) -> None:
         sample = [
