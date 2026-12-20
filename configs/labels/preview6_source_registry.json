@@ -3,7 +3,7 @@
   "registry_id": "preview6_label_source_registry",
   "status": "candidate_inventory_only",
   "generated_for": "AP-02-140503 WKS-02",
-  "as_of": "2026-12-19",
+  "as_of": "2026-12-20",
   "policy_document": "docs/acceptance/PREVIEW6_MULTI_SOURCE_LABEL_DATA_ARCHITECTURE_2026-12-19.md",
   "baseline_taxonomy": {
     "id": "final_feature_set_v0.2_taxonomy",
@@ -47,19 +47,75 @@
       "id": "scope_ztf_source_classification",
       "name": "ZTF Source Classification Project (SCoPe)",
       "role": [
-        "curated_training_candidate",
-        "benchmark_candidate"
+        "curated_training_candidate"
       ],
-      "label_status": "human_reviewed_multilabel_training_assertions_mixed_catalogue_and_seed_origin",
-      "scientific_status": "metadata_reviewed_content_and_group_split_audit_required",
+      "label_status": "mixed_catalogue_seed_and_human_review_multilabel_scores_no_per_assertion_provenance",
+      "scientific_status": "content_audited_published_split_not_group_safe_identity_and_label_crosswalk_pending",
       "rights_status": "zenodo_cc_by_4_0_record_verified_upstream_component_rights_review_pending",
       "cohort_eligible": false,
-      "notes": "The paper reports 85,136 source objects with 170,632 associated ZTF DR16 light curves. The training set began with existing source catalogues plus seed manual classifications, then active-learning human review using up/down votes and added labels; do not treat every assertion as independently spectroscopically confirmed. It uses ontological and phenomenological taxonomies with independent dichotomous classifiers, not one flat exclusive class set. The paper describes an 81/9/10 split over rows; physical-object split isolation is not demonstrated. The concept DOI 10.5281/zenodo.8410825 currently resolves to Zenodo record 20057104, version 1.1.2 (version DOI 10.5281/zenodo.20057104). training_set.parquet is listed as 436,156,804 bytes with MD5 d310d280134cd3f09e4ceab9799bf3a9; the record lists CC BY 4.0. File bytes and Parquet schema were not downloaded or independently verified. Keep cohort_eligible=false.",
+      "notes": "The pinned Zenodo record 20057104 version 1.1.2 was downloaded and independently verified: training_set.parquet is 436,156,804 bytes, MD5 d310d280134cd3f09e4ceab9799bf3a9 and SHA-256 f4b6f9468123df1929672f8bc3d83192a150f2d16623ea5f0ced6df1cbfc5bbf. The file has 170,632 rows, 247 columns, 53 numeric label fields, 170,632 unique ztf_id values and 80,074 unique obj_id groups. 61,445 obj_id groups have multiple light-curve rows (maximum 12); labels are constant within each obj_id group. At object level, 79,925 groups have at least one score >0.5, 56,682 have multiple scores >0.5, and 149 have none. The variable/non-variable scores are not exact complements for 237 groups. The paper-reported 85,136 source-object count differs from the 80,074 unique obj_id groups in the pinned file; reconcile the identifier definition or release difference before cohort approval. No split-membership field or per-assertion provenance field was found. Public SCoPe training code at commit 635412f5fb33394f8534a2821ba85721f6845f0f uses row-index train_test_split without obj_id grouping. Under an 81/9/10 row allocation, the measured group-size distribution gives an expected 23,525.439 groups (29.38% of all obj_id groups) spanning partitions; this is an expectation, not observed membership. Do not use the publisher split for independent evaluation. AllWISE has 4,958 shared external IDs spanning 16,133 obj_id groups (maximum 124); do not use AllWISE for automatic group merging. Gaia EDR3 and PS1 have 5 and 6 shared IDs respectively, each involving at most two obj_id groups; treat them as candidate links only. The source remains a supplementary weak-label candidate, not independent astrophysical truth. Keep cohort_eligible=false.",
       "references": [
         "https://doi.org/10.3847/1538-4365/ad33c6",
         "https://doi.org/10.5281/zenodo.8410825",
         "https://zenodo.org/records/20057104"
-      ]
+      ],
+      "independent_evaluation_eligible": false,
+      "file_audit": {
+        "zenodo_record": "20057104",
+        "version": "1.1.2",
+        "retrieved_at_utc": "2026-12-20T09:52:33.008472+00:00",
+        "bytes": 436156804,
+        "md5": "d310d280134cd3f09e4ceab9799bf3a9",
+        "sha256": "f4b6f9468123df1929672f8bc3d83192a150f2d16623ea5f0ced6df1cbfc5bbf",
+        "rows": 170632,
+        "columns": 247,
+        "label_fields": 53,
+        "unique_ztf_id": 170632,
+        "unique_obj_id": 80074,
+        "obj_id_groups_with_multiple_rows": 61445,
+        "max_rows_per_obj_id": 12,
+        "labels_constant_within_obj_id": true,
+        "objects_any_score_gt_0_5": 79925,
+        "objects_multiple_scores_gt_0_5": 56682,
+        "objects_no_score_gt_0_5": 149,
+        "variable_nonvariable_noncomplementary_groups": 237,
+        "paper_reported_source_objects": 85136,
+        "unresolved_source_count_difference": 5062,
+        "published_split": {
+          "method": "row-index train_test_split; no obj_id grouping",
+          "expected_groups_spanning_partitions": 23525.439,
+          "expected_fraction_all_obj_id_groups": 0.293796,
+          "status": "EXPECTED_NOT_OBSERVED",
+          "evaluation_eligible": false
+        },
+        "external_id_collisions": {
+          "allwise": {
+            "shared_ids": 4958,
+            "obj_id_groups": 16133,
+            "max_obj_ids_per_id": 124,
+            "automatic_grouping_allowed": false
+          },
+          "gaia_edr3": {
+            "shared_ids": 5,
+            "max_obj_ids_per_id": 2,
+            "automatic_grouping_allowed": false
+          },
+          "ps1_dr1": {
+            "shared_ids": 6,
+            "max_obj_ids_per_id": 2,
+            "automatic_grouping_allowed": false
+          }
+        },
+        "missing_evidence": [
+          "per-assertion provenance",
+          "published split membership",
+          "reviewed source-to-project taxonomy crosswalk",
+          "reconciliation of 85,136 paper-reported sources with 80,074 obj_id groups",
+          "cross-source identity and group-safe split manifest"
+        ],
+        "training_approval": "NOT_GRANTED",
+        "independent_evaluation_approval": "NOT_GRANTED"
+      }
     },
     {
       "id": "leaves_dr1",
@@ -212,6 +268,7 @@
     "Keep physical-object groups intact across all splits.",
     "Keep training, calibration and independent evaluation disjoint.",
     "Do not change the frozen 15-class taxonomy in this work.",
-    "CPVS reconstruction is out of Preview 6 scope."
+    "CPVS reconstruction is out of Preview 6 scope.",
+    "Do not use the SCoPe publisher row-level split for independent evaluation; construct and verify a physical-source-group split."
   ]
 }
