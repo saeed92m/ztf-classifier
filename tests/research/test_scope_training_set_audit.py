@@ -45,7 +45,9 @@ def test_scope_taxonomy_schema_contains_53_published_label_fields() -> None:
     assert result["missing_expected_label_fields"] == []
 
 
-def test_audit_groups_lightcurves_by_obj_id_and_profiles_multilabels(tmp_path: Path) -> None:
+def test_audit_groups_lightcurves_by_obj_id_and_profiles_multilabels(
+    tmp_path: Path,
+) -> None:
     path = tmp_path / "fixture.parquet"
     pq.write_table(
         pa.table(
@@ -73,16 +75,25 @@ def test_audit_groups_lightcurves_by_obj_id_and_profiles_multilabels(tmp_path: P
     assert identity["max_lightcurve_rows_per_obj_id"] == 2
     assert identity["distinct_filter_count_per_obj_id_histogram"] == {"1": 2, "2": 1}
     assert identity["obj_id_filter_pairs_with_multiple_rows"] == 0
-    assert identity["external_catalog_identity_graph"]["shared_external_ids_by_namespace"][
-        "Gaia_EDR3___id"
-    ]["shared_external_identifier_count"] == 1
+    assert (
+        identity["external_catalog_identity_graph"]["shared_external_ids_by_namespace"][
+            "Gaia_EDR3___id"
+        ]["shared_external_identifier_count"]
+        == 1
+    )
     assert result["label_value_profiles"]["variable"]["fractional_rows"] == 0
     assert result["label_value_profiles"]["YSO"]["fractional_rows"] == 2
-    assert result["label_value_profiles"]["variable"][
-        "objects_with_label_value_variation_across_lightcurves"
-    ] == 0
+    assert (
+        result["label_value_profiles"]["variable"][
+            "objects_with_label_value_variation_across_lightcurves"
+        ]
+        == 0
+    )
     assert result["published_split_audit"]["status"] == "NOT_MEASURABLE_FROM_PARQUET"
-    assert result["label_provenance"]["status"] == "NO_PER_ASSERTION_PROVENANCE_FIELD_DETECTED"
+    assert (
+        result["label_provenance"]["status"]
+        == "NO_PER_ASSERTION_PROVENANCE_FIELD_DETECTED"
+    )
 
 
 def test_audit_does_not_emit_raw_identifier_values(tmp_path: Path) -> None:
