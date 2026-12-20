@@ -101,5 +101,6 @@ jobs:
           path: |
             ${{ runner.temp }}/wks02/gaia/wks02_aoic_gaia_dr3_candidates.csv
             ${{ runner.temp }}/wks02/gaia/wks02_aoic_gaia_dr3_manifest.json
+            ${{ runner.temp }}/wks02/gaia/wks02_aoic_gaia_dr3_response.vot
           if-no-files-found: error
           retention-days: 14
