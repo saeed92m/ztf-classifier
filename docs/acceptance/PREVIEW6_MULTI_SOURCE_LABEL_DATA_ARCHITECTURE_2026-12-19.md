@@ -46,7 +46,7 @@ These entries distinguish active Preview 6 work from deferred portfolio candidat
 | Source | Candidate role | Useful coverage | Current limitation and required gate |
 |---|---|---|---|
 | ZTF DR24 / IRSA | Native observations; no labels | Project target light curves, native identifiers and photometry | Current project metadata probe has no label column. Keep raw DR24 separate from external catalogue light curves. |
-| SCoPe / ZTF Source Classification Project | Active qualification candidate; not approved | 85,136 source objects and 170,632 associated ZTF DR16 light curves; mixed catalogue/seed labels with active-learning human review | Two hierarchical taxonomies and independent dichotomous classifiers; not a flat exclusive 15-class set. The current concept DOI resolves to Zenodo record 20057104, version 1.1.2. It lists a 436,156,804-byte training Parquet, MD5 `d310d280134cd3f09e4ceab9799bf3a9` and CC BY 4.0. Exact bytes, schema, label lineage and object-group split isolation remain unverified. Never use SCoPe predictions as labels. |
+| SCoPe / ZTF Source Classification Project | Active qualification candidate; not approved | Pinned file audit: 170,632 rows, 247 columns, 53 label fields, 80,074 unique `obj_id` groups and 170,632 unique `ztf_id` rows. Labels are multi-label and constant within `obj_id`. | Exact file MD5 and SHA-256 verified. Paper-reported 85,136 sources differ from 80,074 `obj_id` groups; reconcile. No per-assertion provenance or split-membership field. Public training code splits rows without `obj_id` grouping; expected 23,525 groups (29.38%) cross partitions under 81/9/10. Do not use publisher split for independent evaluation. AllWISE IDs are many-to-one and not valid automatic group keys. Keep `cohort_eligible=false`. See `SCOPE_SOURCE_QUALIFICATION_2026-12-19.md` §11–12. |
 | LEAVES DR1 | Cross-survey variable-star candidate | Nine variable-star subclasses; ASAS-SN, Gaia DR3 and ZTF DR2 components; NADC record displays CC BY 4.0 | Existing project audit found 81 ASASSN-V cross-band label conflicts, 409 unparseable ASASSN-V designations, a 30-row discrepancy between the NADC stated total and audited CSV, and Gaia-derived records with separate CC BY-NC 3.0 IGO concerns. Rehash the exact current official download. The light curves are transformed and are not raw DR24. |
 | StarEmbed ZTF_40k | **DEFERRED — outside active Preview 6 scope** | Periodic-variable benchmark candidate; prior pinned snapshot audit exists | PR #338 records the Project Owner's scope reset excluding StarEmbed from active Preview 6 work. Do not acquire, extend or admit it unless the owner explicitly reopens this source. Historical duplicate/split and DR14/DR23 lineage findings remain unresolved. |
 | Gaia DR3 variability tables | LEAVES component-rights reference only; no separate acquisition | 24 published variability classes, classifier scores and class definitions | Review only the Gaia-derived LEAVES component under this active plan. Gaia@AIP records display CC BY-NC 3.0 IGO for relevant products. Classifier scores are not independent spectroscopic truth. |
@@ -62,7 +62,7 @@ These entries distinguish active Preview 6 work from deferred portfolio candidat
 Active WKS-02 source work is limited to:
 
 - **LEAVES DR1:** the only conditional labelled-source candidate previously approved for active WKS-02 investigation; continue the existing audit in PR #338 rather than duplicate it. Keep conflicting labels and unresolved Gaia component rights excluded.
-- **SCoPe:** a newly reviewed ZTF-specific candidate. Its metadata and paper-level semantics are recorded in `SCOPE_SOURCE_QUALIFICATION_2026-12-19.md`; file-level audit is still pending.
+- **SCoPe:** a newly reviewed ZTF-specific candidate. Its exact file is now downloaded and hash-verified. The file-level audit found 80,074 `obj_id` groups, 53 multi-label fields, no per-assertion provenance and a publisher row-level split that is not group-safe. Keep it outside the approved cohort until the source-count discrepancy, label crosswalk, rights and project-owned group split are resolved.
 - **ALeRCE:** retain the existing frozen archive audit in PR #388 as Weak/Reference only. It is not independent astrophysical ground truth.
 - **ZTF DR24:** observation source only; it does not supply labels by itself.
 - **ASAS-SN and Gaia:** retain only as upstream component provenance for the existing LEAVES audit. Do not start separate catalogue sweeps under this plan.
@@ -89,12 +89,28 @@ A source can be scientifically useful but not legally eligible for commercial us
 ### 4.3 Active review priority
 
 1. Complete the existing LEAVES source and label audit in PR #338; do not repeat its verified download or bounded DR24 candidate search.
-2. Perform a bounded file-level audit of the SCoPe training Parquet after its exact bytes can be acquired and hashed.
+2. Reconcile the SCoPe paper/file source-count difference, label-score semantics and external-ID collisions. Build a reviewed source-to-project crosswalk and a project-owned group-safe split. Do not use the publisher split for independent evaluation.
 3. Reconcile the existing ALeRCE audit in PR #388; keep it Weak/Reference only.
 4. Review Gaia and ASAS-SN rights only where they are components of LEAVES; do not launch separate bulk catalogue sweeps.
 5. Keep StarEmbed, OGLE, TNS, BTS and BTSbot deferred unless the Project Owner explicitly changes scope.
 
 Use metadata and bounded samples before large downloads. Any large acquisition requires a documented size, bandwidth, retry and storage budget.
+
+
+### 4.4 SCoPe exact-file audit update — 2026-12-20
+
+The exact Zenodo 20057104 v1.1.2 file was downloaded in a bounded workflow. The publisher MD5 was verified and SHA-256 was calculated. The raw Parquet file was removed before artifact upload and was not committed to Git.
+
+- File: 436,156,804 bytes; 170,632 rows; 247 columns; 53 numeric label fields.
+- IDs: 170,632 unique \`ztf_id\` values and 80,074 unique \`obj_id\` groups. The paper reports 85,136 source objects. Reconcile the 5,062-count difference before approval.
+- Multiplicity: 61,445 \`obj_id\` groups have multiple light-curve rows; maximum 12. All 53 label values are constant within each \`obj_id\` group.
+- Multi-label structure: 79,925 groups have at least one score greater than 0.5; 56,682 have multiple scores greater than 0.5; 149 have none.
+- Label semantics: \`variable\` and \`non-variable\` are not exact complements for 237 groups. Preserve original values and do not assume calibrated probabilities.
+- Provenance: no per-assertion provenance field and no published split-membership field were found.
+- External IDs: AllWISE has 4,958 shared IDs across 16,133 \`obj_id\` groups, with a maximum of 124 groups per ID. Do not use AllWISE for automatic physical-source grouping. Gaia EDR3 and PS1 collisions are candidate links only.
+- Split: the reviewed public SCoPe code uses row-index \`train_test_split\` operations without \`obj_id\` grouping. The expected number of \`obj_id\` groups spanning partitions is 23,525.439 (29.38% of all groups) under 81/9/10 row allocation. This is an expectation, not observed membership.
+
+**Decision:** SCoPe is a supplementary weak-label candidate, not independent truth. Its publisher split is not eligible for independent evaluation. \`cohort_eligible=false\` remains in the source registry.
 
 ## 5. Frozen target taxonomy
 
