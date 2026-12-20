@@ -103,15 +103,21 @@ def parse_asassn_v_identifier(source_id: str) -> tuple[float, float]:
     decs = float(match.group("decs"))
     sign = -1.0 if match.group("sign") == "-" else 1.0
 
-    if rah > 23 or ram > 59 or not 0.0 <= ras < 60.0:
+    # Catalogue designations are rounded to fixed precision. A seconds
+    # component of exactly 60.0 is a valid rounded boundary and must carry
+    # into the next minute rather than causing the whole source to be dropped.
+    if rah > 23 or ram > 59 or not 0.0 <= ras <= 60.0:
         raise ValueError(f"Invalid right ascension in {source_id!r}")
-    if decd > 90 or decm > 59 or not 0.0 <= decs < 60.0:
+    if decd > 90 or decm > 59 or not 0.0 <= decs <= 60.0:
         raise ValueError(f"Invalid declination in {source_id!r}")
-    if decd == 90 and (decm != 0 or decs != 0.0):
+
+    ra_total_seconds = (rah * 3600.0 + ram * 60.0 + ras) % 86400.0
+    dec_total_arcseconds = decd * 3600.0 + decm * 60.0 + decs
+    if dec_total_arcseconds > 90.0 * 3600.0:
         raise ValueError(f"Invalid polar declination in {source_id!r}")
 
-    ra_deg = 15.0 * (rah + ram / 60.0 + ras / 3600.0)
-    dec_deg = sign * (decd + decm / 60.0 + decs / 3600.0)
+    ra_deg = 15.0 * (ra_total_seconds / 3600.0)
+    dec_deg = sign * (dec_total_arcseconds / 3600.0)
     return ra_deg, dec_deg
 
 
@@ -129,15 +135,21 @@ def parse_ztfj_identifier(source_id: str) -> tuple[float, float]:
     decs = float(match.group("decs"))
     sign = -1.0 if match.group("sign") == "-" else 1.0
 
-    if rah > 23 or ram > 59 or not 0.0 <= ras < 60.0:
+    # Catalogue designations are rounded to fixed precision. A seconds
+    # component of exactly 60.0 is a valid rounded boundary and must carry
+    # into the next minute rather than causing the whole source to be dropped.
+    if rah > 23 or ram > 59 or not 0.0 <= ras <= 60.0:
         raise ValueError(f"Invalid right ascension in {source_id!r}")
-    if decd > 90 or decm > 59 or not 0.0 <= decs < 60.0:
+    if decd > 90 or decm > 59 or not 0.0 <= decs <= 60.0:
         raise ValueError(f"Invalid declination in {source_id!r}")
-    if decd == 90 and (decm != 0 or decs != 0.0):
+
+    ra_total_seconds = (rah * 3600.0 + ram * 60.0 + ras) % 86400.0
+    dec_total_arcseconds = decd * 3600.0 + decm * 60.0 + decs
+    if dec_total_arcseconds > 90.0 * 3600.0:
         raise ValueError(f"Invalid polar declination in {source_id!r}")
 
-    ra_deg = 15.0 * (rah + ram / 60.0 + ras / 3600.0)
-    dec_deg = sign * (decd + decm / 60.0 + decs / 3600.0)
+    ra_deg = 15.0 * (ra_total_seconds / 3600.0)
+    dec_deg = sign * (dec_total_arcseconds / 3600.0)
     return ra_deg, dec_deg
 
 
