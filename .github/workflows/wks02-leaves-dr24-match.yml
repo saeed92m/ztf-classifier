@@ -64,7 +64,10 @@ jobs:
           mkdir -p "$RUNNER_TEMP/wks02"
           output="$RUNNER_TEMP/wks02/LEAVES_labels_10classes.csv"
           if ! curl --fail --location --retry 2 --retry-all-errors \
-            --connect-timeout 20 --max-time 300 \
+            --connect-timeout 20 --max-time 300 --max-filesize 52428800 \
+            --user-agent "Mozilla/5.0 (compatible; ZTFClassifier-WKS02/1.0)" \
+            --header "Referer: https://nadc.china-vo.org/res/r100962/?lang=en" \
+            --header "Accept: text/csv,application/octet-stream,*/*" \
             --output "$output" "$SOURCE_URL"; then
             echo "download_status=FAILED" >> "$GITHUB_OUTPUT"
             exit 1
