@@ -17,12 +17,21 @@ from math import asin, cos, radians, sin, sqrt
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
+from xml.etree import ElementTree
 
 GAIA_TAP_SYNC = "https://gea.esac.esa.int/tap-server/tap/sync"
+GAIA_MAXREC = 50000
+GAIA_MAX_RESPONSE_BYTES = 25 * 1024 * 1024
 GAIA_COLUMNS = (
     "source_id, ra, dec, ra_error, dec_error, pmra, pmdec, "
     "pmra_error, pmdec_error, parallax, parallax_error, ruwe, "
-    "phot_g_mean_mag, duplicated_source, astrometric_params_solved"
+    "phot_g_mean_mag, duplicated_source, astrometric_params_solved, "
+    "ra_dec_corr, ra_parallax_corr, ra_pmra_corr, ra_pmdec_corr, "
+    "dec_parallax_corr, dec_pmra_corr, dec_pmdec_corr, "
+    "parallax_pmra_corr, parallax_pmdec_corr, pmra_pmdec_corr, "
+    "pseudocolour, pseudocolour_error, ra_pseudocolour_corr, "
+    "dec_pseudocolour_corr, parallax_pseudocolour_corr, "
+    "pmra_pseudocolour_corr, pmdec_pseudocolour_corr"
 )
 
 
@@ -58,18 +67,68 @@ def build_adql_query(positions: list[tuple[float, float]], radius_arcsec: float)
     )
 
 
-def parse_gaia_csv(payload: bytes) -> list[dict[str, str]]:
-    """Parse Gaia TAP CSV and reject malformed or unexpected response shapes."""
+def parse_gaia_votable(payload: bytes) -> list[dict[str, str]]:
+    """Parse Gaia TAP VOTable and fail closed on missing status or overflow."""
     try:
-        text = payload.decode("utf-8-sig")
-    except UnicodeDecodeError as exc:
-        raise ValueError("Gaia TAP response is not UTF-8 CSV.") from exc
-    reader = csv.DictReader(io.StringIO(text))
-    if not reader.fieldnames or "source_id" not in reader.fieldnames:
-        raise ValueError("Gaia TAP response has no source_id column.")
-    rows = list(reader)
-    if any(not row.get("source_id") for row in rows):
-        raise ValueError("Gaia TAP response contains a row without source_id.")
+        root = ElementTree.fromstring(payload)
+    except ElementTree.ParseError as exc:
+        raise ValueError("Gaia TAP response is not valid XML VOTable.") from exc
+
+    def local_name(element: ElementTree.Element) -> str:
+        return element.tag.rsplit("}", 1)[-1]
+
+    query_status = [
+        element.attrib.get("value", "").strip().upper()
+        for element in root.iter()
+        if local_name(element) == "INFO"
+        and element.attrib.get("name", "").strip().upper() == "QUERY_STATUS"
+    ]
+    if not query_status:
+        raise ValueError("Gaia TAP VOTable has no QUERY_STATUS metadata.")
+    if any(status != "OK" for status in query_status):
+        raise ValueError(
+            "Gaia TAP query did not complete cleanly: "
+            + ", ".join(query_status)
+        )
+
+    table = next(
+        (element for element in root.iter() if local_name(element) == "TABLE"),
+        None,
+    )
+    if table is None:
+        raise ValueError("Gaia TAP VOTable has no result TABLE.")
+    fields = [
+        element.attrib.get("name") or element.attrib.get("ID") or ""
+        for element in table
+        if local_name(element) == "FIELD"
+    ]
+    if not fields or "source_id" not in fields:
+        raise ValueError("Gaia TAP VOTable has no source_id field.")
+
+    tabledata = next(
+        (element for element in table.iter() if local_name(element) == "TABLEDATA"),
+        None,
+    )
+    if tabledata is None:
+        raise ValueError(
+            "Gaia TAP response is not TABLEDATA; refusing unsupported serialization."
+        )
+
+    rows: list[dict[str, str]] = []
+    for tr in tabledata:
+        if local_name(tr) != "TR":
+            continue
+        cells = [
+            cell.text or ""
+            for cell in tr
+            if local_name(cell) == "TD"
+        ]
+        if len(cells) != len(fields):
+            raise ValueError("Gaia TAP VOTable row has an unexpected field count.")
+        row = dict(zip(fields, cells, strict=True))
+        if not row.get("source_id"):
+            raise ValueError("Gaia TAP response contains a row without source_id.")
+        rows.append(row)
     return rows
 
 
@@ -114,20 +173,43 @@ def assign_candidates(
                         "gaia_astrometric_params_solved": row.get(
                             "astrometric_params_solved", ""
                         ),
+                        "gaia_ra_dec_corr": row.get("ra_dec_corr", ""),
+                        "gaia_ra_parallax_corr": row.get("ra_parallax_corr", ""),
+                        "gaia_ra_pmra_corr": row.get("ra_pmra_corr", ""),
+                        "gaia_ra_pmdec_corr": row.get("ra_pmdec_corr", ""),
+                        "gaia_dec_parallax_corr": row.get("dec_parallax_corr", ""),
+                        "gaia_dec_pmra_corr": row.get("dec_pmra_corr", ""),
+                        "gaia_dec_pmdec_corr": row.get("dec_pmdec_corr", ""),
+                        "gaia_parallax_pmra_corr": row.get("parallax_pmra_corr", ""),
+                        "gaia_parallax_pmdec_corr": row.get("parallax_pmdec_corr", ""),
+                        "gaia_pmra_pmdec_corr": row.get("pmra_pmdec_corr", ""),
+                        "gaia_pseudocolour": row.get("pseudocolour", ""),
+                        "gaia_pseudocolour_error": row.get("pseudocolour_error", ""),
+                        "gaia_ra_pseudocolour_corr": row.get("ra_pseudocolour_corr", ""),
+                        "gaia_dec_pseudocolour_corr": row.get("dec_pseudocolour_corr", ""),
+                        "gaia_parallax_pseudocolour_corr": row.get(
+                            "parallax_pseudocolour_corr", ""
+                        ),
+                        "gaia_pmra_pseudocolour_corr": row.get(
+                            "pmra_pseudocolour_corr", ""
+                        ),
+                        "gaia_pmdec_pseudocolour_corr": row.get(
+                            "pmdec_pseudocolour_corr", ""
+                        ),
                         "designation_to_gaia_separation_arcsec": f"{separation:.8f}",
                     }
                 )
     return output
 
 
-def fetch_gaia_csv(query: str, timeout_seconds: int = 240) -> bytes:
-    """Submit one bounded synchronous Gaia TAP query."""
+def fetch_gaia_votable(query: str, timeout_seconds: int = 240) -> bytes:
+    """Submit a bounded Gaia TAP query with machine-readable overflow status."""
     body = urlencode(
         {
             "REQUEST": "doQuery",
             "LANG": "ADQL",
-            "FORMAT": "csv",
-            "MAXREC": "50000",
+            "FORMAT": "votable_plain",
+            "MAXREC": str(GAIA_MAXREC),
             "QUERY": query,
         }
     ).encode("utf-8")
@@ -136,14 +218,14 @@ def fetch_gaia_csv(query: str, timeout_seconds: int = 240) -> bytes:
         data=body,
         headers={
             "Content-Type": "application/x-www-form-urlencoded",
-            "Accept": "text/csv",
-            "User-Agent": "ZTF-Classifier-WKS02-AOIC/0.1",
+            "Accept": "application/x-votable+xml",
+            "User-Agent": "ZTF-Classifier-WKS02-AOIC/0.2",
         },
         method="POST",
     )
     with urlopen(request, timeout=timeout_seconds) as response:
-        payload = response.read(25 * 1024 * 1024 + 1)
-    if len(payload) > 25 * 1024 * 1024:
+        payload = response.read(GAIA_MAX_RESPONSE_BYTES + 1)
+    if len(payload) > GAIA_MAX_RESPONSE_BYTES:
         raise ValueError("Gaia TAP response exceeds the 25 MiB safety limit.")
     return payload
 
@@ -162,11 +244,17 @@ def run(
 
     positions = [(float(item["ra_deg"]), float(item["dec_deg"])) for item in sample]
     query = build_adql_query(positions, radius_arcsec)
-    payload = fetch_gaia_csv(query)
-    gaia_rows = parse_gaia_csv(payload)
+    payload = fetch_gaia_votable(query)
+    gaia_rows = parse_gaia_votable(payload)
+    if len(gaia_rows) >= GAIA_MAXREC:
+        raise ValueError(
+            "Gaia TAP result reached MAXREC; completeness cannot be established."
+        )
     candidates = assign_candidates(sample, gaia_rows, radius_arcsec)
 
     output_dir.mkdir(parents=True, exist_ok=True)
+    response_path = output_dir / "wks02_aoic_gaia_dr3_response.vot"
+    response_path.write_bytes(payload)
     candidate_path = output_dir / "wks02_aoic_gaia_dr3_candidates.csv"
     fields = (
         list(candidates[0])
@@ -204,6 +292,15 @@ def run(
         "query_radius_arcsec": radius_arcsec,
         "query_sha256": query_hash,
         "response_sha256": response_hash,
+        "response_file": response_path.name,
+        "response_file_size_bytes": len(payload),
+        "response_file_sha256": response_hash,
+        "response_format": "votable_plain",
+        "query_status": "OK",
+        "maxrec": GAIA_MAXREC,
+        "overflow_detected": False,
+        "gaia_reference_epoch_jyear": 2016.0,
+        "source_designation_epoch_jyear": 2000.0,
         "gaia_rows_returned": len(gaia_rows),
         "candidate_associations": len(candidates),
         "sources_with_candidates": sum(value > 0 for value in per_source.values()),
