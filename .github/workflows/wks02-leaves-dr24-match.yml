@@ -24,7 +24,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: wks02-leaves-dr24-match-\${{ github.ref }}
+  group: wks02-leaves-dr24-match-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
