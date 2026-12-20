@@ -73,9 +73,14 @@ def build_group_keys(
     conservative split key, not a claim of physical identity.
     """
     recovered: dict[str, str] = {}
+    unresolved_tokens: set[tuple[str, str]] = set()
     for item in numeric_reconciliation.get("mappings", []):
+        source = str(item.get("source", "")).strip()
+        token = str(item.get("published_token", "")).strip()
         if item.get("resolution_status") == "RECOVERED":
             recovered[str(item["alerce_oid"])] = str(item["recovered_source_native_id"])
+        elif source in NUMERIC_SOURCES and token:
+            unresolved_tokens.add((source, token))
 
     group_by_oid: dict[str, str] = {}
     excluded: dict[str, str] = {}
@@ -88,10 +93,11 @@ def build_group_keys(
             continue
         if source in NUMERIC_SOURCES:
             native_id = recovered.get(oid)
-            if native_id is None:
+            if (source, token) in unresolved_tokens or native_id is None:
                 excluded[oid] = "UNRESOLVED_SOURCE_NATIVE_NUMERIC_ID"
-                continue
-            group_material = f"{source}\0{native_id}"
+                group_material = f"{source}\0UNRESOLVED\0{token}"
+            else:
+                group_material = f"{source}\0{native_id}"
         else:
             group_material = f"{source}\0{token}"
         group_by_oid[oid] = sha256_text(group_material)
@@ -139,9 +145,9 @@ def assign_group_splits(
 
     groups_by_class: dict[str, list[str]] = defaultdict(list)
     for group_hash, group in groups.items():
-        if group_hash in conflict_groups:
+        if group_hash in conflict_groups or group_hash in benchmark_groups:
             continue
-        if group_hash in benchmark_groups:
+        if any(oid in excluded for oid in group["oids"]):
             continue
         groups_by_class[group["label"]].append(group_hash)
 
@@ -172,6 +178,8 @@ def assign_group_splits(
             split = "excluded_conflicting_group_labels"
         elif group_hash in benchmark_groups:
             split = "excluded_benchmark_overlap"
+        elif any(oid in excluded for oid in group["oids"]):
+            split = "excluded_unresolved_identifier"
         else:
             split = split_by_group[group_hash]
         assignments.append({
@@ -184,10 +192,10 @@ def assign_group_splits(
 
     oid_split: dict[str, str] = {}
     for oid in labels_by_oid:
-        if oid in excluded:
-            oid_split[oid] = "excluded_unresolved_identifier"
-        elif oid in benchmark_oids:
+        if oid in benchmark_oids:
             oid_split[oid] = "benchmark_holdout"
+        elif oid in excluded:
+            oid_split[oid] = "excluded_unresolved_identifier"
         else:
             group_hash = group_by_oid.get(oid)
             if group_hash in conflict_groups:
