@@ -46,14 +46,14 @@ class AstrometricPropagationTests(unittest.TestCase):
 class CandidateScoringTests(unittest.TestCase):
     def setUp(self) -> None:
         self.source = AstrometricPosition(
-            ra_deg=10.0, dec_deg=20.0, epoch_jyear=2021.0,
+            ra_deg=10.0,
+            dec_deg=20.0,
+            epoch_jyear=2021.0,
             position_sigma_mas=50.0,
         )
 
     def test_empty_candidates_are_unmatched(self) -> None:
-        result = score_candidates(
-            self.source, [], target_epoch_jyear=2021.0
-        )
+        result = score_candidates(self.source, [], target_epoch_jyear=2021.0)
         self.assertEqual(result.decision, AssociationDecision.UNMATCHED)
         self.assertFalse(result.physical_identity_confirmed)
 
@@ -63,9 +63,7 @@ class CandidateScoringTests(unittest.TestCase):
             AstrometricPosition(10.0, 20.0, 2021.0, 50.0),
             local_density_per_arcsec2=1e-5,
         )
-        result = score_candidates(
-            self.source, [candidate], target_epoch_jyear=2021.0
-        )
+        result = score_candidates(self.source, [candidate], target_epoch_jyear=2021.0)
         self.assertEqual(result.decision, AssociationDecision.PROBABLE)
         self.assertGreater(result.candidates[0].posterior_probability, 0.99)
         self.assertFalse(result.physical_identity_confirmed)
@@ -79,9 +77,7 @@ class CandidateScoringTests(unittest.TestCase):
                 "b", AstrometricPosition(10.00001, 20.0, 2021.0, 100.0), 1e-3
             ),
         ]
-        result = score_candidates(
-            self.source, candidates, target_epoch_jyear=2021.0
-        )
+        result = score_candidates(self.source, candidates, target_epoch_jyear=2021.0)
         self.assertEqual(result.decision, AssociationDecision.AMBIGUOUS)
         self.assertEqual(len(result.candidates), 2)
 
@@ -97,7 +93,9 @@ class CandidateScoringTests(unittest.TestCase):
     def test_invalid_prior_is_rejected(self) -> None:
         with self.assertRaises(ValueError):
             score_candidates(
-                self.source, [], target_epoch_jyear=2021.0,
+                self.source,
+                [],
+                target_epoch_jyear=2021.0,
                 counterpart_prior=1.0,
             )
 
