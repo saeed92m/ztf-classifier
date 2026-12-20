@@ -30,6 +30,20 @@ class AsassnIdentifierTests(unittest.TestCase):
         self.assertEqual(ra, 0.0)
         self.assertEqual(dec, -90.0)
 
+    def test_normalize_rounded_sixty_second_components(self) -> None:
+        ra, dec = parse_asassn_v_identifier("ASASSN-V J123460.00+123460.0")
+        self.assertTrue(math.isclose(ra, 188.75, abs_tol=1e-12))
+        self.assertTrue(math.isclose(dec, 12.5833333333, abs_tol=1e-9))
+
+    def test_wrap_ra_and_carry_declination_at_pole(self) -> None:
+        ra, dec = parse_asassn_v_identifier("ASASSN-V J235960.00+895960.0")
+        self.assertEqual(ra, 0.0)
+        self.assertEqual(dec, 90.0)
+
+    def test_reject_declination_beyond_pole_after_carry(self) -> None:
+        with self.assertRaises(ValueError):
+            parse_asassn_v_identifier("ASASSN-V J123456.00+906000.1")
+
     def test_reject_invalid_identifier(self) -> None:
         with self.assertRaises(ValueError):
             parse_asassn_v_identifier("ASASSN-V J246099.00+910000.0")
@@ -45,6 +59,15 @@ class ZtfjIdentifierTests(unittest.TestCase):
         ra, dec = parse_ztfj_identifier("ZTFJ075434.64-183423.7")
         self.assertTrue(math.isclose(ra, 118.6443333333, abs_tol=1e-9))
         self.assertTrue(math.isclose(dec, -18.57325, abs_tol=1e-9))
+
+    def test_normalize_rounded_sixty_second_components(self) -> None:
+        ra, dec = parse_ztfj_identifier("ZTFJ123460.00+123460.0")
+        self.assertTrue(math.isclose(ra, 188.75, abs_tol=1e-12))
+        self.assertTrue(math.isclose(dec, 12.5833333333, abs_tol=1e-9))
+
+    def test_reject_declination_beyond_pole_after_carry(self) -> None:
+        with self.assertRaises(ValueError):
+            parse_ztfj_identifier("ZTFJ123456.00+906000.1")
 
     def test_reject_invalid_identifier(self) -> None:
         with self.assertRaises(ValueError):
