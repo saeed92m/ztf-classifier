@@ -66,10 +66,7 @@ def classify_columns(names: list[str]) -> dict[str, list[str]]:
         "split_candidates": sorted(splits),
         "band_candidates": sorted(bands),
         "provenance_candidates": sorted(provenance),
-        "unrecognized_published_label_fields": sorted(
-            name for name in names
-            if name in SCOPE_LABEL_COLUMNS and name not in labels
-        ),
+        "missing_expected_label_fields": sorted(set(SCOPE_LABEL_COLUMNS).difference(names)),
     }
 
 
@@ -219,6 +216,12 @@ def audit_parquet(path: Path) -> dict[str, Any]:
         dec_values = batch.column(names.index("dec")).to_pylist() if "dec" in names else [None] * batch.num_rows
         label_arrays = {name: batch.column(names.index(name)).to_pylist() for name in label_names}
         ext_arrays = {name: batch.column(names.index(name)).to_pylist() for name in ext_fields}
+        for id_name in candidates["identifier_candidates"]:
+            for value in batch.column(names.index(id_name)).to_pylist():
+                if value is not None:
+                    token = str(value)
+                    id_values[id_name].add(token)
+                    id_occurrences[id_name][token] += 1
 
         for row_index, obj_value in enumerate(obj_values):
             if obj_value is None:
