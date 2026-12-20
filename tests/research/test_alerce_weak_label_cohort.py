@@ -28,8 +28,17 @@ class ALeRCEWeakLabelCohortTests(unittest.TestCase):
     def test_benchmark_group_is_excluded_as_a_whole(self) -> None:
         mapping = {"mappings":[]}
         split, _, _ = assign_group_splits(self.rows, {"A1"}, mapping, seed="test")
-        self.assertEqual(split["A1"], "benchmark_holdout")
+        self.assertEqual(split["A1"], "excluded_benchmark_overlap")
         self.assertEqual(split["A2"], "excluded_benchmark_overlap")
+        self.assertEqual(details["summary"]["benchmark_oids_present_in_source_labels"], 1)
+
+    def test_absent_benchmark_oids_are_reported_without_failing(self) -> None:
+        mapping = {"mappings":[]}
+        split, _, details = assign_group_splits(self.rows, {"NOT_IN_ALERCE"}, mapping, seed="test")
+        self.assertNotIn("NOT_IN_ALERCE", split)
+        self.assertEqual(details["summary"]["benchmark_oids_present_in_source_labels"], 0)
+        self.assertEqual(details["summary"]["benchmark_oids_absent_from_source_labels"], 1)
+        self.assertIn(split["A1"], {"train", "validation", "test"})
 
     def test_unresolved_numeric_source_is_quarantined(self) -> None:
         mapping = {"mappings":[]}
