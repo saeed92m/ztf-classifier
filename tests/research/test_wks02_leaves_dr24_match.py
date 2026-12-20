@@ -306,6 +306,7 @@ class AsassnVCohortTests(unittest.TestCase):
                 result["target_class_counts"],
                 {"CEP": 4, "DSCT": 4, "E": 8, "LPV": 8, "RRL": 8},
             )
+            self.assertTrue(assignments)
             self.assertNotIn("source_id", assignments[0])
             self.assertIn("source_id_sha256", assignments[0])
             self.assertEqual(len({item["source_id_sha256"] for item in assignments}), 32)
