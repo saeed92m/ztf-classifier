@@ -10,7 +10,6 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
-import io
 import json
 from datetime import UTC, datetime
 from math import asin, cos, radians, sin, sqrt
