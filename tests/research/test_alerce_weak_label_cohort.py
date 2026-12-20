@@ -27,7 +27,7 @@ class ALeRCEWeakLabelCohortTests(unittest.TestCase):
 
     def test_benchmark_group_is_excluded_as_a_whole(self) -> None:
         mapping = {"mappings":[]}
-        split, _, _ = assign_group_splits(self.rows, {"A1"}, mapping, seed="test")
+        split, _, details = assign_group_splits(self.rows, {"A1"}, mapping, seed="test")
         self.assertEqual(split["A1"], "excluded_benchmark_overlap")
         self.assertEqual(split["A2"], "excluded_benchmark_overlap")
         self.assertEqual(details["summary"]["benchmark_oids_present_in_source_labels"], 1)
