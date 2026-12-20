@@ -424,9 +424,7 @@ def audit_source_csv(
     asassn_v_eligible_row_count = sum(
         id_row_counts[item["source_id"]] for item in eligible
     )
-    asassn_v_total_row_count = sum(
-        id_row_counts[source_id] for source_id in asassn_ids
-    )
+    asassn_v_total_row_count = sum(id_row_counts[source_id] for source_id in asassn_ids)
 
     output_dir.mkdir(parents=True, exist_ok=True)
     sample_path = output_dir / "wks02_leaves_asassn_sample.csv"
@@ -540,8 +538,6 @@ def audit_source_csv(
     return manifest
 
 
-
-
 ASASSN_V_TARGET_MAP: dict[str, dict[str, str]] = {
     "EA": {"target_class": "E", "mapping_status": "NARROWER_THAN_TARGET"},
     "EW": {"target_class": "E", "mapping_status": "NARROWER_THAN_TARGET"},
@@ -579,7 +575,9 @@ def build_asassn_v_cohort(
     if not 0 < train_fraction < 1 or not 0 < validation_fraction < 1:
         raise SourceAuditError("Split fractions must be between zero and one.")
     if train_fraction + validation_fraction >= 1:
-        raise SourceAuditError("Train and validation fractions must sum to less than one.")
+        raise SourceAuditError(
+            "Train and validation fractions must sum to less than one."
+        )
 
     source_hash, file_size = _sha256_file(input_csv)
     if source_hash != audit_manifest.get("source_file_sha256"):
@@ -1027,6 +1025,7 @@ def build_asassn_v_cohort(
         "group_split_assignments": assignment_path.name,
         "exclusion_ledger": exclusion_path.name,
     }
+
 
 def run_dr24_candidate_search(sample_path: Path, output_dir: Path) -> dict[str, Any]:
     """Search DR24 Objects Table within 10 arcsec; preserve all candidates."""

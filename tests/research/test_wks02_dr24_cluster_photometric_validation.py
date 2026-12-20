@@ -13,13 +13,15 @@ from scripts.research.wks02_dr24_cluster_photometric_validation import (
 
 class Dr24PhotometricValidationTests(unittest.TestCase):
     def test_summary_uses_only_valid_zero_catflags_epochs(self) -> None:
-        frame = pd.DataFrame({
-            "hmjd": [1.0, 2.0, 3.0, 4.0],
-            "mag": [15.0, 15.2, 15.4, 99.0],
-            "magerr": [0.1, 0.1, 0.2, 0.1],
-            "clrcoeff": [0.0, 0.0, 0.0, 0.0],
-            "catflags": [0, 0, 0, 1],
-        })
+        frame = pd.DataFrame(
+            {
+                "hmjd": [1.0, 2.0, 3.0, 4.0],
+                "mag": [15.0, 15.2, 15.4, 99.0],
+                "magerr": [0.1, 0.1, 0.2, 0.1],
+                "clrcoeff": [0.0, 0.0, 0.0, 0.0],
+                "catflags": [0, 0, 0, 1],
+            }
+        )
         result = summarize_lightcurve(frame, 4)
         self.assertEqual(result["retrieved_epoch_count"], 4)
         self.assertEqual(result["good_epoch_count"], 3)

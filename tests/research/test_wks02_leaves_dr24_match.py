@@ -157,7 +157,9 @@ class SourceAuditTests(unittest.TestCase):
             )
             self.assertEqual(result["actual_sample_size"], 1)
             self.assertEqual(result["unique_ids_by_namespace"]["ZTFJ"], 1)
-            self.assertEqual(result["ztfj_sample"]["status"], "OUT_OF_SCOPE_NOT_PROCESSED")
+            self.assertEqual(
+                result["ztfj_sample"]["status"], "OUT_OF_SCOPE_NOT_PROCESSED"
+            )
             self.assertFalse((output / "wks02_leaves_ztfj_sample.csv").exists())
             self.assertEqual(result["unique_ids_by_namespace"]["GaiaID"], 1)
             self.assertEqual(result["unique_ids_by_namespace"]["AP"], 1)
@@ -264,8 +266,7 @@ class AsassnVCohortTests(unittest.TestCase):
         for label in source_classes:
             for index in range(4):
                 source_id = (
-                    f"ASASSN-V J1234{source_index:02d}.00"
-                    f"+1234{source_index:02d}.0"
+                    f"ASASSN-V J1234{source_index:02d}.00+1234{source_index:02d}.0"
                 )
                 rows.append((source_id, "g", label))
                 if source_index == 0:
@@ -324,7 +325,9 @@ class AsassnVCohortTests(unittest.TestCase):
             self.assertEqual(result["control_only_ids"], 1)
             self.assertEqual(result["cross_split_group_overlap_count"], 0)
             self.assertEqual(split["cross_split_group_overlap_count"], 0)
-            self.assertEqual(split["split_counts"], {"train": 16, "validation": 8, "test": 8})
+            self.assertEqual(
+                split["split_counts"], {"train": 16, "validation": 8, "test": 8}
+            )
             self.assertEqual(
                 result["target_class_counts"],
                 {"CEP": 4, "DSCT": 4, "E": 8, "LPV": 8, "RRL": 8},
@@ -332,9 +335,12 @@ class AsassnVCohortTests(unittest.TestCase):
             self.assertTrue(assignments)
             self.assertNotIn("source_id", assignments[0])
             self.assertIn("source_id_sha256", assignments[0])
-            self.assertEqual(len({item["source_id_sha256"] for item in assignments}), 32)
+            self.assertEqual(
+                len({item["source_id_sha256"] for item in assignments}), 32
+            )
             self.assertFalse(
-                {item["source_class"] for item in assignments} & {"ROT", "Non-var", "Nonvar"}
+                {item["source_class"] for item in assignments}
+                & {"ROT", "Non-var", "Nonvar"}
             )
             self.assertEqual(cohort["training_approval"], "NOT_GRANTED")
             self.assertEqual(cohort["independent_evaluation_approval"], "NOT_GRANTED")
@@ -343,7 +349,8 @@ class AsassnVCohortTests(unittest.TestCase):
             self.assertEqual(cohort["counts"]["asassn_v_unparseable_ids"], 1)
 
             first_group = next(
-                item for item in assignments
+                item
+                for item in assignments
                 if item["source_class"] == "EA" and item["source_row_count"] == "2"
             )
             self.assertEqual(first_group["bands"], "g;v")
@@ -400,13 +407,27 @@ class LeavesCrosswalkTests(unittest.TestCase):
         crosswalk = json.loads(crosswalk_path.read_text(encoding="utf-8"))
 
         self.assertEqual(crosswalk["status"], "DRAFT_PENDING_PROJECT_OWNER_APPROVAL")
-        self.assertEqual(crosswalk["source"]["label_file_sha256"],
-                         "ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8")
+        self.assertEqual(
+            crosswalk["source"]["label_file_sha256"],
+            "ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8",
+        )
         self.assertEqual(
             crosswalk["target"]["class_order"],
             [
-                "SNIa", "SNIbc", "SNII", "SLSN", "QSO", "AGN", "Blazar",
-                "CV/Nova", "YSO", "LPV", "E", "DSCT", "RRL", "CEP",
+                "SNIa",
+                "SNIbc",
+                "SNII",
+                "SLSN",
+                "QSO",
+                "AGN",
+                "Blazar",
+                "CV/Nova",
+                "YSO",
+                "LPV",
+                "E",
+                "DSCT",
+                "RRL",
+                "CEP",
                 "Periodic-Other",
             ],
         )
@@ -426,10 +447,13 @@ class LeavesCrosswalkTests(unittest.TestCase):
         for label in ("EB", "LPV", "RR"):
             self.assertEqual(entries[label]["source_namespace"], "GaiaID")
             self.assertFalse(entries[label]["use_in_candidate_cohort"])
-        self.assertEqual(crosswalk["rights"]["GaiaID_component"].split(";")[0],
-                         "Excluded")
+        self.assertEqual(
+            crosswalk["rights"]["GaiaID_component"].split(";")[0], "Excluded"
+        )
         self.assertEqual(crosswalk["gates"]["training_approval"], "NOT_GRANTED")
-        self.assertEqual(crosswalk["gates"]["independent_evaluation_approval"], "NOT_GRANTED")
+        self.assertEqual(
+            crosswalk["gates"]["independent_evaluation_approval"], "NOT_GRANTED"
+        )
 
 
 if __name__ == "__main__":
