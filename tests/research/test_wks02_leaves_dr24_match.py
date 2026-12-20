@@ -360,7 +360,7 @@ class AsassnVCohortTests(unittest.TestCase):
     def test_cohort_refuses_source_hash_mismatch(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            source, expected_hash = self._write_fixture(root)
+            source, _expected_hash = self._write_fixture(root)
             audit = audit_source_csv(
                 source,
                 root / "out",
