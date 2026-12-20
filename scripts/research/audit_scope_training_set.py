@@ -519,22 +519,24 @@ def write_reports(output: Path, acquisition: dict[str, Any], audit: dict[str, An
         "",
     ]
     identity = audit["physical_source_group_audit"]
-    lines.extend([
-        f"- obj_id groups: {identity['unique_obj_ids']:,}",
-        f"- Groups with multiple light-curve rows: {identity['obj_ids_with_multiple_lightcurve_rows']:,}",
-        f"- Maximum rows per obj_id: {identity['max_lightcurve_rows_per_obj_id']}",
-        f"- obj_id/filter pairs with multiple rows: {identity['obj_id_filter_pairs_with_multiple_rows']:,}",
-        f"- External catalogue ID collision diagnostics: {identity['external_catalog_identifier_diagnostics']}",
-        "",
-        "## Published split leakage risk",
-        "",
-        f"- Expected groups spanning partitions: {audit['published_split_risk']['expected_obj_id_groups_spanning_multiple_partitions']:,}",
-        f"- Expected fraction of all obj_id groups: {audit['published_split_risk']['expected_fraction_of_all_obj_id_groups_spanning_partitions']:.2%}",
-        "- This is an expectation, not observed split membership.",
-        "",
-        "## Object-level label profile",
-        "",
-    ])
+    lines.extend(
+        [
+            f"- obj_id groups: {identity['unique_obj_ids']:,}",
+            f"- Groups with multiple light-curve rows: {identity['obj_ids_with_multiple_lightcurve_rows']:,}",
+            f"- Maximum rows per obj_id: {identity['max_lightcurve_rows_per_obj_id']}",
+            f"- obj_id/filter pairs with multiple rows: {identity['obj_id_filter_pairs_with_multiple_rows']:,}",
+            f"- External catalogue ID collision diagnostics: {identity['external_catalog_identifier_diagnostics']}",
+            "",
+            "## Published split leakage risk",
+            "",
+            f"- Expected groups spanning partitions: {audit['published_split_risk']['expected_obj_id_groups_spanning_multiple_partitions']:,}",
+            f"- Expected fraction of all obj_id groups: {audit['published_split_risk']['expected_fraction_of_all_obj_id_groups_spanning_partitions']:.2%}",
+            "- This is an expectation, not observed split membership.",
+            "",
+            "## Object-level label profile",
+            "",
+        ]
+    )
     for name, profile in audit["object_level_label_profiles"].items():
         lines.append(
             f"- {name}: objects={profile['objects_with_score']:,}; "
@@ -542,17 +544,21 @@ def write_reports(output: Path, acquisition: dict[str, Any], audit: dict[str, An
             f"fractional={profile['objects_with_fractional_score']:,}; "
             f"distinct scores={profile['distinct_object_score_values']:,}"
         )
-    lines.extend([
-        "",
-        "## Decision limits",
-        "",
-        "- This report does not establish independent astrophysical truth.",
-        "- It does not approve mapping to the frozen 15-class taxonomy.",
-        "- It does not approve the published split as group-safe.",
-        "- It does not grant training or independent-evaluation approval.",
-        "- Raw Parquet bytes are removed before artifact upload.",
-    ])
-    (output / "scope_file_audit.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    lines.extend(
+        [
+            "",
+            "## Decision limits",
+            "",
+            "- This report does not establish independent astrophysical truth.",
+            "- It does not approve mapping to the frozen 15-class taxonomy.",
+            "- It does not approve the published split as group-safe.",
+            "- It does not grant training or independent-evaluation approval.",
+            "- Raw Parquet bytes are removed before artifact upload.",
+        ]
+    )
+    (output / "scope_file_audit.md").write_text(
+        "\n".join(lines) + "\n", encoding="utf-8"
+    )
 
 
 def main() -> int:
