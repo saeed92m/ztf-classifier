@@ -28,7 +28,7 @@
     "repository": "saeed92m/ztf-classifier",
     "base_branch": "main",
     "base_commit": "56f502f70e82eaa03c36dc8fa58c643a27da4917",
-    "working_branch": "research/alpha-wks02-alerce-audit-20261204",
+    "working_branch": "research/alpha-wks02-source-id-fidelity-pr-20261206",
     "cross_reference_pull_request": 363,
     "scientific_baseline": "v0.2.0 unchanged; no benchmark, model, class order, feature schema or historical cutoff changed.",
     "purpose": "NONCOMMERCIAL_RESEARCH_PREVIEW"
@@ -48,8 +48,8 @@
         "reason": "No before/after correctness delta is claimed. The code adds an explicit source identifier fidelity diagnostic."
       },
       "reproducibility": {
-        "status": "PENDING_EXACT_HEAD_LOCKED_RUN",
-        "reason": "Run 48951119926 succeeded, but its workflow installed an unbounded s3fs range and transitive dependencies. The resolved 75-package environment was captured and is now being pinned for an exact-head rerun."
+        "status": "NOT_MEASURED",
+        "reason": "No before/after reproducibility delta is claimed for this import-order-only follow-up. The locked exact-head source audit is running separately; its result will be reported as a validation outcome, not a before/after metric."
       },
       "scientific_validity": {
         "status": "NOT_MEASURED",
@@ -95,7 +95,8 @@
       "A lexical token that is already rounded in the published CSV cannot be repaired by downstream string parsing.",
       "Exact-head source audit run 48951119926 succeeded; artifact 16608165253 records source-wise identifier risks and source-native recovery results.",
       "That run resolved s3fs/fsspec 2026.9.0 and 75 packages, but the workflow did not pin the complete environment.",
-      "A dedicated 75-package audit lock and Python 3.11.18 pin have been added. The workflow now records pip freeze and SHA-256 in the evidence artifact; the locked exact-head audit is pending."
+      "A dedicated 75-package audit lock and Python 3.11.18 pin have been added. The workflow now records pip freeze and SHA-256 in the evidence artifact; the locked exact-head audit is pending.",
+      "On the follow-up commit, Ruff Format Check and Ruff Lint both passed. The lifecycle gate then rejected the historical PENDING_EXACT_HEAD_LOCKED_RUN reproducibility status because this metric had no before/after delta; the status is now correctly recorded as NOT_MEASURED until the exact-head source audit completes."
     ]
   },
   "failure_analysis": {
@@ -132,7 +133,8 @@
       "Updated validator checks so it rejects a claimed source-native fidelity verification or split-key approval without evidence.",
       "Added requirements/alerce-wks02-audit.lock with 75 exact package versions resolved by run 48951119926.",
       "Pinned the audit workflow to CPython 3.11.18, added pip check, and archived pip freeze plus its SHA-256.",
-      "Exact-head validation of the locked environment is pending."
+      "Exact-head validation of the locked environment is pending.",
+      "Import-order and spacing-only regression cleanup was committed; Ruff Format Check and Ruff Lint passed on commit 37e38657d173ccfe1c3f4cea513bf86dda53d9b3. The locked exact-head source audit run 50606914331 remains in progress."
     ]
   },
   "decision": "BLOCKED",
