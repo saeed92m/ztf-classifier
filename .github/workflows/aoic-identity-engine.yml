@@ -1,0 +1,34 @@
+name: AOIC Identity Engine Tests
+
+on:
+  push:
+    branches:
+      - "feat/aoic-identity-engine-20261220"
+    paths:
+      - ".github/workflows/aoic-identity-engine.yml"
+      - "src/ztf_classifier/domain/aoic.py"
+      - "tests/domain/test_aoic.py"
+      - "docs/architecture/AOIC_IMPLEMENTATION_AND_VALIDATION_PLAN_v0.1.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aoic-identity-engine-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deterministic-unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install test and lint tools
+        run: python -m pip install --disable-pip-version-check "pytest==9.1.1" "ruff==0.15.12"
+      - name: Lint AOIC implementation and tests
+        run: python -m ruff check src/ztf_classifier/domain/aoic.py tests/domain/test_aoic.py
+      - name: Run AOIC unit tests
+        run: python -m pytest -q tests/domain/test_aoic.py
