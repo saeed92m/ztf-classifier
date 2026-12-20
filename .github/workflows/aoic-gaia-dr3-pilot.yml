@@ -1,0 +1,105 @@
+name: AOIC Gaia DR3 Candidate Pilot
+
+on:
+  push:
+    branches:
+      - "feat/aoic-identity-engine-20261220"
+    paths:
+      - ".github/workflows/aoic-gaia-dr3-pilot.yml"
+      - "scripts/research/wks02_aoic_gaia_dr3_candidates.py"
+      - "tests/research/test_wks02_aoic_gaia_dr3_candidates.py"
+      - "scripts/research/wks02_leaves_dr24_match.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aoic-gaia-pilot-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bounded-public-catalogue-pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONPATH: src
+      EXPECTED_LEAVES_SHA256: "ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8"
+      SOURCE_URL: "https://nadc.china-vo.org/res/file_upload/download?id=47413"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install bounded test tools
+        run: python -m pip install --disable-pip-version-check "pytest==9.1.1" "ruff==0.15.12"
+      - name: Lint AOIC and Gaia adapter
+        run: |
+          python -m ruff check \
+            src/ztf_classifier/domain/aoic.py \
+            tests/domain/test_aoic.py \
+            scripts/research/wks02_aoic_gaia_dr3_candidates.py \
+            tests/research/test_wks02_aoic_gaia_dr3_candidates.py
+      - name: Run deterministic AOIC tests
+        run: |
+          python -m pytest -q \
+            tests/domain/test_aoic.py \
+            tests/research/test_wks02_aoic_gaia_dr3_candidates.py
+      - name: Download pinned LEAVES label file
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/wks02"
+          curl --fail --location --retry 2 --retry-all-errors \
+            --connect-timeout 20 --max-time 300 --max-filesize 52428800 \
+            --user-agent "ZTF-Classifier-WKS02-AOIC/0.1" \
+            --header "Referer: https://nadc.china-vo.org/res/r100962/?lang=en" \
+            --output "$RUNNER_TEMP/wks02/LEAVES_labels_10classes.csv" \
+            "$SOURCE_URL"
+          echo "$EXPECTED_LEAVES_SHA256  $RUNNER_TEMP/wks02/LEAVES_labels_10classes.csv" | sha256sum --check
+      - name: Build deterministic 100-object stratified ASASSN-V sample
+        run: |
+          python scripts/research/wks02_leaves_dr24_match.py \
+            --input-csv "$RUNNER_TEMP/wks02/LEAVES_labels_10classes.csv" \
+            --output-dir "$RUNNER_TEMP/wks02/sample" \
+            --expected-sha256 "$EXPECTED_LEAVES_SHA256" \
+            --sample-size 100 \
+            --seed 20261201 \
+            --sample-strategy stratified \
+            --samples-per-class 10
+      - name: Query Gaia DR3 candidate neighbourhoods
+        run: |
+          python scripts/research/wks02_aoic_gaia_dr3_candidates.py \
+            --sample-csv "$RUNNER_TEMP/wks02/sample/wks02_leaves_asassn_sample.csv" \
+            --output-dir "$RUNNER_TEMP/wks02/gaia" \
+            --radius-arcsec 30
+      - name: Validate Gaia pilot manifest
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          path = Path(os.environ["RUNNER_TEMP"]) / "wks02/gaia/wks02_aoic_gaia_dr3_manifest.json"
+          manifest = json.loads(path.read_text())
+          if manifest["identity_confirmed"] is not False:
+              raise SystemExit("Gaia candidate pilot must not confirm physical identity.")
+          if manifest["sample_count"] > 100:
+              raise SystemExit("Gaia pilot exceeded the 100-source sample limit.")
+          if manifest["status"] != "CANDIDATES_ONLY_NOT_IDENTITY_CONFIRMED":
+              raise SystemExit("Unexpected Gaia candidate pilot status.")
+          print(json.dumps({
+              "sample_count": manifest["sample_count"],
+              "gaia_rows_returned": manifest["gaia_rows_returned"],
+              "candidate_associations": manifest["candidate_associations"],
+              "sources_with_candidates": manifest["sources_with_candidates"],
+              "sources_without_candidates": manifest["sources_without_candidates"],
+              "identity_confirmed": manifest["identity_confirmed"],
+          }, indent=2))
+          PY
+      - name: Upload bounded Gaia candidate evidence
+        uses: actions/upload-artifact@v6
+        with:
+          name: aoic-gaia-dr3-candidate-pilot
+          path: |
+            \${{ runner.temp }}/wks02/gaia/wks02_aoic_gaia_dr3_candidates.csv
+            \${{ runner.temp }}/wks02/gaia/wks02_aoic_gaia_dr3_manifest.json
+          if-no-files-found: error
+          retention-days: 14
