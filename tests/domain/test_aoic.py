@@ -22,10 +22,16 @@ class AstrometricPropagationTests(unittest.TestCase):
             pm_dec_mas_yr=0.0,
             pm_ra_sigma_mas_yr=2.0,
             pm_dec_sigma_mas_yr=2.0,
+            proper_motion_available=True,
         )
         moved = propagate_position(source, 2020.0)
         self.assertLess(moved.ra_deg, 0.01)
         self.assertGreater(moved.position_sigma_mas, source.position_sigma_mas)
+
+    def test_refuses_epoch_propagation_without_proper_motion(self) -> None:
+        source = AstrometricPosition(1, 2, 2016, 10)
+        with self.assertRaisesRegex(ValueError, "proper motion is unavailable"):
+            propagate_position(source, 2021.0)
 
     def test_rejects_nonfinite_epoch(self) -> None:
         source = AstrometricPosition(1, 2, 2016, 10)
@@ -40,7 +46,7 @@ class AstrometricPropagationTests(unittest.TestCase):
 class CandidateScoringTests(unittest.TestCase):
     def setUp(self) -> None:
         self.source = AstrometricPosition(
-            ra_deg=10.0, dec_deg=20.0, epoch_jyear=2016.0,
+            ra_deg=10.0, dec_deg=20.0, epoch_jyear=2021.0,
             position_sigma_mas=50.0,
         )
 
