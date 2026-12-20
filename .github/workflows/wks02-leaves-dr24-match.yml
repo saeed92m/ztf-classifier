@@ -87,9 +87,66 @@ jobs:
             --output-dir reports/wks02_leaves_dr24 \
             --expected-sha256 "$EXPECTED_LEAVES_SHA256" \
             --sample-size 100 \
-            --seed 20261130
+            --seed 20261130 \
+            --build-asassn-v-cohort \
+            --split-seed 20261220 \
+            --train-fraction 0.8 \
+            --validation-fraction 0.1
           hash_match="$(python -c "import json; print(str(json.load(open('reports/wks02_leaves_dr24/wks02_leaves_source_audit.json'))['source_hash_match']).lower())")"
           echo "hash_match=$hash_match" >> "$GITHUB_OUTPUT"
+
+      - name: Validate ASASSN-V cohort and group split manifest
+        if: steps.audit.outputs.hash_match == 'true'
+        run: |
+          python - <<'PY'
+          import csv
+          import json
+          from pathlib import Path
+
+          root = Path("reports/wks02_leaves_dr24")
+          audit = json.loads((root / "wks02_leaves_source_audit.json").read_text())
+          cohort = json.loads((root / "wks02_leaves_asassn_v_cohort_manifest.json").read_text())
+          split = json.loads((root / "wks02_leaves_asassn_v_group_split_manifest.json").read_text())
+          assignment_path = root / "wks02_leaves_asassn_v_group_split_assignments.csv"
+          with assignment_path.open(encoding="utf-8", newline="") as stream:
+              assignments = list(csv.DictReader(stream))
+
+          if audit.get("source_hash_match") is not True:
+              raise SystemExit("The pinned NADC source hash did not match.")
+          if cohort["source"]["file_sha256"] != audit["source_file_sha256"]:
+              raise SystemExit("Cohort and source-audit hashes differ.")
+          if cohort["active_wks02_subset"] != "ASASSN-V namespace only":
+              raise SystemExit("The cohort includes an unauthorized source namespace.")
+          if cohort["counts"]["candidate_cohort_groups"] != len(assignments):
+              raise SystemExit("Cohort group count differs from split assignments.")
+          if split["cross_split_group_overlap_count"] != 0:
+              raise SystemExit("A source-ID group crosses split boundaries.")
+          hashes = [item["source_id_sha256"] for item in assignments]
+          if len(hashes) != len(set(hashes)):
+              raise SystemExit("A source ID appears more than once in split assignments.")
+          if set(item["source_class"] for item in assignments) & {"ROT", "Non-var", "Nonvar"}:
+              raise SystemExit("ROT or non-variable control rows entered the target cohort.")
+          allowed_targets = {"E", "RRL", "CEP", "LPV", "DSCT"}
+          if any(item["target_class"] not in allowed_targets for item in assignments):
+              raise SystemExit("The candidate cohort contains a target outside the reviewed subset.")
+          if sum(split["split_counts"].values()) != len(assignments):
+              raise SystemExit("Split partition counts do not sum to the cohort size.")
+          if cohort["training_approval"] != "NOT_GRANTED":
+              raise SystemExit("The source audit must not grant training approval.")
+          if cohort["independent_evaluation_approval"] != "NOT_GRANTED":
+              raise SystemExit("Catalogue labels must not be approved as independent truth.")
+          if "source_id" in assignments[0] if assignments else False:
+              raise SystemExit("Raw source IDs must not be uploaded in the split assignment artifact.")
+          print(json.dumps({
+              "cohort_groups": len(assignments),
+              "source_classes": cohort["candidate_cohort_source_class_counts"],
+              "target_classes": cohort["candidate_cohort_target_class_counts"],
+              "split_counts": split["split_counts"],
+              "cross_split_group_overlap_count": split["cross_split_group_overlap_count"],
+              "training_approval": cohort["training_approval"],
+              "independent_evaluation_approval": cohort["independent_evaluation_approval"]
+          }, indent=2))
+          PY
 
       - name: Install bounded DR24 HATS dependencies
         if: steps.audit.outputs.hash_match == 'true'
@@ -106,6 +163,10 @@ jobs:
             --expected-sha256 "$EXPECTED_LEAVES_SHA256" \
             --sample-size 100 \
             --seed 20261130 \
+            --build-asassn-v-cohort \
+            --split-seed 20261220 \
+            --train-fraction 0.8 \
+            --validation-fraction 0.1 \
             --match-dr24
 
       - name: Build a fixed class-stratified LEAVES sample and search DR24
@@ -120,106 +181,6 @@ jobs:
             --sample-strategy stratified \
             --samples-per-class 10 \
             --match-dr24
-
-      - name: Run class-stratified ZTFJ-to-DR24 candidate search
-        if: steps.audit.outputs.hash_match == 'true'
-        run: |
-          python scripts/research/wks02_leaves_dr24_match.py \
-            --input-csv "$RUNNER_TEMP/wks02/LEAVES_labels_10classes.csv" \
-            --output-dir reports/wks02_leaves_dr24/ztfj_stratified \
-            --expected-sha256 "$EXPECTED_LEAVES_SHA256" \
-            --sample-size 100 \
-            --seed 20261203 \
-            --sample-strategy stratified \
-            --samples-per-class 5 \
-            --match-ztfj-dr24
-
-      - name: Validate ZTFJ source and DR24 candidate evidence
-        if: steps.audit.outputs.hash_match == 'true'
-        run: |
-          python - <<'PY'
-          import json
-          from pathlib import Path
-
-          root = Path("reports/wks02_leaves_dr24/ztfj_stratified")
-          audit = json.loads(
-              (root / "wks02_leaves_ztfj_source_audit.json").read_text(encoding="utf-8")
-          )
-          sample = audit["ztfj_sample"]
-          match = audit["dr24_match"]
-          if audit.get("source_hash_match") is not True:
-              raise SystemExit("LEAVES source hash mismatch")
-          if sample["status"] != "SAMPLE_READY" or sample["actual_sample_size"] == 0:
-              raise SystemExit("No eligible ZTFJ leaf-class sample was produced")
-          if sample["actual_sample_size"] > 45:
-              raise SystemExit("ZTFJ stratified sample exceeded 9 x 5")
-          if match.get("status") != "CANDIDATE_SEARCH_COMPLETED":
-              raise SystemExit(f"ZTFJ DR24 search status: {match.get('status')}")
-          if match.get("query_error_count") != 0:
-              raise SystemExit("ZTFJ DR24 candidate search had query errors")
-          if match.get("identity_confirmed") is not False:
-              raise SystemExit("Candidate search must not confirm physical identity")
-          print(json.dumps({
-              "sample_size": sample["actual_sample_size"],
-              "class_counts": sample["sample_class_counts"],
-              "eligible_leaf_ids": sample["eligible_leaf_ids"],
-              "candidate_status_counts": match["candidate_status_counts"],
-              "unique_dr24_oids": match["unique_dr24_oids"],
-              "identity_confirmed": match["identity_confirmed"]
-          }, indent=2))
-          PY
-
-      - name: Probe up to five ZTFJ DR24 light curves
-        if: steps.audit.outputs.hash_match == 'true'
-        run: |
-          python - <<'PY'
-          import json
-          import subprocess
-          from pathlib import Path
-
-          root = Path("reports/wks02_leaves_dr24/ztfj_stratified")
-          candidate_csv = (
-              root / "ztfj_dr24" / "wks02_leaves_dr24_oid_candidates.csv"
-          )
-          audit_json = root / "wks02_leaves_ztfj_source_audit.json"
-          status_path = root / "ztfj_lightcurve_probe_status.json"
-          if not candidate_csv.exists():
-              status = {"status": "SKIPPED_NO_CANDIDATE_FILE"}
-          else:
-              import pandas as pd
-
-              candidates = pd.read_csv(candidate_csv)
-              eligible = candidates.loc[
-                  candidates["within_1_arcsec"].astype(bool)
-                  & pd.to_numeric(candidates["ngoodobsrel"], errors="coerce").gt(0)
-                  & candidates["filtercode"].astype("string").str.lower().isin({"zg", "zr"})
-              ]
-              if eligible.empty:
-                  status = {"status": "SKIPPED_NO_ELIGIBLE_G_R_OIDS"}
-              else:
-                  subprocess.run(
-                      [
-                          "python",
-                          "scripts/research/wks02_dr24_lightcurve_probe.py",
-                          "--candidate-csv",
-                          str(candidate_csv),
-                          "--audit-json",
-                          str(audit_json),
-                          "--output-dir",
-                          str(root / "lightcurve_probe"),
-                          "--max-oids",
-                          "5",
-                          "--output-prefix",
-                          "wks02_leaves_ztfj_dr24_lightcurve_probe",
-                      ],
-                      check=True,
-                  )
-                  status = {"status": "PROBE_COMPLETED"}
-          status_path.write_text(
-              json.dumps(status, indent=2) + "\n", encoding="utf-8"
-          )
-          print(json.dumps(status, indent=2))
-          PY
 
       - name: Validate class-stratified DR24 candidate evidence
         if: steps.audit.outputs.hash_match == 'true'
