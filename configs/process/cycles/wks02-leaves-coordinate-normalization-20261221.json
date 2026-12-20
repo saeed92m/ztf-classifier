@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "stage_id": "wks02-leaves-coordinate-normalization-20261221",
+  "objective": "Correctly normalize rounded 60-second components in LEAVES ASASSN-V and ZTFJ coordinate identifiers and rebuild the ASASSN-V candidate cohort.",
+  "source": {
+    "name": "LEAVES DR1",
+    "doi": "10.12149/100962",
+    "sha256": "ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8"
+  },
+  "prior_exclusions": {
+    "unparseable_asassn_v_ids": 409,
+    "ra_seconds_60_0": 34,
+    "declination_seconds_60_0": 375
+  },
+  "change": {
+    "accept_seconds_range": "0 <= seconds <= 60",
+    "ra": "carry 60.0 into next minute and wrap at 24h",
+    "declination": "carry 60.0 and reject values beyond +/-90 degrees"
+  },
+  "regression_tests": [
+    "ASASSN-V carry",
+    "ASASSN-V RA wrap",
+    "ASASSN-V polar carry",
+    "ASASSN-V beyond-pole rejection",
+    "ZTFJ carry",
+    "ZTFJ beyond-pole rejection"
+  ],
+  "rerun": {
+    "workflow": "WKS-02 LEAVES DR24 Candidate Association",
+    "expected_outputs": [
+      "updated source audit",
+      "updated candidate cohort manifest",
+      "updated group split",
+      "fixed 100-object and stratified DR24 matching evidence"
+    ],
+    "identity_claim": false
+  },
+  "status": "PENDING_WORKFLOW_EVIDENCE"
+}
