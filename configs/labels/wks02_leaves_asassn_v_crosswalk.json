@@ -1,0 +1,251 @@
+{
+  "schema_version": "1.0",
+  "crosswalk_id": "wks02_leaves_asassn_v_crosswalk",
+  "version": "0.1.0",
+  "status": "DRAFT_PENDING_PROJECT_OWNER_APPROVAL",
+  "source": {
+    "source_id": "LEAVES_DR1",
+    "source_name": "LEAVES DR1",
+    "source_doi": "10.12149/100962",
+    "source_record": "https://nadc.china-vo.org/res/r100962/?lang=en",
+    "source_paper_doi": "10.3847/1538-4365/ad33c6",
+    "label_file": "LEAVES_labels_10classes.csv",
+    "label_file_sha256": "ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8",
+    "license": "CC BY 4.0"
+  },
+  "active_subset": {
+    "namespace": "ASASSN-V",
+    "source_group_key": "exact ASASSN-V source identifier string",
+    "included_source_classes": [
+      "EA",
+      "EW",
+      "RRAB",
+      "RRC",
+      "CEP",
+      "SR",
+      "M",
+      "DSCT"
+    ],
+    "excluded_source_classes": [
+      "ROT",
+      "Non-var"
+    ],
+    "excluded_namespaces": [
+      "GaiaID",
+      "ZTFJ",
+      "AP",
+      "OTHER"
+    ],
+    "source_native_split": true
+  },
+  "target": {
+    "taxonomy_id": "final_feature_set_v0.2_taxonomy",
+    "baseline": "v0.2.0",
+    "immutable": true,
+    "class_order": [
+      "SNIa",
+      "SNIbc",
+      "SNII",
+      "SLSN",
+      "QSO",
+      "AGN",
+      "Blazar",
+      "CV/Nova",
+      "YSO",
+      "LPV",
+      "E",
+      "DSCT",
+      "RRL",
+      "CEP",
+      "Periodic-Other"
+    ]
+  },
+  "mapping_policy": [
+    "Preserve exact source labels and their source provenance.",
+    "Treat LEAVES labels as catalogue-derived labels, not independent spectroscopic truth.",
+    "Do not map parent labels from the GaiaID namespace into the active ASASSN-V subset.",
+    "Do not treat the Non-var control sample as confirmed negative truth.",
+    "Keep ROT outside the candidate cohort until the Periodic-Other mapping is approved.",
+    "Do not map the ZTFJ or GaiaID namespaces into this cohort."
+  ],
+  "entries": [
+    {
+      "source_label": "EA",
+      "source_namespace": "ASASSN-V",
+      "target_class": "E",
+      "mapping_status": "NARROWER_THAN_TARGET",
+      "use_in_candidate_cohort": true,
+      "training_approved": false,
+      "rationale": "EA is a specific eclipsing-binary subtype."
+    },
+    {
+      "source_label": "EW",
+      "source_namespace": "ASASSN-V",
+      "target_class": "E",
+      "mapping_status": "NARROWER_THAN_TARGET",
+      "use_in_candidate_cohort": true,
+      "training_approved": false,
+      "rationale": "EW is a specific eclipsing/contact-binary subtype."
+    },
+    {
+      "source_label": "RRAB",
+      "source_namespace": "ASASSN-V",
+      "target_class": "RRL",
+      "mapping_status": "NARROWER_THAN_TARGET",
+      "use_in_candidate_cohort": true,
+      "training_approved": false,
+      "rationale": "RRab is a subtype of RR Lyrae."
+    },
+    {
+      "source_label": "RRC",
+      "source_namespace": "ASASSN-V",
+      "target_class": "RRL",
+      "mapping_status": "NARROWER_THAN_TARGET",
+      "use_in_candidate_cohort": true,
+      "training_approved": false,
+      "rationale": "RRc is a subtype of RR Lyrae."
+    },
+    {
+      "source_label": "CEP",
+      "source_namespace": "ASASSN-V",
+      "target_class": "CEP",
+      "mapping_status": "EXACT",
+      "use_in_candidate_cohort": true,
+      "training_approved": false,
+      "rationale": "Direct Cepheid source-class match."
+    },
+    {
+      "source_label": "SR",
+      "source_namespace": "ASASSN-V",
+      "target_class": "LPV",
+      "mapping_status": "NARROWER_THAN_TARGET",
+      "use_in_candidate_cohort": true,
+      "training_approved": false,
+      "rationale": "Semi-regular variables are an LPV subtype."
+    },
+    {
+      "source_label": "M",
+      "source_namespace": "ASASSN-V",
+      "target_class": "LPV",
+      "mapping_status": "NARROWER_THAN_TARGET",
+      "use_in_candidate_cohort": true,
+      "training_approved": false,
+      "rationale": "Mira variables are an LPV subtype."
+    },
+    {
+      "source_label": "DSCT",
+      "source_namespace": "ASASSN-V",
+      "target_class": "DSCT",
+      "mapping_status": "EXACT",
+      "use_in_candidate_cohort": true,
+      "training_approved": false,
+      "rationale": "Direct Delta Scuti source-class match."
+    },
+    {
+      "source_label": "ROT",
+      "source_namespace": "ASASSN-V",
+      "target_class": "Periodic-Other",
+      "mapping_status": "NARROWER_THAN_TARGET",
+      "use_in_candidate_cohort": false,
+      "training_approved": false,
+      "rationale": "Rotational variables are a plausible Periodic-Other subtype; keep excluded pending explicit astrophysics review."
+    },
+    {
+      "source_label": "Non-var",
+      "source_namespace": "AP_or_control",
+      "target_class": null,
+      "mapping_status": "CONTROL_ONLY",
+      "use_in_candidate_cohort": false,
+      "training_approved": false,
+      "rationale": "Control sample; not confirmed negative astrophysical truth."
+    },
+    {
+      "source_label": "EB",
+      "source_namespace": "GaiaID",
+      "target_class": "E",
+      "mapping_status": "NARROWER_THAN_TARGET",
+      "use_in_candidate_cohort": false,
+      "training_approved": false,
+      "rationale": "Gaia-derived parent label; excluded from active subset because of upstream CC BY-NC 3.0 IGO terms."
+    },
+    {
+      "source_label": "LPV",
+      "source_namespace": "GaiaID",
+      "target_class": "LPV",
+      "mapping_status": "EXACT",
+      "use_in_candidate_cohort": false,
+      "training_approved": false,
+      "rationale": "Gaia-derived parent label; excluded from active subset because of upstream CC BY-NC 3.0 IGO terms."
+    },
+    {
+      "source_label": "RR",
+      "source_namespace": "GaiaID",
+      "target_class": "RRL",
+      "mapping_status": "BROADER_THAN_TARGET",
+      "use_in_candidate_cohort": false,
+      "training_approved": false,
+      "rationale": "Gaia-derived parent label; excluded from active subset because of upstream CC BY-NC 3.0 IGO terms."
+    }
+  ],
+  "coverage": {
+    "candidate_target_classes": [
+      "E",
+      "DSCT",
+      "RRL",
+      "CEP",
+      "LPV"
+    ],
+    "candidate_target_class_count": 5,
+    "frozen_target_class_count": 15,
+    "unsupported_target_classes": [
+      "SNIa",
+      "SNIbc",
+      "SNII",
+      "SLSN",
+      "QSO",
+      "AGN",
+      "Blazar",
+      "CV/Nova",
+      "YSO",
+      "Periodic-Other"
+    ],
+    "note": "ROT is a pending candidate mapping to Periodic-Other and is not included in the cohort."
+  },
+  "label_provenance": {
+    "origin": "ASAS-SN Catalog of Variable Stars X",
+    "label_type": "catalogue-derived",
+    "selection_threshold": "ASAS-SN classification probability >= 0.99",
+    "independent_spectroscopic_truth": false,
+    "limitations": [
+      "Catalogue classifications can contain ambiguity and selection effects.",
+      "The 81 conflicting ASASSN-V IDs are excluded in full.",
+      "The 409 unparseable ASASSN-V IDs are excluded in full."
+    ]
+  },
+  "rights": {
+    "NADC_license": "CC BY 4.0",
+    "attribution_required": true,
+    "GaiaID_component": "Excluded; upstream CC BY-NC 3.0 IGO terms apply.",
+    "ZTFJ_component": "Excluded from active Preview 6 WKS-02 scope.",
+    "owner_scope_and_rights_approval": "PENDING",
+    "training_approval": "NOT_GRANTED"
+  },
+  "identity": {
+    "group_key": "exact ASASSN-V source identifier string",
+    "all_bands_grouped": true,
+    "coordinate_epoch": "J2000",
+    "proper_motion_propagation": false,
+    "DR24_linkage": "Bounded 100-object and 90-object stratified candidate searches only; candidate links are not confirmed physical identities.",
+    "unmatched_and_ambiguous_cases": "Retained in the audit evidence; no nearest-only or automatic cross-survey merge."
+  },
+  "gates": {
+    "exact_source_file_hash": "PASS",
+    "source_namespace_and_conflict_audit": "PASS",
+    "source_native_group_split": "GENERATED_AND_TESTED",
+    "cross_survey_identity": "PARTIAL_CANDIDATE_ONLY",
+    "taxonomy_review": "PENDING",
+    "rights_and_scope": "PENDING_PROJECT_OWNER_APPROVAL",
+    "training_approval": "NOT_GRANTED",
+    "independent_evaluation_approval": "NOT_GRANTED"
+  }
+}
