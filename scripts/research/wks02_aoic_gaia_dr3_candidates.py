@@ -13,9 +13,9 @@ import hashlib
 import io
 import json
 from datetime import UTC, datetime
+from math import asin, cos, radians, sin, sqrt
 from pathlib import Path
 from urllib.parse import urlencode
-from math import asin, cos, radians, sin, sqrt
 from urllib.request import Request, urlopen
 
 GAIA_TAP_SYNC = "https://gea.esac.esa.int/tap-server/tap/sync"
