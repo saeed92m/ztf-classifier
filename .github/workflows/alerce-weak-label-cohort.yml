@@ -20,6 +20,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: alerce-weak-label-cohort-${{ github.ref }}
@@ -67,25 +68,34 @@ jobs:
           printf '%s  %s\n' "f0c8c47fb530613718a3cf0c4678a3e4" "$archive" | md5sum --check -
           printf '%s  %s\n' "427c258d7c53d8709845818add42af71968887f81271b39e568ba7e384952878" "$archive" | sha256sum --check -
 
-      - name: Reconcile source-native numeric identifiers
+      - name: Download prior source-ID reconciliation evidence
+        uses: actions/download-artifact@v6
+        with:
+          name: alerce-wks02-weak-label-cohort
+          run-id: 50693428506
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/alerce-reconciliation
+
+      - name: Verify and stage source-ID reconciliation
         run: |
           set -euo pipefail
-          archive="$RUNNER_TEMP/files_for_lc_classifier_SanchezSaez2020.tar.gz"
           root="reports/alerce_weak_label_cohort"
           mkdir -p "$root"
-          tar -xOf "$archive" "labeled_set_lc_classifier_SanchezSaez_2020.csv" > "$RUNNER_TEMP/alerce_labelled_set.csv"
-          curl --fail --location --show-error --retry 5 --retry-delay 5 --retry-all-errors --connect-timeout 30 --max-time 600 \
-            "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J/ApJS/219/1/table9&-out=objID,RAJ2000,DEJ2000" \
-            --output "$RUNNER_TEMP/oh2015_table9.dat"
-          python scripts/research/verify_alerce_numeric_source_ids.py \
-            --csv "$RUNNER_TEMP/alerce_labelled_set.csv" \
-            --oh2015-table "$RUNNER_TEMP/oh2015_table9.dat" \
-            --output "$root/numeric_source_id_fidelity.json"
-          python scripts/research/reconcile_alerce_binary64_ids.py \
-            --csv "$RUNNER_TEMP/alerce_labelled_set.csv" \
-            --oh2015-table "$RUNNER_TEMP/oh2015_table9.dat" \
-            --output "$root/binary64_source_id_reconciliation.json" \
-            --numeric-id-fidelity "$root/numeric_source_id_fidelity.json"
+          cp "${{ runner.temp }}/alerce-reconciliation/binary64_source_id_reconciliation.json" "$root/"
+          cp "${{ runner.temp }}/alerce-reconciliation/numeric_source_id_fidelity.json" "$root/"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("reports/alerce_weak_label_cohort")
+          binary = json.loads((root / "binary64_source_id_reconciliation.json").read_text())
+          fidelity = json.loads((root / "numeric_source_id_fidelity.json").read_text())
+          assert binary.get("schema_version") == "alerce-binary64-source-id-reconciliation-v1"
+          assert fidelity.get("schema_version") == "alerce-numeric-source-id-fidelity-v1"
+          assert binary.get("source_native_numeric_id_value_fidelity") == "NOT_VERIFIED"
+          assert fidelity.get("source_native_numeric_id_value_fidelity") == "NOT_VERIFIED"
+          print("Reused immutable reconciliation evidence from workflow run 50693428506 / artifact 17393933163.")
+          PY
 
       - name: Build source-grouped weak-label cohort
         run: |
@@ -96,6 +106,9 @@ jobs:
             --benchmark-manifest data/processed/benchmark_v0.2/dataset_manifest.json \
             --reference-config configs/benchmarks/alerce_reference_frozen_20200609.json \
             --binary64-reconciliation reports/alerce_weak_label_cohort/binary64_source_id_reconciliation.json \
+            --numeric-id-fidelity reports/alerce_weak_label_cohort/numeric_source_id_fidelity.json \
+            --reconciliation-run-id 50693428506 \
+            --reconciliation-artifact-id 17393933163 \
             --output-dir reports/alerce_weak_label_cohort/output
 
       - name: Remove raw source files
@@ -103,6 +116,7 @@ jobs:
         run: |
           rm -f "$RUNNER_TEMP/files_for_lc_classifier_SanchezSaez2020.tar.gz"
           rm -f "$RUNNER_TEMP/alerce_labelled_set.csv" "$RUNNER_TEMP/oh2015_table9.dat"
+          rm -rf "$RUNNER_TEMP/alerce-reconciliation"
 
       - name: Upload derived cohort and evidence
         if: always()
