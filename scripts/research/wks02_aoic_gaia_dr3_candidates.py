@@ -85,10 +85,7 @@ def parse_gaia_votable(payload: bytes) -> list[dict[str, str]]:
     if not query_status:
         raise ValueError("Gaia TAP VOTable has no QUERY_STATUS metadata.")
     if any(status != "OK" for status in query_status):
-        raise ValueError(
-            "Gaia TAP query did not complete cleanly: "
-            + ", ".join(query_status)
-        )
+        raise ValueError("Gaia TAP query did not complete cleanly: " + ", ".join(query_status))
 
     table = next(
         (element for element in root.iter() if local_name(element) == "TABLE"),
@@ -117,11 +114,7 @@ def parse_gaia_votable(payload: bytes) -> list[dict[str, str]]:
     for tr in tabledata:
         if local_name(tr) != "TR":
             continue
-        cells = [
-            cell.text or ""
-            for cell in tr
-            if local_name(cell) == "TD"
-        ]
+        cells = [cell.text or "" for cell in tr if local_name(cell) == "TD"]
         if len(cells) != len(fields):
             raise ValueError("Gaia TAP VOTable row has an unexpected field count.")
         row = dict(zip(fields, cells, strict=True))
@@ -184,8 +177,12 @@ def assign_candidates(
                         "gaia_pmra_pmdec_corr": row.get("pmra_pmdec_corr", ""),
                         "gaia_pseudocolour": row.get("pseudocolour", ""),
                         "gaia_pseudocolour_error": row.get("pseudocolour_error", ""),
-                        "gaia_ra_pseudocolour_corr": row.get("ra_pseudocolour_corr", ""),
-                        "gaia_dec_pseudocolour_corr": row.get("dec_pseudocolour_corr", ""),
+                        "gaia_ra_pseudocolour_corr": row.get(
+                            "ra_pseudocolour_corr", ""
+                        ),
+                        "gaia_dec_pseudocolour_corr": row.get(
+                            "dec_pseudocolour_corr", ""
+                        ),
                         "gaia_parallax_pseudocolour_corr": row.get(
                             "parallax_pseudocolour_corr", ""
                         ),
