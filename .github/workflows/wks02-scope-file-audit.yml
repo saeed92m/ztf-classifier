@@ -1,6 +1,14 @@
 name: SCoPe WKS-02 Exact File Audit
 
 on:
+  push:
+    branches:
+      - docs/preview6-label-data-architecture
+    paths:
+      - ".github/workflows/wks02-scope-file-audit.yml"
+      - "scripts/research/audit_scope_training_set.py"
+      - "tests/research/test_scope_training_set_audit.py"
+      - "docs/acceptance/SCOPE_EXACT_FILE_AUDIT_2026-12-20.md"
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
