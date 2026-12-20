@@ -53,6 +53,8 @@ def test_heavy_workflows_use_disjoint_branch_namespaces() -> None:
     assert "startsWith(github.ref, 'refs/heads/ci/heavy/dr24-api/')" in dr24
     assert '"ci/heavy/wks02/**"' in wks02
     assert "startsWith(github.ref, 'refs/heads/ci/heavy/wks02/')" in wks02
+    assert "group: wks02-leaves-dr24-match-${{ github.ref }}" in wks02
+    assert "group: wks02-leaves-dr24-match-\\${{ github.ref }}" not in wks02
 
     assert '"ci/heavy/**"' not in scientific
     assert '"ci/heavy/**"' not in dr24
