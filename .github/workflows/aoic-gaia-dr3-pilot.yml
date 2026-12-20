@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: aoic-gaia-pilot-\${{ github.ref }}
+  group: aoic-gaia-pilot-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -99,7 +99,7 @@ jobs:
         with:
           name: aoic-gaia-dr3-candidate-pilot
           path: |
-            \${{ runner.temp }}/wks02/gaia/wks02_aoic_gaia_dr3_candidates.csv
-            \${{ runner.temp }}/wks02/gaia/wks02_aoic_gaia_dr3_manifest.json
+            ${{ runner.temp }}/wks02/gaia/wks02_aoic_gaia_dr3_candidates.csv
+            ${{ runner.temp }}/wks02/gaia/wks02_aoic_gaia_dr3_manifest.json
           if-no-files-found: error
           retention-days: 14
