@@ -108,10 +108,7 @@ def test_audit_groups_lightcurves_by_obj_id_and_profiles_multilabels(
         result["object_level_label_profiles"]["YSO"]["objects_with_fractional_score"]
         == 2
     )
-    assert (
-        result["object_level_label_summary"]["objects_with_any_label_score_gt_0_5"]
-        == 1
-    )
+    assert result["object_level_label_summary"]["objects_with_any_label_score_gt_0_5"] == 1
     assert result["variable_nonvariable_relation"]["status"] == "NOT_AVAILABLE"
     assert (
         result["label_provenance"]["status"]
