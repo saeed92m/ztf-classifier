@@ -3,7 +3,6 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github" / "workflows" / "phase-alpha-alerce-wks02-audit.yml"
 LOCK = ROOT / "requirements" / "alerce-wks02-audit.lock"
