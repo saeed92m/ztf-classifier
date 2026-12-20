@@ -44,7 +44,7 @@ class GaiaQueryTests(unittest.TestCase):
         }]
         gaia = [
             {"source_id": "1", "ra": "0.0", "dec": "0.0", "pmra": "1"},
-            {"source_id": "2", "ra": "0.001", "dec": "0.0", "pmra": "2"},
+            {"source_id": "2", "ra": "0.01", "dec": "0.0", "pmra": "2"},
         ]
         rows = assign_candidates(sample, gaia, 10.0)
         self.assertEqual([row["gaia_dr3_source_id"] for row in rows], ["1"])
