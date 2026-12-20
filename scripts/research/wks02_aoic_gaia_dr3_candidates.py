@@ -85,7 +85,9 @@ def parse_gaia_votable(payload: bytes) -> list[dict[str, str]]:
     if not query_status:
         raise ValueError("Gaia TAP VOTable has no QUERY_STATUS metadata.")
     if any(status != "OK" for status in query_status):
-        raise ValueError("Gaia TAP query did not complete cleanly: " + ", ".join(query_status))
+        raise ValueError(
+            "Gaia TAP query did not complete cleanly: " + ", ".join(query_status)
+        )
 
     table = next(
         (element for element in root.iter() if local_name(element) == "TABLE"),
