@@ -4,6 +4,7 @@ This is candidate generation only. It never declares an ASASSN-V/Gaia identity.
 Raw query output must remain in a controlled workflow artifact or local data
 directory; it must not be committed to Git.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -25,22 +26,19 @@ GAIA_COLUMNS = (
 )
 
 
-def angular_separation_arcsec(ra1: float, dec1: float, ra2: float, dec2: float) -> float:
+def angular_separation_arcsec(
+    ra1: float, dec1: float, ra2: float, dec2: float
+) -> float:
     """Return great-circle separation in arcseconds."""
     dra = radians((ra2 - ra1 + 180.0) % 360.0 - 180.0)
     ddec = radians(dec2 - dec1)
     dec1_rad = radians(dec1)
     dec2_rad = radians(dec2)
-    value = (
-        sin(ddec / 2.0) ** 2
-        + cos(dec1_rad) * cos(dec2_rad) * sin(dra / 2.0) ** 2
-    )
+    value = sin(ddec / 2.0) ** 2 + cos(dec1_rad) * cos(dec2_rad) * sin(dra / 2.0) ** 2
     return 2.0 * asin(sqrt(min(1.0, max(0.0, value)))) * 206264.80624709636
 
 
-def build_adql_query(
-    positions: list[tuple[float, float]], radius_arcsec: float
-) -> str:
+def build_adql_query(positions: list[tuple[float, float]], radius_arcsec: float) -> str:
     """Build a bounded Gaia DR3 cone-union query from validated numeric inputs."""
     if not positions:
         raise ValueError("at least one query position is required.")
@@ -55,9 +53,8 @@ def build_adql_query(
             "CONTAINS(POINT('ICRS', g.ra, g.dec), "
             f"CIRCLE('ICRS', {ra:.8f}, {dec:.8f}, {radius_deg:.10f}))=1"
         )
-    return (
-        f"SELECT {GAIA_COLUMNS} FROM gaiadr3.gaia_source AS g WHERE "
-        + " OR ".join(f"({item})" for item in predicates)
+    return f"SELECT {GAIA_COLUMNS} FROM gaiadr3.gaia_source AS g WHERE " + " OR ".join(
+        f"({item})" for item in predicates
     )
 
 
@@ -126,7 +123,13 @@ def assign_candidates(
 def fetch_gaia_csv(query: str, timeout_seconds: int = 240) -> bytes:
     """Submit one bounded synchronous Gaia TAP query."""
     body = urlencode(
-        {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "MAXREC": "50000", "QUERY": query}
+        {
+            "REQUEST": "doQuery",
+            "LANG": "ADQL",
+            "FORMAT": "csv",
+            "MAXREC": "50000",
+            "QUERY": query,
+        }
     ).encode("utf-8")
     request = Request(
         GAIA_TAP_SYNC,
@@ -152,7 +155,9 @@ def run(
         sample = list(csv.DictReader(stream))
     if not sample or len(sample) > 100:
         raise ValueError("sample must contain between 1 and 100 sources.")
-    if any(item.get("source_id", "").startswith("ASASSN-V") is False for item in sample):
+    if any(
+        item.get("source_id", "").startswith("ASASSN-V") is False for item in sample
+    ):
         raise ValueError("input sample contains a non-ASASSN-V identifier.")
 
     positions = [(float(item["ra_deg"]), float(item["dec_deg"])) for item in sample]
@@ -163,11 +168,20 @@ def run(
 
     output_dir.mkdir(parents=True, exist_ok=True)
     candidate_path = output_dir / "wks02_aoic_gaia_dr3_candidates.csv"
-    fields = list(candidates[0]) if candidates else [
-        "asassn_v_id", "source_class", "source_ra_designation_deg",
-        "source_dec_designation_deg", "gaia_dr3_source_id",
-        "gaia_ra_deg", "gaia_dec_deg", "designation_to_gaia_separation_arcsec",
-    ]
+    fields = (
+        list(candidates[0])
+        if candidates
+        else [
+            "asassn_v_id",
+            "source_class",
+            "source_ra_designation_deg",
+            "source_dec_designation_deg",
+            "gaia_dr3_source_id",
+            "gaia_ra_deg",
+            "gaia_dec_deg",
+            "designation_to_gaia_separation_arcsec",
+        ]
+    )
     with candidate_path.open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=fields)
         writer.writeheader()
