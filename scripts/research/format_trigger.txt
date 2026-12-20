@@ -1,0 +1,1 @@
+Run bounded Ruff formatting on the ALeRCE training script and tests.
