@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "ci/heavy/wks02/**"
+      - "feat/aoic-identity-engine-20261220"
     paths:
       - .github/workflows/wks02-leaves-dr24-match.yml
       - scripts/research/wks02_leaves_dr24_match.py
@@ -30,7 +31,10 @@ jobs:
   bounded-wks02-source-and-match:
     if: >-
       (github.event_name == 'workflow_dispatch' && inputs.run_heavy == true) ||
-      (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/ci/heavy/wks02/'))
+      (github.event_name == 'push' && (
+        startsWith(github.ref, 'refs/heads/ci/heavy/wks02/') ||
+        github.ref == 'refs/heads/feat/aoic-identity-engine-20261220'
+      ))
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
