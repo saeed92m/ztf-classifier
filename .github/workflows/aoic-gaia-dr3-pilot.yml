@@ -55,7 +55,7 @@ jobs:
             --output "$RUNNER_TEMP/wks02/LEAVES_labels_10classes.csv" \
             "$SOURCE_URL"
           echo "$EXPECTED_LEAVES_SHA256  $RUNNER_TEMP/wks02/LEAVES_labels_10classes.csv" | sha256sum --check
-      - name: Build deterministic 100-object stratified ASASSN-V sample
+      - name: Build deterministic stratified ASASSN-V sample (maximum 100 sources)
         run: |
           python scripts/research/wks02_leaves_dr24_match.py \
             --input-csv "$RUNNER_TEMP/wks02/LEAVES_labels_10classes.csv" \
