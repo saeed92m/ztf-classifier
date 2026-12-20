@@ -11,6 +11,11 @@
 - [Park Preview 6 Roadmap](roadmap/PLATFORM_EXPANSION_ROADMAP.md) — active acceptance path and deferred strategic work.
 - [Think Tank Session 14](THINK_TANK_SESSION_2026-11-29_DOCUMENTATION_AND_SCOPE_REVIEW.md) — simulated 16-seat review and Red Team findings.
 
+## Phase Alpha source and rights records
+
+- [ALeRCE upstream catalogue rights register](scientific/ALERCE_SOURCE_CATALOGUE_RIGHTS_REGISTER_2026-12-06.md) — dataset-level licence, official source terms, attribution and unresolved upstream rights.
+- [Phase Alpha source qualification register](scientific/PHASE_ALPHA_SOURCE_QUALIFICATION_REGISTER.md) — current role and disposition of DR24, ALeRCE, StarEmbed, LEAVES and BTS.
+
 ## Scientific contracts
 
 - [Model Card](MODEL_CARD.md)

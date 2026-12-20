@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "phase-alpha-alerce-source-rights-register-20261206",
+  "objective": "Record the dataset-level ALeRCE licence and the official terms available for the upstream catalogues used to construct its 15-class labels. Update the Phase Alpha source register to distinguish the frozen labelled dataset from the live reference service.",
+  "scope": "Preview 6, AP-02-140503, WKS-02",
+  "previous_knowledge_consumed": [
+    "The Project Owner selected ALeRCE Zenodo 4279623 v1 as the primary 15-class labelled-source candidate.",
+    "The dataset-level Zenodo licence is CC-BY-4.0.",
+    "The ALeRCE labels are catalogue/literature-derived and are not independent astrophysical ground truth.",
+    "The ALeRCE paper's class-level source mapping includes TNS, MILLIQUAS, Oh2015, ROMABZCAT, SIMBAD, ASAS-SN, JAbril, CRTS, Gaia DR2 and LINEAR.",
+    "CDS terms require compliance with each dataset's specific licence.",
+    "The project-owner decision permits noncommercial research when published source terms support the intended use and provenance is complete.",
+    "PR #381 was merged to main at 71ff2db08a21cab533a42497ad01ba257988609b; requirements.lock now pins filelock 4.3.3. The earlier dependency-audit failure on the old base is not a passing result."
+  ],
+  "baseline": {
+    "dataset": "ALeRCE Light Curve Classifier labelled set",
+    "zenodo_record": "4279623",
+    "version": "v1",
+    "doi": "10.5281/zenodo.4279623",
+    "dataset_level_license": "CC-BY-4.0",
+    "row_count_reported": 123496,
+    "class_count_reported": 15,
+    "project_use_purpose": "NONCOMMERCIAL_RESEARCH_PREVIEW"
+  },
+  "expected_improvement": [
+    "Separate the frozen ALeRCE labelled dataset from the live ALeRCE broker/reference lane.",
+    "Record the source catalogue mapping for each ALeRCE class at the level supported by the paper.",
+    "Record official licence and attribution evidence without assuming that the Zenodo licence overrides upstream catalogue terms.",
+    "Update the source qualification register to show the selected candidate and its remaining acceptance gates.",
+    "Record SCoPe and ZTF/4MOST DR11 as supplementary source candidates, with their distinct taxonomies and source-group leakage limits; record the 2025 ALeRCE TDE paper as a taxonomy reference only."
+  ],
+  "measurement": {
+    "metrics": {
+      "coverage": {
+        "status": "NOT_MEASURED"
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED"
+      }
+    },
+    "dataset_level_license": "VERIFIED",
+    "gaia_dr2_terms": "OPEN_FREE_WITH_CREDIT_EVIDENCE",
+    "simbad_terms": "ODBL_DECLARED",
+    "cds_vizier_general_terms": "VERIFIED",
+    "exact_upstream_catalogue_licences": "PARTIAL",
+    "source_register_updated": true,
+    "cohort_approval": "NOT_GRANTED",
+    "dependency_audit": "RERUN_PENDING_ON_UPDATED_MAIN"
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": true,
+    "evidence": [
+      "docs/scientific/ALERCE_SOURCE_CATALOGUE_RIGHTS_REGISTER_2026-12-06.md",
+      "docs/scientific/PHASE_ALPHA_SOURCE_QUALIFICATION_REGISTER.md",
+      "https://cds.unistra.fr/legals/",
+      "https://gea.esac.esa.int/archive/documentation/GDR2/Miscellaneous/sec_credit_and_citation_instructions/",
+      "https://simbad.cds.unistra.fr/simbad/",
+      "https://www.wis-tns.org/content/faq",
+      "main commit 71ff2db08a21cab533a42497ad01ba257988609b: requirements.lock pins filelock==4.3.3"
+    ],
+    "blocker": "Exact record-level terms for several upstream catalogues and source-ID/identity checks remain unverified."
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "findings": [
+      "The Zenodo record's dataset-level CC-BY-4.0 declaration does not automatically prove that every upstream catalogue is relicensed under CC-BY-4.0.",
+      "CDS terms state that each dataset has a specific licence; the accessible Oh2015 record did not expose a specific licence field in this review.",
+      "TNS documents public and proprietary report access, but the FAQ is not a blanket redistribution licence.",
+      "The available evidence does not support a commercial redistribution decision for all upstream source components.",
+      "SCoPe and 4MOST provide useful supplementary label lanes but have non-equivalent taxonomies and row-level leakage risks; neither replaces the 15-class ALeRCE snapshot or supplies an independent evaluation set.",
+      "The 4MOST Zenodo v1 data-file licence is CC BY 4.0; however, source provenance and any upstream restrictions still need review. The SCoPe Zenodo record did not display a data licence, so its data rights remain unverified."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Gaia DR2 official documentation states that Gaia data are open and free to use provided credit is given to ESA/Gaia/DPAC.",
+      "SIMBAD states that use is free without registration under ODbL.",
+      "CDS requires compliance with the specific licence for each dataset and requires citation of the CDS service and DOI where available.",
+      "Public access does not itself establish redistribution rights.",
+      "SCoPe training_set.parquet contains manually reviewed labels for 85,136 sources and features for 170,632 associated ZTF light curves; its wide-field catalogue is model predictions, and its published row-level split is not source-group independent (Healy et al. 2024; Zenodo 14155156).",
+      "The ZTF/4MOST DR11 labelled sets are separate from the classifier prediction catalogues. The paper reports 741,263 g-band and 936,145 r-band labelled rows across a 17-class taxonomy; its random 80/20 split is not a source-grouped independent test (Sánchez-Sáez et al. 2023; Zenodo 7826045).",
+      "The 2025 ALeRCE TDE paper reports 219,792 labelled sources across 16 subclasses, but no immutable labelled-file manifest was verified; Zenodo 8410825 is a SCoPe record, not an ALeRCE TDE dataset.",
+      "Zenodo record 7826045 v1 explicitly declares CC BY 4.0 for the deposited ZTF/4MOST DR11 dataset; preserve attribution and record-level citation.",
+      "The inspected SCoPe Zenodo record 14155156 did not display a data licence. Do not infer the dataset licence from the SCoPe software's MIT licence or from the paper's publication licence."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Inspect exact VizieR record metadata and licence fields for MILLIQUAS, ROMABZCAT, CRTS, LINEAR and JAbril.",
+      "Inspect the exact ASAS-SN catalogue release and its terms.",
+      "Record TNS public-data terms and ensure no proprietary records are present.",
+      "Complete exact source-native numeric ID verification and identity review.",
+      "Keep WKS-02 blocked until provenance, rights, identity and split evidence are complete.",
+      "Rerun dependency audit on the updated main base and inspect the exact-head result.",
+      "Pin and hash exact SCoPe and 4MOST data-file revisions before any acquisition or training; obtain a data-rights statement for SCoPe, preserve the 4MOST CC BY 4.0 attribution and verify any upstream restrictions, then complete source identity, taxonomy mapping and source-group-safe splits.",
+      "Do not use SCoPe or 4MOST prediction catalogues or published row-random splits as independent calibration/test evidence.",
+      "Do not claim a downloadable 2025 ALeRCE TDE labelled cohort until an actual immutable data record and file manifest are located."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "The frozen ALeRCE Zenodo dataset is the selected primary label-source candidate, not an approved training cohort.",
+    "The live ALeRCE broker remains a reference and drift-monitoring lane.",
+    "Keep source namespace as part of every external identifier.",
+    "Do not use catalogue-derived labels as independent astrophysical ground truth.",
+    "Do not infer commercial redistribution rights from public access or a dataset-level licence.",
+    "SCoPe training_set.parquet and ZTF/4MOST DR11 labelled sets are supplementary candidates only; their prediction catalogues and published row-level splits are not independent ground truth or test sets.",
+    "The 2025 ALeRCE TDE expansion is a taxonomy reference until a real versioned labelled dataset is verified."
+  ]
+}
