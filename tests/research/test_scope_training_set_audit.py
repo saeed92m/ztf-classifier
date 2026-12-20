@@ -30,6 +30,7 @@ def test_audit_reports_repeated_ids_and_cross_split_overlap(tmp_path: Path) -> N
     assert identity["repeated_values"] == 1
     assert identity["published_split_overlap_unique_ids"] == 1
     assert result["label_value_counts"]["class_ontological"] == {"AGN": 2, "CV": 1, "QSO": 1}
+    assert "source_id" not in result["candidate_fields"]["provenance_candidates"]
 
 
 def test_no_split_column_is_not_reported_as_leakage_pass(tmp_path: Path) -> None:
