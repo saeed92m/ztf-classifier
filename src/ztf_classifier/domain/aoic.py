@@ -6,6 +6,7 @@ REJECTED. CONFIRMED requires an external, independently reviewed evidence path.
 All angles are degrees at the API boundary, mas for astrometric uncertainties,
 and arcsec for returned separations and covariance.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -35,9 +36,13 @@ class AstrometricPosition:
 
     def __post_init__(self) -> None:
         numeric = (
-            self.ra_deg, self.dec_deg, self.epoch_jyear,
-            self.position_sigma_mas, self.pm_ra_cosdec_mas_yr,
-            self.pm_dec_mas_yr, self.pm_ra_sigma_mas_yr,
+            self.ra_deg,
+            self.dec_deg,
+            self.epoch_jyear,
+            self.position_sigma_mas,
+            self.pm_ra_cosdec_mas_yr,
+            self.pm_dec_mas_yr,
+            self.pm_ra_sigma_mas_yr,
             self.pm_dec_sigma_mas_yr,
         )
         if not all(isfinite(value) for value in numeric):
@@ -48,11 +53,14 @@ class AstrometricPosition:
             raise ValueError("dec_deg must be in [-90, 90].")
         if not isinstance(self.proper_motion_available, bool):
             raise TypeError("proper_motion_available must be boolean.")
-        if min(
-            self.position_sigma_mas,
-            self.pm_ra_sigma_mas_yr,
-            self.pm_dec_sigma_mas_yr,
-        ) < 0:
+        if (
+            min(
+                self.position_sigma_mas,
+                self.pm_ra_sigma_mas_yr,
+                self.pm_dec_sigma_mas_yr,
+            )
+            < 0
+        ):
             raise ValueError("astrometric uncertainties cannot be negative.")
 
 
@@ -115,7 +123,8 @@ def propagate_position(
     delta_dec_deg = position.pm_dec_mas_yr * dt / 3_600_000.0
     delta_ra_deg = (
         position.pm_ra_cosdec_mas_yr * dt / (3_600_000.0 * cos_dec)
-        if abs(cos_dec) >= 1e-8 else 0.0
+        if abs(cos_dec) >= 1e-8
+        else 0.0
     )
     dec = position.dec_deg + delta_dec_deg
     if not -90.0 <= dec <= 90.0:
@@ -126,8 +135,8 @@ def propagate_position(
         epoch_jyear=target_epoch_jyear,
         position_sigma_mas=sqrt(
             position.position_sigma_mas**2
-            + (abs(dt) * position.pm_ra_sigma_mas_yr)**2
-            + (abs(dt) * position.pm_dec_sigma_mas_yr)**2
+            + (abs(dt) * position.pm_ra_sigma_mas_yr) ** 2
+            + (abs(dt) * position.pm_dec_sigma_mas_yr) ** 2
         ),
         pm_ra_cosdec_mas_yr=position.pm_ra_cosdec_mas_yr,
         pm_dec_mas_yr=position.pm_dec_mas_yr,
@@ -181,12 +190,12 @@ def score_candidates(
         if candidate.candidate_id in seen:
             raise ValueError("candidate IDs must be unique.")
         seen.add(candidate.candidate_id)
-        candidate_pos = propagate_position(
-            candidate.position, target_epoch_jyear
-        )
+        candidate_pos = propagate_position(candidate.position, target_epoch_jyear)
         east, north = _tangent_offsets_arcsec(
-            propagated.ra_deg, propagated.dec_deg,
-            candidate_pos.ra_deg, candidate_pos.dec_deg,
+            propagated.ra_deg,
+            propagated.dec_deg,
+            candidate_pos.ra_deg,
+            candidate_pos.dec_deg,
         )
         source_sigma = propagated.position_sigma_mas / 1000.0
         candidate_sigma = candidate_pos.position_sigma_mas / 1000.0
@@ -221,7 +230,8 @@ def score_candidates(
     best = scored[0]
     second_probability = scored[1].posterior_probability if len(scored) > 1 else 0.0
     odds_over_second = (
-        float("inf") if second_probability == 0
+        float("inf")
+        if second_probability == 0
         else best.posterior_probability / second_probability
     )
     if best.chi2 > max_chi2:
@@ -238,6 +248,8 @@ def score_candidates(
         )
     else:
         decision = AssociationDecision.AMBIGUOUS
-        reason = "candidate evidence does not meet the provisional uniqueness thresholds"
+        reason = (
+            "candidate evidence does not meet the provisional uniqueness thresholds"
+        )
 
     return AssociationResult(decision, scored, reason)
