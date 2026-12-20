@@ -38,14 +38,14 @@ def sha256_text(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
 
-def read_member_bytes(archive: tarfile.TarFile, name: str) -> bytes:
+def open_member(archive: tarfile.TarFile, name: str):
     matches = [m for m in archive.getmembers() if Path(m.name).name == name]
     if len(matches) != 1:
         raise ValueError(f"Expected exactly one {name}; found {len(matches)}")
     stream = archive.extractfile(matches[0])
     if stream is None:
         raise ValueError(f"Cannot read archive member {name}")
-    return stream.read()
+    return stream
 
 
 def derive_feature_names(feature_header: list[str], reference_config: dict) -> tuple[list[str], list[str]]:
@@ -247,10 +247,13 @@ def main() -> int:
     numeric_reconciliation = json.loads(args.binary64_reconciliation.read_text(encoding="utf-8"))
 
     with tarfile.open(args.archive, "r:gz") as archive:
-        label_bytes = read_member_bytes(archive, LABEL_MEMBER)
-        feature_bytes = read_member_bytes(archive, FEATURE_MEMBER)
+        label_stream = open_member(archive, LABEL_MEMBER)
+        labels = pd.read_csv(label_stream, dtype=str, keep_default_na=False)
+        label_stream.close()
+        feature_header_stream = open_member(archive, FEATURE_MEMBER)
+        feature_header = next(csv.reader(io.TextIOWrapper(feature_header_stream, encoding="utf-8-sig")))
+        feature_header_stream.close()
 
-    labels = pd.read_csv(io.BytesIO(label_bytes), dtype=str, keep_default_na=False)
     required = {"oid", "classALeRCE", "source", "id_source"}
     if not required.issubset(labels.columns):
         raise ValueError(f"Missing labelled-set columns: {sorted(required - set(labels.columns))}")
@@ -271,22 +274,23 @@ def main() -> int:
         numeric_reconciliation,
     )
 
-    with io.TextIOWrapper(io.BytesIO(feature_bytes), encoding="utf-8-sig", newline="") as stream:
-        feature_header = next(csv.reader(stream))
     model_features, ztf_features = derive_feature_names(feature_header, reference_config)
     wanted_oids = set(oid_split)
     chunks = []
     usecols = ["oid"] + model_features
-    for chunk in pd.read_csv(
-        io.BytesIO(feature_bytes),
-        usecols=usecols,
-        dtype={"oid": str},
-        chunksize=100_000,
-        low_memory=False,
-    ):
-        chunk = chunk[chunk["oid"].isin(wanted_oids)]
-        if not chunk.empty:
-            chunks.append(chunk)
+    with tarfile.open(args.archive, "r:gz") as archive:
+        feature_stream = open_member(archive, FEATURE_MEMBER)
+        for chunk in pd.read_csv(
+            feature_stream,
+            usecols=usecols,
+            dtype={"oid": str},
+            chunksize=100_000,
+            low_memory=False,
+        ):
+            chunk = chunk[chunk["oid"].isin(wanted_oids)]
+            if not chunk.empty:
+                chunks.append(chunk)
+        feature_stream.close()
     feature_frame = pd.concat(chunks, ignore_index=True)
     if feature_frame["oid"].duplicated().any():
         raise ValueError("Duplicate OIDs in feature table")
@@ -323,13 +327,14 @@ def main() -> int:
     pd.DataFrame(assignments).to_csv(assignment_path, index=False)
     exclusion_path = args.output_dir / "exclusion_ledger.csv"
     exclusions = []
+    source_by_oid = dict(zip(labels["oid"].astype(str), labels["source"].astype(str)))
     for oid, disposition in oid_split.items():
         if disposition.startswith("excluded"):
             exclusions.append({
                 "oid": oid,
                 "disposition": disposition,
                 "group_sha256": details["group_by_oid"].get(oid, ""),
-                "source": str(labels.loc[labels["oid"] == oid, "source"].iloc[0]),
+                "source": source_by_oid.get(oid, ""),
             })
     pd.DataFrame(exclusions).to_csv(exclusion_path, index=False)
 
