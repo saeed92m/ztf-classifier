@@ -731,7 +731,7 @@ def build_asassn_v_cohort(
         class_records = sorted(
             records_by_class[source_class],
             key=lambda item: hashlib.sha256(
-                f"{seed}|{item['source_id']}".encode("utf-8")
+                f"{seed}|{item['source_id']}".encode()
             ).hexdigest(),
         )
         count = len(class_records)
