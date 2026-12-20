@@ -1,9 +1,9 @@
 name: SCoPe WKS-02 Exact File Audit
 
 on:
-  push:
-    branches:
-      - docs/preview6-label-data-architecture
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
     paths:
       - ".github/workflows/wks02-scope-file-audit.yml"
       - "scripts/research/audit_scope_training_set.py"
@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: wks02-scope-file-audit-${{ github.ref }}
+  group: wks02-scope-file-audit-${{ github.event.pull_request.head.ref || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -26,7 +26,7 @@ jobs:
       - name: Check out exact commit
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Set up pinned Python
         uses: actions/setup-python@v7
