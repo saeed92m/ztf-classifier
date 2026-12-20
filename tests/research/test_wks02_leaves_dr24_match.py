@@ -364,5 +364,49 @@ class AsassnVCohortTests(unittest.TestCase):
                 build_asassn_v_cohort(source, root / "out", audit)
 
 
+class LeavesCrosswalkTests(unittest.TestCase):
+    def test_crosswalk_preserves_frozen_taxonomy_and_active_scope(self) -> None:
+        repository_root = Path(__file__).resolve().parents[2]
+        crosswalk_path = (
+            repository_root
+            / "configs"
+            / "labels"
+            / "wks02_leaves_asassn_v_crosswalk.json"
+        )
+        crosswalk = json.loads(crosswalk_path.read_text(encoding="utf-8"))
+
+        self.assertEqual(crosswalk["status"], "DRAFT_PENDING_PROJECT_OWNER_APPROVAL")
+        self.assertEqual(crosswalk["source"]["label_file_sha256"],
+                         "ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8")
+        self.assertEqual(
+            crosswalk["target"]["class_order"],
+            [
+                "SNIa", "SNIbc", "SNII", "SLSN", "QSO", "AGN", "Blazar",
+                "CV/Nova", "YSO", "LPV", "E", "DSCT", "RRL", "CEP",
+                "Periodic-Other",
+            ],
+        )
+        entries = {item["source_label"]: item for item in crosswalk["entries"]}
+        self.assertEqual(len(entries), 13)
+        self.assertEqual(
+            set(crosswalk["active_subset"]["included_source_classes"]),
+            {"EA", "EW", "RRAB", "RRC", "CEP", "SR", "M", "DSCT"},
+        )
+        self.assertEqual(
+            crosswalk["coverage"]["candidate_target_classes"],
+            ["E", "DSCT", "RRL", "CEP", "LPV"],
+        )
+        self.assertFalse(entries["ROT"]["use_in_candidate_cohort"])
+        self.assertEqual(entries["ROT"]["target_class"], "Periodic-Other")
+        self.assertFalse(entries["Non-var"]["use_in_candidate_cohort"])
+        for label in ("EB", "LPV", "RR"):
+            self.assertEqual(entries[label]["source_namespace"], "GaiaID")
+            self.assertFalse(entries[label]["use_in_candidate_cohort"])
+        self.assertEqual(crosswalk["rights"]["GaiaID_component"].split(";")[0],
+                         "Excluded")
+        self.assertEqual(crosswalk["gates"]["training_approval"], "NOT_GRANTED")
+        self.assertEqual(crosswalk["gates"]["independent_evaluation_approval"], "NOT_GRANTED")
+
+
 if __name__ == "__main__":
     unittest.main()
