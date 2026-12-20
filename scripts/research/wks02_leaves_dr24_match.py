@@ -45,6 +45,7 @@ KNOWN_CLASSES = {
     "M",
     "DSCT",
     "Nonvar",
+    "Non-var",
     "LPV",
     "RR",
 }
@@ -405,6 +406,16 @@ def audit_source_csv(
         sorted(Counter(item["label_class"] for item in sample).items())
     )
 
+    asassn_v_class_counts = dict(
+        sorted(Counter(item["label_class"] for item in eligible).items())
+    )
+    asassn_v_eligible_row_count = sum(
+        id_row_counts[item["source_id"]] for item in eligible
+    )
+    asassn_v_total_row_count = sum(
+        id_row_counts[source_id] for source_id in asassn_ids
+    )
+
     output_dir.mkdir(parents=True, exist_ok=True)
     sample_path = output_dir / "wks02_leaves_asassn_sample.csv"
     with sample_path.open("w", encoding="utf-8", newline="") as stream:
@@ -424,157 +435,13 @@ def audit_source_csv(
         for item in sample:
             writer.writerow({**item, "bands": ";".join(item["bands"])})
 
-    ztfj_eligible_by_class: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    ztfj_exclusion_records: list[dict[str, Any]] = []
-    ztfj_conflict_ids = 0
-    ztfj_unparseable_ids = 0
-    ztfj_non_leaf_ids = 0
-    ztfj_ids = [
-        source_id for source_id in id_classes if source_namespace(source_id) == "ZTFJ"
-    ]
-    for source_id in ztfj_ids:
-        labels = id_classes[source_id]
-        if len(labels) != 1:
-            ztfj_conflict_ids += 1
-            ztfj_exclusion_records.append(
-                {
-                    "source_id": source_id,
-                    "namespace": "ZTFJ",
-                    "exclusion_reason": "CONFLICTING_CLASS_LABELS",
-                    "classes": ";".join(sorted(labels)),
-                    "bands": ";".join(sorted(id_bands[source_id])),
-                    "source_row_count": id_row_counts[source_id],
-                }
-            )
-            continue
-        label_class = next(iter(labels))
-        if label_class not in ZTFJ_LEAF_CLASSES:
-            ztfj_non_leaf_ids += 1
-            ztfj_exclusion_records.append(
-                {
-                    "source_id": source_id,
-                    "namespace": "ZTFJ",
-                    "exclusion_reason": "NON_LEAF_OR_NON_VARIABLE_LABEL",
-                    "classes": label_class,
-                    "bands": ";".join(sorted(id_bands[source_id])),
-                    "source_row_count": id_row_counts[source_id],
-                }
-            )
-            continue
-        try:
-            ra_deg, dec_deg = parse_ztfj_identifier(source_id)
-        except ValueError:
-            ztfj_unparseable_ids += 1
-            ztfj_exclusion_records.append(
-                {
-                    "source_id": source_id,
-                    "namespace": "ZTFJ",
-                    "exclusion_reason": "UNPARSEABLE_COORDINATE_DESIGNATION",
-                    "classes": label_class,
-                    "bands": ";".join(sorted(id_bands[source_id])),
-                    "source_row_count": id_row_counts[source_id],
-                }
-            )
-            continue
-        ztfj_eligible_by_class[label_class].append(
-            {
-                "source_id": source_id,
-                "ra_deg": ra_deg,
-                "dec_deg": dec_deg,
-                "label_class": label_class,
-                "bands": sorted(id_bands[source_id]),
-                "coordinate_epoch": "J2000",
-                "label_evidence": "LEAVES DR1 ZTF catalogue-derived label; not spectroscopic ground truth",
-            }
-        )
-
-    ztfj_rng = random.Random(seed)
-    ztfj_sample: list[dict[str, Any]] = []
-    for label_class in sorted(ZTFJ_LEAF_CLASSES):
-        class_items = sorted(
-            ztfj_eligible_by_class.get(label_class, []),
-            key=lambda item: item["source_id"],
-        )
-        ztfj_sample.extend(
-            ztfj_rng.sample(class_items, min(samples_per_class, len(class_items)))
-        )
-    if len(ztfj_sample) > sample_size:
-        raise SourceAuditError(
-            "ZTFJ stratified sample exceeds sample_size; increase sample_size "
-            "or reduce samples_per_class."
-        )
-    ztfj_sample.sort(key=lambda item: item["source_id"])
-    ztfj_sample_class_counts = dict(
-        sorted(Counter(item["label_class"] for item in ztfj_sample).items())
-    )
-
-    ztfj_sample_path = output_dir / "wks02_leaves_ztfj_sample.csv"
-    with ztfj_sample_path.open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(
-            stream,
-            fieldnames=[
-                "source_id",
-                "ra_deg",
-                "dec_deg",
-                "label_class",
-                "bands",
-                "coordinate_epoch",
-                "label_evidence",
-            ],
-        )
-        writer.writeheader()
-        for item in ztfj_sample:
-            writer.writerow({**item, "bands": ";".join(item["bands"])})
-
-    ztfj_exclusions_path = output_dir / "wks02_leaves_ztfj_exclusions.csv"
-    with ztfj_exclusions_path.open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(
-            stream,
-            fieldnames=[
-                "source_id",
-                "namespace",
-                "exclusion_reason",
-                "classes",
-                "bands",
-                "source_row_count",
-            ],
-        )
-        writer.writeheader()
-        writer.writerows(
-            sorted(
-                ztfj_exclusion_records,
-                key=lambda item: (item["exclusion_reason"], item["source_id"]),
-            )
-        )
-
+    # ZTFJ is outside the active Preview 6 WKS-02 cohort scope.
+    # Keep namespace counts in the source audit, but do not build a ZTFJ sample.
     ztfj_sample_manifest = {
-        "status": "SAMPLE_READY" if ztfj_sample else "NO_ELIGIBLE_ZTFJ_IDS",
+        "status": "OUT_OF_SCOPE_NOT_PROCESSED",
         "namespace": "ZTFJ",
-        "sample_strategy": "stratified_leaf_classes",
-        "sample_seed": seed,
-        "samples_per_class": samples_per_class,
-        "requested_sample_size": sample_size,
-        "actual_sample_size": len(ztfj_sample),
-        "unique_ids": len(ztfj_ids),
-        "conflict_ids": ztfj_conflict_ids,
-        "unparseable_ids": ztfj_unparseable_ids,
-        "non_leaf_or_non_variable_ids": ztfj_non_leaf_ids,
-        "eligible_leaf_ids": sum(
-            len(items) for items in ztfj_eligible_by_class.values()
-        ),
-        "sample_class_counts": ztfj_sample_class_counts,
-        "sample_file": ztfj_sample_path.name,
-        "sample_ids": [item["source_id"] for item in ztfj_sample],
-        "exclusions_file": ztfj_exclusions_path.name,
-        "exclusion_counts": dict(
-            sorted(
-                Counter(
-                    item["exclusion_reason"] for item in ztfj_exclusion_records
-                ).items()
-            )
-        ),
-        "coordinate_semantics": "J2000 coordinates decoded from ZTFJ designations; no proper-motion propagation applied",
-        "label_semantics": "catalogue-derived LEAVES labels; not independent spectroscopic ground truth",
+        "reason": "The ZTF component is excluded from the active Preview 6 WKS-02 label cohort.",
+        "sample_size": 0,
     }
 
     exclusions_path = output_dir / "wks02_leaves_source_exclusions.csv"
@@ -628,6 +495,9 @@ def audit_source_csv(
         "asassn_v_conflict_ids": len(asassn_conflicts),
         "asassn_v_unparseable_ids": unparseable_asassn_ids,
         "asassn_v_eligible_ids": len(eligible),
+        "asassn_v_class_counts": asassn_v_class_counts,
+        "asassn_v_eligible_row_count": asassn_v_eligible_row_count,
+        "asassn_v_total_row_count": asassn_v_total_row_count,
         "sample_seed": seed,
         "sample_strategy": sample_strategy,
         "samples_per_class": samples_per_class
@@ -657,6 +527,494 @@ def audit_source_csv(
     }
     return manifest
 
+
+
+
+ASASSN_V_TARGET_MAP: dict[str, dict[str, str]] = {
+    "EA": {"target_class": "E", "mapping_status": "NARROWER_THAN_TARGET"},
+    "EW": {"target_class": "E", "mapping_status": "NARROWER_THAN_TARGET"},
+    "RRAB": {"target_class": "RRL", "mapping_status": "NARROWER_THAN_TARGET"},
+    "RRC": {"target_class": "RRL", "mapping_status": "NARROWER_THAN_TARGET"},
+    "CEP": {"target_class": "CEP", "mapping_status": "EXACT"},
+    "SR": {"target_class": "LPV", "mapping_status": "NARROWER_THAN_TARGET"},
+    "M": {"target_class": "LPV", "mapping_status": "NARROWER_THAN_TARGET"},
+    "DSCT": {"target_class": "DSCT", "mapping_status": "EXACT"},
+}
+ROT_CANDIDATE_MAPPING = {
+    "target_class": "Periodic-Other",
+    "mapping_status": "NARROWER_THAN_TARGET",
+    "approval": "PENDING_ASTROPHYSICS_REVIEW",
+}
+CONTROL_LABELS = {"nonvar"}
+
+
+def _source_id_sha256(source_id: str) -> str:
+    return hashlib.sha256(source_id.encode("utf-8")).hexdigest()
+
+
+def build_asassn_v_cohort(
+    input_csv: Path,
+    output_dir: Path,
+    audit_manifest: dict[str, Any],
+    *,
+    seed: int = 20261220,
+    train_fraction: float = 0.8,
+    validation_fraction: float = 0.1,
+) -> dict[str, Any]:
+    """Build a reproducible ASASSN-V-only label cohort and source-native split."""
+    if not audit_manifest.get("source_hash_match"):
+        raise SourceAuditError("Cannot build a cohort from a source hash mismatch.")
+    if not 0 < train_fraction < 1 or not 0 < validation_fraction < 1:
+        raise SourceAuditError("Split fractions must be between zero and one.")
+    if train_fraction + validation_fraction >= 1:
+        raise SourceAuditError("Train and validation fractions must sum to less than one.")
+
+    source_hash, file_size = _sha256_file(input_csv)
+    if source_hash != audit_manifest.get("source_file_sha256"):
+        raise SourceAuditError("Source file changed after the initial audit.")
+
+    with input_csv.open("r", encoding="utf-8-sig", newline="") as stream:
+        reader = csv.DictReader(stream)
+        fieldnames = reader.fieldnames or []
+        preview: list[dict[str, str]] = []
+        for _ in range(1000):
+            try:
+                preview.append(next(reader))
+            except StopIteration:
+                break
+        columns = _infer_columns(fieldnames, preview)
+
+        id_classes: dict[str, set[str]] = defaultdict(set)
+        id_bands: dict[str, set[str]] = defaultdict(set)
+        id_row_counts: Counter[str] = Counter()
+
+        def consume(row: dict[str, str]) -> None:
+            if None in row:
+                raise SourceAuditError("CSV row contains more fields than its header.")
+            source_id = (row.get(columns["id"]) or "").strip()
+            label_class = (row.get(columns["class"]) or "").strip()
+            band = (row.get(columns["band"]) or "").strip()
+            if not source_id or not label_class:
+                raise SourceAuditError("Source ID or class label is empty.")
+            id_classes[source_id].add(label_class)
+            if band:
+                id_bands[source_id].add(band)
+            id_row_counts[source_id] += 1
+
+        for row in preview:
+            consume(row)
+        for row in reader:
+            consume(row)
+
+    namespaces = Counter(source_namespace(source_id) for source_id in id_classes)
+    asassn_ids = sorted(
+        source_id
+        for source_id in id_classes
+        if source_namespace(source_id) == "ASASSN-V"
+    )
+    conflict_ids: set[str] = set()
+    unparseable_ids: set[str] = set()
+    parseable_single_label_ids = 0
+    source_class_counts: Counter[str] = Counter()
+    cohort_records: list[dict[str, Any]] = []
+    exclusion_records: list[dict[str, Any]] = []
+    rot_candidate_ids = 0
+    control_only_ids = 0
+    unmapped_ids = 0
+
+    def add_exclusion(source_id: str, reason: str, label_class: str) -> None:
+        exclusion_records.append(
+            {
+                "source_id_sha256": _source_id_sha256(source_id),
+                "namespace": "ASASSN-V",
+                "source_class": label_class,
+                "exclusion_reason": reason,
+                "source_row_count": id_row_counts[source_id],
+                "bands": ";".join(sorted(id_bands[source_id])),
+            }
+        )
+
+    for source_id in asassn_ids:
+        labels = id_classes[source_id]
+        if len(labels) != 1:
+            conflict_ids.add(source_id)
+            add_exclusion(
+                source_id,
+                "CONFLICTING_CLASS_LABELS",
+                ";".join(sorted(labels)),
+            )
+            continue
+
+        label_class = next(iter(labels))
+        try:
+            parse_asassn_v_identifier(source_id)
+        except ValueError:
+            unparseable_ids.add(source_id)
+            add_exclusion(
+                source_id,
+                "UNPARSEABLE_COORDINATE_DESIGNATION",
+                label_class,
+            )
+            continue
+
+        parseable_single_label_ids += 1
+        source_class_counts[label_class] += 1
+        normalized_label = label_class.casefold().replace("-", "").replace("_", "")
+
+        if normalized_label in CONTROL_LABELS:
+            control_only_ids += 1
+            add_exclusion(
+                source_id,
+                "NON_VARIABLE_CONTROL_NOT_A_TARGET_CLASS",
+                label_class,
+            )
+            continue
+
+        if label_class == "ROT":
+            rot_candidate_ids += 1
+            add_exclusion(
+                source_id,
+                "ROT_MAPPING_PENDING_ASTROPHYSICS_REVIEW",
+                label_class,
+            )
+            continue
+
+        mapping = ASASSN_V_TARGET_MAP.get(label_class)
+        if mapping is None:
+            unmapped_ids += 1
+            add_exclusion(
+                source_id,
+                "UNMAPPED_OR_UNEXPECTED_ASASSN_V_LABEL",
+                label_class,
+            )
+            continue
+
+        cohort_records.append(
+            {
+                "source_id": source_id,
+                "source_id_sha256": _source_id_sha256(source_id),
+                "source_class": label_class,
+                "target_class": mapping["target_class"],
+                "mapping_status": mapping["mapping_status"],
+                "bands": sorted(id_bands[source_id]),
+                "source_row_count": id_row_counts[source_id],
+            }
+        )
+
+    expected_counts = {
+        "asassn_v_unique_ids": len(asassn_ids),
+        "asassn_v_conflict_ids": len(conflict_ids),
+        "asassn_v_unparseable_ids": len(unparseable_ids),
+        "asassn_v_eligible_ids": parseable_single_label_ids,
+    }
+    for key, actual in expected_counts.items():
+        expected = audit_manifest.get(key)
+        if expected != actual:
+            raise SourceAuditError(
+                f"Independent cohort pass disagrees with source audit for {key}: "
+                f"audit={expected}, cohort={actual}"
+            )
+
+    if not cohort_records:
+        raise SourceAuditError("No ASASSN-V source IDs passed the cohort filters.")
+
+    assignment_rows: list[dict[str, Any]] = []
+    split_class_counts: dict[str, dict[str, int]] = {
+        "train": {},
+        "validation": {},
+        "test": {},
+    }
+    split_counts = {"train": 0, "validation": 0, "test": 0}
+    records_by_class: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for record in cohort_records:
+        records_by_class[record["source_class"]].append(record)
+
+    for source_class in sorted(records_by_class):
+        class_records = sorted(
+            records_by_class[source_class],
+            key=lambda item: hashlib.sha256(
+                f"{seed}|{item['source_id']}".encode("utf-8")
+            ).hexdigest(),
+        )
+        count = len(class_records)
+        train_count = int(count * train_fraction)
+        validation_count = int(count * validation_fraction)
+        split_boundaries = {
+            "train": train_count,
+            "validation": train_count + validation_count,
+        }
+        for index, record in enumerate(class_records):
+            if index < split_boundaries["train"]:
+                split = "train"
+            elif index < split_boundaries["validation"]:
+                split = "validation"
+            else:
+                split = "test"
+            assignment_rows.append(
+                {
+                    "source_id_sha256": record["source_id_sha256"],
+                    "source_class": record["source_class"],
+                    "target_class": record["target_class"],
+                    "mapping_status": record["mapping_status"],
+                    "split": split,
+                    "source_row_count": record["source_row_count"],
+                    "bands": ";".join(record["bands"]),
+                }
+            )
+            split_counts[split] += 1
+            split_class_counts[split][source_class] = (
+                split_class_counts[split].get(source_class, 0) + 1
+            )
+
+    assignment_rows.sort(
+        key=lambda item: (item["source_class"], item["source_id_sha256"])
+    )
+    output_dir.mkdir(parents=True, exist_ok=True)
+    assignment_path = output_dir / "wks02_leaves_asassn_v_group_split_assignments.csv"
+    with assignment_path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(
+            stream,
+            fieldnames=[
+                "source_id_sha256",
+                "source_class",
+                "target_class",
+                "mapping_status",
+                "split",
+                "source_row_count",
+                "bands",
+            ],
+        )
+        writer.writeheader()
+        writer.writerows(assignment_rows)
+
+    exclusion_path = output_dir / "wks02_leaves_asassn_v_exclusion_ledger.csv"
+    with exclusion_path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(
+            stream,
+            fieldnames=[
+                "source_id_sha256",
+                "namespace",
+                "source_class",
+                "exclusion_reason",
+                "source_row_count",
+                "bands",
+            ],
+        )
+        writer.writeheader()
+        writer.writerows(
+            sorted(
+                exclusion_records,
+                key=lambda item: (item["exclusion_reason"], item["source_id_sha256"]),
+            )
+        )
+
+    group_splits: dict[str, set[str]] = defaultdict(set)
+    for item in assignment_rows:
+        group_splits[item["source_id_sha256"]].add(item["split"])
+    cross_split_overlap = sum(len(splits) > 1 for splits in group_splits.values())
+    if cross_split_overlap:
+        raise SourceAuditError("A source-ID group appears in more than one split.")
+
+    split_hashes = {}
+    for split in ("train", "validation", "test"):
+        id_hashes = sorted(
+            item["source_id_sha256"]
+            for item in assignment_rows
+            if item["split"] == split
+        )
+        split_hashes[split] = hashlib.sha256(
+            ("\n".join(id_hashes) + ("\n" if id_hashes else "")).encode("utf-8")
+        ).hexdigest()
+
+    assignment_hash, assignment_size = _sha256_file(assignment_path)
+    exclusion_hash, exclusion_size = _sha256_file(exclusion_path)
+    cohort_class_counts = dict(
+        sorted(Counter(item["source_class"] for item in cohort_records).items())
+    )
+    target_class_counts = dict(
+        sorted(Counter(item["target_class"] for item in cohort_records).items())
+    )
+    excluded_namespace_counts = {
+        key: value for key, value in sorted(namespaces.items()) if key != "ASASSN-V"
+    }
+    split_manifest = {
+        "schema_version": "wks02-leaves-asassn-v-group-split-v1",
+        "status": "GROUP_SPLIT_GENERATED_SOURCE_NATIVE_ONLY",
+        "source_file_sha256": source_hash,
+        "source_id_group_key": "exact ASASSN-V source ID; all bands for one ID remain together",
+        "split_method": "deterministic SHA-256 rank within each source class",
+        "seed": seed,
+        "fractions": {
+            "train": train_fraction,
+            "validation": validation_fraction,
+            "test": 1.0 - train_fraction - validation_fraction,
+        },
+        "group_count": len(assignment_rows),
+        "split_counts": split_counts,
+        "split_class_counts": split_class_counts,
+        "split_source_id_hashes": split_hashes,
+        "cross_split_group_overlap_count": cross_split_overlap,
+        "assignment_file": assignment_path.name,
+        "assignment_file_sha256": assignment_hash,
+        "assignment_file_size_bytes": assignment_size,
+        "source_native_identity_only": True,
+        "cross_survey_identity_status": "CANDIDATE_ONLY_NOT_CONFIRMED",
+        "independent_evaluation_approval": "NOT_GRANTED",
+        "training_approval": "NOT_GRANTED",
+    }
+    split_manifest_path = output_dir / "wks02_leaves_asassn_v_group_split_manifest.json"
+    split_manifest_path.write_text(
+        json.dumps(split_manifest, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    split_manifest_hash, split_manifest_size = _sha256_file(split_manifest_path)
+
+    cohort_manifest = {
+        "schema_version": "wks02-leaves-asassn-v-cohort-v1",
+        "status": "CANDIDATE_COHORT_BUILT_PENDING_OWNER_APPROVAL",
+        "generated_at_utc": datetime.now(UTC).isoformat(),
+        "source": {
+            "name": "LEAVES DR1",
+            "record_url": NADC_RECORD,
+            "doi": NADC_DOI,
+            "citation": NADC_CITATION,
+            "file": input_csv.name,
+            "file_size_bytes": file_size,
+            "file_sha256": source_hash,
+            "license": NADC_LICENSE,
+            "license_url": NADC_LICENSE_URL,
+            "paper_doi": "10.3847/1538-4365/ad33c6",
+        },
+        "active_wks02_subset": "ASASSN-V namespace only",
+        "included_namespaces": ["ASASSN-V"],
+        "excluded_namespace_unique_ids": excluded_namespace_counts,
+        "counts": {
+            "source_rows": audit_manifest["row_count"],
+            "source_unique_ids": audit_manifest["unique_id_count"],
+            "asassn_v_unique_ids": len(asassn_ids),
+            "asassn_v_conflict_ids": len(conflict_ids),
+            "asassn_v_unparseable_ids": len(unparseable_ids),
+            "asassn_v_parseable_single_label_ids": parseable_single_label_ids,
+            "candidate_cohort_groups": len(cohort_records),
+            "candidate_rot_holdout_ids": rot_candidate_ids,
+            "control_only_ids": control_only_ids,
+            "unmapped_asassn_v_ids": unmapped_ids,
+            "candidate_cohort_rows": sum(
+                item["source_row_count"] for item in cohort_records
+            ),
+        },
+        "asassn_v_source_class_counts": dict(sorted(source_class_counts.items())),
+        "candidate_cohort_source_class_counts": cohort_class_counts,
+        "candidate_cohort_target_class_counts": target_class_counts,
+        "candidate_target_classes_covered": sorted(target_class_counts),
+        "candidate_target_classes_not_covered": [
+            item
+            for item in [
+                "SNIa",
+                "SNIbc",
+                "SNII",
+                "SLSN",
+                "QSO",
+                "AGN",
+                "Blazar",
+                "CV/Nova",
+                "YSO",
+                "Periodic-Other",
+            ]
+            if item not in target_class_counts
+        ],
+        "label_crosswalk": {
+            "EA": {"target_class": "E", "mapping_status": "NARROWER_THAN_TARGET"},
+            "EW": {"target_class": "E", "mapping_status": "NARROWER_THAN_TARGET"},
+            "RRAB": {"target_class": "RRL", "mapping_status": "NARROWER_THAN_TARGET"},
+            "RRC": {"target_class": "RRL", "mapping_status": "NARROWER_THAN_TARGET"},
+            "CEP": {"target_class": "CEP", "mapping_status": "EXACT"},
+            "SR": {"target_class": "LPV", "mapping_status": "NARROWER_THAN_TARGET"},
+            "M": {"target_class": "LPV", "mapping_status": "NARROWER_THAN_TARGET"},
+            "DSCT": {"target_class": "DSCT", "mapping_status": "EXACT"},
+            "ROT": ROT_CANDIDATE_MAPPING,
+            "Non-var": {"target_class": None, "mapping_status": "CONTROL_ONLY"},
+        },
+        "label_provenance": {
+            "origin": "ASAS-SN Catalog of Variable Stars X",
+            "label_type": "catalogue-derived",
+            "selection_threshold": "ASAS-SN classification probability >= 0.99",
+            "independent_spectroscopic_truth": False,
+            "non_variable_control": "Excluded; not a confirmed negative-truth class.",
+        },
+        "rights": {
+            "nadc_record_license": "CC BY 4.0",
+            "gaia_component": "Excluded; upstream CC BY-NC 3.0 IGO terms apply.",
+            "ztf_component": "Excluded from the active Preview 6 WKS-02 cohort by scope decision.",
+            "asassn_v_subset": "Candidate subset under the NADC CC BY 4.0 record; attribution required; explicit owner scope/rights approval remains pending.",
+        },
+        "identity_policy": {
+            "canonical_group_key": "exact ASASSN-V source ID string",
+            "all_bands_in_one_group": True,
+            "coordinate_epoch": "J2000",
+            "proper_motion_applied": False,
+            "dr24_association": "Bounded 100-object and 90-object stratified candidate searches only; no physical identity confirmed.",
+            "cross_survey_aliases": "Not merged; unmatched and ambiguous candidate links remain separate.",
+        },
+        "photometry": {
+            "label_csv_contains_light_curves": False,
+            "light_curve_archives_downloaded": False,
+            "reason": "The 100k-lightcurve target is deferred until after Preview 6.",
+        },
+        "group_split": {
+            "manifest_file": split_manifest_path.name,
+            "manifest_sha256": split_manifest_hash,
+            "manifest_size_bytes": split_manifest_size,
+            "assignment_file": assignment_path.name,
+            "assignment_sha256": assignment_hash,
+            "assignment_size_bytes": assignment_size,
+            "exclusion_ledger_file": exclusion_path.name,
+            "exclusion_ledger_sha256": exclusion_hash,
+            "exclusion_ledger_size_bytes": exclusion_size,
+            "cross_split_group_overlap_count": cross_split_overlap,
+            "source_native_identity_only": True,
+        },
+        "gates": {
+            "exact_source_hash": "PASS",
+            "source_row_and_namespace_audit": "PASS",
+            "source_native_group_split": "PASS",
+            "cross_survey_identity": "PARTIAL_CANDIDATE_ONLY",
+            "taxonomy_review": "PENDING_ASTROPHYSICS_REVIEW",
+            "rights_and_scope": "PENDING_OWNER_APPROVAL",
+            "training_approval": "NOT_GRANTED",
+            "independent_evaluation_approval": "NOT_GRANTED",
+        },
+        "owner_decision_required": True,
+        "training_approval": "NOT_GRANTED",
+        "independent_evaluation_approval": "NOT_GRANTED",
+        "limitations": [
+            "This is a label-source cohort manifest; it does not contain photometry or model features.",
+            "Only the ASASSN-V namespace is included. GaiaID, ZTFJ and AP/non-variable controls are excluded.",
+            "The 81 conflicting ASASSN-V IDs and 409 unparseable ASASSN-V IDs are excluded in full.",
+            "ROT is retained as a candidate mapping to Periodic-Other but excluded from the split pending astrophysics review.",
+            "The split is source-native by exact ASASSN-V ID. It does not claim cross-survey physical identity resolution.",
+            "LEAVES labels are catalogue-derived and are not independent astrophysical ground truth.",
+        ],
+    }
+    cohort_manifest_path = output_dir / "wks02_leaves_asassn_v_cohort_manifest.json"
+    cohort_manifest_path.write_text(
+        json.dumps(cohort_manifest, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    return {
+        "status": cohort_manifest["status"],
+        "cohort_group_count": len(cohort_records),
+        "source_class_counts": cohort_class_counts,
+        "target_class_counts": target_class_counts,
+        "rot_candidate_ids": rot_candidate_ids,
+        "control_only_ids": control_only_ids,
+        "unmapped_ids": unmapped_ids,
+        "cross_split_group_overlap_count": cross_split_overlap,
+        "cohort_manifest": cohort_manifest_path.name,
+        "group_split_manifest": split_manifest_path.name,
+        "group_split_assignments": assignment_path.name,
+        "exclusion_ledger": exclusion_path.name,
+    }
 
 def run_dr24_candidate_search(sample_path: Path, output_dir: Path) -> dict[str, Any]:
     """Search DR24 Objects Table within 10 arcsec; preserve all candidates."""
@@ -832,7 +1190,10 @@ def main() -> int:
     )
     parser.add_argument("--samples-per-class", type=int, default=10)
     parser.add_argument("--match-dr24", action="store_true")
-    parser.add_argument("--match-ztfj-dr24", action="store_true")
+    parser.add_argument("--build-asassn-v-cohort", action="store_true")
+    parser.add_argument("--split-seed", type=int, default=20261220)
+    parser.add_argument("--train-fraction", type=float, default=0.8)
+    parser.add_argument("--validation-fraction", type=float, default=0.1)
     args = parser.parse_args()
 
     if args.sample_size < 1 or args.sample_size > 100:
@@ -850,6 +1211,16 @@ def main() -> int:
         sample_strategy=args.sample_strategy,
         samples_per_class=args.samples_per_class,
     )
+
+    if args.build_asassn_v_cohort:
+        manifest["asassn_v_cohort"] = build_asassn_v_cohort(
+            args.input_csv,
+            args.output_dir,
+            manifest,
+            seed=args.split_seed,
+            train_fraction=args.train_fraction,
+            validation_fraction=args.validation_fraction,
+        )
 
     if args.match_dr24:
         if not manifest["source_hash_match"]:
@@ -869,46 +1240,6 @@ def main() -> int:
                     "identity_confirmed": False,
                     "error": f"{type(exc).__name__}: {exc}",
                 }
-
-    if args.match_ztfj_dr24:
-        if not manifest["source_hash_match"]:
-            ztfj_match = {
-                "status": "NOT_RUN_SOURCE_HASH_MISMATCH",
-                "identity_confirmed": False,
-            }
-        else:
-            ztfj_sample_path = args.output_dir / manifest["ztfj_sample"]["sample_file"]
-            ztfj_output_dir = args.output_dir / "ztfj_dr24"
-            try:
-                ztfj_match = run_dr24_candidate_search(
-                    ztfj_sample_path, ztfj_output_dir
-                )
-            except Exception as exc:  # noqa: BLE001 - serialize acquisition failure
-                ztfj_match = {
-                    "status": "FAILED",
-                    "identity_confirmed": False,
-                    "error": f"{type(exc).__name__}: {exc}",
-                }
-        manifest["ztfj_dr24_match"] = ztfj_match
-        ztfj_audit = {
-            "schema_version": "wks02-leaves-ztfj-dr24-audit-v1",
-            "source": manifest["source"],
-            "source_file_sha256": manifest["source_file_sha256"],
-            "source_hash_match": manifest["source_hash_match"],
-            "ztfj_sample": manifest["ztfj_sample"],
-            "dr24_match": ztfj_match,
-            "identity_confirmed": False,
-            "limitations": [
-                "The sample contains only the nine declared LEAVES leaf classes; parent and non-variable labels are excluded.",
-                "ZTFJ coordinates are decoded from J2000 designations; proper motion is not applied.",
-                "A positional OID candidate is not a confirmed physical identity.",
-                "No model training or production ingestion is performed.",
-            ],
-        }
-        (args.output_dir / "wks02_leaves_ztfj_source_audit.json").write_text(
-            json.dumps(ztfj_audit, indent=2, sort_keys=True) + "\n",
-            encoding="utf-8",
-        )
 
     manifest_path = args.output_dir / "wks02_leaves_source_audit.json"
     manifest_path.write_text(
