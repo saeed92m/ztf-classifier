@@ -345,11 +345,17 @@ def audit_parquet(path: Path) -> dict[str, Any]:
     for name, profile in label_profiles.items():
         finite = profile["finite_rows"]
         label_report[name] = {
-            **{key: value for key, value in profile.items() if key != "distinct_values_sample" and key != "sum"},
+            **{
+                key: value
+                for key, value in profile.items()
+                if key != "distinct_values_sample" and key != "sum"
+            },
             "mean": profile["sum"] / finite if finite else None,
             "distinct_values_sample_count": len(profile["distinct_values_sample"]),
             "distinct_values_sample": sorted(profile["distinct_values_sample"])[:100],
-            "objects_with_label_value_variation_across_lightcurves": len(label_inconsistent_objects[name]),
+            "objects_with_label_value_variation_across_lightcurves": len(
+                label_inconsistent_objects[name]
+            ),
         }
 
     object_label_value_counts: dict[str, Counter[float]] = {
@@ -374,8 +380,12 @@ def audit_parquet(path: Path) -> dict[str, Any]:
     for name, counts in object_label_value_counts.items():
         object_level_label_report[name] = {
             "objects_with_score": sum(counts.values()),
-            "objects_with_score_gt_0_5": sum(count for value, count in counts.items() if value > 0.5),
-            "objects_with_fractional_score": sum(count for value, count in counts.items() if 0.0 < value < 1.0),
+            "objects_with_score_gt_0_5": sum(
+                count for value, count in counts.items() if value > 0.5
+            ),
+            "objects_with_fractional_score": sum(
+                count for value, count in counts.items() if 0.0 < value < 1.0
+            ),
             "objects_with_zero_score": counts.get(0.0, 0),
             "distinct_object_score_values": len(counts),
             "top_object_score_values": [
@@ -407,8 +417,18 @@ def audit_parquet(path: Path) -> dict[str, Any]:
             "max_absolute_sum_error": max_complement_error,
         }
 
-    schema_rows = [{"name": f.name, "type": str(f.type), "nullable": f.nullable, "null_rows": nulls[f.name]} for f in schema]
-    schema_sha = hashlib.sha256(json.dumps(schema_rows, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    schema_rows = [
+        {
+            "name": f.name,
+            "type": str(f.type),
+            "nullable": f.nullable,
+            "null_rows": nulls[f.name],
+        }
+        for f in schema
+    ]
+    schema_sha = hashlib.sha256(
+        json.dumps(schema_rows, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
     missing_provenance = not candidates["provenance_candidates"]
     return {
         "row_count": parquet.metadata.num_rows,
@@ -422,14 +442,22 @@ def audit_parquet(path: Path) -> dict[str, Any]:
         "physical_source_group_audit": {
             "grouping_field": obj_field,
             "unique_obj_ids": len(object_rows),
-            "obj_ids_with_multiple_lightcurve_rows": sum(count > 1 for count in object_rows.values()),
+            "obj_ids_with_multiple_lightcurve_rows": sum(
+                count > 1 for count in object_rows.values()
+            ),
             "max_lightcurve_rows_per_obj_id": max(object_rows.values(), default=0),
-            "lightcurve_rows_per_obj_id_histogram": dict(sorted((str(k), v) for k, v in object_count_distribution.items())),
-            "distinct_filter_count_per_obj_id_histogram": dict(sorted((str(k), v) for k, v in filter_count_distribution.items())),
+            "lightcurve_rows_per_obj_id_histogram": dict(
+                sorted((str(k), v) for k, v in object_count_distribution.items())
+            ),
+            "distinct_filter_count_per_obj_id_histogram": dict(
+                sorted((str(k), v) for k, v in filter_count_distribution.items())
+            ),
             "obj_id_filter_pairs_with_multiple_rows": duplicate_object_filter_pairs,
             "extra_rows_in_repeated_obj_id_filter_pairs": duplicate_object_filter_rows,
             "coordinate_bounds_available_for_obj_ids": len(object_coordinate_bounds),
-            "external_catalog_identifier_diagnostics": _external_id_collision_summary(external_maps),
+            "external_catalog_identifier_diagnostics": _external_id_collision_summary(
+                external_maps
+            ),
             "interpretation": "obj_id is the source-level grouping candidate. ztf_id is treated as a light-curve row identifier, not as the physical-source grouping key.",
         },
         "label_value_profiles": label_report,
@@ -437,7 +465,8 @@ def audit_parquet(path: Path) -> dict[str, Any]:
         "object_level_label_summary": {
             "objects_with_any_label_score_gt_0_5": objects_with_any_positive_label,
             "objects_with_multiple_label_scores_gt_0_5": objects_with_multiple_positive_labels,
-            "objects_with_no_label_score_gt_0_5": len(label_first_by_object) - objects_with_any_positive_label,
+            "objects_with_no_label_score_gt_0_5": len(label_first_by_object)
+            - objects_with_any_positive_label,
             "positive_label_count_histogram": dict(
                 sorted((str(k), v) for k, v in positive_label_count_histogram.items())
             ),
