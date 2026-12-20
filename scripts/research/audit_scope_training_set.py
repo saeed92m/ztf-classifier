@@ -438,26 +438,40 @@ def audit_parquet(path: Path) -> dict[str, Any]:
             "objects_with_any_label_score_gt_0_5": objects_with_any_positive_label,
             "objects_with_multiple_label_scores_gt_0_5": objects_with_multiple_positive_labels,
             "objects_with_no_label_score_gt_0_5": len(label_first_by_object) - objects_with_any_positive_label,
-            "positive_label_count_histogram": dict(sorted((str(k), v) for k, v in positive_label_count_histogram.items())),
+            "positive_label_count_histogram": dict(
+                sorted((str(k), v) for k, v in positive_label_count_histogram.items())
+            ),
         },
         "variable_nonvariable_relation": variable_nonvariable_relation,
         "published_split_risk": _expected_row_split_leakage(object_rows),
-        "split_value_counts": {name: dict(sorted(value_counts[name].items())) for name in candidates["split_candidates"]},
-        "band_value_counts": {name: dict(sorted(value_counts[name].items())) for name in candidates["band_candidates"]},
+        "split_value_counts": {
+            name: dict(sorted(value_counts[name].items()))
+            for name in candidates["split_candidates"]
+        },
+        "band_value_counts": {
+            name: dict(sorted(value_counts[name].items()))
+            for name in candidates["band_candidates"]
+        },
         "label_provenance": {
             "per_assertion_provenance_fields": candidates["provenance_candidates"],
-            "status": "NO_PER_ASSERTION_PROVENANCE_FIELD_DETECTED" if missing_provenance else "CANDIDATE_FIELDS_REQUIRE_SEMANTIC_REVIEW",
+            "status": "NO_PER_ASSERTION_PROVENANCE_FIELD_DETECTED"
+            if missing_provenance
+            else "CANDIDATE_FIELDS_REQUIRE_SEMANTIC_REVIEW",
             "interpretation": "The paper describes mixed catalogue, seed-manual and active-learning review provenance. The Parquet schema must carry per-object provenance to support source-level lineage; column-name absence does not prove no provenance exists outside this file.",
         },
         "published_split_audit": {
             "split_columns": candidates["split_candidates"],
-            "status": "NOT_MEASURABLE_FROM_PARQUET" if not candidates["split_candidates"] else "MEASURED",
+            "status": "NOT_MEASURABLE_FROM_PARQUET"
+            if not candidates["split_candidates"]
+            else "MEASURED",
             "note": "The paper reports an 81/9/10 row split. This Parquet file contains no split assignment field, so the published membership cannot be checked here.",
         },
         "null_summary": {
             "columns_with_nulls": sum(count > 0 for count in nulls.values()),
             "total_null_cells": sum(nulls.values()),
-            "null_counts_by_column": {name: count for name, count in nulls.items() if count},
+            "null_counts_by_column": {
+                name: count for name, count in nulls.items() if count
+            },
         },
         "interpretation_limits": [
             "The 53 SCoPe taxonomy columns are numeric label assertions; their probability/score semantics require validation against the paper and source code.",
@@ -470,7 +484,9 @@ def audit_parquet(path: Path) -> dict[str, Any]:
     }
 
 
-def write_reports(output: Path, acquisition: dict[str, Any], audit: dict[str, Any]) -> None:
+def write_reports(
+    output: Path, acquisition: dict[str, Any], audit: dict[str, Any]
+) -> None:
     output.mkdir(parents=True, exist_ok=True)
     report = {
         "report_id": "ZTF-P6-WKS02-SCOPE-FILE-AUDIT-001",
@@ -498,7 +514,9 @@ def write_reports(output: Path, acquisition: dict[str, Any], audit: dict[str, An
         "independent_evaluation_approval": "NOT_GRANTED",
         "wks02_status": "BLOCKED_PENDING_LABEL_SEMANTICS_IDENTITY_AND_RIGHTS_REVIEW",
     }
-    (output / "scope_file_audit.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    (output / "scope_file_audit.json").write_text(
+        json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     lines = [
         "# SCoPe exact-file audit",
         "",
