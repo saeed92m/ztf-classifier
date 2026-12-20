@@ -37,6 +37,7 @@ def classify_columns(names: list[str]) -> dict[str, list[str]]:
             result["band_candidates"].append(original)
         if tokens & {"catalog", "catalogue", "origin", "provenance", "source"}:
             result["provenance_candidates"].append(original)
+    result["provenance_candidates"] = [name for name in result["provenance_candidates"] if name not in result["identifier_candidates"]]
     return {key: sorted(set(values)) for key, values in result.items()}
 
 
@@ -126,6 +127,8 @@ def audit_parquet(path: Path) -> dict[str, Any]:
         overlaps = sum(len(groups) > 1 for groups in split_sets[name].values())
         id_report[name] = {
             "physical_type": str(schema.field(name).type),
+            "identifier_key_status": "EXACT_STRING_CANDIDATE" if str(schema.field(name).type) in {"string", "large_string"} else "NOT_EXACT_STRING_KEY_REQUIRES_REVIEW",
+            "raw_identifier_values_emitted": False,
             "null_rows": nulls[name],
             "unique_non_null_values": len(unique),
             "repeated_values": sum(count > 1 for count in occurrences[name].values()),
