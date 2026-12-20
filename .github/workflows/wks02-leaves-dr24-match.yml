@@ -136,8 +136,12 @@ jobs:
               raise SystemExit("The source audit must not grant training approval.")
           if cohort["independent_evaluation_approval"] != "NOT_GRANTED":
               raise SystemExit("Catalogue labels must not be approved as independent truth.")
-          if "source_id" in assignments[0] if assignments else False:
+          if not assignments:
+              raise SystemExit("The candidate cohort split assignment file is empty.")
+          if "source_id" in assignments[0]:
               raise SystemExit("Raw source IDs must not be uploaded in the split assignment artifact.")
+          if "source_id_sha256" not in assignments[0]:
+              raise SystemExit("Split assignments must retain reproducible source-ID hashes.")
           print(json.dumps({
               "cohort_groups": len(assignments),
               "source_classes": cohort["candidate_cohort_source_class_counts"],
