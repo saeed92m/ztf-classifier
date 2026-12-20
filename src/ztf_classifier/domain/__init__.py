@@ -1,6 +1,15 @@
 """Domain contracts for the scientific analysis platform."""
 
-from ztf_classifier.domain.aoic import (\n    AssociationDecision,\n    AssociationResult,\n    AstrometricPosition,\n    CandidatePosition,\n    CandidateScore,\n    propagate_position,\n    score_candidates,\n)\nfrom ztf_classifier.domain.source_identity import (
+from ztf_classifier.domain.aoic import (
+    AssociationDecision,
+    AssociationResult,
+    AstrometricPosition,
+    CandidatePosition,
+    CandidateScore,
+    propagate_position,
+    score_candidates,
+)
+from ztf_classifier.domain.source_identity import (
     AssociationEvidence,
     AssociationStatus,
     AstrophysicalSourceRef,
@@ -13,6 +22,13 @@ from ztf_classifier.domain.aoic import (\n    AssociationDecision,\n    Associat
 )
 
 __all__ = [
+    "AssociationDecision",
+    "AssociationResult",
+    "AstrometricPosition",
+    "CandidatePosition",
+    "CandidateScore",
+    "propagate_position",
+    "score_candidates",
     "AssociationEvidence",
     "AssociationStatus",
     "AstrophysicalSourceRef",
