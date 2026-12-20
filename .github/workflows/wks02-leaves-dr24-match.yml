@@ -8,6 +8,7 @@ on:
       - .github/workflows/wks02-leaves-dr24-match.yml
       - scripts/research/wks02_leaves_dr24_match.py
       - tests/research/test_wks02_leaves_dr24_match.py
+      - configs/labels/wks02_leaves_asassn_v_crosswalk.json
       - scripts/research/wks02_dr24_lightcurve_probe.py
       - tests/research/test_wks02_dr24_lightcurve_probe.py
   workflow_dispatch:
