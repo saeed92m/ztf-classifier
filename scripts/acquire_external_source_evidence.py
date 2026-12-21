@@ -386,13 +386,80 @@ def _acquire_alerce(
     expected = [str(x) for x in query_manifest["expected_columns"]]
     object_id = "oid"
     limit = int(query_manifest["max_rows"])
-    payload = _tap_query(endpoint, query, timeout)
-    frame = _table_from_votable(payload)
-    frame = _prepare_alerce_frame(frame, expected, object_id, limit)
+
+    # Persist the exact source response before parsing or validation. A failed
+    # acquisition must still leave enough evidence to diagnose the TAP result.
     root = output_root / "alerce_reference"
-    raw = root / "response.vot"
     root.mkdir(parents=True, exist_ok=True)
+    raw = root / "response.vot"
+    query_file = root / "query.json"
+    query_file.write_text(
+        json.dumps(
+            {
+                "provider_endpoint": endpoint,
+                "query": query,
+                "schema": query_manifest["schema"],
+                "expected_columns": expected,
+                "object_id_column": object_id,
+                "max_rows": limit,
+                "code_version": code_version,
+                "retrieval_timestamp": datetime.now(UTC).isoformat(),
+            },
+            indent=2,
+            sort_keys=True,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    payload = _tap_query(endpoint, query, timeout)
     raw.write_bytes(payload)
+    frame = _table_from_votable(payload)
+
+    if frame.empty:
+        # Do not silently relax the benchmark query. Probe the published table
+        # without classifier/prefix/ranking filters and preserve the response.
+        diagnostic_query = (
+            "SELECT TOP 100 oid, class_name, classifier_name, "
+            "classifier_version, probability, ranking "
+            "FROM ztf.probability ORDER BY oid ASC, classifier_name ASC, ranking ASC"
+        )
+        diagnostic_payload = _tap_query(endpoint, diagnostic_query, timeout)
+        diagnostic_raw = root / "diagnostic_unfiltered.vot"
+        diagnostic_raw.write_bytes(diagnostic_payload)
+        diagnostic = _table_from_votable(diagnostic_payload)
+        diagnostic.to_csv(root / "diagnostic_unfiltered.tsv", sep="\\t", index=False)
+        classifier_counts = (
+            diagnostic["classifier_name"].value_counts(dropna=False).to_dict()
+            if "classifier_name" in diagnostic.columns
+            else {}
+        )
+        (root / "diagnostic_summary.json").write_text(
+            json.dumps(
+                {
+                    "primary_query_row_count": 0,
+                    "diagnostic_query": diagnostic_query,
+                    "diagnostic_row_count": len(diagnostic),
+                    "classifier_name_counts_in_sample": {
+                        str(key): int(value) for key, value in classifier_counts.items()
+                    },
+                    "diagnostic_columns": list(diagnostic.columns),
+                    "interpretation": (
+                        "Diagnostic sample only. Do not change benchmark selection "
+                        "or classifier taxonomy without reviewing this evidence."
+                    ),
+                },
+                indent=2,
+                sort_keys=True,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        raise SourceQueryError(
+            "ALeRCE primary query returned zero rows; preserved raw VOTable and "
+            f"unfiltered diagnostic sample ({len(diagnostic)} rows) for review"
+        )
+
+    frame = _prepare_alerce_frame(frame, expected, object_id, limit)
     result = _write_result(
         root,
         "alerce_reference",
@@ -409,7 +476,6 @@ def _acquire_alerce(
         source_artifacts=((raw, "benchmark_snapshot"),),
     )
     return result
-
 
 def main() -> int:
     parser = argparse.ArgumentParser()
