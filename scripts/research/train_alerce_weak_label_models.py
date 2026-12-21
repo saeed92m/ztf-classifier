@@ -91,7 +91,7 @@ def evaluate(prob: np.ndarray, y: np.ndarray, classes: list[str]) -> dict:
         "balanced_accuracy": float(balanced_accuracy_score(y, pred)),
         "macro_f1": float(f1_score(y, pred, average="macro", zero_division=0)),
         "weighted_f1": float(f1_score(y, pred, average="weighted", zero_division=0)),
-        "log_loss": float(log_loss(y, prob, labels=list(range(len(classes)))),
+        "log_loss": float(log_loss(y, prob, labels=list(range(len(classes))))),
         "multiclass_brier": float(np.mean(np.sum((prob - np.eye(len(classes))[y]) ** 2, axis=1))),
         "ece_15_bins": ece(prob, y),
         "per_class": {
