@@ -248,6 +248,26 @@ def test_external_benchmark_adapters_have_pinned_query_contracts():
         fromlist=["build_adapter_plan"],
     ).build_adapter_plan(alerce)
     assert alerce_plan.query_manifest["endpoint"] == "https://tap.alerce.online/tap"
+    assert alerce_plan.query_manifest["schema"] == "alerce_tap"
+    assert alerce_plan.query_manifest["object_table"] == "alerce_tap.object"
+    assert alerce_plan.query_manifest["probability_table"] == "alerce_tap.probability"
+    assert alerce_plan.query_manifest["classifier_table"] == "alerce_tap.classifier"
+    assert alerce_plan.query_manifest["taxonomy_table"] == "alerce_tap.taxonomy"
+    assert alerce_plan.query_manifest["survey_id"] == 0
+    assert alerce_plan.query_manifest["classifier_id"] == 5
+    assert alerce_plan.query_manifest["classifier_name"] == "lc_classifier_BHRF_forced_phot"
+    assert alerce_plan.query_manifest["classifier_version"] == "2.2.0"
+    assert alerce_plan.query_manifest["source_id_namespace"].startswith(
+        "ALeRCE multi-survey internal numeric OID"
+    )
+    assert alerce_plan.query_manifest["identity_mapping_to_dr24"].startswith(
+        "NOT_ESTABLISHED"
+    )
+    assert "join alerce_tap.classifier as c" in alerce_plan.query_manifest["tap_query"].lower()
+    assert "join alerce_tap.taxonomy as t" in alerce_plan.query_manifest["tap_query"].lower()
+    assert "p.sid = 0" in alerce_plan.query_manifest["tap_query"].lower()
+    assert "p.classifier_id = 5" in alerce_plan.query_manifest["tap_query"].lower()
+    assert "p.ranking = 1" in alerce_plan.query_manifest["tap_query"].lower()
     assert alerce_plan.query_manifest["max_rows"] == 150
     assert alerce_plan.query_manifest["reference_only"] is True
 
