@@ -24,6 +24,7 @@ from sklearn.metrics import (
     precision_recall_fscore_support,
 )
 from sklearn.pipeline import Pipeline
+from sklearn.model_selection import GroupShuffleSplit
 from sklearn.utils.class_weight import compute_sample_weight
 from xgboost import XGBClassifier
 
@@ -85,6 +86,73 @@ def ece(probabilities: np.ndarray, y: np.ndarray, bins: int = 15) -> float:
         if mask.any():
             total += mask.mean() * abs(correct[mask].mean() - confidence[mask].mean())
     return float(total)
+
+
+def split_calibration_groups(
+    groups: np.ndarray,
+    y: np.ndarray,
+    n_classes: int,
+    seed: int = SEED,
+    attempts: int = 256,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Return disjoint temperature-fit and conformal-calibration row indices.
+
+    Splitting is performed by source group. A split is accepted only when every
+    model class is represented on both sides; otherwise the function fails closed.
+    """
+    groups = np.asarray(groups).astype(str)
+    y = np.asarray(y, dtype=int)
+    if len(groups) != len(y) or len(np.unique(groups)) < 2:
+        raise ValueError("Calibration split requires aligned rows and at least two groups")
+    expected = set(range(n_classes))
+    splitter = GroupShuffleSplit(n_splits=attempts, test_size=0.5, random_state=seed)
+    dummy = np.zeros((len(y), 1))
+    for fit_idx, conformal_idx in splitter.split(dummy, y, groups):
+        if set(y[fit_idx]) == expected and set(y[conformal_idx]) == expected:
+            fit_groups = set(groups[fit_idx])
+            conformal_groups = set(groups[conformal_idx])
+            if fit_groups.isdisjoint(conformal_groups):
+                return fit_idx, conformal_idx
+    raise ValueError("No group-disjoint calibration split retained all classes on both sides")
+
+
+def shap_additivity_report(model, sample: pd.DataFrame, explainer, values) -> dict:
+    """Check SHAP local accuracy against model raw margins on the exact sample."""
+    raw = np.asarray(model.predict(sample, output_margin=True) if hasattr(model, "get_booster")
+                     else model.predict(sample, raw_score=True))
+    if raw.ndim == 1:
+        raw = raw[:, None]
+    expected = np.asarray(explainer.expected_value)
+    arr = np.asarray(np.stack(values, axis=-1) if isinstance(values, list) else values)
+    if arr.ndim == 2:
+        arr = arr[:, :, None]
+    if arr.ndim != 3:
+        raise ValueError(f"Unsupported SHAP array shape: {arr.shape}")
+    # Normalize to (samples, features, outputs).
+    if arr.shape[0] != len(sample):
+        raise ValueError(f"SHAP sample dimension mismatch: {arr.shape}")
+    if arr.shape[1] != sample.shape[1] and arr.shape[2] == sample.shape[1]:
+        arr = np.transpose(arr, (0, 2, 1))
+    if arr.shape[1] != sample.shape[1] or arr.shape[2] != raw.shape[1]:
+        raise ValueError(f"SHAP/model output shape mismatch: shap={arr.shape}, raw={raw.shape}")
+    expected = np.broadcast_to(expected.reshape(1, -1), (1, raw.shape[1]))
+    reconstructed = arr.sum(axis=1) + expected
+    residual = np.abs(reconstructed - raw)
+    max_abs = float(np.max(residual))
+    scale = np.maximum(np.abs(raw), 1.0)
+    max_rel = float(np.max(residual / scale))
+    tolerance = 1e-4
+    if not np.isfinite(max_abs) or max_abs > tolerance:
+        raise ValueError(f"SHAP additivity residual {max_abs:.6g} exceeds {tolerance}")
+    return {
+        "status": "PASSED",
+        "space": "raw_model_margin",
+        "sample_count": int(len(sample)),
+        "sample_sha256": hashlib.sha256(pd.util.hash_pandas_object(sample, index=True).values.tobytes()).hexdigest(),
+        "max_absolute_residual": max_abs,
+        "max_relative_residual": max_rel,
+        "absolute_tolerance": tolerance,
+    }
 
 
 def conformal(
@@ -158,7 +226,9 @@ def abstention(prob_val: np.ndarray, prob_test: np.ndarray, y_test: np.ndarray) 
 def shap_report(model, X: pd.DataFrame, output_path: Path, seed: int) -> dict:
     try:
         sample = X.sample(n=min(192, len(X)), random_state=seed)
-        values = shap.TreeExplainer(model).shap_values(sample)
+        explainer = shap.TreeExplainer(model, model_output="raw")
+        values = explainer.shap_values(sample)
+        additivity = shap_additivity_report(model, sample, explainer, values)
         if isinstance(values, list):
             arr = np.stack(values, axis=0)
             importance = np.mean(np.abs(arr), axis=(0, 1))
@@ -178,7 +248,7 @@ def shap_report(model, X: pd.DataFrame, output_path: Path, seed: int) -> dict:
         result = {
             "status": "COMPUTED",
             "sample_count": len(sample),
-            "additivity_validation": "NOT_PERFORMED",
+            "additivity_validation": additivity,
             "top_features": top,
         }
     except Exception as exc:
@@ -295,20 +365,40 @@ def train(dataset_dir: Path, output_dir: Path, seed: int = SEED) -> dict:
     results = {}
     for name, model in models.items():
         model.fit(X["train"], y["train"], sample_weight=weights)
-        p_val = model.predict_proba(X["validation"])
+        calibration_fit_idx, conformal_idx = split_calibration_groups(
+            frames["validation"]["group_sha256"].astype(str).to_numpy(),
+            y["validation"], len(classes), seed=seed
+        )
+        p_fit = model.predict_proba(X["validation"].iloc[calibration_fit_idx])
+        y_fit = y["validation"][calibration_fit_idx]
+        p_cal = model.predict_proba(X["validation"].iloc[conformal_idx])
+        y_cal = y["validation"][conformal_idx]
         p_test = model.predict_proba(X["test"])
-        temperature, val_loss = fit_temperature(p_val, y["validation"])
-        calibrated_val = temperature_scale(p_val, temperature)
+        temperature, val_loss = fit_temperature(p_fit, y_fit)
+        calibrated_cal = temperature_scale(p_cal, temperature)
         calibrated_test = temperature_scale(p_test, temperature)
         metrics = {
             "raw_test": evaluate(p_test, y["test"], classes),
             "temperature_scaled_test": evaluate(calibrated_test, y["test"], classes),
             "temperature": temperature,
             "validation_calibrated_log_loss": val_loss,
-            "abstention": abstention(calibrated_val, calibrated_test, y["test"]),
+            "abstention": abstention(calibrated_cal, calibrated_test, y["test"]),
             "conformal": conformal(
-                calibrated_val, y["validation"], calibrated_test, y["test"]
+                calibrated_cal, y_cal, calibrated_test, y["test"]
             ),
+            "calibration_partition": {
+                "temperature_fit_rows": int(len(calibration_fit_idx)),
+                "conformal_calibration_rows": int(len(conformal_idx)),
+                "temperature_fit_groups": int(frames["validation"].iloc[calibration_fit_idx]["group_sha256"].nunique()),
+                "conformal_calibration_groups": int(frames["validation"].iloc[conformal_idx]["group_sha256"].nunique()),
+                "group_overlap_count": int(len(
+                    set(frames["validation"].iloc[calibration_fit_idx]["group_sha256"].astype(str))
+                    & set(frames["validation"].iloc[conformal_idx]["group_sha256"].astype(str))
+                )),
+                "all_classes_in_both_partitions": bool(
+                    set(y_fit) == set(range(len(classes))) and set(y_cal) == set(range(len(classes)))
+                ),
+            },
         }
         model_path = output_dir / f"{name}_model.joblib"
         joblib.dump(model, model_path)
@@ -420,7 +510,8 @@ def train(dataset_dir: Path, output_dir: Path, seed: int = SEED) -> dict:
             "SLSN is unsupported; 14 classes are trained.",
             "No independent evaluation approval exists.",
             "No feature mapping to the v0.2 42-feature schema exists.",
-            "SHAP additivity checks are not performed.",
+            "Temperature fitting and conformal calibration use disjoint source-group partitions of validation data.",
+            "SHAP additivity is checked on the exact reported sample in raw-margin space.",
             "OOD detector is exploratory and has no labelled anomaly truth.",
         ],
     }
