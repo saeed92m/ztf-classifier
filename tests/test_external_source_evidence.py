@@ -152,5 +152,7 @@ def test_alerce_registry_query_uses_current_ztf_multi_survey_schema():
     assert "p.ranking = 1" in query
     assert query_manifest["classifier_name"] == "lc_classifier_BHRF_forced_phot"
     assert query_manifest["classifier_version"] == "2.2.0"
-    assert query_manifest["source_id_namespace"].startswith("ALeRCE multi-survey internal")
+    assert query_manifest["source_id_namespace"].startswith(
+        "ALeRCE multi-survey internal"
+    )
     assert query_manifest["identity_mapping_to_dr24"].startswith("NOT_ESTABLISHED")
