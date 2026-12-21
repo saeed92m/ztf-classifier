@@ -1,1 +1,2 @@
 Dataset artifact 50696463551 / 17394762538 verified. Start the bounded 14-class experimental training run.
+Run 2: SLSN rows are quarantined from the 14-class training cohort.
