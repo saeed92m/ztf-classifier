@@ -173,12 +173,19 @@ def conformal(
     rank = min(len(scores), math.ceil((len(scores) + 1) * 0.90))
     q = float(np.sort(scores)[rank - 1])
     sets = (1.0 - prob_test) <= q
+    set_sizes = sets.sum(axis=1)
+    empty_set_count = int(np.count_nonzero(set_sizes == 0))
     return {
         "method": "global_split_conformal",
         "alpha": 0.10,
         "quantile": q,
         "test_marginal_coverage": float(sets[np.arange(len(y_test)), y_test].mean()),
-        "test_mean_set_size": float(sets.sum(axis=1).mean()),
+        "test_mean_set_size": float(set_sizes.mean()),
+        "test_empty_set_count": empty_set_count,
+        "test_empty_set_fraction": float(empty_set_count / len(set_sizes)),
+        "test_nonempty_set_count": int(np.count_nonzero(set_sizes > 0)),
+        "test_set_size_min": int(set_sizes.min()),
+        "test_set_size_max": int(set_sizes.max()),
         "class_conditional_coverage_claim": False,
     }
 
