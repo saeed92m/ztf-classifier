@@ -1,15 +1,16 @@
 from __future__ import annotations
 
 import unittest
+
 import numpy as np
 
 from scripts.research.train_alerce_weak_label_models import (
     abstention,
     conformal,
     ece,
-    temperature_scale,
-    split_calibration_groups,
     shap_additivity_report,
+    split_calibration_groups,
+    temperature_scale,
 )
 
 
