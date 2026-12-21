@@ -223,7 +223,9 @@ def load_splits(dataset_dir: Path):
         expected = manifest["class_counts_by_split"][split]
         for label, count in excluded_rows[split].items():
             if count != int(expected.get(label, 0)):
-                raise ValueError(f"Unsupported-class quarantine count mismatch: {split}/{label}")
+                raise ValueError(
+                    f"Unsupported-class quarantine count mismatch: {split}/{label}"
+                )
         frames[split] = frame.loc[~labels.isin(UNSUPPORTED_CLASSES)].copy()
     groups = {k: set(v["group_sha256"].astype(str)) for k, v in frames.items()}
     if (
@@ -244,7 +246,9 @@ def load_splits(dataset_dir: Path):
 
 def train(dataset_dir: Path, output_dir: Path, seed: int = SEED) -> dict:
     output_dir.mkdir(parents=True, exist_ok=True)
-    frames, dataset_manifest, features, classes, excluded_rows = load_splits(dataset_dir)
+    frames, dataset_manifest, features, classes, excluded_rows = load_splits(
+        dataset_dir
+    )
     mapping = {name: i for i, name in enumerate(classes)}
     X = {k: v[features].replace([np.inf, -np.inf], np.nan) for k, v in frames.items()}
     y = {
@@ -376,7 +380,9 @@ def train(dataset_dir: Path, output_dir: Path, seed: int = SEED) -> dict:
         "unsupported_class": {
             "SLSN": {
                 "reason": "insufficient group support (20 train, 2 validation, 2 test groups)",
-                "rows_quarantined_from_this_model_run": excluded_rows["train"]["SLSN"] + excluded_rows["validation"]["SLSN"] + excluded_rows["test"]["SLSN"],
+                "rows_quarantined_from_this_model_run": excluded_rows["train"]["SLSN"]
+                + excluded_rows["validation"]["SLSN"]
+                + excluded_rows["test"]["SLSN"],
                 "rows_by_split": excluded_rows,
             }
         },
