@@ -387,7 +387,7 @@ def train(dataset_dir: Path, output_dir: Path, seed: int = SEED) -> dict:
             frames["validation"]["group_sha256"].astype(str).to_numpy(),
             y["validation"],
             len(classes),
-            seed=seed
+            seed=seed,
         )
         p_fit = model.predict_proba(X["validation"].iloc[calibration_fit_idx])
         y_fit = y["validation"][calibration_fit_idx]
