@@ -103,7 +103,9 @@ def split_calibration_groups(
     groups = np.asarray(groups).astype(str)
     y = np.asarray(y, dtype=int)
     if len(groups) != len(y) or len(np.unique(groups)) < 2:
-        raise ValueError("Calibration split requires aligned rows and at least two groups")
+        raise ValueError(
+            "Calibration split requires aligned rows and at least two groups"
+        )
     expected = set(range(n_classes))
     splitter = GroupShuffleSplit(n_splits=attempts, test_size=0.5, random_state=seed)
     dummy = np.zeros((len(y), 1))
@@ -113,13 +115,18 @@ def split_calibration_groups(
             conformal_groups = set(groups[conformal_idx])
             if fit_groups.isdisjoint(conformal_groups):
                 return fit_idx, conformal_idx
-    raise ValueError("No group-disjoint calibration split retained all classes on both sides")
+    raise ValueError(
+        "No group-disjoint calibration split retained all classes on both sides"
+    )
 
 
 def shap_additivity_report(model, sample: pd.DataFrame, explainer, values) -> dict:
     """Check SHAP local accuracy against model raw margins on the exact sample."""
-    raw = np.asarray(model.predict(sample, output_margin=True) if hasattr(model, "get_booster")
-                     else model.predict(sample, raw_score=True))
+    raw = np.asarray(
+        model.predict(sample, output_margin=True)
+        if hasattr(model, "get_booster")
+        else model.predict(sample, raw_score=True)
+    )
     if raw.ndim == 1:
         raw = raw[:, None]
     expected = np.asarray(explainer.expected_value)
@@ -134,7 +141,9 @@ def shap_additivity_report(model, sample: pd.DataFrame, explainer, values) -> di
     if arr.shape[1] != sample.shape[1] and arr.shape[2] == sample.shape[1]:
         arr = np.transpose(arr, (0, 2, 1))
     if arr.shape[1] != sample.shape[1] or arr.shape[2] != raw.shape[1]:
-        raise ValueError(f"SHAP/model output shape mismatch: shap={arr.shape}, raw={raw.shape}")
+        raise ValueError(
+            f"SHAP/model output shape mismatch: shap={arr.shape}, raw={raw.shape}"
+        )
     expected = np.broadcast_to(expected.reshape(1, -1), (1, raw.shape[1]))
     reconstructed = arr.sum(axis=1) + expected
     residual = np.abs(reconstructed - raw)
@@ -148,7 +157,9 @@ def shap_additivity_report(model, sample: pd.DataFrame, explainer, values) -> di
         "status": "PASSED",
         "space": "raw_model_margin",
         "sample_count": int(len(sample)),
-        "sample_sha256": hashlib.sha256(pd.util.hash_pandas_object(sample, index=True).values.tobytes()).hexdigest(),
+        "sample_sha256": hashlib.sha256(
+            pd.util.hash_pandas_object(sample, index=True).values.tobytes()
+        ).hexdigest(),
         "max_absolute_residual": max_abs,
         "max_relative_residual": max_rel,
         "absolute_tolerance": tolerance,
@@ -367,7 +378,9 @@ def train(dataset_dir: Path, output_dir: Path, seed: int = SEED) -> dict:
         model.fit(X["train"], y["train"], sample_weight=weights)
         calibration_fit_idx, conformal_idx = split_calibration_groups(
             frames["validation"]["group_sha256"].astype(str).to_numpy(),
-            y["validation"], len(classes), seed=seed
+            y["validation"],
+            len(classes),
+            seed=seed
         )
         p_fit = model.predict_proba(X["validation"].iloc[calibration_fit_idx])
         y_fit = y["validation"][calibration_fit_idx]
@@ -383,20 +396,35 @@ def train(dataset_dir: Path, output_dir: Path, seed: int = SEED) -> dict:
             "temperature": temperature,
             "validation_calibrated_log_loss": val_loss,
             "abstention": abstention(calibrated_cal, calibrated_test, y["test"]),
-            "conformal": conformal(
-                calibrated_cal, y_cal, calibrated_test, y["test"]
-            ),
+            "conformal": conformal(calibrated_cal, y_cal, calibrated_test, y["test"]),
             "calibration_partition": {
                 "temperature_fit_rows": int(len(calibration_fit_idx)),
                 "conformal_calibration_rows": int(len(conformal_idx)),
-                "temperature_fit_groups": int(frames["validation"].iloc[calibration_fit_idx]["group_sha256"].nunique()),
-                "conformal_calibration_groups": int(frames["validation"].iloc[conformal_idx]["group_sha256"].nunique()),
-                "group_overlap_count": int(len(
-                    set(frames["validation"].iloc[calibration_fit_idx]["group_sha256"].astype(str))
-                    & set(frames["validation"].iloc[conformal_idx]["group_sha256"].astype(str))
-                )),
+                "temperature_fit_groups": int(
+                    frames["validation"]
+                    .iloc[calibration_fit_idx]["group_sha256"]
+                    .nunique()
+                ),
+                "conformal_calibration_groups": int(
+                    frames["validation"].iloc[conformal_idx]["group_sha256"].nunique()
+                ),
+                "group_overlap_count": int(
+                    len(
+                        set(
+                            frames["validation"]
+                            .iloc[calibration_fit_idx]["group_sha256"]
+                            .astype(str)
+                        )
+                        & set(
+                            frames["validation"]
+                            .iloc[conformal_idx]["group_sha256"]
+                            .astype(str)
+                        )
+                    )
+                ),
                 "all_classes_in_both_partitions": bool(
-                    set(y_fit) == set(range(len(classes))) and set(y_cal) == set(range(len(classes)))
+                    set(y_fit) == set(range(len(classes)))
+                    and set(y_cal) == set(range(len(classes)))
                 ),
             },
         }
