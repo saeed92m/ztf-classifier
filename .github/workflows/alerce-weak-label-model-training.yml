@@ -1,0 +1,57 @@
+name: ALeRCE Weak-Label Experimental Model Training
+
+on:
+  push:
+    branches:
+      - "ci/heavy/alerce-weak-label-model-training-20261221"
+    paths:
+      - "scripts/research/trigger_alerce_model_training.txt"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout exact branch
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install pinned model-training environment
+        run: |
+          python -m pip install --disable-pip-version-check -r requirements/alerce-model-training.lock
+          python -m pip check
+
+      - name: Download verified weak-label cohort
+        uses: actions/download-artifact@v6
+        with:
+          name: alerce-wks02-weak-label-cohort
+          run-id: 50696463551
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/alerce-cohort
+
+      - name: Run model-training tests
+        run: python -m pytest -q tests/research/test_train_alerce_weak_label_models.py
+
+      - name: Train XGBoost and LightGBM experimental models
+        run: |
+          python scripts/research/train_alerce_weak_label_models.py \
+            --dataset-dir "${{ runner.temp }}/alerce-cohort" \
+            --output-dir reports/alerce_weak_label_models \
+            --seed 20261221
+
+      - name: Upload experimental model artifacts
+        uses: actions/upload-artifact@v6
+        with:
+          name: alerce-weak-label-experimental-models
+          path: reports/alerce_weak_label_models/
+          if-no-files-found: error
+          retention-days: 90
