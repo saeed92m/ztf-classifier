@@ -28,6 +28,7 @@ from sklearn.utils.class_weight import compute_sample_weight
 from xgboost import XGBClassifier
 
 SEED = 20261221
+UNSUPPORTED_CLASSES = {"SLSN"}
 EXTERNAL_FEATURES = {
     "gal_b",
     "gal_l",
