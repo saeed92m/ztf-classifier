@@ -415,17 +415,17 @@ def train(dataset_dir: Path, output_dir: Path, seed: int = SEED) -> dict:
                     frames["validation"].iloc[conformal_idx]["group_sha256"].nunique()
                 ),
                 "group_overlap_count": len(
-                        set(
-                            frames["validation"]
-                            .iloc[calibration_fit_idx]["group_sha256"]
-                            .astype(str)
-                        )
-                        & set(
-                            frames["validation"]
-                            .iloc[conformal_idx]["group_sha256"]
-                            .astype(str)
-                        )
-                    ),
+                    set(
+                        frames["validation"]
+                        .iloc[calibration_fit_idx]["group_sha256"]
+                        .astype(str)
+                    )
+                    & set(
+                        frames["validation"]
+                        .iloc[conformal_idx]["group_sha256"]
+                        .astype(str)
+                    )
+                ),
                 "all_classes_in_both_partitions": bool(
                     set(y_fit) == set(range(len(classes)))
                     and set(y_cal) == set(range(len(classes)))
