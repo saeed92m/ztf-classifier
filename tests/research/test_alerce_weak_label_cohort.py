@@ -61,7 +61,7 @@ class ALeRCEWeakLabelCohortTests(unittest.TestCase):
                 },
             ]
         }
-        split, assignments, details = assign_group_splits(
+        split, _assignments, details = assign_group_splits(
             self.rows, set(), mapping, seed="test"
         )
         self.assertEqual(split["A1"], split["A2"])
