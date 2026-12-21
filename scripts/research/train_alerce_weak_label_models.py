@@ -212,6 +212,19 @@ def load_splits(dataset_dir: Path):
         split: pd.read_parquet(root / f"{split}_142_ztf_candidate.parquet")
         for split in ("train", "validation", "test")
     }
+    # Keep the frozen cohort intact. Quarantine SLSN rows only in this model run:
+    # its 20/2/2 group support is below the declared training gate.
+    excluded_rows = {}
+    for split, frame in list(frames.items()):
+        labels = frame["classALeRCE"].astype(str)
+        excluded_rows[split] = {
+            label: int(labels.eq(label).sum()) for label in sorted(UNSUPPORTED_CLASSES)
+        }
+        expected = manifest["class_counts_by_split"][split]
+        for label, count in excluded_rows[split].items():
+            if count != int(expected.get(label, 0)):
+                raise ValueError(f"Unsupported-class quarantine count mismatch: {split}/{label}")
+        frames[split] = frame.loc[~labels.isin(UNSUPPORTED_CLASSES)].copy()
     groups = {k: set(v["group_sha256"].astype(str)) for k, v in frames.items()}
     if (
         groups["train"] & groups["validation"]
@@ -226,12 +239,12 @@ def load_splits(dataset_dir: Path):
             raise ValueError(f"Benchmark leakage in {split}")
         if set(frame["classALeRCE"].astype(str)) != set(classes):
             raise ValueError(f"Class coverage mismatch in {split}")
-    return frames, manifest, features, classes
+    return frames, manifest, features, classes, excluded_rows
 
 
 def train(dataset_dir: Path, output_dir: Path, seed: int = SEED) -> dict:
     output_dir.mkdir(parents=True, exist_ok=True)
-    frames, dataset_manifest, features, classes = load_splits(dataset_dir)
+    frames, dataset_manifest, features, classes, excluded_rows = load_splits(dataset_dir)
     mapping = {name: i for i, name in enumerate(classes)}
     X = {k: v[features].replace([np.inf, -np.inf], np.nan) for k, v in frames.items()}
     y = {
@@ -361,7 +374,11 @@ def train(dataset_dir: Path, output_dir: Path, seed: int = SEED) -> dict:
         "features": "142 ZTF-derived features; 10 inferred external/metadata features excluded",
         "classes": classes,
         "unsupported_class": {
-            "SLSN": "insufficient group support (20 train, 2 validation, 2 test groups)"
+            "SLSN": {
+                "reason": "insufficient group support (20 train, 2 validation, 2 test groups)",
+                "rows_quarantined_from_this_model_run": excluded_rows["train"]["SLSN"] + excluded_rows["validation"]["SLSN"] + excluded_rows["test"]["SLSN"],
+                "rows_by_split": excluded_rows,
+            }
         },
         "group_split": "80/10/10; no group overlap",
         "source_id_fidelity": "NOT_VERIFIED; eight unresolved Gaia DR2 rows excluded",
@@ -387,6 +404,7 @@ def train(dataset_dir: Path, output_dir: Path, seed: int = SEED) -> dict:
         ).hexdigest(),
         "class_order": classes,
         "rows": {k: len(v) for k, v in frames.items()},
+        "unsupported_class_rows_quarantined": excluded_rows,
         "models": results,
         "ood": ood_summary,
         "model_card_sha256": sha256_file(card_path),
