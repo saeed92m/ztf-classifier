@@ -77,7 +77,7 @@ class ALeRCEWeakLabelCohortTests(unittest.TestCase):
         )
 
     def test_absent_benchmark_oids_are_reported_without_failing(self) -> None:
-        mapping = {"mappings":[]}
+        mapping = {"mappings": []}
         split, _, details = assign_group_splits(
             self.rows, {"NOT_IN_ALERCE"}, mapping, seed="test"
         )
@@ -91,13 +91,13 @@ class ALeRCEWeakLabelCohortTests(unittest.TestCase):
         self.assertIn(split["A1"], {"train", "validation", "test"})
 
     def test_unresolved_numeric_source_is_quarantined(self) -> None:
-        mapping = {"mappings":[]}
+        mapping = {"mappings": []}
         split, _, details = assign_group_splits(self.rows, set(), mapping, seed="test")
         self.assertEqual(split["D1"], "excluded_unresolved_identifier")
         self.assertEqual(details["summary"]["unresolved_numeric_oids_excluded"], 2)
 
     def test_split_is_deterministic(self) -> None:
-        mapping = {"mappings":[]}
+        mapping = {"mappings": []}
         first = assign_group_splits(self.rows, set(), mapping, seed="test")[0]
         second = assign_group_splits(self.rows, set(), mapping, seed="test")[0]
         self.assertEqual(first, second)
