@@ -66,6 +66,20 @@ PROBES = {
         "AND p.class_id = t.class_id WHERE p.sid = 0 AND p.ranking = 1 "
         "ORDER BY p.oid ASC"
     ),
+    "alerce_tap_lc_classifier_primary_1000": (
+        "SELECT TOP 1000 p.oid, t.class_name, p.probability, c.classifier_name, "
+        "c.classifier_version, p.sid, p.classifier_id, "
+        "p.classifier_version AS classifier_version_id, p.class_id, p.lastmjd "
+        "FROM alerce_tap.probability AS p "
+        "JOIN alerce_tap.classifier AS c ON p.classifier_id = c.classifier_id "
+        "JOIN alerce_tap.taxonomy AS t ON p.classifier_id = t.classifier_id "
+        "AND p.class_id = t.class_id WHERE p.sid = 0 AND p.classifier_id = 5 "
+        "AND p.ranking = 1 ORDER BY p.oid ASC, p.classifier_version DESC"
+    ),
+    "alerce_tap_classifier5_taxonomy": (
+        "SELECT * FROM alerce_tap.taxonomy WHERE classifier_id = 5 "
+        "ORDER BY taxonomy_order"
+    ),
     "production_filter": (
         "SELECT TOP 5 oid, class_name, probability, classifier_name, classifier_version "
         "FROM ztf.probability WHERE classifier_name = 'lc_classifier' "
