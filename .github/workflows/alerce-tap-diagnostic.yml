@@ -19,10 +19,10 @@ jobs:
         with:
           python-version: "3.11.16"
       - name: Install minimal diagnostic dependencies
-        run: python -m pip install astropy==8.0.1 pandas==3.0.6 requests==2.34.2
+        run: python -m pip install astropy==8.0.1 pandas==3.0.6 requests==2.34.2 pyarrow==25.0.1
       - name: Query ALeRCE TAP with bounded read-only probes
         run: python scripts/diagnose_alerce_tap.py reports/alerce_tap_diagnostic
-      - name: Upload diagnostic evidence
+      - name: Verify the production ALeRCE acquisition path\n        run: python scripts/verify_alerce_acquisition.py\n      - name: Upload diagnostic evidence
         if: always()
         uses: actions/upload-artifact@v6
         with:
