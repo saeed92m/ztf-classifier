@@ -44,6 +44,12 @@ PROBES = {
         "SELECT TOP 20 schema_name, table_name FROM tap_schema.tables "
         "WHERE table_name = 'probability' ORDER BY schema_name"
     ),
+    "alerce_tap_probability_all": "SELECT TOP 5 * FROM alerce_tap.probability",
+    "alerce_tap_classifier_all": "SELECT TOP 5 * FROM alerce_tap.classifier",
+    "alerce_tap_taxonomy_all": "SELECT TOP 5 * FROM alerce_tap.taxonomy",
+    "alerce_tap_sid_lut_all": "SELECT TOP 5 * FROM alerce_tap.sid_lut",
+    "alerce_tap_ztf_object_all": "SELECT TOP 5 * FROM alerce_tap.ztf_object",
+    "alerce_tap_object_all": "SELECT TOP 5 * FROM alerce_tap.object",
     "production_filter": (
         "SELECT TOP 5 oid, class_name, probability, classifier_name, classifier_version "
         "FROM ztf.probability WHERE classifier_name = 'lc_classifier' "
