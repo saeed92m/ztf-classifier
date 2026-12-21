@@ -62,6 +62,27 @@ class AlerceTrainingMetricTests(unittest.TestCase):
         self.assertEqual(set(labels[fit_idx]), {0, 1, 2})
         self.assertEqual(set(labels[cal_idx]), {0, 1, 2})
 
+    def test_calibration_split_fails_closed_when_a_class_has_one_group(self):
+        groups = np.array(["only_class_0", "g1", "g2", "g3", "g4", "g5"])
+        labels = np.array([0, 1, 1, 1, 1, 1])
+        with self.assertRaisesRegex(ValueError, "No group-disjoint calibration split"):
+            split_calibration_groups(groups, labels, 2, seed=7)
+
+    def test_shap_additivity_rejects_feature_dimension_mismatch(self):
+        class Model:
+            def predict(self, sample, output_margin=False, raw_score=False):
+                return np.array([[2.0, -1.0], [0.5, 1.5]])
+
+        class Explainer:
+            expected_value = np.array([0.25, -0.25])
+
+        import pandas as pd
+
+        sample = pd.DataFrame([[1.0, 2.0], [3.0, 4.0]], columns=["a", "b"])
+        values = np.zeros((2, 1, 2))
+        with self.assertRaisesRegex(ValueError, "SHAP/model output shape mismatch"):
+            shap_additivity_report(Model(), sample, Explainer(), values)
+
     def test_shap_additivity_passes_for_exact_raw_margin_sample(self):
         class Model:
             def predict(self, sample, output_margin=False, raw_score=False):
