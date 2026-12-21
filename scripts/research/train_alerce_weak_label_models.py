@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Train experimental XGBoost and LightGBM models on the ALeRCE weak-label cohort."""
+
 from __future__ import annotations
 
 import argparse
@@ -15,13 +16,30 @@ import shap
 from lightgbm import LGBMClassifier
 from sklearn.ensemble import IsolationForest
 from sklearn.impute import SimpleImputer
-from sklearn.metrics import accuracy_score, balanced_accuracy_score, f1_score, log_loss, precision_recall_fscore_support
+from sklearn.metrics import (
+    accuracy_score,
+    balanced_accuracy_score,
+    f1_score,
+    log_loss,
+    precision_recall_fscore_support,
+)
 from sklearn.pipeline import Pipeline
 from sklearn.utils.class_weight import compute_sample_weight
 from xgboost import XGBClassifier
 
 SEED = 20261221
-EXTERNAL_FEATURES = {"gal_b", "gal_l", "rb", "sgscore1", "W1-W2", "W2-W3", "r-W3", "r-W2", "g-W3", "g-W2"}
+EXTERNAL_FEATURES = {
+    "gal_b",
+    "gal_l",
+    "rb",
+    "sgscore1",
+    "W1-W2",
+    "W2-W3",
+    "r-W3",
+    "r-W2",
+    "g-W3",
+    "g-W2",
+}
 
 
 def sha256_file(path: Path) -> str:
@@ -60,13 +78,17 @@ def ece(probabilities: np.ndarray, y: np.ndarray, bins: int = 15) -> float:
     edges = np.linspace(0, 1, bins + 1)
     total = 0.0
     for i in range(bins):
-        mask = (confidence >= edges[i] if i == 0 else confidence > edges[i]) & (confidence <= edges[i + 1])
+        mask = (confidence >= edges[i] if i == 0 else confidence > edges[i]) & (
+            confidence <= edges[i + 1]
+        )
         if mask.any():
             total += mask.mean() * abs(correct[mask].mean() - confidence[mask].mean())
     return float(total)
 
 
-def conformal(prob_val: np.ndarray, y_val: np.ndarray, prob_test: np.ndarray, y_test: np.ndarray) -> dict:
+def conformal(
+    prob_val: np.ndarray, y_val: np.ndarray, prob_test: np.ndarray, y_test: np.ndarray
+) -> dict:
     scores = 1.0 - prob_val[np.arange(len(y_val)), y_val]
     rank = min(len(scores), math.ceil((len(scores) + 1) * 0.90))
     q = float(np.sort(scores)[rank - 1])
@@ -92,10 +114,17 @@ def evaluate(prob: np.ndarray, y: np.ndarray, classes: list[str]) -> dict:
         "macro_f1": float(f1_score(y, pred, average="macro", zero_division=0)),
         "weighted_f1": float(f1_score(y, pred, average="weighted", zero_division=0)),
         "log_loss": float(log_loss(y, prob, labels=list(range(len(classes))))),
-        "multiclass_brier": float(np.mean(np.sum((prob - np.eye(len(classes))[y]) ** 2, axis=1))),
+        "multiclass_brier": float(
+            np.mean(np.sum((prob - np.eye(len(classes))[y]) ** 2, axis=1))
+        ),
         "ece_15_bins": ece(prob, y),
         "per_class": {
-            name: {"precision": float(p[i]), "recall": float(r[i]), "f1": float(f[i]), "support": int(support[i])}
+            name: {
+                "precision": float(p[i]),
+                "recall": float(r[i]),
+                "f1": float(f[i]),
+                "support": int(support[i]),
+            }
             for i, name in enumerate(classes)
         },
     }
@@ -108,7 +137,9 @@ def abstention(prob_val: np.ndarray, prob_test: np.ndarray, y_test: np.ndarray) 
     if accepted.any():
         pred = prob_test[accepted].argmax(axis=1)
         acc = float(accuracy_score(y_test[accepted], pred))
-        macro = float(f1_score(y_test[accepted], pred, average="macro", zero_division=0))
+        macro = float(
+            f1_score(y_test[accepted], pred, average="macro", zero_division=0)
+        )
     else:
         acc = macro = None
     return {
@@ -139,8 +170,16 @@ def shap_report(model, X: pd.DataFrame, output_path: Path, seed: int) -> dict:
             else:
                 importance = np.mean(np.abs(arr), axis=0)
         order = np.argsort(importance)[::-1]
-        top = [{"feature": str(X.columns[i]), "mean_abs_shap": float(importance[i])} for i in order[:30]]
-        result = {"status": "COMPUTED", "sample_count": len(sample), "additivity_validation": "NOT_PERFORMED", "top_features": top}
+        top = [
+            {"feature": str(X.columns[i]), "mean_abs_shap": float(importance[i])}
+            for i in order[:30]
+        ]
+        result = {
+            "status": "COMPUTED",
+            "sample_count": len(sample),
+            "additivity_validation": "NOT_PERFORMED",
+            "top_features": top,
+        }
     except Exception as exc:
         result = {"status": "FAILED", "error": f"{type(exc).__name__}: {exc}"}
     output_path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
@@ -150,7 +189,10 @@ def shap_report(model, X: pd.DataFrame, output_path: Path, seed: int) -> dict:
 def load_splits(dataset_dir: Path):
     root = dataset_dir / "output"
     manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
-    if manifest.get("training_approval") != "EXPERIMENTAL_WEAK_LABEL_TRAINING_ONLY_OWNER_AUTHORIZED_2026-12-21":
+    if (
+        manifest.get("training_approval")
+        != "EXPERIMENTAL_WEAK_LABEL_TRAINING_ONLY_OWNER_AUTHORIZED_2026-12-21"
+    ):
         raise ValueError("Experimental training approval is absent")
     if manifest.get("independent_evaluation_approval") != "NOT_GRANTED":
         raise ValueError("Unexpected independent evaluation approval state")
@@ -160,7 +202,8 @@ def load_splits(dataset_dir: Path):
     if len(features) != 142 or EXTERNAL_FEATURES.intersection(features):
         raise ValueError("142-feature schema failed provenance checks")
     classes = sorted(
-        c for c, info in manifest["class_support"].items()
+        c
+        for c, info in manifest["class_support"].items()
         if info["status"] == "WEAK_LABEL_TRAINABLE_EXPERIMENTAL"
     )
     if "SLSN" in classes or len(classes) != 14:
@@ -170,7 +213,11 @@ def load_splits(dataset_dir: Path):
         for split in ("train", "validation", "test")
     }
     groups = {k: set(v["group_sha256"].astype(str)) for k, v in frames.items()}
-    if groups["train"] & groups["validation"] or groups["train"] & groups["test"] or groups["validation"] & groups["test"]:
+    if (
+        groups["train"] & groups["validation"]
+        or groups["train"] & groups["test"]
+        or groups["validation"] & groups["test"]
+    ):
         raise ValueError("Group leakage detected")
     benchmark = json.loads((root / "benchmark_overlap_audit.json").read_text())
     excluded = set(benchmark["present_oids"])
@@ -187,23 +234,44 @@ def train(dataset_dir: Path, output_dir: Path, seed: int = SEED) -> dict:
     frames, dataset_manifest, features, classes = load_splits(dataset_dir)
     mapping = {name: i for i, name in enumerate(classes)}
     X = {k: v[features].replace([np.inf, -np.inf], np.nan) for k, v in frames.items()}
-    y = {k: v["classALeRCE"].astype(str).map(mapping).to_numpy(dtype=int) for k, v in frames.items()}
+    y = {
+        k: v["classALeRCE"].astype(str).map(mapping).to_numpy(dtype=int)
+        for k, v in frames.items()
+    }
     if X["train"].isna().all(axis=0).any():
         raise ValueError("All-missing training feature detected")
     weights = compute_sample_weight("balanced", y=y["train"])
 
     models = {
         "xgboost": XGBClassifier(
-            objective="multi:softprob", num_class=len(classes), eval_metric="mlogloss",
-            tree_method="hist", n_estimators=600, max_depth=6, learning_rate=0.05,
-            subsample=0.8, colsample_bytree=0.8, min_child_weight=5, reg_lambda=5.0,
-            random_state=seed, n_jobs=2, verbosity=0,
+            objective="multi:softprob",
+            num_class=len(classes),
+            eval_metric="mlogloss",
+            tree_method="hist",
+            n_estimators=600,
+            max_depth=6,
+            learning_rate=0.05,
+            subsample=0.8,
+            colsample_bytree=0.8,
+            min_child_weight=5,
+            reg_lambda=5.0,
+            random_state=seed,
+            n_jobs=2,
+            verbosity=0,
         ),
         "lightgbm": LGBMClassifier(
-            objective="multiclass", num_class=len(classes), n_estimators=800,
-            num_leaves=31, learning_rate=0.05, min_child_samples=50,
-            subsample=0.8, colsample_bytree=0.8, reg_lambda=5.0,
-            random_state=seed, n_jobs=2, verbosity=-1,
+            objective="multiclass",
+            num_class=len(classes),
+            n_estimators=800,
+            num_leaves=31,
+            learning_rate=0.05,
+            min_child_samples=50,
+            subsample=0.8,
+            colsample_bytree=0.8,
+            reg_lambda=5.0,
+            random_state=seed,
+            n_jobs=2,
+            verbosity=-1,
         ),
     }
     results = {}
@@ -220,18 +288,37 @@ def train(dataset_dir: Path, output_dir: Path, seed: int = SEED) -> dict:
             "temperature": temperature,
             "validation_calibrated_log_loss": val_loss,
             "abstention": abstention(calibrated_val, calibrated_test, y["test"]),
-            "conformal": conformal(calibrated_val, y["validation"], calibrated_test, y["test"]),
+            "conformal": conformal(
+                calibrated_val, y["validation"], calibrated_test, y["test"]
+            ),
         }
         model_path = output_dir / f"{name}_model.joblib"
         joblib.dump(model, model_path)
         calibration_path = output_dir / f"{name}_calibration.json"
-        calibration_path.write_text(json.dumps({"method": "temperature_scaling", "temperature": temperature, "class_order": classes}, indent=2) + "\n")
+        calibration_path.write_text(
+            json.dumps(
+                {
+                    "method": "temperature_scaling",
+                    "temperature": temperature,
+                    "class_order": classes,
+                },
+                indent=2,
+            )
+            + "\n"
+        )
         metrics_path = output_dir / f"{name}_metrics.json"
         metrics_path.write_text(json.dumps(metrics, indent=2, sort_keys=True) + "\n")
         importance = getattr(model, "feature_importances_", np.zeros(len(features)))
         order = np.argsort(importance)[::-1]
-        pd.DataFrame({"feature": [features[i] for i in order], "importance": [float(importance[i]) for i in order]}).to_csv(output_dir / f"{name}_feature_importance.csv", index=False)
-        shap_result = shap_report(model, X["test"], output_dir / f"{name}_shap_summary.json", seed)
+        pd.DataFrame(
+            {
+                "feature": [features[i] for i in order],
+                "importance": [float(importance[i]) for i in order],
+            }
+        ).to_csv(output_dir / f"{name}_feature_importance.csv", index=False)
+        shap_result = shap_report(
+            model, X["test"], output_dir / f"{name}_shap_summary.json", seed
+        )
         results[name] = {
             "test_macro_f1": metrics["temperature_scaled_test"]["macro_f1"],
             "model_sha256": sha256_file(model_path),
@@ -241,10 +328,17 @@ def train(dataset_dir: Path, output_dir: Path, seed: int = SEED) -> dict:
         }
 
     sample = X["train"].sample(n=min(20000, len(X["train"])), random_state=seed)
-    ood = Pipeline([
-        ("imputer", SimpleImputer(strategy="median", keep_empty_features=True)),
-        ("isolation_forest", IsolationForest(n_estimators=200, contamination=0.02, random_state=seed, n_jobs=2)),
-    ])
+    ood = Pipeline(
+        [
+            ("imputer", SimpleImputer(strategy="median", keep_empty_features=True)),
+            (
+                "isolation_forest",
+                IsolationForest(
+                    n_estimators=200, contamination=0.02, random_state=seed, n_jobs=2
+                ),
+            ),
+        ]
+    )
     ood.fit(sample)
     scores = ood.decision_function(X["test"])
     labels = ood.predict(X["test"])
@@ -252,9 +346,13 @@ def train(dataset_dir: Path, output_dir: Path, seed: int = SEED) -> dict:
     ood_summary = {
         "status": "EXPLORATORY_NO_LABELLED_ANOMALY_GROUND_TRUTH",
         "flagged_fraction": float(np.mean(labels == -1)),
-        "score_quantiles": {str(q): float(np.quantile(scores, q)) for q in (0.01, 0.05, 0.5, 0.95, 0.99)},
+        "score_quantiles": {
+            str(q): float(np.quantile(scores, q)) for q in (0.01, 0.05, 0.5, 0.95, 0.99)
+        },
     }
-    (output_dir / "ood_summary.json").write_text(json.dumps(ood_summary, indent=2) + "\n")
+    (output_dir / "ood_summary.json").write_text(
+        json.dumps(ood_summary, indent=2) + "\n"
+    )
 
     card = {
         "status": "EXPERIMENTAL_WEAK_LABEL_MODELS_NOT_PRODUCTION",
@@ -262,7 +360,9 @@ def train(dataset_dir: Path, output_dir: Path, seed: int = SEED) -> dict:
         "label_semantics": "catalogue-derived weak labels; not independent astrophysical ground truth",
         "features": "142 ZTF-derived features; 10 inferred external/metadata features excluded",
         "classes": classes,
-        "unsupported_class": {"SLSN": "insufficient group support (20 train, 2 validation, 2 test groups)"},
+        "unsupported_class": {
+            "SLSN": "insufficient group support (20 train, 2 validation, 2 test groups)"
+        },
         "group_split": "80/10/10; no group overlap",
         "source_id_fidelity": "NOT_VERIFIED; eight unresolved Gaia DR2 rows excluded",
         "benchmark": "frozen v0.2 unchanged; exact overlaps and source groups excluded",
@@ -277,10 +377,14 @@ def train(dataset_dir: Path, output_dir: Path, seed: int = SEED) -> dict:
         "seed": seed,
         "dataset_artifact_run_id": 50696463551,
         "dataset_artifact_id": 17394762538,
-        "dataset_manifest_sha256": sha256_file(dataset_dir / "output" / "manifest.json"),
+        "dataset_manifest_sha256": sha256_file(
+            dataset_dir / "output" / "manifest.json"
+        ),
         "feature_schema": "142_ztf_candidate",
         "feature_count": len(features),
-        "feature_names_sha256": hashlib.sha256("\n".join(features).encode()).hexdigest(),
+        "feature_names_sha256": hashlib.sha256(
+            "\n".join(features).encode()
+        ).hexdigest(),
         "class_order": classes,
         "rows": {k: len(v) for k, v in frames.items()},
         "models": results,
@@ -297,9 +401,18 @@ def train(dataset_dir: Path, output_dir: Path, seed: int = SEED) -> dict:
     }
     path = output_dir / "training_manifest.json"
     path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
-    manifest["artifact_hashes"] = {p.name: sha256_file(p) for p in sorted(output_dir.iterdir()) if p.is_file() and p.name != path.name}
+    manifest["artifact_hashes"] = {
+        p.name: sha256_file(p)
+        for p in sorted(output_dir.iterdir())
+        if p.is_file() and p.name != path.name
+    }
     path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
-    print(json.dumps({"status": manifest["status"], "models": results, "ood": ood_summary}, indent=2))
+    print(
+        json.dumps(
+            {"status": manifest["status"], "models": results, "ood": ood_summary},
+            indent=2,
+        )
+    )
     return manifest
 
 

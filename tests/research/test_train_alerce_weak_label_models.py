@@ -13,7 +13,9 @@ from scripts.research.train_alerce_weak_label_models import (
 
 class AlerceTrainingMetricTests(unittest.TestCase):
     def setUp(self):
-        self.p = np.array([[0.8, 0.15, 0.05], [0.1, 0.75, 0.15], [0.2, 0.2, 0.6], [0.55, 0.35, 0.1]])
+        self.p = np.array(
+            [[0.8, 0.15, 0.05], [0.1, 0.75, 0.15], [0.2, 0.2, 0.6], [0.55, 0.35, 0.1]]
+        )
         self.y = np.array([0, 1, 2, 0])
 
     def test_temperature_scaling_preserves_probability_simplex(self):
