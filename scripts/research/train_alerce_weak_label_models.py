@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Train experimental XGBoost and LightGBM models on the ALeRCE weak-label cohort."""
 
 from __future__ import annotations
@@ -23,8 +22,8 @@ from sklearn.metrics import (
     log_loss,
     precision_recall_fscore_support,
 )
-from sklearn.pipeline import Pipeline
 from sklearn.model_selection import GroupShuffleSplit
+from sklearn.pipeline import Pipeline
 from sklearn.utils.class_weight import compute_sample_weight
 from xgboost import XGBClassifier
 
@@ -156,7 +155,7 @@ def shap_additivity_report(model, sample: pd.DataFrame, explainer, values) -> di
     return {
         "status": "PASSED",
         "space": "raw_model_margin",
-        "sample_count": int(len(sample)),
+        "sample_count": len(sample),
         "sample_sha256": hashlib.sha256(
             pd.util.hash_pandas_object(sample, index=True).values.tobytes()
         ).hexdigest(),
@@ -269,7 +268,7 @@ def shap_report(model, X: pd.DataFrame, output_path: Path, seed: int) -> dict:
             "additivity_validation": additivity,
             "top_features": top,
         }
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - persist SHAP diagnostic failures without aborting model training
         result = {"status": "FAILED", "error": f"{type(exc).__name__}: {exc}"}
     output_path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     return result
@@ -405,8 +404,8 @@ def train(dataset_dir: Path, output_dir: Path, seed: int = SEED) -> dict:
             "abstention": abstention(calibrated_cal, calibrated_test, y["test"]),
             "conformal": conformal(calibrated_cal, y_cal, calibrated_test, y["test"]),
             "calibration_partition": {
-                "temperature_fit_rows": int(len(calibration_fit_idx)),
-                "conformal_calibration_rows": int(len(conformal_idx)),
+                "temperature_fit_rows": len(calibration_fit_idx),
+                "conformal_calibration_rows": len(conformal_idx),
                 "temperature_fit_groups": int(
                     frames["validation"]
                     .iloc[calibration_fit_idx]["group_sha256"]
@@ -415,8 +414,7 @@ def train(dataset_dir: Path, output_dir: Path, seed: int = SEED) -> dict:
                 "conformal_calibration_groups": int(
                     frames["validation"].iloc[conformal_idx]["group_sha256"].nunique()
                 ),
-                "group_overlap_count": int(
-                    len(
+                "group_overlap_count": len(
                         set(
                             frames["validation"]
                             .iloc[calibration_fit_idx]["group_sha256"]
@@ -427,8 +425,7 @@ def train(dataset_dir: Path, output_dir: Path, seed: int = SEED) -> dict:
                             .iloc[conformal_idx]["group_sha256"]
                             .astype(str)
                         )
-                    )
-                ),
+                    ),
                 "all_classes_in_both_partitions": bool(
                     set(y_fit) == set(range(len(classes)))
                     and set(y_cal) == set(range(len(classes)))
