@@ -423,7 +423,7 @@ def _acquire_alerce(
 
     def write_attempt() -> None:
         attempt_file.write_text(
-            json.dumps(attempt, indent=2, sort_keys=True) + "\\n",
+            json.dumps(attempt, indent=2, sort_keys=True) + "\n",
             encoding="utf-8",
         )
 
