@@ -50,6 +50,22 @@ PROBES = {
     "alerce_tap_sid_lut_all": "SELECT TOP 5 * FROM alerce_tap.sid_lut",
     "alerce_tap_ztf_object_all": "SELECT TOP 5 * FROM alerce_tap.ztf_object",
     "alerce_tap_object_all": "SELECT TOP 5 * FROM alerce_tap.object",
+    "alerce_tap_classifier_catalog": (
+        "SELECT TOP 100 * FROM alerce_tap.classifier ORDER BY classifier_id"
+    ),
+    "alerce_tap_xmatch_all": "SELECT TOP 20 * FROM alerce_tap.xmatch",
+    "alerce_tap_catalog_id_lut_all": "SELECT TOP 20 * FROM alerce_tap.catalog_id_lut",
+    "alerce_tap_ztf_detection_all": "SELECT TOP 10 * FROM alerce_tap.ztf_detection",
+    "alerce_tap_probability_join": (
+        "SELECT TOP 20 p.oid, p.sid, p.classifier_id, c.classifier_name, "
+        "c.classifier_version, p.classifier_version, p.class_id, t.class_name, "
+        "p.probability, p.ranking, p.lastmjd "
+        "FROM alerce_tap.probability AS p "
+        "JOIN alerce_tap.classifier AS c ON p.classifier_id = c.classifier_id "
+        "JOIN alerce_tap.taxonomy AS t ON p.classifier_id = t.classifier_id "
+        "AND p.class_id = t.class_id WHERE p.sid = 0 AND p.ranking = 1 "
+        "ORDER BY p.oid ASC"
+    ),
     "production_filter": (
         "SELECT TOP 5 oid, class_name, probability, classifier_name, classifier_version "
         "FROM ztf.probability WHERE classifier_name = 'lc_classifier' "
