@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "ci/heavy/alerce-weak-label-model-training-20261221"
+      - "research/fix-weak-label-calibration-shap-20261221"
     paths:
       - "scripts/research/trigger_alerce_model_training.txt"
 
