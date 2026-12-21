@@ -80,7 +80,6 @@ def test_alerce_preparation_deduplicates_versions_before_truncation():
     assert prepared.loc[0, "classifier_version"] == "2.0"
 
 
-
 def test_alerce_internal_oid_is_preserved_as_string():
     frame = pd.DataFrame(
         {
