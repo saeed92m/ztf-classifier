@@ -35,19 +35,29 @@ def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def _tap_query(endpoint: str, query: str, timeout: float) -> bytes:
+def _tap_query(
+    endpoint: str,
+    query: str,
+    timeout: float,
+    response_path: Path | None = None,
+) -> bytes:
     response = requests.post(
         endpoint.rstrip("/") + "/sync",
         data={"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "votable", "QUERY": query},
         timeout=timeout,
-        headers={"User-Agent": "ztf-classifier-scientific-validation/0.4"},
+        headers={"User-Agent": "ztf-classifier-scientific-validation/0.5"},
     )
+    payload = response.content
+    # Preserve the exact source response before any HTTP, format, parsing, or
+    # row-count validation. Failed acquisitions must remain diagnosable.
+    if response_path is not None:
+        response_path.parent.mkdir(parents=True, exist_ok=True)
+        response_path.write_bytes(payload)
     if response.status_code >= 400:
         detail = " ".join(response.text.split())
         raise SourceQueryError(
             f"TAP HTTP {response.status_code}: {detail[:1000] or 'empty response body'}"
         )
-    payload = response.content
     if not payload.lstrip().lower().startswith((b"<?xml", b"<votable", b"<vo:")):
         raise SourceQueryError("TAP response is not a VOTable")
     return payload
@@ -355,6 +365,11 @@ def _prepare_alerce_frame(
         raise SourceQueryError("source response missing expected columns: " + ", ".join(missing))
     if frame[object_id].isna().any():
         raise SourceQueryError(f"{object_id} contains null values")
+    # ALeRCE's current multi-survey OIDs are 64-bit integer identifiers.
+    # Convert them to strings before sorting or serialization to preserve
+    # exact identity across pandas, TSV, and downstream consumers.
+    frame = frame.copy()
+    frame[object_id] = frame[object_id].astype("string")
     # Preserve the source ordering contract: the TAP query orders by OID
     # and classifier_version DESC, so the first row for each OID is the
     # deterministic winner. Do not reinterpret classifier-version strings in
@@ -384,16 +399,70 @@ def _acquire_alerce(
         raise SourceQueryError("ALeRCE query contract is incomplete")
     endpoint = str(query_manifest["endpoint"])
     expected = [str(x) for x in query_manifest["expected_columns"]]
-    object_id = "oid"
+    object_id = str(query_manifest.get("object_id_column", "oid"))
     limit = int(query_manifest["max_rows"])
-    payload = _tap_query(endpoint, query, timeout)
-    frame = _table_from_votable(payload)
-    frame = _prepare_alerce_frame(frame, expected, object_id, limit)
+
     root = output_root / "alerce_reference"
-    raw = root / "response.vot"
     root.mkdir(parents=True, exist_ok=True)
-    raw.write_bytes(payload)
-    result = _write_result(
+    raw = root / "response.vot"
+    attempt_file = root / "query_attempt.json"
+    attempt: dict[str, object] = {
+        "schema_version": "alerce-query-attempt-v1",
+        "provider_endpoint": endpoint,
+        "query": query,
+        "query_sha256": _sha256(query.encode("utf-8")),
+        "schema": query_manifest["schema"],
+        "expected_columns": expected,
+        "object_id_column": object_id,
+        "max_rows": limit,
+        "source_id_namespace": query_manifest["source_id_namespace"],
+        "retrieval_timestamp": datetime.now(UTC).isoformat(),
+        "response_file": raw.name,
+        "status": "REQUEST_STARTED",
+    }
+
+    def write_attempt() -> None:
+        attempt_file.write_text(
+            json.dumps(attempt, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+
+    write_attempt()
+    stage = "request"
+    try:
+        payload = _tap_query(endpoint, query, timeout, response_path=raw)
+        attempt.update(
+            status="RESPONSE_RECEIVED",
+            response_bytes=len(payload),
+            response_sha256=_sha256(payload),
+        )
+        write_attempt()
+        stage = "VOTable parsing"
+        frame = _table_from_votable(payload)
+        stage = "row and identifier validation"
+        frame = _prepare_alerce_frame(frame, expected, object_id, limit)
+    except Exception as exc:
+        attempt.update(
+            status="FAILED",
+            failure_stage=stage,
+            error_type=type(exc).__name__,
+            error_message=str(exc)[:2000],
+            failure_timestamp=datetime.now(UTC).isoformat(),
+        )
+        if raw.exists():
+            attempt["response_bytes"] = raw.stat().st_size
+            attempt["response_sha256"] = _sha256(raw.read_bytes())
+        write_attempt()
+        raise
+
+    attempt.update(
+        status="VALIDATED",
+        row_count=len(frame),
+        unique_object_ids=int(frame[object_id].nunique()),
+        validation_timestamp=datetime.now(UTC).isoformat(),
+    )
+    write_attempt()
+    return _write_result(
         root,
         "alerce_reference",
         {
@@ -403,12 +472,21 @@ def _acquire_alerce(
             "expected_columns": expected,
             "object_id_column": object_id,
             "max_rows": limit,
+            "source_id_namespace": query_manifest["source_id_namespace"],
+            "classifier_name": query_manifest["classifier_name"],
+            "classifier_version": query_manifest["classifier_version"],
+            "classifier_id": query_manifest["classifier_id"],
+            "classifier_version_id": query_manifest["classifier_version_id"],
+            "survey_id": query_manifest["survey_id"],
+            "identity_mapping_to_dr24": query_manifest["identity_mapping_to_dr24"],
         },
         frame,
         code_version,
-        source_artifacts=((raw, "benchmark_snapshot"),),
+        source_artifacts=(
+            (raw, "benchmark_snapshot"),
+            (attempt_file, "query_attempt_manifest"),
+        ),
     )
-    return result
 
 
 def main() -> int:
