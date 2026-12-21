@@ -35,6 +35,15 @@ PROBES = {
         "SELECT TOP 5 oid, classifier_name FROM ztf.probability "
         "WHERE oid LIKE 'ZTF%' ORDER BY oid ASC"
     ),
+    "ztf_object": "SELECT TOP 5 oid FROM ztf.object ORDER BY oid ASC",
+    "alerce_tap_probability": (
+        "SELECT TOP 5 oid, classifier_name FROM alerce_tap.probability ORDER BY oid ASC"
+    ),
+    "alerce_tap_object": "SELECT TOP 5 oid FROM alerce_tap.object ORDER BY oid ASC",
+    "tap_schema_probability_tables": (
+        "SELECT TOP 20 schema_name, table_name FROM tap_schema.tables "
+        "WHERE table_name = 'probability' ORDER BY schema_name"
+    ),
     "production_filter": (
         "SELECT TOP 5 oid, class_name, probability, classifier_name, classifier_version "
         "FROM ztf.probability WHERE classifier_name = 'lc_classifier' "
