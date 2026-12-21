@@ -39,7 +39,6 @@ class AlerceTrainingMetricTests(unittest.TestCase):
         self.assertFalse(result["class_conditional_coverage_claim"])
         self.assertGreaterEqual(result["test_marginal_coverage"], 0.0)
 
-
     def test_calibration_partitions_are_group_disjoint_and_class_complete(self):
         groups = np.array([f"g{cls}_{i}" for cls in range(3) for i in range(20)])
         labels = np.repeat(np.arange(3), 20)
@@ -56,14 +55,20 @@ class AlerceTrainingMetricTests(unittest.TestCase):
         class Explainer:
             expected_value = np.array([0.25, -0.25])
 
-        sample = __import__("pandas").DataFrame([[1.0, 2.0], [3.0, 4.0]], columns=["a", "b"])
-        values = np.array([
-            [[0.75, -0.25], [1.0, -0.5]],
-            [[0.25, 0.75], [0.0, 1.0]],
-        ])
+        sample = __import__("pandas").DataFrame(
+            [[1.0, 2.0], [3.0, 4.0]], columns=["a", "b"]
+        )
+        values = np.array(
+            [
+                [[0.75, -0.25], [1.0, -0.5]],
+                [[0.25, 0.75], [0.0, 1.0]],
+            ]
+        )
         result = shap_additivity_report(Model(), sample, Explainer(), values)
         self.assertEqual(result["status"], "PASSED")
-        self.assertLessEqual(result["max_absolute_residual"], result["absolute_tolerance"])
+        self.assertLessEqual(
+            result["max_absolute_residual"], result["absolute_tolerance"]
+        )
 
 
 if __name__ == "__main__":
