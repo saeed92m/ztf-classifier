@@ -39,6 +39,20 @@ class AlerceTrainingMetricTests(unittest.TestCase):
         self.assertFalse(result["class_conditional_coverage_claim"])
         self.assertGreaterEqual(result["test_marginal_coverage"], 0.0)
 
+    def test_conformal_reports_empty_prediction_sets(self):
+        calibration = np.tile(np.array([[0.9, 0.1]]), (10, 1))
+        calibration_y = np.zeros(10, dtype=int)
+        test = np.array([[0.85, 0.15], [0.95, 0.05]])
+        test_y = np.array([0, 0])
+
+        result = conformal(calibration, calibration_y, test, test_y)
+
+        self.assertEqual(result["test_empty_set_count"], 1)
+        self.assertAlmostEqual(result["test_empty_set_fraction"], 0.5)
+        self.assertEqual(result["test_nonempty_set_count"], 1)
+        self.assertEqual(result["test_set_size_min"], 0)
+        self.assertEqual(result["test_set_size_max"], 1)
+
     def test_calibration_partitions_are_group_disjoint_and_class_complete(self):
         groups = np.array([f"g{cls}_{i}" for cls in range(3) for i in range(20)])
         labels = np.repeat(np.arange(3), 20)
