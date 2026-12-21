@@ -1,0 +1,31 @@
+name: ALeRCE TAP Diagnostic
+
+on:
+  push:
+    branches:
+      - "ci/diagnostic/alerce-tap/**"
+
+permissions:
+  contents: read
+
+jobs:
+  tap-diagnostic:
+    name: Run bounded ALeRCE TAP diagnostics
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11.16"
+      - name: Install minimal diagnostic dependencies
+        run: python -m pip install astropy==8.0.1 pandas==3.0.6 requests==2.34.2
+      - name: Query ALeRCE TAP with bounded read-only probes
+        run: python scripts/diagnose_alerce_tap.py reports/alerce_tap_diagnostic
+      - name: Upload diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: alerce-tap-diagnostic
+          path: reports/alerce_tap_diagnostic/**
+          if-no-files-found: error
