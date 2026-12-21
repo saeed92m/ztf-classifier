@@ -2,3 +2,4 @@ Dataset artifact 50696463551 / 17394762538 verified. Start the bounded 14-class 
 Run 2: SLSN rows are quarantined from the 14-class training cohort.
 Run 3: SLSN quarantine set defined and Ruff formatting completed.
 Run 4: Disjoint group calibration partitions and SHAP raw-margin additivity validation.
+Run 5: Ruff formatting applied to the four files flagged by the previous CI run.
