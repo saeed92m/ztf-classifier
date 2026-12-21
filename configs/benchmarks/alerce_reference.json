@@ -27,15 +27,15 @@
   "input_contract": {
     "adapter": "alerce_reference",
     "prediction_column": "y_pred",
-    "query": "SELECT TOP 1000\n    oid,\n    class_name,\n    probability,\n    classifier_name,\n    classifier_version\nFROM ztf.probability\nWHERE classifier_name = 'lc_classifier'\n  AND ranking = 1\n  AND oid LIKE 'ZTF%'\nORDER BY oid ASC, classifier_version DESC",
+    "query": "SELECT TOP 1000\n    p.oid,\n    t.class_name,\n    p.probability,\n    c.classifier_name,\n    c.classifier_version,\n    p.sid,\n    p.classifier_id,\n    p.classifier_version AS classifier_version_id,\n    p.class_id,\n    p.lastmjd\nFROM alerce_tap.probability AS p\nJOIN alerce_tap.classifier AS c\n  ON p.classifier_id = c.classifier_id\nJOIN alerce_tap.taxonomy AS t\n  ON p.classifier_id = t.classifier_id\n AND p.class_id = t.class_id\nWHERE p.sid = 0\n  AND p.classifier_id = 5\n  AND p.ranking = 1\nORDER BY p.oid ASC, p.classifier_version DESC",
     "query_manifest": {
       "provider": "ALeRCE TAP",
       "endpoint": "https://tap.alerce.online/tap",
-      "schema": "ztf",
-      "object_table": "ztf.object",
-      "probability_table": "ztf.probability",
-      "survey": "ZTF",
-      "selection": "first 150 ZTF objects with the top-ranked lc_classifier probability, deterministic ORDER BY oid",
+      "schema": "alerce_tap",
+      "object_table": "alerce_tap.object",
+      "probability_table": "alerce_tap.probability",
+      "survey": "ZTF (sid=0)",
+      "selection": "first 150 ZTF survey objects with the top-ranked probability from lc_classifier_BHRF_forced_phot v2.2.0; deterministic ORDER BY internal ALeRCE OID",
       "max_rows": 150,
       "query_fetch_rows": 1000,
       "expected_columns": [
@@ -45,7 +45,17 @@
         "classifier_name",
         "classifier_version"
       ],
-      "reference_only": true
+      "reference_only": true,
+      "classifier_table": "alerce_tap.classifier",
+      "taxonomy_table": "alerce_tap.taxonomy",
+      "object_id_column": "oid",
+      "classifier_name": "lc_classifier_BHRF_forced_phot",
+      "classifier_version": "2.2.0",
+      "classifier_id": 5,
+      "classifier_version_id": 220,
+      "survey_id": 0,
+      "source_id_namespace": "ALeRCE multi-survey internal numeric OID; not the legacy ZTF string OID",
+      "identity_mapping_to_dr24": "NOT_ESTABLISHED; do not treat ALeRCE OID as a direct DR24 OID or perform object-level cross-source comparison without a validated crosswalk"
     }
   },
   "ground_truth_provenance": {
