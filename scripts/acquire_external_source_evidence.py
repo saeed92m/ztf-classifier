@@ -427,7 +427,7 @@ def _acquire_alerce(
         diagnostic_raw = root / "diagnostic_unfiltered.vot"
         diagnostic_raw.write_bytes(diagnostic_payload)
         diagnostic = _table_from_votable(diagnostic_payload)
-        diagnostic.to_csv(root / "diagnostic_unfiltered.tsv", sep="\\t", index=False)
+        diagnostic.to_csv(root / "diagnostic_unfiltered.tsv", sep="\t", index=False)
         classifier_counts = (
             diagnostic["classifier_name"].value_counts(dropna=False).to_dict()
             if "classifier_name" in diagnostic.columns
@@ -476,6 +476,7 @@ def _acquire_alerce(
         source_artifacts=((raw, "benchmark_snapshot"),),
     )
     return result
+
 
 def main() -> int:
     parser = argparse.ArgumentParser()
