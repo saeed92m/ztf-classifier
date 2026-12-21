@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build a source-grouped ALeRCE weak-label cohort without mutating v0.2.
 
 The output is a research-only cohort. ALeRCE catalogue labels are not
@@ -182,7 +181,7 @@ def assign_group_splits(
         )
         n = len(ranked)
         n_test = max(1, round(n * 0.10)) if n >= 3 else 0
-        n_validation = max(1, int(round(n * 0.10))) if n >= 3 else 0
+        n_validation = max(1, round(n * 0.10)) if n >= 3 else 0
         while n_test + n_validation >= n >= 3:
             if n_test >= n_validation:
                 n_test -= 1
