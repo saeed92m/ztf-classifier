@@ -1,0 +1,149 @@
+"""Run bounded, read-only ALeRCE TAP diagnostics without touching DR24 or models.
+
+The report compares five small CSV probes with the production VOTable query.
+It records HTTP status, response hashes, TAP QUERY_STATUS, parsed row counts,
+column names, and a small set of public OIDs for reproducibility.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from datetime import UTC, datetime
+from io import BytesIO
+from pathlib import Path
+import sys
+from xml.etree import ElementTree
+
+import pandas as pd
+import requests
+from astropy.io import votable
+
+ENDPOINT = "https://tap.alerce.online/tap"
+TIMEOUT_SECONDS = 45
+PROBES = {
+    "unfiltered": "SELECT TOP 5 oid, classifier_name FROM ztf.probability ORDER BY oid ASC",
+    "classifier": (
+        "SELECT TOP 5 oid, classifier_name FROM ztf.probability "
+        "WHERE classifier_name = 'lc_classifier' ORDER BY oid ASC"
+    ),
+    "ranking": (
+        "SELECT TOP 5 oid, classifier_name FROM ztf.probability "
+        "WHERE ranking = 1 ORDER BY oid ASC"
+    ),
+    "oid_prefix": (
+        "SELECT TOP 5 oid, classifier_name FROM ztf.probability "
+        "WHERE oid LIKE 'ZTF%' ORDER BY oid ASC"
+    ),
+    "production_filter": (
+        "SELECT TOP 5 oid, class_name, probability, classifier_name, classifier_version "
+        "FROM ztf.probability WHERE classifier_name = 'lc_classifier' "
+        "AND ranking = 1 AND oid LIKE 'ZTF%' "
+        "ORDER BY oid ASC, classifier_version DESC"
+    ),
+}
+
+
+def request_tap(query: str, output: Path, fmt: str) -> dict:
+    response = requests.post(
+        ENDPOINT.rstrip("/") + "/sync",
+        data={"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": fmt, "QUERY": query},
+        timeout=TIMEOUT_SECONDS,
+        headers={"User-Agent": "ztf-classifier-alerce-tap-diagnostic/1.0"},
+    )
+    payload = response.content
+    suffix = "vot" if fmt == "votable" else "csv"
+    output.write_bytes(payload)
+    result = {
+        "format": fmt,
+        "http_status": response.status_code,
+        "content_type": response.headers.get("Content-Type"),
+        "response_bytes": len(payload),
+        "response_sha256": hashlib.sha256(payload).hexdigest(),
+        "response_file": output.name,
+        "query": query,
+    }
+    if response.status_code >= 400:
+        result["error"] = "HTTP error: " + " ".join(response.text.split())[:1000]
+        return result
+
+    if fmt == "csv":
+        frame = pd.read_csv(BytesIO(payload))
+        frame.columns = [str(column).lower() for column in frame.columns]
+        result.update(
+            row_count=len(frame),
+            columns=list(frame.columns),
+            sample_oids=frame["oid"].astype(str).head(5).tolist()
+            if "oid" in frame.columns
+            else [],
+        )
+        return result
+
+    root = ElementTree.fromstring(payload)
+    query_status = [
+        {
+            "value": item.attrib.get("value"),
+            "text": " ".join((item.text or "").split()),
+        }
+        for item in root.iter()
+        if item.tag.rsplit("}", 1)[-1].upper() == "INFO"
+        and item.attrib.get("name", "").upper() == "QUERY_STATUS"
+    ]
+    resource = votable.parse(BytesIO(payload))
+    table = resource.get_first_table()
+    array = table.array
+    frame = table.to_table(use_names_over_ids=True).to_pandas()
+    frame.columns = [str(column).lower() for column in frame.columns]
+    result.update(
+        query_status=query_status,
+        row_count=len(frame),
+        table_array_rows=0 if array is None else len(array),
+        columns=list(frame.columns),
+        sample_oids=frame["oid"].astype(str).head(5).tolist()
+        if "oid" in frame.columns
+        else [],
+    )
+    return result
+
+
+def main() -> int:
+    output = Path(sys.argv[1] if len(sys.argv) > 1 else "alerce-tap-diagnostic")
+    output.mkdir(parents=True, exist_ok=True)
+    results = []
+    for name, query in PROBES.items():
+        results.append(
+            {
+                "probe": name,
+                "result": request_tap(query, output / f"{name}.csv", "csv"),
+            }
+        )
+
+    production_query = PROBES["production_filter"]
+    results.append(
+        {
+            "probe": "production_filter_votable",
+            "result": request_tap(
+                production_query, output / "production_filter.vot", "votable"
+            ),
+        }
+    )
+    report = {
+        "schema_version": "alerce-tap-diagnostic-v1",
+        "retrieved_at": datetime.now(UTC).isoformat(),
+        "endpoint": ENDPOINT,
+        "timeout_seconds": TIMEOUT_SECONDS,
+        "read_only": True,
+        "max_rows_per_probe": 5,
+        "results": results,
+    }
+    report_path = output / "report.json"
+    report_path.write_text(
+        json.dumps(report, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    print(json.dumps(report, indent=2, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
