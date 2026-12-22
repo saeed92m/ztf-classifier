@@ -11,6 +11,7 @@ from io import BytesIO
 import json
 import os
 from pathlib import Path
+from xml.etree import ElementTree
 
 import astropy.units as u
 from astropy.coordinates import SkyCoord, search_around_sky
@@ -62,6 +63,20 @@ def fetch_candidates(query: str, raw_path: Path, timeout: float) -> pd.DataFrame
     raw_path.parent.mkdir(parents=True, exist_ok=True)
     raw_path.write_bytes(response.content)
     response.raise_for_status()
+    try:
+        xml_root = ElementTree.fromstring(response.content)
+    except ElementTree.ParseError:
+        xml_root = None
+    if xml_root is not None:
+        for element in xml_root.iter():
+            local_name = element.tag.rsplit("}", 1)[-1].upper()
+            if local_name == "INFO" and element.attrib.get("name", "").upper() == "QUERY_STATUS":
+                status = element.attrib.get("value", "").strip().upper()
+                if status != "OK":
+                    detail = " ".join((element.text or "").split())
+                    raise CrossmatchError(
+                        f"ALeRCE TAP QUERY_STATUS={status or 'MISSING'}: {detail[:1000]}"
+                    )
     try:
         table = votable.parse(BytesIO(response.content)).get_first_table().to_table(use_names_over_ids=True)
         frame = table.to_pandas()
