@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "preview6-spatial-dr24-alerce-crossmatch-20261222",
+  "objective": "Replace the geographically collapsed lexicographic DR24 OID probe with a deterministic sample across distinct HATS HEALPix partitions. Add a positive control for the ALeRCE ztf.object TAP query and preserve positional-only identity status.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Scientific Validation run 51137564321 artifact 17581806133",
+      "status": "VERIFIED",
+      "detail": "The 150-row DR24 sample came from one HATS partition (Norder=3, Npix=257), with coordinates concentrated near RA 3.87-4.84 deg and Dec -29.6 deg. The ALeRCE ztf.object query returned zero rows for that narrow region. This is not an all-sky result."
+    },
+    {
+      "source": "IRSA HATS partitioned Objects Table layout",
+      "status": "VERIFIED",
+      "detail": "The DR24 Objects Table is partitioned by Norder, Dir, and Npix. A spatially stratified diagnostic can sample distinct HEALPix partitions without using the lexicographically first OID range."
+    },
+    {
+      "source": "ALeRCE TAP documentation",
+      "status": "VERIFIED",
+      "detail": "The legacy ZTF catalog is queried through the ztf schema. ALeRCE multi-survey internal numeric OIDs are a separate namespace and do not establish direct DR24 identity."
+    },
+    {
+      "source": "Scientific baseline v0.2.0",
+      "status": "VERIFIED",
+      "detail": "No baseline model, feature schema, class order, split, or acceptance threshold is changed."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "ci/heavy/scientific-validation/spatially-stratified-dr24-20261222",
+    "base_commit": "9d861edc5ee891d7a411ad76a2da258aad98db41",
+    "scientific_baseline": "v0.2.0 unchanged; no model, feature, class-order, schema, split or acceptance-threshold change",
+    "desktop_baseline": "Preview 5.5 UI frozen; no UI change"
+  },
+  "expected_improvement": [
+    "Acquire up to 150 DR24 objects from distinct HATS HEALPix partitions.",
+    "Record the available partition count, selected partition IDs, coordinate bounds, response hash, and source provenance.",
+    "Run an independent ALeRCE ztf.object top-five control query and a cone query around a returned control object.",
+    "Run a multi-cone spatial query for the stratified DR24 sample and record candidate associations at 1, 2, and 3 arcsec.",
+    "Keep identity mapping NOT_ESTABLISHED until scientific review validates the positional associations."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "No model training or prediction accuracy experiment is part of this diagnostic cycle."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "The new spatial acquisition and controlled TAP query have been committed but their exact-head workflow has not completed."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "Positional matching does not establish a source-ID crosswalk or independent ground truth."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "The workflow run for the new sample and control probe is queued. No output has been reviewed yet."
+      }
+    },
+    "trade_off": "Use a bounded spatially stratified sample and a small positive-control query. Do not query or download the full DR24 catalog."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": true,
+    "blocker": "Await the exact-head scientific workflow. Confirm partition_info.csv access or fallback partition enumeration, sample uniqueness, TAP control status, response QUERY_STATUS, query limits, hashes, and the resulting candidate table. Do not infer identity from zero or nonzero positional candidates alone.",
+    "evidence": [
+      "Prior artifact 17581806133: 150 DR24 rows came from exactly one HATS partition and produced zero ALeRCE candidates.",
+      "New branch adds a spatial HATS partition sampler, a positive-control ALeRCE query, a multi-cone positional diagnostic, and regression tests.",
+      "Exact-head Scientific Validation run 51150019544 was queued at the time this record was written."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The previous DR24 selection used the first 150 lexicographically ordered OIDs from the secondary index. Those IDs all mapped to one HATS HEALPix partition, so the resulting ALeRCE query tested only a narrow sky region.",
+      "The prior empty spatial response was interpreted too broadly. It only established that the selected region returned no rows; it did not test the wider DR24 sky footprint."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "A bounded sample must document spatial coverage as well as row count and identifier uniqueness.",
+      "A positive-control query is required before interpreting an empty region-specific TAP response.",
+      "ALeRCE internal multi-survey numeric OIDs must not be joined directly to DR24 OIDs.",
+      "Positional candidates remain candidate associations, not a validated identity crosswalk."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "Wait for and inspect the exact-head spatial acquisition and cross-match workflow outputs.",
+      "Verify the control query returns rows and the control cone returns its known object.",
+      "Review the full sample's sky coverage and all candidate separations and ambiguity counts.",
+      "Investigate any TAP query error, overflow, or empty control result before interpreting candidate counts.",
+      "Keep independent evaluation and WKS-05 open until their own acceptance evidence is complete."
+    ],
+    "evidence": []
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "Do not interpret the prior zero-row result as absence of ALeRCE coverage across DR24.",
+    "Do not treat a sample from one HEALPix partition as a representative all-sky sample.",
+    "Do not promote positional candidates to a permanent ID crosswalk without astrometric and ambiguity review.",
+    "Do not treat ALeRCE labels as ground truth.",
+    "Preserve the v0.2.0 baseline, 42-feature schema, class order, split rules, and acceptance thresholds.",
+    "Retain exact response bytes, partition manifests, queries, hashes, timestamps, and failure records."
+  ]
+}
