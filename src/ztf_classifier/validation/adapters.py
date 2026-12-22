@@ -271,9 +271,7 @@ def _alerce_plan(manifest: BenchmarkManifest) -> AdapterPlan:
     }
     for field, expected_value in expected_tables.items():
         if query_manifest[field] != expected_value:
-            raise AdapterContractError(
-                f"ALeRCE {field} must be {expected_value}"
-            )
+            raise AdapterContractError(f"ALeRCE {field} must be {expected_value}")
     if query_manifest["survey_id"] != 0 or query_manifest["survey"] != "ZTF (sid=0)":
         raise AdapterContractError("ALeRCE source must be restricted to ZTF (sid=0)")
     if (
@@ -306,7 +304,8 @@ def _alerce_plan(manifest: BenchmarkManifest) -> AdapterPlan:
         "order by p.oid",
     )
     missing_query_fragments = [
-        fragment for fragment in required_query_fragments
+        fragment
+        for fragment in required_query_fragments
         if fragment not in normalized_query
     ]
     if missing_query_fragments:
