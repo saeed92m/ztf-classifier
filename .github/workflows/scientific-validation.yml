@@ -76,6 +76,7 @@ jobs:
           set -euo pipefail
           mkdir -p reports/scientific_validation/external_source_evidence
           python scripts/acquire_external_source_evidence.py --output-root reports/scientific_validation/external_source_evidence --code-version "${GITHUB_SHA}"
+          python scripts/diagnose_dr24_alerce_crossmatch.py --evidence-root reports/scientific_validation/external_source_evidence
 
       - name: Validate external evidence contract
         run: |
