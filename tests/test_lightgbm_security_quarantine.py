@@ -31,9 +31,9 @@ def test_lightgbm_is_absent_from_every_committed_lock_file() -> None:
 
     for lock_path in lock_files:
         text = lock_path.read_text(encoding="utf-8")
-        assert not re.search(
-            r"(?im)^\s*lightgbm\s*(?:==|!=|<=|>=|~=|<|>|@|$)", text
-        ), f"Vulnerable LightGBM dependency found in {lock_path.relative_to(ROOT)}"
+        assert not re.search(r"(?im)^\s*lightgbm\s*(?:==|!=|<=|>=|~=|<|>|@|$)", text), (
+            f"Vulnerable LightGBM dependency found in {lock_path.relative_to(ROOT)}"
+        )
 
 
 def test_weak_label_training_does_not_import_or_train_lightgbm() -> None:
