@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 
 import astropy.units as u
-from astropy.coordinates import SkyCoord
+from astropy.coordinates import SkyCoord, search_around_sky
 from astropy.io import votable
 import numpy as np
 import pandas as pd
@@ -89,8 +89,8 @@ def fetch_candidates(query: str, raw_path: Path, timeout: float) -> pd.DataFrame
 def find_pairs(dr24: pd.DataFrame, alerce: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     dc = SkyCoord(ra=dr24.ra.to_numpy(dtype=float) * u.deg, dec=dr24.dec.to_numpy(dtype=float) * u.deg)
     ac = SkyCoord(ra=alerce.meanra.to_numpy(dtype=float) * u.deg, dec=alerce.meandec.to_numpy(dtype=float) * u.deg)
-    # search_around_sky returns indices into the receiver (DR24) and search catalog (ALeRCE).
-    di, ai, sep, _ = dc.search_around_sky(ac, 3.0 * u.arcsec)
+    # Module function returns indices into the first (DR24) and second (ALeRCE) arrays.
+    di, ai, sep, _ = search_around_sky(dc, ac, 3.0 * u.arcsec)
     pairs = pd.DataFrame({
         "dr24_oid": dr24.iloc[di].oid.astype(str).to_numpy(),
         "alerce_oid": alerce.iloc[ai].oid.astype(str).to_numpy(),
