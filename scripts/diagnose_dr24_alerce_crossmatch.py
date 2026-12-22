@@ -71,8 +71,8 @@ def fetch_candidates(query: str, raw_path: Path, timeout: float) -> pd.DataFrame
     expected = {"oid", "sid", "meanra", "meandec"}
     if expected - set(frame.columns):
         raise CrossmatchError(f"ALeRCE response missing columns: {sorted(expected - set(frame.columns))}")
-    if len(frame) == 0 or len(frame) > MAX_CANDIDATES:
-        raise CrossmatchError(f"ALeRCE candidate row count is invalid or truncated: {len(frame)}")
+    if len(frame) > MAX_CANDIDATES:
+        raise CrossmatchError(f"ALeRCE candidate row count is truncated: {len(frame)}")
     if frame[list(expected)].isna().any().any():
         raise CrossmatchError("ALeRCE identifiers or coordinates contain null values")
     if not (pd.to_numeric(frame.sid, errors="coerce") == 0).all():
@@ -88,6 +88,17 @@ def fetch_candidates(query: str, raw_path: Path, timeout: float) -> pd.DataFrame
 
 
 def find_pairs(dr24: pd.DataFrame, alerce: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    if len(alerce) == 0:
+        pairs = pd.DataFrame(columns=["dr24_oid", "alerce_oid", "separation_arcsec"])
+        zero = {
+            "candidate_pairs": 0,
+            "dr24_objects_with_candidate": 0,
+            "alerce_objects_with_candidate": 0,
+            "unambiguous_one_to_one_pairs": 0,
+            "dr24_objects_with_multiple_candidates": 0,
+            "alerce_objects_with_multiple_candidates": 0,
+        }
+        return pairs, {f"{radius:.1f}_arcsec": dict(zero) for radius in RADII_ARCSEC}
     dc = SkyCoord(ra=dr24.ra.to_numpy(dtype=float) * u.deg, dec=dr24.dec.to_numpy(dtype=float) * u.deg)
     ac = SkyCoord(ra=alerce.meanra.to_numpy(dtype=float) * u.deg, dec=alerce.meandec.to_numpy(dtype=float) * u.deg)
     # Module function returns indices into the first (DR24) and second (ALeRCE) arrays.
