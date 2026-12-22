@@ -38,6 +38,8 @@ As of 2026-12-22, LightGBM versions through 4.7.0 are affected by CVE-2026-92786
 
 The project has removed LightGBM from its core dependencies, Linux and Windows locks, and weak-label training environment. The experimental training workflow now trains XGBoost only. This is a containment measure. It is not a claim that upstream LightGBM is fixed. Existing environments that already installed LightGBM 4.7.0 must remove that package before they can be considered free of this dependency.
 
+The dependency audit also identified Pillow CVE-2026-137940. The project pins the official Pillow source commit `f1d7ae17507a9131ee5f7599dd045a6ef4d40e08`, which adds the `INT32_MIN / -1` and modulo guards and the upstream regression test. The commit reports version `13.1.0.dev0`; the formal 13.1.0 release is not yet published. Linux and Windows installation, ImageMath regression, and audit checks must pass before this temporary source pin is accepted.
+
 The WKS-05 requirement to train and compare XGBoost and LightGBM remains in scope and remains **NOT VERIFIED**. The temporary quarantine does not reduce the acceptance requirement. Re-enable LightGBM only after a verified patched source release or a separately maintained downstream build passes malformed-model regression tests, Linux and Windows build checks, and a clean dependency audit.
 
 ## Current delivery status — 2026-12-02
