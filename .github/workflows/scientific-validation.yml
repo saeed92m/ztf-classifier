@@ -114,8 +114,8 @@ jobs:
           if summary.get("identity_mapping_status") != "NOT_ESTABLISHED":
               raise SystemExit("Identity mapping must remain unestablished")
           control = summary.get("control_probe", {})
-          if control.get("status") not in {"PASS", "NO_CONTROL_ROWS", "CONTROL_CONE_EMPTY"}:
-              raise SystemExit("Missing explicit ALeRCE control-probe status")
+          if control.get("status") != "PASS":
+              raise SystemExit(f"ALeRCE positive-control probe did not pass: {control}")
           if summary.get("dr24_unique_healpix_partitions", 0) < 20:
               raise SystemExit("Spatial sample does not cover enough distinct HEALPix partitions")
           print(json.dumps({
