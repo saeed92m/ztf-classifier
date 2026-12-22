@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 from hashlib import sha256
 from io import BytesIO
 import json
+import os
 from pathlib import Path
 
 import astropy.units as u
@@ -155,6 +156,25 @@ def run(root: Path, timeout: float = 120.0) -> dict:
     }
     summary_path = out / "summary.json"
     summary_path.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    manifest = {
+        "schema_version": "scientific-evidence-manifest-v1",
+        "benchmark_id": "dr24_alerce_positional_crossmatch",
+        "source_id": "ALeRCE TAP alerce_tap.object",
+        "source_version": "live service; exact response pinned by SHA-256",
+        "code_version": os.environ.get("GITHUB_SHA", "local-unpinned"),
+        "created_at": summary["created_at"],
+        "artifacts": {
+            "dr24_input": {"path": str(dr_path), "sha256": file_hash(dr_path)},
+            "query": {"path": query_path.name, "sha256": file_hash(query_path)},
+            "raw_votable": {"path": raw_path.name, "sha256": file_hash(raw_path)},
+            "candidate_pairs": {"path": pairs_path.name, "sha256": file_hash(pairs_path)},
+            "summary": {"path": summary_path.name, "sha256": file_hash(summary_path)},
+        },
+        "identity_mapping_status": "NOT_ESTABLISHED",
+    }
+    (out / "evidence_manifest.json").write_text(
+        json.dumps(manifest, indent=2, sort_keys=True) + "\\n", encoding="utf-8"
+    )
     summary["summary_sha256"] = file_hash(summary_path)
     return summary
 
