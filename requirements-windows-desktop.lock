@@ -95,7 +95,7 @@ parso==0.8.7
 partd==1.4.2
 pathlib-abc==0.5.2
 pefile==2024.8.26
-Pillow @ git+https://github.com/python-pillow/Pillow.git@f1d7ae17507a9131ee5f7599dd045a6ef4d40e08
+pillow==13.0.0
 pip-api==0.0.35
 pip-audit==2.10.1
 pip-requirements-parser==32.0.1
