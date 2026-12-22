@@ -45,9 +45,9 @@ def build_query(dr24: pd.DataFrame) -> str:
     r0, r1 = max(0.0, float(ra.min()) - ra_margin), min(360.0, float(ra.max()) + ra_margin)
     d0, d1 = max(-90.0, float(dec.min()) - dec_margin), min(90.0, float(dec.max()) + dec_margin)
     return (
-        f"SELECT TOP {MAX_CANDIDATES + 1} o.oid, o.sid, o.meanra, o.meandec "
-        "FROM alerce_tap.object AS o "
-        f"WHERE o.sid = 0 AND o.meanra BETWEEN {r0:.10f} AND {r1:.10f} "
+        f"SELECT TOP {MAX_CANDIDATES + 1} o.oid, o.meanra, o.meandec "
+        "FROM ztf.object AS o "
+        f"WHERE o.meanra BETWEEN {r0:.10f} AND {r1:.10f} "
         f"AND o.meandec BETWEEN {d0:.10f} AND {d1:.10f} ORDER BY o.oid"
     )
 
@@ -68,23 +68,21 @@ def fetch_candidates(query: str, raw_path: Path, timeout: float) -> pd.DataFrame
     except Exception as exc:
         raise CrossmatchError(f"ALeRCE TAP response could not be parsed: {exc}") from exc
     frame.columns = [str(c).lower() for c in frame.columns]
-    expected = {"oid", "sid", "meanra", "meandec"}
+    expected = {"oid", "meanra", "meandec"}
     if expected - set(frame.columns):
         raise CrossmatchError(f"ALeRCE response missing columns: {sorted(expected - set(frame.columns))}")
     if len(frame) > MAX_CANDIDATES:
         raise CrossmatchError(f"ALeRCE candidate row count is truncated: {len(frame)}")
     if frame[list(expected)].isna().any().any():
         raise CrossmatchError("ALeRCE identifiers or coordinates contain null values")
-    if not (pd.to_numeric(frame.sid, errors="coerce") == 0).all():
-        raise CrossmatchError("ALeRCE response contains a non-ZTF survey identifier")
-    if frame.duplicated(["sid", "oid"]).any():
-        raise CrossmatchError("ALeRCE response contains duplicate (sid, oid) identifiers")
+    if frame.duplicated(["oid"]).any():
+        raise CrossmatchError("ALeRCE ZTF response contains duplicate object identifiers")
     frame["meanra"] = pd.to_numeric(frame.meanra, errors="coerce")
     frame["meandec"] = pd.to_numeric(frame.meandec, errors="coerce")
     if not np.isfinite(frame[["meanra", "meandec"]].to_numpy(dtype=float)).all():
         raise CrossmatchError("ALeRCE coordinates contain non-finite values")
     frame["oid"] = frame.oid.astype("string")
-    return frame.sort_values(["sid", "oid"], kind="mergesort").reset_index(drop=True)
+    return frame.sort_values(["oid"], kind="mergesort").reset_index(drop=True)
 
 
 def find_pairs(dr24: pd.DataFrame, alerce: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
@@ -151,8 +149,7 @@ def run(root: Path, timeout: float = 120.0) -> dict:
         "dr24_rows": int(len(dr24)),
         "dr24_unique_oids": int(dr24.oid.nunique()),
         "alerce_endpoint": ENDPOINT,
-        "alerce_table": "alerce_tap.object",
-        "alerce_survey_id": 0,
+        "alerce_table": "ztf.object",
         "alerce_candidate_rows": int(len(candidates)),
         "alerce_candidate_unique_oids": int(candidates.oid.nunique()),
         "query_sha256": sha256(query.encode()).hexdigest(),
@@ -170,7 +167,7 @@ def run(root: Path, timeout: float = 120.0) -> dict:
     manifest = {
         "schema_version": "scientific-evidence-manifest-v1",
         "benchmark_id": "dr24_alerce_positional_crossmatch",
-        "source_id": "ALeRCE TAP alerce_tap.object",
+        "source_id": "ALeRCE TAP ztf.object",
         "source_version": "live service; exact response pinned by SHA-256",
         "code_version": os.environ.get("GITHUB_SHA", "local-unpinned"),
         "created_at": summary["created_at"],
