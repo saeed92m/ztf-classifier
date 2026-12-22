@@ -184,7 +184,7 @@ def run(root: Path, timeout: float = 120.0) -> dict:
         "identity_mapping_status": "NOT_ESTABLISHED",
     }
     (out / "evidence_manifest.json").write_text(
-        json.dumps(manifest, indent=2, sort_keys=True) + "\\n", encoding="utf-8"
+        json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
     summary["summary_sha256"] = file_hash(summary_path)
     return summary
