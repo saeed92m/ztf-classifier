@@ -239,8 +239,17 @@ def _alerce_plan(manifest: BenchmarkManifest) -> AdapterPlan:
         "schema",
         "object_table",
         "probability_table",
+        "classifier_table",
+        "taxonomy_table",
         "survey",
+        "survey_id",
         "selection",
+        "classifier_name",
+        "classifier_version",
+        "classifier_id",
+        "classifier_version_id",
+        "source_id_namespace",
+        "identity_mapping_to_dr24",
         "max_rows",
         "expected_columns",
         "reference_only",
@@ -252,8 +261,58 @@ def _alerce_plan(manifest: BenchmarkManifest) -> AdapterPlan:
         )
     if query_manifest["endpoint"] != "https://tap.alerce.online/tap":
         raise AdapterContractError("ALeRCE TAP endpoint is not canonical")
-    if query_manifest["schema"] != "ztf":
-        raise AdapterContractError("ALeRCE TAP schema must be ztf")
+    if query_manifest["schema"] != "alerce_tap":
+        raise AdapterContractError("ALeRCE TAP schema must be alerce_tap")
+    expected_tables = {
+        "object_table": "alerce_tap.object",
+        "probability_table": "alerce_tap.probability",
+        "classifier_table": "alerce_tap.classifier",
+        "taxonomy_table": "alerce_tap.taxonomy",
+    }
+    for field, expected_value in expected_tables.items():
+        if query_manifest[field] != expected_value:
+            raise AdapterContractError(f"ALeRCE {field} must be {expected_value}")
+    if query_manifest["survey_id"] != 0 or query_manifest["survey"] != "ZTF (sid=0)":
+        raise AdapterContractError("ALeRCE source must be restricted to ZTF (sid=0)")
+    if (
+        query_manifest["classifier_id"] != 5
+        or query_manifest["classifier_name"] != "lc_classifier_BHRF_forced_phot"
+        or query_manifest["classifier_version"] != "2.2.0"
+        or query_manifest["classifier_version_id"] != 220
+    ):
+        raise AdapterContractError(
+            "ALeRCE reference classifier must be pinned to lc_classifier_BHRF_forced_phot v2.2.0"
+        )
+    if not str(query_manifest["source_id_namespace"]).startswith(
+        "ALeRCE multi-survey internal numeric OID"
+    ):
+        raise AdapterContractError("ALeRCE OID namespace must be explicit")
+    if not str(query_manifest["identity_mapping_to_dr24"]).startswith(
+        "NOT_ESTABLISHED"
+    ):
+        raise AdapterContractError(
+            "ALeRCE-to-DR24 identity mapping must remain explicitly unverified"
+        )
+    normalized_query = " ".join(query.lower().split())
+    required_query_fragments = (
+        "from alerce_tap.probability as p",
+        "join alerce_tap.classifier as c",
+        "join alerce_tap.taxonomy as t",
+        "p.sid = 0",
+        "p.classifier_id = 5",
+        "p.ranking = 1",
+        "order by p.oid",
+    )
+    missing_query_fragments = [
+        fragment
+        for fragment in required_query_fragments
+        if fragment not in normalized_query
+    ]
+    if missing_query_fragments:
+        raise AdapterContractError(
+            "ALeRCE TAP query is missing required schema/selection clauses: "
+            + ", ".join(missing_query_fragments)
+        )
     if query_manifest["max_rows"] != 150:
         raise AdapterContractError("ALeRCE reference subset must cap at 150 rows")
     if query_manifest["reference_only"] is not True:
