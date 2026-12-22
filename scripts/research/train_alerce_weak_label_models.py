@@ -1,4 +1,4 @@
-"""Train experimental XGBoost and LightGBM models on the ALeRCE weak-label cohort."""
+"""Train the experimental XGBoost model on the ALeRCE weak-label cohort."""
 
 from __future__ import annotations
 
@@ -12,7 +12,6 @@ import joblib
 import numpy as np
 import pandas as pd
 import shap
-from lightgbm import LGBMClassifier
 from sklearn.ensemble import IsolationForest
 from sklearn.impute import SimpleImputer
 from sklearn.metrics import (
@@ -363,21 +362,7 @@ def train(dataset_dir: Path, output_dir: Path, seed: int = SEED) -> dict:
             random_state=seed,
             n_jobs=2,
             verbosity=0,
-        ),
-        "lightgbm": LGBMClassifier(
-            objective="multiclass",
-            num_class=len(classes),
-            n_estimators=800,
-            num_leaves=31,
-            learning_rate=0.05,
-            min_child_samples=50,
-            subsample=0.8,
-            colsample_bytree=0.8,
-            reg_lambda=5.0,
-            random_state=seed,
-            n_jobs=2,
-            verbosity=-1,
-        ),
+        )
     }
     results = {}
     for name, model in models.items():
@@ -500,6 +485,14 @@ def train(dataset_dir: Path, output_dir: Path, seed: int = SEED) -> dict:
         "label_semantics": "catalogue-derived weak labels; not independent astrophysical ground truth",
         "features": "142 ZTF-derived features; 10 inferred external/metadata features excluded",
         "classes": classes,
+        "model_families": {
+            "xgboost": "TRAINED_EXPERIMENTAL",
+            "lightgbm": {
+                "status": "QUARANTINED_SECURITY_CVE_2026_92786",
+                "reason": "No patched upstream release is available; LightGBM is excluded from all project install and training environments.",
+                "re_enable_gate": "Require a verified patched source release, malformed-model regression tests, Linux and Windows build checks, and clean dependency audit.",
+            },
+        },
         "unsupported_class": {
             "SLSN": {
                 "reason": "insufficient group support (20 train, 2 validation, 2 test groups)",
@@ -519,7 +512,7 @@ def train(dataset_dir: Path, output_dir: Path, seed: int = SEED) -> dict:
     card_path.write_text(json.dumps(card, indent=2, sort_keys=True) + "\n")
     manifest = {
         "schema_version": "alerce-weak-label-model-training-v1",
-        "status": "EXPERIMENTAL_MODELS_TRAINED_REQUIRES_SCIENTIFIC_REVIEW",
+        "status": "EXPERIMENTAL_XGBOOST_ONLY_LIGHTGBM_SECURITY_QUARANTINED",
         "seed": seed,
         "dataset_artifact_run_id": 50696463551,
         "dataset_artifact_id": 17394762538,
@@ -535,6 +528,16 @@ def train(dataset_dir: Path, output_dir: Path, seed: int = SEED) -> dict:
         "rows": {k: len(v) for k, v in frames.items()},
         "unsupported_class_rows_quarantined": excluded_rows,
         "models": results,
+        "model_families": {
+            "xgboost": "TRAINED_EXPERIMENTAL",
+            "lightgbm": {
+                "status": "QUARANTINED_SECURITY_CVE_2026_92786",
+                "affected_upstream_range": "<=4.7.0",
+                "direct_fix_pr": "https://github.com/lightgbm-org/LightGBM/pull/7366",
+                "parser_hardening_pr": "https://github.com/lightgbm-org/LightGBM/pull/7587",
+                "re_enable_gate": "Verified patched source release, malformed-model regression tests, Linux and Windows builds, and clean dependency audit.",
+            },
+        },
         "ood": ood_summary,
         "model_card_sha256": sha256_file(card_path),
         "limitations": [
@@ -545,6 +548,7 @@ def train(dataset_dir: Path, output_dir: Path, seed: int = SEED) -> dict:
             "Temperature fitting and conformal calibration use disjoint source-group partitions of validation data.",
             "SHAP additivity is checked on the exact reported sample in raw-margin space.",
             "OOD detector is exploratory and has no labelled anomaly truth.",
+            "LightGBM is quarantined due to CVE-2026-92786; this XGBoost-only experiment is not a model-family comparison and does not satisfy WKS-05.",
         ],
     }
     path = output_dir / "training_manifest.json"
