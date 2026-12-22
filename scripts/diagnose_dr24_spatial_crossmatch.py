@@ -12,7 +12,6 @@ import json
 from pathlib import Path
 
 import pandas as pd
-import requests
 from astropy.coordinates import SkyCoord
 import astropy.units as u
 
@@ -38,7 +37,11 @@ def build_multi_cone_query(dr24: pd.DataFrame, radius_deg: float = CONE_RADIUS_D
         ra=pd.to_numeric(dr24.ra, errors="coerce").to_numpy() * u.deg,
         dec=pd.to_numeric(dr24.dec, errors="coerce").to_numpy() * u.deg,
     )
-    if not coords.ra.degree.size or not pd.Series(coords.ra.degree).map(lambda x: x == x).all():
+    if (
+        not coords.ra.degree.size
+        or not pd.Series(coords.ra.degree).map(lambda x: pd.notna(x) and abs(x) != float("inf")).all()
+        or not pd.Series(coords.dec.degree).map(lambda x: pd.notna(x) and abs(x) != float("inf")).all()
+    ):
         raise CrossmatchError("Spatial DR24 sample contains invalid coordinates")
     if radius_deg <= 0 or radius_deg > 0.1:
         raise CrossmatchError("Cone radius must be positive and no larger than 0.1 degree")
