@@ -56,8 +56,8 @@ def test_alerce_query_is_bounded_to_dr24_region_and_ztf_survey():
         }
     )
     query = build_query(dr24)
-    assert "FROM alerce_tap.object AS o" in query
-    assert "o.sid = 0" in query
+    assert "FROM ztf.object AS o" in query
+    assert "o.sid" not in query
     assert "o.meanra BETWEEN" in query
     assert "o.meandec BETWEEN" in query
     assert "TOP 100001" in query
