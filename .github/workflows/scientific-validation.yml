@@ -86,7 +86,10 @@ jobs:
           test -s "$root/ztf_dr24_source_subset/response.tsv.evidence.json"
           test -s "$root/alerce_reference/response.tsv"
           test -s "$root/alerce_reference/response.tsv.evidence.json"
-          echo "DR24 and ALeRCE source-backed evidence contracts satisfied."
+          test -s "$root/alerce_positional_crossmatch/summary.json"
+          test -s "$root/alerce_positional_crossmatch/evidence_manifest.json"
+          test -s "$root/alerce_positional_crossmatch/candidate_pairs_within_3arcsec.tsv"
+          echo "DR24, ALeRCE, and positional cross-match evidence contracts satisfied."
 
       - name: Upload external source evidence
         if: always()
