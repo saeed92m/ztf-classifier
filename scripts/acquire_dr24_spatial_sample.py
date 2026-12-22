@@ -15,7 +15,6 @@ import re
 
 import numpy as np
 import pandas as pd
-import pyarrow as pa
 import pyarrow.fs as pafs
 import pyarrow.parquet as pq
 
@@ -138,7 +137,7 @@ def acquire(output_root: Path, limit: int = 150, code_version: str = "working-tr
     frame = pd.DataFrame(records)
     frame = frame.drop_duplicates(subset=["oid"], keep="first")
     frame = frame.sort_values(["Norder", "Npix", "oid"], kind="mergesort").reset_index(drop=True)
-    if len(frame) < 20 or frame.Npix.nunique() != len(frame):
+    if len(frame) < 20 or frame[["Norder", "Npix"]].drop_duplicates().shape[0] != len(frame):
         raise SpatialSampleError("Spatial sample failed unique-object / unique-partition validation")
 
     root = output_root / "ztf_dr24_spatial_sample"
@@ -216,7 +215,7 @@ def acquire(output_root: Path, limit: int = 150, code_version: str = "working-tr
     return {
         "sample_rows": len(frame),
         "available_partitions": len(partitions),
-        "unique_healpix_partitions": int(frame.Npix.nunique()),
+        "unique_healpix_partitions": int(frame[["Norder", "Npix"]].drop_duplicates().shape[0]),
         "coordinate_bounds_deg": manifest_data["coordinate_bounds_deg"],
         "response_sha256": sha256_file(response),
         "output": str(response),
