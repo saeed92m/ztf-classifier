@@ -32,6 +32,16 @@ The v0.2 software contracts and implementation define the following capabilities
 
 The current benchmark contains **150 ZTF objects across 15 ALeRCE classes**. ALeRCE classifications are used as benchmark labels and are not treated as independent ground truth.
 
+## Security hold — LightGBM CVE-2026-92786
+
+As of 2026-12-22, LightGBM versions through 4.7.0 are affected by CVE-2026-92786. The defect is in parsing untrusted text models. Malformed tree references can cause out-of-bounds memory access during prediction and SHAP feature-contribution calculation. The direct upstream validation change (LightGBM PR #7366) and related parser/error-handling work (PR #7587) remain open and are not present in the verified upstream `main` commit.
+
+The project has removed LightGBM from its core dependencies, Linux and Windows locks, and weak-label training environment. The experimental training workflow now trains XGBoost only. This is a containment measure. It is not a claim that upstream LightGBM is fixed. Existing environments that already installed LightGBM 4.7.0 must remove that package before they can be considered free of this dependency.
+
+The dependency audit also identified Pillow CVE-2026-137940. Pillow has an upstream fix at commit `f1d7ae17507a9131ee5f7599dd045a6ef4d40e08`, but Pillow 13.1.0 is not yet published. A direct source pin failed to build on Linux (missing JPEG development files) and Windows (missing zlib development files), so it was reverted. Official Pillow wheels built from a descendant commit exist as temporary CI artifacts, but they are not a durable dependency source. Issue #444 tracks this separate audit blocker. Do not ignore the advisory or claim the dependency audit is clean.
+
+The WKS-05 requirement to train and compare XGBoost and LightGBM remains in scope and remains **NOT VERIFIED**. The temporary quarantine does not reduce the acceptance requirement. Re-enable LightGBM only after a verified patched source release or a separately maintained downstream build passes malformed-model regression tests, Linux and Windows build checks, and a clean dependency audit.
+
 ## Current delivery status — 2026-12-02
 
 - Latest published desktop pre-release: Preview 5. Preview 6 is not published.

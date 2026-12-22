@@ -1,4 +1,4 @@
-name: ALeRCE Weak-Label Experimental Model Training
+name: ALeRCE Weak-Label XGBoost Experimental Training
 
 on:
   push:
@@ -42,7 +42,7 @@ jobs:
       - name: Run model-training tests
         run: python -m pytest -q tests/research/test_train_alerce_weak_label_models.py
 
-      - name: Train XGBoost and LightGBM experimental models
+      - name: Train XGBoost-only experimental model (LightGBM quarantined for CVE-2026-92786)
         run: |
           python scripts/research/train_alerce_weak_label_models.py \
             --dataset-dir "${{ runner.temp }}/alerce-cohort" \
@@ -52,7 +52,7 @@ jobs:
       - name: Upload experimental model artifacts
         uses: actions/upload-artifact@v6
         with:
-          name: alerce-weak-label-experimental-models
+          name: alerce-weak-label-xgboost-experimental-models
           path: reports/alerce_weak_label_models/
           if-no-files-found: error
           retention-days: 90
