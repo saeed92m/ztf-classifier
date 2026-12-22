@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def _normalise_name(requirement: str) -> str:
-    match = re.match(r"^\\s*([A-Za-z0-9_.-]+)", requirement)
+    match = re.match(r"^\s*([A-Za-z0-9_.-]+)", requirement)
     assert match is not None, f"Could not parse dependency: {requirement!r}"
     return re.sub(r"[-_.]+", "-", match.group(1)).lower()
 
@@ -32,7 +32,7 @@ def test_lightgbm_is_absent_from_every_committed_lock_file() -> None:
     for lock_path in lock_files:
         text = lock_path.read_text(encoding="utf-8")
         assert not re.search(
-            r"(?im)^\\s*lightgbm\\s*(?:==|!=|<=|>=|~=|<|>|@|$)", text
+            r"(?im)^\s*lightgbm\s*(?:==|!=|<=|>=|~=|<|>|@|$)", text
         ), f"Vulnerable LightGBM dependency found in {lock_path.relative_to(ROOT)}"
 
 
