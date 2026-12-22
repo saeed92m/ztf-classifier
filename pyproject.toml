@@ -30,6 +30,7 @@ dependencies = [
     "pandas",
     "scipy",
     "matplotlib",
+    "Pillow @ git+https://github.com/python-pillow/Pillow.git@f1d7ae17507a9131ee5f7599dd045a6ef4d40e08",
     "astropy",
     "astroquery",
     "alerce==2.3.1",
