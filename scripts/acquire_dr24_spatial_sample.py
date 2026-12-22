@@ -205,7 +205,7 @@ def acquire(output_root: Path, limit: int = 150, code_version: str = "working-tr
     write_evidence_manifest(
         root / "response.tsv.evidence.json",
         benchmark_id="ztf_dr24_spatial_sample",
-        source_id="IRSA ZTF DR24 Objects Table HATS",
+        source_id="ztf_dr24_source_subset",
         acquisition_timestamp=datetime.now(UTC).isoformat(),
         code_version=code_version,
         artifacts=artifacts,
