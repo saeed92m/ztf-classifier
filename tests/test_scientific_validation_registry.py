@@ -255,7 +255,10 @@ def test_external_benchmark_adapters_have_pinned_query_contracts():
     assert alerce_plan.query_manifest["taxonomy_table"] == "alerce_tap.taxonomy"
     assert alerce_plan.query_manifest["survey_id"] == 0
     assert alerce_plan.query_manifest["classifier_id"] == 5
-    assert alerce_plan.query_manifest["classifier_name"] == "lc_classifier_BHRF_forced_phot"
+    assert (
+        alerce_plan.query_manifest["classifier_name"]
+        == "lc_classifier_BHRF_forced_phot"
+    )
     assert alerce_plan.query_manifest["classifier_version"] == "2.2.0"
     assert alerce_plan.query_manifest["source_id_namespace"].startswith(
         "ALeRCE multi-survey internal numeric OID"
@@ -263,8 +266,14 @@ def test_external_benchmark_adapters_have_pinned_query_contracts():
     assert alerce_plan.query_manifest["identity_mapping_to_dr24"].startswith(
         "NOT_ESTABLISHED"
     )
-    assert "join alerce_tap.classifier as c" in alerce_plan.query_manifest["tap_query"].lower()
-    assert "join alerce_tap.taxonomy as t" in alerce_plan.query_manifest["tap_query"].lower()
+    assert (
+        "join alerce_tap.classifier as c"
+        in alerce_plan.query_manifest["tap_query"].lower()
+    )
+    assert (
+        "join alerce_tap.taxonomy as t"
+        in alerce_plan.query_manifest["tap_query"].lower()
+    )
     assert "p.sid = 0" in alerce_plan.query_manifest["tap_query"].lower()
     assert "p.classifier_id = 5" in alerce_plan.query_manifest["tap_query"].lower()
     assert "p.ranking = 1" in alerce_plan.query_manifest["tap_query"].lower()
