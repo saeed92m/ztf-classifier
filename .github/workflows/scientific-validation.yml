@@ -91,6 +91,42 @@ jobs:
           test -s "$root/alerce_positional_crossmatch/candidate_pairs_within_3arcsec.tsv"
           echo "DR24, ALeRCE, and positional cross-match evidence contracts satisfied."
 
+      - name: Acquire spatially stratified DR24 sample and controlled ALeRCE cross-match
+        run: |
+          set -euo pipefail
+          root=reports/scientific_validation/external_source_evidence
+          python scripts/acquire_dr24_spatial_sample.py --output-root "$root" --limit 150 --code-version "${GITHUB_SHA}"
+          python scripts/diagnose_dr24_spatial_crossmatch.py --evidence-root "$root"
+
+      - name: Validate spatial sample and control evidence
+        run: |
+          set -euo pipefail
+          root=reports/scientific_validation/external_source_evidence
+          test -s "$root/ztf_dr24_spatial_sample/response.tsv"
+          test -s "$root/ztf_dr24_spatial_sample/spatial_partition_manifest.json"
+          test -s "$root/ztf_dr24_spatial_sample/response.tsv.evidence.json"
+          test -s "$root/alerce_spatial_crossmatch/summary.json"
+          test -s "$root/alerce_spatial_crossmatch/evidence_manifest.json"
+          python - "$root/alerce_spatial_crossmatch/summary.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          summary = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          if summary.get("identity_mapping_status") != "NOT_ESTABLISHED":
+              raise SystemExit("Identity mapping must remain unestablished")
+          control = summary.get("control_probe", {})
+          if control.get("status") not in {"PASS", "NO_CONTROL_ROWS", "CONTROL_CONE_EMPTY"}:
+              raise SystemExit("Missing explicit ALeRCE control-probe status")
+          if summary.get("dr24_unique_healpix_partitions", 0) < 20:
+              raise SystemExit("Spatial sample does not cover enough distinct HEALPix partitions")
+          print(json.dumps({
+              "dr24_rows": summary["dr24_rows"],
+              "unique_healpix_partitions": summary["dr24_unique_healpix_partitions"],
+              "control_probe": control,
+              "candidate_rows": summary["alerce_candidate_rows"],
+              "identity_mapping_status": summary["identity_mapping_status"],
+          }, indent=2))
+          PY
+
       - name: Upload external source evidence
         if: always()
         uses: actions/upload-artifact@v6
