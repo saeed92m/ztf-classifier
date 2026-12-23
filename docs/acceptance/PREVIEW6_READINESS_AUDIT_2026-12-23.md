@@ -94,3 +94,31 @@ Preview 6 remains NO-GO until:
 7. Park distribution terms and third-party rights are documented.
 
 No CI result or draft PR overrides these exit conditions.
+
+
+## 8. Evidence addendum — 2026-12-23 20:00 UTC
+
+The original NO-GO decision remains unchanged. This addendum records later evidence from draft branches.
+
+### WKS-02 / identity
+
+- Gaia pilot run [51334255366](https://github.com/saeed92m/ztf-classifier/actions/runs/51334255366) passed on the current AOIC PR head and produced artifact `17661933638`.
+- Artifact inspection found 90 ASASSN-V designations and 2,679 Gaia DR3 positional candidates. 86 designations have multiple candidates and 4 have one. The maximum candidate count for one designation is 281.
+- Median separation is 20.5439 arcsec; the 90th percentile is 28.3359 arcsec within the 30-arcsec candidate-generation envelope. 640 candidates have no proper motion or RUWE.
+- The artifact explicitly declares `CANDIDATES_ONLY_NOT_IDENTITY_CONFIRMED`. The candidate search does not establish physical identity or DR24 linkage.
+- The current AOIC score uses scalar isotropic positional uncertainty and does not use the retrieved Gaia correlation fields. It is not a full covariance-aware identity model and remains uncalibrated.
+- PR #446 exact-head Scientific Validation passed only its contract job. Its three source-backed jobs were skipped. The earlier successful source-backed run is tied to a different commit and remains a diagnostic only.
+- WKS-02 remains BLOCKED; training and independent evaluation remain unapproved.
+
+### Security
+
+- Pillow 13.0.0 remains the latest PyPI release found. GitHub Advisory Database lists no patched version for CVE-2026-137940. The upstream fix is merged, but Pillow 13.1.0 is scheduled for 2027-01-02 and is not yet a stable package.
+- LightGBM through 4.7.0 remains affected by CVE-2026-92786. Upstream PRs #7366 and #7587 remain open; the missing categorical validation requirements are not demonstrated as fixed.
+- PR #436 exact-head CI passed engineering jobs but failed Dependency Audit and CI Gate on the two remaining vulnerabilities. PR #443 quarantine does not satisfy WKS-05.
+- WKS-05 remains BLOCKED.
+
+### Execution and release boundary
+
+- No new run of the full DR24 light-curve QC workflow was found. The latest verified run remains [50170283708](https://github.com/saeed92m/ztf-classifier/actions/runs/50170283708) on an earlier code revision.
+- The connected GitHub integration does not expose a workflow-dispatch action, so the owner-approved fresh run was not started from this session.
+- No WKS item is promoted to final PASS. No PR was merged and no release was published.
