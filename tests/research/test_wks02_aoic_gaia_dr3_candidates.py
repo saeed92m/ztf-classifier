@@ -57,9 +57,9 @@ class GaiaQueryTests(unittest.TestCase):
             patch(
                 "scripts.research.wks02_aoic_gaia_dr3_candidates.time.sleep"
             ) as sleep,
+            self.assertRaises(HTTPError),
         ):
-            with self.assertRaises(HTTPError):
-                fetch_gaia_votable("SELECT 1", max_attempts=3)
+            fetch_gaia_votable("SELECT 1", max_attempts=3)
         self.assertEqual(mocked_urlopen.call_count, 1)
         sleep.assert_not_called()
 
