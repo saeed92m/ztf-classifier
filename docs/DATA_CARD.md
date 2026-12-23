@@ -37,3 +37,45 @@ Raw/source data and derived analysis products must remain distinguishable. Futur
 
 ## Versioning
 This card describes benchmark_v0.2 and the immutable scientific baseline v0.2.0. Changes to scientific composition require a separately versioned dataset contract.
+
+
+## Candidate labelled sources and experimental cohorts — 2026-12-23
+
+The following sources are under investigation. None is approved as the Preview 6 training and independent-evaluation cohort.
+
+### ALeRCE current TAP reference acquisition — draft PR #441
+
+- Survey: ZTF (`sid=0`).
+- Reference classifier: `lc_classifier_BHRF_forced_phot`, version 2.2.0.
+- Bounded result: 150 rows and 150 unique internal ALeRCE OIDs.
+- Raw VOTable, query and attempt-manifest hashes are recorded in the PR evidence.
+- Mapping from internal numeric ALeRCE OIDs to DR24 OIDs remains NOT_ESTABLISHED.
+
+ALeRCE outputs are catalogue references, not independent astrophysical ground truth.
+
+### ALeRCE weak-label cohort — draft PR #437
+
+The draft cohort builder reports 123,496 labelled OIDs, 117,591 source groups and development splits of 98,735 train, 12,347 validation and 12,379 internal test. It uses 142 candidate features and reports 14 classes meeting its experimental support gate. SLSN remains in the source cohort but is unsupported in the 14-class model run.
+
+The cohort is experimental. It is not accepted for Preview 6. Numeric Gaia DR2 source-ID fidelity remains NOT_VERIFIED, and no direct mapping to the frozen v0.2 42-feature schema is claimed.
+
+### SCoPe source audit
+
+The SCoPe Zenodo archive audit was corrected in main commit `4a84ff1bee167b410e200159e2a235fff54fa3d0`. The corrected audit identifies `obj_id` as the source-group candidate and profiles 53 exact label columns. It records that the publisher Parquet has no split field and no per-assertion label-source field was found by schema review.
+
+The corrected exact-head rerun is still required. Do not use unverified group counts or label profiles for training approval.
+
+## Data governance
+
+Before any candidate source is approved, verify:
+- immutable source revision and file hashes;
+- license, rights, attribution and permitted use;
+- exact label meaning and source provenance;
+- source identity and ambiguity policy;
+- duplicate and cross-split leakage;
+- taxonomy compatibility and unsupported classes;
+- inclusion/exclusion criteria and object-level split hashes;
+- time-scale, photometric and feature semantics;
+- independent evaluation separation.
+
+A candidate cohort is not an accepted benchmark. No raw scientific source data should be committed to Git.
