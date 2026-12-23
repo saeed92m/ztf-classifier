@@ -10,6 +10,14 @@ from datetime import UTC, datetime
 from hashlib import sha256
 import json
 from pathlib import Path
+import sys
+
+# Running this file as `python scripts/<name>.py` puts `scripts/`, not the
+# repository root, at sys.path[0]. Add the root so sibling scripts can be
+# imported consistently in CI and local execution.
+_REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+if str(_REPOSITORY_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPOSITORY_ROOT))
 
 import pandas as pd
 from astropy.coordinates import SkyCoord
