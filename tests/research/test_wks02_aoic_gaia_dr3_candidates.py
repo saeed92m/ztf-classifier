@@ -6,7 +6,6 @@ from io import BytesIO
 from unittest.mock import patch
 from urllib.error import HTTPError
 
-
 from scripts.research.wks02_aoic_gaia_dr3_candidates import (
     assign_candidates,
     build_adql_query,
