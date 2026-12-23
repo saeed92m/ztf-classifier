@@ -125,7 +125,9 @@ class GaiaQueryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_gaia_votable(b"error\\nno results\\n")
 
-    def test_run_manifest_separates_coordinate_equinox_from_reference_epoch(self) -> None:
+    def test_run_manifest_separates_coordinate_equinox_from_reference_epoch(
+        self,
+    ) -> None:
         payload = b"""<?xml version="1.0"?>
         <VOTABLE xmlns="http://www.ivoa.net/xml/VOTable/v1.3">
           <RESOURCE type="results">

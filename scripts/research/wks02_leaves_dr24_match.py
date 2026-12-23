@@ -516,7 +516,11 @@ def audit_source_csv(
             not bool(item["candidate_cohort_eligible"]) for item in sample
         ),
         "diagnostic_only_sample_classes": sorted(
-            {item["label_class"] for item in sample if not item["candidate_cohort_eligible"]}
+            {
+                item["label_class"]
+                for item in sample
+                if not item["candidate_cohort_eligible"]
+            }
         ),
         "coordinate_metadata": {
             "designation_coordinate_equinox": "J2000.0",

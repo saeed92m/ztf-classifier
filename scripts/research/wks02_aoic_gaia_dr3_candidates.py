@@ -317,7 +317,9 @@ def run(
     eligibility_values = [
         item.get("candidate_cohort_eligible", "").strip().lower() for item in sample
     ]
-    eligibility_recorded = all(value in {"true", "false"} for value in eligibility_values)
+    eligibility_recorded = all(
+        value in {"true", "false"} for value in eligibility_values
+    )
     eligible_count = (
         sum(value == "true" for value in eligibility_values)
         if eligibility_recorded
