@@ -31,7 +31,9 @@ class GaiaQueryTests(unittest.TestCase):
                 "scripts.research.wks02_aoic_gaia_dr3_candidates.urlopen",
                 side_effect=[transient, response],
             ) as mocked_urlopen,
-            patch("scripts.research.wks02_aoic_gaia_dr3_candidates.time.sleep") as sleep,
+            patch(
+                "scripts.research.wks02_aoic_gaia_dr3_candidates.time.sleep"
+            ) as sleep,
         ):
             payload = fetch_gaia_votable("SELECT 1", max_attempts=2)
         self.assertEqual(payload, b"<VOTABLE/>")
@@ -52,7 +54,9 @@ class GaiaQueryTests(unittest.TestCase):
                 "scripts.research.wks02_aoic_gaia_dr3_candidates.urlopen",
                 side_effect=failure,
             ) as mocked_urlopen,
-            patch("scripts.research.wks02_aoic_gaia_dr3_candidates.time.sleep") as sleep,
+            patch(
+                "scripts.research.wks02_aoic_gaia_dr3_candidates.time.sleep"
+            ) as sleep,
         ):
             with self.assertRaises(HTTPError):
                 fetch_gaia_votable("SELECT 1", max_attempts=3)
