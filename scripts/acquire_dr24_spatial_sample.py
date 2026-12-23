@@ -83,6 +83,25 @@ def select_spatial_partitions(partitions: pd.DataFrame, limit: int) -> pd.DataFr
     return selected.reset_index(drop=True)
 
 
+def normalize_source_oid(value: object) -> str:
+    """Preserve an integer source identifier without silently rounding floats."""
+    if pd.isna(value):
+        raise SpatialSampleError("DR24 source identifier is null")
+    if isinstance(value, (int, np.integer)):
+        return str(int(value))
+    if isinstance(value, (float, np.floating)):
+        numeric = float(value)
+        if not np.isfinite(numeric) or not numeric.is_integer() or abs(numeric) > 2**53:
+            raise SpatialSampleError(
+                "DR24 source identifier cannot be represented as an exact integer"
+            )
+        return str(int(numeric))
+    identifier = str(value).strip()
+    if not identifier:
+        raise SpatialSampleError("DR24 source identifier is empty")
+    return identifier
+
+
 def _first_valid_object(
     filesystem: pafs.FileSystem,
     partition_path: str,
@@ -108,7 +127,7 @@ def _first_valid_object(
             if not valid.empty:
                 row = valid.iloc[0]
                 return {
-                    "oid": str(row.oid),
+                    "oid": normalize_source_oid(row.oid),
                     "ra": float(row.ra),
                     "dec": float(row.dec),
                     "ngoodobsrel": int(row.ngoodobsrel) if pd.notna(row.ngoodobsrel) else 0,
