@@ -3,6 +3,7 @@ import pandas as pd
 from scripts.diagnose_dr24_spatial_crossmatch import (
     build_control_cone_query,
     build_control_query,
+    control_probe_status,
     build_multi_cone_query,
 )
 
@@ -31,3 +32,28 @@ def test_alerce_control_probe_uses_documented_ztf_table():
     assert "TOP 5" in query
     assert "FROM ztf.object AS o" in cone
     assert "CIRCLE('ICRS', 10.0000000000, -5.0000000000, 0.01)" in cone
+
+
+
+def test_control_probe_requires_exact_control_oid_in_cone_result():
+    control = pd.DataFrame(
+        {"oid": ["CONTROL-A"], "meanra": [10.0], "meandec": [-5.0]}
+    )
+    matching_cone = pd.DataFrame(
+        {"oid": ["CONTROL-A"], "meanra": [10.0], "meandec": [-5.0]}
+    )
+    unrelated_cone = pd.DataFrame(
+        {"oid": ["UNRELATED-B"], "meanra": [10.0], "meandec": [-5.0]}
+    )
+
+    assert control_probe_status(control, matching_cone) == "PASS"
+    assert control_probe_status(control, unrelated_cone) == "CONTROL_OBJECT_NOT_RETURNED"
+
+
+def test_control_probe_rejects_empty_or_invalid_results():
+    control = pd.DataFrame({"oid": ["CONTROL-A"]})
+    empty = pd.DataFrame(columns=["oid"])
+
+    assert control_probe_status(empty, empty) == "NO_CONTROL_ROWS"
+    assert control_probe_status(control, empty) == "CONTROL_CONE_EMPTY"
+    assert control_probe_status(pd.DataFrame({"id": ["CONTROL-A"]}), empty) == "CONTROL_SCHEMA_INVALID"
