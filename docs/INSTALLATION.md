@@ -53,7 +53,14 @@ The frozen v0.2.0 production model artifact is not currently authenticated in ac
 
 ## Next steps
 
-- Read the Handbook (HANDBOOK_UPDATED_v3.1.md).
-- Review the current project status (PROJECT_STATUS_AND_EXECUTION_LEDGER_2026-11-29.md).
+- Read the current Handbook (HANDBOOK_UPDATED_v3.3.md).
+- Review the current project status (PROJECT_STATUS_AND_EXECUTION_LEDGER_2026-12-23.md).
 - Follow the Park Preview 6 execution roadmap (roadmap/PLATFORM_EXPANSION_ROADMAP.md).
 - Review the Model Card and Data Card before interpreting scientific outputs.
+
+
+## Current Preview 6 status — 2026-12-23
+
+Preview 6 remains unpublished and NO-GO. Preview 5 remains the latest published Windows desktop pre-release. The latest main engineering CI passed, but the Scientific Validation workflow skipped its three source-backed jobs. No current-main clean-Windows acceptance result was verified.
+
+Issues #444 and #445 record open dependency-security blockers. Do not use a draft-branch model artifact or temporary Actions artifact as a production release asset. See the [2026-12-23 readiness audit](acceptance/PREVIEW6_READINESS_AUDIT_2026-12-23.md) before interpreting the current state.

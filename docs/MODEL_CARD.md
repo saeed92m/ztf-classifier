@@ -51,7 +51,7 @@ A high OOD score is not, by itself, evidence of an astrophysical anomaly. Scient
 - No claim of full-ZTF population representativeness is made from this benchmark.
 - Real-world OOD behavior and temporal degradation require independent validation.
 - Probability quality depends on calibration coverage and similarity between inference data and the calibration/reference distribution.
-- Exact historical CPVS selection reconstruction remains an external claim-specific unresolved question; it is not a product classification error.
+- The former external catalogue-membership reconstruction research line is retired from Preview 6 scope. Historical records are retained for audit traceability only; this is a scope decision, not a scientific resolution claim.
 
 ## Safety and scientific interpretation
 Predictions are decision-support signals for scientific analysis. Low-confidence, OOD, or diagnostically incomplete outputs require additional investigation rather than automatic scientific conclusions.
@@ -60,3 +60,23 @@ Predictions are decision-support signals for scientific analysis. Low-confidence
 The v0.2.0 scientific baseline and baseline_v0.2 model identity are immutable. Future model improvements must use a new model version and preserve compatibility or provide explicit migration rules.
 
 The software package milestone v1.0.0 does not imply that the scientific model itself became v1.0; the two version lines are intentionally independent.
+
+## Experimental weak-label model evidence — 2026-12-23
+
+Draft PRs #438 and #440 report an experimental model family comparison on a 142-feature ALeRCE-derived candidate cohort:
+
+- XGBoost internal-test macro-F1: 0.725760.
+- LightGBM internal-test macro-F1: 0.716618.
+- Temperature-fit and conformal partitions: 5,876 source groups each, with zero overlap.
+- SHAP raw-margin additivity passed on the reported 192-row sample for both models at tolerance 1e-4.
+- Reported empty conformal sets: 2.34% for XGBoost and 4.39% for LightGBM.
+
+These values measure agreement with catalogue-derived weak labels. They are not independent astrophysical accuracy, not Preview 6 acceptance results and not evidence for the frozen v0.2 model. The experiments remain in Draft PRs and are not integrated into the Windows application.
+
+The experimental 142-feature schema has no direct name overlap with the frozen 42-feature v0.2 schema. No direct feature mapping is claimed. Independent evaluation approval remains NOT_GRANTED. The exploratory OOD/Isolation Forest output has no labelled anomaly ground truth.
+
+## Dependency security status — 2026-12-23
+
+- Issue #445 tracks LightGBM CVE-2026-92786. Draft PR #443 proposes a quarantine, but this does not satisfy the WKS-05 XGBoost/LightGBM comparison.
+- Issue #444 tracks Pillow CVE-2026-137940. The portable dependency locks still pin Pillow 13.0.0.
+- Do not use the experimental LightGBM model as a production artifact. Do not suppress security advisories or weaken the dependency audit.
