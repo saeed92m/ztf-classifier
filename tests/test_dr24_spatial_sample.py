@@ -35,9 +35,7 @@ def test_source_oid_normalization_removes_float_suffix_without_rounding():
     assert normalize_source_oid("00124010640001447") == "00124010640001447"
 
 
-@pytest.mark.parametrize(
-    "value", [float("nan"), float("inf"), 1.5, float(2**53 + 2)]
-)
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), 1.5, float(2**53 + 2)])
 def test_source_oid_normalization_rejects_invalid_or_inexact_values(value):
     with pytest.raises(SpatialSampleError):
         normalize_source_oid(value)
