@@ -34,11 +34,8 @@ def test_alerce_control_probe_uses_documented_ztf_table():
     assert "CIRCLE('ICRS', 10.0000000000, -5.0000000000, 0.01)" in cone
 
 
-
 def test_control_probe_requires_exact_control_oid_in_cone_result():
-    control = pd.DataFrame(
-        {"oid": ["CONTROL-A"], "meanra": [10.0], "meandec": [-5.0]}
-    )
+    control = pd.DataFrame({"oid": ["CONTROL-A"], "meanra": [10.0], "meandec": [-5.0]})
     matching_cone = pd.DataFrame(
         {"oid": ["CONTROL-A"], "meanra": [10.0], "meandec": [-5.0]}
     )
@@ -47,7 +44,9 @@ def test_control_probe_requires_exact_control_oid_in_cone_result():
     )
 
     assert control_probe_status(control, matching_cone) == "PASS"
-    assert control_probe_status(control, unrelated_cone) == "CONTROL_OBJECT_NOT_RETURNED"
+    assert (
+        control_probe_status(control, unrelated_cone) == "CONTROL_OBJECT_NOT_RETURNED"
+    )
 
 
 def test_control_probe_rejects_empty_or_invalid_results():
@@ -56,4 +55,7 @@ def test_control_probe_rejects_empty_or_invalid_results():
 
     assert control_probe_status(empty, empty) == "NO_CONTROL_ROWS"
     assert control_probe_status(control, empty) == "CONTROL_CONE_EMPTY"
-    assert control_probe_status(pd.DataFrame({"id": ["CONTROL-A"]}), empty) == "CONTROL_SCHEMA_INVALID"
+    assert (
+        control_probe_status(pd.DataFrame({"id": ["CONTROL-A"]}), empty)
+        == "CONTROL_SCHEMA_INVALID"
+    )
