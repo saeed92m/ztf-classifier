@@ -156,3 +156,39 @@ Do not suppress advisories or weaken dependency audit criteria. The successful d
 - Separate merged-main evidence, draft-branch evidence, historical evidence and owner-reported feedback.
 - Do not publish an overall percentage without a fixed, weighted acceptance denominator.
 - Do not infer scientific validity from engineering CI, source reachability, model metrics on weak labels, or a successful installer build.
+
+
+## 10. Evidence addendum — 2026-12-23 20:00 UTC
+
+This addendum records evidence produced after the initial snapshot above. It does not change the reviewed main commit or promote any WKS item to final PASS.
+
+### AOIC / Gaia candidate pilot — draft PR #436
+
+- Exact PR head: `164cdc6eb295a8bc04429d7b02a58b0327bc92c9`.
+- Gaia pilot run [51334255366](https://github.com/saeed92m/ztf-classifier/actions/runs/51334255366) passed and produced artifact `17661933638`.
+- Independently inspected artifact ZIP SHA-256: `9e356b9ed59b912b428f6a39f0b98f33193769f518dca1d343a9cdd795d6fc9b`.
+- The manifest covers 90 ASASSN-V designations and 2,679 Gaia DR3 positional candidates. 86/90 designations have multiple candidates; 4/90 have one. One designation has 281 candidates.
+- Median separation is 20.5439 arcsec; the 90th percentile is 28.3359 arcsec, within the 30-arcsec candidate-generation envelope.
+- 640/2,679 candidate rows have no proper motion or RUWE and use `astrometric_params_solved=3`.
+- The manifest status is `CANDIDATES_ONLY_NOT_IDENTITY_CONFIRMED`. The 30-arcsec query is a retrieval envelope, not an acceptance radius.
+- Code review found that the current AOIC score uses one scalar positional uncertainty and an isotropic 2-D Gaussian. It does not use the Gaia correlation fields returned by the candidate query or a full 5-parameter covariance. Keep this score provisional and uncalibrated. Gaia's official DR3 cross-match algorithm uses positional errors, correlations, proper motion and epoch propagation; see [Gaia DR3 cross-match algorithm](https://gea.esac.esa.int/archive/documentation/GDR3/Catalogue_consolidation/chap_crossmatch/sec_crossmatch_algorithm).
+- PR #436 CI run [51334255396](https://github.com/saeed92m/ztf-classifier/actions/runs/51334255396) passed Format, Lint, Lifecycle, Test Suite, Runtime Smoke and Build. Dependency Audit and CI Gate failed. The current main and PR branch lock both pin `filelock==4.3.3`; the remaining findings are LightGBM 4.7.0 / CVE-2026-92786 and Pillow 13.0.0 / CVE-2026-137940.
+
+### DR24–ALeRCE spatial diagnostic — draft PR #446
+
+- Current PR head: `2fef4f6ac5ee6a71237473d0e0d3001e26d5f27b`.
+- Exact-head Scientific Validation run [51292289451](https://github.com/saeed92m/ztf-classifier/actions/runs/51292289451) passed the benchmark/lifecycle contract job, but all three source-backed jobs were skipped. Exact-head source-backed validation is not complete.
+- Earlier source-backed run [51278033183](https://github.com/saeed92m/ztf-classifier/actions/runs/51278033183) passed all four jobs on commit `dc232665df27c39f2572529f391e4ad413d3864c`. It used 150 DR24 objects from 150 distinct HATS partitions. The ALeRCE positive control passed. At 1 arcsec it returned 3 candidate pairs across 2 DR24 OIDs; at 2 and 3 arcsec it returned 4 pairs across 2 OIDs. One DR24 OID has three ALeRCE candidates.
+- The earlier source-backed run is not on the current PR head. Its manifest retains `identity_mapping_status=NOT_ESTABLISHED`. It is a positional diagnostic, not a confirmed source-ID crosswalk.
+
+### Security status refresh
+
+- Pillow issue [#444](https://github.com/saeed92m/ztf-classifier/issues/444): the GitHub advisory lists versions through 13.0.0 as affected and no patched version in the database. PyPI still lists 13.0.0 as latest. The upstream fix is merged in [Pillow PR #10641](https://github.com/python-pillow/Pillow/pull/10641), but the official release-tracking issue [#10276](https://github.com/python-pillow/Pillow/issues/10276) schedules 13.1.0 for 2027-01-02. No stable fixed package is currently available.
+- LightGBM issue [#445](https://github.com/saeed92m/ztf-classifier/issues/445): the official advisory [GHSA-fhjh-xqqj-cjf5](https://github.com/advisories/GHSA-fhjh-xqqj-cjf5) affects versions through 4.7.0. Upstream PRs [#7366](https://github.com/lightgbm-org/LightGBM/pull/7366) and [#7587](https://github.com/lightgbm-org/LightGBM/pull/7587) remain open. The missing categorical-index and boundary invariants are not yet demonstrated as fixed.
+- Project PR #443 remains a draft quarantine proposal. It does not satisfy the required XGBoost/LightGBM comparison; WKS-05 remains BLOCKED. No advisory suppression is permitted.
+
+### Execution boundary
+
+The last verified full DR24 light-curve QC run remains [50170283708](https://github.com/saeed92m/ztf-classifier/actions/runs/50170283708), on commit `27fdff013fd235ae59f8d476ab444e7774ef37b8`, with artifact `17169918219`. No later run was found in the refreshed workflow history. The connected GitHub actions exposed read and rerun operations but no workflow-dispatch operation; the approved fresh run was therefore not started from this session.
+
+No PR was merged, no release was published, and no v0.2.0 baseline artifact, feature contract, taxonomy, class order or acceptance threshold was changed. The retired CPVS catalogue-membership research line remains outside Preview 6 scope.
