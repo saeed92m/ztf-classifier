@@ -28,6 +28,25 @@ class AstrometricPropagationTests(unittest.TestCase):
         self.assertLess(moved.ra_deg, 0.01)
         self.assertGreater(moved.position_sigma_mas, source.position_sigma_mas)
 
+    def test_refuses_propagation_when_reference_epoch_is_unknown(self) -> None:
+        source = AstrometricPosition(1, 2, None, 10)
+        with self.assertRaisesRegex(ValueError, "reference epoch is unknown"):
+            propagate_position(source, 2016.0)
+
+    def test_refuses_candidate_scoring_when_source_epoch_is_unknown(self) -> None:
+        source = AstrometricPosition(1, 2, None, 10)
+        candidate = CandidatePosition(
+            "candidate-1",
+            AstrometricPosition(1, 2, 2016.0, 10),
+            local_density_per_arcsec2=1e-5,
+        )
+        with self.assertRaisesRegex(ValueError, "reference epoch is unknown"):
+            score_candidates(source, [candidate], target_epoch_jyear=2016.0)
+
+    def test_rejects_nonfinite_reference_epoch(self) -> None:
+        with self.assertRaisesRegex(ValueError, "reference epoch must be finite"):
+            AstrometricPosition(1, 2, float("nan"), 10)
+
     def test_refuses_epoch_propagation_without_proper_motion(self) -> None:
         source = AstrometricPosition(1, 2, 2016, 10)
         with self.assertRaisesRegex(ValueError, "proper motion is unavailable"):

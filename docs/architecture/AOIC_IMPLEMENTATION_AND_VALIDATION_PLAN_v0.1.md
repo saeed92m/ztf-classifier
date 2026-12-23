@@ -42,12 +42,15 @@ The research report identified a key provenance gap: the LEAVES paper describes 
 
 `src/ztf_classifier/domain/aoic.py` implements dependency-free primitives for:
 - finite/range validation of astrometric inputs;
+- fail-closed rejection when an astrometric reference epoch is unknown;
 - first-order proper-motion propagation in the local tangent plane;
 - RA wrap handling;
 - positional residuals and combined diagonal variance;
 - local-density likelihood ratios and candidate posterior ranking;
 - explicit ambiguous/unmatched/rejected/probable states;
 - a hard rule that the scoring engine never claims physical identity confirmation.
+
+An input with unknown astrometric reference epoch is rejected before propagation or scoring. A J2000 designation equinox must not be used as a substitute for that epoch.
 
 The propagation is intentionally limited. It does **not** implement parallax, perspective acceleration, full 5-parameter Gaia covariance propagation, correlated RA/Dec covariance, or binary photocentre modelling. Those are not silently approximated. High-PM, nearby, crowded, blended, binary and pole-adjacent sources require an upgraded astrometric model or manual review.
 
@@ -61,7 +64,7 @@ Do not adopt a fixed minimum coverage such as 70% as an acceptance criterion. Co
 
 - Source-native LEAVES grouping: existing evidence only.
 - DR24 candidate search: existing bounded evidence only.
-- AOIC astrometric and likelihood primitives: implemented in this branch.
+- AOIC astrometric and likelihood primitives: implemented in this branch; unknown reference epochs fail closed.
 - Live ASAS-SN/Gaia/DR24 data integration: not implemented.
 - Gaia pivot coverage and identity: unverified.
 - Blend/forced-photometry validation: not performed.

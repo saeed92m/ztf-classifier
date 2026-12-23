@@ -26,7 +26,7 @@ class AssociationDecision(str, Enum):
 class AstrometricPosition:
     ra_deg: float
     dec_deg: float
-    epoch_jyear: float
+    epoch_jyear: float | None
     position_sigma_mas: float
     pm_ra_cosdec_mas_yr: float = 0.0
     pm_dec_mas_yr: float = 0.0
@@ -38,7 +38,6 @@ class AstrometricPosition:
         numeric = (
             self.ra_deg,
             self.dec_deg,
-            self.epoch_jyear,
             self.position_sigma_mas,
             self.pm_ra_cosdec_mas_yr,
             self.pm_dec_mas_yr,
@@ -47,6 +46,8 @@ class AstrometricPosition:
         )
         if not all(isfinite(value) for value in numeric):
             raise ValueError("astrometric values must be finite.")
+        if self.epoch_jyear is not None and not isfinite(self.epoch_jyear):
+            raise ValueError("astrometric reference epoch must be finite or unknown.")
         if not 0.0 <= self.ra_deg < 360.0:
             raise ValueError("ra_deg must be in [0, 360).")
         if not -90.0 <= self.dec_deg <= 90.0:
@@ -112,6 +113,10 @@ def propagate_position(
     """
     if not isfinite(target_epoch_jyear):
         raise ValueError("target epoch must be finite.")
+    if position.epoch_jyear is None:
+        raise ValueError(
+            "astrometric reference epoch is unknown; refusing position propagation."
+        )
     dt = target_epoch_jyear - position.epoch_jyear
     if abs(dt) > 1e-12 and not position.proper_motion_available:
         raise ValueError(
