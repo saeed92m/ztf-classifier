@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "preview6-source-evidence-validation-20261222",
+  "objective": "Run the bounded, source-backed scientific validation jobs for Preview 6 on the ALeRCE TAP schema research head. Preserve v0.2.0, keep ALeRCE labels as reference outputs rather than ground truth, and do not infer DR24 identity from ALeRCE internal OIDs.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Scientific Validation run 51055647666",
+      "status": "VERIFIED",
+      "detail": "Registry manifests, scientific validation contracts, cumulative lifecycle contracts, and local scientific artifact audit regression tests passed. External-source evidence, immutable historical reference, and source provenance jobs were skipped because the run was a pull request event."
+    },
+    {
+      "source": "PR #441 exact-head ALeRCE TAP adapter changes",
+      "status": "VERIFIED",
+      "detail": "The adapter pins the current alerce_tap schema, ZTF survey sid=0, classifier_id=5, classifier name lc_classifier_BHRF_forced_phot and version 2.2.0. It records that mapping ALeRCE internal numeric OIDs to DR24 identifiers is NOT_ESTABLISHED."
+    },
+    {
+      "source": "ZTF Classifier Scientific Baseline",
+      "status": "VERIFIED",
+      "detail": "The v0.2.0 model, 42-feature schema, frozen class order, and historical benchmark acceptance criteria are not changed by this evidence-acquisition cycle."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "ci/heavy/scientific-validation/preview6-evidence-20261222",
+    "base_commit": "31780abaed5089fa14e17996938284329c122905",
+    "pull_request": 441,
+    "scientific_baseline": "v0.2.0 unchanged; no model, feature, class-order, schema, split or acceptance-threshold change",
+    "desktop_baseline": "Preview 5.5 UI frozen; no UI change"
+  },
+  "expected_improvement": [
+    "Acquire bounded DR24 and ALeRCE source-backed evidence using the pinned query contracts.",
+    "Verify the immutable historical ALeRCE reference archive and record its hashes and member count.",
+    "Probe source provenance endpoints and record structured evidence.",
+    "Use the results to identify the next required identity, provenance, or scientific validation work without treating ALeRCE output as ground truth."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "No model prediction or accuracy experiment is part of this source-evidence acquisition cycle."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "Source acquisition and immutable-reference verification have not yet completed on this branch."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "This cycle does not provide an approved independent evaluation or satisfy the full scientific gate."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "The pull-request contract checks passed, but the source-backed acquisition, immutable historical reference, and provenance jobs were skipped. This branch is intended to execute those bounded jobs."
+      }
+    },
+    "trade_off": "Run bounded public-source acquisition and validation in CI. Do not modify production data, baseline artifacts, or acceptance thresholds."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": true,
+    "blocker": "Await exact results from DR24 and ALeRCE source-backed evidence acquisition, immutable historical reference verification, and source provenance probing. A successful job alone does not establish object identity mapping or independent ground truth. Review every returned manifest, response schema, hash, query, and failure record before changing scientific status.",
+    "evidence": [
+      "Pull-request Scientific Validation run 51055647666: registry, scientific contract, lifecycle contract, and local artifact audit checks passed.",
+      "The same run skipped external-source evidence acquisition, immutable historical ALeRCE reference verification, and source provenance acquisition because those jobs run only on an explicitly selected heavy workflow dispatch or a push to ci/heavy/scientific-validation/*.",
+      "ALeRCE-to-DR24 identity mapping remains NOT_ESTABLISHED in the pinned query manifest."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The standard pull-request validation intentionally skips bounded external-source acquisition and the long immutable historical reference job.",
+      "The ALeRCE TAP source uses an internal multi-survey numeric OID namespace. It cannot be treated as a DR24 object identifier without a validated crosswalk.",
+      "ALeRCE classifier output is a reference-system prediction, not independent astrophysical ground truth."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Contract tests do not replace live source-backed evidence.",
+      "The source acquisition must persist response bytes, query manifests, schemas, retrieval timestamps, and hashes.",
+      "A failed or skipped source job is not a scientific validation pass.",
+      "Historical reference membership must be verified against its immutable publisher archive and recorded hashes."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "Review the DR24 and ALeRCE response files and evidence manifests from this run.",
+      "Verify the immutable historical ALeRCE reference archive against its published checksum and member count.",
+      "Review source-provenance probe output and record endpoint limitations.",
+      "Establish a validated ALeRCE-to-DR24 identity crosswalk before any object-level cross-source comparison.",
+      "Keep independent evaluation and WKS-05 open until their own acceptance evidence is complete."
+    ],
+    "evidence": []
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "Do not mark scientific validation complete based only on contract tests.",
+    "Do not treat ALeRCE labels as ground truth.",
+    "Do not infer DR24 identity from an ALeRCE internal numeric OID.",
+    "Preserve the v0.2.0 baseline, 42-feature schema, class order, split rules, and acceptance thresholds.",
+    "Retain all response bytes, query manifests, hashes, timestamps, and failure records as scientific provenance.",
+    "A successful evidence-acquisition job is an input to scientific review, not automatic acceptance."
+  ]
+}
