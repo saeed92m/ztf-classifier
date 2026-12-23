@@ -87,7 +87,7 @@ def source_namespace(source_id: str) -> str:
 
 
 def parse_asassn_v_identifier(source_id: str) -> tuple[float, float]:
-    """Decode the J2000 coordinate encoded in an ASASSN-V designation."""
+    """Decode designation coordinates at J2000 equinox; reference epoch remains unknown."""
     value = re.sub(
         r"^ASASSN-V[_\s]+", "ASASSN-V ", source_id.strip(), flags=re.IGNORECASE
     )
@@ -116,7 +116,7 @@ def parse_asassn_v_identifier(source_id: str) -> tuple[float, float]:
 
 
 def parse_ztfj_identifier(source_id: str) -> tuple[float, float]:
-    """Decode the J2000 coordinate encoded in a ZTFJ designation."""
+    """Decode designation coordinates at J2000 equinox; reference epoch remains unknown."""
     match = ZTFJ_PATTERN.fullmatch(source_id.strip())
     if match is None:
         raise ValueError(f"Invalid ZTFJ coordinate identifier: {source_id!r}")
@@ -369,7 +369,10 @@ def audit_source_csv(
                 "dec_deg": dec_deg,
                 "label_class": next(iter(labels)),
                 "bands": sorted(id_bands[source_id]),
-                "coordinate_epoch": "J2000",
+                "candidate_cohort_eligible": next(iter(labels)) in ASASSN_V_TARGET_MAP,
+                "coordinate_equinox": "J2000.0",
+                "coordinate_reference_epoch_jyear": "",
+                "coordinate_reference_epoch_status": "UNKNOWN_NOT_PROVIDED",
                 "label_evidence": "ASAS-SN catalogue-derived; not spectroscopic ground truth",
             }
         )
@@ -425,7 +428,10 @@ def audit_source_csv(
                 "dec_deg",
                 "label_class",
                 "bands",
-                "coordinate_epoch",
+                "candidate_cohort_eligible",
+                "coordinate_equinox",
+                "coordinate_reference_epoch_jyear",
+                "coordinate_reference_epoch_status",
                 "label_evidence",
             ],
         )
@@ -502,6 +508,22 @@ def audit_source_csv(
         if sample_strategy == "stratified"
         else None,
         "sample_class_counts": sample_class_counts,
+        "sample_purpose": "DIAGNOSTIC_CANDIDATE_SEARCH_ONLY_NOT_TRAINING_COHORT",
+        "candidate_cohort_eligible_count": sum(
+            bool(item["candidate_cohort_eligible"]) for item in sample
+        ),
+        "candidate_cohort_ineligible_count": sum(
+            not bool(item["candidate_cohort_eligible"]) for item in sample
+        ),
+        "diagnostic_only_sample_classes": sorted(
+            {item["label_class"] for item in sample if not item["candidate_cohort_eligible"]}
+        ),
+        "coordinate_metadata": {
+            "designation_coordinate_equinox": "J2000.0",
+            "astrometric_reference_epoch_jyear": None,
+            "astrometric_reference_epoch_status": "UNKNOWN_NOT_PROVIDED",
+            "proper_motion_propagation": False,
+        },
         "requested_sample_size": sample_size,
         "actual_sample_size": sample_count,
         "sample_file": sample_path.name,
@@ -518,7 +540,7 @@ def audit_source_csv(
             "The sample uses only ASASSN-V IDs with one consistent source label.",
             "All 81 previously reported ASASSN-V cross-band conflicts must remain excluded unless source provenance resolves them.",
             "ASAS-SN labels are catalogue-derived and are not uniform spectroscopic ground truth.",
-            "Coordinates are decoded from J2000 source designations; no proper-motion propagation is applied.",
+            "J2000 in the source designation identifies coordinate equinox, not the astrometric reference epoch. The reference epoch is not supplied; no proper-motion propagation is applied.",
             "No ZTFJ/CPVS, GaiaID, or AP/non-variable rows are included in this sample.",
             "No model training or production ingestion is performed.",
         ],
@@ -949,7 +971,9 @@ def build_asassn_v_cohort(
         "identity_policy": {
             "canonical_group_key": "exact ASASSN-V source ID string",
             "all_bands_in_one_group": True,
-            "coordinate_epoch": "J2000",
+            "coordinate_equinox": "J2000.0",
+            "coordinate_reference_epoch_jyear": None,
+            "coordinate_reference_epoch_status": "UNKNOWN_NOT_PROVIDED",
             "proper_motion_applied": False,
             "dr24_association": "Bounded 100-object and 90-object stratified candidate searches only; no physical identity confirmed.",
             "cross_survey_aliases": "Not merged; unmatched and ambiguous candidate links remain separate.",
@@ -1162,12 +1186,18 @@ def run_dr24_candidate_search(sample_path: Path, output_dir: Path) -> dict[str, 
         "primary_radius_arcsec": PRIMARY_RADIUS_ARCSEC,
         "sensitivity_radius_arcsec": SENSITIVITY_RADIUS_ARCSEC,
         "catalog": "IRSA ZTF DR24 Objects Table HATS",
+        "coordinate_metadata": {
+            "designation_coordinate_equinox": "J2000.0",
+            "astrometric_reference_epoch_jyear": None,
+            "astrometric_reference_epoch_status": "UNKNOWN_NOT_PROVIDED",
+            "proper_motion_applied": False,
+        },
         "catalog_path": DR24_OBJECTS_HATS,
         "columns": list(DR24_COLUMNS),
         "limitations": [
             "A positional candidate is not a confirmed physical-source identity.",
             "The 1 arcsec radius is the primary diagnostic; 10 arcsec is a sensitivity envelope only.",
-            "No proper-motion propagation was applied to J2000 source designation coordinates.",
+            "J2000 in the source designation is the coordinate equinox, not a known position epoch; no proper-motion propagation was applied.",
             "ZTF OIDs are defined per filter, field and quadrant; multiple OIDs may represent one astrophysical source.",
             "All candidate OIDs, separations and shared-OID cases are retained; no nearest-only join is performed.",
             "The Objects Table search does not prove that a corresponding light curve exists.",

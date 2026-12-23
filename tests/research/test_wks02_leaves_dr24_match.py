@@ -146,6 +146,21 @@ class SourceAuditTests(unittest.TestCase):
             self.assertEqual(len(sample), 1)
             self.assertEqual(sample[0]["label_class"], "EA")
             self.assertEqual(sample[0]["source_id"], "ASASSN-V J123456.78+123456.7")
+            self.assertEqual(sample[0]["coordinate_equinox"], "J2000.0")
+            self.assertEqual(sample[0]["coordinate_reference_epoch_jyear"], "")
+            self.assertEqual(
+                sample[0]["coordinate_reference_epoch_status"],
+                "UNKNOWN_NOT_PROVIDED",
+            )
+            self.assertEqual(sample[0]["candidate_cohort_eligible"], "True")
+            self.assertEqual(
+                result["coordinate_metadata"]["astrometric_reference_epoch_status"],
+                "UNKNOWN_NOT_PROVIDED",
+            )
+            self.assertEqual(
+                result["sample_purpose"],
+                "DIAGNOSTIC_CANDIDATE_SEARCH_ONLY_NOT_TRAINING_COHORT",
+            )
 
             exclusions_path = output / "wks02_leaves_source_exclusions.csv"
             with exclusions_path.open(encoding="utf-8", newline="") as stream:
@@ -228,6 +243,9 @@ class SourceAuditTests(unittest.TestCase):
             self.assertEqual(first["sample_strategy"], "stratified")
             self.assertEqual(first["actual_sample_size"], 6)
             self.assertEqual(first["sample_class_counts"], {"EA": 2, "EW": 2, "ROT": 2})
+            self.assertEqual(first["candidate_cohort_eligible_count"], 4)
+            self.assertEqual(first["candidate_cohort_ineligible_count"], 2)
+            self.assertEqual(first["diagnostic_only_sample_classes"], ["ROT"])
             self.assertEqual(
                 (root / "first" / "wks02_leaves_asassn_sample.csv").read_bytes(),
                 (root / "second" / "wks02_leaves_asassn_sample.csv").read_bytes(),
@@ -418,6 +436,13 @@ class LeavesCrosswalkTests(unittest.TestCase):
             crosswalk["coverage"]["candidate_target_classes"],
             ["E", "DSCT", "RRL", "CEP", "LPV"],
         )
+        self.assertEqual(crosswalk["identity"]["coordinate_equinox"], "J2000.0")
+        self.assertIsNone(crosswalk["identity"]["coordinate_reference_epoch_jyear"])
+        self.assertEqual(
+            crosswalk["identity"]["coordinate_reference_epoch_status"],
+            "UNKNOWN_NOT_PROVIDED",
+        )
+        self.assertNotIn("coordinate_epoch", crosswalk["identity"])
         self.assertFalse(entries["ROT"]["use_in_candidate_cohort"])
         self.assertEqual(entries["ROT"]["target_class"], "Periodic-Other")
         self.assertFalse(entries["Non-var"]["use_in_candidate_cohort"])

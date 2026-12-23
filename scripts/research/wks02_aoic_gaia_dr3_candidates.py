@@ -310,6 +310,35 @@ def run(
     per_source: dict[str, int] = {item["source_id"]: 0 for item in sample}
     for item in candidates:
         per_source[item["asassn_v_id"]] += 1
+    sample_class_counts = {
+        label: sum(item.get("label_class", "") == label for item in sample)
+        for label in sorted({item.get("label_class", "") for item in sample})
+    }
+    eligibility_values = [
+        item.get("candidate_cohort_eligible", "").strip().lower() for item in sample
+    ]
+    eligibility_recorded = all(value in {"true", "false"} for value in eligibility_values)
+    eligible_count = (
+        sum(value == "true" for value in eligibility_values)
+        if eligibility_recorded
+        else None
+    )
+    ineligible_count = (
+        sum(value == "false" for value in eligibility_values)
+        if eligibility_recorded
+        else None
+    )
+    diagnostic_only_classes = (
+        sorted(
+            {
+                item.get("label_class", "")
+                for item, eligible in zip(sample, eligibility_values, strict=True)
+                if eligible == "false"
+            }
+        )
+        if eligibility_recorded
+        else []
+    )
     manifest = {
         "schema_version": "wks02-aoic-gaia-dr3-candidates-v1",
         "status": "CANDIDATES_ONLY_NOT_IDENTITY_CONFIRMED",
@@ -317,6 +346,15 @@ def run(
         "service": GAIA_TAP_SYNC,
         "catalog": "Gaia DR3 gaiadr3.gaia_source",
         "sample_count": len(sample),
+        "sample_purpose": "ASTROMETRIC_CANDIDATE_DIAGNOSTIC_ONLY_NOT_TRAINING_COHORT",
+        "sample_training_approval": "NOT_GRANTED",
+        "sample_class_counts": sample_class_counts,
+        "candidate_cohort_eligibility_status": (
+            "RECORDED_FROM_SOURCE_CROSSWALK" if eligibility_recorded else "NOT_RECORDED"
+        ),
+        "candidate_cohort_eligible_source_count": eligible_count,
+        "candidate_cohort_ineligible_source_count": ineligible_count,
+        "diagnostic_only_source_classes": diagnostic_only_classes,
         "sample_sha256": sample_hash,
         "query_radius_arcsec": radius_arcsec,
         "query_sha256": query_hash,
@@ -329,7 +367,10 @@ def run(
         "maxrec": GAIA_MAXREC,
         "overflow_detected": False,
         "gaia_reference_epoch_jyear": 2016.0,
-        "source_designation_epoch_jyear": 2000.0,
+        "source_designation_equinox": "J2000.0",
+        "source_coordinate_reference_epoch_jyear": None,
+        "source_coordinate_reference_epoch_status": "UNKNOWN_NOT_PROVIDED",
+        "proper_motion_propagated": False,
         "gaia_rows_returned": len(gaia_rows),
         "candidate_associations": len(candidates),
         "sources_with_candidates": sum(value > 0 for value in per_source.values()),
@@ -339,10 +380,12 @@ def run(
         "identity_confirmed": False,
         "limitations": [
             "The ASASSN-V designation coordinates are used only for candidate generation.",
-            "The coordinate reference epoch of the designation has not been independently established.",
+            "J2000 in the source designation specifies coordinate equinox, not astrometric reference epoch; the latter is not supplied.",
+            "Gaia DR3 positions use reference epoch 2016.0; this candidate query does not propagate positions because the source-coordinate reference epoch is unknown.",
             "A 30 arcsec search envelope is not an acceptance radius and may still miss extreme proper-motion objects.",
             "No Gaia candidate is selected as the physical counterpart.",
-            "No proper-motion, parallax, covariance, crowding or photometric scoring is performed here.",
+            "No proper-motion propagation, parallax, covariance, crowding or photometric scoring is performed here.",
+            "Sample classes outside the approved source crosswalk are retained only for diagnostic candidate search and are not part of an approved training cohort.",
             "Gaia source_id is not assumed to be present in the LEAVES label file.",
             "No DR24 association or training approval is produced by this query.",
         ],

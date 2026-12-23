@@ -233,7 +233,9 @@
   "identity": {
     "group_key": "exact ASASSN-V source identifier string",
     "all_bands_grouped": true,
-    "coordinate_epoch": "J2000",
+    "coordinate_equinox": "J2000.0",
+    "coordinate_reference_epoch_jyear": null,
+    "coordinate_reference_epoch_status": "UNKNOWN_NOT_PROVIDED",
     "proper_motion_propagation": false,
     "DR24_linkage": "Bounded 100-object and 90-object stratified candidate searches only; candidate links are not confirmed physical identities.",
     "unmatched_and_ambiguous_cases": "Retained in the audit evidence; no nearest-only or automatic cross-survey merge."
