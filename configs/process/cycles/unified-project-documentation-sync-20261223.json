@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "unified-project-documentation-sync-20261223",
+  "objective": "Synchronize the ZTF Classifier README, current Handbook, Roadmap, Status and Execution Ledger, Documentation Index, Model Card, Data Card, Installation guide, and Preview 6 acceptance records with the verified 2026-12-23 repository state and Project Owner scope decisions. Documentation only; no runtime, scientific method, model, data, dependency, workflow or packaging changes.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "GitHub main commit 4a84ff1bee167b410e200159e2a235fff54fa3d0",
+      "status": "VERIFIED",
+      "detail": "Latest reviewed main commit and its corrected SCoPe audit-method record."
+    },
+    {
+      "source": "Main GitHub Actions runs 50607860065, 50607860016, 50607859904 and 50607859990",
+      "status": "VERIFIED",
+      "detail": "Main CI, CodeQL and Product Scope Audit passed. Scientific Validation contract passed but three source-backed jobs were skipped."
+    },
+    {
+      "source": "Draft PRs #441, #446, #437, #438, #440 and #443; Issues #444 and #445",
+      "status": "VERIFIED",
+      "detail": "Current ALeRCE acquisition, DR24 identity diagnostic, experimental weak-label cohort/model evidence and dependency-security blockers. Draft evidence is kept separate from merged-main evidence."
+    },
+    {
+      "source": "Notion Project Owner Preview 6 delivery scope and Project Knowledge Base",
+      "status": "VERIFIED",
+      "detail": "Full worksheet WKS-01–WKS-15 delivery target; former external catalogue-membership reconstruction research line is retired from Preview 6 and is not an active blocker or progress item."
+    }
+  ],
+  "baseline": {
+    "revision": "4a84ff1bee167b410e200159e2a235fff54fa3d0",
+    "public_repo": "saeed92m/ztf-classifier",
+    "branch": "main",
+    "scientific_baseline": "v0.2.0 immutable",
+    "desktop_baseline": "Preview 5 remains latest published desktop pre-release"
+  },
+  "expected_improvement": [
+    "Align current public documentation with the latest verified repository and workflow evidence.",
+    "Separate merged-main, draft-PR, historical and unverified evidence.",
+    "Synchronize WKS status and Preview 6 NO-GO decision.",
+    "Correct stale scope wording for the retired external catalogue-membership research line.",
+    "Preserve the frozen scientific baseline and all acceptance criteria."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "Documentation-only change; no scientific outputs or runtime behavior are modified."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "No dataset, model, feature calculation or scientific run is created by this stage."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "No runtime component is changed."
+      }
+    },
+    "trade_off": "Prefer a single current evidence-linked status snapshot while preserving dated historical records. Draft research evidence must not be promoted to accepted product evidence."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Current main README, Handbook v3.1, Roadmap, Status Ledger, Documentation Index, Model Card, Data Card, Installation guide and Preview 6 acceptance target were inspected.",
+      "Current main CI run 50607860065 completed all eight engineering jobs successfully.",
+      "Scientific Validation run 50607859990 passed its benchmark/lifecycle contract job; its three source-backed jobs were skipped.",
+      "The updated documents are on branch docs/unified-project-sync-20261223 and require exact-head lifecycle, CI, CodeQL and Product Scope checks.",
+      "No runtime, scientific, baseline, model, data, dependency, workflow or packaging files were changed."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The current Handbook, Roadmap, Status Ledger and Documentation Index retained November 2026 snapshots while relevant repository and draft-PR evidence advanced through 2026-12-22.",
+      "The README and acceptance target contained stale CPVS scope wording that conflicted with the later Project Owner scope decision."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "The latest main engineering checks passed, but three source-backed scientific validation jobs were skipped.",
+      "The current ALeRCE and model research evidence remains in Draft PRs and must not be presented as merged or accepted.",
+      "DR24 identity mapping remains NOT_ESTABLISHED.",
+      "Issues #444 and #445 remain open security blockers.",
+      "The former external catalogue-membership reconstruction research line is retired from Preview 6 scope; historical records are retained for audit traceability only."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Run the cumulative lifecycle gate and all applicable exact-head PR checks.",
+      "Verify every changed link and the current documentation index.",
+      "Review the WKS status crosswalk against the current exact-head evidence.",
+      "Update the Notion Handbook/Roadmap, Status Ledger and Complete Documentation Index after the GitHub documentation branch is reviewed.",
+      "Do not merge until the documentation checks pass and no scientific or owner-scope claim is overstated."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Preserve v0.2.0, Preview 5, the submitted worksheet and fail-closed scientific acceptance gates.",
+    "Do not report skipped source-backed jobs as PASS.",
+    "Do not treat draft-PR metrics as independent astrophysical accuracy or Preview 6 acceptance.",
+    "Do not reopen the retired external catalogue-membership reconstruction research line as an active Preview 6 task.",
+    "No Preview 6 release, scientific PASS or Park acceptance is claimed by this documentation stage."
+  ]
+}
