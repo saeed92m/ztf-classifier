@@ -78,6 +78,20 @@ def build_control_cone_query(ra: float, dec: float) -> str:
     )
 
 
+def control_probe_status(control_rows: pd.DataFrame, cone_rows: pd.DataFrame) -> str:
+    """Require the exact control object to be returned by its own cone query."""
+    required = {"oid"}
+    if not required.issubset(control_rows.columns) or not required.issubset(cone_rows.columns):
+        return "CONTROL_SCHEMA_INVALID"
+    if control_rows.empty:
+        return "NO_CONTROL_ROWS"
+    if cone_rows.empty:
+        return "CONTROL_CONE_EMPTY"
+    control_oid = str(control_rows.iloc[0].oid)
+    cone_oids = cone_rows.oid.astype("string").dropna().astype(str)
+    return "PASS" if control_oid in set(cone_oids) else "CONTROL_OBJECT_NOT_RETURNED"
+
+
 def run(evidence_root: Path, timeout: float = 120.0, radius_deg: float = CONE_RADIUS_DEG) -> dict:
     dr_path = evidence_root / "ztf_dr24_spatial_sample" / "response.tsv"
     if not dr_path.is_file():
@@ -127,11 +141,11 @@ def run(evidence_root: Path, timeout: float = 120.0, radius_deg: float = CONE_RA
             "first_control_oid": str(control_rows.iloc[0].oid) if not control_rows.empty else None,
             "cone_query_sha256": sha256(control_cone_query.encode()).hexdigest() if control_cone_query else None,
             "cone_rows": int(len(control_cone_rows)),
-            "status": (
-                "PASS" if not control_rows.empty and not control_cone_rows.empty
-                else "NO_CONTROL_ROWS" if control_rows.empty
-                else "CONTROL_CONE_EMPTY"
+            "cone_contains_control_oid": (
+                bool(not control_rows.empty and not control_cone_rows.empty
+                     and str(control_rows.iloc[0].oid) in set(control_cone_rows.oid.astype("string").dropna().astype(str)))
             ),
+            "status": control_probe_status(control_rows, control_cone_rows),
         },
         "spatial_query_sha256": sha256(query.encode()).hexdigest(),
         "alerce_candidate_rows": int(len(candidates)),
