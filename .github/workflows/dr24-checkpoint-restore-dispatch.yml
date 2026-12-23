@@ -1,4 +1,5 @@
 name: DR24 cross-run checkpoint restore verification
+# Approved checkpoint restore trigger: 2026-12-24
 
 on:
   push:
