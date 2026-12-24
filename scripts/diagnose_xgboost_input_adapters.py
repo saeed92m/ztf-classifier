@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -30,15 +31,57 @@ def _sha256_array(values: np.ndarray) -> str:
     return hashlib.sha256(contiguous.tobytes()).hexdigest()
 
 
+
+def _normalized_tree_hashes(model: Any, feature_names: list[str]) -> list[str]:
+    """Hash prediction-relevant tree structure without adapter-specific names."""
+    name_to_index = {name: index for index, name in enumerate(feature_names)}
+    hashes: list[str] = []
+
+    for raw_tree in model.get_booster().get_dump(
+        dump_format="json",
+        with_stats=False,
+    ):
+        tree = json.loads(raw_tree)
+
+        def normalize(node: dict[str, Any]) -> None:
+            split_name = node.get("split")
+            if split_name is not None:
+                if split_name in name_to_index:
+                    split_index = name_to_index[split_name]
+                else:
+                    match = re.fullmatch(r"f([0-9]+)", split_name)
+                    if match is None:
+                        raise RuntimeError(
+                            f"Unrecognized XGBoost split feature name: {split_name}"
+                        )
+                    split_index = int(match.group(1))
+                node["split_index"] = split_index
+                del node["split"]
+            for child in node.get("children", []):
+                normalize(child)
+
+        normalize(tree)
+        canonical = json.dumps(
+            tree,
+            sort_keys=True,
+            separators=(",", ":"),
+            allow_nan=False,
+        ).encode("utf-8")
+        hashes.append(hashlib.sha256(canonical).hexdigest())
+
+    return hashes
+
+
 def _run_adapter(
     engine: XGBoostTrainingEngine,
     features: pd.DataFrame,
     target: np.ndarray,
     folds: np.ndarray,
     adapter: str,
-) -> np.ndarray:
+) -> tuple[np.ndarray, dict[str, list[str]]]:
     probabilities = np.empty((len(features), NUM_CLASSES), dtype=np.float64)
     visited = np.zeros(len(features), dtype=bool)
+    tree_hashes_by_fold: dict[str, list[str]] = {}
 
     for fold in sorted(np.unique(folds)):
         train_indices = np.flatnonzero(folds != fold)
@@ -58,6 +101,11 @@ def _run_adapter(
 
         model = engine._build_model()
         model.fit(train_input, target[train_indices])
+        if adapter == "pandas":
+            tree_hashes_by_fold[str(int(fold))] = _normalized_tree_hashes(
+                model,
+                list(features.columns),
+            )
         fold_probabilities = np.asarray(
             model.predict_proba(valid_input),
             dtype=np.float64,
@@ -79,7 +127,7 @@ def _run_adapter(
     if not visited.all():
         raise RuntimeError("The diagnostic did not populate every OOF row.")
 
-    return probabilities
+    return probabilities, tree_hashes_by_fold
 
 
 def _summarize(
@@ -144,6 +192,7 @@ def main() -> None:
     prepared_values = features.to_numpy(copy=True)
     results: dict[str, np.ndarray] = {}
     summaries: list[dict[str, object]] = []
+    pandas_tree_hashes_by_fold: dict[str, list[str]] = {}
 
     print(
         json.dumps(
@@ -169,13 +218,15 @@ def main() -> None:
     )
 
     for adapter in ("pandas", "numpy"):
-        probabilities = _run_adapter(
+        probabilities, tree_hashes = _run_adapter(
             engine,
             features,
             target,
             folds,
             adapter,
         )
+        if adapter == "pandas":
+            pandas_tree_hashes_by_fold = tree_hashes
         results[adapter] = probabilities
         summaries.append(
             _summarize(
@@ -202,6 +253,16 @@ def main() -> None:
             "predicted_label_mismatch_rows": adapter_label_rows.tolist(),
         },
         "against_frozen_oof": summaries,
+        "pandas_tree_hashes_by_fold": {
+            fold: {
+                "tree_count": len(tree_hashes),
+                "aggregate_sha256": hashlib.sha256(
+                    "".join(tree_hashes).encode("ascii")
+                ).hexdigest(),
+                "tree_sha256": tree_hashes,
+            }
+            for fold, tree_hashes in pandas_tree_hashes_by_fold.items()
+        },
         "diagnostic_status": "completed",
         "interpretation": (
             "Compare this report across Linux and Windows. A material "
