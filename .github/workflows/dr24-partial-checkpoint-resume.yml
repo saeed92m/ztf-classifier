@@ -1,0 +1,283 @@
+name: DR24 Partial Checkpoint Recovery — isolated verification
+
+on:
+  push:
+    branches:
+      - test/dr24-cross-run-checkpoint-restore-harness
+    paths:
+      - .github/workflows/dr24-partial-checkpoint-resume.yml
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: dr24-partial-checkpoint-resume
+  cancel-in-progress: false
+
+jobs:
+  partial-resume:
+    name: Reuse 19 checkpoints and query exactly one missing batch
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Validate source run and artifact identity
+        id: source
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SOURCE_RUN_ID: "48599845646"
+          ARTIFACT_ID: "16437656004"
+          EXPECTED_SHA: "dd5a86da52e50aff15cacda2dd7d3e680f629f2e"
+          EXPECTED_BRANCH: "ci/heavy/dr24-sky-sample/stable-hash-v6-repeat1-20261210"
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import os
+          import urllib.request
+
+          repo = os.environ["REPOSITORY"]
+          run_id = os.environ["SOURCE_RUN_ID"]
+          artifact_id = os.environ["ARTIFACT_ID"]
+          expected_sha = os.environ["EXPECTED_SHA"]
+          expected_branch = os.environ["EXPECTED_BRANCH"]
+          token = os.environ["GH_TOKEN"]
+
+          def api(path):
+              request = urllib.request.Request(
+                  "https://api.github.com" + path,
+                  headers={
+                      "Authorization": "Bearer " + token,
+                      "Accept": "application/vnd.github+json",
+                      "X-GitHub-Api-Version": "2022-11-28",
+                  },
+              )
+              with urllib.request.urlopen(request, timeout=60) as response:
+                  return json.load(response)
+
+          run = api(f"/repos/{repo}/actions/runs/{run_id}")
+          artifact = api(f"/repos/{repo}/actions/artifacts/{artifact_id}")
+          workflow_run = artifact.get("workflow_run") or {}
+          checks = {
+              "run id": str(run.get("id")) == run_id,
+              "run completed successfully": run.get("status") == "completed" and run.get("conclusion") == "success",
+              "push event": run.get("event") == "push",
+              "source branch": run.get("head_branch") == expected_branch,
+              "source commit": run.get("head_sha") == expected_sha,
+              "workflow path": run.get("path") == ".github/workflows/phase-alpha-dr24-sky-sample.yml",
+              "artifact id": str(artifact.get("id")) == artifact_id,
+              "artifact name": artifact.get("name") == "dr24-sky-stratified-200-full-lightcurve-qc",
+              "artifact available": artifact.get("expired") is False,
+              "artifact run association": str(workflow_run.get("id")) == run_id,
+              "artifact commit": workflow_run.get("head_sha") == expected_sha,
+              "artifact branch": workflow_run.get("head_branch") == expected_branch,
+          }
+          for label, passed in checks.items():
+              print(f"{'PASS' if passed else 'FAIL'}: {label}")
+          if not all(checks.values()):
+              raise SystemExit("Source run/artifact identity validation failed.")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"archive_url={artifact['archive_download_url']}\n")
+          PY
+
+      - uses: actions/checkout@v7
+        with:
+          ref: dd5a86da52e50aff15cacda2dd7d3e680f629f2e
+          persist-credentials: false
+
+      - name: Download artifact over HTTPS and safely extract
+        id: prepare
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ARCHIVE_URL: ${{ steps.source.outputs.archive_url }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import stat
+          import urllib.parse
+          import urllib.request
+          import zipfile
+
+          class SafeRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  redirected = super().redirect_request(req, fp, code, msg, headers, newurl)
+                  if redirected is None:
+                      return None
+                  old = urllib.parse.urlsplit(req.full_url)
+                  new = urllib.parse.urlsplit(newurl)
+                  if new.scheme != "https":
+                      raise SystemExit("Refusing non-HTTPS artifact redirect.")
+                  if (old.scheme, old.netloc) != (new.scheme, new.netloc):
+                      redirected.remove_header("Authorization")
+                      redirected.remove_header("Cookie")
+                  return redirected
+
+          request = urllib.request.Request(
+              os.environ["ARCHIVE_URL"],
+              headers={
+                  "Authorization": "Bearer " + os.environ["GH_TOKEN"],
+                  "Accept": "application/vnd.github+json",
+              },
+          )
+          opener = urllib.request.build_opener(SafeRedirect())
+          archive_path = Path("source-artifact.zip")
+          with opener.open(request, timeout=180) as response, archive_path.open("wb") as output:
+              while chunk := response.read(1024 * 1024):
+                  output.write(chunk)
+
+          root = Path("reports/dr24_sky_stratified200").resolve()
+          root.mkdir(parents=True, exist_ok=True)
+          seen = set()
+          total = 0
+          with zipfile.ZipFile(archive_path) as archive:
+              members = archive.infolist()
+              if len(members) > 1000:
+                  raise SystemExit("Too many archive entries.")
+              for member in members:
+                  relative = Path(member.filename)
+                  if relative.is_absolute() or ".." in relative.parts:
+                      raise SystemExit(f"Unsafe archive path: {member.filename}")
+                  if stat.S_ISLNK(member.external_attr >> 16):
+                      raise SystemExit(f"Symlink is not allowed: {member.filename}")
+                  normalized = relative.as_posix()
+                  if normalized in seen:
+                      raise SystemExit(f"Duplicate archive path: {normalized}")
+                  seen.add(normalized)
+                  total += member.file_size
+                  if total > 1_000_000_000:
+                      raise SystemExit("Archive exceeds the 1 GB extraction limit.")
+                  destination = (root / relative).resolve()
+                  if root not in destination.parents and destination != root:
+                      raise SystemExit(f"Archive path escapes output directory: {member.filename}")
+                  if member.is_dir():
+                      destination.mkdir(parents=True, exist_ok=True)
+                  else:
+                      destination.parent.mkdir(parents=True, exist_ok=True)
+                      with archive.open(member) as source, destination.open("wb") as output:
+                          while chunk := source.read(1024 * 1024):
+                              output.write(chunk)
+
+          required = [
+              "dr24_sky_stratified200_sample.json",
+              "dr24_retrieval_run.json",
+              "dr24_retrieval_progress.json",
+              "dr24_sky_stratified200_retrieval_manifest.json",
+          ]
+          missing = [name for name in required if not (root / name).is_file()]
+          if missing:
+              raise SystemExit("Missing required files: " + ", ".join(missing))
+
+          sample = json.loads((root / required[0]).read_text())
+          run = json.loads((root / required[1]).read_text())
+          progress_path = root / required[2]
+          progress = json.loads(progress_path.read_text())
+          if run.get("code_revision") != "dd5a86da52e50aff15cacda2dd7d3e680f629f2e":
+              raise SystemExit("Source artifact code revision mismatch.")
+          if sample.get("schema_version") != "dr24-sky-stratified-200-lightcurve-sample-v6":
+              raise SystemExit("Source artifact sample schema mismatch.")
+          if len(sample.get("oids", [])) != 200 or len(set(sample["oids"])) != 200:
+              raise SystemExit("Source artifact does not contain 200 unique OIDs.")
+          completed = progress.get("completed_batches", {})
+          if len(completed) != 20:
+              raise SystemExit("Source artifact must contain exactly 20 completed batches.")
+          if progress.get("catalog_query_count") != 20 or progress.get("catalog_query_attempts") != 20:
+              raise SystemExit("Unexpected source query counters.")
+          if not (root / "retrieval_batches" / "batch_002.json").is_file():
+              raise SystemExit("Source artifact is missing batch_002.json before test setup.")
+
+          before_hashes = {
+              key: value["checkpoint_sha256"]
+              for key, value in completed.items()
+          }
+          (root / "retrieval_batches" / "batch_002.json").unlink()
+          completed.pop("2")
+          progress_path.write_text(json.dumps(progress, indent=2, sort_keys=True) + "\n")
+          print("PASS: prepared a test copy with exactly batch 2 removed; original artifact unchanged.")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write("before_query_count=20\n")
+              output.write("before_query_attempts=20\n")
+              output.write("removed_batch=2\n")
+              output.write("before_hashes=" + json.dumps(before_hashes, sort_keys=True) + "\n")
+          PY
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11.16"
+          cache: pip
+
+      - name: Install locked project dependencies and HATS reader
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip==26.2 setuptools==84.1.0 wheel==0.48.0
+          python -m pip install -r requirements.lock
+          python -m pip install -e .
+          python -m pip install "lsdb==0.10.4" s3fs
+
+      - name: Resume and verify exactly one missing batch is queried
+        env:
+          BEFORE_QUERY_COUNT: ${{ steps.prepare.outputs.before_query_count }}
+          BEFORE_QUERY_ATTEMPTS: ${{ steps.prepare.outputs.before_query_attempts }}
+          BEFORE_HASHES: ${{ steps.prepare.outputs.before_hashes }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "dd5a86da52e50aff15cacda2dd7d3e680f629f2e"
+          GITHUB_SHA="dd5a86da52e50aff15cacda2dd7d3e680f629f2e" \
+            python scripts/probe_ztf_dr24_stratified90_qc.py \
+              --sample reports/dr24_sky_stratified200/dr24_sky_stratified200_sample.json \
+              --output-dir reports/dr24_sky_stratified200 \
+              --resume
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path("reports/dr24_sky_stratified200")
+          progress = json.loads((root / "dr24_retrieval_progress.json").read_text())
+          manifest = json.loads((root / "dr24_sky_stratified200_retrieval_manifest.json").read_text())
+          before_hashes = json.loads(os.environ["BEFORE_HASHES"])
+          assert int(os.environ["BEFORE_QUERY_COUNT"]) == 20
+          assert int(os.environ["BEFORE_QUERY_ATTEMPTS"]) == 20
+          assert manifest["code_revision"] == "dd5a86da52e50aff15cacda2dd7d3e680f629f2e"
+          assert manifest["resumed_batch_count"] == 19, manifest["resumed_batch_count"]
+          assert progress["catalog_query_count"] == 21, progress["catalog_query_count"]
+          assert progress["catalog_query_attempts"] == 21, progress["catalog_query_attempts"]
+          assert manifest["catalog_query_count"] == 21
+          assert manifest["catalog_query_attempts"] == 21
+          assert manifest["failed_batches"] == []
+          assert len(manifest["checkpoint_manifest"]) == 20
+          assert len(manifest["batch_statuses"]) == 20
+          assert len(manifest["requested_oids"]) == 200
+          assert len(manifest["returned_oids"]) == 200
+          assert manifest["missing_oids"] == []
+          assert manifest["batch_size"] <= 10
+          batch_two = next(row for row in manifest["batch_statuses"] if row["batch_index"] == 2)
+          assert batch_two["status"] == "COMPLETE", batch_two
+          assert batch_two["attempts"] == 1, batch_two
+          assert len(batch_two["requested_oids"]) <= 10
+          for key, expected_hash in before_hashes.items():
+              if key == "2":
+                  continue
+              actual = manifest["checkpoint_manifest"][key]["checkpoint_sha256"]
+              assert actual == expected_hash, f"Reused checkpoint hash changed for batch {key}"
+          for key, record in manifest["checkpoint_manifest"].items():
+              path = root / "retrieval_batches" / f"batch_{int(key):03d}.json"
+              assert path.is_file(), f"Missing final checkpoint {key}"
+              actual_hash = hashlib.sha256(path.read_bytes()).hexdigest()
+              assert actual_hash == record["checkpoint_sha256"], f"Final checkpoint hash mismatch {key}"
+          assert progress["completed_batches"].keys() == manifest["checkpoint_manifest"].keys()
+          print("PASS: 19 checkpoints reused; exactly one missing batch queried once; 20 valid checkpoints restored.")
+          PY
+
+      - name: Upload partial checkpoint recovery evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: dr24-partial-checkpoint-resume-evidence
+          path: reports/dr24_sky_stratified200/
+          if-no-files-found: warn
+          retention-days: 30
