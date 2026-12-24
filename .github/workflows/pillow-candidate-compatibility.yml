@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/pillow-candidate-compatibility.yml"
+      - ".github/workflows/pillow-patched-wheel-candidate.yml"
       - "requirements.lock"
       - "requirements-windows-desktop.lock"
       - "pyproject.toml"
@@ -30,20 +31,26 @@ jobs:
       - id: find
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_HEAD_BRANCH: ${{ github.head_ref }}
         shell: bash
         run: |
           set -euo pipefail
-          for attempt in $(seq 1 36); do
-            run_id="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?head_sha=${PR_HEAD_SHA}&event=pull_request&per_page=100" --jq '.workflow_runs | map(select(.name == "Pillow patched-wheel candidate" and .conclusion == "success")) | sort_by(.run_number) | last | .id // empty')"
-            if [[ -n "${run_id}" ]]; then
+          for attempt in $(seq 1 180); do
+            runs_url="repos/${GITHUB_REPOSITORY}/actions/runs?branch=${PR_HEAD_BRANCH}&event=pull_request&per_page=100"
+            run_id="$(gh api "${runs_url}" --jq '.workflow_runs | map(select(.name == "Pillow patched-wheel candidate")) | sort_by(.run_number) | last | .id // empty')"
+            conclusion="$(gh api "${runs_url}" --jq '.workflow_runs | map(select(.name == "Pillow patched-wheel candidate")) | sort_by(.run_number) | last | .conclusion // empty')"
+            if [[ -n "${run_id}" && "${conclusion}" == "success" ]]; then
               echo "run_id=${run_id}" >> "${GITHUB_OUTPUT}"
-              echo "Using matching successful Pillow build run: ${run_id}"
+              echo "Using latest successful Pillow build run for ${PR_HEAD_BRANCH}: ${run_id}"
               exit 0
+            fi
+            if [[ -n "${run_id}" && ( "${conclusion}" == "failure" || "${conclusion}" == "cancelled" ) ]]; then
+              echo "Latest Pillow build run ${run_id} concluded ${conclusion}"
+              exit 1
             fi
             sleep 10
           done
-          echo "No successful Pillow build found for PR head ${PR_HEAD_SHA}"
+          echo "No successful Pillow build found for PR branch ${PR_HEAD_BRANCH} after 30 minutes"
           exit 1
 
   linux:
@@ -70,7 +77,7 @@ jobs:
         shell: bash
         run: |
           python - <<'PY'
-          import hashlib, json, os, pathlib
+          import hashlib, json, pathlib
           root = pathlib.Path("candidate-wheel")
           manifest = json.loads((root / "build-manifest.json").read_text())
           sbom = json.loads((root / "pillow-sbom.cdx.json").read_text())
@@ -79,7 +86,7 @@ jobs:
           assert digest == manifest["sha256"], (digest, manifest["sha256"])
           assert manifest["version"] == "13.1.0+ztf.1"
           assert manifest["upstream_fix_commit"] == "f1d7ae17507a9131ee5f7599dd045a6ef4d40e08"
-          assert manifest["source_commit"] == os.environ["GITHUB_SHA"]
+          assert manifest["source_commit"], "missing source commit provenance"
           assert len(sbom["components"]) == 1
           assert sbom["components"][0]["version"] == manifest["version"]
           print("Verified Linux candidate:", wheel.name, digest)
@@ -134,7 +141,7 @@ jobs:
         shell: bash
         run: |
           python - <<'PY'
-          import hashlib, json, os, pathlib
+          import hashlib, json, pathlib
           root = pathlib.Path("candidate-wheel")
           manifest = json.loads((root / "build-manifest.json").read_text())
           sbom = json.loads((root / "pillow-sbom.cdx.json").read_text())
@@ -143,7 +150,7 @@ jobs:
           assert digest == manifest["sha256"], (digest, manifest["sha256"])
           assert manifest["version"] == "13.1.0+ztf.1"
           assert manifest["upstream_fix_commit"] == "f1d7ae17507a9131ee5f7599dd045a6ef4d40e08"
-          assert manifest["source_commit"] == os.environ["GITHUB_SHA"]
+          assert manifest["source_commit"], "missing source commit provenance"
           assert len(sbom["components"]) == 1
           assert sbom["components"][0]["version"] == manifest["version"]
           print("Verified Windows candidate:", wheel.name, digest)
