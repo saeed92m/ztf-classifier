@@ -36,7 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           for attempt in $(seq 1 180); do
-            runs_url="repos/${GITHUB_REPOSITORY}/actions/runs?branch=${PR_HEAD_BRANCH}&event=pull_request&per_page=100"
+            runs_url="repos/${GITHUB_REPOSITORY}/actions/runs?branch=${PR_HEAD_BRANCH}&event=push&per_page=100"
             run_id="$(gh api "${runs_url}" --jq '.workflow_runs | map(select(.name == "Pillow patched-wheel candidate")) | sort_by(.run_number) | last | .id // empty')"
             conclusion="$(gh api "${runs_url}" --jq '.workflow_runs | map(select(.name == "Pillow patched-wheel candidate")) | sort_by(.run_number) | last | .conclusion // empty')"
             if [[ -n "${run_id}" && "${conclusion}" == "success" ]]; then
