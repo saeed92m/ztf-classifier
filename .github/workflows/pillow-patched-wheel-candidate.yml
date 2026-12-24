@@ -1,9 +1,9 @@
 name: Pillow patched-wheel candidate
 
 on:
-  pull_request:
+  push:
     branches:
-      - main
+      - security/pillow-13-1-patched-wheel-candidate
     paths:
       - ".github/workflows/pillow-patched-wheel-candidate.yml"
 
