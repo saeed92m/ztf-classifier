@@ -1,0 +1,118 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "preview6-dr24-stratified90-full-lightcurve-qc-20261218",
+  "objective": "Run and audit the pinned DR24 lightcurve diagnostic. The nominal parent sample has 90 entries, but the candidate mapping contains 129 OIDs across only 41 distinct source IDs; this is not a 90-object validated cohort.",
+  "scope": "Add a reproducible, resumable full-lightcurve acquisition and diagnostic QC workflow for the pinned OID candidate list. Preserve the distinction between the 90-entry parent sample, 41 distinct source IDs represented in the candidate mapping, and 129 DR24 OIDs. Do not infer physical-source identity or approve a labelled training cohort.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "GitHub Issue #253 and prior DR24 acquisition diagnostics",
+      "status": "VERIFIED",
+      "detail": "A prior 200-OID live acquisition took approximately 91 minutes. The project requires resumable retrieval, per-object provenance and explicit limits; no arbitrary minimum sample-size gate is imposed."
+    },
+    {
+      "source": "Main revision 175ce097f19174160bfd6a670973f227b18667cd",
+      "status": "VERIFIED",
+      "detail": "Current main contains the DR24 lightcurve payload adapter and source contracts, but not the complete pinned stratified-90 full-lightcurve QC workflow."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "ci/heavy/dr24-lightcurve/recheck-main-20261218",
+    "revision": "56b7e732e2b1f608fdaf67406962748dae98b618",
+    "base_revision": "175ce097f19174160bfd6a670973f227b18667cd",
+    "scientific_baseline": "v0.2.0 preserved; no model, dataset labels, taxonomy, class order, feature schema, threshold or scientific acceptance criterion changed.",
+    "acceptance_basis": "Submitted worksheet AP-02-140503 unchanged; WKS-01–WKS-15 remain traceability aliases.",
+    "raw_data_mutation": false,
+    "paid_resource_use": false
+  },
+  "expected_improvement": [
+    "Pin the 90-entry parent sample and 129-OID diagnostic candidate list with explicit source provenance.",
+    "Retrieve full DR24 lightcurves in bounded, resumable batches.",
+    "Preserve raw per-OID payloads, response hashes, row counts and retrieval status.",
+    "Calculate explicit photometric and quality-control summaries without silently changing HMJD semantics.",
+    "Use a 120-minute job timeout based on prior long-running retrieval evidence.",
+    "Allow main-branch execution only with the explicit [dr24-full-lightcurve-qc] commit marker."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The full-lightcurve acquisition and QC workflow is still running; no numerical results have been accepted."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "The diagnostic run succeeded on the dedicated branch. Exact-main execution and checkpoint/restore remain pending."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "This sample is a diagnostic subset and does not establish full-catalog coverage."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "The sample manifest and workflow are pinned; exact-head artifact and checkpoint/restore evidence are pending."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "The sample does not provide independent labels or approve a training cohort."
+      }
+    },
+    "trade_off": "The workflow is bounded and resumable, but it is not a full DR24 survey ingestion or labelled benchmark."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "candidate_revision": "27fdff013fd235ae59f8d476ab444e7774ef37b8",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Workflow run 50170283708 completed successfully on code revision 27fdff013fd235ae59f8d476ab444e7774ef37b8.",
+      "Artifact 17169918219 (SHA-256 9e8995dcddcd36b0d846b750b723879aa230bf5c8c970c37a8c0789ed844ac28) contains the retrieval manifest, per-OID summaries, QC report, raw epoch CSV and 13 batch checkpoint files.",
+      "All 13 batches completed in one attempt; 129 OIDs were requested and returned; 52,347 epoch rows were retrieved; missing OIDs, failed batches, zero-epoch OIDs and epoch-count mismatches were all zero.",
+      "All HMJD, magnitude and magnitude-error values were finite; all magnitude errors were positive; no duplicate HMJD values were reported.",
+      "The QC report is diagnostic only and performs no row filtering. It reports 45,715 catflags-zero rows and 6,632 nonzero-catflags rows.",
+      "The manifest reports 129 OID candidates but only 41 distinct source IDs. The parent source sample declares 90 entries and 9 class strata, but its source artifact 15459359384 is no longer retrievable (GitHub API 404); its candidate CSV hash cannot be independently reverified.",
+      "Source snapshot consistency is NOT_ATOMIC_ACROSS_LIVE_BATCH_READS. The run did not exercise resume: resumed_batch_count is zero.",
+      "The filtercode field is absent from the returned payload summaries; an empty filtercode/filterid mismatch list therefore does not validate filter mapping."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The candidate manifest represents 129 OID rows across only 41 distinct source IDs, not 90 verified physical sources.",
+      "The source artifact referenced by the sample manifest is no longer retrievable, so the candidate CSV and source-to-OID mapping cannot be independently rechecked.",
+      "The live source was queried in 13 batches, so the retrieval is not an atomic catalogue snapshot.",
+      "The successful run completed all batches in one pass and did not test checkpoint restoration."
+    ],
+    "correction": "Preserve the current run as a bounded OID-level diagnostic. Recover or reconstruct the source candidate artifact and source-to-OID mapping, verify unique physical-source identity, add a partial-run/resume test, and execute the workflow on the exact main revision before accepting any worksheet claim."
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "A 90-entry parent sample does not imply 90 distinct sources in the DR24 crossmatch; the manifest must report matched source cardinality separately.",
+      "A complete OID retrieval does not prove physical-source identity, independent labels or training-cohort eligibility.",
+      "An empty filtercode/filterid mismatch list is not evidence of valid mapping when filtercode is absent.",
+      "Batch retrieval across a live catalogue is not an atomic source snapshot.",
+      "Checkpoint files present in an artifact do not prove recovery unless a partial acquisition is resumed and verified."
+    ]
+  },
+  "regression": {
+    "status": "PASS",
+    "evidence": [
+      "The workflow contract-test job passed in run 50170283708.",
+      "The 13-batch DR24 acquisition completed successfully: 129/129 OIDs returned, 52,347 epoch rows, zero failed batches, zero missing OIDs and zero epoch-count mismatches.",
+      "The artifact SHA-256 was independently recomputed after download and matched the GitHub Actions artifact digest."
+    ],
+    "open_blockers": [
+      "The parent sample artifact 15459359384 is not retrievable; the candidate CSV and source-to-OID mapping remain unverified.",
+      "Only 41 distinct source IDs are represented among the 129 OID candidates; physical-source identity is not confirmed.",
+      "The run is not an atomic DR24 snapshot and did not exercise checkpoint restore.",
+      "Exact-main execution remains pending."
+    ]
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "The diagnostic run covers 129 OID candidates associated with 41 distinct source IDs, not 90 verified physical sources.",
+    "Do not infer physical-source identity from one OID or accept the candidate mapping without the original source artifact.",
+    "Do not treat the absence of filtercode/filterid mismatches as validation when filtercode is unavailable.",
+    "Do not convert HMJD to MJD without an explicit, validated transformation.",
+    "Do not accept any WKS claim from source reachability or bounded retrieval alone."
+  ]
+}
