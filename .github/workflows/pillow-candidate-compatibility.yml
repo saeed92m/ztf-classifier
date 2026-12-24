@@ -143,8 +143,10 @@ jobs:
           import PIL
           print("pillow_runtime:", PIL.__version__)
           PY
-      - name: Run full project test suite
-        run: python -m pytest -q
+      - name: Diagnose XGBoost pandas vs NumPy input adapters (non-gating)
+        run: python scripts/diagnose_xgboost_input_adapters.py
+      - name: Run full project test suite with skip reasons
+        run: python -m pytest -ra -q
       - name: Run safe CLI and import smoke tests
         if: always()
         shell: bash
@@ -304,8 +306,10 @@ jobs:
               XGBoostTrainingEngine(config=single_thread, feature_schema_path=schema),
           )
           PY
-      - name: Run full project test suite
-        run: python -m pytest -q
+      - name: Diagnose XGBoost pandas vs NumPy input adapters (non-gating)
+        run: python scripts/diagnose_xgboost_input_adapters.py
+      - name: Run full project test suite with skip reasons
+        run: python -m pytest -ra -q
       - name: Run safe CLI and import smoke tests
         if: always()
         shell: bash
