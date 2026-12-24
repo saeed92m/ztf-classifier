@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from ztf_classifier.validation.preview6_acceptance_manifest import (
     ALLOWED_DEVELOPMENT_PLAN_CLAIMS,
     EXPECTED_CLAIMS,
@@ -102,7 +104,8 @@ def test_preview6_publication_requires_claim_evidence_and_human_terms_gates() ->
         "inputs.third_party_rights_confirmed == true",
     ):
         assert required_gate in publish_job
-    assert "scientific_validation_run_id" not in workflow
+    assert "scientific_validation_run_id:" in workflow
+    assert "inputs.scientific_validation_run_id != ''" in publish_job
     assert "alerce_reference" not in publish_job
     assert "frozen-reference-evidence" not in publish_job
     assert "PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json" in publish_job
@@ -214,3 +217,95 @@ def test_preview6_full_scope_does_not_mark_any_claim_as_accepted() -> None:
     assert scope["claims"]["WKS-14"]["acceptance_mode"] == "DOCUMENTARY_ONLY"
     # Scope inclusion is not acceptance. The runtime evidence builder still fails closed
     # until all claim adapters and exact-release evidence exist.
+
+
+def test_runtime_claim_validator_rejects_partial_evidence_even_with_hashes() -> None:
+    from ztf_classifier.validation.preview6_release_evidence import (
+        validate_runtime_claims,
+    )
+
+    scope_claims = {"WKS-01": {"status": "IN_SCOPE"}}
+    runtime_claims = {
+        "WKS-01": {
+            "status": "PARTIAL",
+            "evidence": [
+                {
+                    "reference": "release-assets/live-smoke.json",
+                    "sha256": "a" * 64,
+                    "source_revision": "b" * 40,
+                }
+            ],
+        }
+    }
+
+    with pytest.raises(
+        ValueError,
+        match="WKS-01 runtime evidence status is 'PARTIAL'; PASS is required",
+    ):
+        validate_runtime_claims(scope_claims, runtime_claims, "b" * 40)
+
+
+def test_runtime_claim_validator_rejects_claims_outside_scope() -> None:
+    from ztf_classifier.validation.preview6_release_evidence import (
+        validate_runtime_claims,
+    )
+
+    with pytest.raises(ValueError, match="outside the committed scope: WKS-16"):
+        validate_runtime_claims(
+            {"WKS-01": {"status": "IN_SCOPE"}},
+            {
+                "WKS-01": {
+                    "status": "PASS",
+                    "evidence": [
+                        {
+                            "reference": "release-assets/live-smoke.json",
+                            "sha256": "a" * 64,
+                            "source_revision": "b" * 40,
+                        }
+                    ],
+                },
+                "WKS-16": {
+                    "status": "PASS",
+                    "evidence": [
+                        {
+                            "reference": "release-assets/extra.json",
+                            "sha256": "c" * 64,
+                            "source_revision": "b" * 40,
+                        }
+                    ],
+                },
+            },
+            "b" * 40,
+        )
+
+
+def test_runtime_claim_validator_requires_nonempty_commit_bound_evidence() -> None:
+    from ztf_classifier.validation.preview6_release_evidence import (
+        validate_runtime_claims,
+    )
+
+    scope_claims = {"WKS-01": {"status": "IN_SCOPE"}}
+    with pytest.raises(ValueError, match="no accepted runtime evidence records"):
+        validate_runtime_claims(
+            scope_claims,
+            {"WKS-01": {"status": "PASS", "evidence": []}},
+            "b" * 40,
+        )
+
+    with pytest.raises(ValueError, match="not bound to the release commit"):
+        validate_runtime_claims(
+            scope_claims,
+            {
+                "WKS-01": {
+                    "status": "PASS",
+                    "evidence": [
+                        {
+                            "reference": "release-assets/live-smoke.json",
+                            "sha256": "a" * 64,
+                            "source_revision": "c" * 40,
+                        }
+                    ],
+                }
+            },
+            "b" * 40,
+        )

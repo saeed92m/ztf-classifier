@@ -67,14 +67,39 @@ jobs:
           ], text=True))
           expected = {
               "name": "Scientific Validation",
+              "path": ".github/workflows/scientific-validation.yml",
               "status": "completed",
               "conclusion": "success",
               "head_branch": "main",
+              "event": "workflow_dispatch",
               "head_sha": event_sha,
           }
           mismatches = {key: (run.get(key), value) for key, value in expected.items() if run.get(key) != value}
           if mismatches:
               raise SystemExit(f"validation run does not match requested release provenance: {mismatches}")
+
+          jobs_payload = json.loads(subprocess.check_output([
+              "gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{run_id}/jobs?per_page=100"
+          ], text=True))
+          jobs = jobs_payload.get("jobs", [])
+          required_jobs = (
+              "Validate benchmark and cumulative lifecycle contracts",
+              "Execute DR24 and ALeRCE source-backed evidence",
+              "Verify immutable historical ALeRCE reference",
+              "Source provenance acquisition and scientific gate readiness",
+          )
+          for required_name in required_jobs:
+              job = next(
+                  (
+                      item for item in jobs
+                      if item.get("name") == required_name
+                      or item.get("name", "").startswith(required_name + " (")
+                  ),
+                  None,
+              )
+              if job is None or job.get("status") != "completed" or job.get("conclusion") != "success":
+                  raise SystemExit(f"required Scientific Validation job did not PASS: {required_name}")
+
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as o:
               o.write(
                   f'tag={tag}\n'
@@ -83,14 +108,6 @@ jobs:
               )
 
           PY
-
-      - name: Download scientific validation evidence
-        uses: actions/download-artifact@v8
-        with:
-          name: scientific-validation-heavy
-          path: ${{ runner.temp }}/scientific-evidence
-          run-id: ${{ steps.target.outputs.validation_run_id }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Download external source evidence
         uses: actions/download-artifact@v8
@@ -105,6 +122,14 @@ jobs:
         with:
           name: frozen-reference-evidence-alerce_reference_frozen_20200609
           path: ${{ runner.temp }}/scientific-frozen-alerce
+          run-id: ${{ steps.target.outputs.validation_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download provenance evidence
+        uses: actions/download-artifact@v8
+        with:
+          name: scientific-validation-provenance
+          path: ${{ runner.temp }}/scientific-provenance
           run-id: ${{ steps.target.outputs.validation_run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -175,17 +200,13 @@ jobs:
           test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
 
       - name: Restore scientific evidence
-        if: steps.ref.outputs.existing_immutable != 'true'
         shell: bash
         run: |
           set -euo pipefail
-          source="$RUNNER_TEMP/scientific-evidence"
-          root="$source"
-          [ -d "$source/reports/scientific_validation" ] && root="$source/reports/scientific_validation"
-          [ -d "$source/scientific_validation" ] && root="$source/scientific_validation"
-          mkdir -p reports
-          rm -rf reports/scientific_validation
-          mv "$root" reports/scientific_validation
+          mkdir -p reports/scientific_validation
+          probe="$RUNNER_TEMP/scientific-provenance/source_probe.json"
+          test -s "$probe"
+          cp "$probe" reports/scientific_validation/source_probe.json
           if [ -d "$RUNNER_TEMP/scientific-external-evidence" ]; then
             mkdir -p reports/scientific_validation/external_source_evidence
             find "$RUNNER_TEMP/scientific-external-evidence" -mindepth 1 -maxdepth 1 -exec mv -t reports/scientific_validation/external_source_evidence {} +
@@ -219,7 +240,7 @@ jobs:
           assert actual == tag.removeprefix("v").split("-",1)[0], (actual, tag)
           PY
 
-      - name: Enforce scientific validation gate
+      - name: Validate source evidence artifact contract
         if: steps.ref.outputs.existing_immutable != 'true'
         env:
           RELEASE_TAG: ${{ steps.ref.outputs.tag }}
@@ -232,8 +253,7 @@ jobs:
           from pathlib import Path
           root=Path("reports/scientific_validation")
           required=[
-            root/"ztf_star_embed.acquisition.json",
-            root/"ztf_star_embed",
+            root/"source_probe.json",
             root/"external_source_evidence"/"ztf_dr24_source_subset"/"response.tsv.evidence.json",
             root/"external_source_evidence"/"alerce_reference"/"response.tsv.evidence.json",
             root/"frozen_reference"/"alerce_reference_frozen_20200609"/"evidence_manifest.json",
@@ -252,8 +272,7 @@ jobs:
 
           root = Path("reports/scientific_validation")
           required = [
-              root / "ztf_star_embed.acquisition.json",
-              root / "ztf_star_embed",
+              root / "source_probe.json",
               root / "external_source_evidence" / "ztf_dr24_source_subset" / "response.tsv.evidence.json",
               root / "external_source_evidence" / "alerce_reference" / "response.tsv.evidence.json",
               root / "frozen_reference" / "alerce_reference_frozen_20200609" / "evidence_manifest.json",
@@ -264,6 +283,7 @@ jobs:
 
 
           for path in (
+              root / "source_probe.json",
               root / "external_source_evidence" / "ztf_dr24_source_subset" / "response.tsv.evidence.json",
               root / "external_source_evidence" / "alerce_reference" / "response.tsv.evidence.json",
               root / "frozen_reference" / "alerce_reference_frozen_20200609" / "evidence_manifest.json",
@@ -274,8 +294,11 @@ jobs:
               if payload.get("immutable") is False:
                   raise SystemExit(f"scientific evidence is not immutable: {path}")
 
-          print("scientific_gate=PASS")
-          print("release evidence is bound to the successful Scientific Validation workflow-run artifacts")
+          print("source_evidence_gate=PASS")
+          print(
+              "Source and provenance artifacts are present and structurally valid. "
+              "This does not assert model validation or worksheet acceptance."
+          )
           PY
           fi
 
