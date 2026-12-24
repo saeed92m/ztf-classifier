@@ -325,3 +325,74 @@ jobs:
           assert callable(create_worker)
           print("API and worker entrypoints import safely")
           PY
+
+  live-integrations:
+    needs: resolve-candidate
+    name: Bounded live DR24 and Zubercal integrations
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      ZTF_DR24_LIVE_TEST: "1"
+      ZTF_DR24_BATCH_LIVE_TEST: "1"
+      ZTF_DR24_BATCH_UI_TEST: "1"
+      ZTF_ZUBERCAL_ADAPTER_LIVE_TEST: "1"
+      ZUBERCAL_ADAPTER_OUTPUT: ${{ runner.temp }}/zubercal-adapter-live.json
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11.16"
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - name: Download verified Linux candidate
+        uses: actions/download-artifact@v7
+        with:
+          name: pillow-13.1.0-ztf.1-linux-cp311
+          run-id: ${{ needs.resolve-candidate.outputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: candidate-wheel
+      - name: Verify candidate hash and provenance
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib, json, pathlib
+          root = pathlib.Path("candidate-wheel")
+          manifest = json.loads((root / "build-manifest.json").read_text())
+          wheel = root / manifest["wheel"]
+          digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
+          assert digest == manifest["sha256"]
+          assert manifest["version"] == "13.1.0+ztf.1"
+          assert manifest["upstream_fix_commit"] == "f1d7ae17507a9131ee5f7599dd045a6ef4d40e08"
+          assert manifest["source_commit"]
+          print("Verified candidate:", wheel.name, digest)
+          PY
+          gh attestation verify candidate-wheel/*.whl --repo saeed92m/ztf-classifier
+      - name: Install locked environment with patched Pillow
+        run: |
+          python -m pip install -r requirements.lock
+          python -m pip install -e . --no-deps
+          python -m pip install --force-reinstall --no-deps candidate-wheel/*.whl
+          python -m pip install playwright==1.56.0
+          python -m pip check
+          python -c "import PIL; assert PIL.__version__ == '13.1.0+ztf.1'; print(PIL.__version__)"
+      - name: Install Chromium
+        run: python -m playwright install --with-deps chromium
+      - name: Run bounded live integrations
+        run: |
+          python -m pytest -ra -q \\
+            tests/integration/test_dr24_api_live_smoke.py \\
+            tests/test_dr24_batch_live_api.py \\
+            tests/integration/test_dr24_batch_workbench_ui.py \\
+            tests/test_zubercal_dr20_adapter_live.py
+      - name: Upload integration evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: bounded-live-integrations-${{ github.sha }}
+          path: |
+            test-artifacts/mission-control-dashboard.png
+            ${{ runner.temp }}/zubercal-adapter-live.json
+          if-no-files-found: warn
+          retention-days: 7
