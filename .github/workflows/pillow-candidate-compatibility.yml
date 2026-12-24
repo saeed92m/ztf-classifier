@@ -371,16 +371,11 @@ jobs:
           gh attestation verify candidate-wheel/*.whl --repo saeed92m/ztf-classifier
       - name: Install locked environment with patched Pillow
         run: |
-          python -m pip install -r requirements.lock
+          python -m pip install -r requirements-live-dr24-linux.lock
           python -m pip install -e . --no-deps
           python -m pip install --force-reinstall --no-deps candidate-wheel/*.whl
-          python -m pip install playwright==1.56.0
-          # Install the project's declared DR24 optional profile and pin its
-          # core runtime to the versions already used by the Windows lock.
-          python -m pip install -e ".[dr24]" --no-deps
-          python -m pip install "lsdb==0.10.4" "s3fs==2026.9.0" "dask[distributed]==2026.11.0" "hats==0.10.4" "nested-pandas==0.6.10"
           python -m pip check
-          python -c "import PIL, lsdb; from dask.distributed import Client; assert PIL.__version__ == '13.1.0+ztf.1'; print('Pillow', PIL.__version__, 'LSDB', lsdb.__version__)"
+          python -c "import PIL, lsdb, playwright; from dask.distributed import Client; assert PIL.__version__ == '13.1.0+ztf.1'; print('Pillow', PIL.__version__, 'LSDB', lsdb.__version__, 'Playwright', playwright.__version__)"
       - name: Install Chromium
         run: python -m playwright install --with-deps chromium
       - name: Run bounded live integrations
