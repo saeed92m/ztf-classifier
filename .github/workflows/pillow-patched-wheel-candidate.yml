@@ -83,8 +83,8 @@ jobs:
           PY
           python -m pytest -q pillow/Tests/test_imagemath_lambda_eval.py
           python -m pip install --no-deps --target pillow-audit-target wheelhouse/*.whl
-          pip-audit --no-deps --path pillow-audit-target
-          pip-audit --no-deps --path pillow-audit-target --format cyclonedx-json --output wheelhouse/pillow-sbom.cdx.json
+          pip-audit --path pillow-audit-target
+          pip-audit --path pillow-audit-target --format cyclonedx-json --output wheelhouse/pillow-sbom.cdx.json
 
       - name: Record wheel hash and build metadata
         shell: bash
