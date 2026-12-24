@@ -336,7 +336,7 @@ jobs:
       ZTF_DR24_BATCH_LIVE_TEST: "1"
       ZTF_DR24_BATCH_UI_TEST: "1"
       ZTF_ZUBERCAL_ADAPTER_LIVE_TEST: "1"
-      ZUBERCAL_ADAPTER_OUTPUT: ${{ runner.temp }}/zubercal-adapter-live.json
+      ZUBERCAL_ADAPTER_OUTPUT: test-artifacts/zubercal-adapter-live.json
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -393,6 +393,6 @@ jobs:
           name: bounded-live-integrations-${{ github.sha }}
           path: |
             test-artifacts/mission-control-dashboard.png
-            ${{ runner.temp }}/zubercal-adapter-live.json
+            test-artifacts/zubercal-adapter-live.json
           if-no-files-found: warn
           retention-days: 7
