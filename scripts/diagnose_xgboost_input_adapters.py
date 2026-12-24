@@ -288,7 +288,7 @@ def main() -> None:
         config=exact_config,
         feature_schema_path=SCHEMA,
     )
-    exact_probabilities = _run_adapter(
+    exact_probabilities, _ = _run_adapter(
         exact_engine,
         features,
         target,
