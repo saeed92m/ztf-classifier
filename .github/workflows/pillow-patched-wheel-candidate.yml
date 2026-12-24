@@ -300,6 +300,7 @@ jobs:
           if len(wheels) != 1:
               raise SystemExit(f"Expected exactly one wheel, found {len(wheels)}")
           wheel = wheels[0]
+          digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
           manifest = {
               "package": "Pillow",
               "version": "13.1.0+ztf.1",
@@ -309,7 +310,7 @@ jobs:
               "upstream_fix_commit": "f1d7ae17507a9131ee5f7599dd045a6ef4d40e08",
               "downstream_change": "PIL/_version.py only: 13.1.0.dev0 -> 13.1.0+ztf.1",
               "wheel": wheel.name,
-              "sha256": hashlib.sha256(wheel.read_bytes()).hexdigest(),
+              "sha256": digest,
               "regression_test": "Tests/test_imagemath_lambda_eval.py (26 tests)",
               "security_audit": "OSV API query for Pillow 13.1.0+ztf.1; pip-audit local-version limitation recorded; CycloneDX SBOM generated from wheel metadata",
           }
