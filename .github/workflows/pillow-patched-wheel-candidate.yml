@@ -82,8 +82,9 @@ jobs:
           print("Installed candidate:", PIL.__version__)
           PY
           python -m pytest -q pillow/Tests/test_imagemath_lambda_eval.py
-          printf 'Pillow==13.1.0+ztf.1\n' > pillow-audit-requirements.txt
-          pip-audit --no-deps -r pillow-audit-requirements.txt
+          python -m pip install --no-deps --target pillow-audit-target wheelhouse/*.whl
+          pip-audit --no-deps --path pillow-audit-target
+          pip-audit --no-deps --path pillow-audit-target --format cyclonedx-json --output wheelhouse/pillow-sbom.cdx.json
 
       - name: Record wheel hash and build metadata
         shell: bash
@@ -105,8 +106,8 @@ jobs:
               "downstream_change": "PIL/_version.py only: 13.1.0.dev0 -> 13.1.0+ztf.1",
               "wheel": wheel.name,
               "sha256": digest,
-              "regression_test": "test_binary_int32_min",
-              "security_audit": "pip-audit Pillow-only requirements",
+              "regression_test": "Tests/test_imagemath_lambda_eval.py (26 tests)",
+              "security_audit": "pip-audit --no-deps --path pillow-audit-target; CycloneDX JSON SBOM",
           }
           pathlib.Path("wheelhouse/build-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
           print(json.dumps(manifest, indent=2))
@@ -188,8 +189,9 @@ jobs:
           print("Installed candidate:", PIL.__version__)
           PY
           python -m pytest -q pillow/Tests/test_imagemath_lambda_eval.py
-          printf 'Pillow==13.1.0+ztf.1\n' > pillow-audit-requirements.txt
-          pip-audit --no-deps -r pillow-audit-requirements.txt
+          python -m pip install --no-deps --target pillow-audit-target wheelhouse/*.whl
+          pip-audit --no-deps --path pillow-audit-target
+          pip-audit --no-deps --path pillow-audit-target --format cyclonedx-json --output wheelhouse/pillow-sbom.cdx.json
 
       - name: Record wheel hash and build metadata
         shell: bash
@@ -210,8 +212,8 @@ jobs:
               "downstream_change": "PIL/_version.py only: 13.1.0.dev0 -> 13.1.0+ztf.1",
               "wheel": wheel.name,
               "sha256": hashlib.sha256(wheel.read_bytes()).hexdigest(),
-              "regression_test": "test_binary_int32_min",
-              "security_audit": "pip-audit Pillow-only requirements",
+              "regression_test": "Tests/test_imagemath_lambda_eval.py (26 tests)",
+              "security_audit": "pip-audit --no-deps --path pillow-audit-target; CycloneDX JSON SBOM",
           }
           pathlib.Path("wheelhouse/build-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
           print(json.dumps(manifest, indent=2))
