@@ -79,7 +79,12 @@ def test_build_captures_expected_provenance():
     assert provenance.dependencies["scipy"] == "1.17.1"
     assert provenance.dependencies["scikit-learn"] == "1.9.1"
     assert provenance.dependencies["xgboost"] == "3.2.0"
-    assert provenance.dependencies["pyarrow"] == "25.0.1"
+    locked_pyarrow = next(
+        line.partition("==")[2]
+        for line in lock_path.read_text(encoding="utf-8").splitlines()
+        if line.startswith("pyarrow==")
+    )
+    assert provenance.dependencies["pyarrow"] == locked_pyarrow
 
 
 def test_paths_are_project_relative():
