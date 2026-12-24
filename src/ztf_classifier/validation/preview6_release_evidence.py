@@ -419,6 +419,7 @@ def build_runtime_evidence_manifest(
             name: record["record"] for name, record in workflow_runs.items()
         },
         "claims": claims,
+        "development_plan_wks": scope.get("development_plan_wks", []),
         "scientific_status": {
             "classification_status": "NOT_EVALUATED",
             "model_inference": "NOT_PERFORMED",
@@ -580,7 +581,7 @@ def main() -> int:
     print(
         "Preview 6 runtime evidence: PASS "
         f"({len(manifest['claims'])} release claims; "
-        f"{len(manifest['development_plan'])} development-plan items)"
+        f"{len(manifest['development_plan_wks'])} development-plan items)"
     )
     print(f"Runtime manifest: {args.output}")
     return 0
