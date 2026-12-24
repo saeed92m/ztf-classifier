@@ -245,7 +245,7 @@ def audit(repo_root: Path, *, hash_data: bool) -> dict[str, Any]:
 
     production = describe_directory(production_dir, calculate_hash=True)
     production_files = {
-        item["path"].split("/")[-1]: item
+        Path(item["path"]).name: item
         for item in production["files"]
     }
     production["required_files"] = {
