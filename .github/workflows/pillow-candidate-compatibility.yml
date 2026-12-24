@@ -381,10 +381,10 @@ jobs:
         run: python -m playwright install --with-deps chromium
       - name: Run bounded live integrations
         run: |
-          python -m pytest -ra -q \\
-            tests/integration/test_dr24_api_live_smoke.py \\
-            tests/test_dr24_batch_live_api.py \\
-            tests/integration/test_dr24_batch_workbench_ui.py \\
+          python -m pytest -ra -q \
+            tests/integration/test_dr24_api_live_smoke.py \
+            tests/test_dr24_batch_live_api.py \
+            tests/integration/test_dr24_batch_workbench_ui.py \
             tests/test_zubercal_dr20_adapter_live.py
       - name: Upload integration evidence
         if: always()
