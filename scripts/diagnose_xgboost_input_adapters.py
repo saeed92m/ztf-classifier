@@ -8,8 +8,6 @@ or production code.
 
 from __future__ import annotations
 
-from dataclasses import replace
-
 import hashlib
 import json
 import re
@@ -18,6 +16,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+from xgboost import XGBClassifier
 
 from ztf_classifier.models.classes import NUM_CLASSES, MODEL_CLASSES
 from ztf_classifier.models.config import ModelConfig
@@ -81,6 +80,7 @@ def _run_adapter(
     target: np.ndarray,
     folds: np.ndarray,
     adapter: str,
+    model_kwargs: dict[str, object] | None = None,
 ) -> tuple[np.ndarray, dict[str, list[str]]]:
     probabilities = np.empty((len(features), NUM_CLASSES), dtype=np.float64)
     visited = np.zeros(len(features), dtype=bool)
@@ -102,7 +102,11 @@ def _run_adapter(
         else:
             raise ValueError(f"Unsupported adapter: {adapter}")
 
-        model = engine._build_model()
+        model = (
+            XGBClassifier(**model_kwargs)
+            if model_kwargs is not None
+            else engine._build_model()
+        )
         model.fit(train_input, target[train_indices])
         if adapter == "pandas":
             tree_hashes_by_fold[str(int(fold))] = _normalized_tree_hashes(
@@ -280,20 +284,15 @@ def main() -> None:
     # Diagnostic only: determine whether the platform discrepancy is specific
     # to XGBoost's approximate histogram builder. Never use this configuration
     # for production training or alter the frozen v0.2 baseline.
-    exact_config = replace(
-        ModelConfig(),
-        xgboost=replace(ModelConfig().xgboost, tree_method="exact"),
-    )
-    exact_engine = XGBoostTrainingEngine(
-        config=exact_config,
-        feature_schema_path=SCHEMA,
-    )
+    exact_model_kwargs = dict(vars(engine._config.xgboost))
+    exact_model_kwargs["tree_method"] = "exact"
     exact_probabilities, _ = _run_adapter(
-        exact_engine,
+        engine,
         features,
         target,
         folds,
         "numpy",
+        model_kwargs=exact_model_kwargs,
     )
     exact_summary = _summarize(
         "numpy_exact_tree_method",
@@ -308,11 +307,13 @@ def main() -> None:
                 "diagnostic_only": True,
                 "tree_method": "exact",
                 "production_tree_method_unchanged": "hist",
-                "model_config": repr(exact_config),
+                "baseline_model_config": repr(engine._config),
+                "diagnostic_model_kwargs": exact_model_kwargs,
                 "against_frozen_oof": exact_summary,
             },
             sort_keys=True,
             indent=2,
+            default=str,
         )
     )
 
