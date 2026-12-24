@@ -1,0 +1,116 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "preview6-scope-source-metadata-recheck-20261219",
+  "objective": "Record the SCoPe concept-DOI metadata correction in the repository's required cumulative lifecycle format. Preserve the distinction between publisher metadata and independently verified file content.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Owner-authored PR #434 comment dated 2026-12-19: Fresh SCoPe DOI and dataset-record verification",
+      "status": "SUPPORTED",
+      "detail": "The comment records that a fresh read of the official Zenodo concept DOI API resolved to record 20057104, version 1.1.2, and lists training_set.parquet at 436156804 bytes with publisher MD5 d310d280134cd3f09e4ceab9799bf3a9 and CC BY 4.0. This lifecycle correction preserves the reported result; it does not independently re-fetch the API response."
+    },
+    {
+      "source": "PR #434 SCoPe source qualification report and source registry",
+      "status": "VERIFIED",
+      "detail": "The current PR branch records the current Zenodo record identifier and keeps SCoPe cohort_eligible=false. The Parquet bytes, schema, source identifiers, label lineage and object-group split remain unaudited."
+    },
+    {
+      "source": "Repository lifecycle validator at the PR base revision",
+      "status": "VERIFIED",
+      "detail": "The validator requires schema-versioned cumulative lifecycle records with stage_id, previous_knowledge_consumed, baseline, expected_improvement, measurement, validation, failure_analysis, knowledge_extraction, regression, decision and knowledge_carried_forward."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "docs/preview6-label-data-architecture",
+    "pull_request": 434,
+    "base_revision": "3880a20222ea8e449625b100f51f24d933c2c9c3",
+    "scientific_baseline": "v0.2.0 and frozen 15-class taxonomy unchanged.",
+    "worksheet_id": "AP-02-140503",
+    "source_candidate": "SCoPe / Zenodo concept DOI 10.5281/zenodo.8410825",
+    "raw_data_mutation": false,
+    "dataset_downloaded": false,
+    "model_training_authorized": false,
+    "paid_resource_use": false
+  },
+  "expected_improvement": [
+    "Bring the SCoPe metadata-recheck record into the repository's enforced lifecycle schema.",
+    "Preserve the corrected publisher record identifier and version as reported by the owner-authored source review.",
+    "Keep publisher metadata distinct from locally verified file integrity and Parquet content.",
+    "Keep SCoPe ineligible for training until file-level and object-group qualification pass."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The upstream Zenodo API response was not independently retrieved during this lifecycle repair."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "The Parquet file was not downloaded and no local digest was computed."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "The corrected lifecycle record has not yet passed exact-head CI."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "No Parquet rows, labels or source groups were inspected."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "This is a metadata-record and lifecycle-schema repair, not source qualification."
+      }
+    },
+    "trade_off": "The record is made machine-valid without treating publisher metadata as proof of file contents or scientific eligibility."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": true,
+    "evidence": [
+      "The owner-authored PR #434 comment dated 2026-12-19 reports Zenodo record 20057104, version 1.1.2, file size 436156804 bytes, publisher MD5 d310d280134cd3f09e4ceab9799bf3a9 and CC BY 4.0.",
+      "The current PR source registry and SCoPe qualification report retain cohort_eligible=false.",
+      "The Parquet file was not downloaded; publisher MD5 was not independently recomputed and no SHA-256 was produced.",
+      "Schema, row count, source-ID uniqueness, label lineage, partition overlap and DR24 identity joins remain unverified.",
+      "No training cohort was assembled and no model was trained."
+    ],
+    "blocker": "Exact file acquisition and independent content, identity, label-lineage, rights and object-group split audit remain pending."
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The metadata-recheck JSON was placed in configs/process/cycles but used a standalone schema_version 1.0 record rather than the enforced lifecycle schema 1.1.",
+      "The cumulative lifecycle validator correctly rejected the file because required lifecycle fields were absent and decision/measurement had unsupported shapes."
+    ],
+    "correction": "Convert the metadata-recheck record to the enforced schema 1.1 without weakening the validator or upgrading any unverified source claim."
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Every JSON file under configs/process/cycles must satisfy the cumulative lifecycle validator.",
+      "Publisher DOI metadata is not equivalent to an independently hashed or inspected dataset file.",
+      "A metadata correction does not establish source eligibility, object identity, label provenance or group-safe split isolation.",
+      "SCoPe must remain cohort_eligible=false and model_training_authorized=false until the required content audit passes."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "Run exact-head CI and verify the cumulative lifecycle gate passes with this record.",
+      "Independently retrieve the pinned Zenodo record and verify the current file metadata.",
+      "Acquire the exact Parquet file only under a documented size, request and retry budget; compute MD5 and SHA-256.",
+      "Audit schema, row count, source identifiers, duplicate groups, label provenance and published partition overlap.",
+      "Verify physical-object group isolation and the source-to-frozen-taxonomy crosswalk.",
+      "Keep cohort eligibility and training authorization false until all applicable source and rights gates pass."
+    ],
+    "evidence": []
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "SCoPe remains a candidate only; cohort_eligible=false.",
+    "Publisher-listed MD5 is not a locally verified digest.",
+    "No SHA-256, Parquet schema, row count or object-level split result is claimed.",
+    "Do not treat SCoPe predictions as independent ground truth.",
+    "Do not change the frozen v0.2.0 baseline, taxonomy, feature schema, model or acceptance criteria.",
+    "CPVS reconstruction remains outside Preview 6 scope."
+  ]
+}

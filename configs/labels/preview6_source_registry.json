@@ -1,0 +1,274 @@
+{
+  "schema_version": "1.0",
+  "registry_id": "preview6_label_source_registry",
+  "status": "candidate_inventory_only",
+  "generated_for": "AP-02-140503 WKS-02",
+  "as_of": "2026-12-20",
+  "policy_document": "docs/acceptance/PREVIEW6_MULTI_SOURCE_LABEL_DATA_ARCHITECTURE_2026-12-19.md",
+  "baseline_taxonomy": {
+    "id": "final_feature_set_v0.2_taxonomy",
+    "immutable": true,
+    "classes": [
+      "SNIa",
+      "SNIbc",
+      "SNII",
+      "SLSN",
+      "QSO",
+      "AGN",
+      "Blazar",
+      "CV/Nova",
+      "YSO",
+      "LPV",
+      "E",
+      "DSCT",
+      "RRL",
+      "CEP",
+      "Periodic-Other"
+    ]
+  },
+  "sources": [
+    {
+      "id": "ztf_dr24_irsa",
+      "name": "ZTF DR24 / IRSA",
+      "role": [
+        "observation_source"
+      ],
+      "label_status": "no_labels",
+      "scientific_status": "approved_observation_source",
+      "rights_status": "review_source_terms_and_acknowledgements",
+      "cohort_eligible": false,
+      "notes": "Current project metadata probe has no label column. Do not infer labels.",
+      "references": [
+        "https://ztf.ipac.caltech.edu/page/dr24",
+        "https://irsa.ipac.caltech.edu/Missions/ztf.html"
+      ]
+    },
+    {
+      "id": "scope_ztf_source_classification",
+      "name": "ZTF Source Classification Project (SCoPe)",
+      "role": [
+        "curated_training_candidate"
+      ],
+      "label_status": "mixed_catalogue_seed_and_human_review_multilabel_scores_no_per_assertion_provenance",
+      "scientific_status": "content_audited_published_split_not_group_safe_identity_and_label_crosswalk_pending",
+      "rights_status": "zenodo_cc_by_4_0_record_verified_upstream_component_rights_review_pending",
+      "cohort_eligible": false,
+      "notes": "The pinned Zenodo record 20057104 version 1.1.2 was downloaded and independently verified: training_set.parquet is 436,156,804 bytes, MD5 d310d280134cd3f09e4ceab9799bf3a9 and SHA-256 f4b6f9468123df1929672f8bc3d83192a150f2d16623ea5f0ced6df1cbfc5bbf. The file has 170,632 rows, 247 columns, 53 numeric label fields, 170,632 unique ztf_id values and 80,074 unique obj_id groups. 61,445 obj_id groups have multiple light-curve rows (maximum 12); labels are constant within each obj_id group. At object level, 79,925 groups have at least one score >0.5, 56,682 have multiple scores >0.5, and 149 have none. The variable/non-variable scores are not exact complements for 237 groups. The paper-reported 85,136 source-object count differs from the 80,074 unique obj_id groups in the pinned file; reconcile the identifier definition or release difference before cohort approval. No split-membership field or per-assertion provenance field was found. Public SCoPe training code at commit 635412f5fb33394f8534a2821ba85721f6845f0f uses row-index train_test_split without obj_id grouping. Under an 81/9/10 row allocation, the measured group-size distribution gives an expected 23,525.439 groups (29.38% of all obj_id groups) spanning partitions; this is an expectation, not observed membership. Do not use the publisher split for independent evaluation. AllWISE has 4,958 shared external IDs spanning 16,133 obj_id groups (maximum 124); do not use AllWISE for automatic group merging. Gaia EDR3 and PS1 have 5 and 6 shared IDs respectively, each involving at most two obj_id groups; treat them as candidate links only. The source remains a supplementary weak-label candidate, not independent astrophysical truth. Keep cohort_eligible=false.",
+      "references": [
+        "https://doi.org/10.3847/1538-4365/ad33c6",
+        "https://doi.org/10.5281/zenodo.8410825",
+        "https://zenodo.org/records/20057104"
+      ],
+      "independent_evaluation_eligible": false,
+      "file_audit": {
+        "zenodo_record": "20057104",
+        "version": "1.1.2",
+        "retrieved_at_utc": "2026-12-20T09:52:33.008472+00:00",
+        "bytes": 436156804,
+        "md5": "d310d280134cd3f09e4ceab9799bf3a9",
+        "sha256": "f4b6f9468123df1929672f8bc3d83192a150f2d16623ea5f0ced6df1cbfc5bbf",
+        "rows": 170632,
+        "columns": 247,
+        "label_fields": 53,
+        "unique_ztf_id": 170632,
+        "unique_obj_id": 80074,
+        "obj_id_groups_with_multiple_rows": 61445,
+        "max_rows_per_obj_id": 12,
+        "labels_constant_within_obj_id": true,
+        "objects_any_score_gt_0_5": 79925,
+        "objects_multiple_scores_gt_0_5": 56682,
+        "objects_no_score_gt_0_5": 149,
+        "variable_nonvariable_noncomplementary_groups": 237,
+        "paper_reported_source_objects": 85136,
+        "unresolved_source_count_difference": 5062,
+        "published_split": {
+          "method": "row-index train_test_split; no obj_id grouping",
+          "expected_groups_spanning_partitions": 23525.439,
+          "expected_fraction_all_obj_id_groups": 0.293796,
+          "status": "EXPECTED_NOT_OBSERVED",
+          "evaluation_eligible": false
+        },
+        "external_id_collisions": {
+          "allwise": {
+            "shared_ids": 4958,
+            "obj_id_groups": 16133,
+            "max_obj_ids_per_id": 124,
+            "automatic_grouping_allowed": false
+          },
+          "gaia_edr3": {
+            "shared_ids": 5,
+            "max_obj_ids_per_id": 2,
+            "automatic_grouping_allowed": false
+          },
+          "ps1_dr1": {
+            "shared_ids": 6,
+            "max_obj_ids_per_id": 2,
+            "automatic_grouping_allowed": false
+          }
+        },
+        "missing_evidence": [
+          "per-assertion provenance",
+          "published split membership",
+          "reviewed source-to-project taxonomy crosswalk",
+          "reconciliation of 85,136 paper-reported sources with 80,074 obj_id groups",
+          "cross-source identity and group-safe split manifest"
+        ],
+        "training_approval": "NOT_GRANTED",
+        "independent_evaluation_approval": "NOT_GRANTED"
+      }
+    },
+    {
+      "id": "leaves_dr1",
+      "name": "LEAVES DR1",
+      "role": [
+        "cross_survey_variable_star_candidate"
+      ],
+      "label_status": "catalogue_derived_labels",
+      "scientific_status": "content_audit_exists_reconciliation_required",
+      "rights_status": "pending_upstream_component_review",
+      "cohort_eligible": false,
+      "notes": "NADC displays CC BY 4.0. Project audit found 81 cross-band conflicts, 409 unparseable identifiers and a 30-row discrepancy. Gaia-derived component has separate CC BY-NC 3.0 IGO concerns. Rehash official current files; no raw-DR24 equivalence.",
+      "references": [
+        "https://nadc.china-vo.org/res/r100962/?lang=en",
+        "https://doi.org/10.3847/1538-4365/ad785b"
+      ]
+    },
+    {
+      "id": "star_embed_ztf_40k",
+      "name": "StarEmbed ZTF_40k",
+      "role": [
+        "deferred_future_candidate_not_active_preview6"
+      ],
+      "label_status": "catalogue_derived_labels",
+      "scientific_status": "deferred_outside_active_preview6_scope",
+      "rights_status": "upstream_catalina_rights_pending",
+      "cohort_eligible": false,
+      "notes": "PR #338 records the Project Owner's scope reset excluding StarEmbed from active Preview 6 work. Do not acquire or extend this source without a new explicit owner decision. Historical raw duplicate/cross-split IDs, DR14/DR23 lineage discrepancy and upstream Catalina rights remain unresolved.",
+      "references": [
+        "https://huggingface.co/datasets/StarEmbed/ZTF_40k",
+        "https://arxiv.org/abs/2510.06200"
+      ]
+    },
+    {
+      "id": "gaia_dr3_variability",
+      "name": "Gaia DR3 variability tables",
+      "role": [
+        "leaves_component_rights_reference_only"
+      ],
+      "label_status": "automated_catalogue_classification",
+      "scientific_status": "component_rights_review_for_leaves_only",
+      "rights_status": "noncommercial_restriction_seen_verify_exact_product_terms",
+      "cohort_eligible": false,
+      "notes": "Do not start a separate Gaia DR3 catalogue sweep under the active Preview 6 plan. Review the Gaia-derived LEAVES component's CC BY-NC 3.0 IGO terms separately; automated classifier outputs are not independent spectroscopic truth.",
+      "references": [
+        "https://gea.esac.esa.int/archive/documentation/GDR3/Data_analysis/chap_cu7var/sec_cu7var_cls/",
+        "https://gaia.aip.de/metadata/gaiadr3/vari_classifier_class_definition/"
+      ]
+    },
+    {
+      "id": "ogle_ocvs",
+      "name": "OGLE Collection of Variable Stars",
+      "role": [
+        "deferred_future_external_validation_candidate"
+      ],
+      "label_status": "catalogue_curated_labels",
+      "scientific_status": "deferred_outside_active_preview6_scope",
+      "rights_status": "exact_release_terms_pending",
+      "cohort_eligible": false,
+      "notes": "Portfolio inventory only. No active Preview 6 acquisition or qualification is authorized. Reopen only after an explicit owner scope decision and exact release, identifier, selection and rights review.",
+      "references": [
+        "https://ogledb.astrouw.edu.pl/~ogle/OCVS/index.php"
+      ]
+    },
+    {
+      "id": "asas_sn_variables",
+      "name": "ASAS-SN Variable Stars Database",
+      "role": [
+        "leaves_component_provenance_only"
+      ],
+      "label_status": "mixed_literature_and_automated_labels",
+      "scientific_status": "component_provenance_review_for_leaves_only",
+      "rights_status": "exact_catalogue_terms_pending",
+      "cohort_eligible": false,
+      "notes": "Use only to trace the ASAS-SN component already present in LEAVES. No separate ASAS-SN catalogue acquisition is authorized under this plan. Preserve the existing LEAVES label conflicts and exclusions.",
+      "references": [
+        "https://asas-sn.osu.edu/variables"
+      ]
+    },
+    {
+      "id": "tns_public_objects",
+      "name": "Transient Name Server public objects",
+      "role": [
+        "deferred_future_transient_reference_candidate"
+      ],
+      "label_status": "classification_reports_to_audit",
+      "scientific_status": "deferred_outside_active_preview6_scope",
+      "rights_status": "staged_file_and_reuse_terms_pending",
+      "cohort_eligible": false,
+      "notes": "PR #338 records the Project Owner's scope reset excluding TNS from active Preview 6 work. Do not acquire or qualify TNS records without a new explicit owner decision.",
+      "references": [
+        "https://www.wis-tns.org/"
+      ]
+    },
+    {
+      "id": "alerce_reference",
+      "name": "ALeRCE",
+      "role": [
+        "weak_label_reference_system"
+      ],
+      "label_status": "broker_classifier_output",
+      "scientific_status": "reference_only",
+      "rights_status": "service_terms_and_export_rights_pending",
+      "cohort_eligible": false,
+      "notes": "Keep as weak/reference system. Never promote broker predictions to independent astrophysical ground truth.",
+      "references": [
+        "https://alerce.online/",
+        "https://science.alerce.online/services/accessing-data-tap/"
+      ]
+    },
+    {
+      "id": "btsbot_broker_outputs",
+      "name": "BTSbot and other broker/model outputs",
+      "role": [
+        "deferred_future_weak_reference_only"
+      ],
+      "label_status": "model_or_broker_prediction",
+      "scientific_status": "deferred_outside_active_preview6_scope",
+      "rights_status": "not_reviewed",
+      "cohort_eligible": false,
+      "notes": "Not part of active Preview 6 source acquisition. A broker score is not a class label or independent ground truth.",
+      "references": [
+        "https://doi.org/10.3847/1538-4357/ad5666",
+        "https://doi.org/10.5281/zenodo.10839691"
+      ]
+    },
+    {
+      "id": "bts_spectroscopic_sample",
+      "name": "ZTF Bright Transient Survey / Zenodo 21628415 candidate",
+      "role": [
+        "deferred_future_transient_reference_candidate"
+      ],
+      "label_status": "mixed_spectroscopic_and_catalogue_derived_labels",
+      "scientific_status": "deferred_outside_active_preview6_scope",
+      "rights_status": "data_file_terms_not_verified",
+      "cohort_eligible": false,
+      "notes": "PR #338 records the Project Owner's scope reset excluding BTS from active Preview 6 work. Do not acquire or qualify this source without a new explicit owner decision. Historical file-rights and label-lineage questions remain unresolved.",
+      "references": [
+        "https://zenodo.org/records/21628415",
+        "https://sites.astro.caltech.edu/ztf/bts/bts.php",
+        "https://www.wis-tns.org/"
+      ]
+    }
+  ],
+  "hard_rules": [
+    "No source is currently cohort_eligible.",
+    "No source is approved for commercial training by this registry.",
+    "Never flatten source assertions into one label without retaining provenance.",
+    "Never majority-vote across dependent sources.",
+    "Keep physical-object groups intact across all splits.",
+    "Keep training, calibration and independent evaluation disjoint.",
+    "Do not change the frozen 15-class taxonomy in this work.",
+    "CPVS reconstruction is out of Preview 6 scope.",
+    "Do not use the SCoPe publisher row-level split for independent evaluation; construct and verify a physical-source-group split."
+  ]
+}

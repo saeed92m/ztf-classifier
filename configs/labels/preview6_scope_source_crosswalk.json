@@ -1,0 +1,681 @@
+{
+  "schema_version": "1.0",
+  "crosswalk_id": "preview6_scope_source_crosswalk",
+  "crosswalk_version": "0.1.0",
+  "generated_at": "2026-12-20",
+  "status": "DRAFT_NEEDS_ASTROPHYSICS_REVIEW",
+  "source": {
+    "source_id": "scope_ztf_source_classification",
+    "dataset_version": "Zenodo 20057104 v1.1.2",
+    "taxonomy_version": "SCoPe taxonomy 1.1.1",
+    "taxonomy_reference": "https://github.com/scope-ml/scope-ml/blob/635412f5fb33394f8534a2821ba85721f6845f0f/tools/scope_taxonomy.yaml",
+    "paper_doi": "10.3847/1538-4365/ad33c6",
+    "source_code_commit": "635412f5fb33394f8534a2821ba85721f6845f0f"
+  },
+  "target": {
+    "taxonomy_id": "final_feature_set_v0.2_taxonomy",
+    "baseline": "v0.2.0",
+    "immutable": true,
+    "class_order": [
+      "SNIa",
+      "SNIbc",
+      "SNII",
+      "SLSN",
+      "QSO",
+      "AGN",
+      "Blazar",
+      "CV/Nova",
+      "YSO",
+      "LPV",
+      "E",
+      "DSCT",
+      "RRL",
+      "CEP",
+      "Periodic-Other"
+    ]
+  },
+  "mapping_policy": [
+    "Preserve the exact source label and numeric score.",
+    "Do not interpret every numeric score as a calibrated probability or independent expert confidence.",
+    "Only intrinsic/ontological labels may map directly to astrophysical target classes.",
+    "Phenomenological labels remain auxiliary evidence unless a separately approved adjudication rule supports a target class.",
+    "Do not map generic periodicity to Periodic-Other.",
+    "Do not map AGN to QSO or Blazar without explicit subtype evidence.",
+    "CV maps only to the CV portion of CV/Nova; Nova is not covered.",
+    "E coverage is limited to specific intrinsic eclipsing-binary subtypes; generic eclipsing/EA/EB/EW phenom labels are not direct target labels.",
+    "Never flatten multiple source labels into a single exclusive class without a documented adjudication rule."
+  ],
+  "coverage_summary": {
+    "candidate_supported_target_classes": [
+      "AGN",
+      "CV/Nova",
+      "YSO",
+      "LPV",
+      "E",
+      "DSCT",
+      "RRL",
+      "CEP"
+    ],
+    "partial_target_classes": [
+      "CV/Nova",
+      "E"
+    ],
+    "unsupported_target_classes": [
+      "SNIa",
+      "SNIbc",
+      "SNII",
+      "SLSN",
+      "QSO",
+      "Blazar",
+      "Periodic-Other"
+    ],
+    "note": "Candidate semantic coverage only. No target class is approved for training by this draft crosswalk."
+  },
+  "source_label_count": 53,
+  "entries": [
+    {
+      "source_label": "AGN",
+      "source_taxonomy_branch": "intrinsic",
+      "target_classes": [
+        "AGN"
+      ],
+      "mapping_status": "EXACT",
+      "mapping_rationale": "SCoPe defines AGN as an active galactic nucleus; direct target match.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "BL Her",
+      "source_taxonomy_branch": "intrinsic",
+      "target_classes": [
+        "CEP"
+      ],
+      "mapping_status": "NARROWER_THAN_TARGET",
+      "mapping_rationale": "BL Her is a Population II Cepheid subtype; preserve subtype provenance.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "Beta Lyr",
+      "source_taxonomy_branch": "intrinsic",
+      "target_classes": [
+        "E"
+      ],
+      "mapping_status": "NARROWER_THAN_TARGET",
+      "mapping_rationale": "Beta Lyrae binary is a specific eclipsing-binary subtype; only supports part of target E.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "CV",
+      "source_taxonomy_branch": "intrinsic",
+      "target_classes": [
+        "CV/Nova"
+      ],
+      "mapping_status": "NARROWER_THAN_TARGET",
+      "mapping_rationale": "Cataclysmic variables cover only the CV part of CV/Nova; this label does not cover novae.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "Cepheid",
+      "source_taxonomy_branch": "intrinsic",
+      "target_classes": [
+        "CEP"
+      ],
+      "mapping_status": "EXACT",
+      "mapping_rationale": "Direct Cepheid source-class match.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "Cepheid type-II",
+      "source_taxonomy_branch": "intrinsic",
+      "target_classes": [
+        "CEP"
+      ],
+      "mapping_status": "NARROWER_THAN_TARGET",
+      "mapping_rationale": "Population II Cepheid subtype; preserve subtype provenance.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "Delta Scu",
+      "source_taxonomy_branch": "intrinsic",
+      "target_classes": [
+        "DSCT"
+      ],
+      "mapping_status": "EXACT",
+      "mapping_rationale": "Direct Delta Scuti source-class match.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "EA",
+      "source_taxonomy_branch": "phenomenological",
+      "target_classes": [
+        "E"
+      ],
+      "mapping_status": "AMBIGUOUS",
+      "mapping_rationale": "EA describes eclipsing light-curve morphology, not an independently established physical source class; auxiliary evidence only.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "EB",
+      "source_taxonomy_branch": "phenomenological",
+      "target_classes": [
+        "E"
+      ],
+      "mapping_status": "AMBIGUOUS",
+      "mapping_rationale": "EB describes eclipsing light-curve morphology, not an independently established physical source class; auxiliary evidence only.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "EW",
+      "source_taxonomy_branch": "phenomenological",
+      "target_classes": [
+        "E"
+      ],
+      "mapping_status": "AMBIGUOUS",
+      "mapping_rationale": "EW describes eclipsing light-curve morphology, not an independently established physical source class; auxiliary evidence only.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "F",
+      "source_taxonomy_branch": "intrinsic",
+      "target_classes": [
+        "CEP"
+      ],
+      "mapping_status": "NARROWER_THAN_TARGET",
+      "mapping_rationale": "Cepheid pulsation-mode label; retain as subtype/mode evidence, not a separate project class.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "LPV",
+      "source_taxonomy_branch": "intrinsic",
+      "target_classes": [
+        "LPV"
+      ],
+      "mapping_status": "EXACT",
+      "mapping_rationale": "Direct long-period-variable source-class match.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "Mira",
+      "source_taxonomy_branch": "intrinsic",
+      "target_classes": [
+        "LPV"
+      ],
+      "mapping_status": "NARROWER_THAN_TARGET",
+      "mapping_rationale": "Mira is a subtype of long-period variable.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "O",
+      "source_taxonomy_branch": "intrinsic",
+      "target_classes": [
+        "CEP"
+      ],
+      "mapping_status": "NARROWER_THAN_TARGET",
+      "mapping_rationale": "Cepheid pulsation-mode label; retain as subtype/mode evidence, not a separate project class.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "OSARG",
+      "source_taxonomy_branch": "intrinsic",
+      "target_classes": [
+        "LPV"
+      ],
+      "mapping_status": "NARROWER_THAN_TARGET",
+      "mapping_rationale": "OGLE small-amplitude red-giant variable subtype; map only to LPV with subtype retained.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "RR Lyrae",
+      "source_taxonomy_branch": "intrinsic",
+      "target_classes": [
+        "RRL"
+      ],
+      "mapping_status": "EXACT",
+      "mapping_rationale": "Direct RR Lyrae source-class match.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "RR Lyrae Blazhko",
+      "source_taxonomy_branch": "intrinsic",
+      "target_classes": [
+        "RRL"
+      ],
+      "mapping_status": "NARROWER_THAN_TARGET",
+      "mapping_rationale": "RR Lyrae subtype/phenomenon; retain subtype provenance.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "RR Lyrae ab",
+      "source_taxonomy_branch": "intrinsic",
+      "target_classes": [
+        "RRL"
+      ],
+      "mapping_status": "NARROWER_THAN_TARGET",
+      "mapping_rationale": "RR Lyrae subtype; retain subtype provenance.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "RR Lyrae c",
+      "source_taxonomy_branch": "intrinsic",
+      "target_classes": [
+        "RRL"
+      ],
+      "mapping_status": "NARROWER_THAN_TARGET",
+      "mapping_rationale": "RR Lyrae subtype; retain subtype provenance.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "RR Lyrae d",
+      "source_taxonomy_branch": "intrinsic",
+      "target_classes": [
+        "RRL"
+      ],
+      "mapping_status": "NARROWER_THAN_TARGET",
+      "mapping_rationale": "RR Lyrae subtype; retain subtype provenance.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "RS CVn",
+      "source_taxonomy_branch": "intrinsic",
+      "target_classes": [],
+      "mapping_status": "UNMAPPED",
+      "mapping_rationale": "Active binary class; not every RS CVn system is an eclipsing binary, so it cannot be mapped to E.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "RV Tau",
+      "source_taxonomy_branch": "intrinsic",
+      "target_classes": [
+        "CEP"
+      ],
+      "mapping_status": "NARROWER_THAN_TARGET",
+      "mapping_rationale": "SCoPe taxonomy places RV Tau under Population II Cepheids; retain subtype provenance.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "Redback pulsar",
+      "source_taxonomy_branch": "intrinsic",
+      "target_classes": [],
+      "mapping_status": "UNMAPPED",
+      "mapping_rationale": "Compact-binary/pulsar subtype has no direct class in the frozen 15-class taxonomy.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "SRV",
+      "source_taxonomy_branch": "intrinsic",
+      "target_classes": [
+        "LPV"
+      ],
+      "mapping_status": "NARROWER_THAN_TARGET",
+      "mapping_rationale": "Semi-regular variable subtype of LPV.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "W UMa",
+      "source_taxonomy_branch": "intrinsic",
+      "target_classes": [
+        "E"
+      ],
+      "mapping_status": "NARROWER_THAN_TARGET",
+      "mapping_rationale": "W UMa contact binary is a specific eclipsing-binary subtype; retain subtype provenance.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "W Virginis",
+      "source_taxonomy_branch": "intrinsic",
+      "target_classes": [
+        "CEP"
+      ],
+      "mapping_status": "NARROWER_THAN_TARGET",
+      "mapping_rationale": "Population II Cepheid subtype; retain subtype provenance.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "YSO",
+      "source_taxonomy_branch": "intrinsic",
+      "target_classes": [
+        "YSO"
+      ],
+      "mapping_status": "EXACT",
+      "mapping_rationale": "Direct young stellar object source-class match.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "binary star",
+      "source_taxonomy_branch": "intrinsic",
+      "target_classes": [],
+      "mapping_status": "UNMAPPED",
+      "mapping_rationale": "Too broad to map to E; includes systems that are not eclipsing.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "blend",
+      "source_taxonomy_branch": "phenomenological",
+      "target_classes": [],
+      "mapping_status": "UNMAPPED",
+      "mapping_rationale": "Blend/contamination flag, not an astrophysical class.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "bogus",
+      "source_taxonomy_branch": "phenomenological",
+      "target_classes": [],
+      "mapping_status": "UNMAPPED",
+      "mapping_rationale": "Data-quality/false-variability flag, not an astrophysical class.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "bright star",
+      "source_taxonomy_branch": "phenomenological",
+      "target_classes": [],
+      "mapping_status": "UNMAPPED",
+      "mapping_rationale": "Source/photometry flag, not an astrophysical class.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "ccd artifact",
+      "source_taxonomy_branch": "phenomenological",
+      "target_classes": [],
+      "mapping_status": "UNMAPPED",
+      "mapping_rationale": "Instrumental artifact flag, not an astrophysical class.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "compact binary",
+      "source_taxonomy_branch": "intrinsic",
+      "target_classes": [],
+      "mapping_status": "UNMAPPED",
+      "mapping_rationale": "Broad parent category; insufficient to distinguish E, CV/Nova or another target class.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "detached eclipsing MS-MS",
+      "source_taxonomy_branch": "intrinsic",
+      "target_classes": [
+        "E"
+      ],
+      "mapping_status": "NARROWER_THAN_TARGET",
+      "mapping_rationale": "Specific detached eclipsing main-sequence binary subtype.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "dipping",
+      "source_taxonomy_branch": "phenomenological",
+      "target_classes": [],
+      "mapping_status": "UNMAPPED",
+      "mapping_rationale": "Light-curve morphology flag, not a physical source class.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "double period",
+      "source_taxonomy_branch": "phenomenological",
+      "target_classes": [],
+      "mapping_status": "UNMAPPED",
+      "mapping_rationale": "Period/alias diagnostic, not an astrophysical class.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "eclipsing",
+      "source_taxonomy_branch": "phenomenological",
+      "target_classes": [
+        "E"
+      ],
+      "mapping_status": "AMBIGUOUS",
+      "mapping_rationale": "Eclipsing morphology alone does not establish an eclipsing-binary source classification; auxiliary evidence only.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "eclipsing WD+dM (NN Ser)",
+      "source_taxonomy_branch": "intrinsic",
+      "target_classes": [
+        "E"
+      ],
+      "mapping_status": "NARROWER_THAN_TARGET",
+      "mapping_rationale": "Specific eclipsing white-dwarf plus M-dwarf binary subtype.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "eclipsing sdB+dM (HW Vir)",
+      "source_taxonomy_branch": "intrinsic",
+      "target_classes": [
+        "E"
+      ],
+      "mapping_status": "NARROWER_THAN_TARGET",
+      "mapping_rationale": "Specific eclipsing subdwarf-B plus M-dwarf binary subtype.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "ellipsoidal",
+      "source_taxonomy_branch": "phenomenological",
+      "target_classes": [],
+      "mapping_status": "UNMAPPED",
+      "mapping_rationale": "Photometric morphology; does not by itself establish target E.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "extended",
+      "source_taxonomy_branch": "phenomenological",
+      "target_classes": [],
+      "mapping_status": "UNMAPPED",
+      "mapping_rationale": "Source morphology/contamination flag, not an astrophysical class.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "flaring",
+      "source_taxonomy_branch": "phenomenological",
+      "target_classes": [],
+      "mapping_status": "UNMAPPED",
+      "mapping_rationale": "Light-curve behaviour, not a physical source class.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "half period",
+      "source_taxonomy_branch": "phenomenological",
+      "target_classes": [],
+      "mapping_status": "UNMAPPED",
+      "mapping_rationale": "Period/alias diagnostic, not an astrophysical class.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "irregular",
+      "source_taxonomy_branch": "phenomenological",
+      "target_classes": [],
+      "mapping_status": "UNMAPPED",
+      "mapping_rationale": "Light-curve morphology, not a physical source class.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "long timescale",
+      "source_taxonomy_branch": "phenomenological",
+      "target_classes": [],
+      "mapping_status": "UNMAPPED",
+      "mapping_rationale": "Light-curve timescale descriptor, not a physical source class.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "multi periodic",
+      "source_taxonomy_branch": "phenomenological",
+      "target_classes": [],
+      "mapping_status": "UNMAPPED",
+      "mapping_rationale": "Light-curve property, not a physical source class.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "non-variable",
+      "source_taxonomy_branch": "phenomenological",
+      "target_classes": [],
+      "mapping_status": "UNMAPPED",
+      "mapping_rationale": "Negative/variability-control assertion, not one of the frozen astrophysical classes.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "periodic",
+      "source_taxonomy_branch": "phenomenological",
+      "target_classes": [],
+      "mapping_status": "UNMAPPED",
+      "mapping_rationale": "Generic periodicity is not sufficient for Periodic-Other.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "pulsator",
+      "source_taxonomy_branch": "intrinsic",
+      "target_classes": [],
+      "mapping_status": "UNMAPPED",
+      "mapping_rationale": "Broad parent category spanning several target classes; do not map to one class.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "sawtooth",
+      "source_taxonomy_branch": "phenomenological",
+      "target_classes": [],
+      "mapping_status": "UNMAPPED",
+      "mapping_rationale": "Light-curve morphology, not a physical source class.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "sinusoidal",
+      "source_taxonomy_branch": "phenomenological",
+      "target_classes": [],
+      "mapping_status": "UNMAPPED",
+      "mapping_rationale": "Light-curve morphology, not a physical source class.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "variable",
+      "source_taxonomy_branch": "phenomenological",
+      "target_classes": [],
+      "mapping_status": "UNMAPPED",
+      "mapping_rationale": "Generic variability assertion, not a physical source class.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    },
+    {
+      "source_label": "wrong period",
+      "source_taxonomy_branch": "phenomenological",
+      "target_classes": [],
+      "mapping_status": "UNMAPPED",
+      "mapping_rationale": "Data/period-quality flag, not an astrophysical class.",
+      "preserve_original_score": true,
+      "use_as_project_target": false,
+      "requires_astrophysics_review": true
+    }
+  ],
+  "gates": {
+    "per_assertion_provenance": "NOT_AVAILABLE_IN_PINNED_FILE",
+    "publisher_split": "NOT_GROUP_SAFE_FOR_INDEPENDENT_EVALUATION",
+    "project_group_safe_split": "NOT_CREATED",
+    "source_count_reconciliation": "OPEN_85136_PAPER_VS_80074_OBJ_ID_GROUPS",
+    "rights_review": "PARTIAL_CC_BY_4_0_RECORD_VERIFIED_UPSTREAM_COMPONENTS_PENDING",
+    "training_approval": "NOT_GRANTED",
+    "independent_evaluation_approval": "NOT_GRANTED"
+  },
+  "limitations": [
+    "SCoPe file-level audit found 80,074 unique obj_id groups and 170,632 light-curve rows.",
+    "Paper-reported source-object count is 85,136; reconcile the 5,062 difference before cohort approval.",
+    "The Parquet file has no per-assertion provenance field.",
+    "The public SCoPe training split is row-index based and does not group by obj_id.",
+    "The crosswalk is a draft and requires astrophysics review before any mapped label is used for training."
+  ]
+}
