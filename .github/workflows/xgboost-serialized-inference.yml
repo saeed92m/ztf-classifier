@@ -43,11 +43,15 @@ jobs:
           python -m pip check
       - name: Train the five frozen folds once and export JSON models
         run: python scripts/diagnose_xgboost_serialized_inference.py export --output xgb-transfer
+      - name: Train exact-method diagnostic models without changing the frozen baseline
+        run: python scripts/diagnose_xgboost_serialized_inference.py export --tree-method exact --output xgb-transfer-exact
       - name: Upload immutable Linux-trained model and validation matrices
         uses: actions/upload-artifact@v6
         with:
           name: xgb-linux-trained-transfer-${{ github.run_id }}
-          path: xgb-transfer/
+          path: |
+            xgb-transfer/
+            xgb-transfer-exact/
           if-no-files-found: error
           retention-days: 30
 
@@ -86,11 +90,15 @@ jobs:
           path: xgb-transfer
       - name: Verify model digests and predict without retraining
         run: python scripts/diagnose_xgboost_serialized_inference.py verify --artifact xgb-transfer --report xgb-inference-report.json
+      - name: Verify exact-method diagnostic models without retraining
+        run: python scripts/diagnose_xgboost_serialized_inference.py verify --artifact xgb-transfer-exact --report xgb-inference-exact-report.json
       - name: Upload platform inference evidence
         if: always()
         uses: actions/upload-artifact@v6
         with:
           name: xgb-inference-${{ matrix.os }}-${{ github.run_id }}
-          path: xgb-inference-report.json
+          path: |
+            xgb-inference-report.json
+            xgb-inference-exact-report.json
           if-no-files-found: warn
           retention-days: 30
