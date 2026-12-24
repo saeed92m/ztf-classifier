@@ -67,9 +67,7 @@ def test_build_captures_expected_provenance():
     assert provenance.dependencies["ztf-classifier"] == "1.0.1"
     assert provenance.dependencies["numpy"] == "2.4.6"
     lock_name = (
-        "requirements-windows-desktop.lock"
-        if os.name == "nt"
-        else "requirements.lock"
+        "requirements-windows-desktop.lock" if os.name == "nt" else "requirements.lock"
     )
     lock_path = PROJECT_ROOT / lock_name
     locked_pandas = next(
