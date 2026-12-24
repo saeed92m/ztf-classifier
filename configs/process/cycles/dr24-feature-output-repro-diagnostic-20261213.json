@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "dr24-feature-output-repro-diagnostic-20261213",
+  "objective": "Determine whether the OID1 canonical feature-output hash discrepancy is caused by Astropy version, Python/platform, or another numerical/runtime difference by recomputing the same pinned DR24 payloads under controlled environments.",
+  "scope": "Issue #407, bounded two-OID DR24 feature-output reproducibility diagnostic only",
+  "previous_knowledge_consumed": [
+    "Issue #407 records OID1 hash values 48a422... (Owner Preview 6) and ca18ce... (Linux live smoke) for the same source payload and input observation hashes.",
+    "OID2 feature-output hash f17ed435... matches in both historical reports and is a control.",
+    "The Linux live-smoke lock uses Python 3.11.16, Astropy 8.0.1, NumPy 2.4.6 and SciPy 1.17.1.",
+    "The Windows Preview 6 lock uses Python 3.11.9, Astropy 8.0.3, NumPy 2.4.6 and SciPy 1.17.1.",
+    "The canonical feature-output hash covers the ordered feature values, parameters, schema version, input hash and feature-order hash."
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "diagnostics/dr24-feature-output-repro-20261213",
+    "revision": "57802a32b3390d39984fd112013b6ef8b0e63fbf",
+    "base_revision": "57802a32b3390d39984fd112013b6ef8b0e63fbf",
+    "scientific_baseline": "v0.2.0 preserved; no model, dataset, feature calculation, QC policy, class order, or schema changes",
+    "acceptance_profile": "FULL_WORKSHEET_DEMONSTRATOR",
+    "production_data_mutation": false,
+    "paid_resource_use": false
+  },
+  "expected_improvement": [
+    "Recompute two fixed DR24 OIDs only when the source payload hashes match the historical payload hashes.",
+    "Record full-precision feature values, source/input/feature-order/output hashes and exact runtime versions.",
+    "Compare Linux and Windows runtimes and Astropy 8.0.1 versus 8.0.3 while holding NumPy, pandas, SciPy and IERS data constant.",
+    "Provide evidence to identify the exact fields responsible for the OID1 hash drift."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The diagnostic has not yet run; no root cause or numerical equivalence result is claimed."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "A bounded hosted diagnostic does not measure product reliability."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "No WKS item is accepted by this diagnostic."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "This is a runtime reproducibility investigation, not astrophysical validation."
+      }
+    },
+    "trade_off": "Use five small public GitHub Actions jobs and only two fixed OID retrievals per job. No bulk acquisition or paid compute is used."
+  },
+  "validation": {
+    "status": "PASS",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Linux Python 3.11.16 with Astropy 8.0.1 and 8.0.3 reproduced identical output hashes for both OIDs.",
+      "Windows Python 3.11.9 with Astropy 8.0.1 and 8.0.3 reproduced identical output hashes for both OIDs.",
+      "Linux Ubuntu 22.04 Python 3.11.9 and Windows Python 3.11.9 with Astropy 8.0.3, NumPy 2.4.6, pandas 2.3.3, SciPy 1.17.1, Astropy IERS data 0.2026.11.23.0.35.53, LSDB 0.10.4, HATS 0.10.4 and s3fs 2026.9.0 reproduced the same source/input hashes but different feature-output hashes.",
+      "The same-Python-version comparison reproduces a Windows/Linux platform-runtime difference with identical numerical and source-access package versions.",
+      "Linux reported AMD EPYC 9V45 96-Core Processor. Windows runs reported AMD Family 25 Model 17 and Intel Family 6 Model 207; both Windows processor families produced identical hashes.",
+      "Full-precision comparison found exactly four differing feature values: g_ls_best_power, g_ls_fap, r_ls_best_power and r_ls_fap. All other feature values match.",
+      "The absolute differences are: g power 1.1102230246251565e-16; g FAP 2.0540548970916783e-20; r power 2.4424906541753444e-15; r FAP 5.050558686161087e-30.",
+      "Astropy version and Python version do not explain the hash difference within either OS.",
+      "The owner report OID1 hash matches the Windows result; its OID2 hash matches the Linux result. The original owner reports do not record runtime provenance."
+    ],
+    "blocker": "The platform-runtime difference is reproducible and CPU model alone is less likely because two different Windows processor families produced identical hashes. The exact low-level source (OS math libraries versus other runner/runtime details) is not isolated. The original owner OID2 report's execution environment remains unknown."
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The exact feature-output hash changes between the tested Windows and Linux runtime environments because Lomb–Scargle best-power and FAP values differ at floating-point precision scale.",
+      "The same-Python-version comparison uses identical numerical and source-access package versions, so Python and package versions alone do not explain the difference.",
+      "Two Windows processor families produced identical hashes, which reduces the likelihood that CPU model alone explains the difference. The precise OS/runtime implementation responsible has not been isolated.",
+      "The original owner report does not include sufficient runtime provenance to explain why its OID2 hash matches Linux while OID1 matches Windows."
+    ],
+    "correction": "Do not alter the numerical algorithm, round feature values, or weaken tolerances. Record the OS, processor and package versions with every output. Treat exact hashes as runtime-specific and numerical equivalence as a separate, explicitly defined comparison."
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Exact source and input hashes were reproduced across the tested Windows and Linux environments.",
+      "The cross-platform differences are confined to four Lomb–Scargle fields across the two objects: best power and FAP for each object.",
+      "The observed differences are at floating-point precision scale and do not change the reported rounded periods, powers or FAP values.",
+      "Astropy version 8.0.1 versus 8.0.3 and Python 3.11.9 versus 3.11.16 did not change results within the same OS.",
+      "Two different Windows processor families produced identical feature hashes; CPU model alone is unlikely to explain the Windows/Linux difference.",
+      "The original owner report set has incomplete provenance because its OID2 hash matches Linux while OID1 matches Windows."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "evidence": [
+      "A five-job matrix compares Linux and Windows with Astropy 8.0.1 and 8.0.3 and the Preview 6 Windows Python 3.11.9 runtime.",
+      "A same-Python-version comparison between Ubuntu 22.04 and Windows 3.11.9 reproduces platform-dependent Lomb–Scargle floating-point differences.",
+      "Full-precision feature vectors and exact source/input/output hashes are uploaded as artifacts.",
+      "The diagnostic records processor details; two Windows processor families produced identical output hashes."
+    ],
+    "open_blockers": [
+      "The original owner OID2 report's execution environment remains unrecorded.",
+      "The API/report runtime provenance implementation in PR #408 must pass exact-head CI and remain unmerged pending owner review.",
+      "No permanent cross-platform numerical-equivalence acceptance test has been added; the measured deltas are diagnostic evidence only."
+    ]
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "Do not change numerical tolerances or round feature values to force hash equality.",
+    "Do not change the feature schema or frozen v0.2.0 baseline.",
+    "Keep Issue #407 open until runtime provenance is available for future outputs and the original OID2 report provenance gap is documented.",
+    "A matching hash is a serialization result, not proof of astrophysical validity.",
+    "Exact output hashes are runtime-specific; cross-platform comparisons must use a separately declared numerical-equivalence contract.",
+    "Do not attribute the observed differences to OS alone until processor/runtime controls support that conclusion."
+  ]
+}
