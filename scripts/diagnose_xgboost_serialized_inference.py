@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+from dataclasses import asdict
 import json
 import platform
 import sys
@@ -19,6 +20,7 @@ import pandas as pd
 import xgboost as xgb
 
 from ztf_classifier.models.classes import MODEL_CLASSES
+from ztf_classifier.models.config import ModelConfig
 from ztf_classifier.models.xgboost import XGBoostTrainingEngine
 
 DATASET = Path("data/processed/features_v0.2.parquet")
@@ -62,6 +64,19 @@ def export(output: Path) -> None:
         "dataset_sha256": sha256(DATASET),
         "feature_schema_sha256": sha256(SCHEMA),
         "fold_assignments_sha256": sha256(FOLDS),
+        "fold_vector_sha256": hashlib.sha256(
+            folds.astype(np.int64).tobytes()
+        ).hexdigest(),
+        "prepared_feature_frame_sha256": hashlib.sha256(
+            pd.util.hash_pandas_object(features, index=True).to_numpy().tobytes()
+        ).hexdigest(),
+        "prepared_feature_values_sha256": hashlib.sha256(
+            features.to_numpy(dtype=np.float64).tobytes()
+        ).hexdigest(),
+        "target_vector_sha256": hashlib.sha256(
+            targets.astype(np.int64).tobytes()
+        ).hexdigest(),
+        "model_config": asdict(ModelConfig()),
         "feature_names": list(features.columns),
         "class_order": list(classes),
         "folds": {},
