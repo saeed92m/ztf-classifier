@@ -81,9 +81,9 @@ jobs:
           assert PIL.__version__ == "13.1.0+ztf.1", PIL.__version__
           print("Installed candidate:", PIL.__version__)
           PY
-          python -m pytest -q pillow/Tests/test_imagemath_lambda_eval.py -k test_binary_int32_min
+          python -m pytest -q pillow/Tests/test_imagemath_lambda_eval.py
           printf 'Pillow==13.1.0+ztf.1\n' > pillow-audit-requirements.txt
-          pip-audit -r pillow-audit-requirements.txt
+          pip-audit --no-deps -r pillow-audit-requirements.txt
 
       - name: Record wheel hash and build metadata
         shell: bash
@@ -187,9 +187,9 @@ jobs:
           assert PIL.__version__ == "13.1.0+ztf.1", PIL.__version__
           print("Installed candidate:", PIL.__version__)
           PY
-          python -m pytest -q pillow/Tests/test_imagemath_lambda_eval.py -k test_binary_int32_min
+          python -m pytest -q pillow/Tests/test_imagemath_lambda_eval.py
           printf 'Pillow==13.1.0+ztf.1\n' > pillow-audit-requirements.txt
-          pip-audit -r pillow-audit-requirements.txt
+          pip-audit --no-deps -r pillow-audit-requirements.txt
 
       - name: Record wheel hash and build metadata
         shell: bash
