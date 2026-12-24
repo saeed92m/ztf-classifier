@@ -51,34 +51,90 @@ def test_source_probe_fetch_rejects_oversized_responses(monkeypatch):
             assert limit == MAX_RESPONSE_BYTES + 1
             return b"x" * limit
 
+    class FakeOpener:
+        def open(self, *_args, **_kwargs):
+            return FakeResponse()
+
     monkeypatch.setattr(
-        source_probe, "urlopen", lambda *_args, **_kwargs: FakeResponse()
+        source_probe, "build_opener", lambda *_args, **_kwargs: FakeOpener()
     )
     with pytest.raises(ValueError, match="exceeds"):
         source_probe.fetch(PROBES["ztf_dr24_source_subset"])
 
 
-def test_source_probe_fetch_rejects_cross_host_redirects(monkeypatch):
-    class FakeResponse:
-        status = 200
+def test_source_probe_fetch_rejects_cross_host_redirect_before_following():
+    from urllib.request import Request
 
-        def __init__(self):
-            self.headers = {"Content-Type": "text/plain"}
-
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *_args):
-            return None
-
-        def geturl(self):
-            return "https://unexpected.example/data"
-
-        def read(self, _limit):
-            raise AssertionError("The response body must not be read.")
-
-    monkeypatch.setattr(
-        source_probe, "urlopen", lambda *_args, **_kwargs: FakeResponse()
-    )
+    handler = source_probe._SameHostHTTPSRedirectHandler("irsa.ipac.caltech.edu")
+    request = Request(PROBES["ztf_dr24_source_subset"])
     with pytest.raises(ValueError, match="redirect"):
-        source_probe.fetch(PROBES["ztf_dr24_source_subset"])
+        handler.redirect_request(
+            request,
+            None,
+            302,
+            "Found",
+            {},
+            "https://unexpected.example/data",
+        )
+
+
+def test_source_probe_fetch_rejects_downgrade_redirect_before_following():
+    from urllib.request import Request
+
+    handler = source_probe._SameHostHTTPSRedirectHandler("irsa.ipac.caltech.edu")
+    request = Request(PROBES["ztf_dr24_source_subset"])
+    with pytest.raises(ValueError, match="redirect"):
+        handler.redirect_request(
+            request,
+            None,
+            302,
+            "Found",
+            {},
+            "http://irsa.ipac.caltech.edu/data",
+        )
+
+
+def test_source_probe_fetch_allows_same_host_https_redirect():
+    from urllib.request import Request
+
+    handler = source_probe._SameHostHTTPSRedirectHandler("irsa.ipac.caltech.edu")
+    request = Request(PROBES["ztf_dr24_source_subset"])
+    redirected = handler.redirect_request(
+        request,
+        None,
+        302,
+        "Found",
+        {},
+        "https://irsa.ipac.caltech.edu/new-path",
+    )
+    assert redirected is not None
+    assert redirected.full_url == "https://irsa.ipac.caltech.edu/new-path"
+
+
+@pytest.mark.parametrize(
+    "target_url",
+    [
+        "https://user@irsa.ipac.caltech.edu/data",
+        "https://irsa.ipac.caltech.edu:8443/data",
+    ],
+)
+def test_source_probe_fetch_rejects_unsafe_redirect_authority(target_url):
+    from urllib.request import Request
+
+    handler = source_probe._SameHostHTTPSRedirectHandler("irsa.ipac.caltech.edu")
+    request = Request(PROBES["ztf_dr24_source_subset"])
+    with pytest.raises(ValueError, match="redirect"):
+        handler.redirect_request(request, None, 302, "Found", {}, target_url)
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://irsa.ipac.caltech.edu/data",
+        "https://user@irsa.ipac.caltech.edu/data",
+        "https://irsa.ipac.caltech.edu:8443/data",
+    ],
+)
+def test_source_probe_fetch_rejects_invalid_initial_url(url):
+    with pytest.raises(ValueError, match="configured HTTPS URL"):
+        source_probe.fetch(url)

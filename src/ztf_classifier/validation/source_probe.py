@@ -14,7 +14,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from urllib.error import URLError
 from urllib.parse import urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from ztf_classifier.validation.sources import SOURCES
 
@@ -29,20 +29,50 @@ PROBES = {
 MAX_RESPONSE_BYTES = 5 * 1024 * 1024
 
 
+class _SameHostHTTPSRedirectHandler(HTTPRedirectHandler):
+    """Allow HTTPS redirects only when they remain on the configured host."""
+
+    def __init__(self, expected_hostname: str) -> None:
+        super().__init__()
+        self.expected_hostname = expected_hostname.lower()
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        """Reject an unsafe redirect before urllib sends a request to its target."""
+        target = urlsplit(newurl)
+        if (
+            target.scheme != "https"
+            or target.hostname is None
+            or target.hostname.lower() != self.expected_hostname
+            or target.username is not None
+            or target.password is not None
+            or target.port not in {None, 443}
+        ):
+            raise ValueError("source probe redirect left the configured HTTPS host")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def fetch(url: str, timeout: int = 30) -> tuple[int, bytes, str]:
-    """Fetch a bounded response from the exact configured HTTPS host."""
+    """Fetch a bounded response and reject unsafe redirects before following them."""
     expected = urlsplit(url)
-    if expected.scheme != "https" or not expected.hostname:
+    if (
+        expected.scheme != "https"
+        or not expected.hostname
+        or expected.username is not None
+        or expected.password is not None
+        or expected.port not in {None, 443}
+    ):
         raise ValueError("source probes require a configured HTTPS URL")
 
     request = Request(
         url, headers={"User-Agent": "ztf-classifier-scientific-validation/1"}
     )
-    with urlopen(request, timeout=timeout) as response:
+    opener = build_opener(_SameHostHTTPSRedirectHandler(expected.hostname))
+    with opener.open(request, timeout=timeout) as response:
         final = urlsplit(response.geturl())
         if (
             final.scheme != "https"
-            or final.hostname != expected.hostname
+            or final.hostname is None
+            or final.hostname.lower() != expected.hostname.lower()
             or final.username is not None
             or final.password is not None
             or final.port not in {None, 443}
