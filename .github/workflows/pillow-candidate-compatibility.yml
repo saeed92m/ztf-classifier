@@ -21,7 +21,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  resolve-candidate:
+    name: Resolve matching Pillow build
+    runs-on: ubuntu-latest
+    outputs:
+      run_id: ${{ steps.find.outputs.run_id }}
+    steps:
+      - id: find
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 36); do
+            run_id="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?head_sha=${PR_HEAD_SHA}&event=pull_request&per_page=100" --jq '.workflow_runs | map(select(.name == "Pillow patched-wheel candidate" and .conclusion == "success")) | sort_by(.run_number) | last | .id // empty')"
+            if [[ -n "${run_id}" ]]; then
+              echo "run_id=${run_id}" >> "${GITHUB_OUTPUT}"
+              echo "Using matching successful Pillow build run: ${run_id}"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "No successful Pillow build found for PR head ${PR_HEAD_SHA}"
+          exit 1
+
   linux:
+    needs: resolve-candidate
     name: Linux project environment with patched Pillow
     runs-on: ubuntu-24.04
     steps:
@@ -35,7 +61,7 @@ jobs:
         uses: actions/download-artifact@v7
         with:
           name: pillow-13.1.0-ztf.1-linux-cp311
-          run-id: 51581237468
+          run-id: ${{ needs.resolve-candidate.outputs.run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: candidate-wheel
       - name: Verify wheel hash, manifest, SBOM, and provenance
@@ -44,7 +70,7 @@ jobs:
         shell: bash
         run: |
           python - <<'PY'
-          import hashlib, json, pathlib
+          import hashlib, json, os, pathlib
           root = pathlib.Path("candidate-wheel")
           manifest = json.loads((root / "build-manifest.json").read_text())
           sbom = json.loads((root / "pillow-sbom.cdx.json").read_text())
@@ -53,6 +79,7 @@ jobs:
           assert digest == manifest["sha256"], (digest, manifest["sha256"])
           assert manifest["version"] == "13.1.0+ztf.1"
           assert manifest["upstream_fix_commit"] == "f1d7ae17507a9131ee5f7599dd045a6ef4d40e08"
+          assert manifest["source_commit"] == os.environ["GITHUB_SHA"]
           assert len(sbom["components"]) == 1
           assert sbom["components"][0]["version"] == manifest["version"]
           print("Verified Linux candidate:", wheel.name, digest)
@@ -84,6 +111,7 @@ jobs:
           PY
 
   windows:
+    needs: resolve-candidate
     name: Windows project environment with patched Pillow
     runs-on: windows-latest
     steps:
@@ -97,7 +125,7 @@ jobs:
         uses: actions/download-artifact@v7
         with:
           name: pillow-13.1.0-ztf.1-windows-amd64-cp311
-          run-id: 51581237468
+          run-id: ${{ needs.resolve-candidate.outputs.run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: candidate-wheel
       - name: Verify wheel hash, manifest, SBOM, and provenance
@@ -106,7 +134,7 @@ jobs:
         shell: bash
         run: |
           python - <<'PY'
-          import hashlib, json, pathlib
+          import hashlib, json, os, pathlib
           root = pathlib.Path("candidate-wheel")
           manifest = json.loads((root / "build-manifest.json").read_text())
           sbom = json.loads((root / "pillow-sbom.cdx.json").read_text())
@@ -115,6 +143,7 @@ jobs:
           assert digest == manifest["sha256"], (digest, manifest["sha256"])
           assert manifest["version"] == "13.1.0+ztf.1"
           assert manifest["upstream_fix_commit"] == "f1d7ae17507a9131ee5f7599dd045a6ef4d40e08"
+          assert manifest["source_commit"] == os.environ["GITHUB_SHA"]
           assert len(sbom["components"]) == 1
           assert sbom["components"][0]["version"] == manifest["version"]
           print("Verified Windows candidate:", wheel.name, digest)
@@ -128,6 +157,60 @@ jobs:
           python -m pip install --force-reinstall --no-deps candidate-wheel/*.whl
           python -m pip check
           python -c "import PIL; assert PIL.__version__ == '13.1.0+ztf.1'; print(PIL.__version__)"
+      - name: Diagnose frozen OOF platform drift (non-gating)
+        shell: bash
+        run: |
+          python - <<'PY'
+          from dataclasses import replace
+          import numpy as np
+          import pandas as pd
+          from ztf_classifier.models.config import ModelConfig
+          from ztf_classifier.models.xgboost import XGBoostTrainingEngine
+
+          dataset = pd.read_parquet("data/processed/features_v0.2.parquet")
+          frozen = pd.read_parquet(
+              "reports/tables/xgboost_baseline_v0.2_oof_predictions.parquet"
+          )
+          folds = pd.read_parquet(
+              "reports/tables/stratified_cv_fold_assignments_v0.1.parquet"
+          ).sort_values("row_index")["fold"].to_numpy(dtype=int)
+          schema = "reports/tables/final_feature_set_v0.2.parquet"
+
+          def compare(label, engine):
+              result = engine.train_oof(dataset, fold_assignments=folds).predictions
+              print(f"=== {label} ===")
+              for column in (
+                  "row_index", "true_label", "true_class_index",
+                  "predicted_label", "predicted_class_index", "fold"
+              ):
+                  left = result[column].to_numpy()
+                  right = frozen[column].to_numpy()
+                  indices = np.flatnonzero(left != right)
+                  print(f"{column}: {len(indices)} mismatches; rows={indices[:30].tolist()}")
+              probability_columns = [
+                  name for name in frozen.columns if name.startswith("proba_")
+              ]
+              delta = np.abs(
+                  result[probability_columns].to_numpy(dtype=float)
+                  - frozen[probability_columns].to_numpy(dtype=float)
+              )
+              print("probability_max_abs_delta:", float(delta.max()))
+              print("probability_cells_over_1e-6:", int((delta > 1e-6).sum()))
+              print("probability_rows_over_1e-6:", np.flatnonzero((delta > 1e-6).any(axis=1)).tolist())
+
+          compare(
+              "frozen configuration",
+              XGBoostTrainingEngine(feature_schema_path=schema),
+          )
+          config = ModelConfig()
+          single_thread = replace(
+              config, xgboost=replace(config.xgboost, n_jobs=1)
+          )
+          compare(
+              "diagnostic only: n_jobs=1",
+              XGBoostTrainingEngine(config=single_thread, feature_schema_path=schema),
+          )
+          PY
       - name: Run full project test suite
         run: python -m pytest -q
       - name: Run safe CLI and import smoke tests
