@@ -107,7 +107,7 @@ jobs:
               "wheel": wheel.name,
               "sha256": digest,
               "regression_test": "Tests/test_imagemath_lambda_eval.py (26 tests)",
-              "security_audit": "pip-audit --no-deps --path pillow-audit-target; CycloneDX JSON SBOM",
+              "security_audit": "pip-audit --path pillow-audit-target; CycloneDX JSON SBOM",
           }
           pathlib.Path("wheelhouse/build-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
           print(json.dumps(manifest, indent=2))
@@ -190,8 +190,8 @@ jobs:
           PY
           python -m pytest -q pillow/Tests/test_imagemath_lambda_eval.py
           python -m pip install --no-deps --target pillow-audit-target wheelhouse/*.whl
-          pip-audit --no-deps --path pillow-audit-target
-          pip-audit --no-deps --path pillow-audit-target --format cyclonedx-json --output wheelhouse/pillow-sbom.cdx.json
+          pip-audit --path pillow-audit-target
+          pip-audit --path pillow-audit-target --format cyclonedx-json --output wheelhouse/pillow-sbom.cdx.json
 
       - name: Record wheel hash and build metadata
         shell: bash
@@ -213,7 +213,7 @@ jobs:
               "wheel": wheel.name,
               "sha256": hashlib.sha256(wheel.read_bytes()).hexdigest(),
               "regression_test": "Tests/test_imagemath_lambda_eval.py (26 tests)",
-              "security_audit": "pip-audit --no-deps --path pillow-audit-target; CycloneDX JSON SBOM",
+              "security_audit": "pip-audit --path pillow-audit-target; CycloneDX JSON SBOM",
           }
           pathlib.Path("wheelhouse/build-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
           print(json.dumps(manifest, indent=2))
