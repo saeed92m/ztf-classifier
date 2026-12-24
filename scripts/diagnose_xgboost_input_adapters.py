@@ -8,6 +8,8 @@ or production code.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import hashlib
 import json
 import re
@@ -18,6 +20,7 @@ import numpy as np
 import pandas as pd
 
 from ztf_classifier.models.classes import NUM_CLASSES, MODEL_CLASSES
+from ztf_classifier.models.config import ModelConfig
 from ztf_classifier.models.xgboost import XGBoostTrainingEngine
 
 DATASET = Path("data/processed/features_v0.2.parquet")
@@ -273,6 +276,45 @@ def main() -> None:
         ),
     }
     print(json.dumps(report, sort_keys=True, indent=2))
+
+    # Diagnostic only: determine whether the platform discrepancy is specific
+    # to XGBoost's approximate histogram builder. Never use this configuration
+    # for production training or alter the frozen v0.2 baseline.
+    exact_config = replace(
+        ModelConfig(),
+        xgboost=replace(ModelConfig().xgboost, tree_method="exact"),
+    )
+    exact_engine = XGBoostTrainingEngine(
+        config=exact_config,
+        feature_schema_path=SCHEMA,
+    )
+    exact_probabilities = _run_adapter(
+        exact_engine,
+        features,
+        target,
+        folds,
+        "numpy",
+    )
+    exact_summary = _summarize(
+        "numpy_exact_tree_method",
+        exact_probabilities,
+        frozen_probabilities,
+        frozen_labels,
+    )
+    print(
+        json.dumps(
+            {
+                "diagnostic": "xgboost_exact_tree_method",
+                "diagnostic_only": True,
+                "tree_method": "exact",
+                "production_tree_method_unchanged": "hist",
+                "model_config": repr(exact_config),
+                "against_frozen_oof": exact_summary,
+            },
+            sort_keys=True,
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":
