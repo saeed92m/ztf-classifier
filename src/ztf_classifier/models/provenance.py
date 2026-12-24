@@ -231,13 +231,17 @@ class ModelProvenanceBuilder:
             dataset_path=dataset_path.relative_to(project_root).as_posix(),
             dataset_sha256=_sha256(dataset_path),
             feature_schema_version=feature_schema_version,
-            feature_schema_path=feature_schema_path.relative_to(project_root).as_posix(),
+            feature_schema_path=(
+                feature_schema_path.relative_to(project_root).as_posix()
+            ),
             feature_schema_sha256=_sha256(feature_schema_path),
             model_config_path=model_config_path.relative_to(project_root).as_posix(),
             model_config_sha256=_sha256(model_config_path),
             calibration_method=calibration_method,
             calibration_temperature=float(calibration_temperature),
-            calibration_source_path=calibration_source_path.relative_to(project_root).as_posix(),
+            calibration_source_path=(
+                calibration_source_path.relative_to(project_root).as_posix()
+            ),
             calibration_source_sha256=_sha256(calibration_source_path),
             git_commit=git_commit,
             git_dirty=git_dirty,
