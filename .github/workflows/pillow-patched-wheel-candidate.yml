@@ -6,6 +6,12 @@ on:
       - main
     paths:
       - ".github/workflows/pillow-patched-wheel-candidate.yml"
+      - ".github/workflows/pillow-candidate-compatibility.yml"
+      - "requirements.lock"
+      - "requirements-windows-desktop.lock"
+      - "pyproject.toml"
+      - "src/**"
+      - "tests/**"
 
 permissions:
   contents: read
@@ -114,7 +120,7 @@ jobs:
         shell: bash
         run: |
           python - <<'PY'
-          import hashlib, json, pathlib, platform, subprocess
+          import hashlib, json, os, pathlib, platform, subprocess
           wheels = sorted(pathlib.Path("wheelhouse").glob("*.whl"))
           if len(wheels) != 1:
               raise SystemExit(f"Expected exactly one wheel, found {len(wheels)}")
@@ -123,6 +129,7 @@ jobs:
           manifest = {
               "package": "Pillow",
               "version": "13.1.0+ztf.1",
+              "source_commit": os.environ["GITHUB_SHA"],
               "platform": platform.platform(),
               "python": platform.python_version(),
               "upstream_repository": "https://github.com/python-pillow/Pillow",
@@ -288,7 +295,7 @@ jobs:
         shell: bash
         run: |
           python - <<'PY'
-          import hashlib, json, pathlib, platform
+          import hashlib, json, os, pathlib, platform
           wheels = sorted(pathlib.Path("wheelhouse").glob("*.whl"))
           if len(wheels) != 1:
               raise SystemExit(f"Expected exactly one wheel, found {len(wheels)}")
@@ -297,6 +304,7 @@ jobs:
           manifest = {
               "package": "Pillow",
               "version": "13.1.0+ztf.1",
+              "source_commit": os.environ["GITHUB_SHA"],
               "platform": platform.platform(),
               "python": platform.python_version(),
               "upstream_repository": "https://github.com/python-pillow/Pillow",
