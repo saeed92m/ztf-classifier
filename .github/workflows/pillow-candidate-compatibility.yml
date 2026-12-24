@@ -140,6 +140,8 @@ jobs:
           print("model_config:", ModelConfig())
           print("xgboost_build_info:", xgboost.build_info())
           print("threadpools:", threadpoolctl.threadpool_info())
+          import PIL
+          print("pillow_runtime:", PIL.__version__)
           PY
       - name: Run full project test suite
         run: python -m pytest -q
