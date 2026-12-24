@@ -1,6 +1,8 @@
 name: XGBoost serialized-model cross-platform inference diagnostic
 
 on:
+  push:
+    branches: [diagnostic/xgboost-serialized-inference]
   pull_request:
     branches: [main]
     paths:
