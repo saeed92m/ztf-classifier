@@ -1,0 +1,126 @@
+name: Pillow candidate project compatibility
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/pillow-candidate-compatibility.yml"
+      - "requirements.lock"
+      - "requirements-windows-desktop.lock"
+      - "pyproject.toml"
+      - "src/**"
+      - "tests/**"
+
+permissions:
+  contents: read
+  actions: read
+  attestations: read
+
+concurrency:
+  group: pillow-candidate-compatibility-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux project environment with patched Pillow
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11.16"
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - name: Download verified Linux candidate
+        uses: actions/download-artifact@v7
+        with:
+          name: pillow-13.1.0-ztf.1-linux-cp311
+          run-id: 51581237468
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: candidate-wheel
+      - name: Verify wheel hash, manifest, SBOM, and provenance
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib, json, pathlib
+          root = pathlib.Path("candidate-wheel")
+          manifest = json.loads((root / "build-manifest.json").read_text())
+          sbom = json.loads((root / "pillow-sbom.cdx.json").read_text())
+          wheel = root / manifest["wheel"]
+          digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
+          assert digest == manifest["sha256"], (digest, manifest["sha256"])
+          assert manifest["version"] == "13.1.0+ztf.1"
+          assert manifest["upstream_fix_commit"] == "f1d7ae17507a9131ee5f7599dd045a6ef4d40e08"
+          assert len(sbom["components"]) == 1
+          assert sbom["components"][0]["version"] == manifest["version"]
+          print("Verified Linux candidate:", wheel.name, digest)
+          PY
+          gh attestation verify candidate-wheel/*.whl --repo saeed92m/ztf-classifier
+      - name: Install locked project environment and override only Pillow
+        run: |
+          python -m pip install -r requirements.lock
+          python -m pip install -e . --no-deps
+          python -m pip install --force-reinstall --no-deps candidate-wheel/*.whl
+          python -m pip check
+          python -c "import PIL; assert PIL.__version__ == '13.1.0+ztf.1'; print(PIL.__version__)"
+      - name: Run project tests and CLI smoke tests
+        run: |
+          python -m pytest -q
+          ztf-classifier --help
+          ztf-classifier-api --help
+          ztf-classifier-worker --help
+
+  windows:
+    name: Windows project environment with patched Pillow
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11.9"
+          cache: pip
+          cache-dependency-path: requirements-windows-desktop.lock
+      - name: Download verified Windows candidate
+        uses: actions/download-artifact@v7
+        with:
+          name: pillow-13.1.0-ztf.1-windows-amd64-cp311
+          run-id: 51581237468
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: candidate-wheel
+      - name: Verify wheel hash, manifest, SBOM, and provenance
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib, json, pathlib
+          root = pathlib.Path("candidate-wheel")
+          manifest = json.loads((root / "build-manifest.json").read_text())
+          sbom = json.loads((root / "pillow-sbom.cdx.json").read_text())
+          wheel = root / manifest["wheel"]
+          digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
+          assert digest == manifest["sha256"], (digest, manifest["sha256"])
+          assert manifest["version"] == "13.1.0+ztf.1"
+          assert manifest["upstream_fix_commit"] == "f1d7ae17507a9131ee5f7599dd045a6ef4d40e08"
+          assert len(sbom["components"]) == 1
+          assert sbom["components"][0]["version"] == manifest["version"]
+          print("Verified Windows candidate:", wheel.name, digest)
+          PY
+          gh attestation verify candidate-wheel/*.whl --repo saeed92m/ztf-classifier
+      - name: Install locked Windows environment and override only Pillow
+        shell: bash
+        run: |
+          python -m pip install -r requirements-windows-desktop.lock
+          python -m pip install -e . --no-deps
+          python -m pip install --force-reinstall --no-deps candidate-wheel/*.whl
+          python -m pip check
+          python -c "import PIL; assert PIL.__version__ == '13.1.0+ztf.1'; print(PIL.__version__)"
+      - name: Run project tests and CLI smoke tests
+        shell: bash
+        run: |
+          python -m pytest -q
+          ztf-classifier --help
+          ztf-classifier-api --help
+          ztf-classifier-worker --help
