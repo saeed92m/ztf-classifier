@@ -99,6 +99,48 @@ jobs:
           python -m pip install --force-reinstall --no-deps candidate-wheel/*.whl
           python -m pip check
           python -c "import PIL; assert PIL.__version__ == '13.1.0+ztf.1'; print(PIL.__version__)"
+      - name: Record scientific runtime and input fingerprints
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib
+          import importlib.metadata
+          import json
+          import platform
+          import sys
+          import pandas as pd
+          import threadpoolctl
+          import xgboost
+          from ztf_classifier.models.config import ModelConfig
+          from ztf_classifier.models.xgboost import XGBoostTrainingEngine
+          paths = [
+              "data/processed/features_v0.2.parquet",
+              "reports/tables/final_feature_set_v0.2.parquet",
+              "reports/tables/stratified_cv_fold_assignments_v0.1.parquet",
+              "reports/tables/xgboost_baseline_v0.2_oof_predictions.parquet",
+          ]
+          print("python:", sys.version)
+          print("platform:", platform.platform())
+          for package in ("numpy", "pandas", "pyarrow", "scikit-learn", "scipy", "xgboost", "threadpoolctl", "pillow"):
+              print("package", package, importlib.metadata.version(package))
+          for file_path in paths:
+              with open(file_path, "rb") as handle:
+                  digest = hashlib.sha256(handle.read()).hexdigest()
+              print("file_sha256:", file_path, digest)
+          dataset = pd.read_parquet(paths[0])
+          folds_frame = pd.read_parquet(paths[2]).sort_values("row_index")
+          engine = XGBoostTrainingEngine(feature_schema_path=paths[1])
+          features = engine.prepare_features(dataset)
+          print("dataset_shape:", dataset.shape)
+          print("dataset_dtypes:", json.dumps(dataset.dtypes.astype(str).to_dict(), sort_keys=True))
+          print("feature_shape:", features.shape)
+          print("feature_dtypes:", json.dumps(features.dtypes.astype(str).to_dict(), sort_keys=True))
+          print("feature_frame_hash:", hashlib.sha256(pd.util.hash_pandas_object(features, index=True).to_numpy().tobytes()).hexdigest())
+          print("fold_hash:", hashlib.sha256(folds_frame["fold"].to_numpy(dtype="int64").tobytes()).hexdigest())
+          print("model_config:", ModelConfig())
+          print("xgboost_build_info:", xgboost.build_info())
+          print("threadpools:", threadpoolctl.threadpool_info())
+          PY
       - name: Run full project test suite
         run: python -m pytest -q
       - name: Run safe CLI and import smoke tests
@@ -164,6 +206,48 @@ jobs:
           python -m pip install --force-reinstall --no-deps candidate-wheel/*.whl
           python -m pip check
           python -c "import PIL; assert PIL.__version__ == '13.1.0+ztf.1'; print(PIL.__version__)"
+      - name: Record scientific runtime and input fingerprints
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib
+          import importlib.metadata
+          import json
+          import platform
+          import sys
+          import pandas as pd
+          import threadpoolctl
+          import xgboost
+          from ztf_classifier.models.config import ModelConfig
+          from ztf_classifier.models.xgboost import XGBoostTrainingEngine
+          paths = [
+              "data/processed/features_v0.2.parquet",
+              "reports/tables/final_feature_set_v0.2.parquet",
+              "reports/tables/stratified_cv_fold_assignments_v0.1.parquet",
+              "reports/tables/xgboost_baseline_v0.2_oof_predictions.parquet",
+          ]
+          print("python:", sys.version)
+          print("platform:", platform.platform())
+          for package in ("numpy", "pandas", "pyarrow", "scikit-learn", "scipy", "xgboost", "threadpoolctl", "pillow"):
+              print("package", package, importlib.metadata.version(package))
+          for file_path in paths:
+              with open(file_path, "rb") as handle:
+                  digest = hashlib.sha256(handle.read()).hexdigest()
+              print("file_sha256:", file_path, digest)
+          dataset = pd.read_parquet(paths[0])
+          folds_frame = pd.read_parquet(paths[2]).sort_values("row_index")
+          engine = XGBoostTrainingEngine(feature_schema_path=paths[1])
+          features = engine.prepare_features(dataset)
+          print("dataset_shape:", dataset.shape)
+          print("dataset_dtypes:", json.dumps(dataset.dtypes.astype(str).to_dict(), sort_keys=True))
+          print("feature_shape:", features.shape)
+          print("feature_dtypes:", json.dumps(features.dtypes.astype(str).to_dict(), sort_keys=True))
+          print("feature_frame_hash:", hashlib.sha256(pd.util.hash_pandas_object(features, index=True).to_numpy().tobytes()).hexdigest())
+          print("fold_hash:", hashlib.sha256(folds_frame["fold"].to_numpy(dtype="int64").tobytes()).hexdigest())
+          print("model_config:", ModelConfig())
+          print("xgboost_build_info:", xgboost.build_info())
+          print("threadpools:", threadpoolctl.threadpool_info())
+          PY
       - name: Diagnose frozen OOF platform drift (non-gating)
         shell: bash
         run: |
