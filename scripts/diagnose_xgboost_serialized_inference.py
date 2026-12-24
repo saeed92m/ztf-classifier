@@ -40,7 +40,9 @@ def write_json(path: Path, value: Any) -> None:
     path.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n")
 
 
-def export(output: Path) -> None:
+def export(output: Path, tree_method: str = "hist") -> None:
+    if tree_method not in {"hist", "exact"}:
+        raise ValueError("Diagnostic tree_method must be hist or exact.")
     output.mkdir(parents=True, exist_ok=True)
     dataset = pd.read_parquet(DATASET)
     fold_frame = pd.read_parquet(FOLDS).sort_values("row_index")
@@ -57,6 +59,7 @@ def export(output: Path) -> None:
     manifest: dict[str, Any] = {
         "schema_version": 1,
         "purpose": "diagnostic_only_serialized_model_inference",
+        "diagnostic_tree_method": tree_method,
         "python": sys.version,
         "platform": platform.platform(),
         "xgboost_version": xgb.__version__,
@@ -86,6 +89,10 @@ def export(output: Path) -> None:
         train_idx = np.flatnonzero(folds != fold)
         valid_idx = np.flatnonzero(folds == fold)
         model = engine._build_model()
+        if tree_method != "hist":
+            diagnostic_params = model.get_params()
+            diagnostic_params["tree_method"] = tree_method
+            model = xgb.XGBClassifier(**diagnostic_params)
         model.fit(features.iloc[train_idx], targets[train_idx])
 
         booster_path = output / f"fold-{fold}.json"
@@ -222,7 +229,7 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.mode == "export":
-        export(args.output)
+        export(args.output, tree_method=args.tree_method)
     else:
         verify(args.artifact, args.report)
 
