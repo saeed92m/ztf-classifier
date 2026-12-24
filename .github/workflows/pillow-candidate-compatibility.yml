@@ -375,7 +375,7 @@ jobs:
           python -m pip install -e . --no-deps
           python -m pip install --force-reinstall --no-deps candidate-wheel/*.whl
           python -m pip check
-          python -c "import PIL, lsdb, playwright; from dask.distributed import Client; assert PIL.__version__ == '13.1.0+ztf.1'; print('Pillow', PIL.__version__, 'LSDB', lsdb.__version__, 'Playwright', playwright.__version__)"
+          python -c "import importlib.metadata as md; import PIL, lsdb; from dask.distributed import Client; assert PIL.__version__ == '13.1.0+ztf.1'; print('Pillow', PIL.__version__, 'LSDB', lsdb.__version__, 'Playwright', md.version('playwright'))"
       - name: Install Chromium
         run: python -m playwright install --with-deps chromium
       - name: Run bounded live integrations
