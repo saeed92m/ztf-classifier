@@ -6,12 +6,6 @@ on:
       - main
     paths:
       - ".github/workflows/pillow-patched-wheel-candidate.yml"
-      - ".github/workflows/pillow-candidate-compatibility.yml"
-      - "requirements.lock"
-      - "requirements-windows-desktop.lock"
-      - "pyproject.toml"
-      - "src/**"
-      - "tests/**"
 
 permissions:
   contents: read
