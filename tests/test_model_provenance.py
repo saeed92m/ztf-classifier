@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 
 from ztf_classifier.models.provenance import (
@@ -65,7 +66,18 @@ def test_build_captures_expected_provenance():
     assert provenance.machine
     assert provenance.dependencies["ztf-classifier"] == "1.0.1"
     assert provenance.dependencies["numpy"] == "2.4.6"
-    assert provenance.dependencies["pandas"] == "3.0.6"
+    lock_name = (
+        "requirements-windows-desktop.lock"
+        if os.name == "nt"
+        else "requirements.lock"
+    )
+    lock_path = PROJECT_ROOT / lock_name
+    locked_pandas = next(
+        line.partition("==")[2]
+        for line in lock_path.read_text(encoding="utf-8").splitlines()
+        if line.startswith("pandas==")
+    )
+    assert provenance.dependencies["pandas"] == locked_pandas
     assert provenance.dependencies["scipy"] == "1.17.1"
     assert provenance.dependencies["scikit-learn"] == "1.9.1"
     assert provenance.dependencies["xgboost"] == "3.2.0"
