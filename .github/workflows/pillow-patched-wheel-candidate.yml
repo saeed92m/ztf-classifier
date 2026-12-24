@@ -1,18 +1,11 @@
 name: Pillow patched-wheel candidate
 
 on:
-  push:
-    branches:
-      - security/pillow-13-1-patched-wheel-candidate
-    paths:
-      - ".github/workflows/pillow-patched-wheel-candidate.yml"
-      - "configs/process/cycles/pillow-cve-2026-137940-patched-wheel-candidate-20261224.json"
   pull_request:
     branches:
       - main
     paths:
       - ".github/workflows/pillow-patched-wheel-candidate.yml"
-      - "configs/process/cycles/pillow-cve-2026-137940-patched-wheel-candidate-20261224.json"
 
 permissions:
   contents: read

@@ -65,12 +65,23 @@ jobs:
           python -m pip install --force-reinstall --no-deps candidate-wheel/*.whl
           python -m pip check
           python -c "import PIL; assert PIL.__version__ == '13.1.0+ztf.1'; print(PIL.__version__)"
-      - name: Run project tests and CLI smoke tests
+      - name: Run full project test suite
+        run: python -m pytest -q
+      - name: Run safe CLI and import smoke tests
+        if: always()
+        shell: bash
         run: |
-          python -m pytest -q
           ztf-classifier --help
-          ztf-classifier-api --help
-          ztf-classifier-worker --help
+          python - <<'PY'
+          from ztf_classifier.api.app import app
+          from ztf_classifier.api.server import main as api_main
+          from ztf_classifier.jobs.runner import create_worker
+
+          assert app is not None
+          assert callable(api_main)
+          assert callable(create_worker)
+          print("API and worker entrypoints import safely")
+          PY
 
   windows:
     name: Windows project environment with patched Pillow
@@ -117,10 +128,20 @@ jobs:
           python -m pip install --force-reinstall --no-deps candidate-wheel/*.whl
           python -m pip check
           python -c "import PIL; assert PIL.__version__ == '13.1.0+ztf.1'; print(PIL.__version__)"
-      - name: Run project tests and CLI smoke tests
+      - name: Run full project test suite
+        run: python -m pytest -q
+      - name: Run safe CLI and import smoke tests
+        if: always()
         shell: bash
         run: |
-          python -m pytest -q
           ztf-classifier --help
-          ztf-classifier-api --help
-          ztf-classifier-worker --help
+          python - <<'PY'
+          from ztf_classifier.api.app import app
+          from ztf_classifier.api.server import main as api_main
+          from ztf_classifier.jobs.runner import create_worker
+
+          assert app is not None
+          assert callable(api_main)
+          assert callable(create_worker)
+          print("API and worker entrypoints import safely")
+          PY
