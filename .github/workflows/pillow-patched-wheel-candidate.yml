@@ -68,6 +68,7 @@ jobs:
           CIBW_ARCHS: x86_64
           CIBW_TEST_SKIP: "*"
           CIBW_BEFORE_ALL: "yum install -y zlib-devel libjpeg-turbo-devel freetype-devel lcms2-devel libtiff-devel libwebp-devel openjpeg2-devel"
+          CIBW_CONFIG_SETTINGS: "raqm=disable"
         run: python -m cibuildwheel pillow --output-dir wheelhouse
 
       - name: Install wheel and run upstream ImageMath regression
@@ -82,7 +83,7 @@ jobs:
           PY
           python -m pytest -q pillow/Tests/test_imagemath_lambda_eval.py -k test_binary_int32_min
           printf 'Pillow==13.1.0+ztf.1\n' > pillow-audit-requirements.txt
-          python -m pip-audit -r pillow-audit-requirements.txt
+          pip-audit -r pillow-audit-requirements.txt
 
       - name: Record wheel hash and build metadata
         shell: bash
@@ -188,7 +189,7 @@ jobs:
           PY
           python -m pytest -q pillow/Tests/test_imagemath_lambda_eval.py -k test_binary_int32_min
           printf 'Pillow==13.1.0+ztf.1\n' > pillow-audit-requirements.txt
-          python -m pip-audit -r pillow-audit-requirements.txt
+          pip-audit -r pillow-audit-requirements.txt
 
       - name: Record wheel hash and build metadata
         shell: bash
