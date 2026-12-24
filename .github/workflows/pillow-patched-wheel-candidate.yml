@@ -67,6 +67,7 @@ jobs:
           CIBW_BUILD: cp311-manylinux_x86_64
           CIBW_ARCHS: x86_64
           CIBW_TEST_SKIP: "*"
+          CIBW_BEFORE_ALL: "yum install -y zlib-devel libjpeg-turbo-devel freetype-devel lcms2-devel libtiff-devel libwebp-devel openjpeg2-devel"
         run: python -m cibuildwheel pillow --output-dir wheelhouse
 
       - name: Install wheel and run upstream ImageMath regression
@@ -171,7 +172,7 @@ jobs:
           CIBW_BUILD: cp311-win_amd64
           CIBW_ARCHS: AMD64
           CIBW_TEST_SKIP: "*"
-          CIBW_BEFORE_ALL: "pillow\\winbuild\\build\\build_dep_all.cmd"
+          CIBW_BEFORE_ALL: "{package}\\winbuild\\build\\build_dep_all.cmd"
         run: |
           cmd //c "pillow\\winbuild\\build\\build_env.cmd && $pythonLocation\\python.exe -m cibuildwheel pillow --output-dir wheelhouse"
 
