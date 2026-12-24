@@ -1,0 +1,100 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "xgboost-cross-platform-exact-tree-diagnostic-20261225",
+  "objective": "Determine whether the frozen XGBoost cross-platform OOF mismatch is specific to the histogram tree builder or persists with the exact tree builder, without changing the v0.2.0 production baseline.",
+  "scope": "Diagnostic-only experiment. Preserve production tree_method=hist, model parameters, dataset, feature schema, class order, folds, frozen predictions, and acceptance thresholds. Train comparison models on Linux, serialize them, and verify the same model files on Linux and Windows.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "PR #449 exact-head serialized inference diagnostic, commit b0d49244f4b24def633cdb6b0c51073db5ff4d36",
+      "status": "VERIFIED",
+      "detail": "Linux-trained serialized hist models were loaded on both Linux and Windows. The Linux inference matched the Linux reference; Windows produced nine label mismatches. Model and matrix digests matched."
+    },
+    {
+      "source": "PR #449 controlled Pandas versus NumPy diagnostic",
+      "status": "VERIFIED",
+      "detail": "Pandas and NumPy adapters produced identical predictions within each platform. The adapter was ruled out as the cause of the observed cross-platform discrepancy."
+    },
+    {
+      "source": "Frozen v0.2.0 model configuration and XGBoostTrainingEngine",
+      "status": "VERIFIED",
+      "detail": "The production configuration fixes tree_method=hist. The diagnostic creates exact-method models by changing only tree_method on a copied estimator parameter set; production configuration and model code remain unchanged."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "diagnostic/xgboost-serialized-inference",
+    "revision": "1e3ec96a5db5365dc1b1a57d5fcb7e5f052ae2ef",
+    "base_revision": "8ff7798431e4d81caf2492b8e8e0f9e2796fcf7a",
+    "scientific_baseline": "v0.2.0 preserved; production remains hist and all frozen scientific artifacts and criteria remain unchanged.",
+    "production_model_changed": false,
+    "scientific_artifacts_changed": false
+  },
+  "expected_improvement": [
+    "Export five Linux-trained hist models and five Linux-trained exact diagnostic models with separate artifact directories.",
+    "Verify both sets of identical serialized models on Linux and Windows without retraining on verification platforms.",
+    "Record model and validation hashes, exact tree method, build metadata, probability deltas, and label mismatches per fold.",
+    "Use exact-method results only to localize the discrepancy; do not treat exact as a candidate production replacement."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The exact-method cross-platform diagnostic has not completed on the exact updated commit."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "Cross-platform exact-method results are pending."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "The workflow and its exact-head reports must pass before the diagnostic is accepted."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "This experiment does not validate or change the production scientific baseline."
+      }
+    },
+    "trade_off": "Adds a second diagnostic training and inference pass. It increases CI runtime but isolates tree-builder behavior without changing production settings."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "The prior hist-only diagnostic showed Windows serialized inference mismatches and ruled out Pandas-versus-NumPy adapter differences.",
+      "The exact-method diagnostic mode and workflow steps were added to PR #449. The updated exact-head workflow result is pending."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The existing diagnostic only tested serialized hist models and therefore could not distinguish histogram-builder-specific behavior from broader native runtime differences."
+    ],
+    "unresolved": [
+      "The exact native component responsible for Windows prediction drift remains unknown until the exact-method report is available."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "A separate exact-method experiment can test whether the observed mismatch is limited to the hist tree builder.",
+      "The exact-method experiment must remain diagnostic-only because the frozen production contract requires hist.",
+      "Matching serialized artifact hashes are necessary to interpret inference differences as platform execution differences."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Run the updated PR #449 workflow on its new exact head.",
+      "Verify both hist and exact inference reports for Linux and Windows.",
+      "Verify lifecycle validation and all required PR checks.",
+      "If exact also differs, continue isolating native runtime/build factors; if exact matches, investigate hist-specific execution."
+    ],
+    "evidence": []
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Do not change production tree_method, parameters, feature schema, class order, frozen artifacts, or acceptance criteria based on a diagnostic result alone.",
+    "Report per-fold numerical differences and label mismatches; do not infer root cause beyond what the controlled experiment supports.",
+    "Keep the scientific reproducibility blocker open until the cause is reproducibly identified or a separately reviewed platform-specific baseline strategy is validated."
+  ]
+}
