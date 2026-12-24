@@ -1,11 +1,30 @@
 # ZTF Classifier — v0.3 Architecture
 
 > Status: Draft — Architecture Contract Phase
+
+## Current implementation boundary — 2026-12-17
+
+This is a status addendum. It does not change the target architecture or frozen scientific contracts.
+
+- Main commit reviewed: `48190b507bfb53b9d47104ae93ff874d9d17dff9`.
+- Delivery remains a Windows-first Preview 6 demonstrator for AP-02-140503. It is not a stable release.
+- The DR24-native acquisition adapter, persistent raw-payload cache, diagnostic QC, 56-slot feature extraction and bounded Workbench source-probe exist. The DR24 acquisition path is still separate from the default `ObservationService.get_observations()` path (Issue #253).
+- The Workbench source probe is limited to approved-source reachability and provenance. It does not create a labelled cohort, train a model, calibrate probabilities, evaluate abstention, or establish anomaly detection.
+- The DR24-native 56-slot feature schema remains experimental. It is not compatible with the frozen v0.2.0 42-feature contract. Do not route DR24 features into the v0.2.0 model without validated conversion and parity evidence.
+- PR #421 and #422 are merged. Their scope is diagnostic QC validity and raw-versus-feature provenance. They do not approve production QC or model inference.
+- Cross-runtime feature hash drift remains unresolved (Issue #407). Do not silently round values, alter scientific algorithms or relax tolerances.
+- No accepted labelled cohort or validated Preview 6 model exists. Classification remains `NOT_EVALUATED`.
+- The v0.3 architecture remains a target contract. Do not begin broad compute-backend, GPU/NPU, cross-platform or CIN implementation before Park acceptance unless a worksheet item requires it.
+
+Current delivery evidence and blockers: [Preview 6 readiness audit — 2026-12-17](../acceptance/PREVIEW6_READINESS_AUDIT_2026-12-17.md).
+
+---
+
 > Base release: v0.2.0
 > Base commit: c1955676f9feeef10d480d8b8abd8452555c61d3
 > Branch: feature/v0.3-architecture-contracts
 
-> **Current implementation and governance snapshot — 2026-11-29**
+> **Historical implementation and governance snapshot — 2026-11-29**
 >
 > - Main snapshot reviewed: `18fa1a822b159463c0e551b337415dfd139009ba`.
 > - The current implementation remains Python-first and CPU-first. `pyproject.toml` declares Python `>=3.11.5,<3.12`.
