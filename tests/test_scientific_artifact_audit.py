@@ -69,6 +69,7 @@ def _write_schema_1_0_production_manifest(
         encoding="utf-8",
     )
 
+
 def test_audit_reports_ready_for_schema_1_0_without_optional_diagnostics(
     tmp_path: Path,
 ) -> None:
@@ -185,7 +186,10 @@ def test_audit_blocks_manifest_hash_mismatch(tmp_path: Path) -> None:
     report = audit(tmp_path, hash_data=False)
 
     assert report["integration_prerequisites_present"] is False
-    assert report["production_model_artifact"]["manifest_validation"]["status"] == "FAIL"
+    assert (
+        report["production_model_artifact"]["manifest_validation"]["status"]
+        == "FAIL"
+    )
     assert any(
         "SHA-256 mismatch" in item
         for item in report["production_model_artifact"]["manifest_validation"]["errors"]
