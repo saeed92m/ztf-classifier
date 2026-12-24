@@ -87,10 +87,10 @@ def export(output: Path) -> None:
 
         np.savez_compressed(
             matrix_path,
-            features=validation.to_numpy(dtype=np.float32),
+            features=validation.to_numpy(dtype=np.float64),
             row_indices=valid_idx.astype(np.int64),
-            booster_probabilities=booster_probabilities.astype(np.float32),
-            sklearn_probabilities=sklearn_probabilities.astype(np.float32),
+            booster_probabilities=booster_probabilities.astype(np.float64),
+            sklearn_probabilities=sklearn_probabilities.astype(np.float64),
         )
 
         if not np.allclose(
