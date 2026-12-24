@@ -96,7 +96,14 @@ def test_audit_reports_ready_for_schema_1_0_without_optional_diagnostics(
 
     report = audit(tmp_path, hash_data=False)
 
-    assert report["integration_prerequisites_present"] is True
+    assert report["integration_prerequisites_present"] is True, {
+        "blockers": report["blockers"],
+        "production_model_artifact": report["production_model_artifact"],
+        "feature_and_config_artifacts": report["feature_and_config_artifacts"],
+        "alerce_raw_detection_cache": report["alerce_raw_detection_cache"],
+        "fold_assignment_files": report["fold_assignment_files"],
+        "missing_dependent_test_files": report["missing_dependent_test_files"],
+    }
     artifact = report["production_model_artifact"]
     assert artifact["missing_required_files"] == []
     assert artifact["manifest_validation"]["status"] == "PASS"
