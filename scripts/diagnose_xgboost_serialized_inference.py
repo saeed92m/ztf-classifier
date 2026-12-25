@@ -219,6 +219,12 @@ def verify(artifact: Path, report_path: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("mode", choices=("export", "verify"))
+    parser.add_argument(
+        "--tree-method",
+        choices=("hist", "exact"),
+        default="hist",
+        help="Diagnostic training method; production baseline remains hist.",
+    )
     parser.add_argument("--output", type=Path, default=Path("xgb-transfer"))
     parser.add_argument("--artifact", type=Path, default=Path("xgb-transfer"))
     parser.add_argument(
