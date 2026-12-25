@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.11.16"
+          python-version: "3.11.9"
           cache: pip
           cache-dependency-path: requirements.lock
       - name: Install locked Linux environment
@@ -70,7 +70,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.11.16"
+          python-version: "3.11.9"
           cache: pip
           cache-dependency-path: requirements-windows-desktop.lock
       - name: Install locked Windows environment
@@ -109,19 +109,19 @@ jobs:
       matrix:
         include:
           - os: ubuntu-24.04
-            python: "3.11.16"
+            python: "3.11.9"
             lock: requirements.lock
             trained_by: linux
           - os: windows-latest
-            python: "3.11.16"
+            python: "3.11.9"
             lock: requirements-windows-desktop.lock
             trained_by: linux
           - os: ubuntu-24.04
-            python: "3.11.16"
+            python: "3.11.9"
             lock: requirements.lock
             trained_by: windows
           - os: windows-latest
-            python: "3.11.16"
+            python: "3.11.9"
             lock: requirements-windows-desktop.lock
             trained_by: windows
     steps:
@@ -167,7 +167,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.11.16"
+          python-version: "3.11.9"
           cache: pip
           cache-dependency-path: requirements.lock
       - name: Install locked Linux comparison environment
