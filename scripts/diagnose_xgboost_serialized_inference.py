@@ -69,16 +69,24 @@ def export(
     output: Path,
     tree_method: str = "hist",
     repeat_training: bool = False,
+    input_adapter: str = "dataframe",
 ) -> None:
     if tree_method not in {"hist", "exact"}:
         raise ValueError("Diagnostic tree_method must be hist or exact.")
+    if input_adapter not in {"dataframe", "numpy"}:
+        raise ValueError("Diagnostic input_adapter must be dataframe or numpy.")
     output.mkdir(parents=True, exist_ok=True)
     dataset = pd.read_parquet(DATASET)
     fold_frame = pd.read_parquet(FOLDS).sort_values("row_index")
     folds = fold_frame["fold"].to_numpy(dtype=int)
     engine = XGBoostTrainingEngine(feature_schema_path=SCHEMA)
     features = engine.prepare_features(dataset)
+    feature_values = features.to_numpy(dtype=np.float64)
     targets, classes = engine.prepare_target(dataset)
+    if input_adapter == "numpy":
+        training_values: pd.DataFrame | np.ndarray = feature_values
+    else:
+        training_values = features
 
     if tuple(classes) != tuple(MODEL_CLASSES):
         raise RuntimeError("The loaded class order differs from the frozen class order.")
@@ -89,6 +97,7 @@ def export(
         "schema_version": 1,
         "purpose": "diagnostic_only_serialized_model_inference",
         "diagnostic_tree_method": tree_method,
+        "input_adapter": input_adapter,
         "repeat_training": repeat_training,
         "python": sys.version,
         "platform": platform.platform(),
@@ -119,13 +128,22 @@ def export(
         train_idx = np.flatnonzero(folds != fold)
         valid_idx = np.flatnonzero(folds == fold)
         model = build_diagnostic_model(engine, tree_method)
-        model.fit(features.iloc[train_idx], targets[train_idx])
+        train_features = (
+            training_values.iloc[train_idx]
+            if isinstance(training_values, pd.DataFrame)
+            else training_values[train_idx]
+        )
+        model.fit(train_features, targets[train_idx])
 
         booster_path = output / f"fold-{fold}.json"
         matrix_path = output / f"fold-{fold}-validation.npz"
         model.get_booster().save_model(booster_path)
 
-        validation = features.iloc[valid_idx]
+        validation = (
+            training_values.iloc[valid_idx]
+            if isinstance(training_values, pd.DataFrame)
+            else training_values[valid_idx]
+        )
         matrix = xgb.DMatrix(
             validation,
             feature_names=list(features.columns),
@@ -137,7 +155,7 @@ def export(
 
         if repeat_training:
             repeated_model = build_diagnostic_model(engine, tree_method)
-            repeated_model.fit(features.iloc[train_idx], targets[train_idx])
+            repeated_model.fit(train_features, targets[train_idx])
             repeated_path = output / f"fold-{fold}-repeat.json"
             repeated_model.get_booster().save_model(repeated_path)
             repeated_probabilities = repeated_model.get_booster().predict(
@@ -190,7 +208,11 @@ def export(
 
         np.savez_compressed(
             matrix_path,
-            features=validation.to_numpy(dtype=np.float64),
+            features=(
+                validation.to_numpy(dtype=np.float64)
+                if isinstance(validation, pd.DataFrame)
+                else validation.astype(np.float64, copy=False)
+            ),
             row_indices=valid_idx.astype(np.int64),
             booster_probabilities=booster_probabilities.astype(np.float64),
             sklearn_probabilities=sklearn_probabilities.astype(np.float64),
@@ -332,6 +354,7 @@ def compare_training(
         "prepared_feature_values_sha256",
         "target_vector_sha256",
         "model_config",
+        "input_adapter",
         "feature_names",
         "class_order",
         "diagnostic_tree_method",
@@ -508,6 +531,12 @@ def main() -> None:
         default=Path("xgb-candidate"),
     )
     parser.add_argument(
+        "--input-adapter",
+        choices=("dataframe", "numpy"),
+        default="dataframe",
+        help="Input type passed to XGBoost.fit; used to isolate the pandas adapter.",
+    )
+    parser.add_argument(
         "--repeat-training",
         action="store_true",
         help="Repeat every fold fit on the same host to measure within-host determinism.",
@@ -524,6 +553,7 @@ def main() -> None:
             args.output,
             tree_method=args.tree_method,
             repeat_training=args.repeat_training,
+            input_adapter=args.input_adapter,
         )
     elif args.mode == "verify":
         verify(args.artifact, args.report)
