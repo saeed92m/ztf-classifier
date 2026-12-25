@@ -40,7 +40,36 @@ def write_json(path: Path, value: Any) -> None:
     path.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n")
 
 
-def export(output: Path, tree_method: str = "hist") -> None:
+def sha256_bytes(value: bytes) -> str:
+    return hashlib.sha256(value).hexdigest()
+
+
+def tree_dump_signatures(booster: xgb.Booster) -> list[str]:
+    """Return canonical JSON signatures for every tree in a booster."""
+    return [
+        json.dumps(json.loads(tree), sort_keys=True, separators=(",", ":"))
+        for tree in booster.get_dump(dump_format="json")
+    ]
+
+
+def build_diagnostic_model(
+    engine: XGBoostTrainingEngine,
+    tree_method: str,
+) -> xgb.XGBClassifier:
+    """Build the frozen classifier, changing only the diagnostic tree method."""
+    model = engine._build_model()
+    if tree_method == "hist":
+        return model
+    params = model.get_params()
+    params["tree_method"] = tree_method
+    return xgb.XGBClassifier(**params)
+
+
+def export(
+    output: Path,
+    tree_method: str = "hist",
+    repeat_training: bool = False,
+) -> None:
     if tree_method not in {"hist", "exact"}:
         raise ValueError("Diagnostic tree_method must be hist or exact.")
     output.mkdir(parents=True, exist_ok=True)
@@ -60,6 +89,7 @@ def export(output: Path, tree_method: str = "hist") -> None:
         "schema_version": 1,
         "purpose": "diagnostic_only_serialized_model_inference",
         "diagnostic_tree_method": tree_method,
+        "repeat_training": repeat_training,
         "python": sys.version,
         "platform": platform.platform(),
         "xgboost_version": xgb.__version__,
@@ -88,11 +118,7 @@ def export(output: Path, tree_method: str = "hist") -> None:
     for fold in sorted(np.unique(folds)):
         train_idx = np.flatnonzero(folds != fold)
         valid_idx = np.flatnonzero(folds == fold)
-        model = engine._build_model()
-        if tree_method != "hist":
-            diagnostic_params = model.get_params()
-            diagnostic_params["tree_method"] = tree_method
-            model = xgb.XGBClassifier(**diagnostic_params)
+        model = build_diagnostic_model(engine, tree_method)
         model.fit(features.iloc[train_idx], targets[train_idx])
 
         booster_path = output / f"fold-{fold}.json"
@@ -106,6 +132,61 @@ def export(output: Path, tree_method: str = "hist") -> None:
         )
         booster_probabilities = model.get_booster().predict(matrix)
         sklearn_probabilities = model.predict_proba(validation)
+        tree_signatures = tree_dump_signatures(model.get_booster())
+        repeat_evidence: dict[str, Any] | None = None
+
+        if repeat_training:
+            repeated_model = build_diagnostic_model(engine, tree_method)
+            repeated_model.fit(features.iloc[train_idx], targets[train_idx])
+            repeated_path = output / f"fold-{fold}-repeat.json"
+            repeated_model.get_booster().save_model(repeated_path)
+            repeated_probabilities = repeated_model.get_booster().predict(
+                matrix
+            ).astype(np.float64)
+            repeated_tree_signatures = tree_dump_signatures(
+                repeated_model.get_booster()
+            )
+            repeat_delta = np.abs(
+                repeated_probabilities
+                - booster_probabilities.astype(np.float64)
+            )
+            repeat_evidence = {
+                "model_file": repeated_path.name,
+                "model_sha256": sha256(repeated_path),
+                "model_hash_identical": (
+                    sha256(repeated_path) == sha256(booster_path)
+                ),
+                "tree_dump_sha256": sha256_bytes(
+                    json.dumps(
+                        tree_signatures,
+                        separators=(",", ":"),
+                    ).encode("utf-8")
+                ),
+                "repeat_tree_dump_sha256": sha256_bytes(
+                    json.dumps(
+                        repeated_tree_signatures,
+                        separators=(",", ":"),
+                    ).encode("utf-8")
+                ),
+                "different_tree_count": sum(
+                    left != right
+                    for left, right in zip(
+                        tree_signatures,
+                        repeated_tree_signatures,
+                    )
+                ) + abs(
+                    len(tree_signatures) - len(repeated_tree_signatures)
+                ),
+                "max_absolute_probability_delta": float(
+                    repeat_delta.max()
+                ),
+                "label_mismatch_rows": (
+                    valid_idx[
+                        np.argmax(repeated_probabilities, axis=1)
+                        != np.argmax(booster_probabilities, axis=1)
+                    ].astype(int).tolist()
+                ),
+            }
 
         np.savez_compressed(
             matrix_path,
@@ -132,6 +213,14 @@ def export(output: Path, tree_method: str = "hist") -> None:
             "validation_sha256": sha256(matrix_path),
             "validation_rows": int(len(valid_idx)),
             "feature_count": int(features.shape[1]),
+            "tree_count": len(tree_signatures),
+            "tree_dump_sha256": sha256_bytes(
+                json.dumps(
+                    tree_signatures,
+                    separators=(",", ":"),
+                ).encode("utf-8")
+            ),
+            "repeat_training": repeat_evidence,
         }
 
     write_json(output / "manifest.json", manifest)
@@ -216,9 +305,190 @@ def verify(artifact: Path, report_path: Path) -> None:
     print(json.dumps(results, indent=2, sort_keys=True))
 
 
+def compare_training(
+    reference_artifact: Path,
+    candidate_artifact: Path,
+    report_path: Path,
+) -> None:
+    """Compare independently trained models on identical validation values.
+
+    Both boosters are scored inside the same process. This removes inference
+    platform differences from the model-to-model comparison.
+    """
+    reference_manifest = json.loads(
+        (reference_artifact / "manifest.json").read_text()
+    )
+    candidate_manifest = json.loads(
+        (candidate_artifact / "manifest.json").read_text()
+    )
+    invariant_keys = (
+        "schema_version",
+        "xgboost_version",
+        "dataset_sha256",
+        "feature_schema_sha256",
+        "fold_assignments_sha256",
+        "fold_vector_sha256",
+        "prepared_feature_frame_sha256",
+        "prepared_feature_values_sha256",
+        "target_vector_sha256",
+        "model_config",
+        "feature_names",
+        "class_order",
+        "diagnostic_tree_method",
+    )
+    for key in invariant_keys:
+        if reference_manifest.get(key) != candidate_manifest.get(key):
+            raise RuntimeError(
+                f"Training artifacts are not comparable: {key} differs."
+            )
+    if set(reference_manifest["folds"]) != set(candidate_manifest["folds"]):
+        raise RuntimeError("Training artifacts contain different fold IDs.")
+
+    results: dict[str, Any] = {
+        "schema_version": 1,
+        "purpose": "same_runtime_comparison_of_independently_trained_models",
+        "comparison_runtime": platform.platform(),
+        "python": sys.version,
+        "xgboost_version": xgb.__version__,
+        "xgboost_build_info": xgb.build_info(),
+        "reference_training_platform": reference_manifest["platform"],
+        "candidate_training_platform": candidate_manifest["platform"],
+        "tree_method": reference_manifest["diagnostic_tree_method"],
+        "invariant_inputs": {
+            key: reference_manifest[key]
+            for key in invariant_keys
+        },
+        "folds": {},
+    }
+    total_different_trees = 0
+    total_trees = 0
+    total_label_mismatches = 0
+    overall_max_delta = 0.0
+
+    for fold in sorted(reference_manifest["folds"], key=int):
+        ref_entry = reference_manifest["folds"][fold]
+        cand_entry = candidate_manifest["folds"][fold]
+        ref_model_path = reference_artifact / ref_entry["model_file"]
+        cand_model_path = candidate_artifact / cand_entry["model_file"]
+        ref_matrix_path = reference_artifact / ref_entry["validation_file"]
+        cand_matrix_path = candidate_artifact / cand_entry["validation_file"]
+
+        if sha256(ref_model_path) != ref_entry["model_sha256"]:
+            raise RuntimeError(f"Reference model digest mismatch in fold {fold}.")
+        if sha256(cand_model_path) != cand_entry["model_sha256"]:
+            raise RuntimeError(f"Candidate model digest mismatch in fold {fold}.")
+        if sha256(ref_matrix_path) != ref_entry["validation_sha256"]:
+            raise RuntimeError(
+                f"Reference validation digest mismatch in fold {fold}."
+            )
+        if sha256(cand_matrix_path) != cand_entry["validation_sha256"]:
+            raise RuntimeError(
+                f"Candidate validation digest mismatch in fold {fold}."
+            )
+
+        with np.load(ref_matrix_path) as data:
+            ref_features = data["features"]
+            ref_rows = data["row_indices"]
+        with np.load(cand_matrix_path) as data:
+            cand_features = data["features"]
+            cand_rows = data["row_indices"]
+
+        if not np.array_equal(ref_rows, cand_rows):
+            raise RuntimeError(f"Validation row indices differ in fold {fold}.")
+        if not np.array_equal(ref_features, cand_features, equal_nan=True):
+            raise RuntimeError(
+                f"Validation feature values differ in fold {fold}."
+            )
+        if ref_features.shape != (
+            ref_entry["validation_rows"],
+            ref_entry["feature_count"],
+        ):
+            raise RuntimeError(f"Reference validation shape mismatch in fold {fold}.")
+        if ref_features.shape != cand_features.shape:
+            raise RuntimeError(f"Validation matrix shapes differ in fold {fold}.")
+
+        matrix = xgb.DMatrix(
+            ref_features,
+            feature_names=reference_manifest["feature_names"],
+        )
+        ref_booster = xgb.Booster()
+        ref_booster.load_model(ref_model_path)
+        cand_booster = xgb.Booster()
+        cand_booster.load_model(cand_model_path)
+        ref_probabilities = ref_booster.predict(matrix).astype(np.float64)
+        cand_probabilities = cand_booster.predict(matrix).astype(np.float64)
+
+        if (
+            ref_probabilities.shape != cand_probabilities.shape
+            or not np.isfinite(ref_probabilities).all()
+            or not np.isfinite(cand_probabilities).all()
+        ):
+            raise RuntimeError(
+                f"Invalid or incompatible predictions in fold {fold}."
+            )
+
+        delta = np.abs(ref_probabilities - cand_probabilities)
+        label_mismatch_rows = ref_rows[
+            np.argmax(ref_probabilities, axis=1)
+            != np.argmax(cand_probabilities, axis=1)
+        ].astype(int).tolist()
+
+        ref_trees = tree_dump_signatures(ref_booster)
+        cand_trees = tree_dump_signatures(cand_booster)
+        different_tree_count = sum(
+            left != right
+            for left, right in zip(ref_trees, cand_trees)
+        ) + abs(len(ref_trees) - len(cand_trees))
+        total_different_trees += different_tree_count
+        total_trees += max(len(ref_trees), len(cand_trees))
+        total_label_mismatches += len(label_mismatch_rows)
+        overall_max_delta = max(overall_max_delta, float(delta.max()))
+
+        results["folds"][fold] = {
+            "validation_rows": int(len(ref_rows)),
+            "validation_feature_sha256": sha256_bytes(
+                np.ascontiguousarray(ref_features).tobytes()
+            ),
+            "same_validation_values": True,
+            "reference_model_sha256": ref_entry["model_sha256"],
+            "candidate_model_sha256": cand_entry["model_sha256"],
+            "model_file_hash_identical": (
+                ref_entry["model_sha256"] == cand_entry["model_sha256"]
+            ),
+            "reference_tree_count": len(ref_trees),
+            "candidate_tree_count": len(cand_trees),
+            "reference_tree_dump_sha256": sha256_bytes(
+                json.dumps(ref_trees, separators=(",", ":")).encode("utf-8")
+            ),
+            "candidate_tree_dump_sha256": sha256_bytes(
+                json.dumps(cand_trees, separators=(",", ":")).encode("utf-8")
+            ),
+            "different_tree_count": different_tree_count,
+            "max_absolute_probability_delta": float(delta.max()),
+            "mean_absolute_probability_delta": float(delta.mean()),
+            "label_mismatch_rows": label_mismatch_rows,
+        }
+
+    results["summary"] = {
+        "fold_count": len(results["folds"]),
+        "total_trees_compared": total_trees,
+        "total_different_trees": total_different_trees,
+        "tree_difference_fraction": (
+            total_different_trees / total_trees if total_trees else 0.0
+        ),
+        "total_label_mismatch_rows": total_label_mismatches,
+        "max_absolute_probability_delta": overall_max_delta,
+    }
+    write_json(report_path, results)
+    print(json.dumps(results, indent=2, sort_keys=True))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("export", "verify"))
+    parser.add_argument(
+        "mode",
+        choices=("export", "verify", "compare"),
+    )
     parser.add_argument(
         "--tree-method",
         choices=("hist", "exact"),
@@ -228,6 +498,21 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=Path("xgb-transfer"))
     parser.add_argument("--artifact", type=Path, default=Path("xgb-transfer"))
     parser.add_argument(
+        "--reference-artifact",
+        type=Path,
+        default=Path("xgb-reference"),
+    )
+    parser.add_argument(
+        "--candidate-artifact",
+        type=Path,
+        default=Path("xgb-candidate"),
+    )
+    parser.add_argument(
+        "--repeat-training",
+        action="store_true",
+        help="Repeat every fold fit on the same host to measure within-host determinism.",
+    )
+    parser.add_argument(
         "--report",
         type=Path,
         default=Path("xgb-inference-report.json"),
@@ -235,9 +520,19 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.mode == "export":
-        export(args.output, tree_method=args.tree_method)
-    else:
+        export(
+            args.output,
+            tree_method=args.tree_method,
+            repeat_training=args.repeat_training,
+        )
+    elif args.mode == "verify":
         verify(args.artifact, args.report)
+    else:
+        compare_training(
+            args.reference_artifact,
+            args.candidate_artifact,
+            args.report,
+        )
 
 
 if __name__ == "__main__":
