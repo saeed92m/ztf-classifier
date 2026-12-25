@@ -87,7 +87,7 @@ jobs:
         uses: actions/download-artifact@v7
         with:
           name: xgb-linux-trained-transfer-${{ github.run_id }}
-          path: xgb-transfer
+          path: .
       - name: Verify model digests and predict without retraining
         run: python scripts/diagnose_xgboost_serialized_inference.py verify --artifact xgb-transfer --report xgb-inference-report.json
       - name: Verify exact-method diagnostic models without retraining
