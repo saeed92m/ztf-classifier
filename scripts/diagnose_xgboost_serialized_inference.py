@@ -146,7 +146,11 @@ def export(
         )
         matrix = xgb.DMatrix(
             validation,
-            feature_names=list(features.columns),
+            feature_names=(
+                list(features.columns)
+                if input_adapter == "dataframe"
+                else None
+            ),
         )
         booster_probabilities = model.get_booster().predict(matrix)
         sklearn_probabilities = model.predict_proba(validation)
@@ -293,7 +297,11 @@ def verify(artifact: Path, report_path: Path) -> None:
         booster.load_model(model_path)
         matrix = xgb.DMatrix(
             features,
-            feature_names=manifest["feature_names"],
+            feature_names=(
+                manifest["feature_names"]
+                if manifest.get("input_adapter", "dataframe") == "dataframe"
+                else None
+            ),
         )
         actual = booster.predict(matrix).astype(np.float64)
         delta = np.abs(actual - expected)
@@ -432,7 +440,11 @@ def compare_training(
 
         matrix = xgb.DMatrix(
             ref_features,
-            feature_names=reference_manifest["feature_names"],
+            feature_names=(
+                reference_manifest["feature_names"]
+                if reference_manifest["input_adapter"] == "dataframe"
+                else None
+            ),
         )
         ref_booster = xgb.Booster()
         ref_booster.load_model(ref_model_path)
