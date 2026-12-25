@@ -1,0 +1,169 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "xgboost-cross-platform-exact-tree-diagnostic-20261225",
+  "objective": "Identify the cause of the frozen XGBoost training mismatch across Linux and Windows, validate serialized-model inference on both systems, and define the safe operational policy without changing the v0.2.0 production baseline.",
+  "scope": "Diagnostic-only bidirectional experiment. Train hist/exact models through DataFrame and NumPy adapters on Linux and Windows; repeat each fit on the same host; compare independently trained models in one common Linux runtime; verify both origins on both operating systems. Preserve production tree_method=hist, parameters, dataset, schema, class order, folds, frozen predictions, and acceptance thresholds.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "PR #449 exact-head serialized inference diagnostic, commit b0d49244f4b24def633cdb6b0c51073db5ff4d36",
+      "status": "VERIFIED",
+      "detail": "Linux-trained serialized hist models were loaded on both Linux and Windows. The Linux inference matched the Linux reference; Windows produced nine label mismatches. Model and matrix digests matched."
+    },
+    {
+      "source": "PR #449 controlled Pandas versus NumPy diagnostic",
+      "status": "VERIFIED",
+      "detail": "Pandas and NumPy adapters produced identical predictions within each platform. The adapter was ruled out as the cause of the observed cross-platform discrepancy."
+    },
+    {
+      "source": "Frozen v0.2.0 model configuration and XGBoostTrainingEngine",
+      "status": "VERIFIED",
+      "detail": "The production configuration fixes tree_method=hist. The diagnostic creates exact-method models by changing only tree_method on a copied estimator parameter set; production configuration and model code remain unchanged."
+    },
+    {
+      "source": "Bidirectional XGBoost training and inference run 51753327468, commit f6c00bc8dce88518a10489878996a33d8421828a",
+      "status": "VERIFIED",
+      "detail": "All seven jobs passed. Both operating systems reproduced all four training variants bit-for-bit within the same host. Direct same-runtime comparisons found large cross-platform model differences for both hist and exact, independent of DataFrame versus NumPy input. All four train-origin/verify-platform inference combinations passed."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "diagnostic/xgboost-serialized-inference",
+    "revision": "f6c00bc8dce88518a10489878996a33d8421828a",
+    "base_revision": "8ff7798431e4d81caf2492b8e8e0f9e2796fcf7a",
+    "scientific_baseline": "v0.2.0 preserved; production remains hist and all frozen scientific artifacts and criteria remain unchanged.",
+    "production_model_changed": false,
+    "scientific_artifacts_changed": false
+  },
+  "expected_improvement": [
+    "Train hist and exact models through both DataFrame and NumPy adapters on Linux and Windows using identical data values, targets, folds, Python, NumPy and XGBoost versions; record any platform lockfile differences.",
+    "Repeat every fold fit on each host and verify exact model-hash, tree-structure, prediction and label reproducibility within that host.",
+    "Compare independently trained models in one common runtime and record per-fold tree differences, probability deltas and label mismatches.",
+    "Verify serialized diagnostic fold models trained by each operating system on both Linux and Windows without retraining.",
+    "Define one canonical environment for official model training and publication, then verify the complete production artifact on all supported inference platforms."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The experiment verified 7/7 workflow jobs, but it did not measure a before/after product-correctness metric. Workflow evidence is listed in measurement.summary and validation.evidence."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "Within-host repeatability and cross-platform tree differences were measured. There is no comparable before/after baseline metric; exact counts are recorded in measurement.summary."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "All four diagnostic fold-model inference paths passed. The experiment did not measure before/after production service reliability; the complete production artifact bundle is not yet verified across platforms."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "This experiment diagnoses model-training reproducibility. It does not independently validate the v0.2.0 scientific baseline or change its acceptance criteria."
+      }
+    },
+    "trade_off": "The diagnostic adds four training variants on each operating system, repeat-training checks, four same-runtime comparisons, and bidirectional inference checks. It is intentionally more expensive than the ordinary test suite. For production, train the frozen model only in one recorded canonical environment and distribute the verified serialized artifact; do not require independent Windows retraining to reproduce Linux tree hashes.",
+    "summary": {
+      "workflow_run": 51753327468,
+      "workflow_commit": "f6c00bc8dce88518a10489878996a33d8421828a",
+      "workflow_jobs_passed": 7,
+      "workflow_jobs_total": 7,
+      "within_host_repeat_training": {
+        "linux": {
+          "identical_model_hash_pairs": 20,
+          "total_pairs": 20,
+          "different_tree_count": 0,
+          "max_probability_delta": 0,
+          "label_mismatch_count": 0
+        },
+        "windows": {
+          "identical_model_hash_pairs": 20,
+          "total_pairs": 20,
+          "different_tree_count": 0,
+          "max_probability_delta": 0,
+          "label_mismatch_count": 0
+        }
+      },
+      "cross_platform_training": {
+        "hist": {
+          "tree_dumps_different": 22470,
+          "tree_dumps_total": 22500,
+          "validation_label_mismatch_count": 9,
+          "max_absolute_probability_delta": 0.0931268036365509
+        },
+        "exact": {
+          "tree_dumps_different": 22458,
+          "tree_dumps_total": 22500,
+          "validation_label_mismatch_count": 3,
+          "max_absolute_probability_delta": 0.07943344116210938
+        }
+      },
+      "serialized_diagnostic_fold_model_inference": {
+        "combinations_passed": 4,
+        "combinations_total": 4,
+        "note": "Linux-trained and Windows-trained fold models were each loaded and evaluated on both Ubuntu and Windows. This is not yet a full ModelArtifact bundle portability test."
+      }
+    }
+  },
+  "validation": {
+    "status": "VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Workflow run 51753327468 on f6c00bc8dce88518a10489878996a33d8421828a: all seven jobs completed successfully.",
+      "Dataset SHA-256 d08543cffe5db141d6a7e4ee429264acdaa50c6e4fd01f1b0fa2a36aa42a6a85; feature schema SHA-256 fed07fc291070ecbdc7bbc597fad5aac6a3f4a1746feb12a9f4c2407108af329; fold assignment SHA-256 6289a728a597c9bb7a2ed9e06e52f66ad886a65e031f5c30c1309b0f2b65976a.",
+      "Prepared feature-frame SHA-256 f7adcd0d00833e4145aec7b941d40e1524df76831dd64fa5267e911d4c21ab75; prepared numeric feature values SHA-256 64fe4d56b57792ac23fd6cb599576946dd896c708ba847f2a67681c49c40168e; target vector SHA-256 c96c35887502bd0947d635206b8baba84ee040daa0bd5fd7c952cb8c28e7481f. These matched on both operating systems.",
+      "Both hosts used XGBoost 3.2.0, CPython 3.11.9 and NumPy 2.4.6. The Linux lock used Pandas 3.0.6 and PyArrow 25.0.1; the Windows lock used Pandas 2.3.3 and PyArrow 26.0.1. The DataFrame/NumPy adapter comparison produced identical cross-platform findings, including the NumPy-only fit path. Prepared numeric values and targets had identical hashes.",
+      "Linux XGBoost reports GCC 10.3.1 and loads libxgboost.so. Windows loads the native xgboost.dll. Both builds report OpenMP enabled. The native build/runtime metadata is not identical.",
+      "Within-host deterministic retraining: 20/20 repeat pairs on Linux and 20/20 on Windows had identical model hashes, zero tree differences, zero probability delta and zero label mismatches.",
+      "hist cross-platform comparison: 22,470 of 22,500 tree dumps differed (99.8667%); nine validation labels differed; maximum absolute probability delta 0.0931268036365509. DataFrame and NumPy produced identical comparison results.",
+      "exact cross-platform comparison: 22,458 of 22,500 tree dumps differed (99.8133%); three validation labels differed; maximum absolute probability delta 0.07943344116210938. DataFrame and NumPy produced identical comparison results.",
+      "All four inference combinations succeeded for serialized diagnostic fold models: Linux-trained models on Ubuntu and Windows; Windows-trained models on Ubuntu and Windows. The full ModelPipeline production artifact bundle, including persisted calibration, conformal and OOD components, has not yet been cross-verified.",
+      "No production model, frozen scientific artifact, feature schema, class order, lockfile, threshold or main-branch file was changed."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The cross-platform discrepancy is in model construction during training. It persists with tree_method=exact, so it is not limited to the histogram builder.",
+      "The Pandas-versus-NumPy fit adapter is not the cause: both adapter paths produced identical cross-platform comparison results. The NumPy fit path also differed, while prepared numeric features and targets had matching hashes.",
+      "Within-host repeatability is confirmed on both systems. The remaining supported cause category is platform-specific native XGBoost build/execution behavior. Linux uses libxgboost.so with GCC 10.3.1 reported by build metadata; Windows uses xgboost.dll. Both report OpenMP enabled."
+    ],
+    "unresolved": [
+      "The evidence does not isolate a single native subcomponent. Compiler code generation, CPU/SIMD paths, OpenMP runtime behavior and operating-system numerical libraries remain possible contributors.",
+      "A complete ModelPipeline artifact bundle has not yet been built once in the canonical environment and verified on both platforms. Current inference tests cover serialized diagnostic fold models.",
+      "The canonical training and publication policy is recorded in this diagnostic, but it is not yet enforced as a complete artifact-build and cross-platform release gate."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Independent Linux and Windows training must not be required to produce identical frozen v0.2.0 trees or OOF probabilities.",
+      "The frozen benchmark reproduction gate must run in one recorded canonical training environment. The existing Linux CI reproduction test remains strict and its tolerances must not be relaxed.",
+      "Windows and other supported desktop platforms must load the same canonical serialized model and pass cross-platform inference validation; they must not recreate the frozen baseline by local retraining.",
+      "Models trained outside the canonical environment are diagnostic or user-generated models and require their own provenance and validation. They must not replace the frozen production artifact.",
+      "The production tree_method remains hist. The exact method is diagnostic only and does not resolve cross-platform training variance.",
+      "XGBoost's official reproducibility guidance supports controlling the software and hardware stack; floating-point reduction order and approximation methods can change training output across environments."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "Build the complete ModelPipeline artifact once in the canonical Linux environment, preserve its full file manifest and SHA-256 hashes, and verify that exact bundle with ProductionInferenceService on Ubuntu and Windows.",
+      "Document and enforce the canonical training environment and provenance in the production training/release workflow before the next baseline retraining.",
+      "Keep the exact native subcomponent unresolved unless a separate experiment isolates it; do not claim a compiler, CPU/SIMD or OpenMP component as the single cause."
+    ],
+    "evidence": [
+      "All seven jobs in run 51753327468 completed successfully.",
+      "The strict v0.2.0 training configuration and frozen OOF test were not changed.",
+      "The bidirectional inference matrix passed for diagnostic serialized fold models on both target platforms."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Preserve v0.2.0 and production tree_method=hist; never switch to exact or weaken frozen OOF thresholds to hide the discrepancy.",
+    "Use the existing Linux frozen-OOF CI environment as the canonical baseline-training reference. Before a future baseline retraining, pin and record the runner image, Python version, dependency lock, native XGBoost build metadata and CPU/runtime details.",
+    "Train and publish the official production artifact once in the canonical environment. Do not retrain the frozen baseline independently on Windows.",
+    "Distribute the complete immutable production artifact with file-level SHA-256 and provenance. Verify loading and inference on Windows and Linux without retraining.",
+    "Treat independently trained non-canonical models as diagnostic or user-generated models; do not allow them to replace the frozen baseline without separate scientific review.",
+    "Keep cross-platform independent retraining as a diagnostic and record native build, platform, CPU/runtime metadata, model hashes and output differences.",
+    "Do not claim that the exact compiler, instruction path or OpenMP component has been identified."
+  ]
+}

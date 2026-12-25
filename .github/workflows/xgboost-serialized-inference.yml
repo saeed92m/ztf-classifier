@@ -1,0 +1,286 @@
+name: XGBoost bidirectional training and cross-platform inference diagnostic
+
+on:
+  push:
+    branches: [diagnostic/xgboost-serialized-inference]
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/xgboost-serialized-inference.yml"
+      - "scripts/diagnose_xgboost_serialized_inference.py"
+      - "scripts/diagnose_xgboost_production_artifact_portability.py"
+      - "src/ztf_classifier/models/**"
+      - "src/ztf_classifier/pipeline/**"
+      - "reports/tables/final_model_config_v0.2.json"
+      - "data/processed/features_v0.2.parquet"
+      - "reports/tables/final_feature_set_v0.2.parquet"
+      - "reports/tables/stratified_cv_fold_assignments_v0.1.parquet"
+      - "requirements.lock"
+      - "requirements-windows-desktop.lock"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: xgboost-serialized-inference-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  export-linux:
+    name: Train diagnostic variants on Linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11.9"
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - name: Install locked Linux environment
+        run: |
+          python -m pip install -r requirements.lock
+          python -m pip install -e . --no-deps
+          python -m pip check
+          python -m py_compile scripts/diagnose_xgboost_serialized_inference.py
+      - name: Train hist with the pandas DataFrame adapter
+        run: python scripts/diagnose_xgboost_serialized_inference.py export --tree-method hist --input-adapter dataframe --repeat-training --output xgb-linux-hist-dataframe
+      - name: Train hist with the NumPy adapter
+        run: python scripts/diagnose_xgboost_serialized_inference.py export --tree-method hist --input-adapter numpy --repeat-training --output xgb-linux-hist-numpy
+      - name: Train exact with the pandas DataFrame adapter
+        run: python scripts/diagnose_xgboost_serialized_inference.py export --tree-method exact --input-adapter dataframe --repeat-training --output xgb-linux-exact-dataframe
+      - name: Train exact with the NumPy adapter
+        run: python scripts/diagnose_xgboost_serialized_inference.py export --tree-method exact --input-adapter numpy --repeat-training --output xgb-linux-exact-numpy
+      - name: Upload Linux-trained models and repeatability evidence
+        uses: actions/upload-artifact@v6
+        with:
+          name: xgb-linux-trained-${{ github.run_id }}
+          path: |
+            xgb-linux-hist-dataframe/
+            xgb-linux-hist-numpy/
+            xgb-linux-exact-dataframe/
+            xgb-linux-exact-numpy/
+          if-no-files-found: error
+          retention-days: 30
+
+  export-windows:
+    name: Train diagnostic variants on Windows
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11.9"
+          cache: pip
+          cache-dependency-path: requirements-windows-desktop.lock
+      - name: Install locked Windows environment
+        run: |
+          python -m pip install -r requirements-windows-desktop.lock
+          python -m pip install -e . --no-deps
+          python -m pip check
+          python -m py_compile scripts/diagnose_xgboost_serialized_inference.py
+      - name: Train hist with the pandas DataFrame adapter
+        run: python scripts/diagnose_xgboost_serialized_inference.py export --tree-method hist --input-adapter dataframe --repeat-training --output xgb-windows-hist-dataframe
+      - name: Train hist with the NumPy adapter
+        run: python scripts/diagnose_xgboost_serialized_inference.py export --tree-method hist --input-adapter numpy --repeat-training --output xgb-windows-hist-numpy
+      - name: Train exact with the pandas DataFrame adapter
+        run: python scripts/diagnose_xgboost_serialized_inference.py export --tree-method exact --input-adapter dataframe --repeat-training --output xgb-windows-exact-dataframe
+      - name: Train exact with the NumPy adapter
+        run: python scripts/diagnose_xgboost_serialized_inference.py export --tree-method exact --input-adapter numpy --repeat-training --output xgb-windows-exact-numpy
+      - name: Upload Windows-trained models and repeatability evidence
+        uses: actions/upload-artifact@v6
+        with:
+          name: xgb-windows-trained-${{ github.run_id }}
+          path: |
+            xgb-windows-hist-dataframe/
+            xgb-windows-hist-numpy/
+            xgb-windows-exact-dataframe/
+            xgb-windows-exact-numpy/
+          if-no-files-found: error
+          retention-days: 30
+
+  verify-inference:
+    name: Verify ${{ matrix.trained_by }}-trained models on ${{ matrix.os }}
+    needs: [export-linux, export-windows]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: "3.11.9"
+            lock: requirements.lock
+            trained_by: linux
+          - os: windows-latest
+            python: "3.11.9"
+            lock: requirements-windows-desktop.lock
+            trained_by: linux
+          - os: ubuntu-24.04
+            python: "3.11.9"
+            lock: requirements.lock
+            trained_by: windows
+          - os: windows-latest
+            python: "3.11.9"
+            lock: requirements-windows-desktop.lock
+            trained_by: windows
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: ${{ matrix.lock }}
+      - name: Install locked platform environment
+        run: |
+          python -m pip install -r ${{ matrix.lock }}
+          python -m pip install -e . --no-deps
+          python -m pip check
+      - name: Download immutable trained models
+        uses: actions/download-artifact@v7
+        with:
+          name: xgb-${{ matrix.trained_by }}-trained-${{ github.run_id }}
+          path: .
+      - name: Verify hist DataFrame model
+        run: python scripts/diagnose_xgboost_serialized_inference.py verify --artifact xgb-${{ matrix.trained_by }}-hist-dataframe --report inference-${{ matrix.trained_by }}-hist-dataframe.json
+      - name: Verify hist NumPy model
+        run: python scripts/diagnose_xgboost_serialized_inference.py verify --artifact xgb-${{ matrix.trained_by }}-hist-numpy --report inference-${{ matrix.trained_by }}-hist-numpy.json
+      - name: Verify exact DataFrame model
+        run: python scripts/diagnose_xgboost_serialized_inference.py verify --artifact xgb-${{ matrix.trained_by }}-exact-dataframe --report inference-${{ matrix.trained_by }}-exact-dataframe.json
+      - name: Verify exact NumPy model
+        run: python scripts/diagnose_xgboost_serialized_inference.py verify --artifact xgb-${{ matrix.trained_by }}-exact-numpy --report inference-${{ matrix.trained_by }}-exact-numpy.json
+      - name: Upload inference reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: xgb-inference-${{ matrix.trained_by }}-trained-on-${{ matrix.os }}-${{ github.run_id }}
+          path: inference-*.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  compare-training:
+    name: Compare independently trained Linux and Windows models in one runtime
+    needs: [export-linux, export-windows]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11.9"
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - name: Install locked Linux comparison environment
+        run: |
+          python -m pip install -r requirements.lock
+          python -m pip install -e . --no-deps
+          python -m pip check
+      - name: Download Linux-trained models
+        uses: actions/download-artifact@v7
+        with:
+          name: xgb-linux-trained-${{ github.run_id }}
+          path: comparison-inputs/linux
+      - name: Download Windows-trained models
+        uses: actions/download-artifact@v7
+        with:
+          name: xgb-windows-trained-${{ github.run_id }}
+          path: comparison-inputs/windows
+      - name: Compare hist DataFrame-trained models
+        run: python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact comparison-inputs/linux/xgb-linux-hist-dataframe --candidate-artifact comparison-inputs/windows/xgb-windows-hist-dataframe --report comparison-hist-dataframe.json
+      - name: Compare hist NumPy-trained models
+        run: python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact comparison-inputs/linux/xgb-linux-hist-numpy --candidate-artifact comparison-inputs/windows/xgb-windows-hist-numpy --report comparison-hist-numpy.json
+      - name: Compare exact DataFrame-trained models
+        run: python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact comparison-inputs/linux/xgb-linux-exact-dataframe --candidate-artifact comparison-inputs/windows/xgb-windows-exact-dataframe --report comparison-exact-dataframe.json
+      - name: Compare exact NumPy-trained models
+        run: python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact comparison-inputs/linux/xgb-linux-exact-numpy --candidate-artifact comparison-inputs/windows/xgb-windows-exact-numpy --report comparison-exact-numpy.json
+      - name: Upload direct model comparison evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: xgb-training-comparison-${{ github.run_id }}
+          path: comparison-*.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  build-production-artifact:
+    name: Build canonical full production artifact on Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11.16"
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - name: Install locked canonical Linux environment
+        run: |
+          python -m pip install --upgrade pip==26.2 setuptools==84.1.0 wheel==0.48.0
+          python -m pip install -r requirements.lock
+          python -m pip install -e . --no-deps
+          python -m pip check
+          python -m py_compile scripts/diagnose_xgboost_production_artifact_portability.py
+      - name: Enforce the frozen v0.2.0 OOF regression gate
+        run: python -m pytest -q tests/test_model_xgboost.py::test_oof_predictions_match_frozen_structure_and_values
+      - name: Build complete production artifact once
+        run: |
+          python scripts/diagnose_xgboost_production_artifact_portability.py build \
+            --output-dir runs/xgb-production-portability
+      - name: Upload canonical production artifact and reference predictions
+        uses: actions/upload-artifact@v6
+        with:
+          name: xgb-canonical-production-${{ github.run_id }}
+          path: |
+            runs/xgb-production-portability/bundle_manifest.json
+            runs/xgb-production-portability/reference_predictions.npz
+            runs/xgb-production-portability/model-run/artifact/**
+          if-no-files-found: error
+          retention-days: 30
+
+  verify-production-artifact:
+    name: Verify the canonical full artifact on ${{ matrix.os }}
+    needs: [build-production-artifact]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: "3.11.16"
+            lock: requirements.lock
+          - os: windows-latest
+            python: "3.11.9"
+            lock: requirements-windows-desktop.lock
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: ${{ matrix.lock }}
+      - name: Install locked verifier environment
+        run: |
+          python -m pip install -r ${{ matrix.lock }}
+          python -m pip install -e . --no-deps
+          python -m pip check
+          python -m py_compile scripts/diagnose_xgboost_production_artifact_portability.py
+      - name: Download the exact canonical production artifact
+        uses: actions/download-artifact@v7
+        with:
+          name: xgb-canonical-production-${{ github.run_id }}
+          path: production-bundle
+      - name: Verify artifact integrity, provenance and complete inference outputs
+        run: |
+          python scripts/diagnose_xgboost_production_artifact_portability.py verify --bundle-dir production-bundle --report production-inference-report.json
+      - name: Upload full-artifact inference report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: xgb-production-inference-${{ matrix.os }}-${{ github.run_id }}
+          path: production-inference-report.json
+          if-no-files-found: warn
+          retention-days: 30
