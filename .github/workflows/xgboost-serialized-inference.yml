@@ -275,9 +275,7 @@ jobs:
           path: production-bundle
       - name: Verify artifact integrity, provenance and complete inference outputs
         run: |
-          python scripts/diagnose_xgboost_production_artifact_portability.py verify \
-            --bundle-dir production-bundle \
-            --report production-inference-report.json
+          python scripts/diagnose_xgboost_production_artifact_portability.py verify --bundle-dir production-bundle --report production-inference-report.json
       - name: Upload full-artifact inference report
         if: always()
         uses: actions/upload-artifact@v6
