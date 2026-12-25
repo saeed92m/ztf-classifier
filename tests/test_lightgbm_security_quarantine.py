@@ -40,7 +40,9 @@ def test_production_source_does_not_import_lightgbm() -> None:
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
-                imported = {alias.name.split(".", maxsplit=1)[0] for alias in node.names}
+                imported = {
+                    alias.name.split(".", maxsplit=1)[0] for alias in node.names
+                }
                 assert "lightgbm" not in imported, f"LightGBM import in {path}"
             elif isinstance(node, ast.ImportFrom):
                 module = (node.module or "").split(".", maxsplit=1)[0]
