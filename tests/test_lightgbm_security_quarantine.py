@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def _normalise_name(value: str) -> str:
-    match = re.match(r"^\\s*([A-Za-z0-9_.-]+)", value)
+    match = re.match(r"^\s*([A-Za-z0-9_.-]+)", value)
     assert match is not None, f"Could not parse dependency: {value!r}"
     return re.sub(r"[-_.]+", "-", match.group(1)).lower()
 
@@ -29,7 +29,7 @@ def test_lightgbm_is_absent_from_both_default_platform_locks() -> None:
     for name in ("requirements.lock", "requirements-windows-desktop.lock"):
         lock_text = (ROOT / name).read_text(encoding="utf-8")
         assert not re.search(
-            r"(?im)^\\s*lightgbm\\s*(?:==|!=|<=|>=|~=|<|>|@|$)",
+            r"(?im)^\s*lightgbm\s*(?:==|!=|<=|>=|~=|<|>|@|$)",
             lock_text,
         ), f"Vulnerable LightGBM dependency found in {name}"
 
