@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "lightgbm-default-dependency-containment-20261225",
+  "objective": "Remove the vulnerable LightGBM package from default ZTF Classifier installations while preserving the Preview 6 XGBoost/LightGBM comparison requirement and the v0.2.0 scientific baseline.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "CVE-2026-92786 / GHSA-fhjh-xqqj-cjf5",
+      "status": "VERIFIED",
+      "detail": "LightGBM 4.7.0 is affected; upstream remediation is not available as a verified fixed release."
+    },
+    {
+      "source": "ZTF Classifier Issue #442",
+      "status": "VERIFIED",
+      "detail": "The upstream fix candidates remain incomplete for all reported categorical-index and boundary invariants; no production dependency pin to an unmerged branch is accepted."
+    },
+    {
+      "source": "Main branch source search at 8ff7798431e4d81caf2492b8e8e0f9e2796fcf7a",
+      "status": "VERIFIED",
+      "detail": "The production source tree has no LightGBM import; the package is declared in pyproject.toml and both default platform locks."
+    },
+    {
+      "source": "Preview 6 full worksheet target",
+      "status": "VERIFIED",
+      "detail": "WKS-05 still requires an XGBoost/LightGBM comparison and cannot be marked complete by an XGBoost-only result."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "main",
+    "commit": "8ff7798431e4d81caf2492b8e8e0f9e2796fcf7a",
+    "scientific_baseline": "v0.2.0 unchanged",
+    "preview6_target": "AP-02-140503 WKS-01–WKS-15 unchanged"
+  },
+  "expected_improvement": [
+    "Remove LightGBM from the default dependency declaration and Linux/Windows locks.",
+    "Add regression tests against reintroducing LightGBM to project dependencies, default locks, or production source imports.",
+    "Document containment limits and existing-environment requirements.",
+    "Keep WKS-05 explicitly NOT VERIFIED until a complete patched LightGBM comparison is available."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "No model training or prediction experiment is part of dependency containment."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "No model or dataset artifact is changed."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "WKS-05 remains open; this change does not provide a LightGBM comparison."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "Exact-head CI and dependency audits must complete before this containment change can be accepted."
+      }
+    },
+    "trade_off": "The default installation no longer installs the vulnerable LightGBM package. LightGBM comparison work is paused, and WKS-05 remains an explicit acceptance blocker."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": true,
+    "blocker": "This is a proposed containment change. Exact-head tests and Linux/Windows dependency audits must run. Pillow CVE-2026-137940 remains a separate audit blocker. WKS-05 remains NOT VERIFIED.",
+    "evidence": [
+      "No production model, feature, class order, frozen artifact, schema, or acceptance threshold is changed."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The default project dependency declaration and both platform locks install LightGBM 4.7.0 while no verified fixed release is available.",
+      "The production source tree does not currently import LightGBM, so retaining it in the default install adds exposure without serving the current production inference path.",
+      "Removing LightGBM from default dependencies does not complete WKS-05, which still requires an XGBoost/LightGBM comparison."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Default dependency containment is distinct from fixing the upstream LightGBM parser.",
+      "A lock-file change does not uninstall packages from existing environments.",
+      "WKS-05 must remain open until the patched LightGBM path and scientific comparison are verified."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "Run exact-head format, lint, lifecycle, full test, package, and dependency-audit workflows.",
+      "Verify Linux and Windows dependency environments no longer install LightGBM.",
+      "Resolve Pillow CVE-2026-137940 separately.",
+      "Complete WKS-05 only after the required patched LightGBM comparison and independent scientific evaluation."
+    ],
+    "evidence": []
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "Do not suppress CVE-2026-92786 or pin an unmerged upstream branch.",
+    "Do not mark WKS-05 complete or remove LightGBM from the Preview 6 acceptance requirement.",
+    "Do not claim the full dependency audit is clean while Pillow remains affected.",
+    "Preserve v0.2.0 and all scientific acceptance thresholds."
+  ]
+}

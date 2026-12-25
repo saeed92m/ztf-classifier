@@ -32,6 +32,16 @@ The v0.2 software contracts and implementation define the following capabilities
 
 The current benchmark contains **150 ZTF objects across 15 ALeRCE classes**. ALeRCE classifications are used as benchmark labels and are not treated as independent ground truth.
 
+## Security containment — LightGBM CVE-2026-92786
+
+LightGBM 4.7.0 is affected by CVE-2026-92786. The project removes LightGBM from the default dependency declaration and the Linux and Windows installation locks. The production model path uses XGBoost. This change reduces exposure in normal project installations; it does not fix upstream LightGBM or prove that every existing user environment is clean.
+
+**WKS-05 remains NOT VERIFIED.** The Preview 6 acceptance target still requires an XGBoost/LightGBM model comparison. This quarantine does not replace that requirement. Do not mark WKS-05 complete or use XGBoost-only results as a LightGBM comparison.
+
+Do not load untrusted LightGBM text models or run prediction/SHAP on them. Removing a package from a lock file does not uninstall it from an existing environment. Re-enable LightGBM only after a reviewed fix covers tree child references, split-feature indices, categorical indices and boundaries, parser paths, and malformed-model behavior; then verify Linux and Windows builds, prediction/SHAP regression tests, sanitizer or fuzz evidence, and a clean dependency audit.
+
+Pillow CVE-2026-137940 remains a separate dependency-audit blocker. Neither advisory is ignored.
+
 ## Current delivery status — 2026-12-02
 
 - Latest published desktop pre-release: Preview 5. Preview 6 is not published.
