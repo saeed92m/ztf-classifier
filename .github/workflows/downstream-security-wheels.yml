@@ -1,0 +1,216 @@
+name: Downstream security wheels
+on:
+  push:
+    branches:
+      - security/downstream-fixed-dependencies-20261226
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/downstream-security-wheels.yml"
+      - "scripts/apply_pillow_cve_2026_137940_backport.py"
+      - "scripts/apply_lightgbm_security_addendum.py"
+      - "scripts/verify_security_candidates.py"
+      - "packages/ztf_security_guard/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: downstream-security-wheels-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test-audit:
+    name: ${{ matrix.label }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Linux CPython 3.11 x86_64
+            os: ubuntu-24.04
+            cibw_build: cp311-manylinux_x86_64
+            cibw_arch: x86_64
+          - label: Windows CPython 3.11 AMD64
+            os: windows-2022
+            cibw_build: cp311-win_amd64
+            cibw_arch: AMD64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 180
+    steps:
+      - name: Checkout ZTF security branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11.16"
+          cache: pip
+
+      - name: Checkout Pillow 13.0.0 source
+        uses: actions/checkout@v7
+        with:
+          repository: python-pillow/Pillow
+          ref: "13.0.0"
+          path: pillow
+          submodules: true
+          persist-credentials: false
+
+      - name: Apply exact Pillow CVE backport
+        run: python scripts/apply_pillow_cve_2026_137940_backport.py pillow
+
+      - name: Install Pillow wheel build tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install cibuildwheel
+          python -m pip install -r pillow/.ci/requirements-cibw.txt
+
+      - name: Prepare Windows Pillow native build
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install nasm --no-progress
+          python pillow/winbuild/build_prepare.py -v --no-imagequant --architecture=AMD64
+
+      - name: Build patched Pillow wheel on Linux
+        if: runner.os == 'Linux'
+        env:
+          CIBW_BUILD: ${{ matrix.cibw_build }}
+          CIBW_ARCHS: ${{ matrix.cibw_arch }}
+          CIBW_TEST_SKIP: "*"
+          CIBW_BEFORE_ALL: "yum install -y zlib-devel libjpeg-turbo-devel freetype-devel lcms2-devel libtiff-devel libwebp-devel openjpeg2-devel"
+          CIBW_CONFIG_SETTINGS: "raqm=disable"
+        run: python -m cibuildwheel pillow --output-dir dist/pillow
+
+      - name: Build patched Pillow wheel on Windows
+        if: runner.os == 'Windows'
+        shell: bash
+        env:
+          CIBW_BUILD: ${{ matrix.cibw_build }}
+          CIBW_ARCHS: ${{ matrix.cibw_arch }}
+          CIBW_TEST_SKIP: "*"
+          CIBW_BEFORE_ALL: "{package}\\winbuild\\build\\build_dep_all.cmd"
+        run: |
+          cmd //c "pillow\\winbuild\\build\\build_env.cmd && $pythonLocation\\python.exe -m cibuildwheel pillow --output-dir dist\\pillow"
+
+      - name: Install Pillow candidate and run upstream security regression
+        shell: bash
+        run: |
+          python -m pip install pytest
+          python -m pip install --force-reinstall --no-deps dist/pillow/*.whl
+          python - <<'PY'
+          import PIL
+          assert PIL.__version__ == "13.0.0.post1+ztf.1", PIL.__version__
+          print("Pillow candidate:", PIL.__version__)
+          PY
+          python -m pytest -q pillow/Tests/test_imagemath_lambda_eval.py
+
+      - name: Install LightGBM build prerequisites
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build libomp-dev libboost-dev
+
+      - name: Checkout pinned LightGBM source
+        uses: actions/checkout@v7
+        with:
+          repository: lightgbm-org/LightGBM
+          ref: "75c0190c70b5bb1508f48622e103482f91ca5758"
+          path: lightgbm
+          submodules: true
+          persist-credentials: false
+
+      - name: Apply pinned upstream structural fix and downstream parser hardening
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -C lightgbm fetch https://github.com/bestdo77/LightGBM.git a4fdde19fd52b6f9582a771dcb152233a26b103c
+          test "$(git -C lightgbm rev-parse FETCH_HEAD^)" = "75c0190c70b5bb1508f48622e103482f91ca5758"
+          git -C lightgbm cherry-pick --no-commit FETCH_HEAD
+          python scripts/apply_lightgbm_security_addendum.py lightgbm
+          git -C lightgbm diff --check
+          git -C lightgbm diff --stat
+
+      - name: Build pinned LightGBM downstream wheel
+        shell: bash
+        env:
+          CMAKE_ARGS: "-DUSE_OPENMP=ON"
+        run: |
+          python -m pip install --upgrade scikit-build-core ninja wheel
+          python -m pip wheel --no-deps --wheel-dir dist/lightgbm ./lightgbm/python-package
+
+      - name: Build companion runtime guard wheel
+        run: |
+          python -m pip wheel --no-deps --wheel-dir dist/guard ./packages/ztf_security_guard
+
+      - name: Install candidate runtime dependencies
+        shell: bash
+        run: |
+          python -m pip install numpy scipy narwhals pandas
+          python -m pip install --force-reinstall --no-deps dist/lightgbm/*.whl
+          python -m pip install --force-reinstall --no-deps dist/guard/*.whl
+          python -m pip install --upgrade pip-audit
+          python -m pip check
+
+      - name: Create exact wheel audit target
+        shell: bash
+        run: |
+          python -m pip install --no-deps --target security-audit-target dist/pillow/*.whl dist/lightgbm/*.whl dist/guard/*.whl
+
+      - name: Run security, model, image and advisory tests
+        env:
+          ZTF_AUDIT_TARGET: security-audit-target
+        run: python scripts/verify_security_candidates.py
+
+      - name: Record immutable build evidence and hashes
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import pathlib
+          import platform
+          import sys
+
+          roots = [pathlib.Path("dist/pillow"), pathlib.Path("dist/lightgbm"), pathlib.Path("dist/guard")]
+          wheels = sorted(path for root in roots for path in root.glob("*.whl"))
+          if len(wheels) != 3:
+              raise SystemExit(f"Expected exactly 3 wheels, found {len(wheels)}")
+          files = []
+          for path in wheels:
+              files.append({
+                  "filename": path.name,
+                  "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                  "size_bytes": path.stat().st_size,
+              })
+          manifest = {
+              "purpose": "ZTF downstream security dependency candidate",
+              "python": sys.version,
+              "platform": platform.platform(),
+              "pillow_source": "python-pillow/Pillow tag 13.0.0",
+              "pillow_fix_commit": "f1d7ae17507a9131ee5f7599dd045a6ef4d40e08",
+              "lightgbm_source_commit": "75c0190c70b5bb1508f48622e103482f91ca5758",
+              "lightgbm_upstream_fix_commit": "a4fdde19fd52b6f9582a771dcb152233a26b103c",
+              "lightgbm_downstream_patch": "scripts/apply_lightgbm_security_addendum.py",
+              "companion_source": "packages/ztf_security_guard",
+              "wheels": files,
+          }
+          pathlib.Path("dist/security-build-manifest.json").write_text(
+              json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+          )
+          print(json.dumps(manifest, indent=2))
+          PY
+
+      - name: Upload unpromoted security candidate evidence
+        uses: actions/upload-artifact@v6
+        with:
+          name: ztf-security-candidates-${{ matrix.os }}-cp311
+          path: |
+            dist/
+            security-test-artifacts/
+          if-no-files-found: error
+          retention-days: 30
