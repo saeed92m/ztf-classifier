@@ -1,5 +1,19 @@
 # Changelog
 
+## [Unreleased] — documentation and governance synchronization (2026-12-26)
+
+### Documentation
+- Added a unified decision chronicle, current Preview 6 roadmap and documentation consistency audit.
+- Clarified that CPVS is an active P0 scientific-validation workstream separate from Preview 6 WKS acceptance.
+- Preserved the frozen v0.2.0 baseline and existing scientific acceptance controls.
+
+### Status
+- Documentation-only changes; no runtime code, dependency, lockfile, dataset, model artifact, threshold or release asset changed.
+- No Preview 6 release is created or implied.
+
+---
+
+
 All notable changes to the ZTF Classifier platform are documented here.
 
 ## [1.0.1] — 2026-10-07
