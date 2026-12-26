@@ -236,7 +236,7 @@ def find_fold_assignments(root: Path) -> list[str]:
                 for item in base.rglob("*")
                 if item.is_file() and "fold" in item.name.lower()
             )
-    return sorted(str(item.relative_to(root)) for item in matches)
+    return sorted(item.relative_to(root).as_posix() for item in matches)
 
 
 def audit(repo_root: Path, *, hash_data: bool) -> dict[str, Any]:
@@ -245,7 +245,7 @@ def audit(repo_root: Path, *, hash_data: bool) -> dict[str, Any]:
 
     production = describe_directory(production_dir, calculate_hash=True)
     production_files = {
-        item["path"].split("/")[-1]: item
+        Path(item["path"]).name: item
         for item in production["files"]
     }
     production["required_files"] = {

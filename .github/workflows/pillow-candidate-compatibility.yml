@@ -1,0 +1,397 @@
+name: Pillow candidate project compatibility
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/pillow-candidate-compatibility.yml"
+      - ".github/workflows/pillow-patched-wheel-candidate.yml"
+      - "requirements.lock"
+      - "requirements-windows-desktop.lock"
+      - "pyproject.toml"
+      - "src/**"
+      - "tests/**"
+
+permissions:
+  contents: read
+  actions: read
+  attestations: read
+
+concurrency:
+  group: pillow-candidate-compatibility-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  resolve-candidate:
+    name: Resolve matching Pillow build
+    runs-on: ubuntu-latest
+    outputs:
+      run_id: ${{ steps.find.outputs.run_id }}
+    steps:
+      - id: find
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_HEAD_BRANCH: ${{ github.head_ref }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 180); do
+            runs_url="repos/${GITHUB_REPOSITORY}/actions/runs?branch=${PR_HEAD_BRANCH}&event=push&per_page=100"
+            run_id="$(gh api "${runs_url}" --jq '.workflow_runs | map(select(.name == "Pillow patched-wheel candidate")) | sort_by(.run_number) | last | .id // empty')"
+            conclusion="$(gh api "${runs_url}" --jq '.workflow_runs | map(select(.name == "Pillow patched-wheel candidate")) | sort_by(.run_number) | last | .conclusion // empty')"
+            if [[ -n "${run_id}" && "${conclusion}" == "success" ]]; then
+              echo "run_id=${run_id}" >> "${GITHUB_OUTPUT}"
+              echo "Using latest successful Pillow build run for ${PR_HEAD_BRANCH}: ${run_id}"
+              exit 0
+            fi
+            if [[ -n "${run_id}" && ( "${conclusion}" == "failure" || "${conclusion}" == "cancelled" ) ]]; then
+              echo "Latest Pillow build run ${run_id} concluded ${conclusion}"
+              exit 1
+            fi
+            sleep 10
+          done
+          echo "No successful Pillow build found for PR branch ${PR_HEAD_BRANCH} after 30 minutes"
+          exit 1
+
+  linux:
+    needs: resolve-candidate
+    name: Linux project environment with patched Pillow
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11.16"
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - name: Download verified Linux candidate
+        uses: actions/download-artifact@v7
+        with:
+          name: pillow-13.0.0-ztf.1-linux-cp311
+          run-id: ${{ needs.resolve-candidate.outputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: candidate-wheel
+      - name: Verify wheel hash, manifest, SBOM, and provenance
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib, json, pathlib
+          root = pathlib.Path("candidate-wheel")
+          manifest = json.loads((root / "build-manifest.json").read_text())
+          sbom = json.loads((root / "pillow-sbom.cdx.json").read_text())
+          wheel = root / manifest["wheel"]
+          digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
+          assert digest == manifest["sha256"], (digest, manifest["sha256"])
+          assert manifest["version"] == "13.0.0+ztf.1"
+          assert manifest["upstream_fix_commit"] == "f1d7ae17507a9131ee5f7599dd045a6ef4d40e08"
+          assert manifest["source_commit"], "missing source commit provenance"
+          assert len(sbom["components"]) == 1
+          assert sbom["components"][0]["version"] == manifest["version"]
+          print("Verified Linux candidate:", wheel.name, digest)
+          PY
+          gh attestation verify candidate-wheel/*.whl --repo saeed92m/ztf-classifier
+      - name: Install locked project environment and override only Pillow
+        run: |
+          python -m pip install -r requirements.lock
+          python -m pip install -e . --no-deps
+          python -m pip install --force-reinstall --no-deps candidate-wheel/*.whl
+          python -m pip check
+          python -c "import PIL; assert PIL.__version__ == '13.0.0+ztf.1'; print(PIL.__version__)"
+      - name: Record scientific runtime and input fingerprints
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib
+          import importlib.metadata
+          import json
+          import platform
+          import sys
+          import pandas as pd
+          import threadpoolctl
+          import xgboost
+          from ztf_classifier.models.config import ModelConfig
+          from ztf_classifier.models.xgboost import XGBoostTrainingEngine
+          paths = [
+              "data/processed/features_v0.2.parquet",
+              "reports/tables/final_feature_set_v0.2.parquet",
+              "reports/tables/stratified_cv_fold_assignments_v0.1.parquet",
+              "reports/tables/xgboost_baseline_v0.2_oof_predictions.parquet",
+          ]
+          print("python:", sys.version)
+          print("platform:", platform.platform())
+          for package in ("numpy", "pandas", "pyarrow", "scikit-learn", "scipy", "xgboost", "threadpoolctl", "pillow"):
+              print("package", package, importlib.metadata.version(package))
+          for file_path in paths:
+              with open(file_path, "rb") as handle:
+                  digest = hashlib.sha256(handle.read()).hexdigest()
+              print("file_sha256:", file_path, digest)
+          dataset = pd.read_parquet(paths[0])
+          folds_frame = pd.read_parquet(paths[2]).sort_values("row_index")
+          engine = XGBoostTrainingEngine(feature_schema_path=paths[1])
+          features = engine.prepare_features(dataset)
+          print("dataset_shape:", dataset.shape)
+          print("dataset_dtypes:", json.dumps(dataset.dtypes.astype(str).to_dict(), sort_keys=True))
+          print("feature_shape:", features.shape)
+          print("feature_dtypes:", json.dumps(features.dtypes.astype(str).to_dict(), sort_keys=True))
+          print("feature_frame_hash:", hashlib.sha256(pd.util.hash_pandas_object(features, index=True).to_numpy().tobytes()).hexdigest())
+          print("fold_hash:", hashlib.sha256(folds_frame["fold"].to_numpy(dtype="int64").tobytes()).hexdigest())
+          print("model_config:", ModelConfig())
+          print("xgboost_build_info:", xgboost.build_info())
+          print("threadpools:", threadpoolctl.threadpool_info())
+          import PIL
+          print("pillow_runtime:", PIL.__version__)
+          PY
+      - name: Diagnose XGBoost pandas vs NumPy input adapters (non-gating)
+        run: python scripts/diagnose_xgboost_input_adapters.py
+      - name: Run full project test suite with skip reasons
+        run: python -m pytest -ra -q
+      - name: Run safe CLI and import smoke tests
+        if: always()
+        shell: bash
+        run: |
+          ztf-classifier --help
+          python - <<'PY'
+          from ztf_classifier.api.app import app
+          from ztf_classifier.api.server import main as api_main
+          from ztf_classifier.jobs.runner import create_worker
+
+          assert app is not None
+          assert callable(api_main)
+          assert callable(create_worker)
+          print("API and worker entrypoints import safely")
+          PY
+
+  windows:
+    needs: resolve-candidate
+    name: Windows project environment with patched Pillow
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11.9"
+          cache: pip
+          cache-dependency-path: requirements-windows-desktop.lock
+      - name: Download verified Windows candidate
+        uses: actions/download-artifact@v7
+        with:
+          name: pillow-13.0.0-ztf.1-windows-amd64-cp311
+          run-id: ${{ needs.resolve-candidate.outputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: candidate-wheel
+      - name: Verify wheel hash, manifest, SBOM, and provenance
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib, json, pathlib
+          root = pathlib.Path("candidate-wheel")
+          manifest = json.loads((root / "build-manifest.json").read_text())
+          sbom = json.loads((root / "pillow-sbom.cdx.json").read_text())
+          wheel = root / manifest["wheel"]
+          digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
+          assert digest == manifest["sha256"], (digest, manifest["sha256"])
+          assert manifest["version"] == "13.0.0+ztf.1"
+          assert manifest["upstream_fix_commit"] == "f1d7ae17507a9131ee5f7599dd045a6ef4d40e08"
+          assert manifest["source_commit"], "missing source commit provenance"
+          assert len(sbom["components"]) == 1
+          assert sbom["components"][0]["version"] == manifest["version"]
+          print("Verified Windows candidate:", wheel.name, digest)
+          PY
+          gh attestation verify candidate-wheel/*.whl --repo saeed92m/ztf-classifier
+      - name: Install locked Windows environment and override only Pillow
+        shell: bash
+        run: |
+          python -m pip install -r requirements-windows-desktop.lock
+          python -m pip install -e . --no-deps
+          python -m pip install --force-reinstall --no-deps candidate-wheel/*.whl
+          python -m pip check
+          python -c "import PIL; assert PIL.__version__ == '13.0.0+ztf.1'; print(PIL.__version__)"
+      - name: Record scientific runtime and input fingerprints
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib
+          import importlib.metadata
+          import json
+          import platform
+          import sys
+          import pandas as pd
+          import threadpoolctl
+          import xgboost
+          from ztf_classifier.models.config import ModelConfig
+          from ztf_classifier.models.xgboost import XGBoostTrainingEngine
+          paths = [
+              "data/processed/features_v0.2.parquet",
+              "reports/tables/final_feature_set_v0.2.parquet",
+              "reports/tables/stratified_cv_fold_assignments_v0.1.parquet",
+              "reports/tables/xgboost_baseline_v0.2_oof_predictions.parquet",
+          ]
+          print("python:", sys.version)
+          print("platform:", platform.platform())
+          for package in ("numpy", "pandas", "pyarrow", "scikit-learn", "scipy", "xgboost", "threadpoolctl", "pillow"):
+              print("package", package, importlib.metadata.version(package))
+          for file_path in paths:
+              with open(file_path, "rb") as handle:
+                  digest = hashlib.sha256(handle.read()).hexdigest()
+              print("file_sha256:", file_path, digest)
+          dataset = pd.read_parquet(paths[0])
+          folds_frame = pd.read_parquet(paths[2]).sort_values("row_index")
+          engine = XGBoostTrainingEngine(feature_schema_path=paths[1])
+          features = engine.prepare_features(dataset)
+          print("dataset_shape:", dataset.shape)
+          print("dataset_dtypes:", json.dumps(dataset.dtypes.astype(str).to_dict(), sort_keys=True))
+          print("feature_shape:", features.shape)
+          print("feature_dtypes:", json.dumps(features.dtypes.astype(str).to_dict(), sort_keys=True))
+          print("feature_frame_hash:", hashlib.sha256(pd.util.hash_pandas_object(features, index=True).to_numpy().tobytes()).hexdigest())
+          print("fold_hash:", hashlib.sha256(folds_frame["fold"].to_numpy(dtype="int64").tobytes()).hexdigest())
+          print("model_config:", ModelConfig())
+          print("xgboost_build_info:", xgboost.build_info())
+          print("threadpools:", threadpoolctl.threadpool_info())
+          PY
+      - name: Diagnose frozen OOF platform drift (non-gating)
+        shell: bash
+        run: |
+          python - <<'PY'
+          from dataclasses import replace
+          import numpy as np
+          import pandas as pd
+          from ztf_classifier.models.config import ModelConfig
+          from ztf_classifier.models.xgboost import XGBoostTrainingEngine
+
+          dataset = pd.read_parquet("data/processed/features_v0.2.parquet")
+          frozen = pd.read_parquet(
+              "reports/tables/xgboost_baseline_v0.2_oof_predictions.parquet"
+          )
+          folds = pd.read_parquet(
+              "reports/tables/stratified_cv_fold_assignments_v0.1.parquet"
+          ).sort_values("row_index")["fold"].to_numpy(dtype=int)
+          schema = "reports/tables/final_feature_set_v0.2.parquet"
+
+          def compare(label, engine):
+              result = engine.train_oof(dataset, fold_assignments=folds).predictions
+              print(f"=== {label} ===")
+              for column in (
+                  "row_index", "true_label", "true_class_index",
+                  "predicted_label", "predicted_class_index", "fold"
+              ):
+                  left = result[column].to_numpy()
+                  right = frozen[column].to_numpy()
+                  indices = np.flatnonzero(left != right)
+                  print(f"{column}: {len(indices)} mismatches; rows={indices[:30].tolist()}")
+              probability_columns = [
+                  name for name in frozen.columns if name.startswith("proba_")
+              ]
+              delta = np.abs(
+                  result[probability_columns].to_numpy(dtype=float)
+                  - frozen[probability_columns].to_numpy(dtype=float)
+              )
+              print("probability_max_abs_delta:", float(delta.max()))
+              print("probability_cells_over_1e-6:", int((delta > 1e-6).sum()))
+              print("probability_rows_over_1e-6:", np.flatnonzero((delta > 1e-6).any(axis=1)).tolist())
+
+          compare(
+              "frozen configuration",
+              XGBoostTrainingEngine(feature_schema_path=schema),
+          )
+          config = ModelConfig()
+          single_thread = replace(
+              config, xgboost=replace(config.xgboost, n_jobs=1)
+          )
+          compare(
+              "diagnostic only: n_jobs=1",
+              XGBoostTrainingEngine(config=single_thread, feature_schema_path=schema),
+          )
+          PY
+      - name: Diagnose XGBoost pandas vs NumPy input adapters (non-gating)
+        run: python scripts/diagnose_xgboost_input_adapters.py
+      - name: Run full project test suite with skip reasons
+        run: python -m pytest -ra -q
+      - name: Run safe CLI and import smoke tests
+        if: always()
+        shell: bash
+        run: |
+          ztf-classifier --help
+          python - <<'PY'
+          from ztf_classifier.api.app import app
+          from ztf_classifier.api.server import main as api_main
+          from ztf_classifier.jobs.runner import create_worker
+
+          assert app is not None
+          assert callable(api_main)
+          assert callable(create_worker)
+          print("API and worker entrypoints import safely")
+          PY
+
+  live-integrations:
+    needs: resolve-candidate
+    name: Bounded live DR24 and Zubercal integrations
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      ZTF_DR24_LIVE_TEST: "1"
+      ZTF_DR24_BATCH_LIVE_TEST: "1"
+      ZTF_DR24_BATCH_UI_TEST: "1"
+      ZTF_ZUBERCAL_ADAPTER_LIVE_TEST: "1"
+      ZUBERCAL_ADAPTER_OUTPUT: test-artifacts/zubercal-adapter-live.json
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11.16"
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - name: Download verified Linux candidate
+        uses: actions/download-artifact@v7
+        with:
+          name: pillow-13.0.0-ztf.1-linux-cp311
+          run-id: ${{ needs.resolve-candidate.outputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: candidate-wheel
+      - name: Verify candidate hash and provenance
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib, json, pathlib
+          root = pathlib.Path("candidate-wheel")
+          manifest = json.loads((root / "build-manifest.json").read_text())
+          wheel = root / manifest["wheel"]
+          digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
+          assert digest == manifest["sha256"]
+          assert manifest["version"] == "13.0.0+ztf.1"
+          assert manifest["upstream_fix_commit"] == "f1d7ae17507a9131ee5f7599dd045a6ef4d40e08"
+          assert manifest["source_commit"]
+          print("Verified candidate:", wheel.name, digest)
+          PY
+          gh attestation verify candidate-wheel/*.whl --repo saeed92m/ztf-classifier
+      - name: Install locked environment with patched Pillow
+        run: |
+          python -m pip install -r requirements-live-dr24-linux.lock
+          python -m pip install -e . --no-deps
+          python -m pip install --force-reinstall --no-deps candidate-wheel/*.whl
+          python -m pip check
+          python -c "import importlib.metadata as md; import PIL, lsdb; from dask.distributed import Client; assert PIL.__version__ == '13.0.0+ztf.1'; print('Pillow', PIL.__version__, 'LSDB', lsdb.__version__, 'Playwright', md.version('playwright'))"
+      - name: Install Chromium
+        run: python -m playwright install --with-deps chromium
+      - name: Run bounded live integrations
+        run: |
+          python -m pytest -ra -q \
+            tests/integration/test_dr24_api_live_smoke.py \
+            tests/test_dr24_batch_live_api.py \
+            tests/integration/test_dr24_batch_workbench_ui.py \
+            tests/test_zubercal_dr20_adapter_live.py
+      - name: Upload integration evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: bounded-live-integrations-${{ github.sha }}
+          path: |
+            test-artifacts/mission-control-dashboard.png
+            test-artifacts/zubercal-adapter-live.json
+          if-no-files-found: warn
+          retention-days: 7

@@ -1,0 +1,339 @@
+name: Pillow patched-wheel candidate
+
+on:
+  push:
+    branches:
+      - security/pillow-13-1-patched-wheel-candidate
+    paths:
+      - ".github/workflows/pillow-patched-wheel-candidate.yml"
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: pillow-patched-wheel-candidate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux CPython 3.11 x86_64
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/checkout@v7
+        with:
+          repository: python-pillow/Pillow
+          ref: 13.0.0
+          path: pillow
+          submodules: true
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11.16"
+
+      - name: Apply exact Pillow 13.0.0 security addendum
+        run: python scripts/apply_pillow_cve_2026_137940_backport.py pillow
+
+      - name: Install Pillow wheel-build tooling
+        run: python -m pip install -r pillow/.ci/requirements-cibw.txt
+
+      - name: Build patched Pillow wheel
+        env:
+          CIBW_BUILD: cp311-manylinux_x86_64
+          CIBW_ARCHS: x86_64
+          CIBW_TEST_SKIP: "*"
+          CIBW_BEFORE_ALL: "yum install -y zlib-devel libjpeg-turbo-devel freetype-devel lcms2-devel libtiff-devel libwebp-devel openjpeg2-devel"
+          CIBW_CONFIG_SETTINGS: "raqm=disable"
+        run: python -m cibuildwheel pillow --output-dir wheelhouse
+
+      - name: Install wheel, run upstream regression, and audit advisory
+        shell: bash
+        run: |
+          python -m pip install pytest pip-audit
+          python -m pip install --force-reinstall --no-deps wheelhouse/*.whl
+          python - <<'PY'
+          import PIL
+          assert PIL.__version__ == "13.0.0+ztf.1", PIL.__version__
+          print("Installed candidate:", PIL.__version__)
+          PY
+          python -m pytest -q pillow/Tests/test_imagemath_lambda_eval.py
+          python -m pip install --no-deps --target pillow-audit-target wheelhouse/*.whl
+          python - <<'PY'
+          import json, subprocess, sys, urllib.request
+
+          audit = subprocess.run(
+              ["pip-audit", "--path", "pillow-audit-target"],
+              capture_output=True,
+              text=True,
+          )
+          output = audit.stdout + audit.stderr
+          print(output)
+          if "Dependency not found on PyPI" in output:
+              print("pip-audit limitation: local downstream version is not indexed on PyPI; OSV check below is authoritative.")
+          elif audit.returncode != 0:
+              raise SystemExit(audit.returncode)
+
+          payload = {
+              "package": {"name": "pillow", "ecosystem": "PyPI"},
+              "version": "13.0.0+ztf.1",
+          }
+          request = urllib.request.Request(
+              "https://api.osv.dev/v1/query",
+              data=json.dumps(payload).encode(),
+              headers={"Content-Type": "application/json"},
+              method="POST",
+          )
+          with urllib.request.urlopen(request, timeout=30) as response:
+              result = json.load(response)
+          vulnerabilities = result.get("vulns", [])
+          if vulnerabilities:
+              print(json.dumps(vulnerabilities, indent=2))
+              raise SystemExit("OSV reports vulnerabilities for the candidate version")
+          print("OSV version audit: no known advisories affect Pillow 13.0.0+ztf.1")
+          PY
+
+      - name: Record wheel hash and build metadata
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, pathlib, platform, subprocess
+          wheels = sorted(pathlib.Path("wheelhouse").glob("*.whl"))
+          if len(wheels) != 1:
+              raise SystemExit(f"Expected exactly one wheel, found {len(wheels)}")
+          wheel = wheels[0]
+          digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
+          manifest = {
+              "package": "Pillow",
+              "version": "13.0.0+ztf.1",
+              "source_commit": os.environ["GITHUB_SHA"],
+              "platform": platform.platform(),
+              "python": platform.python_version(),
+              "upstream_repository": "https://github.com/python-pillow/Pillow",
+              "upstream_fix_commit": "f1d7ae17507a9131ee5f7599dd045a6ef4d40e08",
+              "downstream_change": "PIL/_version.py, src/_imagingmath.c and Tests/test_imagemath_lambda_eval.py: exact CVE backport from upstream fix commit onto tag 13.0.0",
+              "wheel": wheel.name,
+              "sha256": digest,
+              "regression_test": "Tests/test_imagemath_lambda_eval.py (26 tests)",
+              "security_audit": "OSV API query for Pillow 13.0.0+ztf.1; pip-audit local-version limitation recorded; CycloneDX SBOM generated from wheel metadata",
+          }
+          pathlib.Path("wheelhouse/build-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+
+          import datetime, email.parser, uuid, zipfile
+          with zipfile.ZipFile(wheel) as archive:
+              metadata_path = next(name for name in archive.namelist() if name.endswith(".dist-info/METADATA"))
+              metadata = email.parser.Parser().parsestr(archive.read(metadata_path).decode("utf-8"))
+          component = {
+              "type": "library",
+              "bom-ref": f"pkg:pypi/{metadata['Name'].lower()}@{metadata['Version']}",
+              "name": metadata["Name"],
+              "version": metadata["Version"],
+              "purl": f"pkg:pypi/{metadata['Name'].lower()}@{metadata['Version']}",
+              "hashes": [{"alg": "SHA-256", "content": digest}],
+              "licenses": [{"expression": metadata["License-Expression"]}] if metadata.get("License-Expression") else [],
+              "externalReferences": [{
+                  "type": "vcs",
+                  "url": "https://github.com/python-pillow/Pillow/tree/f1d7ae17507a9131ee5f7599dd045a6ef4d40e08"
+              }],
+              "properties": [
+                  {"name": "ztf:upstream-fix-commit", "value": "f1d7ae17507a9131ee5f7599dd045a6ef4d40e08"},
+                  {"name": "ztf:build-platform", "value": platform.platform()},
+                  {"name": "ztf:python-version", "value": platform.python_version()}
+              ]
+          }
+          sbom = {
+              "bomFormat": "CycloneDX",
+              "specVersion": "1.4",
+              "serialNumber": "urn:uuid:" + str(uuid.uuid4()),
+              "version": 1,
+              "metadata": {
+                  "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                  "component": {"type": "application", "name": "ZTF Pillow patched-wheel candidate", "version": "13.0.0+ztf.1"}
+              },
+              "components": [component]
+          }
+          pathlib.Path("wheelhouse/pillow-sbom.cdx.json").write_text(json.dumps(sbom, indent=2) + "\n")
+          print("CycloneDX SBOM component:", json.dumps(component, indent=2))
+          print(json.dumps(manifest, indent=2))
+          PY
+
+      - uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: wheelhouse/*.whl
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: pillow-13.0.0-ztf.1-linux-cp311
+          path: wheelhouse/
+          if-no-files-found: error
+          retention-days: 90
+
+  windows:
+    name: Windows CPython 3.11 AMD64
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/checkout@v7
+        with:
+          repository: python-pillow/Pillow
+          ref: 13.0.0
+          path: pillow
+          submodules: true
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Apply exact Pillow 13.0.0 security addendum
+        run: python scripts/apply_pillow_cve_2026_137940_backport.py pillow
+
+      - name: Install Pillow wheel-build tooling
+        run: python -m pip install -r pillow/.ci/requirements-cibw.txt
+
+      - name: Prepare Windows native build
+        shell: pwsh
+        run: |
+          choco install nasm --no-progress
+          python pillow/winbuild/build_prepare.py -v --no-imagequant --architecture=AMD64
+
+      - name: Build patched Pillow wheel
+        shell: bash
+        env:
+          CIBW_BUILD: cp311-win_amd64
+          CIBW_ARCHS: AMD64
+          CIBW_TEST_SKIP: "*"
+          CIBW_BEFORE_ALL: "{package}\\winbuild\\build\\build_dep_all.cmd"
+        run: |
+          cmd //c "pillow\\winbuild\\build\\build_env.cmd && $pythonLocation\\python.exe -m cibuildwheel pillow --output-dir wheelhouse"
+
+      - name: Install wheel, run upstream regression, and audit advisory
+        shell: bash
+        run: |
+          python -m pip install pytest pip-audit
+          python -m pip install --force-reinstall --no-deps wheelhouse/*.whl
+          python - <<'PY'
+          import PIL
+          assert PIL.__version__ == "13.0.0+ztf.1", PIL.__version__
+          print("Installed candidate:", PIL.__version__)
+          PY
+          python -m pytest -q pillow/Tests/test_imagemath_lambda_eval.py
+          python -m pip install --no-deps --target pillow-audit-target wheelhouse/*.whl
+          python - <<'PY'
+          import json, subprocess, sys, urllib.request
+
+          audit = subprocess.run(
+              ["pip-audit", "--path", "pillow-audit-target"],
+              capture_output=True,
+              text=True,
+          )
+          output = audit.stdout + audit.stderr
+          print(output)
+          if "Dependency not found on PyPI" in output:
+              print("pip-audit limitation: local downstream version is not indexed on PyPI; OSV check below is authoritative.")
+          elif audit.returncode != 0:
+              raise SystemExit(audit.returncode)
+
+          payload = {
+              "package": {"name": "pillow", "ecosystem": "PyPI"},
+              "version": "13.0.0+ztf.1",
+          }
+          request = urllib.request.Request(
+              "https://api.osv.dev/v1/query",
+              data=json.dumps(payload).encode(),
+              headers={"Content-Type": "application/json"},
+              method="POST",
+          )
+          with urllib.request.urlopen(request, timeout=30) as response:
+              result = json.load(response)
+          vulnerabilities = result.get("vulns", [])
+          if vulnerabilities:
+              print(json.dumps(vulnerabilities, indent=2))
+              raise SystemExit("OSV reports vulnerabilities for the candidate version")
+          print("OSV version audit: no known advisories affect Pillow 13.0.0+ztf.1")
+          PY
+
+      - name: Record wheel hash and build metadata
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, pathlib, platform
+          wheels = sorted(pathlib.Path("wheelhouse").glob("*.whl"))
+          if len(wheels) != 1:
+              raise SystemExit(f"Expected exactly one wheel, found {len(wheels)}")
+          wheel = wheels[0]
+          digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
+          manifest = {
+              "package": "Pillow",
+              "version": "13.0.0+ztf.1",
+              "source_commit": os.environ["GITHUB_SHA"],
+              "platform": platform.platform(),
+              "python": platform.python_version(),
+              "upstream_repository": "https://github.com/python-pillow/Pillow",
+              "upstream_fix_commit": "f1d7ae17507a9131ee5f7599dd045a6ef4d40e08",
+              "downstream_change": "PIL/_version.py, src/_imagingmath.c and Tests/test_imagemath_lambda_eval.py: exact CVE backport from upstream fix commit onto tag 13.0.0",
+              "wheel": wheel.name,
+              "sha256": digest,
+              "regression_test": "Tests/test_imagemath_lambda_eval.py (26 tests)",
+              "security_audit": "OSV API query for Pillow 13.0.0+ztf.1; pip-audit local-version limitation recorded; CycloneDX SBOM generated from wheel metadata",
+          }
+          pathlib.Path("wheelhouse/build-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+
+          import datetime, email.parser, uuid, zipfile
+          with zipfile.ZipFile(wheel) as archive:
+              metadata_path = next(name for name in archive.namelist() if name.endswith(".dist-info/METADATA"))
+              metadata = email.parser.Parser().parsestr(archive.read(metadata_path).decode("utf-8"))
+          component = {
+              "type": "library",
+              "bom-ref": f"pkg:pypi/{metadata['Name'].lower()}@{metadata['Version']}",
+              "name": metadata["Name"],
+              "version": metadata["Version"],
+              "purl": f"pkg:pypi/{metadata['Name'].lower()}@{metadata['Version']}",
+              "hashes": [{"alg": "SHA-256", "content": digest}],
+              "licenses": [{"expression": metadata["License-Expression"]}] if metadata.get("License-Expression") else [],
+              "externalReferences": [{
+                  "type": "vcs",
+                  "url": "https://github.com/python-pillow/Pillow/tree/f1d7ae17507a9131ee5f7599dd045a6ef4d40e08"
+              }],
+              "properties": [
+                  {"name": "ztf:upstream-fix-commit", "value": "f1d7ae17507a9131ee5f7599dd045a6ef4d40e08"},
+                  {"name": "ztf:build-platform", "value": platform.platform()},
+                  {"name": "ztf:python-version", "value": platform.python_version()}
+              ]
+          }
+          sbom = {
+              "bomFormat": "CycloneDX",
+              "specVersion": "1.4",
+              "serialNumber": "urn:uuid:" + str(uuid.uuid4()),
+              "version": 1,
+              "metadata": {
+                  "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                  "component": {"type": "application", "name": "ZTF Pillow patched-wheel candidate", "version": "13.0.0+ztf.1"}
+              },
+              "components": [component]
+          }
+          pathlib.Path("wheelhouse/pillow-sbom.cdx.json").write_text(json.dumps(sbom, indent=2) + "\n")
+          print("CycloneDX SBOM component:", json.dumps(component, indent=2))
+          print(json.dumps(manifest, indent=2))
+          PY
+
+      - uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: wheelhouse/*.whl
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: pillow-13.0.0-ztf.1-windows-amd64-cp311
+          path: wheelhouse/
+          if-no-files-found: error
+          retention-days: 90

@@ -1,0 +1,74 @@
+name: Bounded DR24 and Zubercal Integration Checks
+
+on:
+  push:
+    branches:
+      - security/pillow-13-1-patched-wheel-candidate
+    paths:
+      - .github/workflows/bounded-pinned-integrations.yml
+      - tests/integration/test_dr24_api_live_smoke.py
+      - tests/test_dr24_batch_live_api.py
+      - tests/integration/test_dr24_batch_workbench_ui.py
+      - tests/test_zubercal_dr20_adapter_live.py
+      - src/ztf_classifier/io/dr24_lightcurve.py
+      - src/ztf_classifier/io/zubercal_dr20.py
+      - src/ztf_classifier/api/app.py
+      - src/ztf_classifier/application/observations.py
+      - src/ztf_classifier/web/static/app.js
+      - src/ztf_classifier/web/static/index.html
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bounded-pinned-integrations-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pinned-public-integrations:
+    name: Pinned public-source and browser integration tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      ZTF_DR24_LIVE_TEST: "1"
+      ZTF_DR24_BATCH_LIVE_TEST: "1"
+      ZTF_DR24_BATCH_UI_TEST: "1"
+      ZTF_ZUBERCAL_ADAPTER_LIVE_TEST: "1"
+      ZUBERCAL_ADAPTER_OUTPUT: test-artifacts/zubercal-adapter-live.json
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11.16"
+          cache: pip
+
+      - name: Install locked project dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.lock
+          python -m pip install -e . --no-deps
+          python -m pip install playwright==1.56.0
+
+      - name: Install Chromium
+        run: python -m playwright install --with-deps chromium
+
+      - name: Run bounded pinned integrations
+        run: |
+          python -m pytest -ra -q \
+            tests/integration/test_dr24_api_live_smoke.py \
+            tests/test_dr24_batch_live_api.py \
+            tests/integration/test_dr24_batch_workbench_ui.py \
+            tests/test_zubercal_dr20_adapter_live.py
+
+      - name: Upload integration evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: bounded-pinned-integrations-${{ github.sha }}
+          path: |
+            test-artifacts/mission-control-dashboard.png
+            test-artifacts/zubercal-adapter-live.json
+          if-no-files-found: warn
+          retention-days: 7
