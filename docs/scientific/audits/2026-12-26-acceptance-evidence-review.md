@@ -22,6 +22,18 @@ No v0.2.0 baseline artifact, feature schema, class order, taxonomy, threshold, o
 
 These runs establish bounded source acquisition and provenance. They do not establish that ALeRCE internal numeric OIDs are DR24 IDs or that a physical-source crosswalk exists.
 
+### DR24 full-lightcurve retrieval and cross-run checkpoint restore
+
+- The guarded dispatcher is now present on `main` at workflow blob `5bbae54c8f2e42fe2574c2c4356ccee87dcd2bac`.
+- Main-push workflow run: [51441521022](https://github.com/saeed92m/ztf-classifier/actions/runs/51441521022). Its single job and every step passed, including exact source checkout, artifact restore, resume, epoch-column normalization and byte-stability assertions.
+- Evidence artifact: `17708498946`; ZIP SHA-256 `13c52768ca756795e25e54578f79792d5cf6d1ac5362862ed917ae67465a2013`.
+- The restored acquisition is bound to source commit `2e70aa4e6f6e7a2be6681b89d134c8a22b419a0d`, sample digest `e6e396f49e5fe7b81099f377b322ad872dcf6885c051b2a35dd867b03ee63f87`, and sample-manifest digest `e4fe191fe7107ebdb78e3a40fd7539a2de12efaad07b95fccb0d90c63fa8e058`.
+- All 200 requested OIDs were returned. There are 20/20 completed batches, 20 catalog queries, 20 query attempts, zero missing OIDs, and zero failed batches. The cross-run resume did not increase query counts.
+- The artifact contains 21,365 epoch rows and 200 per-object summaries. Every epoch payload row is retained; no row filtering or photometric normalization was applied. The QC report is explicitly diagnostic-only.
+- The source snapshot is `NOT_ATOMIC_ACROSS_LIVE_BATCH_READS`. The output is `COMPLETE_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL`; model inference was not performed.
+
+This closes the cross-run checkpoint-restore engineering sub-check for WKS-01. It does not complete WKS-01, approve production QC masks, establish source identity, or approve a training cohort.
+
 ### Spatial cross-match diagnostic
 
 - PR #446 exact head: `2fef4f6ac5ee6a71237473d0e0d3001e26d5f27b`.
@@ -95,7 +107,7 @@ Issue/PR #449 remains open. The Windows frozen OOF parity failure remains unreso
 
 | Claim | Evidence disposition |
 |---|---|
-| WKS-01 DR24 ingestion | Partial: bounded source evidence exists; full-lightcurve QC and installed workflow evidence remain incomplete |
+| WKS-01 DR24 ingestion | Partial: 200-object live DR24 retrieval and cross-run checkpoint restore passed with 21,365 raw epochs; production QC and full installed workflow acceptance remain incomplete |
 | WKS-02 labelled cohort and identity | Blocked: weak-label cohort exists; numeric ID fidelity and physical cross-source identity are not established |
 | WKS-03 quality control | Partial: QC code and bounded evidence exist; approved production masks and complete evidence remain outstanding |
 | WKS-04 feature engineering | Partial: experimental 142/152-feature pipelines exist; no validated mapping to v0.2 42-feature schema |
@@ -123,4 +135,4 @@ Issue/PR #449 remains open. The Windows frozen OOF parity failure remains unreso
 
 ## Current decision
 
-**NO-GO.** The source acquisition and research experiments have made measurable progress. WKS-02 physical identity, independent evaluation, production model integration, the full dependency audit, and Windows XGBoost parity remain unresolved. No scientific acceptance or Preview 6 release is claimed by this report.
+**NO-GO.** The source acquisition and research experiments have made measurable progress. The WKS-01 checkpoint-restore sub-check is complete. WKS-02 physical identity, independent evaluation, production model integration, the full dependency audit, and Windows XGBoost parity remain unresolved. No scientific acceptance or Preview 6 release is claimed by this report.
