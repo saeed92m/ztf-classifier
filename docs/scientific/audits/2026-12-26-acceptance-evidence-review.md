@@ -30,7 +30,9 @@ These runs establish bounded source acquisition and provenance. They do not esta
 - The restored acquisition is bound to source commit `2e70aa4e6f6e7a2be6681b89d134c8a22b419a0d`, sample digest `e6e396f49e5fe7b81099f377b322ad872dcf6885c051b2a35dd867b03ee63f87`, and sample-manifest digest `e4fe191fe7107ebdb78e3a40fd7539a2de12efaad07b95fccb0d90c63fa8e058`.
 - All 200 requested OIDs were returned. There are 20/20 completed batches, 20 catalog queries, 20 query attempts, zero missing OIDs, and zero failed batches. The cross-run resume did not increase query counts.
 - The artifact contains 21,365 epoch rows and 200 per-object summaries. Every epoch payload row is retained; no row filtering or photometric normalization was applied. The QC report is explicitly diagnostic-only.
-- The source snapshot is `NOT_ATOMIC_ACROSS_LIVE_BATCH_READS`. The output is `COMPLETE_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL`; model inference was not performed.
+- Independent local inspection of the downloaded ZIP verified all 20 checkpoint SHA-256 values and all five output hashes (summary, epochs, QC, progress, run metadata). The epoch CSV has 21,365 rows; the per-object summary totals the same number.
+- QC distribution: 200/200 objects returned, zero empty light curves, 102 objects have 1–9 epochs, 42 have 10–49, and 56 have 50 or more. The raw epoch table contains 19,720 rows with `catflags=0`; flagged rows were retained. All 21,365 HMJD, magnitude and magnitude-error values are finite, and all magnitude errors are positive.
+- The source snapshot is `NOT_ATOMIC_ACROSS_LIVE_BATCH_READS`. The output is `COMPLETE_BOUNDED_DIAGNOSTIC_NOT_COHORT_APPROVAL`; no row filtering, photometric normalization or model inference was performed. These QC counts are descriptive, not approved production masks.
 
 This closes the cross-run checkpoint-restore engineering sub-check for WKS-01. It does not complete WKS-01, approve production QC masks, establish source identity, or approve a training cohort.
 
