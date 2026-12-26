@@ -54,3 +54,15 @@ Full details and reproduction procedure: [CPVS retained-artifact inventory](scie
 At head `19c3fa18a88d1f88a280a37ac2bbc30811185062`, PR CI run `51949014423` failed. Format Check, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests and Build & Verify Package all passed. Dependency Audit failed, which caused the final CI Gate to fail. The audit found two vulnerabilities in the locked runtime set: LightGBM 4.7.0 / `CVE-2026-92786` and Pillow 13.0.0 / `CVE-2026-137940`. CodeQL, Product Scope Audit and Scientific Validation contract checks passed; these do not override the failed dependency gate or establish scientific validity.
 
 The existing Pillow PR #448 builds a candidate from upstream source version 13.1.0.dev0 with a downstream version label; it is not the previously approved minimum backport to exact Pillow 13.0.0 source. The existing LightGBM PR #452 is containment only and removes LightGBM from dependency groups and lockfiles. That conflicts with the Preview 6 model-comparison requirement and is not an acceptable final fix. Keep both PRs unmerged pending complete technical remediation.
+
+## Security workstream recheck — 2026-12-26
+
+A dedicated security status record is now included in this branch: [Security remediation status](security/SECURITY_REMEDIATION_STATUS_2026-12-26.md).
+
+PR #455 exact-head Dependency Audit failed on two locked packages: Pillow 13.0.0 / CVE-2026-137940 and LightGBM 4.7.0 / CVE-2026-92786. The full CI gate therefore remains failed.
+
+Pillow: the upstream fix commit is merged, but the official advisory still lists no patched package release. Pillow's official release page still shows 13.0.0; the upstream ticket schedules 13.1.0 for 2027-01-02. Project PR #448 latest candidate run 51944331816 passed Linux but failed Windows; the resolver and candidate-compatibility workflow therefore failed. Keep the candidate out of production locks.
+
+LightGBM: the official repository is now `lightgbm-org/LightGBM`. Inspected main blobs remain without `Tree::ValidateStructure()`. PR #7366 (head `a4fdde19fd52b6f9582a771dcb152233a26b103c`) is open/unmerged and covers child/split-feature/topology/linear-leaf checks but not all categorical invariants. PR #7587 (head `7c04278718652206565be460bb3a1a002137c701`) is open/unmerged and covers OpenMP error handling/parser-size tests, not the complete direct memory-safety fix. PR #7583 (head `ccbbd540904c80833d788dc3c7b2b8361db3fdf5`) remains draft/WIP. Project PR #452 is containment only; its Ubuntu and Windows quarantine checks passed, while full audit jobs fail on Pillow. Do not merge it as a final fix or remove the WKS-05 comparison requirement.
+
+No dependency lock, runtime, model, baseline or audit rule was changed.
