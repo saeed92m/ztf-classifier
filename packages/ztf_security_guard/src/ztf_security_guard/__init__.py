@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib.metadata
+import io
 import os
 import stat
 import warnings
@@ -51,16 +52,26 @@ def _open_bounded_regular_file(
 ):
     """Open one regular file without following symlinks where the OS supports it."""
     file_path = Path(path)
+    try:
+        before = os.stat(file_path, follow_symlinks=False)
+    except OSError as exc:
+        raise SecurityPolicyError(f"Cannot safely stat file: {file_path}") from exc
+    if not stat.S_ISREG(before.st_mode):
+        raise SecurityPolicyError("Path must refer to a regular file, not a symlink or device")
+
     flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
     try:
         descriptor = os.open(file_path, flags)
     except OSError as exc:
         raise SecurityPolicyError(f"Cannot safely open file: {file_path}") from exc
+
     try:
-        metadata = os.fstat(descriptor)
-        if not stat.S_ISREG(metadata.st_mode):
-            raise SecurityPolicyError("Path must refer to a regular file")
-        if metadata.st_size <= 0 or metadata.st_size > max_bytes:
+        opened = os.fstat(descriptor)
+        if not stat.S_ISREG(opened.st_mode):
+            raise SecurityPolicyError("Opened path is not a regular file")
+        if (opened.st_dev, opened.st_ino) != (before.st_dev, before.st_ino):
+            raise SecurityPolicyError("Path changed while it was being opened")
+        if opened.st_size <= 0 or opened.st_size > max_bytes:
             raise SecurityPolicyError(f"File size must be between 1 and {max_bytes} bytes")
         return os.fdopen(descriptor, "rb")
     except Exception:
@@ -116,19 +127,28 @@ def open_verified_image(
     if max_bytes <= 0 or max_pixels <= 0:
         raise ValueError("Image size limits must be positive")
     try:
-        from PIL import Image
         with _open_bounded_regular_file(image_path, max_bytes=max_bytes) as stream:
-            Image.MAX_IMAGE_PIXELS = max_pixels
-            with warnings.catch_warnings():
-                warnings.simplefilter("error", Image.DecompressionBombWarning)
-                with Image.open(stream) as image:
-                    if image.format not in allowed_formats:
-                        raise SecurityPolicyError(f"Unsupported image format: {image.format}")
-                    width, height = image.size
-                    if width <= 0 or height <= 0 or width * height > max_pixels:
-                        raise SecurityPolicyError("Image dimensions exceed the configured pixel limit")
-                    image.load()
-                    return image.copy()
+            image_bytes = stream.read(max_bytes + 1)
+    except SecurityPolicyError:
+        raise
+    except OSError as exc:
+        raise SecurityPolicyError("Cannot read the image file") from exc
+    if not image_bytes or len(image_bytes) > max_bytes:
+        raise SecurityPolicyError("Image exceeds the configured byte limit")
+
+    try:
+        from PIL import Image
+        Image.MAX_IMAGE_PIXELS = max_pixels
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", Image.DecompressionBombWarning)
+            with Image.open(io.BytesIO(image_bytes)) as image:
+                if image.format not in allowed_formats:
+                    raise SecurityPolicyError(f"Unsupported image format: {image.format}")
+                width, height = image.size
+                if width <= 0 or height <= 0 or width * height > max_pixels:
+                    raise SecurityPolicyError("Image dimensions exceed the configured pixel limit")
+                image.load()
+                return image.copy()
     except SecurityPolicyError:
         raise
     except Exception as exc:
