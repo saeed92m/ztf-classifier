@@ -70,7 +70,6 @@ keyring==25.7.0
 kiwisolver==1.5.1
 lazy-importer==0.1.0
 license-expression==30.4.4
-lightgbm==4.7.0
 llvmlite==0.50.0
 locket==1.0.0
 lsdb==0.10.4

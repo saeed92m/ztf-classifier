@@ -1,0 +1,126 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "lightgbm-containment-main-20261226",
+  "objective": "Contain LightGBM CVE-2026-92786 in every environment present on main at commit 8ff7798431e4d81caf2492b8e8e0f9e2796fcf7a. Keep the full dependency audit BLOCKED on Pillow CVE-2026-137940, keep WKS-05 NOT_VERIFIED, and preserve the v0.2.0 scientific baseline and Preview 5.5 UI.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "CVE-2026-92786 / GHSA-fhjh-xqqj-cjf5",
+      "status": "VERIFIED",
+      "detail": "LightGBM through 4.7.0 lacks validation of malformed text-model child and split-feature indices. PR #7366 and PR #7587 remain open and are not a released fix."
+    },
+    {
+      "source": "Main tree at 8ff7798431e4d81caf2492b8e8e0f9e2796fcf7a",
+      "status": "VERIFIED",
+      "detail": "pyproject.toml declares lightgbm. requirements.lock and requirements-windows-desktop.lock pin lightgbm==4.7.0. requirements/alerce-model-training.lock, scripts/research/train_alerce_weak_label_models.py and alerce-weak-label-model-training.yml are absent on main."
+    },
+    {
+      "source": "PR #443, PR #451 and PR #441 metadata",
+      "status": "VERIFIED",
+      "detail": "PR #443 is based on research branch research/fix-alerce-tap-schema-20261222 and contains the weak-label lock, script and workflow. PR #451 is based on main and changes only pyproject and the two default locks. Both remain open Drafts. The base commit is not signed."
+    },
+    {
+      "source": "Pillow CVE-2026-137940 / GHSA-rr9w-vmjp-9cg9",
+      "status": "VERIFIED",
+      "detail": "Pillow 13.0.0 remains in the portable locks. Fix commit f1d7ae17507a9131ee5f7599dd045a6ef4d40e08 is upstream; official 13.1.0 was not published. No suppression is allowed."
+    },
+    {
+      "source": "Preview 6 acceptance target AP-02-140503",
+      "status": "VERIFIED",
+      "detail": "WKS-05 still requires an XGBoost and LightGBM training and inference comparison. Containment does not replace that requirement."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "security/lightgbm-containment-main-20261226",
+    "base_branch": "main",
+    "base_commit": "8ff7798431e4d81caf2492b8e8e0f9e2796fcf7a",
+    "base_commit_signature": "NOT_SIGNED",
+    "scientific_baseline": "v0.2.0 unchanged: 150 objects, 15 ALeRCE classes, 10 objects per class, 42 frozen features, cutoff 59447.224132, schema 1.1, production model baseline_v0.2, class order and acceptance thresholds unchanged.",
+    "desktop_baseline": "Preview 5.5 UI unchanged; Preview 6 is not published.",
+    "scope": "Stage 1 containment only; no Pillow change, no custom LightGBM build, no WKS-05 comparison."
+  },
+  "expected_improvement": [
+    "Remove LightGBM from all dependency groups in pyproject.toml and from the two lock files present on main.",
+    "Parse every committed *.lock file with packaging.requirements.Requirement and canonical package names, not a single regex.",
+    "Scan src/ and scripts/ imports, including dynamic import calls, for LightGBM.",
+    "Automatically enforce the XGBoost-only weak-label quarantine when those research files are present.",
+    "Audit every discovered lock environment in an exact-head workflow, keeping raw pip-audit evidence and failing on any advisory.",
+    "Record the main-versus-research base gap and register the Preview 6 installer manifest check as an independent gate."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "No model prediction, training, or scientific accuracy measurement is part of this dependency containment stage."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "No dataset, model artifact, feature schema, split, or seed is changed."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "WKS-05 remains NOT_VERIFIED; this stage does not provide or replace the XGBoost/LightGBM comparison."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "Exact-head PR checks and the full dependency audit are pending; no reliability improvement is claimed yet."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "No scientific population or class coverage is measured. Lock coverage is a functional policy test, not a scientific metric."
+      }
+    },
+    "trade_off": "LightGBM is removed from default installations, so the vulnerable package is not installed by default. The weak-label research files are not present on main at this base commit and remain unquarantined on the research branch until their PR is updated. The full dependency audit remains blocked by Pillow."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": true,
+    "blocker": "WKS-05 remains NOT_VERIFIED because the scientific comparison is not performed. The full dependency audit is BLOCKED by Pillow CVE-2026-137940. Exact-head quarantine and audit workflow results must be recorded before Stage 1 acceptance. Preview 6 installer manifest check is NOT_VERIFIED because no Preview 6 installer exists.",
+    "evidence": [
+      "Base main 8ff7798431e4d81caf2492b8e8e0f9e2796fcf7a contains two lock files, pyproject with lightgbm, no requirements directory, no weak-label script and no weak-label workflow.",
+      "PR #443 base is research/fix-alerce-tap-schema-20261222; PR #451 base is main. Both are open Drafts.",
+      "Added quarantine tests parse all dependency groups and all *.lock files and scan src/ and scripts/ with AST.",
+      "Added workflow discovers every committed *.lock file, separates quarantine checks from the full dependency audit, forbids suppression flags, and uploads raw pip-audit files.",
+      "No model, feature, class order, cutoff, schema, split, UI, or acceptance threshold was changed."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The default project dependency declaration and both default locks install vulnerable LightGBM 4.7.0 while no patched release is available.",
+      "The third lock and weak-label training path exist only on the research branch, so a main-based containment PR cannot remove them directly.",
+      "The full dependency audit also finds Pillow 13.0.0 CVE-2026-137940, whose official fixed release is not yet published.",
+      "Lock-file absence does not prove absence from a future built Windows installer."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Containment and full security-audit pass are distinct states: CONTAINED_NOT_FIXED is not SECURITY_AUDIT_PASS.",
+      "At base 8ff7798431e4d81caf2492b8e8e0f9e2796fcf7a, main has only two lock files; the weak-label environment is research-branch scope.",
+      "Tests and the workflow must discover all lock files dynamically so the third lock is covered when it lands.",
+      "A rule requiring PASS while pip-audit fails would hide advisories; the quarantine job and dependency-audit job must be separate.",
+      "Preview 6 installer manifest inspection is a separate required gate from lock-file checks.",
+      "The base commit SHA pins the base but is not signed."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "Run exact-head CI and containment workflow on the PR commit and record SHA, run IDs, per-environment results, and raw pip-audit artifacts.",
+      "Pillow CVE-2026-137940 keeps the full dependency audit BLOCKED until an official fixed release or an accepted documented exception exists.",
+      "Apply and review the weak-label quarantine on the research branch; #443 is not fully superseded while those files remain unquarantined.",
+      "Verify the built Preview 6 installer manifest separately before release.",
+      "Complete WKS-05 only after a verified patched LightGBM implementation and the required scientific comparison."
+    ],
+    "evidence": []
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "Do not suppress CVE-2026-92786 or CVE-2026-137940, add ignore rules, or weaken audit thresholds.",
+    "Do not mark Stage 1 as SECURITY_AUDIT_PASS or WKS-05 as complete.",
+    "Do not merge or release without explicit owner instruction and exact-head evidence review.",
+    "Do not close #443 as fully superseded until the research weak-label files are quarantined.",
+    "Preserve v0.2.0, production model, 42 features, class order, schema 1.1, cutoff, split, and Preview 5.5 UI."
+  ]
+}

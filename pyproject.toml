@@ -37,7 +37,6 @@ dependencies = [
     "scikit-learn",
     "joblib",
     "xgboost",
-    "lightgbm",
     "shap",
     "requests",
     "fastapi>=0.141.1,<0.143",
