@@ -437,8 +437,8 @@ replace_once(
 )
 replace_once(
     version_file,
-    "[tool.scikit-build]\\n",
-    "[tool.scikit-build]\\ncmake.source-dir = \"..\"\\n",
+    "[tool.scikit-build]\n",
+    "[tool.scikit-build]\ncmake.source-dir = \"..\"\n",
 )
 
 pyproject = version_file.read_text(encoding="utf-8")
