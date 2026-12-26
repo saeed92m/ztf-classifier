@@ -435,7 +435,16 @@ replace_once(
     'version = "4.6.0.99"',
     'version = "4.7.0.post1+ztf.1"',
 )
+replace_once(
+    version_file,
+    "[tool.scikit-build]\\n",
+    "[tool.scikit-build]\\ncmake.source-dir = \"..\"\\n",
+)
 
-print("Applied LightGBM 4.7.0.post1+ztf.1 parser and categorical security addendum")
+pyproject = version_file.read_text(encoding="utf-8")
+if 'cmake.source-dir = ".."' not in pyproject:
+    raise SystemExit("LightGBM build root was not redirected to the CMake source directory")
+
+print("Applied LightGBM 4.7.0.post1+ztf.1 parser, categorical, and build-root addenda")
 print("Upstream base: 75c0190c70b5bb1508f48622e103482f91ca5758")
 print("Upstream PR #7366: a4fdde19fd52b6f9582a771dcb152233a26b103c")
