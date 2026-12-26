@@ -105,7 +105,7 @@ jobs:
           CIBW_TEST_SKIP: "*"
           CIBW_BEFORE_ALL: "{package}\\winbuild\\build\\build_dep_all.cmd"
         run: |
-          cmd //c "call pillow\\winbuild\\build\\build_env.cmd && set \"PATH=C:\\Program Files\\NASM;C:\\ProgramData\\chocolatey\\bin;%PATH%\" && where nasm && where yasm && $pythonLocation\\python.exe -m cibuildwheel pillow --output-dir dist\\pillow"
+          cmd //c 'call pillow\winbuild\build\build_env.cmd && set "PATH=C:\Program Files\NASM;%PATH%" && where nasm && where yasm && "%pythonLocation%\python.exe" -m cibuildwheel pillow --output-dir dist\pillow'
 
       - name: Install Pillow candidate and run upstream security regression
         shell: bash
