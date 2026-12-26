@@ -191,13 +191,22 @@ bad_cat_threshold_index = replace_model_line(
 require_rejected("out-of-range categorical threshold index", bad_cat_threshold_index)
 
 # Companion loader verifies exact content, does not reopen after hashing.
-model_file = tmp / "approved-model.txt"
-model_file.write_text(numeric_text, encoding="utf-8")
-digest = hashlib.sha256(model_file.read_bytes()).hexdigest()
-verified = load_verified_lightgbm_model(model_file, expected_sha256=digest)
-np.testing.assert_allclose(numeric.predict(x), verified.predict(x), rtol=0, atol=1e-12)
+# Exercise both common text encodings used by Unix and Windows filesystems.
+normalized_model = numeric_text.replace("\r\n", "\n").replace("\r", "\n")
+model_files = []
+for label, newline in (("lf", b"\n"), ("crlf", b"\r\n")):
+    model_file = tmp / f"approved-model-{label}.txt"
+    model_bytes = normalized_model.encode("utf-8").replace(b"\n", newline)
+    model_file.write_bytes(model_bytes)
+    digest = hashlib.sha256(model_bytes).hexdigest()
+    verified = load_verified_lightgbm_model(model_file, expected_sha256=digest)
+    np.testing.assert_allclose(
+        numeric.predict(x), verified.predict(x), rtol=0, atol=1e-12
+    )
+    model_files.append(model_file)
+    print(f"PASS verified LightGBM model with {label.upper()} line endings")
 try:
-    load_verified_lightgbm_model(model_file, expected_sha256="0" * 64)
+    load_verified_lightgbm_model(model_files[-1], expected_sha256="0" * 64)
 except SecurityPolicyError:
     pass
 else:
