@@ -94,9 +94,7 @@ def _lightgbm_references(source: str, filename: str) -> list[str]:
             references.append(f"line {node.lineno}: LGBMClassifier reference")
         elif isinstance(node, ast.Call):
             function = node.func
-            name_import = (
-                isinstance(function, ast.Name) and function.id == "__import__"
-            )
+            name_import = isinstance(function, ast.Name) and function.id == "__import__"
             module_import = (
                 isinstance(function, ast.Attribute)
                 and function.attr == "import_module"
