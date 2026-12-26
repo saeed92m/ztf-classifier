@@ -57,3 +57,4 @@ The existing Handbook v3.1, Status Ledger 2026-11-29, Model Card, Data Card, Ins
 - Dated status records are snapshots. Newer verified evidence supersedes older snapshots; historical records are not deleted.
 - A page or document does not establish implementation. Use linked code, test, artifact and acceptance evidence.
 - Never report a test as PASS if it was skipped or not run.
+- [Security Remediation Status — 2026-12-26](security/SECURITY_REMEDIATION_STATUS_2026-12-26.md) — current Pillow, LightGBM and XGBoost blockers.
