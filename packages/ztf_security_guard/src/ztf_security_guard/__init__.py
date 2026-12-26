@@ -17,7 +17,7 @@ __version__ = "0.1.0"
 
 EXPECTED_DISTRIBUTIONS: Final[dict[str, str]] = {
     "Pillow": "13.0.0.post1+ztf.1",
-    "lightgbm": "4.7.0+ztf.1",
+    "lightgbm": "4.7.0.post1+ztf.1",
     "ztf-security-guard": "0.1.0",
 }
 
@@ -44,13 +44,37 @@ def verify_runtime_dependencies() -> dict[str, str]:
     return installed
 
 
+def _open_bounded_regular_file(
+    path: str | os.PathLike[str],
+    *,
+    max_bytes: int,
+):
+    """Open one regular file without following symlinks where the OS supports it."""
+    file_path = Path(path)
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        descriptor = os.open(file_path, flags)
+    except OSError as exc:
+        raise SecurityPolicyError(f"Cannot safely open file: {file_path}") from exc
+    try:
+        metadata = os.fstat(descriptor)
+        if not stat.S_ISREG(metadata.st_mode):
+            raise SecurityPolicyError("Path must refer to a regular file")
+        if metadata.st_size <= 0 or metadata.st_size > max_bytes:
+            raise SecurityPolicyError(f"File size must be between 1 and {max_bytes} bytes")
+        return os.fdopen(descriptor, "rb")
+    except Exception:
+        os.close(descriptor)
+        raise
+
+
 def load_verified_lightgbm_model(
     model_path: str | os.PathLike[str],
     *,
     expected_sha256: str,
     max_bytes: int = 256 * 1024 * 1024,
 ):
-    """Load a model only after checking its complete bytes against an approved hash.
+    """Load a model after checking its complete bytes against an approved hash.
 
     The verified immutable bytes are passed to LightGBM. This avoids a
     hash-then-reopen time-of-check/time-of-use gap.
@@ -60,21 +84,17 @@ def load_verified_lightgbm_model(
         char not in "0123456789abcdefABCDEF" for char in expected_sha256
     ):
         raise SecurityPolicyError("expected_sha256 must be a 64-character hex digest")
-    path = Path(model_path)
+    if max_bytes <= 0:
+        raise ValueError("max_bytes must be positive")
     try:
-        metadata = path.lstat()
+        with _open_bounded_regular_file(model_path, max_bytes=max_bytes) as stream:
+            content = stream.read(max_bytes + 1)
+    except SecurityPolicyError:
+        raise
     except OSError as exc:
-        raise SecurityPolicyError(f"Cannot access model file: {path}") from exc
-    if not stat.S_ISREG(metadata.st_mode):
-        raise SecurityPolicyError("Model path must be a regular file")
-    if metadata.st_size <= 0 or metadata.st_size > max_bytes:
-        raise SecurityPolicyError(f"Model size must be between 1 and {max_bytes} bytes")
-    try:
-        content = path.read_bytes()
-    except OSError as exc:
-        raise SecurityPolicyError(f"Cannot read model file: {path}") from exc
-    if len(content) != metadata.st_size or len(content) > max_bytes:
-        raise SecurityPolicyError("Model changed or exceeded the size limit during read")
+        raise SecurityPolicyError("Cannot read the approved model file") from exc
+    if not content or len(content) > max_bytes:
+        raise SecurityPolicyError("Model exceeds the configured byte limit")
     if hashlib.sha256(content).hexdigest().lower() != expected_sha256.lower():
         raise SecurityPolicyError("Model SHA-256 does not match the approved manifest")
     try:
@@ -95,28 +115,20 @@ def open_verified_image(
     verify_runtime_dependencies()
     if max_bytes <= 0 or max_pixels <= 0:
         raise ValueError("Image size limits must be positive")
-    path = Path(image_path)
-    try:
-        metadata = path.lstat()
-    except OSError as exc:
-        raise SecurityPolicyError(f"Cannot access image file: {path}") from exc
-    if not stat.S_ISREG(metadata.st_mode):
-        raise SecurityPolicyError("Image path must be a regular file")
-    if metadata.st_size <= 0 or metadata.st_size > max_bytes:
-        raise SecurityPolicyError(f"Image exceeds the {max_bytes}-byte size limit")
     try:
         from PIL import Image
-        Image.MAX_IMAGE_PIXELS = max_pixels
-        with warnings.catch_warnings():
-            warnings.simplefilter("error", Image.DecompressionBombWarning)
-            with Image.open(path) as image:
-                if image.format not in allowed_formats:
-                    raise SecurityPolicyError(f"Unsupported image format: {image.format}")
-                width, height = image.size
-                if width <= 0 or height <= 0 or width * height > max_pixels:
-                    raise SecurityPolicyError("Image dimensions exceed the configured pixel limit")
-                image.load()
-                return image.copy()
+        with _open_bounded_regular_file(image_path, max_bytes=max_bytes) as stream:
+            Image.MAX_IMAGE_PIXELS = max_pixels
+            with warnings.catch_warnings():
+                warnings.simplefilter("error", Image.DecompressionBombWarning)
+                with Image.open(stream) as image:
+                    if image.format not in allowed_formats:
+                        raise SecurityPolicyError(f"Unsupported image format: {image.format}")
+                    width, height = image.size
+                    if width <= 0 or height <= 0 or width * height > max_pixels:
+                        raise SecurityPolicyError("Image dimensions exceed the configured pixel limit")
+                    image.load()
+                    return image.copy()
     except SecurityPolicyError:
         raise
     except Exception as exc:
