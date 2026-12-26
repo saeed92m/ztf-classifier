@@ -96,8 +96,7 @@ def _lightgbm_references(source: str, filename: str) -> list[str]:
             function = node.func
             name_import = isinstance(function, ast.Name) and function.id == "__import__"
             module_import = (
-                isinstance(function, ast.Attribute)
-                and function.attr == "import_module"
+                isinstance(function, ast.Attribute) and function.attr == "import_module"
             )
             if (name_import or module_import) and node.args:
                 first = node.args[0]
@@ -171,9 +170,9 @@ def test_weak_label_training_path_is_quarantined_when_present() -> None:
 
 
 def test_containment_workflow_audits_every_lock_without_suppression() -> None:
-    workflow = (
-        ROOT / ".github/workflows/lightgbm-cve-containment.yml"
-    ).read_text(encoding="utf-8")
+    workflow = (ROOT / ".github/workflows/lightgbm-cve-containment.yml").read_text(
+        encoding="utf-8"
+    )
     assert "discover-locks" in workflow
     assert 'rglob("*.lock")' in workflow
     assert "GITHUB_OUTPUT" in workflow
