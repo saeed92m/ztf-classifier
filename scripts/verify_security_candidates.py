@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""Verify patched scientific wheels, runtime guards, and vulnerability status."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import pathlib
+import subprocess
+import sys
+import urllib.request
+
+import numpy as np
+from PIL import Image
+import lightgbm as lgb
+
+from ztf_security_guard import (
+    SecurityPolicyError,
+    load_verified_lightgbm_model,
+    open_verified_image,
+    verify_runtime_dependencies,
+)
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise AssertionError(message)
+
+
+installed = verify_runtime_dependencies()
+print("Verified downstream distributions:", json.dumps(installed, sort_keys=True))
+require(installed["Pillow"] == "13.0.0.post1+ztf.1", "Unexpected Pillow build")
+require(installed["lightgbm"] == "4.7.0.post1+ztf.1", "Unexpected LightGBM build")
+
+# Pillow: verify normal decoding and a rejected image that exceeds the pixel cap.
+tmp = pathlib.Path("security-test-artifacts")
+tmp.mkdir(exist_ok=True)
+image_path = tmp / "small.png"
+Image.new("RGB", (16, 16), (12, 34, 56)).save(image_path)
+safe_image = open_verified_image(image_path, max_pixels=1024)
+require(safe_image.size == (16, 16), "Pillow guarded image decode returned wrong dimensions")
+safe_image.close()
+try:
+    open_verified_image(image_path, max_pixels=100)
+except SecurityPolicyError:
+    pass
+else:
+    raise AssertionError("Pillow guard accepted an image over the configured pixel limit")
+
+# Build valid LightGBM numerical, categorical and linear models.
+rng = np.random.default_rng(20261226)
+x = rng.normal(size=(240, 3))
+y = 1.8 * x[:, 0] - 0.7 * x[:, 1] + 0.3 * x[:, 2]
+params = {
+    "objective": "regression",
+    "verbosity": -1,
+    "num_threads": 1,
+    "seed": 20261226,
+    "deterministic": True,
+    "force_col_wise": True,
+    "num_leaves": 7,
+    "min_data_in_leaf": 3,
+}
+numeric = lgb.train(params, lgb.Dataset(x, label=y), num_boost_round=5)
+numeric_text = numeric.model_to_string()
+numeric_loaded = lgb.Booster(model_str=numeric_text)
+np.testing.assert_allclose(
+    numeric.predict(x),
+    numeric_loaded.predict(x),
+    rtol=0,
+    atol=1e-12,
+)
+contrib = numeric_loaded.predict(x, pred_contrib=True)
+require(contrib.shape == (len(x), x.shape[1] + 1), "Numerical predict_contrib shape mismatch")
+
+# A one-feature categorical model makes the root split categorical.
+category = np.tile(np.array([0, 1, 2], dtype=np.int32), 100).reshape(-1, 1)
+category_target = np.choose(category[:, 0], [0.0, 5.0, -4.0]) + rng.normal(0, 0.02, len(category))
+category_params = {
+    **params,
+    "num_leaves": 5,
+    "max_cat_to_onehot": 1,
+    "max_cat_threshold": 32,
+    "min_data_per_group": 1,
+    "cat_smooth": 0.0,
+}
+categorical = lgb.train(
+    category_params,
+    lgb.Dataset(category, label=category_target, categorical_feature=[0]),
+    num_boost_round=4,
+)
+categorical_text = categorical.model_to_string()
+require("num_cat=0" not in categorical_text, "Categorical fixture did not create a categorical split")
+categorical_loaded = lgb.Booster(model_str=categorical_text)
+np.testing.assert_allclose(
+    categorical.predict(category),
+    categorical_loaded.predict(category),
+    rtol=0,
+    atol=1e-12,
+)
+cat_contrib = categorical_loaded.predict(category, pred_contrib=True)
+require(cat_contrib.shape == (len(category), 2), "Categorical predict_contrib shape mismatch")
+
+linear_params = {**params, "linear_tree": True}
+linear = lgb.train(linear_params, lgb.Dataset(x, label=y), num_boost_round=5)
+linear_text = linear.model_to_string()
+linear_loaded = lgb.Booster(model_str=linear_text)
+np.testing.assert_allclose(
+    linear.predict(x),
+    linear_loaded.predict(x),
+    rtol=0,
+    atol=1e-12,
+)
+linear_contrib = linear_loaded.predict(x, pred_contrib=True)
+require(linear_contrib.shape == (len(x), x.shape[1] + 1), "Linear predict_contrib shape mismatch")
+
+
+def replace_model_line(model_text: str, prefix: str, transform) -> str:
+    lines = model_text.splitlines()
+    hits = [i for i, line in enumerate(lines) if line.startswith(prefix)]
+    require(len(hits) == 1, f"Expected exactly one {prefix} line; got {len(hits)}")
+    index = hits[0]
+    lines[index] = transform(lines[index])
+    return "\n".join(lines) + "\n"
+
+
+def require_rejected(label: str, model_text: str) -> None:
+    try:
+        lgb.Booster(model_str=model_text)
+    except Exception as exc:
+        print(f"PASS rejected {label}: {type(exc).__name__}: {exc}")
+        return
+    raise AssertionError(f"Malformed model was accepted: {label}")
+
+
+# Parser-size checks must reject malformed arrays before allocating to declared counts.
+bad_leaf_count = replace_model_line(
+    numeric_text, "num_leaves=", lambda line: "num_leaves=2000000000"
+)
+require_rejected("declared leaf count mismatch", bad_leaf_count)
+
+# PR #7366 native structure checks.
+def set_first_value(line: str, value: str) -> str:
+    values = line.split("=", 1)[1].split()
+    values[0] = value
+    return line.split("=", 1)[0] + "=" + " ".join(values)
+
+
+bad_feature = replace_model_line(
+    numeric_text, "split_feature=", lambda line: set_first_value(line, "2000000000")
+)
+require_rejected("out-of-range split feature", bad_feature)
+
+bad_child = replace_model_line(
+    numeric_text, "left_child=", lambda line: set_first_value(line, "2000000000")
+)
+require_rejected("out-of-range child reference", bad_child)
+
+bad_tree_sizes = replace_model_line(
+    numeric_text,
+    "tree_sizes=",
+    lambda line: set_first_value(line, "18446744073709551615"),
+)
+require_rejected("tree_sizes exceeds model byte range", bad_tree_sizes)
+
+# Categorical bounds and threshold indexes must be validated before prediction.
+bad_cat_boundaries = replace_model_line(
+    categorical_text,
+    "cat_boundaries=",
+    lambda line: set_first_value(line, "2000000000"),
+)
+require_rejected("out-of-range categorical boundary", bad_cat_boundaries)
+
+bad_cat_threshold_index = replace_model_line(
+    categorical_text,
+    "threshold=",
+    lambda line: set_first_value(line, "2000000000"),
+)
+require_rejected("out-of-range categorical threshold index", bad_cat_threshold_index)
+
+# Companion loader verifies exact content, does not reopen after hashing.
+model_file = tmp / "approved-model.txt"
+model_file.write_text(numeric_text, encoding="utf-8")
+digest = hashlib.sha256(model_file.read_bytes()).hexdigest()
+verified = load_verified_lightgbm_model(model_file, expected_sha256=digest)
+np.testing.assert_allclose(numeric.predict(x), verified.predict(x), rtol=0, atol=1e-12)
+try:
+    load_verified_lightgbm_model(model_file, expected_sha256="0" * 64)
+except SecurityPolicyError:
+    pass
+else:
+    raise AssertionError("Companion loader accepted a model with the wrong SHA-256")
+
+# Audit each exact patched version against OSV. No suppressions are permitted.
+def osv_query(name: str, version: str) -> list[dict]:
+    payload = {
+        "package": {"name": name, "ecosystem": "PyPI"},
+        "version": version,
+    }
+    request = urllib.request.Request(
+        "https://api.osv.dev/v1/query",
+        data=json.dumps(payload).encode(),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(request, timeout=45) as response:
+        result = json.load(response)
+    vulns = result.get("vulns", [])
+    print(f"OSV {name} {version}: {len(vulns)} known advisories")
+    if vulns:
+        print(json.dumps(vulns, indent=2))
+    return vulns
+
+
+for package, version in (
+    ("Pillow", installed["Pillow"]),
+    ("lightgbm", installed["lightgbm"]),
+):
+    vulns = osv_query(package, version)
+    require(not vulns, f"OSV still reports advisories for {package} {version}")
+
+# pip-audit must inspect the exact installed wheel metadata in a clean target.
+target = pathlib.Path(os.environ.get("ZTF_AUDIT_TARGET", "security-audit-target"))
+target.mkdir(exist_ok=True)
+pip_audit = subprocess.run(
+    [sys.executable, "-m", "pip_audit", "--path", str(target), "--format", "json"],
+    check=False,
+    capture_output=True,
+    text=True,
+)
+print(pip_audit.stdout)
+print(pip_audit.stderr)
+require(pip_audit.returncode == 0, "pip-audit failed for patched wheel target")
+
+print("PASS: downstream native dependency and companion security checks")
