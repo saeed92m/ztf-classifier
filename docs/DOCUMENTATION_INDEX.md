@@ -1,5 +1,18 @@
 # ZTF Classifier — Documentation Index
 
+## Current documentation set — 2026-12-26
+
+- [Unified Decision Chronicle](PROJECT_DECISION_CHRONICLE_2026-12-26.md) — current decisions, evidence boundaries, scientific baseline and roadmap.
+- [Documentation Consistency Audit](DOCUMENTATION_CONSISTENCY_AUDIT_2026-12-26.md) — document-by-document status and required synchronization.
+- [Preview 6 Roadmap — 2026-12-26](roadmap/PLATFORM_EXPANSION_ROADMAP_2026-12-26.md) — current dependency order and exit gates.
+- [CPVS P0 scientific-validation issue](https://github.com/saeed92m/ztf-classifier/issues/170) — active separate scientific blocker.
+- [Current project status](../README.md) — release and acceptance summary.
+
+The existing Handbook v3.1, Status Ledger 2026-11-29, Model Card, Data Card, Installation, Scientific Validation and Architecture documents retain their historical sections. Their 2026-12-26 addenda identify current status. Older snapshot dates, PR heads and workflow results are not current evidence.
+
+---
+
+
 **Updated:** 2026-11-29  
 **Current handbook:** [Handbook v3.1](HANDBOOK_UPDATED_v3.1.md)
 
