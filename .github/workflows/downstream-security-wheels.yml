@@ -74,6 +74,14 @@ jobs:
         shell: pwsh
         run: |
           choco install nasm --no-progress
+          $nasmCandidates = @("C:\Program Files\NASM", "C:\tools\nasm")
+          foreach ($candidate in $nasmCandidates) {
+            if (Test-Path (Join-Path $candidate "nasm.exe")) {
+              $env:PATH = "$candidate;$env:PATH"
+            }
+          }
+          where.exe nasm
+          nasm -v
           python pillow/winbuild/build_prepare.py -v --no-imagequant --architecture=AMD64
 
       - name: Build patched Pillow wheel on Linux
