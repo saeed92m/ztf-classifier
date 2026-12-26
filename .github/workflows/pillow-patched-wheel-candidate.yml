@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: python-pillow/Pillow
-          ref: f1d7ae17507a9131ee5f7599dd045a6ef4d40e08
+          ref: 13.0.0
           path: pillow
           submodules: true
           persist-credentials: false
@@ -38,19 +38,8 @@ jobs:
         with:
           python-version: "3.11.16"
 
-      - name: Apply explicit downstream build version
-        shell: bash
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          path = Path("pillow/src/PIL/_version.py")
-          text = path.read_text()
-          old = '__version__ = "13.1.0.dev0"'
-          new = '__version__ = "13.1.0+ztf.1"'
-          if text.count(old) != 1:
-              raise SystemExit("Unexpected upstream version file; refusing to patch")
-          path.write_text(text.replace(old, new))
-          PY
+      - name: Apply exact Pillow 13.0.0 security addendum
+        run: python scripts/apply_pillow_cve_2026_137940_backport.py pillow
 
       - name: Install Pillow wheel-build tooling
         run: python -m pip install -r pillow/.ci/requirements-cibw.txt
@@ -71,7 +60,7 @@ jobs:
           python -m pip install --force-reinstall --no-deps wheelhouse/*.whl
           python - <<'PY'
           import PIL
-          assert PIL.__version__ == "13.1.0+ztf.1", PIL.__version__
+          assert PIL.__version__ == "13.0.0+ztf.1", PIL.__version__
           print("Installed candidate:", PIL.__version__)
           PY
           python -m pytest -q pillow/Tests/test_imagemath_lambda_eval.py
@@ -93,7 +82,7 @@ jobs:
 
           payload = {
               "package": {"name": "pillow", "ecosystem": "PyPI"},
-              "version": "13.1.0+ztf.1",
+              "version": "13.0.0+ztf.1",
           }
           request = urllib.request.Request(
               "https://api.osv.dev/v1/query",
@@ -107,7 +96,7 @@ jobs:
           if vulnerabilities:
               print(json.dumps(vulnerabilities, indent=2))
               raise SystemExit("OSV reports vulnerabilities for the candidate version")
-          print("OSV version audit: no known advisories affect Pillow 13.1.0+ztf.1")
+          print("OSV version audit: no known advisories affect Pillow 13.0.0+ztf.1")
           PY
 
       - name: Record wheel hash and build metadata
@@ -122,17 +111,17 @@ jobs:
           digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
           manifest = {
               "package": "Pillow",
-              "version": "13.1.0+ztf.1",
+              "version": "13.0.0+ztf.1",
               "source_commit": os.environ["GITHUB_SHA"],
               "platform": platform.platform(),
               "python": platform.python_version(),
               "upstream_repository": "https://github.com/python-pillow/Pillow",
               "upstream_fix_commit": "f1d7ae17507a9131ee5f7599dd045a6ef4d40e08",
-              "downstream_change": "PIL/_version.py only: 13.1.0.dev0 -> 13.1.0+ztf.1",
+              "downstream_change": "PIL/_version.py, src/_imagingmath.c and Tests/test_imagemath_lambda_eval.py: exact CVE backport from upstream fix commit onto tag 13.0.0",
               "wheel": wheel.name,
               "sha256": digest,
               "regression_test": "Tests/test_imagemath_lambda_eval.py (26 tests)",
-              "security_audit": "OSV API query for Pillow 13.1.0+ztf.1; pip-audit local-version limitation recorded; CycloneDX SBOM generated from wheel metadata",
+              "security_audit": "OSV API query for Pillow 13.0.0+ztf.1; pip-audit local-version limitation recorded; CycloneDX SBOM generated from wheel metadata",
           }
           pathlib.Path("wheelhouse/build-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
@@ -165,7 +154,7 @@ jobs:
               "version": 1,
               "metadata": {
                   "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-                  "component": {"type": "application", "name": "ZTF Pillow patched-wheel candidate", "version": "13.1.0+ztf.1"}
+                  "component": {"type": "application", "name": "ZTF Pillow patched-wheel candidate", "version": "13.0.0+ztf.1"}
               },
               "components": [component]
           }
@@ -180,7 +169,7 @@ jobs:
 
       - uses: actions/upload-artifact@v6
         with:
-          name: pillow-13.1.0-ztf.1-linux-cp311
+          name: pillow-13.0.0-ztf.1-linux-cp311
           path: wheelhouse/
           if-no-files-found: error
           retention-days: 90
@@ -197,7 +186,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: python-pillow/Pillow
-          ref: f1d7ae17507a9131ee5f7599dd045a6ef4d40e08
+          ref: 13.0.0
           path: pillow
           submodules: true
           persist-credentials: false
@@ -206,19 +195,8 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Apply explicit downstream build version
-        shell: bash
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          path = Path("pillow/src/PIL/_version.py")
-          text = path.read_text()
-          old = '__version__ = "13.1.0.dev0"'
-          new = '__version__ = "13.1.0+ztf.1"'
-          if text.count(old) != 1:
-              raise SystemExit("Unexpected upstream version file; refusing to patch")
-          path.write_text(text.replace(old, new))
-          PY
+      - name: Apply exact Pillow 13.0.0 security addendum
+        run: python scripts/apply_pillow_cve_2026_137940_backport.py pillow
 
       - name: Install Pillow wheel-build tooling
         run: python -m pip install -r pillow/.ci/requirements-cibw.txt
@@ -246,7 +224,7 @@ jobs:
           python -m pip install --force-reinstall --no-deps wheelhouse/*.whl
           python - <<'PY'
           import PIL
-          assert PIL.__version__ == "13.1.0+ztf.1", PIL.__version__
+          assert PIL.__version__ == "13.0.0+ztf.1", PIL.__version__
           print("Installed candidate:", PIL.__version__)
           PY
           python -m pytest -q pillow/Tests/test_imagemath_lambda_eval.py
@@ -268,7 +246,7 @@ jobs:
 
           payload = {
               "package": {"name": "pillow", "ecosystem": "PyPI"},
-              "version": "13.1.0+ztf.1",
+              "version": "13.0.0+ztf.1",
           }
           request = urllib.request.Request(
               "https://api.osv.dev/v1/query",
@@ -282,7 +260,7 @@ jobs:
           if vulnerabilities:
               print(json.dumps(vulnerabilities, indent=2))
               raise SystemExit("OSV reports vulnerabilities for the candidate version")
-          print("OSV version audit: no known advisories affect Pillow 13.1.0+ztf.1")
+          print("OSV version audit: no known advisories affect Pillow 13.0.0+ztf.1")
           PY
 
       - name: Record wheel hash and build metadata
@@ -297,17 +275,17 @@ jobs:
           digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
           manifest = {
               "package": "Pillow",
-              "version": "13.1.0+ztf.1",
+              "version": "13.0.0+ztf.1",
               "source_commit": os.environ["GITHUB_SHA"],
               "platform": platform.platform(),
               "python": platform.python_version(),
               "upstream_repository": "https://github.com/python-pillow/Pillow",
               "upstream_fix_commit": "f1d7ae17507a9131ee5f7599dd045a6ef4d40e08",
-              "downstream_change": "PIL/_version.py only: 13.1.0.dev0 -> 13.1.0+ztf.1",
+              "downstream_change": "PIL/_version.py, src/_imagingmath.c and Tests/test_imagemath_lambda_eval.py: exact CVE backport from upstream fix commit onto tag 13.0.0",
               "wheel": wheel.name,
               "sha256": digest,
               "regression_test": "Tests/test_imagemath_lambda_eval.py (26 tests)",
-              "security_audit": "OSV API query for Pillow 13.1.0+ztf.1; pip-audit local-version limitation recorded; CycloneDX SBOM generated from wheel metadata",
+              "security_audit": "OSV API query for Pillow 13.0.0+ztf.1; pip-audit local-version limitation recorded; CycloneDX SBOM generated from wheel metadata",
           }
           pathlib.Path("wheelhouse/build-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
@@ -340,7 +318,7 @@ jobs:
               "version": 1,
               "metadata": {
                   "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-                  "component": {"type": "application", "name": "ZTF Pillow patched-wheel candidate", "version": "13.1.0+ztf.1"}
+                  "component": {"type": "application", "name": "ZTF Pillow patched-wheel candidate", "version": "13.0.0+ztf.1"}
               },
               "components": [component]
           }
@@ -355,7 +333,7 @@ jobs:
 
       - uses: actions/upload-artifact@v6
         with:
-          name: pillow-13.1.0-ztf.1-windows-amd64-cp311
+          name: pillow-13.0.0-ztf.1-windows-amd64-cp311
           path: wheelhouse/
           if-no-files-found: error
           retention-days: 90
