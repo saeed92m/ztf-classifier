@@ -1,0 +1,253 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "phase-alpha-dr24-qc-policy-sensitivity-reassessment-20261206",
+  "objective": "Quantify the sensitivity of the 129-OID DR24 diagnostic pilot to the two experimental catflags eligibility policies. Report class, filter and observation-count strata without approving either policy for production.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "PR #376 artifact 15961122528",
+      "status": "VERIFIED",
+      "detail": "Used the source-backed feature and QC comparison CSVs from the exact-head 129-OID DR24 feature extraction."
+    },
+    {
+      "source": "PR #376 run 47586518485",
+      "status": "VERIFIED",
+      "detail": "The source-backed feature extraction, independent numerical audit and artifact upload all completed successfully."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "working_branch": "research/phase-alpha-think-tank-review-20261205",
+    "source_pr": 376,
+    "artifact_id": 15961122528,
+    "artifact_sha256": "4a9b82ed186f3ed2f460931cb5b4356fe519a16d0737eda1128d588e852e2254",
+    "input_qc_comparison_sha256": "52a172b6592ab32668c9ce555cae74c803e78bb9c81dc24aaf7d9e1803f48fd4",
+    "policies": {
+      "strict_clean": "catflags == 0",
+      "likely_usable": "catflags < 32768"
+    },
+    "v0_2_0_baseline": "unchanged"
+  },
+  "expected_improvement": [
+    "Measure the sensitivity of selected epochs and derived feature values to the two diagnostic QC policies.",
+    "Identify whether sensitivity is concentrated by filter or source class.",
+    "Record whether periodicity eligibility changes under the compared policies.",
+    "Keep any policy decision blocked until a broader, independently reviewed QC sensitivity study is complete."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "This is a distributional sensitivity analysis, not a before/after correctness measurement."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "The sample is bounded and source-selected; this analysis cannot establish a production QC policy."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "No production reliability delta is measured."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "The sample is not a probability sample and cannot measure DR24-wide prevalence."
+      }
+    },
+    "metrics_detail": {
+      "sample_oids": 129,
+      "changed_oids": 33,
+      "unchanged_oids": 96,
+      "changed_oid_fraction": 0.2558,
+      "total_selected_epoch_delta": 1050,
+      "median_selected_epoch_delta": 0,
+      "p75_selected_epoch_delta": 1,
+      "p90_selected_epoch_delta": 7.4,
+      "p95_selected_epoch_delta": 38.8,
+      "p99_selected_epoch_delta": 211.12,
+      "maximum_selected_epoch_delta": 246,
+      "max_delta_oid": 659210200011339,
+      "max_delta_source_class": "CEP",
+      "periodicity_eligible_strict": 108,
+      "periodicity_eligible_likely": 109,
+      "strict_to_likely_eligible_increases": 1,
+      "strict_to_likely_eligible_decreases": 0,
+      "filter_summary": {
+        "zg": {
+          "oids": 65,
+          "changed": 10,
+          "changed_fraction": 0.1538,
+          "maximum_selected_epoch_delta": 124
+        },
+        "zr": {
+          "oids": 64,
+          "changed": 23,
+          "changed_fraction": 0.3594,
+          "maximum_selected_epoch_delta": 246
+        }
+      },
+      "class_summary": {
+        "CEP": {
+          "oids": 12,
+          "changed": 5,
+          "changed_fraction": 0.4167,
+          "max_delta": 246
+        },
+        "DSCT": {
+          "oids": 11,
+          "changed": 2,
+          "changed_fraction": 0.1818,
+          "max_delta": 124
+        },
+        "EA": {
+          "oids": 18,
+          "changed": 4,
+          "changed_fraction": 0.2222,
+          "max_delta": 27
+        },
+        "EW": {
+          "oids": 20,
+          "changed": 6,
+          "changed_fraction": 0.3,
+          "max_delta": 245
+        },
+        "M": {
+          "oids": 4,
+          "changed": 2,
+          "changed_fraction": 0.5,
+          "max_delta": 34
+        },
+        "ROT": {
+          "oids": 10,
+          "changed": 4,
+          "changed_fraction": 0.4,
+          "max_delta": 29
+        },
+        "RRAB": {
+          "oids": 12,
+          "changed": 1,
+          "changed_fraction": 0.0833,
+          "max_delta": 1
+        },
+        "RRC": {
+          "oids": 31,
+          "changed": 5,
+          "changed_fraction": 0.1613,
+          "max_delta": 42
+        },
+        "SR": {
+          "oids": 11,
+          "changed": 4,
+          "changed_fraction": 0.3636,
+          "max_delta": 92
+        }
+      },
+      "observation_count_strata": {
+        "under_10": {
+          "oids": 4,
+          "changed": 1,
+          "median_delta": 0,
+          "p90_delta": 8.4
+        },
+        "10_to_29": {
+          "oids": 17,
+          "changed": 4,
+          "median_delta": 0,
+          "p90_delta": 4.6
+        },
+        "30_to_99": {
+          "oids": 33,
+          "changed": 2,
+          "median_delta": 0,
+          "p90_delta": 0
+        },
+        "100_to_299": {
+          "oids": 26,
+          "changed": 6,
+          "median_delta": 0,
+          "p90_delta": 1
+        },
+        "300_to_999": {
+          "oids": 39,
+          "changed": 15,
+          "median_delta": 0,
+          "p90_delta": 68
+        },
+        "1000_or_more": {
+          "oids": 10,
+          "changed": 5,
+          "median_delta": 0.5,
+          "p90_delta": 27.7
+        }
+      },
+      "feature_changes_most_frequent": {
+        "r_n_obs": 23,
+        "r_mean_native_mag": 23,
+        "r_weighted_mean_native_mag": 23,
+        "r_std_native_mag": 23,
+        "r_p05_native_mag": 23,
+        "r_p25_native_mag": 23,
+        "r_p75_native_mag": 23,
+        "r_p95_native_mag": 23,
+        "r_iqr_native_mag": 23,
+        "r_p95_p05_native_mag": 23,
+        "r_mean_magerr": 23,
+        "r_rms_native_mag": 23,
+        "r_reduced_chi2_like": 23,
+        "r_median_abs_norm_resid": 23,
+        "g_n_obs": 10,
+        "g_mean_native_mag": 10,
+        "g_median_native_mag": 10
+      },
+      "feature_comparison_csv_sha256": "52a172b6592ab32668c9ce555cae74c803e78bb9c81dc24aaf7d9e1803f48fd4"
+    },
+    "trade_off": "The likely-usable threshold retains additional flagged epochs. This can change derived photometric and periodogram features, especially in the r band in this diagnostic sample. The strict-clean policy discards more flagged epochs. Neither policy is established as scientifically optimal by these data."
+  },
+  "validation": {
+    "status": "BLOCKED",
+    "scientific_gate_affected": true,
+    "blocker": "Only 129 source-selected OIDs were evaluated. The pilot does not establish a production QC policy. Required sensitivity analyses by raw flag pattern, survey context, magnitude, cadence, source class, filter, observation count and independent review remain incomplete.",
+    "evidence": [
+      "33/129 OIDs (25.58%) have at least one selected-epoch or feature difference between the two policies.",
+      "23/64 zr OIDs (35.94%) changed, compared with 10/65 zg OIDs (15.38%).",
+      "The median epoch-count difference is zero; the 95th percentile is 38.8 and the maximum is 246.",
+      "Periodicity eligibility increased from 108/129 under strict_clean to 109/129 under likely_usable; no OID lost eligibility in this pilot.",
+      "The largest changes occur in a small number of cases; the sample is not a probability sample and class-wise fractions are descriptive only."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The two policies admit different catflags values and therefore select different epoch sets for some OIDs.",
+      "Changes in selected epochs propagate to photometric summaries and periodogram values.",
+      "The impact varies by filter and source class in the bounded pilot; this sample cannot establish population-wide policy behaviour."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "The two diagnostic QC definitions are not interchangeable on this pilot.",
+      "Policy sensitivity is more frequent in zr than zg in this sample.",
+      "A median delta of zero does not eliminate the material tail, including a 246-epoch maximum change.",
+      "QC rules remain experimental and cannot be selected by a single aggregate epoch-count metric."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Expand QC sensitivity across a predeclared, representative DR24 design, including flag-code combinations and boundary cases.",
+      "Review source class, filter, cadence, magnitude, observation count and survey selection effects.",
+      "Establish a scientific rationale for a single QC contract or retain policy-specific feature outputs with an explicit uncertainty/limitations model.",
+      "Do not promote either policy to production or mark WKS-03 PASS."
+    ],
+    "evidence": [
+      "The analysis was run directly against artifact 15961122528 and its checksum-pinned QC comparison CSV.",
+      "The calculations are deterministic group counts and quantiles from the 129-row comparison table."
+    ]
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "This is a 129-OID diagnostic result, not a DR24 population estimate.",
+    "Neither QC policy is approved for scientific production.",
+    "Preserve raw epochs and raw catflags; do not mutate source data.",
+    "Keep WKS-03 PARTIAL and Phase Alpha OPEN."
+  ]
+}

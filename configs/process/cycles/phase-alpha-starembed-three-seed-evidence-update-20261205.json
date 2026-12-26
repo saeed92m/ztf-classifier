@@ -1,0 +1,237 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "phase-alpha-starembed-three-seed-evidence-update-20261205",
+  "objective": "Update the Phase Alpha claim matrix and 16-role internal review with the completed three-seed StarEmbed stability comparison. Preserve the accepted-cohort, source-lineage and independent-evaluation blockers.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "PR #379 three-seed report and artifacts",
+      "status": "VERIFIED",
+      "detail": "Downloaded and inspected seed 42, 43 and 44 artifacts; verified source revision, source manifest, feature schema, cohort counts and validation-role hashes."
+    },
+    {
+      "source": "Phase Alpha claim/evidence matrix and 16-role internal review",
+      "status": "VERIFIED",
+      "detail": "Updated WKS-05 and the AI/ML/statistics/validation roles with three-seed results."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "research/phase-alpha-think-tank-review-20261205",
+    "base_commit": "56f502f70e82eaa03c36dc8fa58c643a27da4917",
+    "head_commit_before_cycle_record": "c2ce45846cc0992f5b1b88a9298ca3ae5deab8dd",
+    "pull_request": 372,
+    "scientific_baseline": "v0.2.0 unchanged.",
+    "desktop_baseline": "Preview 5.5 unchanged."
+  },
+  "expected_improvement": [
+    "Replace the one-seed model-stability gap with a three-seed comparison on the same fixed cohort and split.",
+    "Record between-seed mean, standard deviation and range for classification, calibration, abstention, conformal, OOD and SHAP metrics.",
+    "Preserve RRd and OOD limitations and do not promote WKS-05 to PASS."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The cycle records between-seed performance, not a before/after correctness improvement."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "Three seeds were compared on the same fixed source and split; no before/after delta is claimed."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "Three-seed stability does not establish independent astrophysical truth or cross-survey validity."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "Marginal conformal coverage and RRd class coverage are recorded in metrics_detail; no before/after coverage delta is claimed."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "All artifacts were inspected, but this cycle does not compare operational reliability before and after."
+      }
+    },
+    "metrics_detail": {
+      "dataset_revision": "33046797fb619f93a991aa4e38a9dc36f27e2d24",
+      "source_manifest_sha256": "2c117947af8fc2c137fd948235208a4bfa97a9f3123b5bd48acd1ed3dae3efd6",
+      "feature_schema_sha256": "f86eb4dd5f081d93be7b56a4db02b8b1d34643e2110d34e5bc6a47264671379d",
+      "cohort_counts": {
+        "train": 27996,
+        "validation": 3967,
+        "test": 7953,
+        "anom": 1039
+      },
+      "model_seeds": [
+        42,
+        43,
+        44
+      ],
+      "artifact_ids": [
+        15945303762,
+        15946760478,
+        15946351980
+      ],
+      "artifact_zip_sha256": [
+        "b0f8e5affbe65387b33fe269f0c6403e54c3be81403d0980c666696001028b39",
+        "4453070d95b428b60a034a8aeb43b54b5958c34e089e1378e8c7bb1f8be39410",
+        "b827f3c921bb84860b97995d293078bb590c7e6e4e95416c3c9ecf188a8cae89"
+      ],
+      "xgboost": {
+        "macro_f1": {
+          "mean": 0.787105,
+          "sd": 0.006779,
+          "range": [
+            0.779737,
+            0.793077
+          ]
+        },
+        "balanced_accuracy": {
+          "mean": 0.808039,
+          "sd": 0.006842,
+          "range": [
+            0.801434,
+            0.815096
+          ]
+        },
+        "rr_d_f1": {
+          "mean": 0.4848,
+          "sd": 0.0422,
+          "range": [
+            0.4361,
+            0.5109
+          ]
+        },
+        "conformal_alpha_0_1_rrd_coverage": [
+          0.4337,
+          0.4458,
+          0.4217
+        ],
+        "conformal_alpha_0_1_marginal_coverage": [
+          0.9051,
+          0.902,
+          0.9029
+        ]
+      },
+      "lightgbm": {
+        "macro_f1": {
+          "mean": 0.782904,
+          "sd": 0.002468,
+          "range": [
+            0.78011,
+            0.784791
+          ]
+        },
+        "balanced_accuracy": {
+          "mean": 0.781248,
+          "sd": 0.002647,
+          "range": [
+            0.778192,
+            0.782835
+          ]
+        },
+        "rr_d_f1": {
+          "mean": 0.4278,
+          "sd": 0.0096,
+          "range": [
+            0.4167,
+            0.4333
+          ]
+        },
+        "conformal_alpha_0_1_rrd_coverage": [
+          0.2771,
+          0.3012,
+          0.3133
+        ],
+        "conformal_alpha_0_1_marginal_coverage": [
+          0.8964,
+          0.8979,
+          0.9004
+        ]
+      },
+      "ood": {
+        "isolation_forest_roc_auc": {
+          "mean": 0.634398,
+          "sd": 0.00579,
+          "range": [
+            0.627716,
+            0.637926
+          ]
+        },
+        "isolation_forest_average_precision": {
+          "mean": 0.17171,
+          "sd": 0.000751,
+          "range": [
+            0.171229,
+            0.172575
+          ]
+        }
+      },
+      "shap": {
+        "global_importance_rank_spearman_range": [
+          0.997866,
+          0.998975
+        ],
+        "max_absolute_additivity_error_range": [
+          0.000006676,
+          0.000008106
+        ]
+      },
+      "workflow_run_id": 47552155565,
+      "workflow_status": "MODEL_TRAINING_COMPLETED_AND_ARTIFACTS_UPLOADED; POST_RUN_ASSERTION_FAILED; ASSERTION_FIXED"
+    },
+    "trade_off": "The three-seed result supports stable overall metrics on one fixed dataset and split. It does not address survey shift, source lineage, class imbalance or independent astrophysical truth."
+  },
+  "validation": {
+    "status": "BLOCKED",
+    "scientific_gate_affected": true,
+    "blocker": "WKS-05 remains blocked for an accepted cohort. Source-generation lineage, upstream rights, RRd class-conditional undercoverage, weak OOD performance and independent cross-survey evaluation remain open.",
+    "evidence": [
+      "All three runs share the same dataset revision, source-manifest SHA-256, feature-schema SHA-256, cohort counts and validation-role hashes.",
+      "XGBoost Macro F1 mean ± SD is 0.7871 ± 0.0068; balanced accuracy is 0.8080 ± 0.0068.",
+      "LightGBM Macro F1 mean ± SD is 0.7829 ± 0.0025; balanced accuracy is 0.7812 ± 0.0026.",
+      "RRd mean F1 is 0.4848 for XGBoost and 0.4278 for LightGBM.",
+      "At target miscoverage 10%, RRd conformal coverage is 42.2–44.6% for XGBoost and 27.7–31.3% for LightGBM.",
+      "Isolation Forest OOD ROC-AUC is 0.6277–0.6379.",
+      "The complete report is docs/scientific/PHASE_ALPHA_STAREMBED_MULTI_SEED_REPORT_2026-12-05.md in PR #379."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The three-seed experiment shows low overall metric variation but persistent class imbalance and weak RRd performance.",
+      "RRd class-conditional conformal undercoverage remains severe.",
+      "OOD discrimination remains weak across seeds.",
+      "The seed-43/44 workflow failed only after model training because its post-run assertion expected the wrong manifest status; the assertion was corrected."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Overall model metrics are reasonably stable across three seeds on the fixed dataset and split.",
+      "LightGBM has higher accuracy and weighted F1; XGBoost has higher balanced accuracy.",
+      "RRd remains the weakest class and requires targeted analysis.",
+      "Marginal conformal coverage near nominal does not establish class-conditional coverage.",
+      "OOD detection remains weak and does not support astrophysical anomaly claims.",
+      "Three-seed stability does not replace independent cross-survey evaluation."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "Resolve or explicitly retain StarEmbed source-generation lineage and upstream rights limitations.",
+      "Investigate RRd class-wise performance and conformal undercoverage without weakening acceptance criteria.",
+      "Improve or retain the OOD detector as experimental only.",
+      "Complete independent cross-survey evaluation with a traceable reference and taxonomy crosswalk.",
+      "Complete DR24 full-lightcurve QC and Gaia/DR24 identity/epoch validation."
+    ],
+    "evidence": []
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "The three-seed stability gap is closed for the fixed StarEmbed experiment only.",
+    "WKS-05 remains BLOCKED for an accepted cohort.",
+    "The seven-class, 52-feature model remains separate from v0.2.0's 15-class, 42-feature contract.",
+    "No WKS claim is PASS.",
+    "No merge, release, tag or main-branch modification is authorized."
+  ]
+}

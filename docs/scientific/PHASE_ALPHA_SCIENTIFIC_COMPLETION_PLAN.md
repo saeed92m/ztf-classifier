@@ -29,7 +29,7 @@ This plan is a work specification. It does not establish that any gate has passe
 - ALeRCE labels are reference/weak labels, not independent astrophysical ground truth.
 - The DR24-native 56-slot feature path is a separate experimental schema. Do not coerce it into the 42-feature baseline by renaming, position or imputation.
 - DR24 metadata-only records are not labelled examples. Do not create synthetic, inferred or model-generated labels and present them as ground truth.
-- Do not train until the cohort, rights, taxonomy, source identity, quality policy and split manifest are approved.
+- Do not promote an experiment to an accepted cohort or production model until cohort, source terms, taxonomy, source identity, quality policy and split evidence pass. Under the Project Owner's 2026-12-05 addendum, non-commercial exploratory runs may proceed on public/free sources when published terms support that use; record unresolved lineage and rights risks.
 - Do not use the final test set for feature selection, threshold selection, model selection or calibration.
 - No single metric, green CI workflow, successful retrieval, UI screenshot or successful package build proves scientific validity.
 - Preserve raw observations and raw annotations. Identify filtered, normalized and aggregated forms separately.
@@ -64,7 +64,7 @@ The project has a documented 16-role multidisciplinary think-tank framework. Thi
 ### 3.2 Decision rights
 
 - Scientific acceptance requires the Chief Scientist, relevant domain specialist and Benchmark/Validation Specialist.
-- Data rights require a documented Project Owner decision after source-terms review. Technical reviewers cannot grant rights.
+- Public/free data may be used for non-commercial research without a separate affirmative permission artifact for each source when published terms support the intended use. Record the actual terms, attribution, source revision and restrictions. The Project Owner decides ambiguous or restricted uses, commercial use, redistribution and scope changes. Technical reviewers cannot grant rights.
 - The Red Team can block a claim by identifying missing or contradictory evidence.
 - The Project Owner approves scope, resources and consequential changes.
 - Engineering readiness is assessed separately in Phase Beta.
@@ -555,9 +555,9 @@ Large source data remain outside Git. Store manifests, checksums and evidence re
 | A9 | OOD/anomaly/novelty | Separate methods, evaluation datasets and false-positive analysis | A5-A6 |
 | A10 | Explainability | SHAP sanity, stability and limitation report | A7 |
 | A11 | Independent/generalization study | Temporal/source holdouts and independent reference evidence | A7-A10 |
-| A12 | Scientific red-team and sign-off | Independent challenge report; dispositioned risks; signed claim matrix | A0-A11 |
+| A12 | Internal scientific red-team and owner disposition | Internal 16-role challenge report; dispositioned risks; owner decision; signed claim matrix | A0-A11 |
 
-Gates are sequential where dependencies require it. Work that does not require a labelled cohort, such as source semantics, raw QC and deterministic feature tests, can proceed while source and rights questions are resolved. Model training cannot bypass A5 and A6.
+Gates are sequential where dependencies require it. Work that does not require a labelled cohort, such as source semantics, raw QC and deterministic feature tests, can proceed while source and rights questions are resolved. Owner-authorized non-commercial exploratory runs may proceed under the public-source policy, but they do not pass A5/A6 or qualify a production cohort. Accepted training and production claims still require source terms, taxonomy, identity, quality and split evidence.
 
 ## 20. Phase Alpha exit criteria
 
@@ -598,18 +598,58 @@ Phase Beta owns the remaining engineering work required to make scientifically a
 1. Verify the protected v0.2.0 dataset, feature schema, class order and historical cutoff. Record the production-artifact recovery as deferred under issue #282; do not reconstruct or substitute it.
 2. Build a claim-to-evidence matrix from the Park worksheet and current implementation.
 3. Reconcile source audit records for StarEmbed and LEAVES; do not acquire large datasets yet.
-4. Define source-role registry and rights decision records.
+4. Define source-role registry and record published terms, attribution, source revisions and any unresolved upstream rights/lineage. Do not require a separate affirmative permission artifact by default for public/free sources used for non-commercial research.
 5. Validate DR24 time/photometry semantics and raw-preserving QC.
 6. Validate 42 frozen features and 56-slot DR24 features separately.
-7. Approve a bounded labelled cohort only after source, rights, taxonomy and identity gates.
+7. Approve a bounded labelled cohort only after source terms, taxonomy, identity, quality and split gates. Keep owner-authorized exploratory experiments separate from cohort approval.
 8. Register leakage-safe experiments before training.
 9. Execute model, calibration, selective prediction, OOD, anomaly and SHAP studies only when prerequisites are satisfied.
 10. Run independent red-team review and publish a complete evidence dossier.
 
 ## 23. Current decision
 
+See the [2026-12-05 multidisciplinary decision review](PHASE_ALPHA_THINK_TANK_DECISION_REVIEW_2026-12-05.md) for the updated source portfolio, identity/cross-match protocol, source-backed workflow evidence, and execution plan. The review does not change any scientific gate to PASS.
+
 **Phase Alpha is OPEN. Scientific validation is not complete.**
 
 The immediate critical path is source qualification, label provenance, source semantics, QC and feature validation. The original v0.2.0 production-artifact recovery is explicitly deferred until after Preview 6 under issue #282; it is not an Alpha acceptance prerequisite. WKS-05 requires a separately identified model trained only after an approved labelled cohort and experiment protocol exist.
 
-No training run, scientific PASS, release, merge or product-development GO is authorized by this document.
+This plan does not declare a scientific PASS, production acceptance, release, merge or product-development GO. The Project Owner's 2026-12-05 addendum authorizes non-commercial exploratory research runs on public/free sources when published terms support the intended use. Such runs remain experimental until the Alpha exit criteria pass.
+
+## Owner Mission Addendum — A2 Astronomical Object Identity Architecture (2026-12-06)
+
+The 2026-12-06 Owner Mission Order expands A2 beyond the earlier narrow WKS-02 positional-association task. The complete scientific identity architecture is an Alpha deliverable. This supersedes older wording that deferred the full identity lifecycle until after Preview 6. It does not authorize Beta UI/product implementation.
+
+### Required domain separation
+The data model and APIs must distinguish:
+1. **Physical astronomical source** — a hypothesized astrophysical entity with a stable internal identifier only when evidence supports the association.
+2. **Catalog record** — a release-specific record in a named catalogue.
+3. **Survey identifier** — a namespaced identifier such as ZTF OID, Gaia source_id, ASAS-SN identifier or SDSS objID.
+4. **Detection** — a survey pipeline detection or alert instance.
+5. **Observation** — a specific exposure/photometric or spectroscopic measurement.
+6. **Transient event** — an event hypothesis with its own temporal and classification lineage.
+
+An OID, catalogue ID, coordinate pair or nearest positional match is not, by itself, proof of physical identity.
+
+### Required identity contract
+- Stable internal `object_id` is separate from all external identifiers.
+- Preserve namespaced identifiers, source release, source epoch, coordinates, uncertainties, proper motion, retrieval provenance and original values.
+- Represent candidate associations with method, separation, epoch propagation, uncertainty model, candidate rank, multiplicity and ambiguity.
+- Preserve `CONFIRMED`, `PROBABLE`, `AMBIGUOUS`, `UNMATCHED`, `REJECTED` and `SUPERSEDED` states; do not force a match.
+- Support one-to-many and many-to-one relationships. Do not collapse multiple ZTF OIDs across filter/field/quadrant without a validated association.
+- Keep an append-only association decision history. Any future merge/split must be auditable and reversible.
+- Human adjudication must retain reviewer, evidence, decision time and rationale; human consensus is not automatically ground truth.
+- Hashes establish byte-level integrity, not astrophysical identity correctness.
+
+### Minimum Alpha validation
+- Deterministic fixtures for exact ID, namespaced ID, duplicate ingestion, one-to-many, many-to-one, crowded fields, high proper motion, missing proper motion, epoch mismatch, uncertainty overlap, ambiguous and unmatched cases.
+- Validate astrometric propagation with uncertainty handling; do not rely on fixed-radius nearest-neighbour matching as the sole rule.
+- Measure precision, recall and ambiguity rates on a manually adjudicated sample whose reference labels are independent of the matching inputs.
+- Link every accepted identity group to the exact source records and observations used in dataset splits.
+- No identity association may enter the accepted training cohort until the identity ledger and its validation evidence pass.
+
+### Current evidence and status
+- Gaia DR4 pilot: 123/129 DR24 OID rows have a unique positional candidate within 1 arcsec of a propagated Gaia candidate; six remain ambiguous. All rows retain `physical_identity_confirmed=false`.
+- ALeRCE/DR24 pilot: all 100 sample rows have candidates within 10 arcsec, but 85 have multiple OIDs within 1 arcsec and 80 have multiple filter codes.
+- Therefore A2 remains PARTIAL. The full identity contract and independent validation are not complete.
+- Existing issue [#249](https://github.com/saeed92m/ztf-classifier/issues/249) must be updated to reflect this newer Owner scope. Preserve the earlier narrow WKS-02 decision as historical.
