@@ -69,6 +69,8 @@ METRIC_NAMES = {
     "test_execution_efficiency",
 }
 
+METRIC_STATUSES = {"MEASURED", "PARTIAL", "NOT_MEASURED"}
+REGRESSION_STATUSES = {"PASS", "FAIL", "BLOCKED", "NOT_VERIFIED", "IN_PROGRESS"}
 ACCEPTED_DECISIONS = {"ACCEPT", "REVISE", "BLOCKED"}
 
 
@@ -121,9 +123,20 @@ def validate_cycle_record(record: dict[str, Any]) -> list[str]:
             before = value.get("before")
             after = value.get("after")
             measured = before is not None and after is not None
-            if not measured and value.get("status") != "NOT_MEASURED":
+            status = value.get("status")
+            if status is not None and status not in METRIC_STATUSES:
+                errors.append(f"metric {name} has an unsupported status: {status}")
+            if status == "PARTIAL":
+                reason = value.get("reason")
+                if not isinstance(reason, str) or not reason.strip():
+                    errors.append(
+                        f"metric {name} with status PARTIAL requires a non-empty reason"
+                    )
+            # NOT_MEASURED remains authoritative for legacy cycle records that
+            # retain non-numeric before/after placeholders.
+            if not measured and status not in {"NOT_MEASURED", "PARTIAL"}:
                 errors.append(
-                    f"metric {name} needs before/after or status=NOT_MEASURED"
+                    f"metric {name} needs before/after or status=NOT_MEASURED or PARTIAL"
                 )
 
     validation = record.get("validation")
@@ -146,7 +159,7 @@ def validate_cycle_record(record: dict[str, Any]) -> list[str]:
     if isinstance(regression, dict):
         status = regression.get("status")
         blockers = regression.get("open_blockers", [])
-        if status not in {"PASS", "FAIL", "BLOCKED", "NOT_VERIFIED"}:
+        if status not in REGRESSION_STATUSES:
             errors.append("regression.status must be an allowed status")
         if not isinstance(blockers, list):
             errors.append("regression.open_blockers must be a list")

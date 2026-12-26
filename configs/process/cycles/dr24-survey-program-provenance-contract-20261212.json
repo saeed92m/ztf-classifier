@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "dr24-survey-program-provenance-contract-20261212",
+  "objective": "Make the current DR24 adapter explicit about the survey-program provenance it cannot return, and add regression coverage so the application does not imply Public Survey-only data or infer Program ID from filterid.",
+  "previous_knowledge_consumed": [
+    "Current DR24LightcurveBackend queries the indexed DR24 Lightcurves HATS catalogue using objectid and returns objectid, filterid, fieldid, rcid, coordinates, nepochs and native epoch payload.",
+    "The current HATS catalog and epoch payload contract does not include Program ID.",
+    "The official ZTF DR24 release notes distinguish Public Survey Program ID 1 from Private Survey Program IDs 2 and 3. Public DR24 release products are not equivalent to Public Survey-only observations.",
+    "Current project documentation and Notion ledger record that survey program must be treated as UNKNOWN when the product does not expose it.",
+    "The user requires scientific provenance to be explicit and does not permit inferred metadata."
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "fix/dr24-bounded-resumable-retrieval-20261210",
+    "base_revision": "1095d39d5a0699c81e9774745b1d0aadef171c78",
+    "affected_contract": "DR24LightcurveResult.provenance",
+    "affected_test": "tests/test_dr24_lightcurve_backend.py",
+    "scientific_data_changed": false,
+    "photometry_changed": false,
+    "qc_policy_changed": false,
+    "model_changed": false,
+    "scope": "Preview 6 WKS-01 provenance transparency"
+  },
+  "expected_improvement": [
+    "Return an explicit survey_program_provenance object with value null and status NOT_EXPOSED_BY_CURRENT_QUERY_SCHEMA.",
+    "State in interpretation that the survey program is UNKNOWN and must not be inferred from filterid.",
+    "Add unit assertions for both the structured status and the interpretation text.",
+    "Preserve all existing native epoch values, hashes, source query behavior and QC semantics."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The code change adds a provenance limitation; no live source field has been independently inspected."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "No source acquisition is part of this adapter metadata change."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "No scientific selection or model behavior changes."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "Exact-head CI has not yet passed after the formatting repair."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "Only one provenance contract and its unit test are changed."
+      }
+    },
+    "trade_off": "The API becomes more explicit but still cannot identify Public versus Private Survey observations. A future Program ID field requires verified source support and separate tests."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Code and test changes are on PR #402. The first CI attempt failed only at Format Check because Ruff required formatting in the two changed files.",
+      "The formatter differences identified in that CI log have been applied. Exact-head CI is required to verify the repair."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The current adapter schema does not expose Program ID, so a client could otherwise misread DR24 as Public Survey-only or infer program from filterid.",
+      "The first exact-head Format Check caught Ruff formatting differences after the new code and regression test were added.",
+      "No source-backed observation has established Program ID for the queried DR24 HATS products."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "A missing source field must be represented as UNKNOWN or NOT_EXPOSED, not inferred from a related field.",
+      "Public availability of a DR24 release product does not prove that the underlying observation originated from the Public Survey.",
+      "This additive provenance change does not alter photometry, epoch ordering, object identity, selection, QC or model behavior."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Exact-head PR #402 Format Check, Lint, Cumulative Lifecycle Gate, test suite, Runtime Smoke, package verification, CodeQL, Product Scope Audit and DR24 UI contract must complete.",
+      "The new provenance assertions must pass on the exact latest PR head.",
+      "The change does not prove source-level Program ID and does not close WKS-01."
+    ],
+    "evidence": []
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Current DR24 HATS adapter does not provide Program ID; survey program remains UNKNOWN.",
+    "Do not infer observing program from filterid.",
+    "Do not claim Public Survey-only coverage from the current DR24 adapter.",
+    "No data acquisition, scientific filter, model, QC policy or frozen v0.2.0 artifact was changed.",
+    "Only exact-head CI and source-backed evidence can promote this provenance contract."
+  ]
+}

@@ -61,5 +61,7 @@ LIFECYCLE_SCHEMA = {
         "pr_cycle_time",
         "test_execution_efficiency",
     ],
+    "metric_statuses": ["MEASURED", "PARTIAL", "NOT_MEASURED"],
+    "regression_statuses": ["PASS", "FAIL", "BLOCKED", "NOT_VERIFIED", "IN_PROGRESS"],
     "decisions": ["ACCEPT", "REVISE", "BLOCKED"],
 }

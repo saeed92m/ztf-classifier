@@ -310,6 +310,16 @@ class DR24LightcurveBackend:
                 "source": "IRSA ZTF DR24 Lightcurves HATS",
                 "release": DR24_RELEASE,
                 "catalog_uri": DR24_LIGHTCURVES_HATS,
+                "survey_program_provenance": {
+                    "value": None,
+                    "status": "NOT_EXPOSED_BY_CURRENT_QUERY_SCHEMA",
+                    "source_field": None,
+                    "note": (
+                        "The current DR24 HATS query and nested epoch payload do not "
+                        "include Program ID. Do not infer the original survey program "
+                        "from filterid."
+                    ),
+                },
                 "retrieved_at_utc": datetime.now(UTC).isoformat(),
                 "query": {"index": "objectid", "objectids": list(request.objectids)},
                 "requested_oids": list(request.objectids),
@@ -339,6 +349,10 @@ class DR24LightcurveBackend:
                         "objectid is a ZTF OID per filter/field/quadrant; filterid 1/2/3 means g/r/i; "
                         "one row per OID; one astrophysical source may have multiple OIDs; "
                         "no cross-OID grouping performed"
+                    ),
+                    "survey_program": (
+                        "Program ID is not included in the current query schema; "
+                        "survey program is UNKNOWN and must not be inferred from filterid"
                     ),
                 },
                 "limitations": [

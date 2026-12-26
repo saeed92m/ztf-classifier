@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "phase-alpha-dr24-sky-stratified-200-20261205",
+  "objective": "Build a reproducible 200-OID spatially balanced ZTF DR24 diagnostic sample and retrieve full light curves. Preserve source provenance and account for every OID. Do not claim population representativeness, physical identity, cohort approval or model readiness.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Issue #375 — DR24 full-lightcurve QC acceptance",
+      "status": "VERIFIED",
+      "detail": "Requires a reproducible sample, full payload accounting, raw-preserving QC, and explicit coverage of edge-case classes where available."
+    },
+    {
+      "source": "PR #376 — bounded DR24 full-lightcurve retrieval",
+      "status": "VERIFIED",
+      "detail": "Provides the existing batched Lightcurves HATS retrieval and raw-payload QC helper used by this stacked PR."
+    },
+    {
+      "source": "IRSA ZTF DR24 HATS documentation",
+      "status": "VERIFIED",
+      "detail": "Objects Table rows use OIDs defined per filter, field and quadrant; adaptive HATS partitions are not equal-area sample strata. The sampler maps leaf partitions to fixed order-3 equal-area cells."
+    },
+    {
+      "source": "IRSA DR24 Objects Table and Lightcurves HATS source layout",
+      "status": "VERIFIED",
+      "detail": "The sample frame uses ngoodobsrel > 0 and records OID, coordinates, filtercode, release-good observation count and selected HATS partition."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "ci/heavy/dr24-sky-sample/phase-alpha-200-20261205",
+    "base_commit": "e4e37b58928f8024536efad8fe1ec7c2805c29fd",
+    "head_commit_before_cycle_record": "74c4b6afba129bdf21f3f5f7e8eb9b7e8f7052d1",
+    "pull_request": 380,
+    "scientific_baseline": "v0.2.0 preserved. No production features, class order, taxonomy, historical cutoff or model artifact changed.",
+    "desktop_baseline": "Preview 5.5 UI and API behavior unchanged."
+  },
+  "expected_improvement": [
+    "Select 200 unique OIDs from 200 distinct equal-area HEALPix order-3 sky cells using a fixed seed.",
+    "Record source release, source URI, sample IDs, OID metadata, HATS partition mapping, catalog schema hash and partition-coverage hash.",
+    "Retrieve full DR24 Lightcurves payloads in bounded batches and preserve raw epochs.",
+    "Compare payload row counts with catalogue nepochs, Objects Table filtercode with Lightcurves filterid, and ngoodobsrel with payload row counts.",
+    "Account for every requested OID as returned or missing; fail on unaccounted requests, failed batches or source/payload inconsistencies."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "PARTIAL",
+        "reason": "Two independent source-backed acquisitions each returned 200/200 requested OIDs with 20/20 successful batches and no missing OIDs. They used disjoint OID sets, so they do not prove repeatability of one fixed sample."
+      },
+      "reproducibility": {
+        "status": "PARTIAL",
+        "reason": "The two runs used the same seed, the same 200 selected order-3 HEALPix cells, and identical available-strata, HATS partition-coverage, and catalogue-schema hashes, but their selected OID sets had zero overlap (0/200). The root cause is not yet proven. The original LSDB random_sample selection is being replaced with an OID-hash rank that does not depend on row order."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "The sample is diagnostic only; it does not establish labels, physical identity, population representativeness or an accepted training cohort."
+      },
+      "coverage": {
+        "status": "PARTIAL",
+        "reason": "Both samples cover 200 populated equal-area cells from the same 619-cell frame. The selection is spatially balanced but not a probability sample. Supplemental zero-release/empty, crowded-field, multi-band identity and HATS-margin boundary cases remain unverified."
+      },
+      "reliability": {
+        "status": "PARTIAL",
+        "reason": "Both runs completed 20/20 batches and returned 200/200 selected OIDs. The first artifact has 22,713 epoch rows and the repeated-run artifact has 19,887 epoch rows. Because the selected OID sets are disjoint, the payload difference cannot be used as a same-sample repeatability test."
+      }
+    },
+    "trade_off": "One OID per equal-area order-3 cell gives broad spatial coverage but is not a population-probability sample. HATS leaf partitions are selected within each cell. OIDs are not unique astrophysical sources. The ngoodobsrel > 0 frame does not certify every epoch. No population prevalence or physical identity inference is permitted."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": true,
+    "blocker": "Two same-seed acquisitions selected different OIDs in all 200 common HEALPix strata, despite matching catalogue schema and partition-coverage hashes. A row-order-invariant sampler has been implemented in a new revision; exact-head tests and a new pair of source-backed runs must confirm identical OID manifests and candidate-set hashes before reproducibility can pass.",
+    "evidence": [
+      "Added scripts/research/build_dr24_sky_stratified_sample.py with fixed-seed order-3 sampling, HATS partition provenance and SHA-256 hashes.",
+      "Added tests/test_dr24_sky_stratified_sample.py for deterministic selection, one-OID-per-stratum, partition provenance and filtercode/filterid consistency.",
+      "Added .github/workflows/phase-alpha-dr24-sky-sample.yml for bounded source-backed acquisition and full-lightcurve QC.",
+      "The workflow records missing OIDs and distinguishes them from failed retrieval batches; it does not claim scientific cohort approval.",
+      "No model training, model inference, production data mutation, baseline change, release or tag was performed.",
+      "First source-backed workflow run 47560095778 selected 200 OIDs from 200 distinct equal-area HEALPix order-3 cells using seed 20261205; the sample builder contract job passed.",
+      "The first retrieval attempt completed 20/20 batches: 200 requested OIDs, 200 returned OIDs, zero missing OIDs, zero failed batches, and 18,361 epoch rows. The returned-OID union exactly matched the 200 sampled OIDs.",
+      "Artifact dr24-sky-stratified-200-full-lightcurve-qc.zip (artifact ID 15951543534; SHA-256 42acf60a643e2f3e5bf7ad29dff7323704a7f706409a8821c701f3afa191d621) contains the sample manifest and retrieval-progress manifest only; it does not contain persisted raw epoch rows or completed QC summaries.",
+      "Sample manifest SHA-256: f8d4d57462c761b517c7fd7962dd36394a2e69d1c74a63653973721459e2a607. Retrieval-progress manifest SHA-256: 8c0a4c1fb98b15b4a94ac579355c6e016afe7a2b1de0c24e4fecf9a234854709.",
+      "The sample contains 200 unique OIDs and 200 unique order-3 strata. Filter counts: zr=98, zg=64, zi=38. ngoodobsrel min=1, median=10.5, max=1210; 36 objects have <=1, 82 have <=5 and 100 have <=10 release-good observations.",
+      "QC assembly failed with NameError: object_metadata is not defined. The metadata index is now explicitly built in run() and shared with the QC-row assembly; a regression test covers the metadata-index helper.",
+      "The sample is spatially balanced and diagnostic only. It is not a representative probability sample and cannot support population prevalence estimates or physical-source identity claims.",
+      "Independent acquisition run 47567080228 (head 3b8585e4cfeb6f03f0edb2e784c90a264326e99c): 200/200 OIDs, 20/20 batches, 22,713 epoch rows; artifact 15953682688, ZIP SHA-256 d3689c3a3231e82a63a52eb95acbe9121229ec7242aa9da21f1d2537f812e088.",
+      "Repeated acquisition run 47572752148 (head 27376f61dfe6d6463890f5d4122ccf0ee49fe919): 200/200 OIDs, 20/20 batches, 19,887 epoch rows; artifact 15956980416, ZIP SHA-256 da0cea08c0d977efc17858bf87c61d04fd5c9061d65e58fce0c5c79dc9140fb5.",
+      "Independent local artifact comparison: zero OID overlap; all 200 order-3 selected cells overlap; all 200 selected HATS leaf partitions match; available-strata SHA-256, partition-pixels SHA-256, and catalogue-schema SHA-256 match exactly.",
+      "Sampler source file was unchanged between the two acquisitions. The observed selection failure is reproducible; the underlying change in the LSDB partition row sequence or sample execution is not yet proven."
+    ]
+  },
+  "failure_analysis": {
+    "status": "NOT_MEASURED",
+    "root_causes": []
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Adaptive HATS leaf partitions must be mapped to fixed-order equal-area cells before using them as spatial strata.",
+      "ZTF OID uniqueness is not physical-source uniqueness because OIDs are defined per filter, field and quadrant.",
+      "A spatially balanced diagnostic sample must not be used to estimate population prevalence without a valid probability design and weights.",
+      "Missing OIDs must be explicitly accounted for; they are not interchangeable with failed network batches."
+    ]
+  },
+  "regression": {
+    "status": "IN_PROGRESS",
+    "open_blockers": [
+      "Run sampler contract tests that reverse row order within each HATS partition and require identical selected OIDs.",
+      "Run exact-head CI and source-backed repeat acquisitions after the SHA-256 OID-rank change; compare sorted OID manifests and per-partition candidate OID hashes.",
+      "Inspect the completed artifact for payload row counts, returned/missing OID accounting, epoch-count mismatches, filtercode/filterid mismatches, ngoodobsrel consistency and QC distributions.",
+      "Add supplemental zero-release/empty, sparse, single-band, multi-band, crowded-field and HATS-margin boundary cases where the source provides them.",
+      "Independently validate DR24 native feature values against mathematical reference calculations.",
+      "Do not close Issue #375 until every acceptance criterion is evidenced."
+    ],
+    "evidence": [
+      "Committed object_metadata_by_oid helper and constructed the OID metadata index in run() before QC row assembly.",
+      "Added test coverage for preservation of Objects Table metadata in the OID index.",
+      "Fixed Ruff import ordering in the sampler; exact-head CI rerun is in progress.",
+      "Changed the sampler to compute each selected HATS partition and select the minimum SHA-256(seed, OID) rank; the selection no longer depends on the dataframe row order.",
+      "Added a regression fixture with three candidate OIDs per partition and alternating forward/reverse row order across repeated sample builds."
+    ]
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "This PR is a diagnostic data-acquisition stage, not a Preview 6 completion claim.",
+    "Do not infer physical identity from positional grouping.",
+    "Do not use the spatially balanced sample for population prevalence estimates.",
+    "Do not train or change the v0.2.0 baseline from this sample.",
+    "Do not merge, tag or release without explicit authorization."
+  ]
+}
