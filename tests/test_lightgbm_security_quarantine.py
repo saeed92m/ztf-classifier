@@ -89,22 +89,19 @@ def _lightgbm_references(source: str, filename: str) -> list[str]:
         elif isinstance(node, ast.ImportFrom):
             module = (node.module or "").split(".", maxsplit=1)[0]
             if module == "lightgbm":
-                references.append(
-                    f"line {node.lineno}: from {node.module} import ..."
-                )
+                references.append(f"line {node.lineno}: from {node.module} import ...")
         elif isinstance(node, ast.Name) and node.id == "LGBMClassifier":
-            references.append(
-                f"line {node.lineno}: LGBMClassifier reference"
-            )
+            references.append(f"line {node.lineno}: LGBMClassifier reference")
         elif isinstance(node, ast.Call):
             function = node.func
-            is_dynamic_import = (
+            name_import = (
                 isinstance(function, ast.Name) and function.id == "__import__"
-            ) or (
+            )
+            module_import = (
                 isinstance(function, ast.Attribute)
                 and function.attr == "import_module"
             )
-            if is_dynamic_import and node.args:
+            if (name_import or module_import) and node.args:
                 first = node.args[0]
                 if isinstance(first, ast.Constant) and isinstance(first.value, str):
                     if first.value.split(".", maxsplit=1)[0] == "lightgbm":
@@ -135,9 +132,10 @@ def test_every_committed_lock_file_is_parsed_and_excludes_lightgbm() -> None:
         entries = _parse_requirement_file(lock_path)
         assert entries, f"No dependencies parsed from {lock_path.relative_to(ROOT)}"
         names = {name for name, _line in entries}
-        assert LIGHTGBM not in names, (
-            f"Vulnerable LightGBM dependency found in {lock_path.relative_to(ROOT)}"
-        )
+        if LIGHTGBM in names:
+            raise AssertionError(
+                f"Vulnerable LightGBM dependency found in {lock_path.relative_to(ROOT)}"
+            )
 
 
 def test_production_and_research_scripts_do_not_load_lightgbm() -> None:

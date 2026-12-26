@@ -15,7 +15,7 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Operating System :: POSIX :: Linux",
     "Topic :: Scientific/Engineering :: Astronomy",
-"Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 
 authors = [
@@ -48,6 +48,7 @@ ztf-classifier = "ztf_classifier.cli.main:main"
 ztf-classifier-api = "ztf_classifier.api.server:main"
 ztf-classifier-worker = "ztf_classifier.jobs.runner:main"
 ztf-classifier-desktop = "ztf_classifier.desktop.main:main"
+
 [project.optional-dependencies]
 notebook = [
     "jupyterlab",
