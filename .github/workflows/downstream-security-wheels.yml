@@ -73,7 +73,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          choco install nasm --no-progress
+          choco install nasm yasm --no-progress
           $nasmCandidates = @("C:\Program Files\NASM", "C:\tools\nasm")
           foreach ($candidate in $nasmCandidates) {
             if (Test-Path (Join-Path $candidate "nasm.exe")) {
@@ -82,6 +82,8 @@ jobs:
           }
           where.exe nasm
           nasm -v
+          where.exe yasm
+          yasm --version
           python pillow/winbuild/build_prepare.py -v --no-imagequant --architecture=AMD64
 
       - name: Build patched Pillow wheel on Linux
@@ -103,7 +105,7 @@ jobs:
           CIBW_TEST_SKIP: "*"
           CIBW_BEFORE_ALL: "{package}\\winbuild\\build\\build_dep_all.cmd"
         run: |
-          cmd //c "pillow\\winbuild\\build\\build_env.cmd && $pythonLocation\\python.exe -m cibuildwheel pillow --output-dir dist\\pillow"
+          cmd //c "call pillow\\winbuild\\build\\build_env.cmd && set \"PATH=C:\\Program Files\\NASM;C:\\ProgramData\\chocolatey\\bin;%PATH%\" && where nasm && where yasm && $pythonLocation\\python.exe -m cibuildwheel pillow --output-dir dist\\pillow"
 
       - name: Install Pillow candidate and run upstream security regression
         shell: bash
