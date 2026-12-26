@@ -111,8 +111,20 @@ np.testing.assert_allclose(
     rtol=0,
     atol=1e-12,
 )
-linear_contrib = linear_loaded.predict(x, pred_contrib=True)
-require(linear_contrib.shape == (len(x), x.shape[1] + 1), "Linear predict_contrib shape mismatch")
+# LightGBM does not implement pred_contrib for linear trees. Treat the
+# documented limitation as an expected API result; SHAP remains tested above
+# for numerical trees and categorical trees.
+try:
+    linear_loaded.predict(x, pred_contrib=True)
+except lgb.basic.LightGBMError as exc:
+    require(
+        "not implemented for linear trees" in str(exc).lower(),
+        f"Unexpected linear-tree predict_contrib failure: {exc}",
+    )
+else:
+    raise AssertionError(
+        "Expected LightGBM to reject pred_contrib for linear trees"
+    )
 
 
 def replace_model_line(model_text: str, prefix: str, transform) -> str:
