@@ -80,10 +80,27 @@ Run 51441521022, artifact 17708498946, SHA-256 13c52768ca756795e25e54578f79792d5
 
 The DR24–ALeRCE spatial diagnostic still reports identity_mapping_status=NOT_ESTABLISHED. Do not claim accepted source identity or use the pilot as a training cohort.
 
-## 6. CPVS historical discrepancy and scope disposition
-Historical reports cite 781,602 parent rows, 730,184 published reference IDs, 741,786 reconstructed candidates, 11,602 excess candidates and zero missing reference IDs. These figures require fresh artifact-level verification before being treated as current facts.
+## 6. CPVS discrepancy — active P0 scientific-validation workstream
 
-The Owner scope lock dated 2026-12-13 retired the external catalogue-membership reconstruction line from active Preview 6 scope; Issue #170 was closed NOT PLANNED. This is a scope decision, not a scientific resolution. Preserve the history and discrepancy for audit. Do not reopen this line as a Preview 6 task, blocker, acceptance claim or progress denominator unless the Owner changes scope.
+The CPVS membership discrepancy is an active, unresolved P0 scientific-validation task under the current Project Owner directive dated 2026-12-26. The 2026-12-19 closure of Issue #170 as NOT PLANNED is superseded by this current directive. Issue #170 must remain open while the required evidence work is active.
+
+Keep this workstream separate from Preview 6 product acceptance. The 2026-12-13 scope lock still means CPVS does not add a WKS item or silently change the Park worksheet. It is nevertheless a project-level scientific-validation blocker and must appear in overall scientific readiness and handover records. Do not use CPVS candidates as a Preview 6 training cohort. Do not alter production selectors, filters, thresholds, features, taxonomy or the frozen v0.2.0 baseline.
+
+Historical reports cite 781,602 parent objects, 730,184 published reference members, 741,786 reconstructed candidates, 11,602 candidate-only IDs and zero published-only IDs. These figures are historical and must be reverified against the exact source bytes and full object-level membership sets.
+
+The prior retained artifact (run 38635891449, artifact 11935357767) was reported to contain 741,786 unique candidate SourceIDs, the complete 11,602 candidate-only list and a 100-object sample. The raw VizieR Table 4 file and raw parent Table 2 crosswalk ZIP were not retained in that artifact. The primary published-membership source is VizieR J/ApJ/932/118/table4.dat (DOI 10.26093/cds/vizier/ba-x4-3p); its terms say “Refer to CDS usage”, so commercial reuse and redistribution rights remain unverified. Zenodo 5764899 is secondary evidence until object-level equivalence is demonstrated.
+
+Required reproducible sequence:
+1. Inventory and hash all retained source artifacts. Confirm whether the complete parent ZTF-name-to-Seq crosswalk and complete published Table 4 membership list are available.
+2. Trace every reconstructed candidate to its original input identifier and source record.
+3. Compare full object-level IDs, not light-curve rows. Verify dataset versions, hashes, schemas, filters, normalization, duplicates, grouping and cross-match semantics.
+4. Reproduce the 100-object diagnostic.
+5. Run a fixed, predeclared 1,000-object sample from the full parent dataset, including reference members and non-members.
+6. Calculate membership false positives and false negatives against an explicit publisher-reference definition.
+7. Record discrepant IDs, provenance, hashes, commands and intermediate outputs; perform the full comparison when exact inputs are available and the run is feasible.
+8. Identify a reproducible root cause before changing code or methodology. Add regression tests only after the rule is supported by primary-source evidence.
+
+The reported correlation between candidate-only IDs and zero/missing mean magnitudes is a diagnostic hypothesis, not an approved selection rule. No root cause is established. The first bounded action is artifact inventory and hash verification; do not start a new large acquisition until missing inputs, byte limits and authorization are documented.
 
 ## 7. Security and model reproducibility decisions
 
@@ -130,7 +147,8 @@ This is a technical dependency order, not a budget or schedule.
 
 ## 10. Decision history and superseded directions
 - 2026-12-02: the Phase-1-only Preview 6 profile was superseded by full worksheet delivery.
-- 2026-12-13: the binding Owner scope lock made AP-02-140503/WKS-01–WKS-15 the acceptance basis and retired the separate historical catalogue-membership reconstruction line from Preview 6.
+- 2026-12-13: the Owner scope lock kept CPVS catalogue reconstruction outside Preview 6 WKS acceptance.
+- 2026-12-26: the current Project Owner directive reactivated CPVS as a separate P0 scientific-validation workstream; the 2026-12-19 Issue #170 closure is superseded. This does not add a WKS claim or change the frozen baseline.
 - 2026-12-24: future modular image/multimodal/CIN direction was recorded. It does not expand Preview 6.
 - 2026-12-26: approved Pillow 13.0.0 source backport and maintained LightGBM C++ backport; PR #452 is containment only; no new ML core dependencies without controlled evidence.
 - Old web-only, phase-1-only, and broad platform expansion plans are retained as history but do not govern current Preview 6 delivery.
