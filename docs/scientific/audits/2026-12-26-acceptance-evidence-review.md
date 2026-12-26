@@ -1,0 +1,126 @@
+# Preview 6 independent acceptance-evidence review
+
+**Review date:** 2026-12-26  
+**Repository baseline:** `main` at `8ff7798431e4d81caf2492b8e8e0f9e2796fcf7a`  
+**Scope:** Technical and scientific claims in the Preview 6 acceptance worksheet. Budget and schedule are outside this review.
+
+## Executive verdict
+
+**Preview 6 remains NO-GO.** The repository contains substantial implementation and reproducible research artifacts. The available evidence does not establish all 15 worksheet claims in the installed application. This report separates source acquisition, experimental weak-label results, scientific acceptance, and security status.
+
+No v0.2.0 baseline artifact, feature schema, class order, taxonomy, threshold, or production data was changed in this review.
+
+## Verified source-backed evidence
+
+### DR24 and ALeRCE acquisition
+
+- PR #441 exact head: `31780abaed5089fa14e17996938284329c122905`.
+- Scientific Validation run: [51118831760](https://github.com/saeed92m/ztf-classifier/actions/runs/51118831760). All four jobs passed: benchmark/lifecycle contracts, DR24/ALeRCE source-backed evidence, source provenance, and immutable historical ALeRCE reference.
+- External evidence artifact: `17574015300`; SHA-256 `3183368f0dc641309153930b736efcbef9a86556dd1d40ef8ba402ff020e7c54`.
+- The artifact records 150 DR24 metadata OIDs and 150 ALeRCE reference OIDs with query and response hashes.
+- Separate bounded production ALeRCE acquisition run `50915260156` passed with 150 rows and 150 unique OIDs from ZTF survey `sid=0`, classifier `lc_classifier_BHRF_forced_phot` v2.2.0.
+
+These runs establish bounded source acquisition and provenance. They do not establish that ALeRCE internal numeric OIDs are DR24 IDs or that a physical-source crosswalk exists.
+
+### Spatial cross-match diagnostic
+
+- PR #446 exact head: `2fef4f6ac5ee6a71237473d0e0d3001e26d5f27b`.
+- Exact-head push Scientific Validation run: [51292282164](https://github.com/saeed92m/ztf-classifier/actions/runs/51292282164). All four jobs passed.
+- External artifact: `17644059831`; SHA-256 `ad74edd4f31913bc6cedc8c1d7e8d5d9e217b9f15ceaf834a025c7750a30795b`.
+- The sample contains 150 DR24 OIDs from 150 distinct HEALPix partitions. The ALeRCE spatial query returned 1,058 unique OIDs.
+- At 1 arcsec, 3 candidate pairs were found across 2 DR24 OIDs. At 2 and 3 arcsec, 4 pairs were found across the same 2 DR24 OIDs. One DR24 OID has multiple positional candidates. Only one pair is one-to-one in this sample.
+- The independent positive control passed.
+
+The artifact correctly records `identity_mapping_status=NOT_ESTABLISHED`. Positional proximity is not a permanent source-ID crosswalk or proof of physical identity. WKS-02 remains unaccepted.
+
+## Experimental ALeRCE cohort and models
+
+### Cohort artifact
+
+- Build run: `50696463551`; artifact: `17394762538`.
+- ZIP SHA-256: `67674a3410dbb6fba225cc6d0316ba6b610c521c0a2c962d35825cae1cd6ce70`.
+- 123,496 labelled OIDs and 117,591 source groups.
+- Splits: 98,735 train / 12,347 validation / 12,379 internal test.
+- Zero overlap of the declared source-group keys across splits.
+- 142 ZTF-candidate features and 152 reconstructed ALeRCE features. Neither schema maps to the frozen v0.2 42-feature schema.
+- 26 frozen benchmark OIDs occur in the ALeRCE labelled set; 27 OIDs are excluded after source-group closure.
+- Eight Gaia DR2 numeric-ID rows remain unresolved. Numeric source-ID fidelity is `NOT_VERIFIED`.
+- Grouping by `(source, exact id_source)` is a split-leakage control. It does not prove physical identity across catalogues.
+- Labels are catalogue-derived weak references, not independent astrophysical ground truth.
+
+Cohort status: `CANDIDATE_COHORT_BUILT_REQUIRES_SCIENTIFIC_REVIEW`.
+
+### Model artifact
+
+- Training run: `50698696688`; artifact: `17395733611`.
+- ZIP SHA-256: `c02a90f102e7840e06b1293c673b0004552edf3a6bba7ccf8f5220a0cb0ab284`.
+- All 13 internal artifact hashes match the manifest.
+- XGBoost weak-label test macro-F1: 0.725760; balanced accuracy: 0.713546.
+- LightGBM weak-label test macro-F1: 0.716618; balanced accuracy: 0.690911.
+- Fourteen classes were trained. SLSN was quarantined because support was only 20 train / 2 validation / 2 test groups.
+- Temperature scaling, confidence abstention, and global split-conformal diagnostics were produced. The conformal coverage claim is marginal, not class-conditional.
+- This artifact's SHAP additivity status is `NOT_PERFORMED`.
+
+### Later SHAP and calibration experiment
+
+- PR #440 parent training run: `50814275384`; artifact: `17444476498`.
+- ZIP SHA-256: `aaefb0d71bd39c8fbff1429bf6f1733a6e340c1228d00a9e4efe33e325783484`.
+- All 13 internal artifact hashes match the manifest.
+- SHAP raw-margin additivity passed on the same 192-row sample for both models with absolute tolerance `1e-4`. Maximum absolute residual: XGBoost `1.3352e-5`; LightGBM `6.57e-14`.
+- Temperature-fit and conformal/abstention calibration use disjoint source-group partitions in this experiment.
+
+These are reproducible experimental weak-label results. They are not independent astrophysical evaluation. The models are not compatible with the frozen v0.2 model contract and must not enter production.
+
+### Anomaly detection
+
+The Isolation Forest output is labelled `EXPLORATORY_NO_LABELLED_ANOMALY_GROUND_TRUTH`. It is not a validated scientific anomaly detector.
+
+## Security status
+
+### Pillow
+
+PR #448's patched candidate was built from upstream fix commit `f1d7ae17507a9131ee5f7599dd045a6ef4d40e08`. Its ImageMath regression suite passed 26/26 on both platforms. The candidate remains a temporary CI artifact. Both production locks on `main` still pin Pillow 13.0.0.
+
+### LightGBM
+
+PR #452 contains LightGBM quarantine checks for the two locks currently on `main`. On exact head `fa85de479e86b38ae93e8233c08d83cddb135626`, both platform quarantine jobs passed. The full dependency audits failed on Pillow CVE-2026-137940. The LightGBM containment workflow does not claim a clean full audit.
+
+The default locks on `main` still contain LightGBM 4.7.0 and Pillow 13.0.0. PR #452 is Draft and not merged. WKS-05 still requires a verified XGBoost/LightGBM comparison; containment must not waive it.
+
+### XGBoost cross-platform parity
+
+Issue/PR #449 remains open. The Windows frozen OOF parity failure remains unresolved. No model, baseline, feature, or threshold change is approved as a workaround.
+
+## Acceptance disposition
+
+| Claim | Evidence disposition |
+|---|---|
+| WKS-01 DR24 ingestion | Partial: bounded source evidence exists; full-lightcurve QC and installed workflow evidence remain incomplete |
+| WKS-02 labelled cohort and identity | Blocked: weak-label cohort exists; numeric ID fidelity and physical cross-source identity are not established |
+| WKS-03 quality control | Partial: QC code and bounded evidence exist; approved production masks and complete evidence remain outstanding |
+| WKS-04 feature engineering | Partial: experimental 142/152-feature pipelines exist; no validated mapping to v0.2 42-feature schema |
+| WKS-05 model comparison | Experimental comparison exists; security and independent scientific acceptance remain open |
+| WKS-06 calibration | Experimental temperature scaling exists; independent acceptance is not established |
+| WKS-07 abstention | Experimental confidence/conformal diagnostics exist; independent risk-coverage acceptance is not established |
+| WKS-08 anomaly detection | Not accepted: no labelled anomaly ground truth |
+| WKS-09 explainability | Experimental SHAP additivity passed on one sample; scientific interpretation and independent evaluation remain open |
+| WKS-10 independent validation | Not accepted: no independent evaluation approval |
+| WKS-11 installed application | Partial: hosted Windows build/install smoke evidence exists; complete installed scientific workflow acceptance is not established |
+| WKS-12 API and batch processing | Partial: acquisition/API pieces exist; accepted model workflow is not integrated end-to-end |
+| WKS-13 reports and outputs | Partial: source and experiment reports exist; complete accepted scientific reporting is not established |
+| WKS-14 phase traceability | Documentation exists; full claim-to-deliverable crosswalk still needs review |
+| WKS-15 documentation and distribution | Partial: docs and installer artifacts exist; security and release gates remain open |
+
+## Required invariants
+
+1. Keep v0.2.0 frozen: 150 objects, 15 benchmark classes, 42 features, model artifact and historical cutoff.
+2. Keep ALeRCE labels described as weak catalogue references, not ground truth.
+3. Keep all unverified identifiers quarantined. Never promote positional matches to confirmed identity.
+4. Keep unsupported classes out of model claims until source-group support is adequate.
+5. Keep SHAP, calibration, abstention and anomaly evidence tied to exact model, dataset, feature and sample hashes.
+6. Do not merge a security-containment PR while representing the full dependency audit as clean.
+7. Do not publish Preview 6 until every mandatory worksheet claim has exact-release evidence and all required security and scientific gates pass.
+
+## Current decision
+
+**NO-GO.** The source acquisition and research experiments have made measurable progress. WKS-02 physical identity, independent evaluation, production model integration, the full dependency audit, and Windows XGBoost parity remain unresolved. No scientific acceptance or Preview 6 release is claimed by this report.
