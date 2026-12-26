@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
-      - name: Capture exact Ruff lint output in one annotation
+      - name: Capture exact Ruff lint and format output in one annotation
         shell: bash
         run: |
           set -euo pipefail
@@ -26,14 +26,18 @@ jobs:
           python - <<'PY'
           import subprocess
 
-          result = subprocess.run(
+          outputs = []
+          failed = False
+          for args in (
               ["python", "-m", "ruff", "check", "tests/test_lightgbm_security_quarantine.py"],
-              capture_output=True,
-              text=True,
-          )
-          output = result.stdout + result.stderr
+              ["python", "-m", "ruff", "format", "--check", "tests/test_lightgbm_security_quarantine.py"],
+          ):
+              result = subprocess.run(args, capture_output=True, text=True)
+              outputs.append(result.stdout + result.stderr)
+              failed = failed or result.returncode != 0
+          output = "\n".join(outputs)
           escaped = output.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-          print(f"::error title=RUFF_LINT::{escaped}")
-          if result.returncode != 0:
+          print(f"::error title=RUFF_CHECK::{escaped}")
+          if failed:
               raise SystemExit(1)
           PY

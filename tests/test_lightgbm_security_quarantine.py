@@ -100,9 +100,12 @@ def _lightgbm_references(source: str, filename: str) -> list[str]:
             )
             if (name_import or module_import) and node.args:
                 first = node.args[0]
-                if isinstance(first, ast.Constant) and isinstance(first.value, str):
-                    if first.value.split(".", maxsplit=1)[0] == "lightgbm":
-                        references.append(f"line {node.lineno}: dynamic import")
+                if (
+                    isinstance(first, ast.Constant)
+                    and isinstance(first.value, str)
+                    and first.value.split(".", maxsplit=1)[0] == "lightgbm"
+                ):
+                    references.append(f"line {node.lineno}: dynamic import")
     return references
 
 
