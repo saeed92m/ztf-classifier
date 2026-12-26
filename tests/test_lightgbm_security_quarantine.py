@@ -134,7 +134,7 @@ def test_every_committed_lock_file_is_parsed_and_excludes_lightgbm() -> None:
         names = {name for name, _line in entries}
         if LIGHTGBM in names:
             raise AssertionError(
-                f"Vulnerable LightGBM dependency found in {lock_path.relative_to(ROOT)}"
+                f"Vulnerable LightGBM dependency in {lock_path.relative_to(ROOT)}"
             )
 
 
