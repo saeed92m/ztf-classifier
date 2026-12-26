@@ -1,0 +1,170 @@
+
+# ZTF Classifier — Unified Decision Chronicle
+**Date:** 2026-12-26  
+**Repository baseline:** main at 8ff7798431e4d81caf2492b8e8e0f9e2796fcf7a  
+**Preview 6 status:** NO-GO for stable release and Park acceptance
+
+## 1. Authority and evidence rules
+- The original Park worksheet AP-02-140503 is the acceptance source. Preserve the submitted file unchanged.
+- The latest explicit Project Owner scope decision supersedes older scope instructions only where it directly conflicts.
+- GitHub main is authoritative for merged code, workflows, releases and repository artifacts. Draft PRs are proposals, not main-branch evidence.
+- Notion is the project knowledge base for decisions, governance and think-tank records. XMemo stores durable state and handoff context.
+- A report, screenshot, CI pass or draft branch does not prove implementation or scientific acceptance by itself.
+- A skipped or unrun check is NOT RUN / NOT VERIFIED. Do not weaken fail-closed gates.
+- Report progress only against a defined and approved denominator. Do not invent a project-wide percentage.
+
+## 2. Current repository and release state
+- Default branch: main; current HEAD: 8ff7798431e4d81caf2492b8e8e0f9e2796fcf7a, dated 2026-12-23.
+- Preview 5 remains the latest published desktop pre-release. Preview 6 is not published.
+- PR #447, #453 and #454 are Draft and unmerged.
+- PR #453 has a failing CI workflow although CodeQL, Scientific Validation contract and Product Scope checks passed.
+- PR #454 has a failing CI workflow although CodeQL, Scientific Validation contract and Product Scope checks passed.
+- Contract checks do not establish source-backed science.
+- This documentation proposal changes no runtime code, dependencies, lockfiles, datasets, model artifacts, thresholds or release assets.
+
+## 3. Binding Preview 6 target
+Preview 6 must deliver a real Windows-installable application for clean-machine installation and an end-to-end demonstration of the applicable claims in AP-02-140503. A web-only/API-only demo, raw-data viewer, feature-only demo, detached notebook, mock prediction, synthetic confidence or green CI alone is insufficient.
+
+The application must use one accepted scientific workflow through GUI, API, batch, reporting and exports. Each applicable WKS claim requires inspectable evidence tied to the exact release commit. WKS-14 is documentary only: map the four original phases, their submitted durations, budgets and outputs to artifacts and deviations. The month grid in the submitted worksheet is blank; do not invent phase start/end dates or monthly allocation.
+
+### Current WKS status
+| Claim | Current status | Acceptance dependency |
+|---|---|---|
+| WKS-01 DR24 ingestion | PARTIAL | Real product path, pinned retrieval, failure/retry and provenance |
+| WKS-02 labelled data and provenance | BLOCKED | Rights, labels, source identity, ambiguity ledger and leakage-safe object splits |
+| WKS-03 preprocessing and QC | PARTIAL | Source-native semantics, versioned rules, QC evidence and hashes |
+| WKS-04 feature engineering | PARTIAL | Versioned schema/order, reference tests and provenance |
+| WKS-05 XGBoost/LightGBM comparison | BLOCKED | Approved cohort, model artifacts, class-wise metrics and reproducible comparison |
+| WKS-06 calibration/uncertainty | NOT VERIFIED | Held-out calibration protocol and measured diagnostics |
+| WKS-07 abstention | NOT VERIFIED | Versioned rejection policy and coverage-risk evidence |
+| WKS-08 anomaly detection | NOT VERIFIED | Separate anomaly method and independent evaluation design |
+| WKS-09 explainability | PARTIAL | SHAP on real predictions, feature mapping and stability checks |
+| WKS-10 independent evaluation | NOT VERIFIED | Source/object-disjoint independent data and leakage audit |
+| WKS-11 installed application | PARTIAL | Exact-release installer, clean Windows install/launch/uninstall and end-to-end workflow |
+| WKS-12 API/batch | PARTIAL | Contract, parity, provenance and failure evidence |
+| WKS-13 reports/exports | PARTIAL | Versioned parseable outputs, lineage, hashes and round-trip tests |
+| WKS-14 four submitted phases | PARTIAL / DOCUMENTARY | Original-form crosswalk and actual artifact/deviation record |
+| WKS-15 documentation/commercial readiness | PARTIAL | User/developer docs, model/data cards, license and distribution evidence |
+
+## 4. Frozen scientific baseline
+Preserve v0.2.0:
+- 150 benchmark objects, 15 ALeRCE reference classes, 10 objects per class.
+- 42 features in final_feature_set_v0.2.
+- Expected model path: model_baseline_v0.2_production/artifact.
+- Historical cutoff: 59447.224132.
+- Diagnostics schema 1.1.
+- Frozen feature order, class order, taxonomy, split, artifact identity and thresholds.
+
+The baseline contract is frozen, but current audit records do not independently authenticate the original production artifact. A reconstructed or lab-smoke model is not proof that the original artifact was recovered. Do not replace the artifact or create a new model identity without a separate, explicit and documented decision.
+
+Scientific controls:
+- ALeRCE labels are reference/weak labels, not independent astrophysical ground truth.
+- Group records by physical source before splits. Keep training, calibration and independent evaluation source-disjoint.
+- A survey OID is not automatically a physical-source identity.
+- Do not silently mix experimental 56-slot DR24 features with the frozen 42-feature v0.2 schema.
+- Keep OOD and scientific anomaly detection separate.
+- A confidence score is not accuracy. Calibration must be measured on held-out data.
+- Every run needs source/version, object IDs, query/configuration, schema, taxonomy, hashes, split, seed, code commit, dependency lock, model/calibrator/threshold identity, outputs and error records.
+
+## 5. Data and identity decisions
+- ZTF DR24 is the primary optical time-series data source. Preserve native identifiers, time and photometry semantics.
+- HATS/Parquet is the primary time-series access path. Keep raw source fields and transformed fields traceable.
+- ALeRCE is a reference label/classification source, not independent truth.
+- Zubercal is supplementary reference photometry and must retain separate provenance.
+- StarEmbed and BTS are candidate datasets with different scientific domains and taxonomies. Do not merge labels without a reviewed mapping.
+- Rights, redistribution terms, source revisions, labels and all exclusions must be recorded before a dataset is approved.
+- Matching by sky proximity alone is not proof of physical identity. Preserve matched, ambiguous and unmatched outcomes.
+
+### DR24 evidence boundary
+Run 51441521022, artifact 17708498946, SHA-256 13c52768ca756795e25e54578f79792d5cf6d1ac5362862ed917ae67465a2013 reports 200 OIDs, 20/20 restored checkpoints and 21,365 epoch rows. The reported catflags==0 counts match ngoodobsrel across those objects. 45 objects are i-band and outside the current g/r path. The artifact does not expose per-epoch public/private program membership. This is bounded acquisition/recovery engineering evidence, not an accepted labelled cohort or final scientific validation.
+
+The DR24–ALeRCE spatial diagnostic still reports identity_mapping_status=NOT_ESTABLISHED. Do not claim accepted source identity or use the pilot as a training cohort.
+
+## 6. CPVS discrepancy — active P0 scientific-validation workstream
+
+The CPVS membership discrepancy is an active, unresolved P0 scientific-validation task under the current Project Owner directive dated 2026-12-26. The 2026-12-19 closure of Issue #170 as NOT PLANNED is superseded by this current directive. Issue #170 must remain open while the required evidence work is active.
+
+Keep this workstream separate from Preview 6 product acceptance. The 2026-12-13 scope lock still means CPVS does not add a WKS item or silently change the Park worksheet. It is nevertheless a project-level scientific-validation blocker and must appear in overall scientific readiness and handover records. Do not use CPVS candidates as a Preview 6 training cohort. Do not alter production selectors, filters, thresholds, features, taxonomy or the frozen v0.2.0 baseline.
+
+Historical reports cite 781,602 parent objects, 730,184 published reference members, 741,786 reconstructed candidates, 11,602 candidate-only IDs and zero published-only IDs. These figures are historical and must be reverified against the exact source bytes and full object-level membership sets.
+
+The prior retained artifact (run 38635891449, artifact 11935357767) was reported to contain 741,786 unique candidate SourceIDs, the complete 11,602 candidate-only list and a 100-object sample. The raw VizieR Table 4 file and raw parent Table 2 crosswalk ZIP were not retained in that artifact. The primary published-membership source is VizieR J/ApJ/932/118/table4.dat (DOI 10.26093/cds/vizier/ba-x4-3p); its terms say “Refer to CDS usage”, so commercial reuse and redistribution rights remain unverified. Zenodo 5764899 is secondary evidence until object-level equivalence is demonstrated.
+
+Required reproducible sequence:
+1. Inventory and hash all retained source artifacts. Confirm whether the complete parent ZTF-name-to-Seq crosswalk and complete published Table 4 membership list are available.
+2. Trace every reconstructed candidate to its original input identifier and source record.
+3. Compare full object-level IDs, not light-curve rows. Verify dataset versions, hashes, schemas, filters, normalization, duplicates, grouping and cross-match semantics.
+4. Reproduce the 100-object diagnostic.
+5. Run a fixed, predeclared 1,000-object sample from the full parent dataset, including reference members and non-members.
+6. Calculate membership false positives and false negatives against an explicit publisher-reference definition.
+7. Record discrepant IDs, provenance, hashes, commands and intermediate outputs; perform the full comparison when exact inputs are available and the run is feasible.
+8. Identify a reproducible root cause before changing code or methodology. Add regression tests only after the rule is supported by primary-source evidence.
+
+The reported correlation between candidate-only IDs and zero/missing mean magnitudes is a diagnostic hypothesis, not an approved selection rule. No root cause is established. The first bounded action is artifact inventory and hash verification; do not start a new large acquisition until missing inputs, byte limits and authorization are documented.
+
+## 7. Security and model reproducibility decisions
+
+### Pillow — Issue #444 / PR #448
+CVE-2026-137940 / GHSA-rr9w-vmjp-9cg9 concerns ImageMath integer division/modulo for INT32_MIN and -1. The upstream fix is commit f1d7ae17507a9131ee5f7599dd045a6ef4d40e08; that source tree reports 13.1.0.dev0.
+
+PR #448 builds a 13.1.0.dev0-derived candidate; it is not the Owner-approved backport target. The reported upstream ImageMath suite passed 26/26 on both platforms. Full compatibility reported Linux 884 passed/14 skipped and Windows 883 passed/14 skipped/1 failed; the Windows failure is the separate XGBoost OOF parity test. The candidate artifacts are temporary CI artifacts. Main still pins Pillow 13.0.0 in both committed lockfiles.
+
+Approved remediation: a minimal source-level backport onto the exact Pillow 13.0.0 source line. Require source and patch hashes, preserved notices, toolchain details, Linux and Windows wheels, regression tests, SHA-256, SBOM, provenance, durable distribution, clean install and full dependency audit without advisory suppression. Version-string changes alone do not prove a fix. Status: NOT FIXED.
+
+### LightGBM — Issue #445 / PR #452
+Preserve LightGBM because WKS-05 requires an XGBoost/LightGBM comparison. Do not permanently remove the model family. CVE-2026-92786 affects untrusted text-model parsing paths in the 4.7.0 line.
+
+Build a downstream C++ security backport. Review upstream issue #7357 and PRs #7366, #7587 and #7583 at immutable SHAs; do not cherry-pick whole divergent branches blindly. Validate child references, split-feature indices, tree topology, linear leaf features, categorical references, cat_boundaries, cat_threshold, parser sizes and counts before indexing or allocation. Tests must cover malformed and valid numerical/categorical/linear models, cycles, multiple parents, unreachable nodes, serial/OpenMP handling, prediction, SHAP/predict_contrib, round-trip, Linux/Windows native builds, ASan/UBSan and fuzz/property testing.
+
+PR #452 is interim containment only. It is Draft and unmerged. It does not remediate the vulnerability or satisfy WKS-05. Keep untrusted external LightGBM text-model loading disabled until the patched build passes all gates. Status: NOT FIXED.
+
+### XGBoost — Issue #449
+Frozen v0.2.0 OOF training output differs between Linux and Windows despite matching inputs and configuration. Pandas-versus-NumPy adapter diagnostics do not explain the mismatch; single-thread execution does not eliminate it. Native compiler/runtime/CPU path is suspected, but the exact root cause is not identified.
+
+A newer diagnostic shows serialized model loading and inference on both systems within 1e-6; same-host repeat-training pairs match in the reported 20/20 comparisons. Independently trained cross-host tree construction still differs. Portability of a serialized model is not equivalent to reproducibility of independent training. Preserve v0.2.0 and all thresholds until a root cause and regression evidence exist.
+
+## 8. Dependency and architecture policy
+Already present in the project's dependency design: Astropy, scikit-learn, XGBoost, LightGBM and SHAP. Do not add duplicates.
+- Optuna and imbalanced-learn remain research-only candidates. Add to core only after controlled evidence demonstrates a material benefit. Tuning must remain inside train/validation folds; sampling must occur inside training folds.
+- PyOD and aeon are future research candidates, not Preview 6 requirements.
+- Preview 6 is Python-primary and CPU-first. No mandatory OpenCV, PyTorch/deep learning, reinforcement learning, GPU/NPU, C++/Fortran/Rust or Qt/QML work.
+- Future image subsystem: Astropy FITS/WCS foundation; evaluate Photutils against SEP before selecting source extraction/photometry; OpenCV optional; Reproject only when validated WCS workflows require it.
+- Future multimodal research may evaluate PyTorch without replacing the frozen baseline.
+- CIN is long-term architecture, not a Preview 6 implementation claim. Prioritize Active Learning and human review. Defer RL until a measurable sequential decision environment exists.
+- Citizen-science/data contribution is a future independent track; submissions require rights, provenance, schema, identity and review.
+
+## 9. Ordered execution roadmap
+This is a technical dependency order, not a budget or schedule.
+1. **Governance and evidence:** preserve this chronicle; distinguish main from draft evidence; pin worksheet, baseline and artifacts.
+2. **WKS-01 / WKS-03 product path:** integrate the approved DR24 acquisition, retry/restore, QC and provenance into the installed product. Test failures and deterministic recovery. Do not rerun expensive live acquisition without the repository's required authorization.
+3. **WKS-02 cohort qualification:** audit source rights and labels; establish identity adjudication, ambiguity and exclusions; freeze object/source-disjoint splits with hashes. No ML acceptance before this gate.
+4. **WKS-04 feature pipeline:** lock semantics and feature schema, numerical reference tests, provenance. Keep any DR24 experimental schema separate from v0.2.0.
+5. **Security:** implement Pillow 13.0.0 backport and LightGBM C++ backport; build/test native wheels; verify SBOM/provenance; clean installs; full audit without suppression.
+6. **WKS-05 through WKS-10:** compare XGBoost and LightGBM on the approved cohort; evaluate class-wise metrics, calibration, uncertainty, abstention, separate anomaly, SHAP and independent validation. Resolve or formally characterize the XGBoost platform training mismatch without weakening acceptance.
+7. **WKS-11 through WKS-13:** connect the same validated workflow to GUI, API, batch, reports and exports; clean Windows install/launch/workflow/uninstall.
+8. **WKS-14 / WKS-15:** produce the documentary four-phase crosswalk, user/developer documentation, model/data cards, release notes, license/rights and Park delivery evidence.
+9. **Alpha exit:** all applicable WKS claims PASS on the exact release commit; no required source-backed jobs skipped; clean Windows acceptance and all rights/distribution approvals recorded. Only then consider Beta and long-term expansion.
+
+## 10. Decision history and superseded directions
+- 2026-12-02: the Phase-1-only Preview 6 profile was superseded by full worksheet delivery.
+- 2026-12-13: the Owner scope lock kept CPVS catalogue reconstruction outside Preview 6 WKS acceptance.
+- 2026-12-26: the current Project Owner directive reactivated CPVS as a separate P0 scientific-validation workstream; the 2026-12-19 Issue #170 closure is superseded. This does not add a WKS claim or change the frozen baseline.
+- 2026-12-24: future modular image/multimodal/CIN direction was recorded. It does not expand Preview 6.
+- 2026-12-26: approved Pillow 13.0.0 source backport and maintained LightGBM C++ backport; PR #452 is containment only; no new ML core dependencies without controlled evidence.
+- Old web-only, phase-1-only, and broad platform expansion plans are retained as history but do not govern current Preview 6 delivery.
+
+## 11. Reporting standard
+Every status report must state: overall readiness and denominator, WKS statuses, main commit, exact PR heads, CI run IDs and results, artifact IDs/hashes, completed work, unresolved root causes, skipped tests, limitations and the next dependency-ordered action. Separate planned work from completed work. Do not claim a security fix, scientific validation, merge or release without exact verifiable evidence.
+
+## Source index
+- [Park worksheet acceptance target](acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md)
+- [Owner delivery scope — Issue #158](https://github.com/saeed92m/ztf-classifier/issues/158)
+- [Scientific evidence audit — PR #453](https://github.com/saeed92m/ztf-classifier/pull/453)
+- [Security and ML stack decision — PR #454](https://github.com/saeed92m/ztf-classifier/pull/454)
+- [Pillow — Issue #444 / PR #448](https://github.com/saeed92m/ztf-classifier/issues/444)
+- [LightGBM — Issue #445 / PR #452](https://github.com/saeed92m/ztf-classifier/issues/445)
+- [XGBoost parity — Issue #449](https://github.com/saeed92m/ztf-classifier/issues/449)
+- [DR24 acquisition PR #441](https://github.com/saeed92m/ztf-classifier/pull/441)
+- [DR24–ALeRCE identity diagnostic PR #446](https://github.com/saeed92m/ztf-classifier/pull/446)
+- [Weak-label cohort/model/SHAP experiments PR #437, #438, #440](https://github.com/saeed92m/ztf-classifier/pull/437)
+

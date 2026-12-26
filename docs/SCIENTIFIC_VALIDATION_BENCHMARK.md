@@ -1,4 +1,19 @@
 > **Current Park Preview 6 validation status — 2026-11-29**
+
+## Current scientific validation addendum — 2026-12-26
+
+### CPVS object-membership discrepancy
+
+The CPVS membership discrepancy is an active P0 scientific-validation issue under the current Project Owner directive. It is separate from Preview 6 WKS acceptance, but it remains part of overall scientific readiness. Track work in [Issue #170](https://github.com/saeed92m/ztf-classifier/issues/170).
+
+Previously reported figures (781,602 parent objects; 730,184 published reference members; 741,786 reconstructed candidates; 11,602 candidate-only IDs; zero published-only IDs) are historical and NOT REVERIFIED. The root cause is NOT PROVEN.
+
+The validation method must compare full object-level IDs, trace each candidate to its parent source record, verify source versions/hashes/schemas/normalization/deduplication/grouping/cross-match semantics, reproduce the 100-object diagnostic, run the fixed 1,000-object sample from the full parent dataset including members and non-members, calculate false positives and false negatives against an explicit publisher-reference definition, and complete the full comparison when exact source artifacts are available.
+
+Do not infer a catalogue selection rule from a diagnostic correlation. Do not change selectors, thresholds, features, taxonomy or the frozen v0.2.0 baseline before a reproducible root cause is established. Review source rights before commercial reuse or redistribution.
+
+---
+
 >
 > The latest candidate engineering checks passed, but the Scientific Validation workflow skipped source-backed data, reference and provenance jobs. This workflow result is not a scientific model-validation pass.
 >

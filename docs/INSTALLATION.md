@@ -1,5 +1,19 @@
 # Installation
 
+## Current release-status addendum — 2026-12-26
+
+- Published software release: v1.0.1 (immutable).
+- Latest published desktop pre-release: Preview 5.
+- Preview 6: not published; NO-GO for stable release and Park acceptance.
+- Do not distribute temporary CI artifacts as installers.
+- The exact main revision reviewed for this update is `8ff7798431e4d81caf2492b8e8e0f9e2796fcf7a`. Draft PR #455 is not part of main and is not a release.
+- Installation success does not prove that the original v0.2.0 production model artifact is available or that scientific validation passed.
+
+See the [current Preview 6 roadmap](roadmap/PLATFORM_EXPANSION_ROADMAP_2026-12-26.md) and [documentation audit](DOCUMENTATION_CONSISTENCY_AUDIT_2026-12-26.md).
+
+---
+
+
 ## Supported Python environment
 
 - Python: >=3.11.5,<3.12 (see pyproject.toml).

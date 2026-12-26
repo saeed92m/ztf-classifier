@@ -1,5 +1,18 @@
 # ZTF Classifier — v0.3 Architecture
 
+## Current architecture status addendum — 2026-12-26
+
+This architecture document remains a draft contract, not proof that all described modules are implemented. The current Preview 6 path remains Python-primary and CPU-first. Preserve the frozen v0.2.0 model, taxonomy and 42-feature schema.
+
+The CPVS membership discrepancy is an active P0 scientific-validation workstream separate from Preview 6 product acceptance. It does not authorize runtime, selector or baseline changes. Issue #170 tracks the reproducible audit.
+
+Future image processing, multimodal learning and CIN remain separate roadmap work unless an approved acceptance requirement or later owner decision changes the scope. Distinguish proposed, designed, implemented, tested, validated and released capabilities.
+
+See the [Unified Decision Chronicle](../PROJECT_DECISION_CHRONICLE_2026-12-26.md).
+
+---
+
+
 > Status: Draft — Architecture Contract Phase
 > Base release: v0.2.0
 > Base commit: c1955676f9feeef10d480d8b8abd8452555c61d3

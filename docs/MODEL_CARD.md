@@ -1,5 +1,16 @@
 # ZTF Classifier — Model Card
 
+## Current scientific status addendum — 2026-12-26
+
+The v0.2.0 model identity, 42-feature contract and frozen benchmark remain unchanged. The original production artifact is still not independently authenticated. ALeRCE labels remain reference/weak labels, not independent astrophysical ground truth.
+
+The CPVS 11,602-object membership discrepancy is an active P0 scientific-validation issue tracked separately from Preview 6 WKS acceptance ([Issue #170](https://github.com/saeed92m/ztf-classifier/issues/170)). It is not a training cohort and its root cause is not proven. Do not use candidate-only objects for model training or alter selectors, thresholds or baseline artifacts.
+
+Pillow and LightGBM security remediation is not complete. Cross-platform XGBoost training reproducibility remains unresolved. See the [Unified Decision Chronicle](PROJECT_DECISION_CHRONICLE_2026-12-26.md).
+
+---
+
+
 ## Model identity
 - Software release: v1.0.1
 - Scientific baseline: v0.2.0 (immutable)

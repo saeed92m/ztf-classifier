@@ -1,0 +1,121 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "unified-decision-chronicle-roadmap-20261226",
+  "objective": "Consolidate owner decisions, Preview 6 acceptance scope, current repository evidence, scientific baseline, security decisions and dependency-ordered roadmap without changing runtime or scientific artifacts.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "GitHub main 8ff7798431e4d81caf2492b8e8e0f9e2796fcf7a",
+      "status": "VERIFIED",
+      "detail": "Main branch revision, repository permissions and latest open PR list inspected on 2026-12-26."
+    },
+    {
+      "source": "Notion Project Knowledge Base, Handbook v3.3 and Status & Execution Ledger",
+      "status": "VERIFIED",
+      "detail": "Read existing owner scope lock, Preview 6 NO-GO decision, WKS matrix and prior decisions; updated pointers on 2026-12-26."
+    },
+    {
+      "source": "Park worksheet AP-02-140503 and supplied project materials",
+      "status": "VERIFIED",
+      "detail": "Read worksheet content and extracted project decisions from the uploaded architecture, CIN, crowdsourcing, convergence, Fortran, artifact, screenshot and Preview 6 reports."
+    },
+    {
+      "source": "PR #453, PR #454 and Issues #444, #445, #449",
+      "status": "VERIFIED",
+      "detail": "Read exact PR heads and issue bodies. Distinguish evidence on PR branches from main; both security workstreams remain unimplemented/unverified."
+    },
+    {
+      "source": "DR24 checkpoint restore run 51441521022 / artifact 17708498946",
+      "status": "VERIFIED",
+      "detail": "Bounded artifact reports 200 OIDs, 20/20 restored checkpoints and 21,365 epoch rows; identity mapping and public/private program membership remain unresolved."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "base_branch": "main",
+    "base_revision": "8ff7798431e4d81caf2492b8e8e0f9e2796fcf7a",
+    "scientific_baseline": "v0.2.0 unchanged: 150 benchmark objects, 15 ALeRCE reference classes, 42 features, cutoff 59447.224132, diagnostics schema 1.1.",
+    "scope": "Documentation and roadmap only.",
+    "production_data_mutation": false,
+    "model_artifact_mutation": false,
+    "dependency_mutation": false
+  },
+  "expected_improvement": [
+    "Create one dated, auditable source of truth for decisions and technical roadmap.",
+    "Separate current owner scope from historical/superseded plans.",
+    "Make scientific, security, engineering and release evidence boundaries explicit.",
+    "Keep all WKS acceptance requirements and dependencies traceable."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "Documentation synchronization does not establish scientific correctness."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "Exact-head CI and runtime checks are required."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "No scientific data or model result is recomputed by this documentation change."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "No scientific method, dataset, model or acceptance threshold is validated here."
+      },
+      "runtime": {
+        "status": "NOT_MEASURED",
+        "reason": "No runtime behavior is changed or measured."
+      },
+      "lifecycle_contract_coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "The record itself must pass the repository lifecycle validator before coverage can be assessed."
+      }
+    },
+    "trade_off": "This documentation change improves traceability only. It does not implement remediation, accept a dataset, validate science or authorize a release."
+  },
+  "validation": {
+    "status": "DOCUMENTATION_ONLY_PENDING_EXACT_HEAD_CI",
+    "evidence": [
+      "Notion Chronicle and knowledge pointers were read back on 2026-12-26.",
+      "Repository source files and current main documentation were inspected.",
+      "Exact-head CI initially failed because this cycle record used unsupported metric names and an invalid decision value; the record has been corrected to the repository lifecycle contract.",
+      "No runtime code, dependency, lockfile, dataset, model artifact, threshold or release asset is changed."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "Previous knowledge pages were stale relative to the 2026-12-26 main/PR state.",
+      "Several historical documents conflict because later owner scope decisions superseded earlier plans.",
+      "Evidence on open Draft PRs was not merged and must not be reported as current-main behavior.",
+      "The Preview 6 cohort, security remediations and XGBoost cross-platform training root cause remain unresolved."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "VERIFIED",
+    "findings": [
+      "AP-02-140503 and owner scope lock control Preview 6; WKS-14 is documentary only.",
+      "Retiring CPVS catalogue reconstruction from Preview 6 is not a scientific resolution.",
+      "v0.2.0 remains frozen; ALeRCE labels are not independent ground truth.",
+      "Pillow 13.0.0 source backport and LightGBM downstream C++ remediation are distinct uncompleted security tasks.",
+      "Serialized XGBoost inference portability does not prove independent cross-platform training reproducibility.",
+      "The current project directive requires CPVS membership discrepancy work to remain an active P0 scientific-validation workstream, separate from Preview 6 WKS acceptance; the 2026-12-19 issue closure is superseded."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Re-run exact-head CI after correcting this lifecycle record.",
+      "Complete documentation consistency audit and synchronize the identified stale or conflicting documents."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Do not merge this PR unless its exact-head checks pass and content review is complete.",
+    "Do not alter main directly or change the frozen baseline.",
+    "Do not mark any scientific or security gate PASS based on documentation or skipped tests.",
+    "Preserve historical records and clearly mark superseded decisions.",
+    "CPVS historical membership discrepancy remains unresolved; inventory and hash retained artifacts before any new acquisition or scientific comparison."
+  ]
+}
