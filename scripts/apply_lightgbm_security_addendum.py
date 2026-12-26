@@ -433,9 +433,9 @@ replace_once(
 replace_once(
     version_file,
     'version = "4.6.0.99"',
-    'version = "4.7.0+ztf.1"',
+    'version = "4.7.0.post1+ztf.1"',
 )
 
-print("Applied LightGBM 4.7.0+ztf.1 parser and categorical security addendum")
+print("Applied LightGBM 4.7.0.post1+ztf.1 parser and categorical security addendum")
 print("Upstream base: 75c0190c70b5bb1508f48622e103482f91ca5758")
 print("Upstream PR #7366: a4fdde19fd52b6f9582a771dcb152233a26b103c")
