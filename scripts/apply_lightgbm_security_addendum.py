@@ -437,13 +437,13 @@ replace_once(
 )
 replace_once(
     version_file,
-    "[tool.scikit-build]\n",
-    "[tool.scikit-build]\ncmake.source-dir = \"..\"\n",
+    "[tool.scikit-build.cmake]\n",
+    "[tool.scikit-build.cmake]\nsource-dir = \"..\"\n",
 )
 
 pyproject = version_file.read_text(encoding="utf-8")
-if 'cmake.source-dir = ".."' not in pyproject:
-    raise SystemExit("LightGBM build root was not redirected to the CMake source directory")
+if '[tool.scikit-build.cmake]' not in pyproject or 'source-dir = ".."' not in pyproject:
+    raise SystemExit("LightGBM build root was not redirected to the repository CMake source directory")
 
 print("Applied LightGBM 4.7.0.post1+ztf.1 parser, categorical, and build-root addenda")
 print("Upstream base: 75c0190c70b5bb1508f48622e103482f91ca5758")
