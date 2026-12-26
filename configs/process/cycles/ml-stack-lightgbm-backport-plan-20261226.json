@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "ml-stack-lightgbm-backport-plan-20261226",
+  "objective": "Record the approved implementation boundary for Pillow 13.0.0 backport, maintained LightGBM C++ security backport, and evidence-gated ML research dependencies without changing the frozen scientific baseline.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "main at 8ff7798431e4d81caf2492b8e8e0f9e2796fcf7a",
+      "status": "VERIFIED",
+      "detail": "Repository default branch and base revision were fetched. pyproject.toml and both committed lockfiles were inspected."
+    },
+    {
+      "source": "Issue #445 and PR #452",
+      "status": "VERIFIED",
+      "detail": "Issue #445 specifies complete parser validation and cross-platform native tests. PR #452 is Draft containment only; it does not implement a LightGBM fix or satisfy WKS-05."
+    },
+    {
+      "source": "Issue #444 and PR #448",
+      "status": "VERIFIED",
+      "detail": "PR #448 builds a 13.1.0.dev0-derived candidate. It is not a backport to the requested Pillow 13.0.0 source line and does not update production locks."
+    },
+    {
+      "source": "Preview 6 acceptance worksheet AP-02-140503",
+      "status": "VERIFIED",
+      "detail": "The worksheet explicitly requires XGBoost and LightGBM technical comparison and calls for class imbalance handling, overfit/leakage controls, probability calibration, uncertainty, anomaly detection, explainability, and independent validation."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "security/ml-stack-and-lightgbm-backport-plan-20261226",
+    "revision": "8ff7798431e4d81caf2492b8e8e0f9e2796fcf7a",
+    "scientific_baseline": "v0.2.0 unchanged; 150 objects, 15 classes, 42 frozen features",
+    "production_data_mutation": false,
+    "model_artifact_mutation": false,
+    "dependency_mutation": false
+  },
+  "expected_improvement": [
+    "Make the Pillow remediation target explicit: a minimal backport to the 13.0.0 source line.",
+    "Preserve LightGBM and the WKS-05 comparison while requiring a complete downstream C++ security backport.",
+    "Prevent unnecessary dependencies by distinguishing installed libraries from research candidates.",
+    "Preserve the frozen scientific baseline and fail-closed security and scientific gates."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {"status": "NOT_MEASURED"},
+      "security": {"status": "NOT_MEASURED"},
+      "reproducibility": {"status": "NOT_MEASURED"},
+      "scientific_validity": {"status": "NOT_MEASURED"}
+    },
+    "trade_off": "This decision record defines implementation gates only. It does not fix either vulnerability, add dependencies, or establish scientific acceptance."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "evidence": [
+      "Repository and dependency declarations were inspected at the pinned base revision.",
+      "No source code, lockfile, model, or dataset was changed."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The existing Pillow candidate uses a 13.1.0.dev0-derived source tree and therefore does not meet the explicit 13.0.0 backport target.",
+      "LightGBM quarantine is containment, not remediation; the complete parser and categorical invariants still need a native C++ implementation and validation.",
+      "The project already declares Astropy, scikit-learn, XGBoost, and SHAP, so re-adding them would be redundant.",
+      "Optuna and imbalanced-learn have no demonstrated benefit in the current accepted baseline and must remain research-only candidates."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "VERIFIED",
+    "findings": [
+      "Security fixes must be evidenced at source level and in built binaries; version labels alone are insufficient.",
+      "LightGBM remains required for WKS-05 even when product containment is active.",
+      "New ML libraries require a controlled experiment that demonstrates a gap and benefit before dependency approval."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Implement and test the Pillow 13.0.0 backport.",
+      "Implement and test the LightGBM C++ parser security backport.",
+      "Build and verify Linux and Windows wheels with hashes, SBOM, and provenance.",
+      "Run full dependency audits without advisory suppression.",
+      "Perform WKS-05 on an approved cohort after security gates pass."
+    ]
+  },
+  "decision": "PROCEED_WITH_SOURCE_LEVEL_IMPLEMENTATION",
+  "knowledge_carried_forward": [
+    "Do not permanently remove LightGBM from the project.",
+    "Do not alter the v0.2.0 scientific baseline.",
+    "Do not add Optuna or imbalanced-learn to core dependencies without controlled evidence.",
+    "Do not claim either vulnerability fixed until exact-source and binary validation pass."
+  ]
+}
