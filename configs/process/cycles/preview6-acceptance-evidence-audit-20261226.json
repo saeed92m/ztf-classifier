@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "preview6-acceptance-evidence-audit-20261226",
+  "objective": "Record the exact evidence and limitations from the independent Preview 6 acceptance audit. Correct the missing cumulative lifecycle record for the documentation PR. Preserve NO-GO and all scientific, security, model and release gates.",
+  "scope": "Documentation and lifecycle traceability only. No scientific code, dataset, model, dependency, lockfile, threshold, baseline, UI or release changes.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "main at 8ff7798431e4d81caf2492b8e8e0f9e2796fcf7a",
+      "status": "VERIFIED",
+      "detail": "The current main branch is unchanged at this revision; repository metadata confirms write access and main as the default branch."
+    },
+    {
+      "source": "PR #453 exact head afbba62395403dee815c8dbbe3206099793b9369",
+      "status": "VERIFIED",
+      "detail": "The documentation audit is a one-file change. Product Scope Audit, Scientific Validation contract workflow and CodeQL passed. The PR CI lifecycle job failed because no cycle record was included."
+    },
+    {
+      "source": "PR #453 push CI run 51933993814",
+      "status": "VERIFIED",
+      "detail": "Format, lint, lifecycle, test suite, runtime smoke and package build passed. Dependency Audit failed and the final CI gate failed. The run did not establish a clean dependency audit."
+    },
+    {
+      "source": "PR #452 exact head fa85de479e86b38ae93e8233c08d83cddb135626",
+      "status": "VERIFIED",
+      "detail": "LightGBM quarantine checks passed for the two lock files present on main. Full pip-audit remains blocked. The weak-label research lock is not present on main and is not covered by this main-based PR."
+    },
+    {
+      "source": "PR #448 security review and issue #444",
+      "status": "VERIFIED",
+      "detail": "The patched Pillow candidate remains a temporary CI artifact. Main still pins Pillow 13.0.0. The official 13.1.0 release is scheduled after the current date; no production lock update is justified yet."
+    },
+    {
+      "source": "DR24 checkpoint restore run 51441521022 and PR #446 run 51292282164",
+      "status": "VERIFIED",
+      "detail": "Bounded DR24 checkpoint restoration passed for 200 OIDs and 21,365 epochs. The spatial DR24–ALeRCE diagnostic passed but identity_mapping_status remains NOT_ESTABLISHED."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "docs/audit/acceptance-evidence-2026-12-26",
+    "base_branch": "main",
+    "base_revision": "8ff7798431e4d81caf2492b8e8e0f9e2796fcf7a",
+    "head_revision": "afbba62395403dee815c8dbbe3206099793b9369",
+    "scientific_baseline": "v0.2.0 preserved; no change to 150-object/15-class/42-feature benchmark, cutoff 59447.224132, schema 1.1, class order, production model or acceptance thresholds.",
+    "release_status": "NO_GO",
+    "paid_resource_use": false,
+    "production_data_mutation": false
+  },
+  "expected_improvement": [
+    "Satisfy the cumulative lifecycle gate with an auditable record for the documentation-only acceptance review.",
+    "Rerun the exact PR head after this record is added and inspect all CI, scientific-contract, product-scope and CodeQL results.",
+    "Preserve the distinction between bounded acquisition evidence, experimental weak-label metrics, scientific acceptance and dependency security."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "This stage records evidence and does not change scientific calculations."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "No new data or model experiment is performed in this documentation stage."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "No runtime or target-machine reliability test is added by this stage."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "No worksheet claim is accepted by this documentation change."
+      }
+    },
+    "trade_off": "A machine-readable lifecycle record adds traceability but does not resolve any scientific or security blocker."
+  },
+  "validation": {
+    "status": "PARTIAL_ENGINEERING_EVIDENCE",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "PR event CI run 51933998480: Format Check and Lint passed; Cumulative Lifecycle Gate failed at 'Require a cycle record for meaningful pull requests'; Test Suite, Runtime Smoke Tests, Dependency Audit and Build were skipped by job dependencies.",
+      "Push CI run 51933993814 on the same head: Format Check, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests and Build & Verify Package passed; Dependency Audit failed; final CI Gate failed.",
+      "PR event Scientific Validation run 51933998485 passed; this is contract-level evidence only and does not establish source-backed scientific validation.",
+      "PR event Product Scope Audit run 51933998548 passed.",
+      "PR event CodeQL run 51933998465 passed.",
+      "The 200-object DR24 checkpoint-restore artifact is bounded acquisition engineering evidence, not cohort approval or scientific acceptance.",
+      "The spatial DR24–ALeRCE diagnostic retains identity_mapping_status=NOT_ESTABLISHED.",
+      "The main branch dependency locks still contain Pillow 13.0.0 and LightGBM 4.7.0; the full dependency audit is not clean."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The PR event lifecycle gate failed because the meaningful documentation change did not include a JSON record under configs/process/cycles/.",
+      "The push event lifecycle gate passed, and the engineering test, runtime smoke and package-build jobs passed.",
+      "The push dependency audit failed. This is a separate unresolved security gate; the exact advisory payload must be read from the raw audit artifact before attributing every finding."
+    ],
+    "correction": "Add this lifecycle record, then rerun the PR. Do not suppress dependency findings, change lockfiles to temporary package URLs, or mark the scientific gate as passed."
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "The repository requires a cycle record for every meaningful pull-request change, including documentation-only changes.",
+      "A PR lifecycle-gate failure can skip downstream test jobs even when the corresponding push run has passed them.",
+      "A passing test suite and package build do not compensate for a failed dependency audit.",
+      "A passing contract-level Scientific Validation job does not replace source-backed scientific validation.",
+      "The 200-object DR24 retrieval is a bounded diagnostic and does not approve the labelled cohort.",
+      "Spatial candidate pairs do not establish a permanent physical-source identity crosswalk.",
+      "Temporary patched wheels are not a durable production dependency source."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Rerun PR #453 CI on the updated exact head and verify the lifecycle gate passes.",
+      "Inspect the raw dependency-audit artifact and identify exact package/version/advisory findings.",
+      "Complete the official Pillow fixed-release path only after upstream publication, hash verification and Linux/Windows regression and audit.",
+      "Resolve Windows XGBoost frozen-OOF parity without changing the baseline or acceptance criteria.",
+      "Establish a defensible DR24 cross-source identity mapping and approve a training cohort.",
+      "Complete all mandatory worksheet claims in the installed application with exact-release evidence."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Keep Preview 6 NO-GO until all mandatory worksheet claims and release gates are evidenced.",
+    "Keep v0.2.0 and Preview 5.5 UI frozen.",
+    "Do not merge PR #453 solely because its lifecycle gate passes; the dependency audit and overall CI must also be assessed.",
+    "Do not merge PR #452 while full dependency audit remains blocked; quarantine is containment, not remediation.",
+    "Keep WKS-02 identity mapping and independent scientific evaluation unaccepted.",
+    "Do not claim any worksheet item PASS from this lifecycle record."
+  ]
+}
