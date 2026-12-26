@@ -43,11 +43,19 @@ Do not start Beta or broad platform expansion before Alpha passes. The user cont
 - Keep the original worksheet unchanged.
 - Pin baseline files, hashes, schema, taxonomy, model identity and split.
 - Keep main evidence, PR-head evidence, historical evidence and planned work separate.
-- Preserve the Owner scope lock dated 2026-12-13. The CPVS catalogue-membership reconstruction is retired from Preview 6 scope. It is not scientifically resolved; retain its history outside the active WKS denominator.
+- Keep the 2026-12-13 scope lock for Preview 6: CPVS is not a WKS acceptance item. Under the current 2026-12-26 Project Owner directive, CPVS is an active P0 scientific-validation workstream separate from Preview 6. Issue #170 must remain open; the 2026-12-19 NOT_PLANNED closure is superseded. Track it in overall scientific readiness, but do not use its candidates for Preview 6 training or change the v0.2.0 baseline.
 - Record every skipped source-backed check as NOT RUN / NOT VERIFIED.
 - No whole-project percentage without an approved weighted denominator.
 
-### Alpha 2 — WKS-01 and WKS-03: real DR24 path
+#
+### P0 scientific-validation workstream — CPVS membership discrepancy (separate from Preview 6 WKS)
+- Status: ACTIVE / UNRESOLVED; root cause NOT PROVEN. This is a project-level scientific blocker, not an additional Park WKS claim.
+- First action: inventory and hash retained artifacts; verify availability of the complete parent Table 2 ZTF-name-to-Seq crosswalk and published VizieR Table 4 membership list.
+- Then trace all candidate IDs, reproduce the 100-object diagnostic, run the fixed 1,000-object sample, calculate false positives/negatives and perform the full comparison when exact source bytes are available.
+- Do not infer a membership rule from the zero/missing-mean-magnitude correlation. Do not change selectors, thresholds, taxonomy, features or v0.2.0 baseline before a reproducible root cause is established.
+- Rights review is open: VizieR terms require CDS usage review; the secondary Zenodo archive is not a substitute for the primary membership source.
+
+## Alpha 2 — WKS-01 and WKS-03: real DR24 path
 - Connect DR24 retrieval to the installed application, not only a script or Workbench.
 - Preserve OID, source release, query, epoch, band, time and photometry semantics.
 - Add deterministic retry, checkpoint restore, idempotency, failure history and recovery tests.
