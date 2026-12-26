@@ -118,9 +118,9 @@ require(linear_contrib.shape == (len(x), x.shape[1] + 1), "Linear predict_contri
 def replace_model_line(model_text: str, prefix: str, transform) -> str:
     lines = model_text.splitlines()
     hits = [i for i, line in enumerate(lines) if line.startswith(prefix)]
-    require(len(hits) == 1, f"Expected exactly one {prefix} line; got {len(hits)}")
-    index = hits[0]
-    lines[index] = transform(lines[index])
+    require(bool(hits), f"Expected at least one {prefix} line")
+    for index in hits:
+        lines[index] = transform(lines[index])
     return "\n".join(lines) + "\n"
 
 
@@ -213,7 +213,7 @@ def osv_query(name: str, version: str) -> list[dict]:
 
 
 for package, version in (
-    ("Pillow", installed["Pillow"]),
+    ("pillow", installed["Pillow"]),
     ("lightgbm", installed["lightgbm"]),
 ):
     vulns = osv_query(package, version)
