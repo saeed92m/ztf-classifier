@@ -36,3 +36,21 @@ The 2026-12-13 scope lock keeps CPVS outside Preview 6 WKS acceptance. The curre
 This audit is a verified inventory and discrepancy report. It is not proof that all specialist documents have been synchronized. The next documentation batch must update README, Handbook, Status Ledger, Roadmap, Model Card, Data Card, Installation, Scientific Validation, Architecture and Documentation Index on a review branch, then validate every changed file and exact-head CI. Notion pages must mirror the same status with historical conflicts explicitly marked as superseded.
 
 No code, dependency, lockfile, dataset, model artifact, threshold or release asset was changed by this audit.
+
+## New evidence — CPVS retained artifact re-inventory (2026-12-26)
+
+Downloaded GitHub Actions artifact 11935357767 from run 38635891449. Independently recomputed ZIP SHA-256: `346cd0a22d1490c9d3c5f6ff290ca2377e1c5458895c0c0d4b616b0708630c36`, matching the historical Issue #170 inventory. Recomputed parent metadata SHA-256 `3675b1274f73fcb15d47e7a780f194ef8fa335cd248c6ff53ea4f01559c86591` and selected TSV SHA-256 `699ff34bcf8dd4b5043eed48384973cb5109fd86ca260f831a502097370238df`.
+
+Independent checks confirm 781,602 unique parent Seq values, 741,786 unique selected SourceIDs, and all selected IDs are contained in the parent Seq set. The artifact's diagnostics contain 11,602 unique candidate-only IDs; the sorted newline-delimited ID-list SHA-256 is `b891e2ef5a79841f23a7d4c8f5d45087280ba5de515d3f39463d9c1465286643`. However, the ZIP does not contain the complete Table 4 published membership rows or the full ZTF-name-to-Seq crosswalk. Therefore the historical membership aggregate cannot be independently recomputed from this artifact.
+
+The 100-ID diagnostic sample is the first 100 candidate-only IDs in ascending order, not a fixed sample from the full parent population. No fixed 1,000-object full-parent sample is present. The parent metadata has no ZTF-name column. The photometry download logs are zero bytes.
+
+Stored diagnostics show 11,585/11,602 candidate-only objects have at least one parent mean magnitude marked unknown; 17 have both mean magnitudes non-zero. A diagnostic-only filter on non-zero parent mean magnitudes leaves 17 candidate-only IDs. The artifact explicitly marks this as diagnostic-only and `selection_policy_changed=false`. This is not an accepted selection rule.
+
+Full details and reproduction procedure: [CPVS retained-artifact inventory](scientific/CPVS_RETAINED_ARTIFACT_INVENTORY_2026-12-26.md).
+
+## Exact-head CI result — PR #455
+
+At head `19c3fa18a88d1f88a280a37ac2bbc30811185062`, PR CI run `51949014423` failed. Format Check, Lint, Cumulative Lifecycle Gate, Test Suite, Runtime Smoke Tests and Build & Verify Package all passed. Dependency Audit failed, which caused the final CI Gate to fail. The audit found two vulnerabilities in the locked runtime set: LightGBM 4.7.0 / `CVE-2026-92786` and Pillow 13.0.0 / `CVE-2026-137940`. CodeQL, Product Scope Audit and Scientific Validation contract checks passed; these do not override the failed dependency gate or establish scientific validity.
+
+The existing Pillow PR #448 builds a candidate from upstream source version 13.1.0.dev0 with a downstream version label; it is not the previously approved minimum backport to exact Pillow 13.0.0 source. The existing LightGBM PR #452 is containment only and removes LightGBM from dependency groups and lockfiles. That conflicts with the Preview 6 model-comparison requirement and is not an acceptable final fix. Keep both PRs unmerged pending complete technical remediation.
