@@ -140,6 +140,16 @@ jobs:
         env:
           CMAKE_ARGS: "-DUSE_OPENMP=ON"
         run: |
+          python - <<'PY'
+          from pathlib import Path
+          import shutil
+          source_license = Path("lightgbm/LICENSE")
+          package_license = Path("lightgbm/python-package/LICENSE")
+          if not source_license.is_file():
+              raise SystemExit("Pinned LightGBM source LICENSE is missing")
+          shutil.copyfile(source_license, package_license)
+          print("Copied the pinned upstream license into the Python package source root")
+          PY
           python -m pip install --upgrade scikit-build-core ninja wheel
           python -m pip wheel --no-deps --wheel-dir dist/lightgbm ./lightgbm/python-package
 
