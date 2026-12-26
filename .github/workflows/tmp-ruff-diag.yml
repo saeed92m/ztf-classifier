@@ -1,0 +1,39 @@
+name: Temporary Ruff Diagnostic
+
+on:
+  push:
+    branches:
+      - security/lightgbm-containment-main-20261226
+
+permissions:
+  contents: read
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Capture exact Ruff lint output in one annotation
+        shell: bash
+        run: |
+          set -euo pipefail
+          ruff_spec=$(grep -i '^ruff==' requirements.lock)
+          python -m pip install --upgrade pip==26.2
+          python -m pip install "$ruff_spec"
+          python - <<'PY'
+          import subprocess
+
+          result = subprocess.run(
+              ["python", "-m", "ruff", "check", "tests/test_lightgbm_security_quarantine.py"],
+              capture_output=True,
+              text=True,
+          )
+          output = result.stdout + result.stderr
+          escaped = output.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+          print(f"::error title=RUFF_LINT::{escaped}")
+          if result.returncode != 0:
+              raise SystemExit(1)
+          PY
