@@ -110,7 +110,12 @@ def load_verified_lightgbm_model(
         raise SecurityPolicyError("Model SHA-256 does not match the approved manifest")
     try:
         import lightgbm as lgb
-        return lgb.Booster(model_str=content.decode("utf-8", errors="strict"))
+        # LightGBM's text parser expects normalized line endings. Hash the exact
+        # approved bytes above, then normalize only the decoded text passed to
+        # the parser so LF and CRLF files have identical model semantics.
+        model_text = content.decode("utf-8", errors="strict")
+        model_text = model_text.replace("\r\n", "\n").replace("\r", "\n")
+        return lgb.Booster(model_str=model_text)
     except Exception as exc:
         raise SecurityPolicyError("The approved LightGBM model failed validation or loading") from exc
 
