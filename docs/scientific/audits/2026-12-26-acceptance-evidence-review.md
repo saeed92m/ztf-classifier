@@ -105,6 +105,48 @@ The default locks on `main` still contain LightGBM 4.7.0 and Pillow 13.0.0. PR #
 
 Issue/PR #449 remains open. The Windows frozen OOF parity failure remains unresolved. No model, baseline, feature, or threshold change is approved as a workaround.
 
+## Independent evidence update — 2026-12-26
+
+### DR24 epoch-level QC and band audit
+
+Independent inspection of checkpoint-restore artifact `17708498946` (run `51441521022`) adds these bounded findings:
+
+- The epoch table contains 21,365 rows across 200/200 requested OIDs.
+- `catflags == 0` selects 19,720 rows. A further 1,575 rows have bit 15 set.
+- Seventy rows have another non-zero flag while bit 15 is clear: flag values 1 (40 rows), 8 (4), 16 (22), 32 (3), and 524 (1).
+- For all 200 OIDs, the count of `catflags == 0` rows matches the Objects Table `ngoodobsrel` value exactly.
+- The sample contains 60 g-band, 95 r-band and 45 i-band objects. The current native feature path supports g/r; i-band objects must remain outside that path unless a separately validated i-band contract is added.
+- Of the 155 g/r objects, 75 meet the 10-epoch basic-feature threshold and 56 meet the 30-epoch periodicity threshold under both diagnostic row-selection policies tested.
+- The artifact does not expose a per-epoch public/private program identifier. The inspection therefore does not establish that every retained epoch belongs to the public survey.
+
+These results describe this 200-object sample. They do not approve a production QC mask, a complete cohort, or a full-dataset eligibility rule.
+
+### XGBoost serialized-model portability and training parity
+
+The exact-tree diagnostic on PR #449 produced a fresh canonical reconstruction from the frozen v0.2 inputs. It is not recovery of the original historical serialized weights.
+
+- Diagnostic run: `51756149403`; 10/10 workflow jobs passed.
+- Artifact: `17836883654`; ZIP SHA-256 `04b03c6ea947f82ad7660799051b71514e349747490d94db40fb48b9c86331cc`.
+- Manifest SHA-256: `ab186573497df72cada357425f0bcfe8585caa0f7fdabd702bb82a8dad1120ac`.
+- Reference-prediction SHA-256: `eb833f6403593baf5117c66f7696d6fc9bfdc764f6e53c9a6e786223fa1be52b`.
+- The new artifact loaded and passed prediction checks on Linux and Windows within absolute tolerance `1e-6`.
+- Within-host repeat training produced identical model-hash pairs in 20/20 repeats on each operating system.
+- Independently trained cross-platform `hist` models differed in 22,470/22,500 tree dumps, with 9 validation-label mismatches and maximum probability delta 0.0931268.
+- The diagnostic `exact` models differed in 22,458/22,500 tree dumps, with 3 validation-label mismatches and maximum probability delta 0.0794334.
+
+This establishes tested serialized-artifact portability and within-host repeatability. It does not identify the native cross-platform training root cause. Production remains on `hist`; no model, baseline, feature, fold or threshold change is justified.
+
+### Exact-head audit and CI update
+
+- PR #453 head before this evidence update: `f5be867198729624bcf801baae151f61037ace83`.
+- PR CI run `51939863281`: Format, Lint, Lifecycle, Test Suite, Runtime Smoke and Build/Verify passed. Dependency Audit failed; CI Gate failed.
+- Push CI run `51939860478`: the same six engineering stages passed; Dependency Audit and CI Gate failed.
+- Scientific Validation run `51939863273`, Product Scope Audit run `51939863285`, and CodeQL run `51939863324` passed. The Scientific Validation result is contract-level evidence, not source-backed acceptance of all worksheet claims.
+- The dependency audit on the main-based PR #453 head reports both LightGBM 4.7.0 / `CVE-2026-92786` and Pillow 13.0.0 / `CVE-2026-137940`.
+- Independent raw-artifact inspection of PR #452's exact-head containment run `51917082878` found 113 Ubuntu dependencies and 162 Windows dependencies. LightGBM is absent from both reports; each report contains exactly one finding, Pillow 13.0.0 / `CVE-2026-137940`. This verifies containment in those two locks only. Main remains unchanged and still contains both vulnerable pins.
+
+PR #453 remains Draft and unmerged. This update changes documentation only; it does not change code, dependencies, datasets, model artifacts, v0.2.0, acceptance criteria or release status.
+
 ## Acceptance disposition
 
 | Claim | Evidence disposition |
