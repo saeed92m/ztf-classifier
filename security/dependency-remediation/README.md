@@ -5,7 +5,7 @@ Both libraries remain installed. The companion package adds runtime controls.
 
 ## Components
 
-- Pillow 13.0.0 with the exact upstream fix commit
+- Pillow downstream build 13.0.0.post1+ztf.1, built from 13.0.0 source, with the exact upstream fix commit
   f1d7ae17507a9131ee5f7599dd045a6ef4d40e08.
 - LightGBM 4.7.0 with the pinned structural-validation patch from upstream
   PR #7366 and additional categorical and parser-size validation.
