@@ -16,7 +16,7 @@ from typing import Final
 __version__ = "0.1.0"
 
 EXPECTED_DISTRIBUTIONS: Final[dict[str, str]] = {
-    "Pillow": "13.0.0+ztf.1",
+    "Pillow": "13.0.0.post1+ztf.1",
     "lightgbm": "4.7.0+ztf.1",
     "ztf-security-guard": "0.1.0",
 }
