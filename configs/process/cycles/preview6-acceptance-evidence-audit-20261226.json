@@ -33,6 +33,21 @@
       "source": "DR24 checkpoint restore run 51441521022 and PR #446 run 51292282164",
       "status": "VERIFIED",
       "detail": "Bounded DR24 checkpoint restoration passed for 200 OIDs and 21,365 epochs. The spatial DR24–ALeRCE diagnostic passed but identity_mapping_status remains NOT_ESTABLISHED."
+    },
+    {
+      "source": "DR24 checkpoint-restore artifact 17708498946; independent epoch-level inspection on 2026-12-26",
+      "status": "VERIFIED",
+      "detail": "200/200 OIDs and 21,365 epoch rows. catflags==0 counts match ngoodobsrel for all objects; 45 objects are i-band and excluded from the current g/r feature path. Per-epoch public/private program membership is unavailable in this artifact."
+    },
+    {
+      "source": "PR #449 exact-tree XGBoost diagnostic run 51756149403; artifact 17836883654",
+      "status": "VERIFIED",
+      "detail": "Fresh canonical reconstruction loaded and predicted on Linux and Windows within 1e-6; 20/20 repeat-training hash pairs match within each host. Cross-host native tree construction still differs; root cause remains unknown."
+    },
+    {
+      "source": "PR #452 exact-head raw dependency audit artifacts 17899717327 and 17899394921",
+      "status": "VERIFIED",
+      "detail": "Independent ZIP inspection confirms 113 Ubuntu and 162 Windows dependencies. LightGBM is absent from both reports; each has exactly one finding: Pillow 13.0.0 / CVE-2026-137940."
     }
   ],
   "baseline": {
@@ -40,7 +55,7 @@
     "branch": "docs/audit/acceptance-evidence-2026-12-26",
     "base_branch": "main",
     "base_revision": "8ff7798431e4d81caf2492b8e8e0f9e2796fcf7a",
-    "head_revision": "afbba62395403dee815c8dbbe3206099793b9369",
+    "head_revision": "08091a2b151087e6e39d76dc3bf8e0267bc5a271",
     "scientific_baseline": "v0.2.0 preserved; no change to 150-object/15-class/42-feature benchmark, cutoff 59447.224132, schema 1.1, class order, production model or acceptance thresholds.",
     "release_status": "NO_GO",
     "paid_resource_use": false,
@@ -49,7 +64,10 @@
   "expected_improvement": [
     "Satisfy the cumulative lifecycle gate with an auditable record for the documentation-only acceptance review.",
     "Rerun the exact PR head after this record is added and inspect all CI, scientific-contract, product-scope and CodeQL results.",
-    "Preserve the distinction between bounded acquisition evidence, experimental weak-label metrics, scientific acceptance and dependency security."
+    "Preserve the distinction between bounded acquisition evidence, experimental weak-label metrics, scientific acceptance and dependency security.",
+    "Record the independent DR24 epoch-flag/band analysis and preserve the i-band and public/private-program limitations.",
+    "Record the XGBoost serialized portability result separately from the unresolved cross-platform native training discrepancy.",
+    "Inspect the raw PR #452 dependency-audit artifacts and distinguish branch containment from the unchanged main-branch dependency state."
   ],
   "measurement": {
     "metrics": {
@@ -70,7 +88,7 @@
         "reason": "No worksheet claim is accepted by this documentation change."
       }
     },
-    "trade_off": "A machine-readable lifecycle record adds traceability but does not resolve any scientific or security blocker."
+    "trade_off": "A machine-readable lifecycle record adds traceability but does not resolve any scientific or security blocker. Additional artifact inspection improved provenance and root-cause separation but did not change scientific acceptance or release readiness."
   },
   "validation": {
     "status": "PARTIAL_ENGINEERING_EVIDENCE",
@@ -83,7 +101,12 @@
       "PR event CodeQL run 51933998465 passed.",
       "The 200-object DR24 checkpoint-restore artifact is bounded acquisition engineering evidence, not cohort approval or scientific acceptance.",
       "The spatial DR24–ALeRCE diagnostic retains identity_mapping_status=NOT_ESTABLISHED.",
-      "The main branch dependency locks still contain Pillow 13.0.0 and LightGBM 4.7.0; the full dependency audit is not clean."
+      "The main branch dependency locks still contain Pillow 13.0.0 and LightGBM 4.7.0; the full dependency audit is not clean.",
+      "PR #453 head f5be867198729624bcf801baae151f61037ace83: PR CI run 51939863281 and push CI run 51939860478 both passed Format, Lint, Lifecycle, Test Suite, Runtime Smoke and Build/Verify; Dependency Audit and CI Gate failed.",
+      "Scientific Validation run 51939863273, Product Scope Audit run 51939863285 and CodeQL run 51939863324 passed. Scientific Validation is contract-level evidence, not full source-backed acceptance.",
+      "Independent DR24 artifact inspection: 21,365 epochs; 19,720 rows have catflags==0; 1,575 have bit 15 set; 70 have other non-zero flags with bit 15 clear. catflags==0 counts match ngoodobsrel for all 200 OIDs. Bands: 60 g, 95 r, 45 i.",
+      "XGBoost run 51756149403: 10/10 jobs passed; serialized canonical reconstruction loaded and predicted on Linux and Windows within absolute tolerance 1e-6. Cross-platform independently trained hist and exact trees still differ.",
+      "Raw PR #452 audit artifacts were independently inspected: Ubuntu 113 dependencies and Windows 162 dependencies; both report only Pillow 13.0.0 / CVE-2026-137940. LightGBM is absent from those two PR-head environments; main still contains both vulnerable pins."
     ]
   },
   "failure_analysis": {
@@ -91,7 +114,10 @@
     "root_causes": [
       "The PR event lifecycle gate failed because the meaningful documentation change did not include a JSON record under configs/process/cycles/.",
       "The push event lifecycle gate passed, and the engineering test, runtime smoke and package-build jobs passed.",
-      "The push dependency audit failed. This is a separate unresolved security gate; the exact advisory payload must be read from the raw audit artifact before attributing every finding."
+      "The push dependency audit failed. This is a separate unresolved security gate; the exact advisory payload must be read from the raw audit artifact before attributing every finding.",
+      "The main-branch dependency audit remains red because main still pins LightGBM 4.7.0 and Pillow 13.0.0. PR #452 removes LightGBM from its two main-based locks, but it is not merged; its exact-head full audit is blocked only by Pillow.",
+      "The DR24 checkpoint artifact contains no per-epoch public/private program identifier, so public-survey-only eligibility cannot be established from this sample.",
+      "Cross-platform XGBoost model serialization/inference passes for the newly reconstructed artifact, while independently trained native tree structures still differ. The exact native runtime/compiler cause is not identified."
     ],
     "correction": "Add this lifecycle record, then rerun the PR. Do not suppress dependency findings, change lockfiles to temporary package URLs, or mark the scientific gate as passed."
   },
@@ -104,17 +130,20 @@
       "A passing contract-level Scientific Validation job does not replace source-backed scientific validation.",
       "The 200-object DR24 retrieval is a bounded diagnostic and does not approve the labelled cohort.",
       "Spatial candidate pairs do not establish a permanent physical-source identity crosswalk.",
-      "Temporary patched wheels are not a durable production dependency source."
+      "Temporary patched wheels are not a durable production dependency source.",
+      "For the 200-object DR24 diagnostic, catflags==0 counts match ngoodobsrel for all objects, but the artifact does not expose per-epoch program membership.",
+      "The current DR24 native feature path is g/r-only; i-band objects must be excluded from that path pending a validated i-band contract.",
+      "The new XGBoost artifact demonstrates tested serialized portability, not cross-platform equality of independently trained trees.",
+      "PR #452 verifies LightGBM absence from its two branch locks; it does not change main until merged. The main-based audit still reports both vulnerable packages."
     ]
   },
   "regression": {
     "status": "NOT_VERIFIED",
     "open_blockers": [
-      "Rerun PR #453 CI on the updated exact head and verify the lifecycle gate passes.",
-      "Inspect the raw dependency-audit artifact and identify exact package/version/advisory findings.",
-      "Complete the official Pillow fixed-release path only after upstream publication, hash verification and Linux/Windows regression and audit.",
+      "Complete a durable, upstream-supported Pillow fixed-release path, update both production locks, and pass Linux/Windows full dependency audits.",
       "Resolve Windows XGBoost frozen-OOF parity without changing the baseline or acceptance criteria.",
       "Establish a defensible DR24 cross-source identity mapping and approve a training cohort.",
+      "Verify public/private survey eligibility and approve production QC rules on a representative, reproducible DR24 cohort.",
       "Complete all mandatory worksheet claims in the installed application with exact-release evidence."
     ]
   },
