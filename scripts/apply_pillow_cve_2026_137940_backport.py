@@ -3,7 +3,7 @@
 
 The patch is the exact two-operator fix and regression test from upstream
 commit f1d7ae17507a9131ee5f7599dd045a6ef4d40e08, applied to the 13.0.0 tag.
-The downstream PEP 440 version is 13.0.0+ztf.1. This is not an upstream
+The downstream PEP 440 version is 13.0.0.post1+ztf.1. This is not an upstream
 Pillow release and must not be represented as one.
 """
 from __future__ import annotations
@@ -26,7 +26,7 @@ def replace_once(path: Path, old: str, new: str) -> None:
 replace_once(
     version_file,
     '__version__ = "13.0.0"',
-    '__version__ = "13.0.0+ztf.1"',
+    '__version__ = "13.0.0.post1+ztf.1"',
 )
 
 replace_once(
@@ -60,10 +60,10 @@ replace_once(test_file, "def test_bitwise_invert() -> None:", test + "def test_b
 version = version_file.read_text(encoding="utf-8")
 math = math_file.read_text(encoding="utf-8")
 tests = test_file.read_text(encoding="utf-8")
-assert '__version__ = "13.0.0+ztf.1"' in version
+assert '__version__ = "13.0.0.post1+ztf.1"' in version
 assert "((v2) == -1 && (v1) == INT32_MIN)" in math
 assert "((v2) == 0 || (v2) == -1)" in math
 assert tests.count("def test_binary_int32_min()") == 1
-print("Applied Pillow 13.0.0+ztf.1 backport")
+print("Applied Pillow 13.0.0.post1+ztf.1 backport")
 print("Upstream fix: f1d7ae17507a9131ee5f7599dd045a6ef4d40e08")
 print("Modified source files: src/PIL/_version.py, src/_imagingmath.c, Tests/test_imagemath_lambda_eval.py")
