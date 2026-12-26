@@ -100,15 +100,31 @@ jobs:
 
       - name: Build patched Pillow wheel on Windows
         if: runner.os == 'Windows'
-        shell: bash
+        shell: pwsh
         env:
           CIBW_BUILD: ${{ matrix.cibw_build }}
           CIBW_ARCHS: ${{ matrix.cibw_arch }}
           CIBW_TEST_SKIP: "*"
           CIBW_BEFORE_ALL: "{package}\\winbuild\\build\\build_dep_all.cmd"
         run: |
-          cmd //c 'call pillow\winbuild\build\build_env.cmd && where nasm && where yasm && "%pythonLocation%\python.exe" -m cibuildwheel pillow --output-dir dist\pillow'
-
+          $batchPath = Join-Path $env:RUNNER_TEMP "build-pillow-windows.cmd"
+          $batch = @'
+          @echo off
+          setlocal
+          call pillow\winbuild\build\build_env.cmd
+          if errorlevel 1 exit /b %errorlevel%
+          where.exe nasm
+          if errorlevel 1 exit /b %errorlevel%
+          where.exe yasm
+          if errorlevel 1 exit /b %errorlevel%
+          if not exist "%pythonLocation%\python.exe" exit /b 2
+          "%pythonLocation%\python.exe" --version
+          "%pythonLocation%\python.exe" -m cibuildwheel pillow --output-dir dist\pillow
+          exit /b %errorlevel%
+          '@
+          Set-Content -Path $batchPath -Value $batch -Encoding ASCII
+          & $env:ComSpec /d /c $batchPath
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Install Pillow candidate and run upstream security regression
         shell: bash
         run: |
