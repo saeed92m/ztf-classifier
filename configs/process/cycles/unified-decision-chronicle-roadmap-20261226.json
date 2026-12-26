@@ -1,0 +1,114 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "unified-decision-chronicle-roadmap-20261226",
+  "objective": "Consolidate owner decisions, Preview 6 acceptance scope, current repository evidence, scientific baseline, security decisions and dependency-ordered roadmap without changing runtime or scientific artifacts.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "GitHub main 8ff7798431e4d81caf2492b8e8e0f9e2796fcf7a",
+      "status": "VERIFIED",
+      "detail": "Main branch revision, repository permissions and latest open PR list inspected on 2026-12-26."
+    },
+    {
+      "source": "Notion Project Knowledge Base, Handbook v3.3 and Status & Execution Ledger",
+      "status": "VERIFIED",
+      "detail": "Read existing owner scope lock, Preview 6 NO-GO decision, WKS matrix and prior decisions; updated pointers on 2026-12-26."
+    },
+    {
+      "source": "Park worksheet AP-02-140503 and supplied project materials",
+      "status": "VERIFIED",
+      "detail": "Read worksheet content and extracted project decisions from the uploaded architecture, CIN, crowdsourcing, convergence, Fortran, artifact, screenshot and Preview 6 reports."
+    },
+    {
+      "source": "PR #453, PR #454 and Issues #444, #445, #449",
+      "status": "VERIFIED",
+      "detail": "Read exact PR heads and issue bodies. Distinguish evidence on PR branches from main; both security workstreams remain unimplemented/unverified."
+    },
+    {
+      "source": "DR24 checkpoint restore run 51441521022 / artifact 17708498946",
+      "status": "VERIFIED",
+      "detail": "Bounded artifact reports 200 OIDs, 20/20 restored checkpoints and 21,365 epoch rows; identity mapping and public/private program membership remain unresolved."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "base_branch": "main",
+    "base_revision": "8ff7798431e4d81caf2492b8e8e0f9e2796fcf7a",
+    "scientific_baseline": "v0.2.0 unchanged: 150 benchmark objects, 15 ALeRCE reference classes, 42 features, cutoff 59447.224132, diagnostics schema 1.1.",
+    "scope": "Documentation and roadmap only.",
+    "production_data_mutation": false,
+    "model_artifact_mutation": false,
+    "dependency_mutation": false
+  },
+  "expected_improvement": [
+    "Create one dated, auditable source of truth for decisions and technical roadmap.",
+    "Separate current owner scope from historical/superseded plans.",
+    "Make scientific, security, engineering and release evidence boundaries explicit.",
+    "Keep all WKS acceptance requirements and dependencies traceable."
+  ],
+  "measurement": {
+    "metrics": {
+      "scientific_correctness": {
+        "status": "NOT_MEASURED"
+      },
+      "security": {
+        "status": "NOT_MEASURED"
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED"
+      },
+      "application_readiness": {
+        "status": "NOT_MEASURED"
+      },
+      "documentation_sync": {
+        "status": "RECORDED"
+      }
+    },
+    "trade_off": "This documentation change improves traceability only. It does not implement remediation, accept a dataset, validate science or authorize a release."
+  },
+  "validation": {
+    "status": "DOCUMENTATION_ONLY_PENDING_EXACT_HEAD_CI",
+    "evidence": [
+      "Notion Chronicle created and linked from the Project Knowledge Base, Handbook and Status Ledger.",
+      "Canonical durable project memory saved to XMemo; official project summary refreshed to revision 15.",
+      "No source code, dataset, model, dependency, lockfile, threshold, UI or release artifact was changed.",
+      "Exact-head GitHub CI, scientific-contract, product-scope and CodeQL checks remain to be run on this branch."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "Previous knowledge pages were stale relative to the 2026-12-26 main/PR state.",
+      "Several historical documents conflict because later owner scope decisions superseded earlier plans.",
+      "Evidence on open Draft PRs was not merged and must not be reported as current-main behavior.",
+      "The Preview 6 cohort, security remediations and XGBoost cross-platform training root cause remain unresolved."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "VERIFIED",
+    "findings": [
+      "AP-02-140503 and owner scope lock control Preview 6; WKS-14 is documentary only.",
+      "Retiring CPVS catalogue reconstruction from Preview 6 is not a scientific resolution.",
+      "v0.2.0 remains frozen; ALeRCE labels are not independent ground truth.",
+      "Pillow 13.0.0 source backport and LightGBM downstream C++ remediation are distinct uncompleted security tasks.",
+      "Serialized XGBoost inference portability does not prove independent cross-platform training reproducibility."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Run exact-head formatting, lifecycle, unit/integration, package and dependency audit checks.",
+      "Complete WKS-02 rights, identity and leakage-safe cohort approval.",
+      "Integrate DR24 restore/retry/QC into the actual application.",
+      "Implement and validate Pillow 13.0.0 and LightGBM C++ security backports.",
+      "Identify the XGBoost cross-platform training root cause.",
+      "Complete WKS-05 to WKS-10 with independent evidence."
+    ]
+  },
+  "decision": "DOCUMENT_AND_SYNCHRONIZE; KEEP_PREVIEW6_NO_GO",
+  "knowledge_carried_forward": [
+    "Do not merge this PR unless its exact-head checks pass and content review is complete.",
+    "Do not alter main directly or change the frozen baseline.",
+    "Do not mark any scientific or security gate PASS based on documentation or skipped tests.",
+    "Preserve historical records and clearly mark superseded decisions."
+  ]
+}
