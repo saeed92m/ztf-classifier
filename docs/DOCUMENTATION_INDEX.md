@@ -1,7 +1,11 @@
 # ZTF Classifier — Documentation Index
 
-**Updated:** 2026-11-29  
+**Updated:** 2026-12-28  
 **Current handbook:** [Handbook v3.1](HANDBOOK_UPDATED_v3.1.md)
+
+## Final submitted Park package
+
+- [Final Park submission package — 2026-12-28](acceptance/PARK_FINAL_SUBMISSION_PACKAGE_2026-12-28.md) — source-backed summary of the final DOCX application and 14-slide PPTX, with file hashes, submitted product scope, four-phase 12-month plan, budget, market estimates, funding and Park support request. This is submission content, not a technical acceptance result.
 
 ## Current operational documents
 
