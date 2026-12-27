@@ -14,7 +14,7 @@ The source archive was uploaded as `مدارک پذیرش پارک علم و ف�
 
 ZIP size: 20,546,984 bytes. ZIP SHA-256: `f1b4e469ab4b43f1de90924f6e7c0a16c08d710c939b0e289d580b1e16c69e41`.
 
-The DOCX was parsed as 158 paragraphs and 13 tables. The PPTX contains 14 slides and an embedded product-demo video on slide 7. The video is 85.67 seconds, 1912×1074, HEVC video with an AAC track that contains silence. The visual sequence shows the desktop environment and product UI, including overview, provenance, workspaces, DR24 Explorer, experimental DR24 analysis, a light-curve plot, output details and settings. The video is within the stated two-minute limit. These hashes identify the reviewed uploaded bytes; the original DOCX/PPTX are not copied into the Git repository.
+The DOCX was parsed as 159 body paragraphs and 13 tables. Its header/footer carries form identifier AP-02-140503. Two footnotes define the executive role and the R&D/reverse-engineering methods. No comments, inline images, floating text boxes or endnotes were found. The PPTX contains 14 slides and an embedded product-demo video on slide 7. The video is 85.67 seconds, 1912×1074, HEVC video with an AAC track that contains silence. The visual sequence shows the desktop environment and product UI, including overview, provenance, workspaces, DR24 Explorer, experimental DR24 analysis, a light-curve plot, output details and settings. The video is within the stated two-minute limit. These hashes identify the reviewed uploaded bytes; the original DOCX/PPTX are not copied into the Git repository.
 
 ## Product and applicant identity
 
