@@ -42,7 +42,8 @@
     "Establish a hash-pinned repository record for the final submitted Park worksheet and presentation.",
     "Synchronize README, documentation index and roadmap pointers with the final submitted package.",
     "Replace stale draft commercial figures with the final submitted figures without deleting historical snapshots.",
-    "Preserve explicit boundaries between submitted plans, implemented software, scientific validation and Park acceptance."
+    "Preserve explicit boundaries between submitted plans, implemented software, scientific validation and Park acceptance.",
+    "Add final-package references to the public handbook, status ledger and full worksheet acceptance target without changing their technical acceptance criteria."
   ],
   "measurement": {
     "metrics": {
@@ -74,7 +75,8 @@
       "DOCX extraction returned 159 body paragraphs and 13 tables.",
       "PPTX extraction returned 14 slides; the embedded video was inspected for duration, visual sequence and audio silence.",
       "README, documentation index and roadmap were updated on an isolated branch from main.",
-      "Notion canonical submission record and project navigation pointers were updated separately."
+      "Notion canonical submission record and project navigation pointers were updated separately.",
+      "A dated final-package reference was also added to the handbook, status ledger and full worksheet acceptance target; those files retain their historical technical evidence and acceptance criteria."
     ]
   },
   "failure_analysis": {
@@ -113,5 +115,14 @@
     "Do not treat the Park-submitted 12-month plan as evidence that its phases have been executed.",
     "Do not claim Park acceptance or Preview 6 release from the submission itself.",
     "Resolve the product-sale versus annual-subscription wording only with an explicit Project Owner decision."
-  ]
+  ],
+  "follow_up_documentation_sync": {
+    "date": "2026-12-28",
+    "files": [
+      "docs/HANDBOOK_UPDATED_v3.1.md",
+      "docs/PROJECT_STATUS_AND_EXECUTION_LEDGER_2026-11-29.md",
+      "docs/acceptance/PREVIEW6_FULL_WORKSHEET_ACCEPTANCE_TARGET_2026-12-02.md"
+    ],
+    "detail": "Added a dated supersession notice and link to the final submitted package. Historical technical snapshots and WKS requirements remain unchanged."
+  }
 }
