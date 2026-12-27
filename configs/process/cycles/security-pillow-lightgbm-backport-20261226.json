@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "security-pillow-lightgbm-backport-20261226",
+  "objective": "Build and validate project-controlled downstream security candidates for the pinned Pillow and LightGBM dependencies without changing production lockfiles, suppressing advisories, or removing the required LightGBM model comparison.",
+  "scope": "Preview 6 dependency-security remediation only; no scientific baseline, dataset, model, feature, threshold, taxonomy, or product acceptance changes.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Issue #444 — Pillow CVE-2026-137940",
+      "status": "VERIFIED",
+      "detail": "The project lockfiles pin Pillow 13.0.0. The exact upstream ImageMath fix commit is f1d7ae17507a9131ee5f7599dd045a6ef4d40e08. The candidate applies the minimal fix to the 13.0.0 source line."
+    },
+    {
+      "source": "Issue #445 — LightGBM CVE-2026-92786",
+      "status": "VERIFIED",
+      "detail": "The project lockfiles pin LightGBM 4.7.0. The candidate uses pinned upstream structural-validation source plus downstream parser and categorical-index checks. LightGBM remains required for WKS-05 model comparison."
+    },
+    {
+      "source": "PR #456 downstream security wheel workflow run 51975438092",
+      "status": "VERIFIED",
+      "detail": "Linux and Windows CPython 3.11 candidate wheel build jobs completed successfully. Their exact artifacts and wheel hashes are recorded in this cycle."
+    },
+    {
+      "source": "PR #456 exact-head CI run 51975438067",
+      "status": "VERIFIED",
+      "detail": "The cumulative lifecycle gate failed because this branch did not contain a cycle record under configs/process/cycles/. The downstream wheel jobs passed independently."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "security/downstream-fixed-dependencies-20261226",
+    "base_revision": "8ff7798431e4d81caf2492b8e8e0f9e2796fcf7a",
+    "head_commit_before_cycle_record": "b57acb989a03c0f96bad3f06a1b70a10462ad2e3",
+    "pull_request": 456,
+    "scientific_baseline": "v0.2.0 preserved; no model artifact, feature schema, taxonomy, class order, split, or scientific threshold changed.",
+    "desktop_baseline": "Preview 5.5 UI/UX baseline unchanged.",
+    "production_dependency_locks": "Unchanged. requirements.lock and requirements-windows-desktop.lock still contain the existing vulnerable upstream package pins."
+  },
+  "expected_improvement": [
+    "Build Pillow 13.0.0 downstream wheels with the exact upstream ImageMath fix on Linux and Windows.",
+    "Build LightGBM downstream wheels with structural, parser-size, and categorical-index validation on Linux and Windows.",
+    "Exercise valid numerical, categorical, and linear LightGBM models; prediction round-trip; supported SHAP contribution paths; malformed model rejection; and SHA-256-verified model loading.",
+    "Record exact source revisions, wheel hashes, build artifacts, and security-test outcomes.",
+    "Keep the dependency audit fail-closed and resolve the audit-service treatment of custom downstream versions before changing either production lockfile."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "No astronomical predictions or scientific model metrics were evaluated by this dependency-security workflow."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "The security build records source and wheel hashes, but durable distribution and a clean end-user installation have not been verified."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "No scientific cohort, model, feature, split, or validation method was changed."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "No scientific population or class coverage was measured."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "Candidate security tests passed, but the exact release dependency set is not yet remediated or accepted."
+      }
+    },
+    "trade_off": "Keep the custom wheels isolated as unpromoted candidates. Do not update lockfiles or treat OSV zero-result queries as sufficient proof until exact wheel auditing, source/patch review, durable distribution, clean installation, and full exact-head CI are complete."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "blocker": "The current pip-audit invocation uses its default PyPI service and reports the three custom candidate distributions as skipped because their post-release versions are not found on PyPI. The direct OSV queries returned zero advisories, but this does not establish that pip-audit fully audited the custom wheels. The candidate artifacts are temporary Actions artifacts. Both production lockfiles remain unchanged and the main dependency audit still reports the two advisories.",
+    "evidence": [
+      "Linux candidate workflow run 51975438092 completed successfully on the downstream security wheel job. Artifact ID 17923325247; artifact ZIP SHA-256 abfecf1519faf07a5e98eca1c89acf2ff1166fed5f896725e6f2fdc270003384.",
+      "Linux LightGBM wheel: lightgbm-4.7.0.post1+ztf.1-py3-none-linux_x86_64.whl; SHA-256 6739f566bd1da8b8dddf11410eb4a5f14aa75ed9cef435d339f5a1546e46e4e7.",
+      "Linux Pillow wheel: pillow-13.0.0.post1+ztf.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl; SHA-256 8f0fc4e87608dbbb7fabae407c4115af9e18ac38dcaf7718559e3aaab13fdeab.",
+      "Linux companion wheel: ztf_security_guard-0.1.0-py3-none-any.whl; SHA-256 97e80e5e1bd43b1466c01ceaed8db38bbc4400e1eed70b80969d3f003bd041f3.",
+      "Windows candidate workflow run 51975438092 completed successfully on the downstream security wheel job. Artifact ID 17922678359; artifact ZIP SHA-256 7289fadedd5cedd689dc115400930afc29880b7288fec937473672bae2138ef2.",
+      "Windows LightGBM wheel: lightgbm-4.7.0.post1+ztf.1-py3-none-win_amd64.whl; SHA-256 f36583dc4e49b1985f36aa6508a605dd4ffab39fb95007d450b1a3e862a89467.",
+      "Windows Pillow wheel: pillow-13.0.0.post1+ztf.1-cp311-cp311-win_amd64.whl; SHA-256 30bc56998a33dec2432b783aa7fff667d0e2dc2d2a619212cc7587aee967feee.",
+      "Windows companion wheel: ztf_security_guard-0.1.0-py3-none-any.whl; SHA-256 0d8d9837e1149076412fe6689b933edbd3d13eb6cf194e5b17cacf91468d036f.",
+      "Both platform jobs passed the security, valid-model, malformed-model, prediction, and supported SHAP test step. Both direct OSV queries reported zero advisories for the custom Pillow and LightGBM version strings.",
+      "The pip-audit JSON output explicitly contained skip_reason entries for lightgbm, pillow, and ztf-security-guard because the custom distributions were not found on PyPI. Therefore the pip-audit part is incomplete, not a clean audit.",
+      "The exact-head CI run 51975438067 failed in the cumulative lifecycle gate because this cycle record was absent. The production lockfiles were not changed.",
+      "The latest main dependency audit still reports LightGBM 4.7.0 / CVE-2026-92786 and Pillow 13.0.0 / CVE-2026-137940."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The production lockfiles still pin the affected upstream LightGBM 4.7.0 and Pillow 13.0.0 versions.",
+      "The downstream build workflow's default pip-audit service does not resolve the local custom wheel versions through PyPI and emits skip_reason entries; a zero exit code alone must not be interpreted as a complete audit.",
+      "The candidate wheels exist only as temporary GitHub Actions artifacts and have not been promoted to durable, immutable distribution assets.",
+      "The PR initially lacked a cumulative lifecycle cycle record, so the lifecycle gate failed before the complete CI sequence could finish."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "The Linux and Windows native candidate builds and security regression test steps completed successfully on the recorded PR head.",
+      "The candidate versions are downstream builds, not official upstream releases. Preserve their exact source and wheel provenance.",
+      "OSV zero-result queries are supporting evidence only; they do not replace exact source review, regression tests, or complete dependency audit.",
+      "The pip-audit workflow must fail closed when any required candidate package is skipped or not audited.",
+      "Do not change either production lockfile until the audit path, durable distribution, clean installation, full tests, and exact-head CI are verified."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "Correct the candidate audit invocation so the exact installed downstream packages are actually audited, and reject skip_reason output for required packages.",
+      "Verify the selected vulnerability service and audit result for the exact custom wheel metadata; do not treat an unrecognized package as vulnerability-free.",
+      "Create durable immutable distribution assets and record their hashes and provenance. Do not rely on temporary Actions artifact retention.",
+      "Perform clean Linux and Windows installation from the durable assets and verify dependency resolution.",
+      "Update both lockfiles only after all security and compatibility gates pass.",
+      "Run complete exact-head CI, Windows desktop build and smoke tests, full dependency audit, and relevant LightGBM model-load, prediction, and SHAP regressions.",
+      "Re-run and verify the cumulative lifecycle gate after adding this record."
+    ],
+    "evidence": []
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "Keep Pillow and LightGBM in the Preview 6 dependency set; do not remove LightGBM or weaken the model-comparison requirement.",
+    "Do not suppress CVE-2026-137940 or CVE-2026-92786.",
+    "Do not call a skipped pip-audit package clean.",
+    "Do not change production lockfiles or distribute the custom wheels until all acceptance gates pass.",
+    "Keep v0.2.0, Preview 5.5 UI/UX, scientific thresholds, and Park acceptance criteria unchanged.",
+    "No release, tag, or merge is authorized by this cycle record."
+  ]
+}
