@@ -1,0 +1,117 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "park-final-submission-sync-20261228",
+  "objective": "Record the final submitted Park acceptance worksheet and presentation, synchronize public product documentation with the submitted commercial and schedule values, and preserve the distinction between submission claims and verified engineering/scientific acceptance.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Uploaded final Park submission ZIP, SHA-256 f1b4e469ab4b43f1de90924f6e7c0a16c08d710c939b0e289d580b1e16c69e41",
+      "status": "VERIFIED",
+      "detail": "Archive contains the final DOCX worksheet and PPTX presentation confirmed by the Project Owner. Both files were parsed; the PPTX contains 14 slides and an 85.67-second embedded product-demo video."
+    },
+    {
+      "source": "Final DOCX worksheet, SHA-256 f78255e8a1431b72c76f4d790ffd41515512f5482fd6f0872287ba24060c3b82",
+      "status": "VERIFIED",
+      "detail": "Extracted 158 paragraphs and 13 tables, including product scope, four-phase 12-month plan, 5,000 million IRR budget, market estimates, funding and Park support."
+    },
+    {
+      "source": "Final PPTX presentation, SHA-256 853e7506549efd92086678d2f6cc3b37f66bdd7d9baa17bb5d76d52a141dfceb",
+      "status": "VERIFIED",
+      "detail": "Extracted 14 slides, SmartArt content, competitor and financial tables, and embedded 85.67-second silent product demonstration."
+    },
+    {
+      "source": "GitHub main at 8ff7798431e4d81caf2492b8e8e0f9e2796fcf7a",
+      "status": "VERIFIED",
+      "detail": "Inspected current README, documentation index, roadmap and acceptance target. Kept engineering acceptance and release status separate from submitted business-plan content."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "docs/park-final-submission-sync-20261228",
+    "base_commit": "8ff7798431e4d81caf2492b8e8e0f9e2796fcf7a",
+    "head_commit_before_cycle_record": "cd9f1f7a3c75e9637e728470df50dc1a71f4d3a4",
+    "scientific_baseline": "v0.2.0 unchanged",
+    "scope": "Documentation-only Park submission synchronization",
+    "runtime_code_changed": false,
+    "dependencies_changed": false,
+    "lockfiles_changed": false,
+    "datasets_changed": false,
+    "model_artifacts_changed": false,
+    "release_assets_changed": false
+  },
+  "expected_improvement": [
+    "Establish a hash-pinned repository record for the final submitted Park worksheet and presentation.",
+    "Synchronize README, documentation index and roadmap pointers with the final submitted package.",
+    "Replace stale draft commercial figures with the final submitted figures without deleting historical snapshots.",
+    "Preserve explicit boundaries between submitted plans, implemented software, scientific validation and Park acceptance."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "No scientific data, model output or product runtime was recomputed."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "This documentation cycle records source hashes but does not rerun scientific experiments."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "The submitted package describes technical goals and claims; this cycle does not validate those claims."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "No runtime or installed-product behavior was changed or tested."
+      }
+    },
+    "trade_off": "This change improves documentation traceability only. It does not assert Park acceptance, Preview 6 release, or completion of any WKS scientific claim."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "blocker": "Exact-head CI and documentation review must run on the pull request. No scientific or release status is changed.",
+    "evidence": [
+      "ZIP and both source files were opened and parsed; SHA-256 hashes were independently computed.",
+      "DOCX extraction returned 158 paragraphs and 13 tables.",
+      "PPTX extraction returned 14 slides; the embedded video was inspected for duration, visual sequence and audio silence.",
+      "README, documentation index and roadmap were updated on an isolated branch from main.",
+      "Notion canonical submission record and project navigation pointers were updated separately."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "Several prior Notion snapshots contain earlier draft commercial values that differ from the final submitted worksheet.",
+      "The repository's public documentation did not yet point to the final submitted Park package.",
+      "The final presentation's revenue-model selection and subscription wording are not fully consistent; this is recorded as an unresolved source ambiguity."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "VERIFIED",
+    "findings": [
+      "The final worksheet states SAM 16,000 million IRR, SOM 6 subscriptions / 6,000 million IRR, 37.5% estimated share, unit cost 625 million IRR, sale price 1,000 million IRR and 37.5% margin.",
+      "The final worksheet states total project cost 5,000 million IRR and four three-month phases costing 1,015, 1,205, 1,255 and 1,525 million IRR.",
+      "The final funding plan is 3,000 million IRR Park financing, 500 million IRR founders' contribution and 1,500 million IRR investor/bank/other financing.",
+      "The final Park support request includes 3,000 million IRR financing and 15 m2 workspace.",
+      "The worksheet records Phase 0 as completed and six months of prototype development; it does not explicitly define the start date of the separate 12-month plan.",
+      "The presentation marks product sales as the revenue model while using subscription quantities; annual-subscription selection is not marked.",
+      "Submitted future capabilities remain plans unless supported by separate implementation and scientific evidence."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Run exact-head repository CI and inspect the resulting documentation-only PR checks.",
+      "Review the documentation diff for correct links, dates, source hashes and preservation of historical technical status."
+    ],
+    "evidence": []
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Use the hash-pinned final submission record as the source for Park-submitted commercial, schedule, budget and support values.",
+    "Keep historical draft records; mark them superseded rather than deleting them.",
+    "Do not alter v0.2.0, model artifacts, datasets, feature schema, thresholds, scientific acceptance gates or runtime code.",
+    "Do not treat the Park-submitted 12-month plan as evidence that its phases have been executed.",
+    "Do not claim Park acceptance or Preview 6 release from the submission itself.",
+    "Resolve the product-sale versus annual-subscription wording only with an explicit Project Owner decision."
+  ]
+}
