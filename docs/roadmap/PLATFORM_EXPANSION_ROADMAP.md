@@ -6,17 +6,17 @@
 
 ## 1. Priority rule
 
-## Park-submitted 12-month plan — 2026-12-28
-
-The final submitted Park worksheet defines a separate four-phase, 12-month plan with a total budget of 5,000 million IRR. Its submitted phase costs are 1,015 / 1,205 / 1,255 / 1,525 million IRR, each over three months. The detailed phase outputs and cost breakdown are recorded in [the final Park submission package](../acceptance/PARK_FINAL_SUBMISSION_PACKAGE_2026-12-28.md).
-
-Do not silently replace the engineering roadmap's dependency order or current WKS evidence status with this commercial schedule. The worksheet also records Phase 0 as completed and six months of prototype development as performed; it does not explicitly state the start date of the proposed 12-month schedule. The Park-submitted plan is an application commitment/estimate, not proof that its phases have been executed or approved by the Park.
-
 The only active delivery objective is a Windows-installable laboratory prototype that demonstrates the approved Park acceptance worksheet workflow end to end.
 
 The Founder-approved scope freeze remains active until the prototype is tested and presented to the Park and the result is recorded. Each task must map to one or more gates G1–G11. Work without a direct acceptance-gate link remains inactive.
 
 This roadmap does not authorize data acquisition, model training, release publication, or scope expansion by itself. Use the repository's approval and review process.
+
+## Park-submitted 12-month plan — 2026-12-28
+
+The final submitted Park worksheet defines a separate four-phase, 12-month plan with a total budget of 5,000 million IRR. Its submitted phase costs are 1,015 / 1,205 / 1,255 / 1,525 million IRR, each over three months. The detailed phase outputs and cost breakdown are recorded in [the final Park submission package](../acceptance/PARK_FINAL_SUBMISSION_PACKAGE_2026-12-28.md).
+
+Do not silently replace the engineering roadmap's dependency order or current WKS evidence status with this commercial schedule. The worksheet also records Phase 0 as completed and six months of prototype development as performed; it does not explicitly state the start date of the proposed 12-month schedule. The Park-submitted plan is an application commitment/estimate, not proof that its phases have been executed or approved by the Park.
 
 
 ## 1A. Current execution sequence — 2026-11-29
