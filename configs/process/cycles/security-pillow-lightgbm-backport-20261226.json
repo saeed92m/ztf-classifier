@@ -70,7 +70,7 @@
   "validation": {
     "status": "NOT_VERIFIED",
     "scientific_gate_affected": false,
-    "blocker": "The current pip-audit invocation uses its default PyPI service and reports the three custom candidate distributions as skipped because their post-release versions are not found on PyPI. The direct OSV queries returned zero advisories, but this does not establish that pip-audit fully audited the custom wheels. The candidate artifacts are temporary Actions artifacts. Both production lockfiles remain unchanged and the main dependency audit still reports the two advisories.",
+    "blocker": "The first candidate run used pip-audit's default PyPI service and emitted skip_reason entries for all three custom distributions. Commit 5eeb3472d3d77fb081596248f77d7e10ec16ad4e changes the audit to the OSV service, enables --strict, and requires exact-version coverage for Pillow, LightGBM and ztf-security-guard. The resulting downstream security workflow run 52191335301 is still in progress; the revised audit result is not yet verified. Production lockfiles remain unchanged and no candidate wheel has been promoted.",
     "evidence": [
       "Linux candidate workflow run 51975438092 completed successfully on the downstream security wheel job. Artifact ID 17923325247; artifact ZIP SHA-256 abfecf1519faf07a5e98eca1c89acf2ff1166fed5f896725e6f2fdc270003384.",
       "Linux LightGBM wheel: lightgbm-4.7.0.post1+ztf.1-py3-none-linux_x86_64.whl; SHA-256 6739f566bd1da8b8dddf11410eb4a5f14aa75ed9cef435d339f5a1546e46e4e7.",
@@ -83,7 +83,8 @@
       "Both platform jobs passed the security, valid-model, malformed-model, prediction, and supported SHAP test step. Both direct OSV queries reported zero advisories for the custom Pillow and LightGBM version strings.",
       "The pip-audit JSON output explicitly contained skip_reason entries for lightgbm, pillow, and ztf-security-guard because the custom distributions were not found on PyPI. Therefore the pip-audit part is incomplete, not a clean audit.",
       "The exact-head CI run 51975438067 failed in the cumulative lifecycle gate because this cycle record was absent. The production lockfiles were not changed.",
-      "The latest main dependency audit still reports LightGBM 4.7.0 / CVE-2026-92786 and Pillow 13.0.0 / CVE-2026-137940."
+      "The latest main dependency audit still reports LightGBM 4.7.0 / CVE-2026-92786 and Pillow 13.0.0 / CVE-2026-137940.",
+      "On commit 5eeb3472d3d77fb081596248f77d7e10ec16ad4e, scripts/verify_security_candidates.py was changed to use pip-audit --vulnerability-service osv --strict and to fail if any candidate distribution is skipped or missing from the exact-version audit result. Workflow run 52191335301 is pending; no result is claimed."
     ]
   },
   "failure_analysis": {
@@ -108,7 +109,7 @@
   "regression": {
     "status": "BLOCKED",
     "open_blockers": [
-      "Correct the candidate audit invocation so the exact installed downstream packages are actually audited, and reject skip_reason output for required packages.",
+      "Verify the revised OSV-backed pip-audit run covers the exact installed Pillow, LightGBM and ztf-security-guard distributions without skip_reason; keep the security decision BLOCKED if any candidate is skipped or unrecognized.",
       "Verify the selected vulnerability service and audit result for the exact custom wheel metadata; do not treat an unrecognized package as vulnerability-free.",
       "Create durable immutable distribution assets and record their hashes and provenance. Do not rely on temporary Actions artifact retention.",
       "Perform clean Linux and Windows installation from the durable assets and verify dependency resolution.",
