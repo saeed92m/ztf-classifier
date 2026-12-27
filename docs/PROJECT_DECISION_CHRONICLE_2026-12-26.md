@@ -25,7 +25,7 @@
 ## 3. Binding Preview 6 target
 Preview 6 must deliver a real Windows-installable application for clean-machine installation and an end-to-end demonstration of the applicable claims in AP-02-140503. A web-only/API-only demo, raw-data viewer, feature-only demo, detached notebook, mock prediction, synthetic confidence or green CI alone is insufficient.
 
-The application must use one accepted scientific workflow through GUI, API, batch, reporting and exports. Each applicable WKS claim requires inspectable evidence tied to the exact release commit. WKS-14 is documentary only: map the four original phases, their submitted durations, budgets and outputs to artifacts and deviations. The month grid in the submitted worksheet is blank; do not invent phase start/end dates or monthly allocation.
+The application must use one accepted scientific workflow through GUI, API, batch, reporting and exports. Each applicable WKS claim requires inspectable evidence tied to the exact release commit. WKS-14 is documentary only: map the four original phases, their submitted durations, budgets and outputs to artifacts and deviations. The submitted worksheet includes a blue-shaded month grid. It marks the four phase spans by relative month number: Phase 1 (months 1–3), Phase 2 (months 3–6), Phase 3 (months 6–9), and Phase 4 (months 9–12). Do not infer calendar start/end dates or add monthly budget allocations that are not stated in the form.
 
 ### Current WKS status
 | Claim | Current status | Acceptance dependency |
