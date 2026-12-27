@@ -101,7 +101,7 @@ Do not start Beta or broad platform expansion before Alpha passes. The user cont
 
 ### Alpha 8 — WKS-14 and WKS-15: delivery package
 - Keep the submitted worksheet unchanged.
-- Map the original four phases, duration, budget and planned outputs to actual artifacts and deviations. Do not fill blank months or invent dates.
+- Map the original four phases, duration, budget and planned outputs to actual artifacts and deviations. Preserve the submitted blue-shaded month grid as the relative phase-span evidence (Phase 1: months 1–3; Phase 2: months 3–6; Phase 3: months 6–9; Phase 4: months 9–12). Do not infer calendar dates or add monthly budget allocations not stated in the form.
 - Prepare manuals, quick start, API/developer guide, model/data cards, complete release notes, license/rights, support and upgrade instructions.
 - Record owner-approved Park evaluation/distribution terms and third-party rights.
 
