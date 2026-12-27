@@ -11,7 +11,7 @@
     {
       "source": "Final DOCX worksheet, SHA-256 f78255e8a1431b72c76f4d790ffd41515512f5482fd6f0872287ba24060c3b82",
       "status": "VERIFIED",
-      "detail": "Extracted 158 paragraphs and 13 tables, including product scope, four-phase 12-month plan, 5,000 million IRR budget, market estimates, funding and Park support."
+      "detail": "Extracted 159 body paragraphs and 13 tables, including product scope, four-phase 12-month plan, 5,000 million IRR budget, market estimates, funding and Park support."
     },
     {
       "source": "Final PPTX presentation, SHA-256 853e7506549efd92086678d2f6cc3b37f66bdd7d9baa17bb5d76d52a141dfceb",
@@ -71,7 +71,7 @@
     "blocker": "Exact-head CI and documentation review must run on the pull request. No scientific or release status is changed.",
     "evidence": [
       "ZIP and both source files were opened and parsed; SHA-256 hashes were independently computed.",
-      "DOCX extraction returned 158 paragraphs and 13 tables.",
+      "DOCX extraction returned 159 body paragraphs and 13 tables.",
       "PPTX extraction returned 14 slides; the embedded video was inspected for duration, visual sequence and audio silence.",
       "README, documentation index and roadmap were updated on an isolated branch from main.",
       "Notion canonical submission record and project navigation pointers were updated separately."
