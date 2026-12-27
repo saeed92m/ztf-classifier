@@ -244,7 +244,18 @@ for package, version in (
 target = pathlib.Path(os.environ.get("ZTF_AUDIT_TARGET", "security-audit-target"))
 target.mkdir(exist_ok=True)
 pip_audit = subprocess.run(
-    [sys.executable, "-m", "pip_audit", "--path", str(target), "--format", "json"],
+    [
+        sys.executable,
+        "-m",
+        "pip_audit",
+        "--path",
+        str(target),
+        "--vulnerability-service",
+        "osv",
+        "--strict",
+        "--format",
+        "json",
+    ],
     check=False,
     capture_output=True,
     text=True,
@@ -253,4 +264,36 @@ print(pip_audit.stdout)
 print(pip_audit.stderr)
 require(pip_audit.returncode == 0, "pip-audit failed for patched wheel target")
 
+# A zero exit code is not sufficient if pip-audit skipped a required custom
+# distribution. Require all three installed candidate distributions to appear
+# in the audit result with their exact installed versions and no skip_reason.
+audit_result = json.loads(pip_audit.stdout or "{}")
+audit_dependencies = audit_result.get("dependencies", [])
+required_versions = {
+    "pillow": installed["Pillow"],
+    "lightgbm": installed["lightgbm"],
+    "ztf-security-guard": "0.1.0",
+}
+audited_versions = {
+    dependency["name"].lower().replace("_", "-"): dependency.get("version")
+    for dependency in audit_dependencies
+    if not dependency.get("skip_reason")
+}
+skipped = [
+    {
+        "name": dependency.get("name"),
+        "version": dependency.get("version"),
+        "reason": dependency.get("skip_reason"),
+    }
+    for dependency in audit_dependencies
+    if dependency.get("skip_reason")
+]
+require(not skipped, f"pip-audit skipped candidate distributions: {skipped}")
+for package, expected_version in required_versions.items():
+    require(
+        audited_versions.get(package) == expected_version,
+        f"pip-audit did not audit exact candidate {package} {expected_version}",
+    )
+
+print("PASS: OSV-backed pip-audit covered every exact downstream candidate distribution")
 print("PASS: downstream native dependency and companion security checks")
