@@ -156,3 +156,10 @@ The earlier execution plan proposes 5–10 objects for an engineering end-to-end
 - [PR #332 — workflow scope guard](https://github.com/saeed92m/ztf-classifier/pull/332)
 - [PR #333 — metadata probe correction](https://github.com/saeed92m/ztf-classifier/pull/333)
 - [PR #335 — architecture Phase 0](https://github.com/saeed92m/ztf-classifier/pull/335)
+
+
+## Final submitted Park package — 2026-12-28
+
+The Project Owner confirms that the final Park application and presentation have been submitted. Use the [Final Park submission package — 2026-12-28](acceptance/PARK_FINAL_SUBMISSION_PACKAGE_2026-12-28.md) as the source for the submitted product description, applications, commercial estimates, budget, 12-month plan, funding and requested Park support. Earlier draft commercial figures in this dated document are historical and are superseded for the submitted application; they are not deleted.
+
+This addendum does not change the technical WKS acceptance requirements, the frozen v0.2.0 scientific baseline, implementation status, scientific validation, Preview 6 release status or Park acceptance. Submitted future capabilities remain unverified until supported by exact product and scientific evidence.
