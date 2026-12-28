@@ -25,15 +25,24 @@ class StubTrainingEngine:
         )
 
 
-def test_no_overrides_preserve_baseline_model_instance() -> None:
+def test_no_overrides_preserve_baseline_parameters() -> None:
     engine = StubTrainingEngine()
-    baseline = engine._build_model()
+    baseline_params = engine._build_model().get_params()
 
     model = build_diagnostic_model(engine, "hist")
 
-    assert model is baseline
-    assert model.get_params()["subsample"] == 0.85
-    assert model.get_params()["colsample_bytree"] == 0.85
+    assert isinstance(model, xgb.XGBClassifier)
+    params = model.get_params()
+    for name in (
+        "tree_method",
+        "subsample",
+        "colsample_bytree",
+        "colsample_bylevel",
+        "colsample_bynode",
+        "random_state",
+        "n_estimators",
+    ):
+        assert params[name] == baseline_params[name]
 
 
 def test_row_sampling_override_does_not_change_feature_sampling() -> None:
@@ -50,6 +59,22 @@ def test_row_sampling_override_does_not_change_feature_sampling() -> None:
     assert model.get_params()["subsample"] == 1.0
     assert model.get_params()["colsample_bytree"] == 0.85
     assert baseline.get_params()["subsample"] == 0.85
+
+
+def test_single_thread_override_does_not_mutate_baseline_parameters() -> None:
+    engine = StubTrainingEngine()
+    baseline_params = engine._build_model().get_params()
+
+    model = build_diagnostic_model(
+        engine,
+        "hist",
+        {"n_jobs": 1},
+    )
+
+    assert model.get_params()["n_jobs"] == 1
+    assert baseline_params["n_jobs"] is None
+    assert model.get_params()["subsample"] == 0.85
+    assert model.get_params()["colsample_bytree"] == 0.85
 
 
 def test_feature_sampling_override_does_not_change_row_sampling() -> None:
@@ -87,6 +112,9 @@ def test_exact_method_and_sampling_overrides_are_combined() -> None:
         {"subsample": 0.0},
         {"subsample": 1.01},
         {"colsample_bytree": -0.1},
+        {"n_jobs": 0},
+        {"n_jobs": -1},
+        {"n_jobs": 1.5},
     ],
 )
 def test_invalid_diagnostic_overrides_are_rejected(
