@@ -195,6 +195,13 @@ def set_nonempty_values_out_of_range(line: str) -> str:
         len(mutated) == len(raw_values),
         "Linear leaf mutation changed serialized byte length",
     )
+    original_whitespace = [match.span() for match in re.finditer(r"\\s+", raw_values)]
+    mutated_whitespace = [match.span() for match in re.finditer(r"\\s+", mutated)]
+    require(
+        mutated_whitespace == original_whitespace,
+        "Linear leaf mutation changed serialized whitespace offsets",
+    )
+    require(mutated != raw_values, "Linear leaf mutation did not change any populated index")
     return key + "=" + mutated
 
 
