@@ -177,3 +177,38 @@ Requested Park support:
 - Keep the frozen v0.2.0 scientific baseline, source provenance, model/data identity and fail-closed validation rules unchanged unless a separate evidence-based decision authorises a change.
 - Record conflicts and ambiguities explicitly. In particular, do not infer the start date of the 12-month plan or resolve the product-sale/annual-subscription wording without the Project Owner's decision.
 - GitHub remains authoritative for source code, commits, CI, releases and repository artifacts. This document records the final Park-submission content, not runtime evidence or Park acceptance.
+
+
+## Independent document-structure and consistency review
+
+The submitted ZIP and both inner-file SHA-256 values were independently recomputed from the uploaded archive and match the values above. The submitted files were not edited.
+
+### Worksheet schedule
+
+- The DOCX contains 159 body paragraphs and 13 tables.
+- The 12-month schedule grid is not empty: blue-shaded cells mark Phase 1 in months 1–3, Phase 2 in months 3–6, Phase 3 in months 6–9, and Phase 4 in months 9–12.
+- These are relative month spans only. No calendar start date is stated in the worksheet.
+- Keep the six-month laboratory-prototype narrative separate from the submitted 12-month implementation plan. The worksheet text does not explicitly state the calendar start date of the 12-month plan; explain the intended post-acceptance start orally, without adding dates to the submitted form.
+
+### Presentation consistency item
+
+- The PPTX contains 14 slides and one embedded MP4 file.
+- Slide 12 marks **product sales** as the selected revenue model and leaves **annual subscription** unselected.
+- The worksheet's commercial tables describe six subscriptions, a sale price of 1,000 million IRR per subscription, and annual revenue of 6,000 million IRR.
+- This is a presentation-level wording/selection ambiguity. Do not silently change the submitted deck. Be ready to explain whether each subscription is a product licence sold for an annual term or whether the intended revenue model is an annual subscription.
+- A LibreOffice PDF conversion showed overlapping Persian headings on slide 12. This may be a font/RTL rendering difference and is not proof that Microsoft PowerPoint renders the slide incorrectly. Verify slide 12 in the actual presentation environment before relying on the LibreOffice rendering.
+
+### Team-table fields
+
+- Two named team entries are present; the third row is blank.
+- In the extracted DOCX table, full-time/part-time and military-service selection cells are unmarked. Verify the rendered form and prepare concise answers if the Park asks. Do not infer the missing values.
+
+### Commercial assumptions
+
+The submitted market values remain estimates, not independently verified sales or customer commitments:
+- Annual SAM: 16,000 million IRR.
+- Annual SOM: six subscriptions / 6,000 million IRR.
+- Implied SOM/SAM ratio: 37.5%.
+- Unit cost: 625 million IRR; sale price: 1,000 million IRR; stated gross margin: 37.5%.
+
+Keep the development budget of 5,000 million IRR separate from the annual revenue estimate. Do not present the difference between revenue and development budget as net profit.
