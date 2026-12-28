@@ -168,3 +168,53 @@ Every status report must state: overall readiness and denominator, WKS statuses,
 - [DR24–ALeRCE identity diagnostic PR #446](https://github.com/saeed92m/ztf-classifier/pull/446)
 - [Weak-label cohort/model/SHAP experiments PR #437, #438, #440](https://github.com/saeed92m/ztf-classifier/pull/437)
 
+
+
+## 2026-12-28 — verified execution update
+
+This update records work after the 2026-12-26 decision baseline. It does not change Preview 6 scope, scientific acceptance thresholds, or the frozen v0.2.0 baseline.
+
+### 1. Security remediation — PR #456
+
+- Exact-head downstream candidate build 52191540946 completed on Linux and Windows.
+- Both platforms built candidate Pillow 13.0.0.post1+ztf.1, LightGBM 4.7.0.post1+ztf.1, and ztf-security-guard 0.1.0.
+- OSV returned zero advisories for the custom downstream version strings. This is supporting metadata only; it is not proof of CVE remediation.
+- Review identified that the original malformed-model tests accepted any exception and that changing token widths invalidated LightGBM tree_sizes, causing generic parser errors before the intended structural checks.
+- PR #456 now uses same-width malformed values, tests both tree_sizes and serial model-loading paths, and requires the expected validation diagnostic for leaf counts, left/right child references, split features, categorical boundaries, categorical threshold indexes, and linear leaf features.
+- The first strengthened run exposed a test-helper NameError; it was fixed in commit fd346616dba72da2ad862e8f98a2a685a8c0c6ee. New security and CI runs 52282394398 and 52282394567 are pending.
+- No production lockfile, main-branch dependency, release, or LightGBM model-comparison requirement has changed. Promotion remains blocked pending exact-head Linux/Windows validation, sanitizer/fuzz evidence, advisory-to-patch proof, durable distribution, SBOM/provenance and full project CI.
+
+### 2. XGBoost cross-platform training — PR #458
+
+- The matched-environment diagnostic confirms that GCC and MSVC produce different std::bernoulli_distribution row masks and std::shuffle feature permutations from the same seed. The underlying random-engine streams are not the only source of variation; standard-library distribution/shuffle behavior differs.
+- Earlier controls with row and feature sampling disabled still showed tree-dump differences while producing identical or near-identical predictions. This means sampling is a dominant cause, but not the complete explanation.
+- Added a no-sampling tree_method=exact control for Linux and Windows in commit 5e8881353f325ed5971fb2b494c71f3dcd42bd7a. This is designed to distinguish histogram-method differences from residual compiler/runtime or tie-breaking effects. The new comparison is still running.
+- Canonical Linux training remains a candidate operational policy, not a closed scientific root cause. Windows and Linux inference of the same immutable model artifact remain a separate compatibility requirement.
+- No frozen model, feature, split, threshold, or production training policy has been changed.
+
+### 3. CPVS 11,602-object discrepancy — issue #170
+
+- Re-downloaded retained workflow artifact 11935357767 from run 38635891449.
+- Recomputed ZIP SHA-256: 346cd0a22d1490c9d3c5f6ff290ca2377e1c5458895c0c0d4b616b0708630c36, matching the retained inventory.
+- Recomputed parent metadata: 781,602 unique numeric Seq IDs. Recomputed candidate set: 741,786 unique SourceID values. All candidates are contained in the parent set; 39,816 parent IDs are not selected.
+- These counts are parent-versus-candidate containment checks. They do not establish published-membership false positives or false negatives.
+- The archive still lacks the raw parent Table2 ZIP, complete Table4 membership rows, and full name-to-Seq crosswalk. The stored historical membership audit cannot be independently recomputed from the retained archive.
+- Official VizieR schema suggests a possible bounded two-column crosswalk route (table2.ID,Seq and table4.ZTF,ID), but the numeric ID equivalence is unverified. The historical audit explicitly used normalized ZTF names and did not use Table4.ID as the join key.
+- CDS GTCU requires compliance with the dataset-specific licence. The retrieved Table4 ReadMe refers to CDS usage and the catalogue record did not expose a populated licence value. Commercial reuse and redistribution remain unresolved. No new Table2/Table4 data were downloaded.
+- No root cause, selector change, or baseline change is claimed. CPVS remains a separate P0 scientific-validation workstream and remains outside Preview 6 WKS scope.
+
+### 4. Scientific Validation Workbench — issue #414
+
+- Current main contains POST and GET /v1/scientific-validation/source-probe, Workbench Run source probe and Refresh probe status controls, and status polling.
+- Tests cover bounded sources, response-size and redirect restrictions, execution, authentication, failure reporting, restart recovery, and Workbench endpoint/control contracts.
+- This is source-level evidence only. The source probe records reachability and hashes; it does not create an approved labelled cohort or run the scientific benchmark.
+- The exact Preview 6 Windows installer has not been shown to contain this implementation. Packaged Windows execution and evidence persistence remain NOT VERIFIED. Issue #414 stays open.
+
+### 5. Release and acceptance boundary
+
+- Latest published Windows desktop pre-release remains desktop-v0.1.0-preview.5; no Preview 6 release has been published.
+- The current PREVIEW6_ACCEPTANCE_EVIDENCE_MANIFEST.json still requires all 15 WKS claims and does not treat scope inclusion as evidence.
+- WKS-02 approved labelled data and WKS-05 XGBoost/LightGBM comparison remain blocked. Calibration, abstention, anomaly detection, independent evaluation and model-bound SHAP evidence are not established for a Preview 6 cohort.
+- No PR was merged, no release was published, and no scientific acceptance threshold was weakened by this update.
+
+**Disposition:** security remediation, XGBoost training parity, CPVS membership reconstruction, and exact Preview 6 package acceptance remain open. Continue with bounded, reproducible diagnostics and preserve all fail-closed gates.
