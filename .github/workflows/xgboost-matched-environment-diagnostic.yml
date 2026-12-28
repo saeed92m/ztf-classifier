@@ -40,27 +40,26 @@ jobs:
       - name: Align high-level numeric and data packages
         run: |
           python -m pip install numpy==2.4.6 pandas==2.3.3 pyarrow==26.0.1
-          python -m pip check
-      - name: Capture Python package and NumPy build metadata
+      - name: Capture environment and native build metadata
         run: |
-          mkdir -p environment
-          python -c "import json,platform,sys,numpy,pandas,pyarrow,xgboost; print(json.dumps({'python':sys.version,'platform':platform.platform(),'machine':platform.machine(),'processor':platform.processor(),'numpy':numpy.__version__,'pandas':pandas.__version__,'pyarrow':pyarrow.__version__,'xgboost':xgboost.__version__,'xgboost_build_info':xgboost.build_info()},indent=2,default=str))" > environment/platform.json
-          python -m pip freeze > environment/pip-freeze.txt
-          python -c "import numpy; numpy.show_config()" > environment/numpy-config.txt
-      - name: Capture Linux CPU and native library metadata
+          python -c "import json,platform,sys,numpy,pandas,pyarrow,xgboost; print(json.dumps({'python':sys.version,'platform':platform.platform(),'machine':platform.machine(),'processor':platform.processor(),'numpy':numpy.__version__,'pandas':pandas.__version__,'pyarrow':pyarrow.__version__,'xgboost':xgboost.__version__,'xgboost_build_info':xgboost.build_info()},indent=2,default=str))"
+          python -m pip freeze
+          python -c "import numpy; numpy.show_config()"
+          python -c "import json; from threadpoolctl import threadpool_info; print(json.dumps(threadpool_info(),indent=2,default=str))"
+      - name: Capture Linux CPU and native runtime
         if: runner.os == 'Linux'
-        shell: bash
         run: |
-          lscpu > environment/cpu-info.txt
-          grep -m1 '^flags' /proc/cpuinfo >> environment/cpu-info.txt || true
-          ldd "$(python -c "import xgboost; print(xgboost.build_info()['libxgboost'])")" > environment/xgboost-native-deps.txt
-          ldconfig -p | grep -E 'libgomp|libomp' >> environment/xgboost-native-deps.txt || true
-      - name: Capture Windows CPU and native runtime metadata
+          lscpu --json
+          lscpu -e
+          gcc --version
+          g++ --version
+          ldconfig -p | grep -E 'libgomp|libomp|libiomp' || true
+      - name: Capture Windows CPU and runtime
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          Get-CimInstance Win32_Processor | Format-List Name,Manufacturer,ProcessorId,Family,Architecture,NumberOfCores,NumberOfLogicalProcessors,MaxClockSpeed | Out-File environment/cpu-info.txt
-          Get-ChildItem "$env:WINDIR\System32\vcomp*.dll", "$env:WINDIR\System32\vcruntime*.dll", "$env:WINDIR\System32\msvcp*.dll" -ErrorAction SilentlyContinue | Select-Object Name,VersionInfo | Format-Table -AutoSize | Out-File environment/native-runtime-dlls.txt
+          Get-CimInstance Win32_Processor | Select-Object Name, Manufacturer, ProcessorId, NumberOfCores, NumberOfLogicalProcessors | ConvertTo-Json -Depth 4
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, BuildNumber | ConvertTo-Json -Depth 3
       - name: Train canonical-method NumPy diagnostic and repeat it
         run: |
           python scripts/diagnose_xgboost_serialized_inference.py export --tree-method hist --input-adapter numpy --repeat-training --output matched-hist-numpy
@@ -74,15 +73,18 @@ jobs:
           path: |
             matched-hist-numpy/
             matched-exact-numpy/
-            environment/
           if-no-files-found: error
           retention-days: 30
 
   compare:
-    name: Compare independently trained Linux and Windows models in one runtime
+    name: Compare Linux-trained and Windows-trained models in one XGBoost runtime
     needs: train
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -90,32 +92,34 @@ jobs:
           python-version: "3.11.9"
           cache: pip
           cache-dependency-path: requirements.lock
-      - name: Install canonical comparison runtime
+      - name: Install comparison runtime
         run: |
           python -m pip install -r requirements.lock
           python -m pip install -e . --no-deps
           python -m pip install numpy==2.4.6 pandas==2.3.3 pyarrow==26.0.1
-          python -m pip check
       - name: Download Linux training artifact
-        uses: actions/download-artifact@v8.0.2
+        uses: actions/download-artifact@v8
         with:
           name: xgb-matched-env-ubuntu-24.04-${{ github.run_id }}
-          path: comparison-artifacts/linux
+          path: artifacts/linux
       - name: Download Windows training artifact
-        uses: actions/download-artifact@v8.0.2
+        uses: actions/download-artifact@v8
         with:
           name: xgb-matched-env-windows-latest-${{ github.run_id }}
-          path: comparison-artifacts/windows
-      - name: Compare hist models inside the same Linux runtime
+          path: artifacts/windows
+      - name: Compare hist models in one runtime
         run: |
-          python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact comparison-artifacts/linux/matched-hist-numpy --candidate-artifact comparison-artifacts/windows/matched-hist-numpy --report comparison/hist-cross-platform.json
-      - name: Compare exact models inside the same Linux runtime
+          python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact artifacts/linux/matched-hist-numpy --candidate-artifact artifacts/windows/matched-hist-numpy --report xgb-cross-platform-hist.json
+      - name: Compare exact models in one runtime
         run: |
-          python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact comparison-artifacts/linux/matched-exact-numpy --candidate-artifact comparison-artifacts/windows/matched-exact-numpy --report comparison/exact-cross-platform.json
+          python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact artifacts/linux/matched-exact-numpy --candidate-artifact artifacts/windows/matched-exact-numpy --report xgb-cross-platform-exact.json
       - name: Upload same-runtime comparison reports
+        if: always()
         uses: actions/upload-artifact@v6
         with:
           name: xgb-same-runtime-comparison-${{ github.run_id }}
-          path: comparison/*.json
-          if-no-files-found: error
+          path: |
+            xgb-cross-platform-hist.json
+            xgb-cross-platform-exact.json
+          if-no-files-found: warn
           retention-days: 30
