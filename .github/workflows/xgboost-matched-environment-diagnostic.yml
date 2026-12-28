@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   train:
-    name: Train with matched Python, NumPy, Pandas and PyArrow on ${{ matrix.os }}
+    name: Baseline diagnostic on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     strategy:
@@ -40,6 +40,7 @@ jobs:
       - name: Align high-level numeric and data packages
         run: |
           python -m pip install numpy==2.4.6 pandas==2.3.3 pyarrow==26.0.1
+          python -m pip check
       - name: Capture environment and native build metadata
         run: |
           python -c "import json,platform,sys,numpy,pandas,pyarrow,xgboost; print(json.dumps({'python':sys.version,'platform':platform.platform(),'machine':platform.machine(),'processor':platform.processor(),'numpy':numpy.__version__,'pandas':pandas.__version__,'pyarrow':pyarrow.__version__,'xgboost':xgboost.__version__,'xgboost_build_info':xgboost.build_info()},indent=2,default=str))"
@@ -60,31 +61,13 @@ jobs:
         run: |
           Get-CimInstance Win32_Processor | Select-Object Name, Manufacturer, ProcessorId, NumberOfCores, NumberOfLogicalProcessors | ConvertTo-Json -Depth 4
           Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, BuildNumber | ConvertTo-Json -Depth 3
-      - name: Train canonical-method NumPy diagnostic and repeat it
+      - name: Train histogram baseline diagnostic and repeat it
         run: |
           python scripts/diagnose_xgboost_serialized_inference.py export --tree-method hist --input-adapter numpy --repeat-training --output matched-hist-numpy
-      - name: Train exact-method NumPy diagnostic and repeat it
+      - name: Train exact-method diagnostic and repeat it
         run: |
           python scripts/diagnose_xgboost_serialized_inference.py export --tree-method exact --input-adapter numpy --repeat-training --output matched-exact-numpy
-
-      - name: Compare Windows and WSL2 training on the same host CPU
-        if: runner.os == 'Windows'
-        shell: pwsh
-        continue-on-error: true
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $statusPath = Join-Path $env:GITHUB_WORKSPACE 'wsl-diagnostic-status.json'
-          $status = [ordered]@{
-            status = 'STARTED'
-            distro = 'Ubuntu-24.04'
-            objective = 'Same-host Windows native versus WSL2 Linux training'
-          }
-          try {
-            & wsl.exe --version
-            if ($LASTEXITCODE -ne 0) { throw "WSL is not available (wsl --version exit $LASTEXITCODE)." }
-            $distros = @(& wsl.exe --list --quiet)
-            $distroText = (($distros -join "`n") -replace "`0", '').Trim()
-            if ($distroText -notmatch '(?m)^Ubuntu-24\.04      - name: Upload models and environment evidence
+      - name: Upload baseline models and environment evidence
         uses: actions/upload-artifact@v6
         with:
           name: xgb-matched-env-${{ matrix.os }}-${{ github.run_id }}
@@ -93,25 +76,9 @@ jobs:
             matched-exact-numpy/
           if-no-files-found: error
           retention-days: 30
-      - name: Upload same-host WSL2 diagnostic evidence
-        if: runner.os == 'Windows'
-        uses: actions/upload-artifact@v6
-        with:
-          name: xgb-same-host-wsl-${{ github.run_id }}
-          path: |
-            wsl-diagnostic-status.json
-            wsl-host-environment.txt
-            matched-wsl-hist-numpy/
-            matched-wsl-exact-numpy/
-            xgb-same-host-wsl-hist.json
-            xgb-same-host-wsl-exact.json
-            xgb-same-host-windows-hist.json
-            xgb-same-host-windows-exact.json
-          if-no-files-found: warn
-          retention-days: 30
 
   sampler_diagnostic:
-    name: Isolate row/feature sampling on ${{ matrix.os }} — ${{ matrix.scenario }}
+    name: Sampling control on ${{ matrix.os }} — ${{ matrix.scenario }}
     needs: train
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
@@ -157,7 +124,8 @@ jobs:
       - name: Align high-level numeric and data packages
         run: |
           python -m pip install numpy==2.4.6 pandas==2.3.3 pyarrow==26.0.1
-      - name: Train histogram model with isolated sampling override
+          python -m pip check
+      - name: Train histogram model with diagnostic-only sampling override
         run: |
           python scripts/diagnose_xgboost_serialized_inference.py export --tree-method hist --input-adapter numpy --repeat-training --output matched-hist-${{ matrix.scenario }} ${{ matrix.override_flags }}
       - name: Upload sampling diagnostic models
@@ -169,7 +137,7 @@ jobs:
           retention-days: 30
 
   compare:
-    name: Compare Linux-trained and Windows-trained models in one XGBoost runtime
+    name: Compare models in one XGBoost runtime
     needs: [train, sampler_diagnostic]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -189,266 +157,33 @@ jobs:
           python -m pip install -r requirements.lock
           python -m pip install -e . --no-deps
           python -m pip install numpy==2.4.6 pandas==2.3.3 pyarrow==26.0.1
-      - name: Download Linux training artifact
+          python -m pip check
+      - name: Download baseline training artifacts
         uses: actions/download-artifact@v8
         with:
-          name: xgb-matched-env-ubuntu-24.04-${{ github.run_id }}
-          path: artifacts/linux
-      - name: Download Windows training artifact
+          pattern: xgb-matched-env-*
+          path: artifacts/baseline
+          merge-multiple: false
+      - name: Download sampling diagnostic artifacts
         uses: actions/download-artifact@v8
         with:
-          name: xgb-matched-env-windows-latest-${{ github.run_id }}
-          path: artifacts/windows
-      - name: Download Linux no-row-sampling artifact
-        uses: actions/download-artifact@v8
-        with:
-          name: xgb-sampler-no-row-sampling-ubuntu-24.04-${{ github.run_id }}
-          path: artifacts/no-row-sampling/linux
-      - name: Download Windows no-row-sampling artifact
-        uses: actions/download-artifact@v8
-        with:
-          name: xgb-sampler-no-row-sampling-windows-latest-${{ github.run_id }}
-          path: artifacts/no-row-sampling/windows
-      - name: Download Linux no-feature-sampling artifact
-        uses: actions/download-artifact@v8
-        with:
-          name: xgb-sampler-no-feature-sampling-ubuntu-24.04-${{ github.run_id }}
-          path: artifacts/no-feature-sampling/linux
-      - name: Download Windows no-feature-sampling artifact
-        uses: actions/download-artifact@v8
-        with:
-          name: xgb-sampler-no-feature-sampling-windows-latest-${{ github.run_id }}
-          path: artifacts/no-feature-sampling/windows
-      - name: Download Linux no-sampling artifact
-        uses: actions/download-artifact@v8
-        with:
-          name: xgb-sampler-no-row-or-feature-sampling-ubuntu-24.04-${{ github.run_id }}
-          path: artifacts/no-row-or-feature-sampling/linux
-      - name: Download Windows no-sampling artifact
-        uses: actions/download-artifact@v8
-        with:
-          name: xgb-sampler-no-row-or-feature-sampling-windows-latest-${{ github.run_id }}
-          path: artifacts/no-row-or-feature-sampling/windows
-      - name: Compare hist models in one runtime
+          pattern: xgb-sampler-*
+          path: artifacts/sampling
+          merge-multiple: false
+      - name: Compare baseline models in one runtime
         run: |
-          python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact artifacts/linux/matched-hist-numpy --candidate-artifact artifacts/windows/matched-hist-numpy --report xgb-cross-platform-hist.json
-      - name: Compare exact models in one runtime
+          python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact artifacts/baseline/xgb-matched-env-ubuntu-24.04-${{ github.run_id }}/matched-hist-numpy --candidate-artifact artifacts/baseline/xgb-matched-env-windows-latest-${{ github.run_id }}/matched-hist-numpy --report xgb-cross-platform-hist.json
+          python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact artifacts/baseline/xgb-matched-env-ubuntu-24.04-${{ github.run_id }}/matched-exact-numpy --candidate-artifact artifacts/baseline/xgb-matched-env-windows-latest-${{ github.run_id }}/matched-exact-numpy --report xgb-cross-platform-exact.json
+      - name: Compare sampling controls in one runtime
         run: |
-          python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact artifacts/linux/matched-exact-numpy --candidate-artifact artifacts/windows/matched-exact-numpy --report xgb-cross-platform-exact.json
-      - name: Compare isolated sampling variants in one runtime
-        run: |
-          python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact artifacts/no-row-sampling/linux --candidate-artifact artifacts/no-row-sampling/windows --report xgb-sampler-no-row-sampling.json
-          python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact artifacts/no-feature-sampling/linux --candidate-artifact artifacts/no-feature-sampling/windows --report xgb-sampler-no-feature-sampling.json
-          python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact artifacts/no-row-or-feature-sampling/linux --candidate-artifact artifacts/no-row-or-feature-sampling/windows --report xgb-sampler-no-row-or-feature-sampling.json
-      - name: Upload same-runtime comparison reports
+          python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact artifacts/sampling/xgb-sampler-no-row-sampling-ubuntu-24.04-${{ github.run_id }} --candidate-artifact artifacts/sampling/xgb-sampler-no-row-sampling-windows-latest-${{ github.run_id }} --report xgb-sampler-no-row-sampling.json
+          python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact artifacts/sampling/xgb-sampler-no-feature-sampling-ubuntu-24.04-${{ github.run_id }} --candidate-artifact artifacts/sampling/xgb-sampler-no-feature-sampling-windows-latest-${{ github.run_id }} --report xgb-sampler-no-feature-sampling.json
+          python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact artifacts/sampling/xgb-sampler-no-row-or-feature-sampling-ubuntu-24.04-${{ github.run_id }} --candidate-artifact artifacts/sampling/xgb-sampler-no-row-or-feature-sampling-windows-latest-${{ github.run_id }} --report xgb-sampler-no-row-or-feature-sampling.json
+      - name: Upload comparison reports
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: xgb-same-runtime-comparison-${{ github.run_id }}
-          path: |
-            xgb-cross-platform-hist.json
-            xgb-cross-platform-exact.json
-            xgb-sampler-no-row-sampling.json
-            xgb-sampler-no-feature-sampling.json
-            xgb-sampler-no-row-or-feature-sampling.json
-          if-no-files-found: warn
-          retention-days: 30
-) {
-              & wsl.exe --install --distribution Ubuntu-24.04 --no-launch --web-download
-              if ($LASTEXITCODE -ne 0) { throw "Ubuntu-24.04 WSL install failed (exit $LASTEXITCODE)." }
-            }
-            & wsl.exe --set-version Ubuntu-24.04 2
-            if ($LASTEXITCODE -ne 0) { throw "Could not set Ubuntu-24.04 to WSL2 (exit $LASTEXITCODE)." }
-            $wslRepo = (& wsl.exe -d Ubuntu-24.04 -u root -- wslpath -a "$env:GITHUB_WORKSPACE").Trim()
-            if ($LASTEXITCODE -ne 0 -or -not $wslRepo) { throw "Could not resolve the shared repository path in WSL." }
-            $wslScript = @'
-          set -euo pipefail
-          export DEBIAN_FRONTEND=noninteractive
-          apt-get update -qq
-          apt-get install -y -qq ca-certificates curl libgomp1
-          if [ ! -x /root/.local/bin/uv ]; then
-            curl -LsSf https://astral.sh/uv/install.sh | sh
-          fi
-          export PATH="/root/.local/bin:$PATH"
-          cd "__WSL_REPO__"
-          uv python install 3.11.9
-          uv venv --python 3.11.9 .venv-wsl-diagnostic
-          uv pip install --python .venv-wsl-diagnostic/bin/python numpy==2.4.6 pandas==2.3.3 pyarrow==26.0.1 scipy==1.17.1 scikit-learn==1.9.1 threadpoolctl==3.8.0 xgboost==3.2.0
-          export PYTHONPATH="$PWD/src"
-          {
-            uname -a
-            lscpu
-            grep -m1 '^flags' /proc/cpuinfo || true
-            .venv-wsl-diagnostic/bin/python -c "import sys, numpy, pandas, pyarrow, scipy, sklearn, xgboost; print({'python':sys.version,'numpy':numpy.__version__,'pandas':pandas.__version__,'pyarrow':pyarrow.__version__,'scipy':scipy.__version__,'sklearn':sklearn.__version__,'xgboost':xgboost.__version__,'build':xgboost.build_info()})"
-            .venv-wsl-diagnostic/bin/python -m pip freeze
-          } > wsl-host-environment.txt 2>&1
-          .venv-wsl-diagnostic/bin/python scripts/diagnose_xgboost_serialized_inference.py export --tree-method hist --input-adapter numpy --repeat-training --output matched-wsl-hist-numpy
-          .venv-wsl-diagnostic/bin/python scripts/diagnose_xgboost_serialized_inference.py export --tree-method exact --input-adapter numpy --repeat-training --output matched-wsl-exact-numpy
-          .venv-wsl-diagnostic/bin/python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact matched-hist-numpy --candidate-artifact matched-wsl-hist-numpy --report xgb-same-host-wsl-hist.json
-          .venv-wsl-diagnostic/bin/python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact matched-exact-numpy --candidate-artifact matched-wsl-exact-numpy --report xgb-same-host-wsl-exact.json
-          '@
-            $wslScript = $wslScript.Replace('__WSL_REPO__', $wslRepo)
-            $encoded = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($wslScript))
-            & wsl.exe -d Ubuntu-24.04 -u root -- bash -lc "echo $encoded | base64 -d | bash"
-            if ($LASTEXITCODE -ne 0) { throw "WSL training or same-host comparison failed (exit $LASTEXITCODE)." }
-            & python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact matched-hist-numpy --candidate-artifact matched-wsl-hist-numpy --report xgb-same-host-windows-hist.json
-            if ($LASTEXITCODE -ne 0) { throw "Windows-runtime hist comparison failed (exit $LASTEXITCODE)." }
-            & python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact matched-exact-numpy --candidate-artifact matched-wsl-exact-numpy --report xgb-same-host-windows-exact.json
-            if ($LASTEXITCODE -ne 0) { throw "Windows-runtime exact comparison failed (exit $LASTEXITCODE)." }
-            $status.status = 'SUCCESS'
-            $status.host_cpu = (Get-CimInstance Win32_Processor | Select-Object -First 1 -ExpandProperty Name).Trim()
-            $status.wsl_kernel = (& wsl.exe -d Ubuntu-24.04 -u root -- uname -r).Trim()
-          } catch {
-            $status.status = 'UNAVAILABLE_OR_FAILED'
-            $status.error = $_.Exception.Message
-            Write-Warning "Same-host WSL2 diagnostic did not complete: $($_.Exception.Message)"
-          }
-          $status | ConvertTo-Json -Depth 6 | Set-Content -Path $statusPath -Encoding utf8
-      - name: Upload models and environment evidence
-        uses: actions/upload-artifact@v6
-        with:
-          name: xgb-matched-env-${{ matrix.os }}-${{ github.run_id }}
-          path: |
-            matched-hist-numpy/
-            matched-exact-numpy/
-          if-no-files-found: error
-          retention-days: 30
-
-  sampler_diagnostic:
-    name: Isolate row/feature sampling on ${{ matrix.os }} — ${{ matrix.scenario }}
-    needs: train
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-24.04
-            lock: requirements.lock
-            scenario: no-row-sampling
-            override_flags: --override-subsample 1.0
-          - os: windows-latest
-            lock: requirements-windows-desktop.lock
-            scenario: no-row-sampling
-            override_flags: --override-subsample 1.0
-          - os: ubuntu-24.04
-            lock: requirements.lock
-            scenario: no-feature-sampling
-            override_flags: --override-colsample-bytree 1.0
-          - os: windows-latest
-            lock: requirements-windows-desktop.lock
-            scenario: no-feature-sampling
-            override_flags: --override-colsample-bytree 1.0
-          - os: ubuntu-24.04
-            lock: requirements.lock
-            scenario: no-row-or-feature-sampling
-            override_flags: --override-subsample 1.0 --override-colsample-bytree 1.0
-          - os: windows-latest
-            lock: requirements-windows-desktop.lock
-            scenario: no-row-or-feature-sampling
-            override_flags: --override-subsample 1.0 --override-colsample-bytree 1.0
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.11.9"
-          cache: pip
-          cache-dependency-path: ${{ matrix.lock }}
-      - name: Install platform lock
-        run: |
-          python -m pip install -r ${{ matrix.lock }}
-          python -m pip install -e . --no-deps
-      - name: Align high-level numeric and data packages
-        run: |
-          python -m pip install numpy==2.4.6 pandas==2.3.3 pyarrow==26.0.1
-      - name: Train histogram model with isolated sampling override
-        run: |
-          python scripts/diagnose_xgboost_serialized_inference.py export --tree-method hist --input-adapter numpy --repeat-training --output matched-hist-${{ matrix.scenario }} ${{ matrix.override_flags }}
-      - name: Upload sampling diagnostic models
-        uses: actions/upload-artifact@v6
-        with:
-          name: xgb-sampler-${{ matrix.scenario }}-${{ matrix.os }}-${{ github.run_id }}
-          path: matched-hist-${{ matrix.scenario }}/
-          if-no-files-found: error
-          retention-days: 30
-
-  compare:
-    name: Compare Linux-trained and Windows-trained models in one XGBoost runtime
-    needs: [train, sampler_diagnostic]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    env:
-      OMP_NUM_THREADS: "1"
-      OPENBLAS_NUM_THREADS: "1"
-      MKL_NUM_THREADS: "1"
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.11.9"
-          cache: pip
-          cache-dependency-path: requirements.lock
-      - name: Install comparison runtime
-        run: |
-          python -m pip install -r requirements.lock
-          python -m pip install -e . --no-deps
-          python -m pip install numpy==2.4.6 pandas==2.3.3 pyarrow==26.0.1
-      - name: Download Linux training artifact
-        uses: actions/download-artifact@v8
-        with:
-          name: xgb-matched-env-ubuntu-24.04-${{ github.run_id }}
-          path: artifacts/linux
-      - name: Download Windows training artifact
-        uses: actions/download-artifact@v8
-        with:
-          name: xgb-matched-env-windows-latest-${{ github.run_id }}
-          path: artifacts/windows
-      - name: Download Linux no-row-sampling artifact
-        uses: actions/download-artifact@v8
-        with:
-          name: xgb-sampler-no-row-sampling-ubuntu-24.04-${{ github.run_id }}
-          path: artifacts/no-row-sampling/linux
-      - name: Download Windows no-row-sampling artifact
-        uses: actions/download-artifact@v8
-        with:
-          name: xgb-sampler-no-row-sampling-windows-latest-${{ github.run_id }}
-          path: artifacts/no-row-sampling/windows
-      - name: Download Linux no-feature-sampling artifact
-        uses: actions/download-artifact@v8
-        with:
-          name: xgb-sampler-no-feature-sampling-ubuntu-24.04-${{ github.run_id }}
-          path: artifacts/no-feature-sampling/linux
-      - name: Download Windows no-feature-sampling artifact
-        uses: actions/download-artifact@v8
-        with:
-          name: xgb-sampler-no-feature-sampling-windows-latest-${{ github.run_id }}
-          path: artifacts/no-feature-sampling/windows
-      - name: Download Linux no-sampling artifact
-        uses: actions/download-artifact@v8
-        with:
-          name: xgb-sampler-no-row-or-feature-sampling-ubuntu-24.04-${{ github.run_id }}
-          path: artifacts/no-row-or-feature-sampling/linux
-      - name: Download Windows no-sampling artifact
-        uses: actions/download-artifact@v8
-        with:
-          name: xgb-sampler-no-row-or-feature-sampling-windows-latest-${{ github.run_id }}
-          path: artifacts/no-row-or-feature-sampling/windows
-      - name: Compare hist models in one runtime
-        run: |
-          python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact artifacts/linux/matched-hist-numpy --candidate-artifact artifacts/windows/matched-hist-numpy --report xgb-cross-platform-hist.json
-      - name: Compare exact models in one runtime
-        run: |
-          python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact artifacts/linux/matched-exact-numpy --candidate-artifact artifacts/windows/matched-exact-numpy --report xgb-cross-platform-exact.json
-      - name: Compare isolated sampling variants in one runtime
-        run: |
-          python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact artifacts/no-row-sampling/linux --candidate-artifact artifacts/no-row-sampling/windows --report xgb-sampler-no-row-sampling.json
-          python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact artifacts/no-feature-sampling/linux --candidate-artifact artifacts/no-feature-sampling/windows --report xgb-sampler-no-feature-sampling.json
-          python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact artifacts/no-row-or-feature-sampling/linux --candidate-artifact artifacts/no-row-or-feature-sampling/windows --report xgb-sampler-no-row-or-feature-sampling.json
-      - name: Upload same-runtime comparison reports
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: xgb-same-runtime-comparison-${{ github.run_id }}
+          name: xgb-comparison-reports-${{ github.run_id }}
           path: |
             xgb-cross-platform-hist.json
             xgb-cross-platform-exact.json
