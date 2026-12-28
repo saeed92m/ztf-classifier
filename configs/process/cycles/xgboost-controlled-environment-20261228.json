@@ -1,7 +1,7 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "stage_id": "xgboost-controlled-environment-20261228",
-  "status": "SAMPLING_DISTRIBUTION_HYPOTHESIS_UNDER_CONTROLLED_TEST",
+  "status": "SAMPLING_MECHANISM_STRONGLY_IMPLICATED_RESIDUAL_NATIVE_DIVERGENCE_OPEN",
   "objective": "Isolate the native cause of independent Linux/Windows XGBoost training differences while adopting Linux as the canonical v0.2.0 training environment and preserving strict frozen-baseline gates.",
   "verified_prior_evidence": {
     "source_pr": 449,
@@ -38,16 +38,18 @@
     "scope": "This policy does not claim that the native root cause has been found."
   },
   "root_cause_status": {
-    "category": "Platform-specific native training execution/build is currently supported by evidence.",
-    "single_component": "NOT_IDENTIFIED",
-    "leading_hypothesis": "C++ standard-library sampling algorithms (std::bernoulli_distribution and std::shuffle) differ across libstdc++ and MSVC STL, affecting row/feature subsets under baseline subsample=0.85 and colsample_bytree=0.85.",
+    "category": "Controlled experiments strongly implicate joint row and feature sampling as the dominant source of the large cross-platform model divergence.",
+    "single_component": "NOT_FULLY_ISOLATED",
+    "leading_hypothesis": "Different libstdc++ and MSVC STL implementations of std::bernoulli_distribution and std::shuffle produce different row and feature selections from equivalent seeds when subsample=0.85 and colsample_bytree=0.85.",
+    "status": "PRIMARY_MECHANISM_STRONGLY_SUPPORTED; RESIDUAL_DIVERGENCE_OPEN",
+    "residual": "With both sampling mechanisms disabled, 772/22500 tree structures still differ. The validation labels are identical and max probability delta is 2.9802322387695312e-8. Compiler, CPU/SIMD, floating-point, OpenMP or remaining native build differences are not isolated.",
     "unresolved_hypotheses": [
+      "Direct XGBoost per-fold random masks/permutations have not yet been recorded across libstdc++ and MSVC STL.",
       "Compiler and floating-point code generation",
       "CPU/SIMD dispatch and instruction-set differences",
       "OpenMP runtime and scheduling/reduction behavior",
-      "Native XGBoost numerical implementation or platform-specific dependencies"
-    ],
-    "status": "OPEN_UNTIL_CONTROL_EXPERIMENTS_COMPLETE"
+      "Remaining native XGBoost implementation or platform-specific dependencies"
+    ]
   },
   "next_experiments": [
     {
@@ -370,8 +372,64 @@
       }
     },
     "sampling_control_runs": {
-      "status": "PENDING",
-      "workflow_run": 52269247531
+      "status": "COMPLETED",
+      "workflow_run": 52269937105,
+      "result": "All baseline, six sampling-control training jobs and same-runtime comparison completed successfully.",
+      "comparison_runtime": "Ubuntu 24.04 / Python 3.11.9 / XGBoost 3.2.0; OMP_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1, MKL_NUM_THREADS=1.",
+      "comparisons": {
+        "baseline_hist": {
+          "different_trees": 22470,
+          "total_trees": 22500,
+          "label_mismatch_rows": 9,
+          "max_absolute_probability_delta": 0.0931268036365509
+        },
+        "no_row_sampling": {
+          "parameters": {
+            "subsample": 1,
+            "colsample_bytree": 0.85
+          },
+          "different_trees": 22462,
+          "total_trees": 22500,
+          "label_mismatch_rows": 5,
+          "max_absolute_probability_delta": 0.09362989664077759
+        },
+        "no_feature_sampling": {
+          "parameters": {
+            "subsample": 0.85,
+            "colsample_bytree": 1
+          },
+          "different_trees": 22440,
+          "total_trees": 22500,
+          "label_mismatch_rows": 2,
+          "max_absolute_probability_delta": 0.08299705386161804
+        },
+        "no_row_or_feature_sampling": {
+          "parameters": {
+            "subsample": 1,
+            "colsample_bytree": 1
+          },
+          "different_trees": 772,
+          "total_trees": 22500,
+          "tree_difference_fraction": 0.03431111111111111,
+          "label_mismatch_rows": 0,
+          "validation_rows": 150,
+          "max_absolute_probability_delta": 2.9802322387695312e-8,
+          "fold_different_tree_counts": {
+            "1": 43,
+            "2": 81,
+            "3": 434,
+            "4": 50,
+            "5": 164
+          }
+        }
+      },
+      "repeatability": "All six sampling-control jobs reproduced their own five fold models exactly: zero repeat tree differences, identical hashes and zero repeat probability delta.",
+      "artifact": {
+        "id": 18040920065,
+        "sha256": "96035fcbff17bd2cb65b3ad55de2469079ea0bc54e0552e4384d9d2ebe558c04",
+        "url": "https://github.com/saeed92m/ztf-classifier/actions/runs/52269937105/artifacts/18040920065"
+      },
+      "interpretation": "Jointly disabling row and feature sampling reduces tree divergence from 99.8667% to 3.4311%, removes validation label mismatches and reduces max probability delta to 2.98e-8. Disabling either mechanism alone does not achieve this. The combined pathway is strongly implicated; residual structure divergence remains open."
     }
   },
   "validation": {
