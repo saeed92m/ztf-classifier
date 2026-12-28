@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "stage_id": "xgboost-controlled-environment-20261228",
-  "status": "E1_MATCHED_VERSIONS_STILL_DIVERGENT",
+  "status": "SAME_RUNTIME_CONFIRMED_MODEL_DIVERGENCE_ROOT_CAUSE_OPEN",
   "objective": "Isolate the native cause of independent Linux/Windows XGBoost training differences while adopting Linux as the canonical v0.2.0 training environment and preserving strict frozen-baseline gates.",
   "verified_prior_evidence": {
     "source_pr": 449,
@@ -59,26 +59,26 @@
       "id": "E2",
       "status": "PARTIAL_EVIDENCE_CAPTURED",
       "purpose": "Record compiler, XGBoost build_info, OpenMP runtime, CPU model/flags, SIMD capabilities and BLAS configuration for every run.",
-      "result": "Linux and Windows differ in native build identity and reported SIMD capability. Linux XGBoost build_info reports GCC 10.3.1. Windows XGBoost build_info identifies the DLL and OpenMP but omits an equivalent compiler version. The current workflow has been extended to capture detailed runner CPU and runtime information.",
+      "result": "Detailed runner and native build evidence was captured. Linux runner: Intel Xeon Platinum 8573C, 2 visible cores/4 threads, AVX-512 feature exposure, GCC 10.3.1 XGBoost build, libgomp/OpenMP. Windows runner: AMD EPYC 9V74, 2 visible cores/4 threads, X86_V3 SIMD exposure, xgboost.dll/MSVC-based distribution, OpenMP. XGBoost build_info does not expose the exact Windows compiler version. These are multiple simultaneous native differences, not a single isolated cause.",
       "expected_interpretation": "Correlate the mismatch with native build/runtime facts; correlation alone is not root-cause proof."
     },
     {
       "id": "E3",
       "status": "PENDING",
-      "purpose": "Run same-OS controlled native builds where feasible: same source commit, compiler family/version and build flags, then compare.",
-      "expected_interpretation": "Separate compiler effects from operating-system and CPU effects."
+      "purpose": "Run Windows native and Linux WSL2 training on the same Windows host/physical CPU, with one shared fixture and matched package versions, to remove the different Intel-vs-AMD runner hardware confound.",
+      "expected_interpretation": "If the divergence persists on the same host CPU, CPU vendor/model differences are not sufficient to explain it; OS, native binary, compiler and OpenMP remain. If it shrinks materially, hardware/ISA becomes a strong causal candidate, subject to repeated confirmation."
     },
     {
       "id": "E4",
       "status": "PENDING",
-      "purpose": "Use a common CPU instruction baseline and controlled OpenMP settings, changing one factor per run.",
-      "expected_interpretation": "Identify whether SIMD dispatch or OpenMP behavior changes the trained model."
+      "purpose": "Build CPU-only XGBoost 3.2.0 from the same upstream source commit on both operating systems with recorded compiler versions and identical CMake options, avoiding CUDA/NCCL feature differences.",
+      "expected_interpretation": "Separate differences caused by prebuilt wheel configuration/native dependencies from differences inherent to platform toolchains."
     },
     {
       "id": "E5",
       "status": "PENDING",
-      "purpose": "Run matched hardware/virtualized environments where possible.",
-      "expected_interpretation": "Separate hardware/CPU effects from OS/native-library effects."
+      "purpose": "Run one-factor controls for common CPU ISA baseline and OpenMP scheduling/thread settings; retain frozen n_jobs=4 as the baseline and isolate non-production diagnostic variants.",
+      "expected_interpretation": "Determine whether CPU dispatch or OpenMP behavior changes the trained model; any diagnostic variant must not silently change the production baseline."
     }
   ],
   "acceptance": {
@@ -157,7 +157,10 @@
         "xgboost_build": "GCC 10.3.1; libxgboost.so; OpenMP enabled; CUDA 12.9; NCCL 2.29.2; Federated support enabled",
         "numpy_compiler": "GCC 14.2.1 with ld.bfd",
         "numpy_simd": "Baseline X86_V2; detected X86_V3, X86_V4 and AVX512_ICL; AVX512_SPR not detected",
-        "blas": "SciPy OpenBLAS 0.3.31.188.0, DYNAMIC_ARCH, selected Haswell"
+        "blas": "SciPy OpenBLAS 0.3.31.188.0, DYNAMIC_ARCH, selected Haswell",
+        "cpu_model": "Intel Xeon Platinum 8573C",
+        "visible_cpu_topology": "2 cores / 4 logical CPUs",
+        "cpu_flags": "AVX-512 family exposed; NumPy detected X86_V3, X86_V4 and AVX512_ICL"
       },
       "windows": {
         "platform": "Windows-10-10.0.26100-SP0",
@@ -165,9 +168,13 @@
         "xgboost_build": "xgboost.dll; OpenMP enabled; CUDA 12.9; Thrust 2.8.2; built-in prefetch absent; NCCL and Federated support disabled",
         "numpy_compiler": "MSVC 19.44.35226",
         "numpy_simd": "Baseline X86_V2; detected X86_V3",
-        "blas": "See captured NumPy configuration in workflow logs"
+        "blas": "See captured NumPy configuration in workflow logs",
+        "cpu_model": "AMD EPYC 9V74 80-Core Processor (2 cores / 4 logical CPUs exposed to the job)",
+        "cpu_flags": "NumPy detected X86_V3; no X86_V4/AVX512 feature set reported",
+        "xgboost_compiler": "Not explicitly identified by xgboost.build_info; MSVC details refer to the NumPy build and must not be presented as the XGBoost compiler"
       },
-      "caveat": "Compiler details above include NumPy build metadata and must not be mistaken for the exact compiler used to build the XGBoost wheel. XGBoost build_info explicitly identifies GCC 10.3.1 on Linux but does not expose an equivalent Windows compiler version. CPU/BLAS/SIMD observations are correlations, not isolated causal tests."
+      "caveat": "Compiler details above include NumPy build metadata and must not be mistaken for the exact compiler used to build the XGBoost wheel. XGBoost build_info explicitly identifies GCC 10.3.1 on Linux but does not expose an equivalent Windows compiler version. CPU/BLAS/SIMD observations are correlations, not isolated causal tests.",
+      "comparison_caveat": "The GitHub-hosted Linux and Windows jobs run on different CPU vendors/models. CPU/ISA and native build options are therefore confounded. The one-runtime test proves the model divergence is real but does not attribute it to CPU, compiler, OpenMP or build flags."
     },
     "artifacts": {
       "linux": {
@@ -177,13 +184,18 @@
       "windows": {
         "artifact_id": 18037873588,
         "sha256": "04c6a0ed224360195ffbc77a18f32ad134d05173322f38624172f7cee0643eb0"
+      },
+      "same_runtime": {
+        "artifact_id": 18039795105,
+        "sha256": "01e4de6b9f17b6765eaeecb3018fcbfb5c3467f040e317cb44e5c2a12f4898e6"
       }
     },
-    "same_runtime_comparison": "PENDING in the follow-up workflow. The existing per-platform prediction arrays were generated in their respective native runtimes. The next comparison job will load both platform-trained models into one Linux XGBoost 3.2.0 runtime to separate model-training divergence from inference-runtime divergence."
+    "same_runtime_comparison": "Completed successfully in run 52267676790. Both methods retain cross-platform prediction differences when evaluated in the same Linux XGBoost 3.2.0 runtime. Training divergence is confirmed; native root cause remains open."
   },
   "follow_up_workflow": {
     "purpose": "Compare independently trained Linux and Windows models in one XGBoost runtime. This avoids using platform-local prediction results as the only evidence for training divergence.",
     "workflow": "xgboost-matched-environment-diagnostic.yml",
-    "run_after_commit": "pending"
+    "run_after_commit": "52267676790 (success)",
+    "result": "Both training jobs and the common-runtime comparison job completed successfully. The reports show that prediction differences persist after loading both platform-trained models into one Linux XGBoost 3.2.0 runtime."
   }
 }
