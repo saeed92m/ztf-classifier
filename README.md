@@ -2,6 +2,10 @@
 
 A CPU-first Astronomical Data Analysis & Discovery Platform for Zwicky Transient Facility (ZTF) data, scientific feature generation, machine-learning and statistical analysis, uncertainty/OOD diagnostics, provenance, and discovery-oriented workflows.
 
+## Final Park submission package — 2026-12-28
+
+The Project Owner confirms that the Park application has been submitted. The final worksheet and 14-slide presentation, including the embedded 85.67-second product demonstration, are summarised in [the final Park submission record](docs/acceptance/PARK_FINAL_SUBMISSION_PACKAGE_2026-12-28.md). This record controls the submitted product description, commercial estimates, budget, 12-month plan, funding and Park support request. It does not establish Preview 6 release, scientific validation or Park acceptance. The historical engineering status below remains separately evidence-gated.
+
 ## Project status
 
 **Version:** v1.0.1
