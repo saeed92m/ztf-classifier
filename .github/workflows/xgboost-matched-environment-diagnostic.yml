@@ -203,9 +203,9 @@ jobs:
           python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact artifacts/linux/matched-exact-numpy --candidate-artifact artifacts/windows/matched-exact-numpy --report xgb-cross-platform-exact.json
       - name: Compare isolated sampling variants in one runtime
         run: |
-          python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact artifacts/no-row-sampling/linux/matched-hist-no-row-sampling --candidate-artifact artifacts/no-row-sampling/windows/matched-hist-no-row-sampling --report xgb-sampler-no-row-sampling.json
-          python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact artifacts/no-feature-sampling/linux/matched-hist-no-feature-sampling --candidate-artifact artifacts/no-feature-sampling/windows/matched-hist-no-feature-sampling --report xgb-sampler-no-feature-sampling.json
-          python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact artifacts/no-row-or-feature-sampling/linux/matched-hist-no-row-or-feature-sampling --candidate-artifact artifacts/no-row-or-feature-sampling/windows/matched-hist-no-row-or-feature-sampling --report xgb-sampler-no-row-or-feature-sampling.json
+          python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact artifacts/no-row-sampling/linux --candidate-artifact artifacts/no-row-sampling/windows --report xgb-sampler-no-row-sampling.json
+          python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact artifacts/no-feature-sampling/linux --candidate-artifact artifacts/no-feature-sampling/windows --report xgb-sampler-no-feature-sampling.json
+          python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact artifacts/no-row-or-feature-sampling/linux --candidate-artifact artifacts/no-row-or-feature-sampling/windows --report xgb-sampler-no-row-or-feature-sampling.json
       - name: Upload same-runtime comparison reports
         if: always()
         uses: actions/upload-artifact@v6
