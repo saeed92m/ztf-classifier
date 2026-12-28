@@ -61,37 +61,38 @@
     {
       "id": "E2",
       "status": "PARTIAL_EVIDENCE_CAPTURED",
-      "purpose": "Record compiler, XGBoost build_info, OpenMP runtime, CPU model/flags, SIMD capabilities and BLAS configuration.",
-      "result": "Linux runner: Intel Xeon Platinum 8573C, 2 visible cores/4 threads, AVX-512 feature exposure, GCC 10.3.1 XGBoost build and libgomp/OpenMP. Windows runner: AMD EPYC 9V74, 2 visible cores/4 threads, X86_V3 SIMD exposure, xgboost.dll/OpenMP. The native environments differ and CPU/ISA confounds remain."
+      "purpose": "Record compiler, XGBoost build_info, OpenMP runtime, CPU model/flags, SIMD capabilities and BLAS configuration for every run.",
+      "result": "Native build and runner details were captured. The runners vary by run and do not provide a stable same-host/same-CPU comparison. In run 52269937105, Linux used an Intel Xeon 6975P-C runner and Windows used an Intel Xeon Platinum 8573C runner; NumPy SIMD feature exposure and the XGBoost wheel builds differed. CPU/compiler/OpenMP effects remain possible contributors to the 772-tree residual."
     },
     {
       "id": "E3",
-      "status": "PENDING_CONTROLLED_RUN",
-      "purpose": "Disable row and feature sampling separately, then together, with otherwise matched input, fold assignments, parameters and library versions.",
-      "result": "Workflow matrix added. The next run will compare all three scenarios in a shared Linux XGBoost 3.2.0 process."
+      "status": "COMPLETED_PRIMARY_SAMPLING_EFFECT_CONFIRMED",
+      "purpose": "Disable row and feature sampling separately, then together, with otherwise matched input, fold assignments, base configuration and package versions. Compare all models in one XGBoost runtime.",
+      "result": "Run 52269937105 completed successfully. Baseline hist: 22470/22500 trees differ, 9 label mismatches, max probability delta 0.0931268036365509. No-row sampling only: 22462/22500 trees differ, 5 label mismatches, max delta 0.09362989664077759. No-feature sampling only: 22440/22500 trees differ, 2 label mismatches, max delta 0.08299705386161804. No-row AND no-feature sampling: 772/22500 trees differ (3.4311%), zero label mismatches across 150 validation rows, max probability delta 2.9802322387695312e-8. All six within-platform sampler control jobs were exactly repeatable across their five folds.",
+      "expected_interpretation": "The two sampling mechanisms together explain most of the large structural and prediction divergence. Neither mechanism alone removes the divergence. Residual 772 tree differences remain, so the complete native root cause is not closed."
     },
     {
       "id": "E4",
       "status": "PENDING",
-      "purpose": "Run Windows native and Linux WSL2 training on the same host CPU if a suitably authorized, reproducible WSL2 runner is available.",
-      "result": "The prior attempt to combine this with the matrix made the workflow YAML invalid before jobs were created. That malformed insertion was removed; same-host WSL2 remains a future experiment, not completed evidence."
+      "purpose": "Create a small C++ cross-toolchain probe using the same XGBoost engine types and representative fixed seeds. Record raw engine output, std::bernoulli_distribution row-mask hashes and std::shuffle feature permutations under GCC/libstdc++ and MSVC STL.",
+      "expected_interpretation": "If raw engine outputs match but distribution masks/permutations differ, this directly confirms the standard-library sampling portability mechanism. The probe corroborates the controlled XGBoost training result."
     },
     {
       "id": "E5",
       "status": "PENDING",
-      "purpose": "Build CPU-only XGBoost 3.2.0 from the same upstream source commit on both operating systems with recorded compiler versions and identical CMake options.",
-      "result": "Must first determine whether the sampling controls explain the divergence; avoid unnecessary native builds if the simpler mechanism resolves it."
+      "purpose": "Use the no-row/no-feature sampling configuration as a fixed diagnostic baseline and isolate CPU ISA, compiler/build flags and OpenMP one at a time.",
+      "expected_interpretation": "Determine which native factor accounts for the remaining 772 structurally different trees without changing the frozen v0.2.0 production configuration."
     },
     {
       "id": "E6",
-      "status": "PENDING",
-      "purpose": "Use common CPU instruction baseline and controlled OpenMP settings, changing one factor per run.",
-      "result": "The hosted runners have different CPU vendors and ISA exposure; isolate these only if divergence remains after the sampling controls."
+      "status": "DEFERRED",
+      "purpose": "Test same-host Windows and Linux WSL2 training only if the direct C++ probe and residual no-sampling diagnostics still require a same-physical-CPU comparison.",
+      "expected_interpretation": "Separate CPU model/ISA effects from OS and native-library effects. This experiment is not yet implemented or executed."
     }
   ],
   "acceptance": {
     "operational_policy": "Accepted as the safe operating policy for the frozen v0.2.0 baseline; implementation and enforcement remain to be merged through review.",
-    "root_cause": "OPEN; do not mark resolved until controlled sampling experiments identify or reject the leading hypothesis. Linux canonical policy remains draft until PR review and merge.",
+    "root_cause": "The combined row/feature sampling pathway is strongly supported as the dominant cause of the large platform mismatch. Direct cross-toolchain sequence confirmation and residual native causes remain open.",
     "scientific_baseline": "UNCHANGED"
   },
   "latest_run": {
@@ -224,7 +225,8 @@
   "follow_up_workflow": {
     "purpose": "Matched high-level package comparison, native evidence capture, diagnostic-only sampling controls and same-runtime model comparison.",
     "workflow": "xgboost-matched-environment-diagnostic.yml",
-    "run_after_commit": "pending"
+    "latest_completed_run": 52269937105,
+    "result": "Baseline and all six sampling-control training jobs plus same-runtime comparison completed successfully. Jointly disabling row and feature sampling reduced model divergence to 772/22500 trees, no label mismatches and max probability delta 2.98e-8."
   },
   "source_code_audit": {
     "upstream_repository": "dmlc/xgboost",
@@ -433,60 +435,67 @@
     }
   },
   "validation": {
-    "status": "VERIFIED",
+    "status": "DIAGNOSTIC_CONTROLS_VERIFIED; RESIDUAL_ROOT_CAUSE_OPEN",
     "scientific_gate_affected": false,
     "evidence": [
-      "Workflow run 52265820780: both matched-package training jobs succeeded and repeated training was deterministic within each platform.",
-      "Workflow run 52267676790: same-runtime comparison succeeded and confirmed the independent models are different.",
-      "XGBoost v3.2.0 source review identified standard-library row and feature sampling functions.",
-      "Diagnostic-only override unit tests and repository Format Check and Lint completed successfully.",
-      "No frozen v0.2.0 artifact, feature schema, class order, fold assignment, threshold, or scientific gate was changed."
+      "Workflow run 52265820780: matched-package Linux and Windows training jobs succeeded and were internally repeatable.",
+      "Workflow run 52267676790: same-runtime comparison confirmed that independently trained baseline models differ.",
+      "Workflow run 52269937105: all baseline jobs, six sampler control jobs and same-runtime comparisons passed.",
+      "All six within-platform sampler control jobs had zero repeat tree differences, identical model hashes and zero repeat probability deltas.",
+      "Jointly disabling row and feature sampling reduced cross-platform tree differences to 772/22500; all 150 validation labels matched and maximum probability delta was 2.98e-8.",
+      "XGBoost v3.2.0 source review identified std::bernoulli_distribution in CPU row sampling and std::shuffle in CPU feature sampling.",
+      "Diagnostic-only override tests, Format Check and Lint passed on the recorded PR head.",
+      "No frozen v0.2.0 artifact, feature schema, class order, fold assignment, threshold or scientific acceptance gate was changed."
     ],
-    "blocker": "Sampling-control experiments have not yet completed; the standard-library RNG hypothesis remains unproven."
+    "blocker": "772/22500 trees still differ under the combined no-row/no-feature diagnostic. Direct cross-toolchain sampling sequence evidence and one-factor isolation of CPU/SIMD, compiler and OpenMP effects are still required before full root-cause closure."
   },
   "failure_analysis": {
-    "status": "SUPPORTED",
+    "status": "PRIMARY_MECHANISM_STRONGLY_SUPPORTED; RESIDUAL_OPEN",
     "root_causes": [
       "High-level Python and numerical package version differences are not sufficient to explain model divergence.",
       "The divergence remains when both independently trained models are evaluated within one XGBoost runtime.",
-      "Linux and Windows use different native XGBoost binaries, standard-library implementations, CPU vendors and SIMD exposure.",
-      "XGBoost v3.2.0 uses implementation-specified standard-library distributions and shuffle algorithms for row and feature sampling."
+      "The dominant large divergence is strongly associated with the combined row and feature sampling pathway: disabling either alone leaves almost all tree differences, while disabling both reduces the difference to 3.4311% and removes validation label mismatches.",
+      "XGBoost v3.2.0 uses std::bernoulli_distribution for CPU row sampling and std::shuffle for CPU feature sampling. Their implementation-specific behavior makes cross-standard-library sequence differences a plausible mechanism."
     ],
     "unresolved": [
-      "Whether row sampling alone explains the mismatch.",
-      "Whether feature sampling alone explains the mismatch.",
-      "Whether both sampling mechanisms together explain the mismatch.",
-      "Whether additional compiler, SIMD, OpenMP or native numerical differences remain after sampling is disabled."
+      "Direct confirmation that the XGBoost runtime's actual per-fold row masks and feature permutations differ across libstdc++ and MSVC STL.",
+      "Why 772/22500 trees remain structurally different when both sampling mechanisms are disabled.",
+      "Whether the residual is due to compiler/floating-point code generation, CPU/SIMD, OpenMP or other native build/runtime differences."
     ]
   },
   "knowledge_extraction": {
     "status": "SUPPORTED",
     "findings": [
-      "A fixed seed does not guarantee bit-identical output from standard-library distributions or std::shuffle across different standard-library implementations.",
-      "XGBoost v3.2.0 uses std::bernoulli_distribution for CPU row sampling and std::shuffle for CPU feature sampling.",
-      "The frozen diagnostic config uses subsample=0.85 and colsample_bytree=0.85; both mechanisms are active.",
-      "The standard-library sampling hypothesis requires controlled empirical confirmation before it can be called the root cause.",
+      "A fixed seed does not guarantee bit-identical output from implementation-specified standard-library distributions or shuffle algorithms across different C++ standard-library implementations.",
+      "XGBoost v3.2.0 CPU histogram row sampling calls std::bernoulli_distribution.",
+      "XGBoost v3.2.0 CPU feature sampling calls std::shuffle when a colsample parameter is below 1.",
+      "Disabling row or feature sampling alone does not remove the large cross-platform divergence; disabling both reduces it to 772/22500 trees and removes all validation label disagreements in this diagnostic.",
+      "The combined sampling pathway is strongly supported as the dominant cause, but a direct C++ cross-toolchain probe is still pending.",
+      "Residual floating-point/CPU/native-library differences remain under the no-sampling diagnostic.",
       "Linux is the proposed canonical training environment; Windows should consume the same immutable artifact for inference."
     ]
   },
   "regression": {
-    "status": "NOT_VERIFIED",
+    "status": "DIAGNOSTIC_REGRESSION_CONTROLS_VERIFIED; ROOT_CAUSE_REGRESSION_NOT_CLOSED",
     "open_blockers": [
-      "Complete and inspect the six Linux/Windows sampling-control jobs and same-runtime comparisons.",
-      "If differences remain with both sampling mechanisms disabled, isolate compiler, CPU/SIMD and OpenMP effects in separate experiments.",
+      "Complete a direct GCC/libstdc++ versus MSVC STL probe with identical random-engine seeds and compare raw engine output, Bernoulli row masks and feature permutations.",
+      "Isolate CPU/SIMD, compiler and OpenMP effects for the residual 772 tree differences, one factor per experiment.",
       "Enforce Linux canonical training policy only after review and merge; this draft PR does not change main."
     ],
     "evidence": [
-      "Diagnostic-only override tests cover baseline parameter immutability and invalid override rejection.",
-      "Format Check and Lint passed on the current PR head."
+      "Diagnostic-only override tests protect the frozen ModelConfig and reject invalid overrides.",
+      "All six sampling-control workflow jobs were successful and internally exactly repeatable.",
+      "Same-runtime comparisons verified the impact of all three sampling-control scenarios.",
+      "No production baseline parameters or artifacts were modified."
     ]
   },
   "decision": "REVISE",
   "knowledge_carried_forward": [
     "Never equate a fixed seed with cross-platform identical stochastic sampling when standard-library distributions or shuffle algorithms are used.",
-    "Preserve the exact baseline parameters while changing one diagnostic factor at a time.",
-    "Compare independently trained models in one inference runtime to separate training and inference differences.",
-    "Do not declare root cause resolved until a controlled experiment removes or reproduces the discrepancy.",
-    "Keep Linux as a draft canonical training policy and preserve the frozen v0.2.0 artifact and strict scientific gates."
+    "Disabling either row or feature sampling alone is insufficient to remove the large divergence; disabling both reduces the mismatch dramatically.",
+    "Keep exact input, feature, class, fold and validation hashes in every comparison.",
+    "Use one canonical Linux training environment and verify the same immutable artifact on Windows; keep this policy unmerged until review.",
+    "Do not declare the native root cause fully closed while 772 tree structures still differ in the no-sampling diagnostic.",
+    "Preserve the frozen v0.2.0 artifact, production parameters and strict scientific gates."
   ]
 }
