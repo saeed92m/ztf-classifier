@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import urllib.request
@@ -178,12 +179,23 @@ def set_all_values_out_of_range(line: str) -> str:
 def set_nonempty_values_out_of_range(line: str) -> str:
     # Linear-tree serialization can contain empty leaf_features entries for
     # leaves that do not carry a fitted linear term. Preserve those valid empty
-    # entries and corrupt only populated entries. Require at least one target.
+    # entries. More importantly, preserve every original whitespace byte:
+    # tree_sizes stores serialized byte offsets, so split()/join() would shift
+    # the following fields and trigger an unrelated parser error.
     key, raw_values = line.split("=", 1)
-    values = raw_values.split()
-    if not values:
+    matches = list(re.finditer(r"\\S+", raw_values))
+    if not matches:
         return line
-    return key + "=" + " ".join(invalid_same_width(value) for value in values)
+    mutated = re.sub(
+        r"\\S+",
+        lambda match: invalid_same_width(match.group(0)),
+        raw_values,
+    )
+    require(
+        len(mutated) == len(raw_values),
+        "Linear leaf mutation changed serialized byte length",
+    )
+    return key + "=" + mutated
 
 
 def set_first_value(line: str, value: str) -> str:
