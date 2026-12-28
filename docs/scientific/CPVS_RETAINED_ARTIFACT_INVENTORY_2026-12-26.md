@@ -95,3 +95,42 @@ The primary published-membership source remains VizieR Table 4. Its rights terms
 7. Identify a reproducible root cause before changing code or methodology.
 
 No scientific resolution is claimed.
+
+
+## Additional primary-source schema lead — 2026-12-28
+
+A read-only review of the official VizieR table descriptions identified a possible narrower crosswalk acquisition:
+
+- VizieR `J/ApJS/249/18/table2` lists `ID` as the ZTF variable-catalog identifier and `Seq` as the internal source identifier. It contains 781,602 records.
+- VizieR `J/ApJ/932/118/table4` lists `ZTF` as the ZTF identifier and `ID` as a catalogue internal identifier. It contains 730,184 records.
+
+This suggests that retrieving only `table2(ID, Seq)` and `table4(ZTF, ID)` may be sufficient to reconstruct and verify the object-name-to-parent-ID crosswalk. It could avoid downloading the full parent archive or any raw photometry.
+
+**Do not assume `table4.ID == table2.Seq`.** The retained `membership_audit.json` explicitly records that the historical comparison used normalized ZTF names mapped through a parent name-to-Seq crosswalk, and that Table4.ID was not used as the join key. The similar field descriptions are not proof that the numeric identifiers are identical. Exact row-level comparison is required before accepting a direct ID join.
+
+### Rights and acquisition boundary
+
+The CDS General Terms and Conditions of Use, updated 2026-01-07, state that public downloads do not require registration, but users must comply with the licence specific to each dataset. The same terms state that public-information datasets are distributed under an open licence, ODbL or CC-BY, while a contributor-specific licence governs where one is supplied. The retrieved `J/ApJ/932/118` ReadMe refers users to CDS usage; the retrieved catalogue record did not expose a populated dataset licence value.
+
+Therefore:
+- No new Table2/Table4 rows were downloaded for this update.
+- Internal scientific-audit use must retain DOI, CDS/VizieR attribution, query, retrieval time, source version, byte count and hashes.
+- Commercial reuse, training use in a distributed product, and redistribution remain unapproved until the dataset-specific licence is confirmed with CDS.
+- Do not acquire the full photometry archive for this investigation.
+
+### Next bounded acquisition, after rights review
+
+1. Request written clarification from CDS for the dataset-specific licence and whether internal commercial-R&D analysis is permitted.
+2. If permitted, retrieve only `table2(ID, Seq)` and `table4(ZTF, ID)`, with a documented response-size limit and immutable source hashes.
+3. Check uniqueness, nulls, numeric ranges and key consistency. Compare both possible joins: `table4.ID` to `table2.Seq`, and normalized `table4.ZTF` to `table2.ID`.
+4. Reconcile all 730,184 reference rows and all 741,786 candidates against the retained parent Seq set. Record all duplicates, unmatched names, ID disagreements, false positives and false negatives.
+5. Only after the join is independently verified, run the predeclared 100-object diagnostic and fixed 1,000-object sample from the full parent population.
+
+Sources:
+- [VizieR J/ApJS/249/18/table2](https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=J%2FApJS%2F249%2F18%2Ftable2)
+- [VizieR ReadMe J/ApJ/932/118](https://cdsarc.cds.unistra.fr/viz-bin/ReadMe/J/ApJ/932/118?format=html&tex=true)
+- [CDS General Terms and Conditions of Use](https://cds.unistra.fr/legals/)
+- [Chen et al. 2020, DOI 10.3847/1538-4365/ab9cae](https://doi.org/10.3847/1538-4365/ab9cae)
+- [Chan et al. 2022, DOI 10.3847/1538-4357/ac69d4](https://doi.org/10.3847/1538-4357/ac69d4)
+
+No scientific resolution is claimed. No selector, threshold, model, feature, taxonomy, or v0.2.0 baseline has changed.
