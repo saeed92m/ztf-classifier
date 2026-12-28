@@ -175,6 +175,17 @@ def set_all_values_out_of_range(line: str) -> str:
     return key + "=" + " ".join(invalid_same_width(value) for value in values)
 
 
+def set_nonempty_values_out_of_range(line: str) -> str:
+    # Linear-tree serialization can contain empty leaf_features entries for
+    # leaves that do not carry a fitted linear term. Preserve those valid empty
+    # entries and corrupt only populated entries. Require at least one target.
+    key, raw_values = line.split("=", 1)
+    values = raw_values.split()
+    if not values:
+        return line
+    return key + "=" + " ".join(invalid_same_width(value) for value in values)
+
+
 def set_first_value(line: str, value: str) -> str:
     key, raw_values = line.split("=", 1)
     values = raw_values.split()
@@ -271,10 +282,15 @@ verify_both_model_load_paths(
 )
 
 # Linear-tree feature indices are also consumed as array indices at prediction.
+linear_feature_lines = [
+    line for line in linear_text.splitlines()
+    if line.startswith("leaf_features=") and line.partition("=")[2].split()
+]
+require(bool(linear_feature_lines), "Linear-tree fixture has no populated leaf_features entry")
 bad_linear_features = replace_model_line(
     linear_text,
     "leaf_features=",
-    set_all_values_out_of_range,
+    set_nonempty_values_out_of_range,
 )
 verify_both_model_load_paths(
     "out-of-range linear leaf feature",
