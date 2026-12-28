@@ -175,6 +175,14 @@ def set_all_values_out_of_range(line: str) -> str:
     return key + "=" + " ".join(invalid_same_width(value) for value in values)
 
 
+def set_first_value(line: str, value: str) -> str:
+    key, raw_values = line.split("=", 1)
+    values = raw_values.split()
+    require(bool(values), f"Expected values in {key}")
+    values[0] = value
+    return key + "=" + " ".join(values)
+
+
 def set_first_value_out_of_range(line: str) -> str:
     key, raw_values = line.split("=", 1)
     values = raw_values.split()
