@@ -1,0 +1,62 @@
+name: XGBoost matched high-level environment diagnostic
+
+on:
+  push:
+    branches: [diagnostic/xgboost-controlled-environment-20261228]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: xgboost-matched-env-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  train:
+    name: Train with matched Python, NumPy, Pandas and PyArrow on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            lock: requirements.lock
+          - os: windows-latest
+            lock: requirements-windows-desktop.lock
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11.9"
+          cache: pip
+          cache-dependency-path: ${{ matrix.lock }}
+      - name: Install platform lock
+        run: |
+          python -m pip install -r ${{ matrix.lock }}
+          python -m pip install -e . --no-deps
+      - name: Align high-level numeric and data packages
+        run: |
+          python -m pip install numpy==2.4.6 pandas==2.3.3 pyarrow==26.0.1
+      - name: Capture environment and native build metadata
+        run: |
+          python -c "import json,platform,sys,numpy,pandas,pyarrow,xgboost; print(json.dumps({'python':sys.version,'platform':platform.platform(),'machine':platform.machine(),'processor':platform.processor(),'numpy':numpy.__version__,'pandas':pandas.__version__,'pyarrow':pyarrow.__version__,'xgboost':xgboost.__version__,'xgboost_build_info':xgboost.build_info()},indent=2,default=str))"
+          python -m pip freeze
+          python -c "import numpy; numpy.show_config()"
+      - name: Train canonical-method NumPy diagnostic and repeat it
+        run: |
+          python scripts/diagnose_xgboost_serialized_inference.py export --tree-method hist --input-adapter numpy --repeat-training --output matched-hist-numpy
+      - name: Train exact-method NumPy diagnostic and repeat it
+        run: |
+          python scripts/diagnose_xgboost_serialized_inference.py export --tree-method exact --input-adapter numpy --repeat-training --output matched-exact-numpy
+      - name: Upload models and environment evidence
+        uses: actions/upload-artifact@v6
+        with:
+          name: xgb-matched-env-${{ matrix.os }}-${{ github.run_id }}
+          path: |
+            matched-hist-numpy/
+            matched-exact-numpy/
+          if-no-files-found: error
+          retention-days: 30
