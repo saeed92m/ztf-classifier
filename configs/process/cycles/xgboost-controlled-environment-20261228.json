@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "stage_id": "xgboost-controlled-environment-20261228",
   "status": "SAMPLING_DISTRIBUTION_HYPOTHESIS_UNDER_CONTROLLED_TEST",
   "objective": "Isolate the native cause of independent Linux/Windows XGBoost training differences while adopting Linux as the canonical v0.2.0 training environment and preserving strict frozen-baseline gates.",
@@ -288,5 +288,147 @@
       }
     ],
     "safety": "Overrides are permitted only through the diagnostic script. They do not mutate ModelConfig, the frozen baseline, or production artifacts."
-  }
+  },
+  "previous_knowledge_consumed": [
+    {
+      "source": "PR #449 / workflow run 51756155661",
+      "status": "VERIFIED",
+      "detail": "Linux and Windows each reproduced their own XGBoost training models exactly; independent cross-platform training produced different model dumps for hist and exact."
+    },
+    {
+      "source": "PR #458 / workflow run 52265820780",
+      "status": "VERIFIED",
+      "detail": "Python 3.11.9, NumPy 2.4.6, Pandas 2.3.3, PyArrow 26.0.1 and XGBoost 3.2.0 were aligned. Input, target, folds and validation matrices matched; independent training still differed."
+    },
+    {
+      "source": "PR #458 / workflow run 52267676790",
+      "status": "VERIFIED",
+      "detail": "Loading both OS-trained model artifacts into one Linux XGBoost runtime retained the same prediction differences. The discrepancy is present in the model artifacts."
+    },
+    {
+      "source": "XGBoost upstream source v3.2.0",
+      "status": "VERIFIED",
+      "detail": "CPU row sampling uses std::bernoulli_distribution and CPU column sampling uses std::shuffle. Both are standard-library algorithms whose deterministic output is not guaranteed to match between different standard-library implementations."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "production_baseline": "v0.2.0",
+    "tree_method": "hist",
+    "frozen_feature_count": 42,
+    "class_count": 15,
+    "benchmark_objects": 150,
+    "random_state": 42,
+    "xgboost_parameters": {
+      "subsample": 0.85,
+      "colsample_bytree": 0.85,
+      "n_jobs": 4
+    },
+    "canonical_training_policy": "Linux proposed; not yet merged or enforced in main.",
+    "main_branch_unchanged": true,
+    "production_model_unchanged": true
+  },
+  "expected_improvement": [
+    "Reproduce and quantify the native cross-platform XGBoost training difference with identical inputs and parameters.",
+    "Determine whether standard-library row and feature sampling explains the model divergence by disabling each mechanism separately and together in diagnostic-only runs.",
+    "Preserve exact model, data, feature, fold and validation hashes for every comparison.",
+    "Keep the frozen v0.2.0 model and scientific acceptance criteria unchanged.",
+    "Use one canonical Linux training environment and verify the same immutable artifact on Windows."
+  ],
+  "measurement": {
+    "metrics": {
+      "reproducibility": {
+        "before": "Each OS was internally repeatable, but independent Linux and Windows training did not match.",
+        "after": "Same-runtime comparison confirmed cross-platform model differences in all five folds for hist and exact."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "This engineering diagnostic does not establish independent astronomical model validity or pass Preview 6 scientific acceptance."
+      },
+      "regression_protection_count": {
+        "before": 0,
+        "after": 5,
+        "unit": "diagnostic scenarios/checks added or recorded: baseline, same-runtime comparison, row-sampling disabled, feature-sampling disabled, both sampling mechanisms disabled"
+      },
+      "runtime": {
+        "status": "NOT_MEASURED",
+        "reason": "No performance optimization or timing claim is part of this investigation."
+      }
+    },
+    "baseline_comparison": {
+      "hist": {
+        "different_trees": 22470,
+        "total_trees": 22500,
+        "label_mismatch_rows": 9,
+        "max_absolute_probability_delta": 0.0931268036365509
+      },
+      "exact": {
+        "different_trees": 22458,
+        "total_trees": 22500,
+        "label_mismatch_rows": 3,
+        "max_absolute_probability_delta": 0.07943344116210938
+      }
+    },
+    "sampling_control_runs": {
+      "status": "PENDING",
+      "workflow_run": 52269247531
+    }
+  },
+  "validation": {
+    "status": "VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "Workflow run 52265820780: both matched-package training jobs succeeded and repeated training was deterministic within each platform.",
+      "Workflow run 52267676790: same-runtime comparison succeeded and confirmed the independent models are different.",
+      "XGBoost v3.2.0 source review identified standard-library row and feature sampling functions.",
+      "Diagnostic-only override unit tests and repository Format Check and Lint completed successfully.",
+      "No frozen v0.2.0 artifact, feature schema, class order, fold assignment, threshold, or scientific gate was changed."
+    ],
+    "blocker": "Sampling-control experiments have not yet completed; the standard-library RNG hypothesis remains unproven."
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "High-level Python and numerical package version differences are not sufficient to explain model divergence.",
+      "The divergence remains when both independently trained models are evaluated within one XGBoost runtime.",
+      "Linux and Windows use different native XGBoost binaries, standard-library implementations, CPU vendors and SIMD exposure.",
+      "XGBoost v3.2.0 uses implementation-specified standard-library distributions and shuffle algorithms for row and feature sampling."
+    ],
+    "unresolved": [
+      "Whether row sampling alone explains the mismatch.",
+      "Whether feature sampling alone explains the mismatch.",
+      "Whether both sampling mechanisms together explain the mismatch.",
+      "Whether additional compiler, SIMD, OpenMP or native numerical differences remain after sampling is disabled."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "A fixed seed does not guarantee bit-identical output from standard-library distributions or std::shuffle across different standard-library implementations.",
+      "XGBoost v3.2.0 uses std::bernoulli_distribution for CPU row sampling and std::shuffle for CPU feature sampling.",
+      "The frozen diagnostic config uses subsample=0.85 and colsample_bytree=0.85; both mechanisms are active.",
+      "The standard-library sampling hypothesis requires controlled empirical confirmation before it can be called the root cause.",
+      "Linux is the proposed canonical training environment; Windows should consume the same immutable artifact for inference."
+    ]
+  },
+  "regression": {
+    "status": "NOT_VERIFIED",
+    "open_blockers": [
+      "Complete and inspect the six Linux/Windows sampling-control jobs and same-runtime comparisons.",
+      "If differences remain with both sampling mechanisms disabled, isolate compiler, CPU/SIMD and OpenMP effects in separate experiments.",
+      "Enforce Linux canonical training policy only after review and merge; this draft PR does not change main."
+    ],
+    "evidence": [
+      "Diagnostic-only override tests cover baseline parameter immutability and invalid override rejection.",
+      "Format Check and Lint passed on the current PR head."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Never equate a fixed seed with cross-platform identical stochastic sampling when standard-library distributions or shuffle algorithms are used.",
+    "Preserve the exact baseline parameters while changing one diagnostic factor at a time.",
+    "Compare independently trained models in one inference runtime to separate training and inference differences.",
+    "Do not declare root cause resolved until a controlled experiment removes or reproduces the discrepancy.",
+    "Keep Linux as a draft canonical training policy and preserve the frozen v0.2.0 artifact and strict scientific gates."
+  ]
 }
