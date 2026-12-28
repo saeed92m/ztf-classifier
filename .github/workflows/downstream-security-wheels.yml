@@ -305,9 +305,9 @@ jobs:
       - name: Publish immutable prerelease with wheel assets
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ztf-security-deps-\${{ github.sha }}
-          target_commitish: \${{ github.sha }}
-          name: ZTF security dependency candidates \${{ github.sha }}
+          tag_name: ztf-security-deps-${{ github.sha }}
+          target_commitish: ${{ github.sha }}
+          name: ZTF security dependency candidates ${{ github.sha }}
           prerelease: true
           draft: false
           generate_release_notes: false
