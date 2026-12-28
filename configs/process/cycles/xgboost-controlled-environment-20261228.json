@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "stage_id": "xgboost-controlled-environment-20261228",
-  "status": "SAME_RUNTIME_CONFIRMED_MODEL_DIVERGENCE_ROOT_CAUSE_OPEN",
+  "status": "SAMPLING_DISTRIBUTION_HYPOTHESIS_UNDER_CONTROLLED_TEST",
   "objective": "Isolate the native cause of independent Linux/Windows XGBoost training differences while adopting Linux as the canonical v0.2.0 training environment and preserving strict frozen-baseline gates.",
   "verified_prior_evidence": {
     "source_pr": 449,
@@ -40,50 +40,56 @@
   "root_cause_status": {
     "category": "Platform-specific native training execution/build is currently supported by evidence.",
     "single_component": "NOT_IDENTIFIED",
+    "leading_hypothesis": "C++ standard-library sampling algorithms (std::bernoulli_distribution and std::shuffle) differ across libstdc++ and MSVC STL, affecting row/feature subsets under baseline subsample=0.85 and colsample_bytree=0.85.",
     "unresolved_hypotheses": [
       "Compiler and floating-point code generation",
       "CPU/SIMD dispatch and instruction-set differences",
       "OpenMP runtime and scheduling/reduction behavior",
       "Native XGBoost numerical implementation or platform-specific dependencies"
-    ]
+    ],
+    "status": "OPEN_UNTIL_CONTROL_EXPERIMENTS_COMPLETE"
   },
   "next_experiments": [
     {
       "id": "E1",
       "status": "COMPLETED_DIFFERENCE_PERSISTS",
       "purpose": "Control Python, NumPy, Pandas and PyArrow versions across operating systems while keeping each platform's native XGBoost binary.",
-      "result": "The matched environment still produced different model hashes in all 5 folds for both hist and exact. 22,470/22,500 hist trees and 22,458/22,500 exact trees differed.",
-      "expected_interpretation": "Confirmed: these high-level package-version differences are not sufficient to explain the mismatch."
+      "result": "The matched environment still produced different model hashes in all 5 folds for both hist and exact. 22,470/22,500 hist trees and 22,458/22,500 exact trees differed."
     },
     {
       "id": "E2",
       "status": "PARTIAL_EVIDENCE_CAPTURED",
-      "purpose": "Record compiler, XGBoost build_info, OpenMP runtime, CPU model/flags, SIMD capabilities and BLAS configuration for every run.",
-      "result": "Detailed runner and native build evidence was captured. Linux runner: Intel Xeon Platinum 8573C, 2 visible cores/4 threads, AVX-512 feature exposure, GCC 10.3.1 XGBoost build, libgomp/OpenMP. Windows runner: AMD EPYC 9V74, 2 visible cores/4 threads, X86_V3 SIMD exposure, xgboost.dll/MSVC-based distribution, OpenMP. XGBoost build_info does not expose the exact Windows compiler version. These are multiple simultaneous native differences, not a single isolated cause.",
-      "expected_interpretation": "Correlate the mismatch with native build/runtime facts; correlation alone is not root-cause proof."
+      "purpose": "Record compiler, XGBoost build_info, OpenMP runtime, CPU model/flags, SIMD capabilities and BLAS configuration.",
+      "result": "Linux runner: Intel Xeon Platinum 8573C, 2 visible cores/4 threads, AVX-512 feature exposure, GCC 10.3.1 XGBoost build and libgomp/OpenMP. Windows runner: AMD EPYC 9V74, 2 visible cores/4 threads, X86_V3 SIMD exposure, xgboost.dll/OpenMP. The native environments differ and CPU/ISA confounds remain."
     },
     {
       "id": "E3",
-      "status": "PENDING",
-      "purpose": "Run Windows native and Linux WSL2 training on the same Windows host/physical CPU, with one shared fixture and matched package versions, to remove the different Intel-vs-AMD runner hardware confound.",
-      "expected_interpretation": "If the divergence persists on the same host CPU, CPU vendor/model differences are not sufficient to explain it; OS, native binary, compiler and OpenMP remain. If it shrinks materially, hardware/ISA becomes a strong causal candidate, subject to repeated confirmation."
+      "status": "PENDING_CONTROLLED_RUN",
+      "purpose": "Disable row and feature sampling separately, then together, with otherwise matched input, fold assignments, parameters and library versions.",
+      "result": "Workflow matrix added. The next run will compare all three scenarios in a shared Linux XGBoost 3.2.0 process."
     },
     {
       "id": "E4",
       "status": "PENDING",
-      "purpose": "Build CPU-only XGBoost 3.2.0 from the same upstream source commit on both operating systems with recorded compiler versions and identical CMake options, avoiding CUDA/NCCL feature differences.",
-      "expected_interpretation": "Separate differences caused by prebuilt wheel configuration/native dependencies from differences inherent to platform toolchains."
+      "purpose": "Run Windows native and Linux WSL2 training on the same host CPU if a suitably authorized, reproducible WSL2 runner is available.",
+      "result": "The prior attempt to combine this with the matrix made the workflow YAML invalid before jobs were created. That malformed insertion was removed; same-host WSL2 remains a future experiment, not completed evidence."
     },
     {
       "id": "E5",
       "status": "PENDING",
-      "purpose": "Run one-factor controls for common CPU ISA baseline and OpenMP scheduling/thread settings; retain frozen n_jobs=4 as the baseline and isolate non-production diagnostic variants.",
-      "expected_interpretation": "Determine whether CPU dispatch or OpenMP behavior changes the trained model; any diagnostic variant must not silently change the production baseline."
+      "purpose": "Build CPU-only XGBoost 3.2.0 from the same upstream source commit on both operating systems with recorded compiler versions and identical CMake options.",
+      "result": "Must first determine whether the sampling controls explain the divergence; avoid unnecessary native builds if the simpler mechanism resolves it."
+    },
+    {
+      "id": "E6",
+      "status": "PENDING",
+      "purpose": "Use common CPU instruction baseline and controlled OpenMP settings, changing one factor per run.",
+      "result": "The hosted runners have different CPU vendors and ISA exposure; isolate these only if divergence remains after the sampling controls."
     }
   ],
   "acceptance": {
     "operational_policy": "Accepted as the safe operating policy for the frozen v0.2.0 baseline; implementation and enforcement remain to be merged through review.",
-    "root_cause": "OPEN; do not mark resolved until a one-factor controlled experiment reproduces and removes the discrepancy.",
+    "root_cause": "OPEN; do not mark resolved until controlled sampling experiments identify or reject the leading hypothesis. Linux canonical policy remains draft until PR review and merge.",
     "scientific_baseline": "UNCHANGED"
   },
   "latest_run": {
@@ -190,12 +196,97 @@
         "sha256": "01e4de6b9f17b6765eaeecb3018fcbfb5c3467f040e317cb44e5c2a12f4898e6"
       }
     },
-    "same_runtime_comparison": "Completed successfully in run 52267676790. Both methods retain cross-platform prediction differences when evaluated in the same Linux XGBoost 3.2.0 runtime. Training divergence is confirmed; native root cause remains open."
+    "same_runtime_comparison": {
+      "workflow_run": 52267676790,
+      "result": "SUCCESS",
+      "runtime": "Ubuntu 24.04 / Python 3.11.9 / XGBoost 3.2.0 single process",
+      "finding": "Independent Linux-trained and Windows-trained models continue to produce different probabilities and labels when loaded and evaluated by one XGBoost runtime. Training divergence is confirmed; inference-runtime differences alone do not explain it.",
+      "metrics": {
+        "hist": {
+          "different_trees": 22470,
+          "total_trees": 22500,
+          "label_mismatch_rows": 9,
+          "max_absolute_probability_delta": 0.0931268036365509
+        },
+        "exact": {
+          "different_trees": 22458,
+          "total_trees": 22500,
+          "label_mismatch_rows": 3,
+          "max_absolute_probability_delta": 0.07943344116210938
+        }
+      },
+      "artifact_id": 18039795105,
+      "artifact_sha256": "01e4de6b9f17b6765eaeecb3018fcbfb5c3467f040e317cb44e5c2a12f4898e6"
+    }
   },
   "follow_up_workflow": {
-    "purpose": "Compare independently trained Linux and Windows models in one XGBoost runtime. This avoids using platform-local prediction results as the only evidence for training divergence.",
+    "purpose": "Matched high-level package comparison, native evidence capture, diagnostic-only sampling controls and same-runtime model comparison.",
     "workflow": "xgboost-matched-environment-diagnostic.yml",
-    "run_after_commit": "52267676790 (success)",
-    "result": "Both training jobs and the common-runtime comparison job completed successfully. The reports show that prediction differences persist after loading both platform-trained models into one Linux XGBoost 3.2.0 runtime."
+    "run_after_commit": "pending"
+  },
+  "source_code_audit": {
+    "upstream_repository": "dmlc/xgboost",
+    "upstream_tag": "v3.2.0",
+    "reviewed_files": [
+      {
+        "path": "src/tree/hist/sampler.cc",
+        "finding": "CPU UniformSample uses std::bernoulli_distribution with the configured subsample probability."
+      },
+      {
+        "path": "src/tree/updater_colmaker.cc",
+        "finding": "The exact updater also uses std::bernoulli_distribution for row subsampling."
+      },
+      {
+        "path": "src/common/random.h",
+        "finding": "XGBoost defines its default RandomEngine as std::mt19937; ColumnSampler owns a GlobalRandomEngine."
+      },
+      {
+        "path": "src/common/random.cc",
+        "finding": "When colsample is below 1.0, CPU ColumnSampler copies the feature list, applies std::shuffle with its RNG, then truncates the selected features."
+      }
+    ],
+    "baseline_parameters": {
+      "subsample": 0.85,
+      "colsample_bytree": 0.85,
+      "tree_method": "hist"
+    },
+    "portability_mechanism": "C++ standard-library distribution and shuffle algorithms are implementation-specified. The same underlying random engine and seed do not guarantee identical samples/permutations across libstdc++ and MSVC STL. This is a plausible, source-supported mechanism for the observed platform divergence.",
+    "evidence_classification": "STRONG_HYPOTHESIS_NOT_YET_PROVEN",
+    "source_references": [
+      "https://github.com/dmlc/xgboost/blob/v3.2.0/src/tree/hist/sampler.cc",
+      "https://github.com/dmlc/xgboost/blob/v3.2.0/src/tree/updater_colmaker.cc",
+      "https://github.com/dmlc/xgboost/blob/v3.2.0/src/common/random.h",
+      "https://github.com/dmlc/xgboost/blob/v3.2.0/src/common/random.cc",
+      "https://en.cppreference.com/w/cpp/algorithm/shuffle",
+      "https://en.cppreference.com/w/cpp/numeric/random/bernoulli_distribution",
+      "https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2020/p2059r0.pdf"
+    ],
+    "control_experiments_added": [
+      {
+        "id": "S1_NO_ROW_SAMPLING",
+        "parameters": {
+          "subsample": 1,
+          "colsample_bytree": 0.85
+        },
+        "interpretation": "Tests whether row-sample distribution differences explain the divergence while retaining feature sampling."
+      },
+      {
+        "id": "S2_NO_FEATURE_SAMPLING",
+        "parameters": {
+          "subsample": 0.85,
+          "colsample_bytree": 1
+        },
+        "interpretation": "Tests whether std::shuffle feature selection explains the divergence while retaining row sampling."
+      },
+      {
+        "id": "S3_NO_ROW_OR_FEATURE_SAMPLING",
+        "parameters": {
+          "subsample": 1,
+          "colsample_bytree": 1
+        },
+        "interpretation": "Tests whether the two standard-library sampling mechanisms together explain the divergence."
+      }
+    ],
+    "safety": "Overrides are permitted only through the diagnostic script. They do not mutate ModelConfig, the frozen baseline, or production artifacts."
   }
 }
