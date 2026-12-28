@@ -183,11 +183,11 @@ def set_nonempty_values_out_of_range(line: str) -> str:
     # tree_sizes stores serialized byte offsets, so split()/join() would shift
     # the following fields and trigger an unrelated parser error.
     key, raw_values = line.split("=", 1)
-    matches = list(re.finditer(r"\\S+", raw_values))
+    matches = list(re.finditer(r"\S+", raw_values))
     if not matches:
         return line
     mutated = re.sub(
-        r"\\S+",
+        r"\S+",
         lambda match: invalid_same_width(match.group(0)),
         raw_values,
     )
