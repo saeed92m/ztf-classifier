@@ -1,5 +1,16 @@
 # ZTF Classifier — Roadmap
 
+## Current roadmap correction — 2026-12-26
+
+The dated [Preview 6 Roadmap](PLATFORM_EXPANSION_ROADMAP_2026-12-26.md) is the current dependency-ordered roadmap. This file is retained as a historical roadmap snapshot pending a full versioned replacement.
+
+**CPVS P0 workstream:** the 2026-12-13 scope lock keeps CPVS outside Preview 6 WKS acceptance. The current 2026-12-26 Project Owner directive makes the 11,602-object membership discrepancy an active P0 scientific-validation workstream separate from WKS. Issue #170 is open. Root cause remains NOT PROVEN; counts remain NOT REVERIFIED. First action: inventory and hash retained artifacts, then verify the complete parent Table 2 crosswalk and published VizieR Table 4 membership list. Do not change selectors or v0.2.0.
+
+See [Issue #170](https://github.com/saeed92m/ztf-classifier/issues/170) and the [Documentation Consistency Audit](../DOCUMENTATION_CONSISTENCY_AUDIT_2026-12-26.md).
+
+---
+
+
 **Revision date:** 2026-11-29  
 **Roadmap status:** Current active plan plus explicitly deferred strategic direction  
 **Controlling delivery tracker:** Issue #158

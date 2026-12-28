@@ -1,5 +1,24 @@
 # ZTF Classifier — Project Status & Execution Ledger
 
+## Current project status addendum — 2026-12-26
+
+- Current main revision reviewed: `8ff7798431e4d81caf2492b8e8e0f9e2796fcf7a`.
+- Preview 5 remains the latest published desktop pre-release. Preview 6 is NOT PUBLISHED and remains NO-GO for stable release and Park acceptance.
+- The full Park worksheet AP-02-140503 remains the acceptance source. WKS-01–WKS-15 are traceability aliases; WKS-14 is documentary only.
+- WKS-02 and WKS-05 remain BLOCKED. WKS-06–08 and WKS-10 remain NOT VERIFIED. WKS-01, 03, 04, 09 and 11–15 remain PARTIAL unless exact-release evidence changes that status.
+- DR24 bounded evidence: run 51441521022 / artifact 17708498946 / 200 OIDs / 20 of 20 restored checkpoints / 21,365 epoch rows. This does not establish DR24–ALeRCE identity; identity mapping remains NOT ESTABLISHED.
+- The original frozen v0.2.0 production artifact is not independently authenticated in current accessible evidence. Do not substitute a reconstructed or lab-smoke artifact.
+- Pillow 13.0.0 and LightGBM security remediations are not complete. XGBoost cross-platform training root cause remains unknown.
+- CPVS is an active P0 scientific-validation workstream under the current Project Owner directive. Issue #170 is open. It remains separate from Preview 6 WKS acceptance, but must appear in overall scientific readiness. Root cause is NOT PROVEN; historical counts are NOT REVERIFIED. Do not change selectors or the frozen v0.2.0 baseline.
+- Documentation consolidation and audit are in Draft PR #455. Draft-branch content is not merged main evidence. Exact-head CI is pending revalidation.
+
+Canonical decision record: [Unified Decision Chronicle](PROJECT_DECISION_CHRONICLE_2026-12-26.md).  
+Documentation audit: [Documentation Consistency Audit](DOCUMENTATION_CONSISTENCY_AUDIT_2026-12-26.md).  
+CPVS scientific blocker: [Issue #170](https://github.com/saeed92m/ztf-classifier/issues/170).
+
+---
+
+
 **Snapshot date:** 2026-11-29  
 **Reviewed default branch:** `main`  
 **Reviewed main commit:** `833ea6cafdedb30b092cbc26dfa0d3eb7f97ccd4`

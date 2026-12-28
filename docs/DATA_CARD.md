@@ -1,5 +1,14 @@
 # ZTF Classifier — Data Card
 
+## Current data-governance addendum — 2026-12-26
+
+The bounded DR24 checkpoint artifact (run 51441521022, artifact 17708498946) contains 200 OIDs, 20/20 restored checkpoints and 21,365 epoch rows. It is retrieval/QC engineering evidence only. It does not establish a rights-reviewed labelled cohort or DR24–ALeRCE physical-source identity. The identity mapping remains NOT ESTABLISHED.
+
+The CPVS membership discrepancy is an active P0 scientific-validation workstream tracked in [Issue #170](https://github.com/saeed92m/ztf-classifier/issues/170). Its historical counts require re-verification from exact source bytes. Do not use its candidate set for Preview 6 training. Preserve source rights, provenance, object identity, ambiguity and exclusions.
+
+---
+
+
 ## Dataset identity
 - Benchmark: benchmark_v0.2
 - Objects: 150
