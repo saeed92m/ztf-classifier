@@ -252,3 +252,67 @@ jobs:
             security-test-artifacts/
           if-no-files-found: error
           retention-days: 30
+
+
+  publish-candidate-release:
+    name: Publish immutable security candidate release
+    needs: build-test-audit
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    timeout-minutes: 15
+    steps:
+      - name: Download Linux and Windows candidate wheels
+        uses: actions/download-artifact@v6
+        with:
+          pattern: ztf-security-candidates-*-cp311
+          path: candidate-artifacts
+          merge-multiple: false
+
+      - name: Assemble release assets and verify build manifests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, pathlib, shutil
+          root = pathlib.Path("candidate-artifacts")
+          out = pathlib.Path("release-assets")
+          out.mkdir()
+          manifests = sorted(root.glob("*/dist/security-build-manifest.json"))
+          wheels = sorted(root.glob("*/dist/*.whl"))
+          if len(manifests) != 2 or len(wheels) != 6:
+              raise SystemExit(f"Expected 2 manifests and 6 wheels; found {len(manifests)} manifests and {len(wheels)} wheels")
+          records = []
+          for manifest_path in manifests:
+              manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+              for item in manifest["wheels"]:
+                  wheel = manifest_path.parent / item["filename"]
+                  if not wheel.is_file():
+                      raise SystemExit(f"Manifest wheel missing: {wheel}")
+                  digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
+                  if digest != item["sha256"] or wheel.stat().st_size != item["size_bytes"]:
+                      raise SystemExit(f"Wheel evidence mismatch: {wheel}")
+                  shutil.copy2(wheel, out / wheel.name)
+                  records.append({**item, "platform": manifest["platform"], "python": manifest["python"], "sha256_verified": True})
+          if len({r["filename"] for r in records}) != 6:
+              raise SystemExit("Wheel filenames are not unique across Linux and Windows builds")
+          (out / "security-build-manifest.json").write_text(json.dumps({"purpose":"ZTF security dependency candidate release","wheels":records}, indent=2)+"\n", encoding="utf-8")
+          lines = [f"{r['sha256']}  {r['filename']}" for r in sorted(records, key=lambda x:x["filename"])]
+          (out / "SHA256SUMS").write_text("\n".join(lines)+"\n", encoding="utf-8")
+          print(json.dumps(records, indent=2))
+          PY
+
+      - name: Publish immutable prerelease with wheel assets
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ztf-security-deps-\${{ github.sha }}
+          target_commitish: \${{ github.sha }}
+          name: ZTF security dependency candidates \${{ github.sha }}
+          prerelease: true
+          draft: false
+          generate_release_notes: false
+          fail_on_unmatched_files: true
+          files: |
+            release-assets/*.whl
+            release-assets/security-build-manifest.json
+            release-assets/SHA256SUMS
