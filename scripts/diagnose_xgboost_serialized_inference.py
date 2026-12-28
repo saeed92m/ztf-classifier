@@ -55,7 +55,7 @@ def tree_dump_signatures(booster: xgb.Booster) -> list[str]:
 def build_diagnostic_model(
     engine: XGBoostTrainingEngine,
     tree_method: str,
-    diagnostic_overrides: dict[str, float] | None = None,
+    diagnostic_overrides: dict[str, float | int] | None = None,
 ) -> xgb.XGBClassifier:
     """Build a diagnostic model without mutating the frozen production config.
 
@@ -65,22 +65,31 @@ def build_diagnostic_model(
     if tree_method not in {"hist", "exact"}:
         raise ValueError("Diagnostic tree_method must be hist or exact.")
 
-    allowed_overrides = {"subsample", "colsample_bytree"}
+    allowed_sampling_overrides = {"subsample", "colsample_bytree"}
+    allowed_execution_overrides = {"n_jobs"}
     overrides = diagnostic_overrides or {}
-    unknown = set(overrides) - allowed_overrides
+    unknown = set(overrides) - (
+        allowed_sampling_overrides | allowed_execution_overrides
+    )
     if unknown:
         raise ValueError(
             "Unsupported diagnostic override(s): "
             + ", ".join(sorted(unknown))
         )
     for name, value in overrides.items():
-        if not 0.0 < float(value) <= 1.0:
+        if name == "n_jobs":
+            if isinstance(value, bool) or int(value) != value or int(value) < 1:
+                raise ValueError("n_jobs must be a positive integer.")
+        elif not 0.0 < float(value) <= 1.0:
             raise ValueError(f"{name} must be in the interval (0, 1].")
 
     model = engine._build_model()
     params = model.get_params()
     params["tree_method"] = tree_method
-    params.update({name: float(value) for name, value in overrides.items()})
+    params.update({
+        name: int(value) if name == "n_jobs" else float(value)
+        for name, value in overrides.items()
+    })
     if params == model.get_params():
         return model
     return xgb.XGBClassifier(**params)
@@ -98,7 +107,7 @@ def export(
     if input_adapter not in {"dataframe", "numpy"}:
         raise ValueError("Diagnostic input_adapter must be dataframe or numpy.")
     overrides = {
-        name: float(value)
+        name: int(value) if name == "n_jobs" else float(value)
         for name, value in (diagnostic_overrides or {}).items()
     }
     output.mkdir(parents=True, exist_ok=True)
@@ -136,6 +145,9 @@ def export(
         "effective_xgboost_sampling_parameters": {
             name: effective_params.get(name)
             for name in sampling_parameter_names
+        },
+        "effective_xgboost_execution_parameters": {
+            "n_jobs": effective_params.get("n_jobs")
         },
         "input_adapter": input_adapter,
         "repeat_training": repeat_training,
@@ -404,6 +416,7 @@ def compare_training(
         "model_config",
         "diagnostic_overrides",
         "effective_xgboost_sampling_parameters",
+        "effective_xgboost_execution_parameters",
         "input_adapter",
         "feature_names",
         "class_order",
@@ -606,6 +619,11 @@ def main() -> None:
         help="Diagnostic-only override for tree-level feature sampling.",
     )
     parser.add_argument(
+        "--override-n-jobs",
+        type=int,
+        help="Diagnostic-only positive thread-count override; does not change ModelConfig.",
+    )
+    parser.add_argument(
         "--report",
         type=Path,
         default=Path("xgb-inference-report.json"),
@@ -623,6 +641,7 @@ def main() -> None:
                 for name, value in {
                     "subsample": args.override_subsample,
                     "colsample_bytree": args.override_colsample_bytree,
+                    "n_jobs": args.override_n_jobs,
                 }.items()
                 if value is not None
             },
