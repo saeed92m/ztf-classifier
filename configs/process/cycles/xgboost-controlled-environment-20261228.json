@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0",
+  "stage_id": "xgboost-controlled-environment-20261228",
+  "status": "DIAGNOSTIC_PLAN_COMMITTED",
+  "objective": "Isolate the native cause of independent Linux/Windows XGBoost training differences while adopting Linux as the canonical v0.2.0 training environment and preserving strict frozen-baseline gates.",
+  "verified_prior_evidence": {
+    "source_pr": 449,
+    "source_commit": "a007931b977963aa3ecde694526a4f0bde3663df",
+    "workflow_run": 51756155661,
+    "run_date": "2026-12-25",
+    "jobs": "All 10 listed jobs completed successfully.",
+    "within_host_reproducibility": {
+      "linux": "20/20 repeat pairs identical; zero tree differences and zero prediction deltas.",
+      "windows": "20/20 repeat pairs identical; zero tree differences and zero prediction deltas."
+    },
+    "cross_platform_training": {
+      "hist": "22,470/22,500 tree dumps differ; 9 validation labels differ; max probability delta 0.0931268036365509.",
+      "exact": "22,458/22,500 tree dumps differ; 3 validation labels differ; max probability delta 0.07943344116210938."
+    },
+    "adapter": "DataFrame and NumPy paths produce the same cross-platform findings; adapter is not supported as root cause.",
+    "serialized_model_inference": "The complete canonical ModelPipeline artifact built on Linux was verified on Ubuntu and Windows in the same workflow. This supports artifact portability, not independent training parity.",
+    "environment_confounds": {
+      "python": "Both hosts used CPython 3.11.9 in the bidirectional run.",
+      "numpy": "Both hosts used NumPy 2.4.6.",
+      "pandas": "Linux 3.0.6; Windows 2.3.3.",
+      "pyarrow": "Linux 25.0.1; Windows 26.0.1.",
+      "native": "Linux reports GCC 10.3.1/libxgboost.so/OpenMP; Windows uses xgboost.dll/MSVC build and vcomp runtime.",
+      "other_lock_differences": "The lock files also differ in llvmlite, numba, pydantic, PyYAML and related packages."
+    }
+  },
+  "operational_policy": {
+    "canonical_training_platform": "Linux",
+    "canonical_baseline": "Frozen v0.2.0; production tree_method=hist.",
+    "windows_policy": "Windows is an inference/deployment target. Do not independently retrain or overwrite the frozen production baseline on Windows.",
+    "artifact_policy": "Build once in the canonical Linux environment, preserve immutable artifact and file-level SHA-256 manifest, then verify the exact artifact on every supported inference platform.",
+    "noncanonical_training": "Diagnostic or user-generated only; require independent provenance and validation before any promotion.",
+    "scientific_gate": "Keep frozen OOF structure/value test strict. Do not change data, features, class order, folds, thresholds or tolerances to hide platform differences.",
+    "scope": "This policy does not claim that the native root cause has been found."
+  },
+  "root_cause_status": {
+    "category": "Platform-specific native training execution/build is currently supported by evidence.",
+    "single_component": "NOT_IDENTIFIED",
+    "unresolved_hypotheses": [
+      "Compiler and floating-point code generation",
+      "CPU/SIMD dispatch and instruction-set differences",
+      "OpenMP runtime and scheduling/reduction behavior",
+      "Native XGBoost numerical implementation or platform-specific dependencies"
+    ]
+  },
+  "next_experiments": [
+    {
+      "id": "E1",
+      "purpose": "Control Python, NumPy, Pandas and PyArrow versions across operating systems while keeping each platform's native XGBoost binary.",
+      "expected_interpretation": "If differences persist, these high-level package-version confounds are not sufficient to explain the mismatch."
+    },
+    {
+      "id": "E2",
+      "purpose": "Record compiler, XGBoost build_info, OpenMP runtime, CPU model/flags, SIMD capabilities and BLAS configuration for every run.",
+      "expected_interpretation": "Correlate the mismatch with native build/runtime facts; correlation alone is not root-cause proof."
+    },
+    {
+      "id": "E3",
+      "purpose": "Run same-OS controlled native builds where feasible: same source commit, compiler family/version and build flags, then compare.",
+      "expected_interpretation": "Separate compiler effects from operating-system and CPU effects."
+    },
+    {
+      "id": "E4",
+      "purpose": "Use a common CPU instruction baseline and controlled OpenMP settings, changing one factor per run.",
+      "expected_interpretation": "Identify whether SIMD dispatch or OpenMP behavior changes the trained model."
+    },
+    {
+      "id": "E5",
+      "purpose": "Run matched hardware/virtualized environments where possible.",
+      "expected_interpretation": "Separate hardware/CPU effects from OS/native-library effects."
+    }
+  ],
+  "acceptance": {
+    "operational_policy": "Accepted as the safe operating policy for the frozen v0.2.0 baseline; implementation and enforcement remain to be merged through review.",
+    "root_cause": "OPEN; do not mark resolved until a one-factor controlled experiment reproduces and removes the discrepancy.",
+    "scientific_baseline": "UNCHANGED"
+  }
+}
