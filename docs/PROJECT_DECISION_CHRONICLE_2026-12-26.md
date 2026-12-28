@@ -218,3 +218,14 @@ This update records work after the 2026-12-26 decision baseline. It does not cha
 - No PR was merged, no release was published, and no scientific acceptance threshold was weakened by this update.
 
 **Disposition:** security remediation, XGBoost training parity, CPVS membership reconstruction, and exact Preview 6 package acceptance remain open. Continue with bounded, reproducible diagnostics and preserve all fail-closed gates.
+
+
+
+### 6. 2026-12-28 follow-up verification
+
+- Security run 52282394398 completed and failed on both Linux and Windows. The remaining failure was in the test fixture, not an observed parser rejection: the fixture helper required every serialized `leaf_features=` entry to be populated. The linear-tree model contains valid empty entries for leaves without fitted linear terms.
+- A focused follow-up was committed as `271aebcb889dda0898623d6093cfd09de57713c3` on branch `security/linear-leaf-fixture-20261228`, in draft PR #459. It preserves empty entries, requires at least one populated entry, and mutates populated indices only. The expected `leaf_features out of range` diagnostic remains required. Exact-head CI run 52291562548 was queued/in progress at the time of this update; the security wheel workflow result is not yet verified.
+- CI run 52282394567 on the PR #456 head passed format, lint, cumulative lifecycle, test suite, runtime smoke tests, and package build. Dependency Audit failed because the main-branch environment still contains Pillow 13.0.0 (CVE-2026-137940) and LightGBM 4.7.0 (CVE-2026-92786). The CI gate therefore failed. This is expected evidence that the production dependency set has not been remediated; do not suppress these findings.
+- XGBoost run 52281789015 completed successfully. The C++ probe confirmed identical raw engine streams but different row masks and feature permutations across GCC/libstdc++ and MSVC STL. The no-sampling exact control had zero label mismatches and maximum probability delta approximately 1.49e-8, while tree-dump difference fraction remained approximately 0.01911. The no-sampling single-thread histogram control had the same structural difference fraction. Exact method therefore did not remove the residual tree-structure difference.
+- Artifact-integrity note corrected: the text `digest-mismatch: error` in the workflow log is the configured download policy, not a reported mismatch. For the inspected artifacts, downloaded SHA-256 values matched the expected digests. The comparison-report artifact 18044103370 also has matching upload-log and GitHub API digest `c71deb03dd3088fc64ec1324d6927f4791412aa359a0f09bf64ffe8bb8bd4638`.
+- Comments recording the security follow-up and artifact-digest correction were added to PR #456 and PR #458. No PR was merged and no main-branch or frozen-baseline change was made.
