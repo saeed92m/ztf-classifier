@@ -30,7 +30,7 @@ void HashU32(std::uint64_t* hash, std::uint32_t value) {
 
 template <typename Engine>
 std::string FirstValues(std::uint64_t seed) {
-  Engine engine{seed};
+  Engine engine{static_cast<typename Engine::result_type>(seed)};
   std::ostringstream out;
   for (int i = 0; i < 8; ++i) {
     if (i != 0) out << ',';
