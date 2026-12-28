@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "stage_id": "xgboost-controlled-environment-20261228",
-  "status": "DIAGNOSTIC_PLAN_COMMITTED",
+  "status": "E1_MATCHED_VERSIONS_STILL_DIVERGENT",
   "objective": "Isolate the native cause of independent Linux/Windows XGBoost training differences while adopting Linux as the canonical v0.2.0 training environment and preserving strict frozen-baseline gates.",
   "verified_prior_evidence": {
     "source_pr": 449,
@@ -50,26 +50,33 @@
   "next_experiments": [
     {
       "id": "E1",
+      "status": "COMPLETED_DIFFERENCE_PERSISTS",
       "purpose": "Control Python, NumPy, Pandas and PyArrow versions across operating systems while keeping each platform's native XGBoost binary.",
-      "expected_interpretation": "If differences persist, these high-level package-version confounds are not sufficient to explain the mismatch."
+      "result": "The matched environment still produced different model hashes in all 5 folds for both hist and exact. 22,470/22,500 hist trees and 22,458/22,500 exact trees differed.",
+      "expected_interpretation": "Confirmed: these high-level package-version differences are not sufficient to explain the mismatch."
     },
     {
       "id": "E2",
+      "status": "PARTIAL_EVIDENCE_CAPTURED",
       "purpose": "Record compiler, XGBoost build_info, OpenMP runtime, CPU model/flags, SIMD capabilities and BLAS configuration for every run.",
+      "result": "Linux and Windows differ in native build identity and reported SIMD capability. Linux XGBoost build_info reports GCC 10.3.1. Windows XGBoost build_info identifies the DLL and OpenMP but omits an equivalent compiler version. The current workflow has been extended to capture detailed runner CPU and runtime information.",
       "expected_interpretation": "Correlate the mismatch with native build/runtime facts; correlation alone is not root-cause proof."
     },
     {
       "id": "E3",
+      "status": "PENDING",
       "purpose": "Run same-OS controlled native builds where feasible: same source commit, compiler family/version and build flags, then compare.",
       "expected_interpretation": "Separate compiler effects from operating-system and CPU effects."
     },
     {
       "id": "E4",
+      "status": "PENDING",
       "purpose": "Use a common CPU instruction baseline and controlled OpenMP settings, changing one factor per run.",
       "expected_interpretation": "Identify whether SIMD dispatch or OpenMP behavior changes the trained model."
     },
     {
       "id": "E5",
+      "status": "PENDING",
       "purpose": "Run matched hardware/virtualized environments where possible.",
       "expected_interpretation": "Separate hardware/CPU effects from OS/native-library effects."
     }
@@ -78,5 +85,105 @@
     "operational_policy": "Accepted as the safe operating policy for the frozen v0.2.0 baseline; implementation and enforcement remain to be merged through review.",
     "root_cause": "OPEN; do not mark resolved until a one-factor controlled experiment reproduces and removes the discrepancy.",
     "scientific_baseline": "UNCHANGED"
+  },
+  "latest_run": {
+    "workflow_run": 52265820780,
+    "run_date": "2026-12-28",
+    "result": "Both Linux and Windows jobs completed successfully. Artifacts were downloaded and compared directly.",
+    "common_environment": {
+      "python": "3.11.9",
+      "numpy": "2.4.6",
+      "pandas": "2.3.3",
+      "pyarrow": "26.0.1",
+      "xgboost": "3.2.0",
+      "input_adapter": "NumPy",
+      "diagnostic_methods": [
+        "hist",
+        "exact"
+      ],
+      "folds": 5,
+      "validation_rows_per_fold": 30,
+      "trees_per_fold": 4500,
+      "dataset_sha256": "d08543cffe5db141d6a7e4ee429264acdaa50c6e4fd01f1b0fa2a36aa42a6a85",
+      "prepared_feature_values_sha256": "64fe4d56b57792ac23fd6cb599576946dd896c708ba847f2a67681c49c40168e",
+      "target_vector_sha256": "c96c35887502bd0947d635206b8baba84ee040daa0bd5fd7c952cb8c28e7481f",
+      "fold_assignments_sha256": "6289a728a597c9bb7a2ed9e06e52f66ad886a65e031f5c30c1309b0f2b65976a",
+      "class_order_identical": true,
+      "validation_row_indices_identical": true,
+      "validation_feature_values_identical": true
+    },
+    "cross_platform_training": {
+      "hist": {
+        "model_hashes_different": "5/5 folds",
+        "tree_dump_hashes_different": "5/5 folds",
+        "different_tree_count": 22470,
+        "total_tree_count": 22500,
+        "label_mismatch_rows": 9,
+        "validation_rows": 150,
+        "label_mismatch_by_fold": [
+          3,
+          2,
+          2,
+          1,
+          1
+        ],
+        "max_absolute_probability_delta": 0.0931268036365509,
+        "mean_absolute_probability_delta_across_all_probability_cells": 0.004011460776195034
+      },
+      "exact": {
+        "model_hashes_different": "5/5 folds",
+        "tree_dump_hashes_different": "5/5 folds",
+        "different_tree_count": 22458,
+        "total_tree_count": 22500,
+        "label_mismatch_rows": 3,
+        "validation_rows": 150,
+        "label_mismatch_by_fold": [
+          1,
+          0,
+          1,
+          0,
+          1
+        ],
+        "max_absolute_probability_delta": 0.07943344116210938,
+        "mean_absolute_probability_delta_across_all_probability_cells": 0.003987609309752264
+      },
+      "repeatability": "Each platform reproduced its own models exactly: zero repeat tree differences, zero repeat probability delta, and identical model hashes.",
+      "interpretation": "The major package versions, feature values, targets, class order, fold assignments and validation matrices are identical. Independent training still produces materially different model structures. High-level package version differences are not sufficient to explain the mismatch."
+    },
+    "native_environment_observations": {
+      "linux": {
+        "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "processor_reported_by_platform": "x86_64",
+        "xgboost_build": "GCC 10.3.1; libxgboost.so; OpenMP enabled; CUDA 12.9; NCCL 2.29.2; Federated support enabled",
+        "numpy_compiler": "GCC 14.2.1 with ld.bfd",
+        "numpy_simd": "Baseline X86_V2; detected X86_V3, X86_V4 and AVX512_ICL; AVX512_SPR not detected",
+        "blas": "SciPy OpenBLAS 0.3.31.188.0, DYNAMIC_ARCH, selected Haswell"
+      },
+      "windows": {
+        "platform": "Windows-10-10.0.26100-SP0",
+        "processor_reported_by_platform": "AMD Family 25 Model 17 Stepping 1, AuthenticAMD",
+        "xgboost_build": "xgboost.dll; OpenMP enabled; CUDA 12.9; Thrust 2.8.2; built-in prefetch absent; NCCL and Federated support disabled",
+        "numpy_compiler": "MSVC 19.44.35226",
+        "numpy_simd": "Baseline X86_V2; detected X86_V3",
+        "blas": "See captured NumPy configuration in workflow logs"
+      },
+      "caveat": "Compiler details above include NumPy build metadata and must not be mistaken for the exact compiler used to build the XGBoost wheel. XGBoost build_info explicitly identifies GCC 10.3.1 on Linux but does not expose an equivalent Windows compiler version. CPU/BLAS/SIMD observations are correlations, not isolated causal tests."
+    },
+    "artifacts": {
+      "linux": {
+        "artifact_id": 18037896723,
+        "sha256": "4c6d4e304a31c09646268dce076d58ecd6edbb869ab6b46600e783fca5c45ba2"
+      },
+      "windows": {
+        "artifact_id": 18037873588,
+        "sha256": "04c6a0ed224360195ffbc77a18f32ad134d05173322f38624172f7cee0643eb0"
+      }
+    },
+    "same_runtime_comparison": "PENDING in the follow-up workflow. The existing per-platform prediction arrays were generated in their respective native runtimes. The next comparison job will load both platform-trained models into one Linux XGBoost 3.2.0 runtime to separate model-training divergence from inference-runtime divergence."
+  },
+  "follow_up_workflow": {
+    "purpose": "Compare independently trained Linux and Windows models in one XGBoost runtime. This avoids using platform-local prediction results as the only evidence for training divergence.",
+    "workflow": "xgboost-matched-environment-diagnostic.yml",
+    "run_after_commit": "pending"
   }
 }
