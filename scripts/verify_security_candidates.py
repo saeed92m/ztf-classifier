@@ -136,59 +136,143 @@ def replace_model_line(model_text: str, prefix: str, transform) -> str:
     return "\n".join(lines) + "\n"
 
 
-def require_rejected(label: str, model_text: str) -> None:
+def require_rejected(label: str, model_text: str, expected_message: str) -> None:
     try:
         lgb.Booster(model_str=model_text)
-    except Exception as exc:
-        print(f"PASS rejected {label}: {type(exc).__name__}: {exc}")
+    except lgb.basic.LightGBMError as exc:
+        if expected_message not in str(exc):
+            raise AssertionError(
+                f"{label} was rejected before the expected validation. "
+                f"Expected diagnostic {expected_message!r}; got {exc!r}"
+            ) from exc
+        print(f"PASS rejected {label} at the expected validation: {exc}")
         return
+    except Exception as exc:
+        raise AssertionError(
+            f"{label} raised an unexpected exception type: {type(exc).__name__}: {exc}"
+        ) from exc
     raise AssertionError(f"Malformed model was accepted: {label}")
 
 
-# Parser-size checks must reject malformed arrays before allocating to declared counts.
+# Keep serialized tree_sizes valid when changing model values. LightGBM's
+# parallel loader uses byte offsets from tree_sizes; changing token width without
+# updating those offsets causes an earlier generic parser error and does not test
+# the intended structural validation.
+def without_tree_sizes(model_text: str) -> str:
+    lines = [line for line in model_text.splitlines() if not line.startswith("tree_sizes=")]
+    return "\n".join(lines) + "\n"
+
+
+def invalid_same_width(token: str) -> str:
+    # Preserve every byte offset used by the serialized tree_sizes index.
+    return "".join("9" if character.isdigit() else character for character in token)
+
+
+def set_all_values_out_of_range(line: str) -> str:
+    key, raw_values = line.split("=", 1)
+    values = raw_values.split()
+    require(bool(values), f"Expected values in {key}")
+    return key + "=" + " ".join(invalid_same_width(value) for value in values)
+
+
+def set_first_value_out_of_range(line: str) -> str:
+    key, raw_values = line.split("=", 1)
+    values = raw_values.split()
+    require(bool(values), f"Expected values in {key}")
+    values[0] = invalid_same_width(values[0])
+    return key + "=" + " ".join(values)
+
+
+def verify_both_model_load_paths(label: str, model_text: str, expected_message: str) -> None:
+    require_rejected(f"{label} (tree_sizes/OpenMP path)", model_text, expected_message)
+    require_rejected(
+        f"{label} (serial path)",
+        without_tree_sizes(model_text),
+        expected_message,
+    )
+
+
+# A one-character leaf-count mutation preserves tree byte offsets and must fail
+# at the declared-versus-serialized leaf-value length check.
 bad_leaf_count = replace_model_line(
-    numeric_text, "num_leaves=", lambda line: "num_leaves=2000000000"
+    numeric_text, "num_leaves=", lambda line: "num_leaves=8"
 )
-require_rejected("declared leaf count mismatch", bad_leaf_count)
+verify_both_model_load_paths(
+    "declared leaf count mismatch", bad_leaf_count, "wrong leaf_value size"
+)
 
-# PR #7366 native structure checks.
-def set_first_value(line: str, value: str) -> str:
-    values = line.split("=", 1)[1].split()
-    values[0] = value
-    return line.split("=", 1)[0] + "=" + " ".join(values)
+# Exercise the exact memory-safety invariants from LightGBM PR #7366.
+# Same-width mutations keep tree_sizes offsets valid. Negative child references
+# remain negative (the SHAP leaf-index encoding); positive references remain
+# positive (internal-node indices).
+bad_left_child = replace_model_line(
+    numeric_text, "left_child=", set_all_values_out_of_range
+)
+verify_both_model_load_paths(
+    "out-of-range left child reference", bad_left_child, "child index out of range"
+)
 
+bad_right_child = replace_model_line(
+    numeric_text, "right_child=", set_all_values_out_of_range
+)
+verify_both_model_load_paths(
+    "out-of-range right child reference", bad_right_child, "child index out of range"
+)
 
 bad_feature = replace_model_line(
-    numeric_text, "split_feature=", lambda line: set_first_value(line, "2000000000")
+    numeric_text, "split_feature=", set_all_values_out_of_range
 )
-require_rejected("out-of-range split feature", bad_feature)
-
-bad_child = replace_model_line(
-    numeric_text, "left_child=", lambda line: set_first_value(line, "2000000000")
+verify_both_model_load_paths(
+    "out-of-range split feature", bad_feature, "split_feature out of range"
 )
-require_rejected("out-of-range child reference", bad_child)
 
+# The parser-size guard is tested on the parallel tree_sizes path. This mutation
+# changes only the size declaration, not the serialized tree body.
 bad_tree_sizes = replace_model_line(
     numeric_text,
     "tree_sizes=",
     lambda line: set_first_value(line, "18446744073709551615"),
 )
-require_rejected("tree_sizes exceeds model byte range", bad_tree_sizes)
+require_rejected(
+    "tree_sizes exceeds model byte range",
+    bad_tree_sizes,
+    "tree_sizes exceeds the remaining model bytes",
+)
 
-# Categorical bounds and threshold indexes must be validated before prediction.
+# Categorical bounds and threshold indexes must reach their dedicated checks.
 bad_cat_boundaries = replace_model_line(
     categorical_text,
     "cat_boundaries=",
-    lambda line: set_first_value(line, "2000000000"),
+    set_first_value_out_of_range,
 )
-require_rejected("out-of-range categorical boundary", bad_cat_boundaries)
+verify_both_model_load_paths(
+    "out-of-range categorical boundary",
+    bad_cat_boundaries,
+    "cat_boundaries must start at zero",
+)
 
 bad_cat_threshold_index = replace_model_line(
     categorical_text,
     "threshold=",
-    lambda line: set_first_value(line, "2000000000"),
+    set_first_value_out_of_range,
 )
-require_rejected("out-of-range categorical threshold index", bad_cat_threshold_index)
+verify_both_model_load_paths(
+    "out-of-range categorical threshold index",
+    bad_cat_threshold_index,
+    "categorical threshold index out of range",
+)
+
+# Linear-tree feature indices are also consumed as array indices at prediction.
+bad_linear_features = replace_model_line(
+    linear_text,
+    "leaf_features=",
+    set_all_values_out_of_range,
+)
+verify_both_model_load_paths(
+    "out-of-range linear leaf feature",
+    bad_linear_features,
+    "leaf_features out of range",
+)
 
 # Companion loader verifies exact content, does not reopen after hashing.
 # Exercise both common text encodings used by Unix and Windows filesystems.
