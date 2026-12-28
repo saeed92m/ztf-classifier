@@ -55,13 +55,43 @@ def tree_dump_signatures(booster: xgb.Booster) -> list[str]:
 def build_diagnostic_model(
     engine: XGBoostTrainingEngine,
     tree_method: str,
+    diagnostic_overrides: dict[str, float | int] | None = None,
 ) -> xgb.XGBClassifier:
-    """Build the frozen classifier, changing only the diagnostic tree method."""
+    """Build a diagnostic model without mutating the frozen production config.
+
+    Overrides are restricted to sampling parameters. They exist only to isolate
+    cross-platform RNG and sampling behavior; they do not change ModelConfig.
+    """
+    if tree_method not in {"hist", "exact"}:
+        raise ValueError("Diagnostic tree_method must be hist or exact.")
+
+    allowed_sampling_overrides = {"subsample", "colsample_bytree"}
+    allowed_execution_overrides = {"n_jobs"}
+    overrides = diagnostic_overrides or {}
+    unknown = set(overrides) - (
+        allowed_sampling_overrides | allowed_execution_overrides
+    )
+    if unknown:
+        raise ValueError(
+            "Unsupported diagnostic override(s): "
+            + ", ".join(sorted(unknown))
+        )
+    for name, value in overrides.items():
+        if name == "n_jobs":
+            if isinstance(value, bool) or int(value) != value or int(value) < 1:
+                raise ValueError("n_jobs must be a positive integer.")
+        elif not 0.0 < float(value) <= 1.0:
+            raise ValueError(f"{name} must be in the interval (0, 1].")
+
     model = engine._build_model()
-    if tree_method == "hist":
-        return model
     params = model.get_params()
     params["tree_method"] = tree_method
+    params.update({
+        name: int(value) if name == "n_jobs" else float(value)
+        for name, value in overrides.items()
+    })
+    if params == model.get_params():
+        return model
     return xgb.XGBClassifier(**params)
 
 
@@ -70,11 +100,16 @@ def export(
     tree_method: str = "hist",
     repeat_training: bool = False,
     input_adapter: str = "dataframe",
+    diagnostic_overrides: dict[str, float] | None = None,
 ) -> None:
     if tree_method not in {"hist", "exact"}:
         raise ValueError("Diagnostic tree_method must be hist or exact.")
     if input_adapter not in {"dataframe", "numpy"}:
         raise ValueError("Diagnostic input_adapter must be dataframe or numpy.")
+    overrides = {
+        name: int(value) if name == "n_jobs" else float(value)
+        for name, value in (diagnostic_overrides or {}).items()
+    }
     output.mkdir(parents=True, exist_ok=True)
     dataset = pd.read_parquet(DATASET)
     fold_frame = pd.read_parquet(FOLDS).sort_values("row_index")
@@ -93,10 +128,27 @@ def export(
     if len(features) != len(folds) or len(targets) != len(folds):
         raise RuntimeError("Dataset, target, and fold row counts do not match.")
 
+    probe_model = build_diagnostic_model(engine, tree_method, overrides)
+    effective_params = probe_model.get_params()
+    sampling_parameter_names = (
+        "subsample",
+        "colsample_bytree",
+        "colsample_bylevel",
+        "colsample_bynode",
+    )
+
     manifest: dict[str, Any] = {
         "schema_version": 1,
-        "purpose": "diagnostic_only_serialized_model_inference",
+        "purpose": "diagnostic_only_cross_platform_training",
         "diagnostic_tree_method": tree_method,
+        "diagnostic_overrides": overrides,
+        "effective_xgboost_sampling_parameters": {
+            name: effective_params.get(name)
+            for name in sampling_parameter_names
+        },
+        "effective_xgboost_execution_parameters": {
+            "n_jobs": effective_params.get("n_jobs")
+        },
         "input_adapter": input_adapter,
         "repeat_training": repeat_training,
         "python": sys.version,
@@ -127,7 +179,7 @@ def export(
     for fold in sorted(np.unique(folds)):
         train_idx = np.flatnonzero(folds != fold)
         valid_idx = np.flatnonzero(folds == fold)
-        model = build_diagnostic_model(engine, tree_method)
+        model = build_diagnostic_model(engine, tree_method, overrides)
         train_features = (
             training_values.iloc[train_idx]
             if isinstance(training_values, pd.DataFrame)
@@ -158,7 +210,7 @@ def export(
         repeat_evidence: dict[str, Any] | None = None
 
         if repeat_training:
-            repeated_model = build_diagnostic_model(engine, tree_method)
+            repeated_model = build_diagnostic_model(engine, tree_method, overrides)
             repeated_model.fit(train_features, targets[train_idx])
             repeated_path = output / f"fold-{fold}-repeat.json"
             repeated_model.get_booster().save_model(repeated_path)
@@ -362,6 +414,9 @@ def compare_training(
         "prepared_feature_values_sha256",
         "target_vector_sha256",
         "model_config",
+        "diagnostic_overrides",
+        "effective_xgboost_sampling_parameters",
+        "effective_xgboost_execution_parameters",
         "input_adapter",
         "feature_names",
         "class_order",
@@ -554,6 +609,21 @@ def main() -> None:
         help="Repeat every fold fit on the same host to measure within-host determinism.",
     )
     parser.add_argument(
+        "--override-subsample",
+        type=float,
+        help="Diagnostic-only override for row sampling; does not change ModelConfig.",
+    )
+    parser.add_argument(
+        "--override-colsample-bytree",
+        type=float,
+        help="Diagnostic-only override for tree-level feature sampling.",
+    )
+    parser.add_argument(
+        "--override-n-jobs",
+        type=int,
+        help="Diagnostic-only positive thread-count override; does not change ModelConfig.",
+    )
+    parser.add_argument(
         "--report",
         type=Path,
         default=Path("xgb-inference-report.json"),
@@ -566,6 +636,15 @@ def main() -> None:
             tree_method=args.tree_method,
             repeat_training=args.repeat_training,
             input_adapter=args.input_adapter,
+            diagnostic_overrides={
+                name: value
+                for name, value in {
+                    "subsample": args.override_subsample,
+                    "colsample_bytree": args.override_colsample_bytree,
+                    "n_jobs": args.override_n_jobs,
+                }.items()
+                if value is not None
+            },
         )
     elif args.mode == "verify":
         verify(args.artifact, args.report)
