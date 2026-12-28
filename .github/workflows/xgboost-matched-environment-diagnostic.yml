@@ -110,6 +110,14 @@ jobs:
             lock: requirements-windows-desktop.lock
             scenario: no-row-or-feature-sampling
             override_flags: --override-subsample 1.0 --override-colsample-bytree 1.0
+          - os: ubuntu-24.04
+            lock: requirements.lock
+            scenario: no-row-or-feature-sampling-single-thread
+            override_flags: --override-subsample 1.0 --override-colsample-bytree 1.0 --override-n-jobs 1
+          - os: windows-latest
+            lock: requirements-windows-desktop.lock
+            scenario: no-row-or-feature-sampling-single-thread
+            override_flags: --override-subsample 1.0 --override-colsample-bytree 1.0 --override-n-jobs 1
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -170,6 +178,16 @@ jobs:
           pattern: xgb-sampler-*
           path: artifacts/sampling
           merge-multiple: false
+      - name: Download Linux single-thread no-sampling artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: xgb-sampler-no-row-or-feature-sampling-single-thread-ubuntu-24.04-${{ github.run_id }}
+          path: artifacts/sampling-single-thread/linux
+      - name: Download Windows single-thread no-sampling artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: xgb-sampler-no-row-or-feature-sampling-single-thread-windows-latest-${{ github.run_id }}
+          path: artifacts/sampling-single-thread/windows
       - name: Compare baseline models in one runtime
         run: |
           python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact artifacts/baseline/xgb-matched-env-ubuntu-24.04-${{ github.run_id }}/matched-hist-numpy --candidate-artifact artifacts/baseline/xgb-matched-env-windows-latest-${{ github.run_id }}/matched-hist-numpy --report xgb-cross-platform-hist.json
@@ -179,6 +197,9 @@ jobs:
           python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact artifacts/sampling/xgb-sampler-no-row-sampling-ubuntu-24.04-${{ github.run_id }} --candidate-artifact artifacts/sampling/xgb-sampler-no-row-sampling-windows-latest-${{ github.run_id }} --report xgb-sampler-no-row-sampling.json
           python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact artifacts/sampling/xgb-sampler-no-feature-sampling-ubuntu-24.04-${{ github.run_id }} --candidate-artifact artifacts/sampling/xgb-sampler-no-feature-sampling-windows-latest-${{ github.run_id }} --report xgb-sampler-no-feature-sampling.json
           python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact artifacts/sampling/xgb-sampler-no-row-or-feature-sampling-ubuntu-24.04-${{ github.run_id }} --candidate-artifact artifacts/sampling/xgb-sampler-no-row-or-feature-sampling-windows-latest-${{ github.run_id }} --report xgb-sampler-no-row-or-feature-sampling.json
+      - name: Compare single-thread residual
+        run: |
+          python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact artifacts/sampling-single-thread/linux --candidate-artifact artifacts/sampling-single-thread/windows --report xgb-sampler-no-row-or-feature-sampling-single-thread.json
       - name: Upload comparison reports
         if: always()
         uses: actions/upload-artifact@v6
@@ -190,5 +211,6 @@ jobs:
             xgb-sampler-no-row-sampling.json
             xgb-sampler-no-feature-sampling.json
             xgb-sampler-no-row-or-feature-sampling.json
+            xgb-sampler-no-row-or-feature-sampling-single-thread.json
           if-no-files-found: warn
           retention-days: 30
