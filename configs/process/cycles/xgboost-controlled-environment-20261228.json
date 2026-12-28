@@ -1,7 +1,7 @@
 {
   "schema_version": "1.2",
   "stage_id": "xgboost-controlled-environment-20261228",
-  "status": "SAMPLING_MECHANISM_STRONGLY_IMPLICATED_RESIDUAL_NATIVE_DIVERGENCE_OPEN",
+  "status": "PRIMARY_SAMPLING_CAUSE_CONFIRMED_RESIDUAL_NATIVE_DIVERGENCE_OPEN",
   "objective": "Isolate the native cause of independent Linux/Windows XGBoost training differences while adopting Linux as the canonical v0.2.0 training environment and preserving strict frozen-baseline gates.",
   "verified_prior_evidence": {
     "source_pr": 449,
@@ -432,6 +432,29 @@
         "url": "https://github.com/saeed92m/ztf-classifier/actions/runs/52269937105/artifacts/18040920065"
       },
       "interpretation": "Jointly disabling row and feature sampling reduces tree divergence from 99.8667% to 3.4311%, removes validation label mismatches and reduces max probability delta to 2.98e-8. Disabling either mechanism alone does not achieve this. The combined pathway is strongly implicated; residual structure divergence remains open."
+    },
+    "stl_probe": {
+      "status": "COMPLETED",
+      "workflow_run": 52272041411,
+      "linux": {
+        "compiler": "GCC 13.3.0",
+        "standard_library": "libstdc++ 20240904",
+        "row_engine_first8": "705894,11863960458,199397583417606,3351275184499704042,6972368851264750246,1661554966730743882,6607170284206053958,6535014956502919594",
+        "feature_engine_first8": "1608637542,3421126067,4083286876,787846414,3143890026,3348747335,2571218620,2563451924",
+        "row_mask_fnv1a64": "48f6ec22e6da0b56",
+        "row_kept_count": 212275,
+        "feature_permutation": "40,24,22,29,5,34,21,37,18,19,30,31,26,3,10,39,7,8,14,32,0,11,16,12,6,38,36,25,33,20,13,27,4,17,9,41,2,23,28,15,35,1"
+      },
+      "windows": {
+        "compiler": "MSVC 1952",
+        "standard_library": "MSVC STL 145",
+        "row_engine_first8": "705894,11863960458,199397583417606,3351275184499704042,6972368851264750246,1661554966730743882,6607170284206053958,6535014956502919594",
+        "feature_engine_first8": "1608637542,3421126067,4083286876,787846414,3143890026,3348747335,2571218620,2563451924",
+        "row_mask_fnv1a64": "37135c78f76f90c2",
+        "row_kept_count": 212297,
+        "feature_permutation": "38,22,18,3,10,31,14,5,6,0,33,39,11,20,19,4,37,7,35,1,32,40,12,23,2,41,13,16,21,27,30,29,15,17,25,24,28,8,36,9,34,26"
+      },
+      "interpretation": "Identical raw engine outputs but different Bernoulli masks and shuffle permutations directly demonstrate standard-library sampling non-portability for these selected seeds and sample sizes. This corroborates the XGBoost training-level controls; it does not prove that these exact probe outputs are the complete per-fold XGBoost sampling sequences."
     }
   },
   "validation": {
@@ -445,9 +468,10 @@
       "Jointly disabling row and feature sampling reduced cross-platform tree differences to 772/22500; all 150 validation labels matched and maximum probability delta was 2.98e-8.",
       "XGBoost v3.2.0 source review identified std::bernoulli_distribution in CPU row sampling and std::shuffle in CPU feature sampling.",
       "Diagnostic-only override tests, Format Check and Lint passed on the recorded PR head.",
-      "No frozen v0.2.0 artifact, feature schema, class order, fold assignment, threshold or scientific acceptance gate was changed."
+      "No frozen v0.2.0 artifact, feature schema, class order, fold assignment, threshold or scientific acceptance gate was changed.",
+      "Workflow run 52272041411: standalone GCC/libstdc++ and MSVC STL probe succeeded on both platforms. Raw engine outputs matched, while Bernoulli row masks and std::shuffle permutations differed."
     ],
-    "blocker": "772/22500 trees still differ under the combined no-row/no-feature diagnostic. Direct cross-toolchain sampling sequence evidence and one-factor isolation of CPU/SIMD, compiler and OpenMP effects are still required before full root-cause closure."
+    "blocker": "772/22500 trees still differ under the combined no-row/no-feature diagnostic. Direct probe confirms STL sampling non-portability but does not close residual native differences."
   },
   "failure_analysis": {
     "status": "PRIMARY_MECHANISM_STRONGLY_SUPPORTED; RESIDUAL_OPEN",
@@ -472,15 +496,16 @@
       "Disabling row or feature sampling alone does not remove the large cross-platform divergence; disabling both reduces it to 772/22500 trees and removes all validation label disagreements in this diagnostic.",
       "The combined sampling pathway is strongly supported as the dominant cause, but a direct C++ cross-toolchain probe is still pending.",
       "Residual floating-point/CPU/native-library differences remain under the no-sampling diagnostic.",
-      "Linux is the proposed canonical training environment; Windows should consume the same immutable artifact for inference."
+      "Linux is the proposed canonical training environment; Windows should consume the same immutable artifact for inference.",
+      "Direct GCC 13.3.0/libstdc++ and MSVC 19.52/MSVC STL 14.5 probe: raw row-engine and mt19937 first-eight outputs are identical; Bernoulli row-mask hashes differ (48f6ec22e6da0b56 vs 37135c78f76f90c2), kept-row counts differ (212275 vs 212297), and std::shuffle feature permutations differ for the same 42-feature input and seed."
     ]
   },
   "regression": {
-    "status": "DIAGNOSTIC_REGRESSION_CONTROLS_VERIFIED; ROOT_CAUSE_REGRESSION_NOT_CLOSED",
+    "status": "BLOCKED",
     "open_blockers": [
-      "Complete a direct GCC/libstdc++ versus MSVC STL probe with identical random-engine seeds and compare raw engine output, Bernoulli row masks and feature permutations.",
-      "Isolate CPU/SIMD, compiler and OpenMP effects for the residual 772 tree differences, one factor per experiment.",
-      "Enforce Linux canonical training policy only after review and merge; this draft PR does not change main."
+      "Direct GCC/libstdc++ versus MSVC STL probe confirms different Bernoulli row masks and std::shuffle permutations from identical raw engine streams; XGBoost-level sampling pathway is strongly implicated.",
+      "Isolate the remaining 772/22500 structural tree differences under no-row/no-feature sampling, including CPU/SIMD, compiler and OpenMP effects.",
+      "Enforce Linux canonical training policy only after review and merge; main remains unchanged."
     ],
     "evidence": [
       "Diagnostic-only override tests protect the frozen ModelConfig and reject invalid overrides.",
