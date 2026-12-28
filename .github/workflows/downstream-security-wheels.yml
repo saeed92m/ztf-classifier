@@ -303,16 +303,13 @@ jobs:
           PY
 
       - name: Publish immutable prerelease with wheel assets
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ztf-security-deps-${{ github.sha }}
-          target_commitish: ${{ github.sha }}
-          name: ZTF security dependency candidates ${{ github.sha }}
-          prerelease: true
-          draft: false
-          generate_release_notes: false
-          fail_on_unmatched_files: true
-          files: |
-            release-assets/*.whl
-            release-assets/security-build-manifest.json
-            release-assets/SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="ztf-security-deps-${GITHUB_SHA}"
+          gh release create "$tag" release-assets/* \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --title "ZTF security dependency candidates $GITHUB_SHA" \
+            --notes "Unpromoted Linux and Windows CPython 3.11 security candidate wheels. See security-build-manifest.json and SHA256SUMS. This is not a ZTF Classifier product release."
