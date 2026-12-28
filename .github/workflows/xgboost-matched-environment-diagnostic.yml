@@ -88,35 +88,53 @@ jobs:
         include:
           - os: ubuntu-24.04
             lock: requirements.lock
+            tree_method: hist
             scenario: no-row-sampling
             override_flags: --override-subsample 1.0
           - os: windows-latest
             lock: requirements-windows-desktop.lock
+            tree_method: hist
             scenario: no-row-sampling
             override_flags: --override-subsample 1.0
           - os: ubuntu-24.04
             lock: requirements.lock
+            tree_method: hist
             scenario: no-feature-sampling
             override_flags: --override-colsample-bytree 1.0
           - os: windows-latest
             lock: requirements-windows-desktop.lock
+            tree_method: hist
             scenario: no-feature-sampling
             override_flags: --override-colsample-bytree 1.0
           - os: ubuntu-24.04
             lock: requirements.lock
+            tree_method: hist
             scenario: no-row-or-feature-sampling
             override_flags: --override-subsample 1.0 --override-colsample-bytree 1.0
           - os: windows-latest
             lock: requirements-windows-desktop.lock
+            tree_method: hist
             scenario: no-row-or-feature-sampling
             override_flags: --override-subsample 1.0 --override-colsample-bytree 1.0
           - os: ubuntu-24.04
             lock: requirements.lock
+            tree_method: hist
             scenario: no-row-or-feature-sampling-single-thread
             override_flags: --override-subsample 1.0 --override-colsample-bytree 1.0 --override-n-jobs 1
           - os: windows-latest
             lock: requirements-windows-desktop.lock
+            tree_method: hist
             scenario: no-row-or-feature-sampling-single-thread
+            override_flags: --override-subsample 1.0 --override-colsample-bytree 1.0 --override-n-jobs 1
+          - os: ubuntu-24.04
+            lock: requirements.lock
+            tree_method: exact
+            scenario: no-sampling-exact
+            override_flags: --override-subsample 1.0 --override-colsample-bytree 1.0 --override-n-jobs 1
+          - os: windows-latest
+            lock: requirements-windows-desktop.lock
+            tree_method: exact
+            scenario: no-sampling-exact
             override_flags: --override-subsample 1.0 --override-colsample-bytree 1.0 --override-n-jobs 1
     steps:
       - uses: actions/checkout@v7
@@ -135,12 +153,12 @@ jobs:
           python -m pip check
       - name: Train histogram model with diagnostic-only sampling override
         run: |
-          python scripts/diagnose_xgboost_serialized_inference.py export --tree-method hist --input-adapter numpy --repeat-training --output matched-hist-${{ matrix.scenario }} ${{ matrix.override_flags }}
+          python scripts/diagnose_xgboost_serialized_inference.py export --tree-method ${{ matrix.tree_method }} --input-adapter numpy --repeat-training --output matched-${{ matrix.tree_method }}-${{ matrix.scenario }} ${{ matrix.override_flags }}
       - name: Upload sampling diagnostic models
         uses: actions/upload-artifact@v6
         with:
           name: xgb-sampler-${{ matrix.scenario }}-${{ matrix.os }}-${{ github.run_id }}
-          path: matched-hist-${{ matrix.scenario }}/
+          path: matched-${{ matrix.tree_method }}-${{ matrix.scenario }}/
           if-no-files-found: error
           retention-days: 30
 
@@ -230,6 +248,16 @@ jobs:
         with:
           name: xgb-sampler-no-row-or-feature-sampling-single-thread-windows-latest-${{ github.run_id }}
           path: artifacts/sampling-single-thread/windows
+      - name: Download exact-method no-sampling Linux artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: xgb-sampler-no-sampling-exact-ubuntu-24.04-${{ github.run_id }}
+          path: artifacts/sampling-exact/linux
+      - name: Download exact-method no-sampling Windows artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: xgb-sampler-no-sampling-exact-windows-latest-${{ github.run_id }}
+          path: artifacts/sampling-exact/windows
       - name: Download C++ standard-library sampling probes
         uses: actions/download-artifact@v8
         with:
@@ -248,6 +276,9 @@ jobs:
       - name: Compare single-thread residual
         run: |
           python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact artifacts/sampling-single-thread/linux --candidate-artifact artifacts/sampling-single-thread/windows --report xgb-sampler-no-row-or-feature-sampling-single-thread.json
+      - name: Compare exact-method no-sampling residual
+        run: |
+          python scripts/diagnose_xgboost_serialized_inference.py compare --reference-artifact artifacts/sampling-exact/linux --candidate-artifact artifacts/sampling-exact/windows --report xgb-sampler-no-sampling-exact.json
       - name: Compare raw engines and sampling sequences
         shell: bash
         run: |
@@ -306,6 +337,7 @@ jobs:
             xgb-sampler-no-feature-sampling.json
             xgb-sampler-no-row-or-feature-sampling.json
             xgb-sampler-no-row-or-feature-sampling-single-thread.json
+            xgb-sampler-no-sampling-exact.json
             xgb-stl-sampling-probe-comparison.json
           if-no-files-found: warn
           retention-days: 30
