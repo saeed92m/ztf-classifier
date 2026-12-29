@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -19,6 +20,10 @@ from ztf_classifier.application.state import ApplicationStateStore
 
 _WORKSPACE_ID_RE = re.compile(r"^[0-9a-f]{32}$")
 _EXPORT_NAME_RE = re.compile(r"^dr24-raw-export-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}\.json$")
+_FEATURE_REPORT_NAME_RE = re.compile(
+    r"^dr24-feature-report-[0-9]+-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}\\.json$"
+)
+_SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
 class WorkspaceError(ValueError):
@@ -607,7 +612,7 @@ class WorkspaceStore:
             if value is not None and (
                 isinstance(value, bool)
                 or not isinstance(value, (int, float))
-                or not __import__("math").isfinite(float(value))
+                or not math.isfinite(float(value))
             ):
                 raise WorkspaceError("Feature values must be finite numbers or null.")
 
@@ -689,7 +694,7 @@ class WorkspaceStore:
                     indent=2,
                     sort_keys=True,
                 )
-                + "\\n"
+                + "\n"
             ).encode("utf-8")
             if len(encoded) > self.max_export_bytes:
                 raise WorkspaceError("Feature report exceeds the workspace size limit.")
@@ -764,8 +769,13 @@ class WorkspaceStore:
             )
             if not isinstance(stored, dict):
                 raise WorkspaceNotFoundError("Workspace feature report was not found.")
-            report_directory = (directory / "feature_reports").resolve(strict=True)
-            candidate = (report_directory / file_name).resolve(strict=True)
+            try:
+                report_directory = (directory / "feature_reports").resolve(strict=True)
+                candidate = (report_directory / file_name).resolve(strict=True)
+            except OSError as exc:
+                raise WorkspaceNotFoundError(
+                    "Workspace feature report was not found."
+                ) from exc
             if candidate.parent != report_directory or not candidate.is_file():
                 raise WorkspaceNotFoundError("Workspace feature report was not found.")
             if hashlib.sha256(candidate.read_bytes()).hexdigest() != stored.get("sha256"):
