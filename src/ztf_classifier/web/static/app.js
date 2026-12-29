@@ -1447,6 +1447,95 @@ async function loadDR24Explorer() {
     activateDesktopDr24Session(null);
   }
   const session = desktopDr24Session;
+  const savedFeatureReportList = document.getElementById("dr24SavedFeatureReportList");
+
+  function renderSavedFeatureReports(items) {
+    if (!savedFeatureReportList) return;
+    if (!session || session !== desktopDr24Session || !desktopActiveWorkspaceId) {
+      savedFeatureReportList.textContent = "Open a workspace to view saved feature reports.";
+      return;
+    }
+    if (!Array.isArray(items) || items.length === 0) {
+      savedFeatureReportList.textContent = "No saved DR24 feature reports in this workspace.";
+      return;
+    }
+    savedFeatureReportList.innerHTML = items.map(item =>
+      '<div class="saved-report-row">' +
+        '<div><strong>OID ' + escapeHtml(item.objectid) + '</strong>' +
+        '<small>' + escapeHtml(item.feature_schema_version || "Unknown schema") +
+        ' · ' + escapeHtml(item.quality_policy || "No quality policy") +
+        ' · ' + escapeHtml(item.saved_at_utc || "Unknown time") + '</small>' +
+        '<small class="hash-value">Feature SHA-256 ' +
+        escapeHtml(String(item.feature_output_sha256 || "").slice(0, 16)) +
+        '… · File SHA-256 ' + escapeHtml(String(item.sha256 || "").slice(0, 16)) +
+        '…</small></div>' +
+        '<button class="secondary-button dr24-saved-report-download" type="button" data-file-name="' +
+        escapeHtml(item.file_name || "") + '">Download JSON</button>' +
+      '</div>'
+    ).join("");
+  }
+
+  async function refreshSavedFeatureReports() {
+    if (!session || session !== desktopDr24Session || !desktopActiveWorkspaceId) {
+      renderSavedFeatureReports([]);
+      return;
+    }
+    const workspaceId = desktopActiveWorkspaceId;
+    try {
+      const listing = await fetchJson(
+        "/v1/workspaces/" + encodeURIComponent(workspaceId) + "/feature-reports"
+      );
+      if (session !== desktopDr24Session || desktopActiveWorkspaceId !== workspaceId) return;
+      session.savedFeatureReports = Array.isArray(listing.items) ? listing.items : [];
+      session.featureReportsLoaded = true;
+      renderSavedFeatureReports(session.savedFeatureReports);
+    } catch (error) {
+      if (session === desktopDr24Session && desktopActiveWorkspaceId === workspaceId) {
+        savedFeatureReportList.textContent =
+          "Saved feature reports could not be loaded: " + (error.message || "API unavailable");
+      }
+    }
+  }
+
+  if (savedFeatureReportList) {
+    savedFeatureReportList.addEventListener("click", async event => {
+      const target = event.target instanceof Element
+        ? event.target.closest(".dr24-saved-report-download") : null;
+      if (!target) return;
+      const fileName = target.dataset.fileName || "";
+      const workspaceId = desktopActiveWorkspaceId;
+      if (!workspaceId || session !== desktopDr24Session || !fileName) return;
+      target.disabled = true;
+      try {
+        const report = await fetchJson(
+          "/v1/workspaces/" + encodeURIComponent(workspaceId) +
+          "/feature-reports/" + encodeURIComponent(fileName)
+        );
+        if (session !== desktopDr24Session || desktopActiveWorkspaceId !== workspaceId) {
+          throw new Error("Workspace changed before the report download completed.");
+        }
+        const blob = new Blob(
+          [JSON.stringify(report, null, 2) + "\\n"],
+          { type: "application/json;charset=utf-8" }
+        );
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        setConnectionState("Saved feature report downloaded");
+      } catch (error) {
+        setConnectionState("Saved feature report download failed", false);
+      } finally {
+        target.disabled = false;
+      }
+    });
+  }
+  void refreshSavedFeatureReports();
+
   if (session?.progress) {
     const savedProgress = session.progress;
     setDr24Progress(savedProgress.label, savedProgress.percent, savedProgress.state, session);
