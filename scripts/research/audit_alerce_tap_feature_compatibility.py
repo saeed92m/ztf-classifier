@@ -331,7 +331,7 @@ def audit(
     model_manifest_path = model_dir / "training_manifest.json"
     model_manifest = json.loads(model_manifest_path.read_text(encoding="utf-8"))
     expected_feature_hash = hashlib.sha256(
-        "\\n".join(feature_names).encode("utf-8")
+        "\n".join(feature_names).encode("utf-8")
     ).hexdigest()
     if model_manifest.get("dataset_artifact_id") != int(artifact_id):
         raise ValueError("Model training manifest references a different cohort artifact")
