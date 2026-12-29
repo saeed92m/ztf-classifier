@@ -20,9 +20,21 @@ on:
         required: true
         default: "17394762538"
       artifact_sha256:
-        description: SHA-256 digest of the downloaded artifact ZIP
+        description: SHA-256 digest of the downloaded cohort artifact ZIP
         required: true
         default: "67674a3410dbb6fba225cc6d0316ba6b610c521c0a2c962d35825cae1cd6ce70"
+      model_run_id:
+        description: GitHub Actions run that produced the model artifact
+        required: true
+        default: "50814275384"
+      model_artifact_id:
+        description: Pinned model artifact ID
+        required: true
+        default: "17444476498"
+      model_artifact_sha256:
+        description: SHA-256 digest of the downloaded model artifact ZIP
+        required: true
+        default: "aaefb0d71bd39c8fbff1429bf6f1733a6e340c1228d00a9e4efe33e325783484"
 
 permissions:
   actions: read
@@ -31,11 +43,14 @@ permissions:
 jobs:
   feature-compatibility:
     runs-on: ubuntu-latest
-    timeout-minutes: 36
+    timeout-minutes: 37
     env:
       COHORT_RUN_ID: ${{ inputs.cohort_run_id || '50696463551' }}
       COHORT_ARTIFACT_ID: ${{ inputs.artifact_id || '17394762538' }}
       COHORT_ARTIFACT_SHA256: ${{ inputs.artifact_sha256 || '67674a3410dbb6fba225cc6d0316ba6b610c521c0a2c962d35825cae1cd6ce70' }}
+      MODEL_RUN_ID: ${{ inputs.model_run_id || '50814275384' }}
+      MODEL_ARTIFACT_ID: ${{ inputs.model_artifact_id || '17444476498' }}
+      MODEL_ARTIFACT_SHA256: ${{ inputs.model_artifact_sha256 || 'aaefb0d71bd39c8fbff1429bf6f1733a6e340c1228d00a9e4efe33e325783484' }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Checkout diagnostic code
@@ -69,6 +84,11 @@ jobs:
           unzip -q cohort.zip -d cohort
           test -s cohort/output/manifest.json
           test -s cohort/output/train_142_ztf_candidate.parquet
+          gh api "/repos/${GITHUB_REPOSITORY}/actions/artifacts/${MODEL_ARTIFACT_ID}/zip" > model.zip
+          printf '%s  %s\\n' "${MODEL_ARTIFACT_SHA256}" "model.zip" | sha256sum --check
+          mkdir -p model
+          unzip -q model.zip -d model
+          test -s model/training_manifest.json
 
       - name: Audit live ALeRCE TAP feature compatibility
         run: |
@@ -77,7 +97,11 @@ jobs:
             --output reports/alerce_tap_feature_compatibility.json \
             --cohort-run-id "${COHORT_RUN_ID}" \
             --artifact-id "${COHORT_ARTIFACT_ID}" \
-            --artifact-sha256 "${COHORT_ARTIFACT_SHA256}"
+            --artifact-sha256 "${COHORT_ARTIFACT_SHA256}" \\
+            --model-dir model \\
+            --model-run-id "${MODEL_RUN_ID}" \\
+            --model-artifact-id "${MODEL_ARTIFACT_ID}" \\
+            --model-artifact-sha256 "${MODEL_ARTIFACT_SHA256}"
 
       - name: Upload diagnostic report
         if: always()
