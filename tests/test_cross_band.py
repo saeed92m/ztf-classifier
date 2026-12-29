@@ -1,3 +1,5 @@
+import warnings
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -46,3 +48,16 @@ def test_basic_cross_band_features_missing_mag():
         match="Missing required columns in g_lc",
     ):
         basic_cross_band_features(g_lc, r_lc)
+
+
+def test_single_observation_variability_is_nan_without_runtime_warning():
+    g_lc = pd.DataFrame({"mag": [20.0]})
+    r_lc = pd.DataFrame({"mag": [19.0, 20.0]})
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        result = basic_cross_band_features(g_lc, r_lc)
+
+    assert np.isnan(result["g_variability_ratio"])
+    assert np.isfinite(result["r_variability_ratio"])
+    assert not caught

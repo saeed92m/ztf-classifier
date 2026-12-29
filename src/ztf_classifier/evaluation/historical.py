@@ -9,9 +9,9 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import (
     accuracy_score,
-    balanced_accuracy_score,
     f1_score,
     log_loss,
+    recall_score,
 )
 
 from ztf_classifier.features.pipeline import (
@@ -454,6 +454,8 @@ class HistoricalBacktestEvaluator:
 
             y_test = y[test_idx]
 
+            metric_labels = np.unique(np.concatenate((y_test, predicted)))
+
             metric_records.append(
                 {
                     "fold": fold,
@@ -462,15 +464,19 @@ class HistoricalBacktestEvaluator:
                     "n_test": len(test_idx),
                     "accuracy": float(accuracy_score(y_test, predicted)),
                     "balanced_accuracy": float(
-                        balanced_accuracy_score(
+                        recall_score(
                             y_test,
                             predicted,
+                            labels=np.unique(y_test),
+                            average="macro",
+                            zero_division=0,
                         )
                     ),
                     "macro_f1": float(
                         f1_score(
                             y_test,
                             predicted,
+                            labels=metric_labels,
                             average="macro",
                             zero_division=0,
                         )
@@ -479,6 +485,7 @@ class HistoricalBacktestEvaluator:
                         f1_score(
                             y_test,
                             predicted,
+                            labels=metric_labels,
                             average="weighted",
                             zero_division=0,
                         )

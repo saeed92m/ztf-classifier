@@ -45,10 +45,12 @@ def basic_cross_band_features(
 
     g_median = np.median(g)
     r_median = np.median(r)
+    g_sample_std = np.std(g, ddof=1) if len(g) >= 2 else np.nan
+    r_sample_std = np.std(r, ddof=1) if len(r) >= 2 else np.nan
 
     return {
         "mean_color_gr": g_mean - r_mean,
         "median_color_gr": g_median - r_median,
-        "g_variability_ratio": np.std(g, ddof=1) / np.mean(g),
-        "r_variability_ratio": np.std(r, ddof=1) / np.mean(r),
+        "g_variability_ratio": g_sample_std / np.mean(g),
+        "r_variability_ratio": r_sample_std / np.mean(r),
     }

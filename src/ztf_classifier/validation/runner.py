@@ -21,7 +21,6 @@ import pandas as pd
 from sklearn.metrics import (
     accuracy_score,
     average_precision_score,
-    balanced_accuracy_score,
     confusion_matrix,
     f1_score,
     log_loss,
@@ -137,6 +136,20 @@ def _peak_rss_mb() -> float:
     )
 
 
+def _balanced_accuracy(y_true: np.ndarray, y_pred: np.ndarray) -> float:
+    """Compute balanced accuracy without sklearn's single-class warning."""
+    present_labels = np.unique(y_true)
+    return float(
+        recall_score(
+            y_true,
+            y_pred,
+            labels=present_labels,
+            average="macro",
+            zero_division=0,
+        )
+    )
+
+
 def _ece(y_true: np.ndarray, probabilities: np.ndarray, bins: int = 10) -> float:
     confidence = probabilities.max(axis=1)
     predicted = probabilities.argmax(axis=1)
@@ -197,7 +210,7 @@ def run_table_benchmark(
 
     metrics: dict[str, Any] = {
         "accuracy": float(accuracy_score(y_true, y_pred)),
-        "balanced_accuracy": float(balanced_accuracy_score(y_true, y_pred)),
+        "balanced_accuracy": _balanced_accuracy(y_true.to_numpy(), y_pred.to_numpy()),
         "macro_precision": float(
             precision_score(
                 y_true, y_pred, labels=labels, average="macro", zero_division=0

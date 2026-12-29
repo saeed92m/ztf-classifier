@@ -72,10 +72,22 @@ def lomb_scargle_features(
 
     ls = LombScargle(t, y, dy)
 
-    try:
-        fap = ls.false_alarm_probability(best_power)
-    except Exception:  # noqa: BLE001
-        fap = np.nan
+    # Astropy's Baluev approximation evaluates a fractional power of
+    # (1 - z). For standard-normalized Lomb–Scargle power, z is bounded by 1.
+    # At the boundary, the false-alarm probability has the limiting value 0.
+    # A tiny overshoot can occur from floating-point roundoff; a material
+    # overshoot is invalid and must not be hidden by clipping.
+    if best_power >= 1.0:
+        if best_power > 1.0 + 1e-12:
+            raise ValueError(
+                "Lomb–Scargle standard-normalized power exceeds its upper bound."
+            )
+        fap = 0.0
+    else:
+        try:
+            fap = ls.false_alarm_probability(best_power)
+        except Exception:  # noqa: BLE001
+            fap = np.nan
 
     return {
         f"{band}_ls_best_period_days": best_period,
