@@ -668,7 +668,14 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
             assert saved_feature["report_schema_version"] == "ztf-dr24-feature-report-v1"
             assert saved_feature["feature_analysis"]["objectid"] == 707
             assert saved_feature["feature_analysis"]["classification_status"] == "NOT_EVALUATED"
-            assert len(saved_feature["feature_analysis"]["feature_provenance"]["feature_output_sha256"]) == 64
+            assert (
+                len(
+                    saved_feature["feature_analysis"]["feature_provenance"][
+                        "feature_output_sha256"
+                    ]
+                )
+                == 64
+            )
             assert backend.calls == [
                 (101, 202),
                 (303,),
