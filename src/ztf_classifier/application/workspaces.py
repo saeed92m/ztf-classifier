@@ -784,9 +784,11 @@ class WorkspaceStore:
             except OSError as exc:
                 raise WorkspaceNotFoundError(
                     "Workspace feature report was not found."
-            if hashlib.sha256(candidate.read_bytes()).hexdigest() != stored.get("sha256"):
+                ) from exc
+            if candidate.parent != report_directory or not candidate.is_file():
                 raise WorkspaceNotFoundError("Workspace feature report was not found.")
-            if hashlib.sha256(candidate.read_bytes()).hexdigest() != stored.get("sha256"):
+            if hashlib.sha256(candidate.read_bytes()).hexdigest() != stored.get(
+                "sha256"
+            ):
                 raise WorkspaceError("Workspace feature report integrity check failed.")
             return candidate
-
