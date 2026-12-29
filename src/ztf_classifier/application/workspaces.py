@@ -21,7 +21,7 @@ from ztf_classifier.application.state import ApplicationStateStore
 _WORKSPACE_ID_RE = re.compile(r"^[0-9a-f]{32}$")
 _EXPORT_NAME_RE = re.compile(r"^dr24-raw-export-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}\.json$")
 _FEATURE_REPORT_NAME_RE = re.compile(
-    r"^dr24-feature-report-[0-9]+-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}\\.json$"
+    r"^dr24-feature-report-[0-9]+-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}\.json$"
 )
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
@@ -172,6 +172,9 @@ class WorkspaceStore:
         active: bool,
         status: str = "READY",
     ) -> dict[str, Any]:
+        feature_reports = manifest.get("feature_reports", [])
+        report_count = len(feature_reports) if isinstance(feature_reports, list) else 0
+        last_feature_report = manifest.get("last_feature_report")
         return {
             "workspace_id": manifest["workspace_id"],
             "name": manifest["name"],
@@ -184,8 +187,10 @@ class WorkspaceStore:
             "last_opened_at_utc": manifest["last_opened_at_utc"],
             "last_operation": manifest.get("last_operation"),
             "last_export": manifest.get("last_export"),
-            "last_feature_report": manifest.get("last_feature_report"),
-            "feature_report_count": len(manifest.get("feature_reports", [])),
+            "last_feature_report": (
+                last_feature_report if isinstance(last_feature_report, dict) else None
+            ),
+            "feature_report_count": report_count,
             "is_active": active,
             "status": status,
         }
@@ -759,6 +764,8 @@ class WorkspaceStore:
             directory = self._resolve_workspace_id(workspace_id)
             manifest = self._read_manifest(directory)
             reports = manifest.get("feature_reports", [])
+            if not isinstance(reports, list):
+                raise WorkspaceError("Workspace feature report index is invalid.")
             stored = next(
                 (
                     item
