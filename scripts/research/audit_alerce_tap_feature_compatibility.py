@@ -316,13 +316,44 @@ def summarize_feature_version(
 def audit(
     cohort_dir: Path,
     output_path: Path,
+    model_dir: Path,
     cohort_run_id: str,
     artifact_id: str,
     artifact_sha256: str,
+    model_run_id: str,
+    model_artifact_id: str,
+    model_artifact_sha256: str,
 ) -> dict:
     sample_oids, sample_groups, cohort_manifest, feature_names = select_fixed_sample(
         cohort_dir
     )
+    cohort_manifest_sha256 = sha256_file(cohort_dir / "output" / "manifest.json")
+    model_manifest_path = model_dir / "training_manifest.json"
+    model_manifest = json.loads(model_manifest_path.read_text(encoding="utf-8"))
+    expected_feature_hash = hashlib.sha256(
+        "\\n".join(feature_names).encode("utf-8")
+    ).hexdigest()
+    if model_manifest.get("dataset_artifact_id") != int(artifact_id):
+        raise ValueError("Model training manifest references a different cohort artifact")
+    if model_manifest.get("dataset_artifact_run_id") != int(cohort_run_id):
+        raise ValueError("Model training manifest references a different cohort run")
+    if model_manifest.get("dataset_manifest_sha256") != cohort_manifest_sha256:
+        raise ValueError("Model training manifest cohort hash does not match")
+    if model_manifest.get("feature_count") != FEATURE_COUNT:
+        raise ValueError("Model training manifest feature count is not 142")
+    if model_manifest.get("feature_names_sha256") != expected_feature_hash:
+        raise ValueError("Model training feature-name hash does not match cohort schema")
+
+    model_hashes = model_manifest.get("artifact_hashes", {})
+    if not isinstance(model_hashes, dict) or len(model_hashes) != 13:
+        raise ValueError("Model artifact hash manifest is incomplete")
+    for filename, expected_hash in model_hashes.items():
+        artifact_path = (model_dir / filename).resolve()
+        if model_dir.resolve() not in artifact_path.parents or not artifact_path.is_file():
+            raise ValueError(f"Invalid or missing model artifact file: {filename}")
+        if sha256_file(artifact_path) != expected_hash:
+            raise ValueError(f"Model artifact SHA-256 mismatch: {filename}")
+
     archived_rows = load_archived_feature_rows(cohort_dir, sample_oids, feature_names)
 
     versions = _tap_csv(
@@ -413,9 +444,17 @@ def audit(
             "training_parquet_sha256": sha256_file(
                 cohort_dir / "output" / "train_142_ztf_candidate.parquet"
             ),
-            "feature_schema_sha256": hashlib.sha256(
-                json.dumps(feature_names, separators=(",", ":")).encode("utf-8")
-            ).hexdigest(),
+            "feature_schema_sha256": expected_feature_hash,
+        },
+        "source_model_artifact": {
+            "workflow_run_id": str(model_run_id),
+            "artifact_id": str(model_artifact_id),
+            "artifact_zip_sha256": model_artifact_sha256,
+            "training_status": model_manifest.get("status"),
+            "feature_count": model_manifest.get("feature_count"),
+            "dataset_manifest_sha256": model_manifest.get("dataset_manifest_sha256"),
+            "artifact_files_verified": len(model_hashes),
+            "model_types": sorted(model_manifest.get("models", {}).keys()),
         },
         "tap": {
             "service": TAP_URL,
@@ -468,13 +507,21 @@ def main() -> None:
     parser.add_argument("--cohort-run-id", required=True)
     parser.add_argument("--artifact-id", required=True)
     parser.add_argument("--artifact-sha256", required=True)
+    parser.add_argument("--model-dir", type=Path, required=True)
+    parser.add_argument("--model-run-id", required=True)
+    parser.add_argument("--model-artifact-id", required=True)
+    parser.add_argument("--model-artifact-sha256", required=True)
     args = parser.parse_args()
     report = audit(
         args.cohort_dir,
         args.output,
+        args.model_dir,
         args.cohort_run_id,
         args.artifact_id,
         args.artifact_sha256,
+        args.model_run_id,
+        args.model_artifact_id,
+        args.model_artifact_sha256,
     )
     print(
         json.dumps({"status": report["status"], "report": str(args.output)}, indent=2)
