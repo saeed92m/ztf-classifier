@@ -980,6 +980,97 @@ def create_app(
                 status_code=500,
             ) from exc
 
+    @app.post(
+        "/v1/workspaces/{workspace_id}/feature-reports",
+        tags=["workspaces"],
+    )
+    def save_workspace_feature_report(
+        workspace_id: str,
+        payload: DR24FeatureAnalysisResponse,
+    ) -> dict[str, Any]:
+        """Persist a provenance-verified DR24 feature analysis in a workspace."""
+        try:
+            return workspace_store.save_feature_report(
+                payload.model_dump(mode="json"),
+                workspace_id,
+            )
+        except WorkspaceNotFoundError as exc:
+            raise ApiContractError(
+                "workspace_not_found",
+                "The requested workspace was not found.",
+                status_code=404,
+            ) from exc
+        except WorkspaceError as exc:
+            raise ApiContractError(
+                "workspace_feature_report_invalid",
+                str(exc),
+                status_code=422,
+            ) from exc
+        except OSError as exc:
+            raise ApiContractError(
+                "workspace_feature_report_persist_failed",
+                "The feature report could not be saved.",
+                status_code=500,
+            ) from exc
+
+    @app.get(
+        "/v1/workspaces/{workspace_id}/feature-reports",
+        tags=["workspaces"],
+    )
+    def list_workspace_feature_reports(workspace_id: str) -> dict[str, Any]:
+        """List saved feature reports for one workspace."""
+        try:
+            return {"items": workspace_store.list_feature_reports(workspace_id)}
+        except WorkspaceNotFoundError as exc:
+            raise ApiContractError(
+                "workspace_not_found",
+                "The requested workspace was not found.",
+                status_code=404,
+            ) from exc
+        except WorkspaceError as exc:
+            raise ApiContractError(
+                "workspace_feature_report_index_invalid",
+                str(exc),
+                status_code=422,
+            ) from exc
+
+    @app.get(
+        "/v1/workspaces/{workspace_id}/feature-reports/{file_name}",
+        tags=["workspaces"],
+    )
+    def read_workspace_feature_report(
+        workspace_id: str,
+        file_name: str,
+    ) -> dict[str, Any]:
+        """Read a saved, hash-verified DR24 feature report."""
+        try:
+            report_path = workspace_store.feature_report_path(
+                file_name,
+                workspace_id,
+            )
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            if not isinstance(report, dict):
+                raise WorkspaceError("Workspace feature report is not a JSON object.")
+            return report
+        except WorkspaceNotFoundError as exc:
+            raise ApiContractError(
+                "workspace_feature_report_not_found",
+                "The requested workspace feature report was not found.",
+                status_code=404,
+            ) from exc
+        except WorkspaceError as exc:
+            raise ApiContractError(
+                "workspace_feature_report_invalid",
+                str(exc),
+                status_code=422,
+            ) from exc
+        except (OSError, json.JSONDecodeError) as exc:
+            raise ApiContractError(
+                "workspace_feature_report_read_failed",
+                "The workspace feature report could not be read.",
+                status_code=500,
+            ) from exc
+
     @app.get(
         "/ready",
         response_model=ServiceStatusResponse,
