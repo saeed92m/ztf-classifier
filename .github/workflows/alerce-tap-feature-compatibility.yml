@@ -51,6 +51,11 @@ jobs:
       - name: Install locked audit dependencies
         run: python -m pip install -r requirements/alerce-feature-compatibility.lock
 
+      - name: Lint and format diagnostic code
+        run: |
+          ruff check scripts/research/audit_alerce_tap_feature_compatibility.py tests/research/test_alerce_tap_feature_compatibility.py
+          ruff format --check scripts/research/audit_alerce_tap_feature_compatibility.py tests/research/test_alerce_tap_feature_compatibility.py
+
       - name: Test feature mapping and parity logic
         run: python -m pytest tests/research/test_alerce_tap_feature_compatibility.py -q
 
