@@ -34,6 +34,8 @@ function activateDesktopDr24Session(workspaceId) {
       lastAttemptFailure: null,
       featureResults: {},
       featurePolicies: {},
+      savedFeatureReports: [],
+      featureReportsLoaded: false,
       progress: null
     });
   }
@@ -1368,6 +1370,9 @@ async function loadDR24Explorer() {
     '</div><p id="dr24Status" class="muted" role="status">No DR24 objects loaded.</p>',
     '<div id="dr24Progress" class="dr24-progress" data-state="active" hidden aria-live="polite"><div class="dr24-progress-heading"><span id="dr24ProgressLabel">Preparing request…</span><strong id="dr24ProgressValue">Waiting…</strong></div><div id="dr24ProgressTrack" class="dr24-progress-track" role="progressbar" aria-label="DR24 data retrieval progress" aria-valuemin="0" aria-valuemax="100" aria-valuetext="Waiting for the source response"><span id="dr24ProgressFill" class="dr24-progress-fill"></span></div><small id="dr24ProgressNote" class="muted">The percentage appears only when the response size is available.</small></div></section>',
     '<div id="dr24Results"><section class="panel muted">Enter up to 10 OIDs to inspect native DR24 records.</section></div>',
+    '<section class="panel" id="dr24SavedFeatureReportsPanel"><div class="panel-header"><div><div class="panel-title">Saved DR24 feature reports</div>',
+    '<div class="panel-subtitle">Hash-verified JSON reports stored in the active workspace</div></div></div>',
+    '<div id="dr24SavedFeatureReportList" class="muted">Loading saved reports…</div></section>',
     '<section class="panel"><div class="panel-header"><div><div class="panel-title">Acquisition provenance</div>',
     '<div class="panel-subtitle">Source, schema, query, missing OIDs and payload hashes</div></div></div>',
     '<pre id="dr24Provenance" class="report-content">No acquisition performed.</pre></section>'
@@ -1626,8 +1631,18 @@ async function loadDR24Explorer() {
       }, null, 2)),
       '</pre></details>',
       '<p class="muted">Experimental DR24 features only. Null values are not imputed. No model inference or scientific classification was performed.</p>',
-      '<div class="object-actions"><button class="secondary-button dr24-feature-report-button" type="button" data-objectid="',
-      escapeHtml(result?.objectid ?? ""), '">Export Markdown report</button></div>'
+      (() => {
+        const saved = session?.savedFeatureReports?.find(item =>
+          Number(item.objectid) === Number(result?.objectid) &&
+          item.feature_output_sha256 === outputHash
+        );
+        return '<div class="object-actions">' +
+          '<button class="secondary-button dr24-feature-report-button" type="button" data-objectid="' +
+          escapeHtml(result?.objectid ?? "") + '">Export Markdown report</button>' +
+          '<button class="secondary-button dr24-save-feature-report-button" type="button" data-objectid="' +
+          escapeHtml(result?.objectid ?? "") + '"' + (saved ? ' disabled' : '') + '>' +
+          (saved ? 'Saved to workspace' : 'Save to workspace') + '</button></div>';
+      })()
     ].join("");
   }
 
