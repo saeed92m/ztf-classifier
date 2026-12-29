@@ -3,14 +3,14 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import platform
-import sys
-from importlib.metadata import version as package_version
 import math
+import platform
 import random
+import sys
 import time
 from collections import defaultdict
 from datetime import UTC, datetime
+from importlib.metadata import version as package_version
 from pathlib import Path
 from typing import Any
 
