@@ -31,7 +31,7 @@ permissions:
 jobs:
   feature-compatibility:
     runs-on: ubuntu-latest
-    timeout-minutes: 34
+    timeout-minutes: 35
     env:
       COHORT_RUN_ID: ${{ inputs.cohort_run_id || '50696463551' }}
       COHORT_ARTIFACT_ID: ${{ inputs.artifact_id || '17394762538' }}
@@ -76,7 +76,8 @@ jobs:
             --cohort-dir cohort \
             --output reports/alerce_tap_feature_compatibility.json \
             --cohort-run-id "${COHORT_RUN_ID}" \
-            --artifact-id "${COHORT_ARTIFACT_ID}"
+            --artifact-id "${COHORT_ARTIFACT_ID}" \\
+            --artifact-sha256 "${COHORT_ARTIFACT_SHA256}"
 
       - name: Upload diagnostic report
         if: always()
