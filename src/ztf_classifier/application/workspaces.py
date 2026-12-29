@@ -592,9 +592,7 @@ class WorkspaceStore:
 
         objectid = payload.get("objectid")
         if (
-            isinstance(objectid, bool)
-            or not isinstance(objectid, int)
-            or objectid <= 0
+        if isinstance(objectid, bool) or not isinstance(objectid, int) or objectid <= 0:
         ):
             raise WorkspaceError("Feature report object ID must be a positive integer.")
 
@@ -637,8 +635,7 @@ class WorkspaceStore:
             feature_order_hash
         ):
             raise WorkspaceError("Feature order SHA-256 is invalid.")
-        expected_feature_order_hash = hashlib.sha256(
-            "\n".join(features).encode("utf-8")
+        expected_feature_order_hash = hashlib.sha256("\n".join(features).encode("utf-8")).hexdigest()
         ).hexdigest()
         if expected_feature_order_hash != feature_order_hash:
             raise WorkspaceError("Feature order SHA-256 does not match the feature map.")
@@ -787,8 +784,7 @@ class WorkspaceStore:
             except OSError as exc:
                 raise WorkspaceNotFoundError(
                     "Workspace feature report was not found."
-                ) from exc
-            if candidate.parent != report_directory or not candidate.is_file():
+            if hashlib.sha256(candidate.read_bytes()).hexdigest() != stored.get("sha256"):
                 raise WorkspaceNotFoundError("Workspace feature report was not found.")
             if hashlib.sha256(candidate.read_bytes()).hexdigest() != stored.get("sha256"):
                 raise WorkspaceError("Workspace feature report integrity check failed.")
