@@ -66,7 +66,8 @@ def _feature_query(oids: list[str]) -> str:
         raise ValueError("Invalid or empty ZTF OID batch")
     values = ", ".join(f"'{oid}'" for oid in oids)
     return (
-        "SELECT TOP 100000 oid, name, value, fid, version "
+        'SELECT TOP 100000 oid, name, "value" AS feature_value, fid, '
+        '"version" AS feature_version '
         f"FROM ztf.feature WHERE oid IN ({values})"
     )
 
@@ -94,7 +95,11 @@ def _tap_csv(query: str, *, maxrec: int = 100000) -> list[dict[str, str]]:
             last_error = exc
             if attempt < 2:
                 time.sleep(2**attempt)
-    raise RuntimeError(f"ALeRCE TAP query failed after 3 attempts: {last_error}")
+    query_hash = hashlib.sha256(query.encode("utf-8")).hexdigest()
+    raise RuntimeError(
+        f"ALeRCE TAP query failed after 3 attempts: {last_error}; "
+        f"query_sha256={query_hash}"
+    )
 
 
 def select_fixed_sample(
@@ -364,8 +369,8 @@ def audit(
     archived_rows = load_archived_feature_rows(cohort_dir, sample_oids, feature_names)
 
     versions = _tap_csv(
-        "SELECT TOP 1000 version, step_id_feature, step_id_preprocess "
-        "FROM ztf.feature_version",
+        'SELECT TOP 1000 "version" AS feature_version, '
+        "step_id_feature, step_id_preprocess FROM ztf.feature_version",
         maxrec=1000,
     )
     feature_rows: list[dict[str, str]] = []
@@ -385,14 +390,14 @@ def audit(
         oid = row.get("oid", "")
         if oid not in set(sample_oids):
             continue
-        version = row.get("version", "") or "UNKNOWN"
+        version = row.get("feature_version", "") or "UNKNOWN"
         canonical = canonical_feature_name(
             row.get("name", ""), row.get("fid", ""), expected
         )
         if canonical is None:
             extras.add(row.get("name", ""))
             continue
-        grouped[version][oid][canonical].append(_float_or_none(row.get("value")))
+        grouped[version][oid][canonical].append(_float_or_none(row.get("feature_value")) )
 
     summaries = [
         summarize_feature_version(
