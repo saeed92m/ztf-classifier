@@ -5,7 +5,7 @@ import hashlib
 import json
 import platform
 import sys
-from importlib.metadata import version
+from importlib.metadata import version as package_version
 import math
 import random
 import time
@@ -422,9 +422,9 @@ def audit(
         "runtime": {
             "python": sys.version,
             "platform": platform.platform(),
-            "pyvo": version("pyvo"),
-            "astropy": version("astropy"),
-            "pyarrow": version("pyarrow"),
+            "pyvo": package_version("pyvo"),
+            "astropy": package_version("astropy"),
+            "pyarrow": package_version("pyarrow"),
         },
         "status": status,
         "decision": (
