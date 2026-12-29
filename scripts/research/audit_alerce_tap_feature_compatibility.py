@@ -109,7 +109,7 @@ def _tap_csv(query: str, *, maxrec: int = 100000) -> list[dict[str, str]]:
     raise RuntimeError(f"ALeRCE TAP query failed after 3 attempts: {last_error}")
 
 
-def select_fixed_sample(cohort_dir: Path) -> tuple[list[str], dict[str, Any], list[str]]:
+def select_fixed_sample(cohort_dir: Path) -> tuple[list[str], list[str], dict[str, Any], list[str]]:
     try:
         import pyarrow.parquet as pq
     except ImportError as exc:
@@ -144,44 +144,62 @@ def select_fixed_sample(cohort_dir: Path) -> tuple[list[str], dict[str, Any], li
     metadata = pq.read_table(
         parquet_path, columns=["oid", "classALeRCE", "group_sha256"]
     ).to_pylist()
-    by_class: dict[str, list[str]] = defaultdict(list)
+    by_class: dict[str, dict[str, list[str]]] = defaultdict(
+        lambda: defaultdict(list)
+    )
+    group_labels: dict[str, str] = {}
     for row in metadata:
         label = str(row["classALeRCE"])
         oid = str(row["oid"])
-        if label != "SLSN" and oid.startswith("ZTF"):
-            by_class[label].append(oid)
-    classes = sorted(label for label, oids in by_class.items() if oids)
+        group = str(row["group_sha256"])
+        if label == "SLSN" or not oid.startswith("ZTF"):
+            continue
+        previous_label = group_labels.setdefault(group, label)
+        if previous_label != label:
+            raise ValueError(f"Conflicting labels inside source group {group}")
+        by_class[label][group].append(oid)
+    classes = sorted(label for label, groups in by_class.items() if groups)
     if len(classes) != 14:
         raise ValueError(f"Expected 14 trainable weak-label classes; found {len(classes)}")
 
     rng = random.Random(SAMPLE_SEED)
     sample: list[str] = []
-    remaining: dict[str, list[str]] = {}
+    selected_groups: list[str] = []
+    remaining: dict[str, dict[str, list[str]]] = {}
     for label in classes:
-        unique_oids = sorted(set(by_class[label]))
-        if len(unique_oids) < 7:
-            raise ValueError(f"Insufficient training OIDs for class {label}")
-        selected = rng.sample(unique_oids, 7)
-        sample.extend(selected)
-        remaining[label] = [oid for oid in unique_oids if oid not in set(selected)]
+        groups = sorted(by_class[label])
+        if len(groups) < 7:
+            raise ValueError(f"Insufficient independent source groups for class {label}")
+        selected = rng.sample(groups, 7)
+        for group in selected:
+            sample.append(rng.choice(sorted(by_class[label][group])))
+            selected_groups.append(group)
+        remaining[label] = {
+            group: by_class[label][group]
+            for group in groups
+            if group not in set(selected)
+        }
 
     while len(sample) < SAMPLE_SIZE:
-        available = [oid for label in classes for oid in remaining[label]]
+        available = [
+            (label, group)
+            for label in classes
+            for group in remaining[label]
+        ]
         if not available:
-            raise ValueError("The cohort cannot supply the fixed 100-object sample")
-        oid = rng.choice(available)
-        sample.append(oid)
-        for label in classes:
-            if oid in remaining[label]:
-                remaining[label].remove(oid)
-                break
+            raise ValueError("The cohort cannot supply the fixed 100-group sample")
+        label, group = rng.choice(available)
+        sample.append(rng.choice(sorted(by_class[label][group])))
+        selected_groups.append(group)
+        del remaining[label][group]
 
-    if len(sample) != SAMPLE_SIZE or len(set(sample)) != SAMPLE_SIZE:
-        raise ValueError("Fixed sample is not exactly 100 unique OIDs")
-    sample_hash = hashlib.sha256(
-        "\n".join(sorted(sample)).encode("utf-8")
-    ).hexdigest()
-    return sample, manifest, feature_names
+    if (
+        len(sample) != SAMPLE_SIZE
+        or len(set(sample)) != SAMPLE_SIZE
+        or len(set(selected_groups)) != SAMPLE_SIZE
+    ):
+        raise ValueError("Fixed sample is not exactly 100 unique OIDs and source groups")
+    return sample, selected_groups, manifest, feature_names
 
 
 def load_archived_feature_rows(
@@ -297,7 +315,7 @@ def summarize_feature_version(
 
 
 def audit(cohort_dir: Path, output_path: Path, cohort_run_id: str, artifact_id: str) -> dict:
-    sample_oids, cohort_manifest, feature_names = select_fixed_sample(cohort_dir)
+    sample_oids, sample_groups, cohort_manifest, feature_names = select_fixed_sample(cohort_dir)
     archived_rows = load_archived_feature_rows(cohort_dir, sample_oids, feature_names)
 
     versions = _tap_csv(
@@ -348,7 +366,8 @@ def audit(cohort_dir: Path, output_path: Path, cohort_run_id: str, artifact_id: 
         and item["missing_feature_cells"] == 0
         and item["duplicate_feature_cells"] == 0
         and item["finite_status_mismatches"] == 0
-        and item["numeric_match_fraction"] in {1.0, None}
+        and item["finite_comparison_pairs"] > 0
+        and item["numeric_match_fraction"] == 1.0
         and item["objects_with_full_numeric_parity"] == SAMPLE_SIZE
     ]
     if compatible:
@@ -396,9 +415,13 @@ def audit(cohort_dir: Path, output_path: Path, cohort_run_id: str, artifact_id: 
             "count": len(sample_oids),
             "seed": SAMPLE_SEED,
             "class_count": 14,
+            "unique_source_groups": len(set(sample_groups)),
             "oids": sorted(sample_oids),
             "oids_sha256": hashlib.sha256(
                 "\n".join(sorted(sample_oids)).encode("utf-8")
+            ).hexdigest(),
+            "source_group_hashes_sha256": hashlib.sha256(
+                "\n".join(sorted(sample_groups)).encode("utf-8")
             ).hexdigest(),
         },
         "expected_features": {
