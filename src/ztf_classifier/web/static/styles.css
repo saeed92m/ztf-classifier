@@ -1141,3 +1141,29 @@ h1 { margin: 5px 0 4px; font-size: 22px; letter-spacing: -.02em; }
     transition: none;
   }
 }
+
+
+.saved-report-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--border);
+}
+.saved-report-row small {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.saved-report-row .hash-value {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+}
+@media (max-width: 720px) {
+  .saved-report-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
