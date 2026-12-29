@@ -99,7 +99,10 @@ def _tap_csv(query: str, *, maxrec: int = 100000) -> list[dict[str, str]]:
             if not reader.fieldnames:
                 raise RuntimeError("ALeRCE TAP returned an empty CSV response")
             return [
-                {str(key).strip().lower(): (value or "").strip() for key, value in row.items()}
+                {
+                    str(key).strip().lower(): (value or "").strip()
+                    for key, value in row.items()
+                }
                 for row in reader
             ]
         except Exception as exc:  # noqa: BLE001 - preserve bounded TAP retry diagnostics
@@ -109,7 +112,9 @@ def _tap_csv(query: str, *, maxrec: int = 100000) -> list[dict[str, str]]:
     raise RuntimeError(f"ALeRCE TAP query failed after 3 attempts: {last_error}")
 
 
-def select_fixed_sample(cohort_dir: Path) -> tuple[list[str], list[str], dict[str, Any], list[str]]:
+def select_fixed_sample(
+    cohort_dir: Path,
+) -> tuple[list[str], list[str], dict[str, Any], list[str]]:
     try:
         import pyarrow.parquet as pq
     except ImportError as exc:
@@ -119,17 +124,26 @@ def select_fixed_sample(cohort_dir: Path) -> tuple[list[str], list[str], dict[st
     manifest_path = root / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if manifest.get("training_approval") != EXPECTED_TRAINING_APPROVAL:
-        raise ValueError("The pinned cohort does not have the expected experimental approval")
+        raise ValueError(
+            "The pinned cohort does not have the expected experimental approval"
+        )
     if manifest.get("independent_evaluation_approval") != "NOT_GRANTED":
         raise ValueError("Unexpected independent-evaluation approval state")
-    if manifest.get("identity_and_split", {}).get("cross_split_group_overlap_count") != 0:
+    if (
+        manifest.get("identity_and_split", {}).get("cross_split_group_overlap_count")
+        != 0
+    ):
         raise ValueError("The pinned cohort reports source-group leakage")
 
-    feature_names = manifest.get("features", {}).get("142_ztf_candidate", {}).get(
-        "feature_names", []
+    feature_names = (
+        manifest.get("features", {})
+        .get("142_ztf_candidate", {})
+        .get("feature_names", [])
     )
     if len(feature_names) != FEATURE_COUNT or len(set(feature_names)) != FEATURE_COUNT:
-        raise ValueError("The pinned model feature schema is not exactly 142 unique names")
+        raise ValueError(
+            "The pinned model feature schema is not exactly 142 unique names"
+        )
 
     parquet_path = root / "train_142_ztf_candidate.parquet"
     artifact_record = manifest.get("artifacts", {}).get(
@@ -144,9 +158,7 @@ def select_fixed_sample(cohort_dir: Path) -> tuple[list[str], list[str], dict[st
     metadata = pq.read_table(
         parquet_path, columns=["oid", "classALeRCE", "group_sha256"]
     ).to_pylist()
-    by_class: dict[str, dict[str, list[str]]] = defaultdict(
-        lambda: defaultdict(list)
-    )
+    by_class: dict[str, dict[str, list[str]]] = defaultdict(lambda: defaultdict(list))
     group_labels: dict[str, str] = {}
     for row in metadata:
         label = str(row["classALeRCE"])
@@ -160,7 +172,9 @@ def select_fixed_sample(cohort_dir: Path) -> tuple[list[str], list[str], dict[st
         by_class[label][group].append(oid)
     classes = sorted(label for label, groups in by_class.items() if groups)
     if len(classes) != 14:
-        raise ValueError(f"Expected 14 trainable weak-label classes; found {len(classes)}")
+        raise ValueError(
+            f"Expected 14 trainable weak-label classes; found {len(classes)}"
+        )
 
     rng = random.Random(SAMPLE_SEED)
     sample: list[str] = []
@@ -169,7 +183,9 @@ def select_fixed_sample(cohort_dir: Path) -> tuple[list[str], list[str], dict[st
     for label in classes:
         groups = sorted(by_class[label])
         if len(groups) < 7:
-            raise ValueError(f"Insufficient independent source groups for class {label}")
+            raise ValueError(
+                f"Insufficient independent source groups for class {label}"
+            )
         selected = rng.sample(groups, 7)
         for group in selected:
             sample.append(rng.choice(sorted(by_class[label][group])))
@@ -181,11 +197,7 @@ def select_fixed_sample(cohort_dir: Path) -> tuple[list[str], list[str], dict[st
         }
 
     while len(sample) < SAMPLE_SIZE:
-        available = [
-            (label, group)
-            for label in classes
-            for group in remaining[label]
-        ]
+        available = [(label, group) for label in classes for group in remaining[label]]
         if not available:
             raise ValueError("The cohort cannot supply the fixed 100-group sample")
         label, group = rng.choice(available)
@@ -198,7 +210,9 @@ def select_fixed_sample(cohort_dir: Path) -> tuple[list[str], list[str], dict[st
         or len(set(sample)) != SAMPLE_SIZE
         or len(set(selected_groups)) != SAMPLE_SIZE
     ):
-        raise ValueError("Fixed sample is not exactly 100 unique OIDs and source groups")
+        raise ValueError(
+            "Fixed sample is not exactly 100 unique OIDs and source groups"
+        )
     return sample, selected_groups, manifest, feature_names
 
 
@@ -314,8 +328,12 @@ def summarize_feature_version(
     }
 
 
-def audit(cohort_dir: Path, output_path: Path, cohort_run_id: str, artifact_id: str) -> dict:
-    sample_oids, sample_groups, cohort_manifest, feature_names = select_fixed_sample(cohort_dir)
+def audit(
+    cohort_dir: Path, output_path: Path, cohort_run_id: str, artifact_id: str
+) -> dict:
+    sample_oids, sample_groups, cohort_manifest, feature_names = select_fixed_sample(
+        cohort_dir
+    )
     archived_rows = load_archived_feature_rows(cohort_dir, sample_oids, feature_names)
 
     versions = _tap_csv(
@@ -438,7 +456,9 @@ def audit(cohort_dir: Path, output_path: Path, cohort_run_id: str, artifact_id: 
         ],
     }
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    output_path.write_text(
+        json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     return report
 
 
@@ -457,7 +477,9 @@ def main() -> None:
         args.cohort_run_id,
         args.artifact_id,
     )
-    print(json.dumps({"status": report["status"], "report": str(args.output)}, indent=2))
+    print(
+        json.dumps({"status": report["status"], "report": str(args.output)}, indent=2)
+    )
 
 
 if __name__ == "__main__":
