@@ -264,6 +264,9 @@ jobs:
       contents: write
     timeout-minutes: 15
     steps:
+      - name: Checkout security branch
+        uses: actions/checkout@v7
+
       - name: Download Linux and Windows candidate wheels
         uses: actions/download-artifact@v6
         with:
