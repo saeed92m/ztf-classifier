@@ -1878,6 +1878,76 @@ async function loadDR24Explorer() {
     targetSession.resultsHtml = dr24ResultsContainer.innerHTML;
   });
   dr24ResultsContainer.addEventListener("click", async event => {
+    const saveTarget = event.target instanceof Element
+      ? event.target.closest(".dr24-save-feature-report-button") : null;
+    if (saveTarget) {
+      const objectid = Number(saveTarget.dataset.objectid);
+      const targetSession = desktopDr24Session;
+      const result = targetSession?.featureResults?.[String(objectid)];
+      const targetWorkspaceId = desktopActiveWorkspaceId;
+      if (!Number.isSafeInteger(objectid) || objectid <= 0 ||
+          !result || !targetWorkspaceId || targetSession !== session) {
+        setConnectionState("Feature report cannot be saved without its active workspace and result", false);
+        return;
+      }
+      const existing = targetSession.savedFeatureReports?.find(item =>
+        Number(item.objectid) === objectid &&
+        item.feature_output_sha256 === result.feature_provenance?.feature_output_sha256
+      );
+      if (existing) {
+        saveTarget.textContent = "Saved to workspace";
+        saveTarget.disabled = true;
+        setConnectionState("This feature report is already saved in the workspace");
+        return;
+      }
+      saveTarget.disabled = true;
+      saveTarget.textContent = "Saving…";
+      try {
+        const activeWorkspace = await fetchJson("/v1/workspaces/active");
+        if (!activeWorkspace.workspace ||
+            activeWorkspace.workspace.workspace_id !== targetWorkspaceId ||
+            desktopActiveWorkspaceId !== targetWorkspaceId ||
+            desktopDr24Session !== targetSession) {
+          throw new Error("Workspace changed. No feature report was saved.");
+        }
+        const metadata = await fetchJson(
+          "/v1/workspaces/" + encodeURIComponent(targetWorkspaceId) + "/feature-reports",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(result)
+          }
+        );
+        if (desktopActiveWorkspaceId !== targetWorkspaceId ||
+            desktopDr24Session !== targetSession) {
+          throw new Error("Workspace changed after the report was saved.");
+        }
+        targetSession.savedFeatureReports = [
+          metadata,
+          ...(targetSession.savedFeatureReports || []).filter(item =>
+            !(Number(item.objectid) === objectid &&
+              item.feature_output_sha256 === metadata.feature_output_sha256)
+          )
+        ];
+        await refreshSavedFeatureReports();
+        const recordPanel = saveTarget.closest(".panel");
+        const resultBox = recordPanel?.querySelector(".dr24-feature-result");
+        if (resultBox?.isConnected) {
+          resultBox.innerHTML = renderFeatureResult(result);
+        }
+        setConnectionState(
+          "Feature report saved · SHA-256 " + String(metadata.sha256 || "").slice(0, 12)
+        );
+      } catch (error) {
+        saveTarget.disabled = false;
+        saveTarget.textContent = "Save to workspace";
+        setConnectionState(
+          "Feature report save failed: " + (error.message || "workspace API unavailable"),
+          false
+        );
+      }
+      return;
+    }
     const reportTarget = event.target instanceof Element
       ? event.target.closest(".dr24-feature-report-button") : null;
     if (reportTarget) {
