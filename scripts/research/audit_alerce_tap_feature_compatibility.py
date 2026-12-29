@@ -3,6 +3,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import platform
+import sys
+from importlib.metadata import version
 import math
 import random
 import time
@@ -311,7 +314,11 @@ def summarize_feature_version(
 
 
 def audit(
-    cohort_dir: Path, output_path: Path, cohort_run_id: str, artifact_id: str
+    cohort_dir: Path,
+    output_path: Path,
+    cohort_run_id: str,
+    artifact_id: str,
+    artifact_sha256: str,
 ) -> dict:
     sample_oids, sample_groups, cohort_manifest, feature_names = select_fixed_sample(
         cohort_dir
@@ -381,6 +388,13 @@ def audit(
         "schema_version": "1.0",
         "audit": "ALeRCE live TAP feature compatibility against frozen cohort features",
         "created_at_utc": datetime.now(UTC).isoformat(),
+        "runtime": {
+            "python": sys.version,
+            "platform": platform.platform(),
+            "pyvo": version("pyvo"),
+            "astropy": version("astropy"),
+            "pyarrow": version("pyarrow"),
+        },
         "status": status,
         "decision": (
             "No feature version is approved automatically. Compatibility is a diagnostic "
@@ -389,6 +403,7 @@ def audit(
         "source_cohort": {
             "workflow_run_id": str(cohort_run_id),
             "artifact_id": str(artifact_id),
+            "artifact_zip_sha256": artifact_sha256,
             "artifact_manifest_training_approval": cohort_manifest.get(
                 "training_approval"
             ),
@@ -452,12 +467,14 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--cohort-run-id", required=True)
     parser.add_argument("--artifact-id", required=True)
+    parser.add_argument("--artifact-sha256", required=True)
     args = parser.parse_args()
     report = audit(
         args.cohort_dir,
         args.output,
         args.cohort_run_id,
         args.artifact_id,
+        args.artifact_sha256,
     )
     print(
         json.dumps({"status": report["status"], "report": str(args.output)}, indent=2)
