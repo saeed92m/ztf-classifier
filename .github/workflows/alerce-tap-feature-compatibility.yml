@@ -43,7 +43,7 @@ permissions:
 jobs:
   feature-compatibility:
     runs-on: ubuntu-latest
-    timeout-minutes: 39
+    timeout-minutes: 40
     env:
       COHORT_RUN_ID: ${{ inputs.cohort_run_id || '50696463551' }}
       COHORT_ARTIFACT_ID: ${{ inputs.artifact_id || '17394762538' }}
