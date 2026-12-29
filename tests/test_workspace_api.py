@@ -416,7 +416,7 @@ def _feature_report_payload(
     features = {"amplitude": 0.1, "period": None}
     parameters = {"quality_policy": "strict_clean", "minimum_observations": 30}
     feature_order_hash = hashlib.sha256(
-        "\\n".join(features).encode("utf-8")
+        "\n".join(features).encode("utf-8")
     ).hexdigest()
     output_manifest = {
         "feature_schema_version": "dr24-native-56-v1",
