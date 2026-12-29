@@ -83,7 +83,8 @@ def test_assembles_nested_wheels_and_deduplicates_equivalent_universal_wheel(
 
     assert len(result["wheels"]) == 5
     guard = next(
-        item for item in result["wheels"]
+        item
+        for item in result["wheels"]
         if item["filename"].startswith("ztf_security_guard-")
     )
     assert len(guard["builds"]) == 2
