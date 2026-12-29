@@ -397,7 +397,9 @@ def audit(
         if canonical is None:
             extras.add(row.get("name", ""))
             continue
-        grouped[version][oid][canonical].append(_float_or_none(row.get("feature_value")) )
+        grouped[version][oid][canonical].append(
+            _float_or_none(row.get("feature_value"))
+        )
 
     summaries = [
         summarize_feature_version(
