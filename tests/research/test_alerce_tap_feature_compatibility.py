@@ -11,8 +11,7 @@ def test_canonical_feature_name_maps_filter_suffixes() -> None:
     assert canonical_feature_name("Amplitude", "1", expected) == "Amplitude_1"
     assert canonical_feature_name("Amplitude", "2", expected) == "Amplitude_2"
     assert (
-        canonical_feature_name("Multiband_period", "0", expected)
-        == "Multiband_period"
+        canonical_feature_name("Multiband_period", "0", expected) == "Multiband_period"
     )
     assert canonical_feature_name("unknown", "1", expected) is None
 
