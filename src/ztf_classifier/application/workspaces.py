@@ -638,7 +638,7 @@ class WorkspaceStore:
         ):
             raise WorkspaceError("Feature order SHA-256 is invalid.")
         expected_feature_order_hash = hashlib.sha256(
-            "\\n".join(features).encode("utf-8")
+            "\n".join(features).encode("utf-8")
         ).hexdigest()
         if expected_feature_order_hash != feature_order_hash:
             raise WorkspaceError("Feature order SHA-256 does not match the feature map.")
