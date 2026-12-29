@@ -649,6 +649,26 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
             assert "No cross-OID grouping" in feature_report
             assert "## Feature values" in feature_report
             assert feature_report.count("\n") > 20
+
+            page.locator(
+                "#dr24FeatureResult-707 .dr24-save-feature-report-button"
+            ).click()
+            page.wait_for_function(
+                "() => document.querySelector('#dr24FeatureResult-707 .dr24-save-feature-report-button')?.textContent.includes('Saved to workspace')",
+                timeout=10_000,
+            )
+            page.wait_for_function(
+                "() => document.querySelector('#dr24SavedFeatureReportList')?.textContent.includes('OID 707')",
+                timeout=10_000,
+            )
+            with page.expect_download(timeout=10_000) as saved_feature_info:
+                page.locator(".dr24-saved-report-download").first.click()
+            saved_feature_path = Path(saved_feature_info.value.path())
+            saved_feature = json.loads(saved_feature_path.read_text(encoding="utf-8"))
+            assert saved_feature["report_schema_version"] == "ztf-dr24-feature-report-v1"
+            assert saved_feature["feature_analysis"]["objectid"] == 707
+            assert saved_feature["feature_analysis"]["classification_status"] == "NOT_EVALUATED"
+            assert len(saved_feature["feature_analysis"]["feature_provenance"]["feature_output_sha256"]) == 64
             assert backend.calls == [
                 (101, 202),
                 (303,),
@@ -672,6 +692,7 @@ def test_workbench_loads_and_exports_multiple_dr24_oids(tmp_path: Path) -> None:
             assert (
                 page.locator("#dr24FeaturePolicy-707").input_value() == "likely_usable"
             )
+            assert "OID 707" in page.locator("#dr24SavedFeatureReportList").inner_text()
             assert backend.calls[-1] == (707,)
             browser.close()
     finally:
