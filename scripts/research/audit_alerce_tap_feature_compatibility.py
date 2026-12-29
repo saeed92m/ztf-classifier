@@ -8,7 +8,7 @@ import math
 import random
 import time
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode
@@ -136,7 +136,7 @@ def select_fixed_sample(cohort_dir: Path) -> tuple[list[str], list[str], dict[st
         "train_142_ztf_candidate.parquet"
     )
     if not isinstance(artifact_record, dict):
-        raise ValueError("Training Parquet hash record is missing")
+        raise TypeError("Training Parquet hash record is missing")
     actual_hash = sha256_file(parquet_path)
     if actual_hash != artifact_record.get("sha256"):
         raise ValueError("Training Parquet SHA-256 does not match cohort manifest")
@@ -380,7 +380,7 @@ def audit(cohort_dir: Path, output_path: Path, cohort_run_id: str, artifact_id: 
     report = {
         "schema_version": "1.0",
         "audit": "ALeRCE live TAP feature compatibility against frozen cohort features",
-        "created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "created_at_utc": datetime.now(UTC).isoformat(),
         "status": status,
         "decision": (
             "No feature version is approved automatically. Compatibility is a diagnostic "
