@@ -1515,7 +1515,7 @@ async function loadDR24Explorer() {
           throw new Error("Workspace changed before the report download completed.");
         }
         const blob = new Blob(
-          [JSON.stringify(report, null, 2) + "\\n"],
+          [JSON.stringify(report, null, 2) + "\n"],
           { type: "application/json;charset=utf-8" }
         );
         const url = URL.createObjectURL(blob);
