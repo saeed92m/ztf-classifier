@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import argparse
-import csv
 import hashlib
 import json
 import math
@@ -11,10 +10,8 @@ from collections import defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlencode
-from urllib.request import Request, urlopen
 
-TAP_URL = "https://tap.alerce.online/tap/sync"
+TAP_URL = "https://tap.alerce.online/tap"
 EXPECTED_TRAINING_APPROVAL = (
     "EXPERIMENTAL_WEAK_LABEL_TRAINING_ONLY_OWNER_AUTHORIZED_2026-12-21"
 )
@@ -72,38 +69,23 @@ def _feature_query(oids: list[str]) -> str:
 
 
 def _tap_csv(query: str, *, maxrec: int = 100000) -> list[dict[str, str]]:
-    payload = urlencode(
-        {
-            "REQUEST": "doQuery",
-            "LANG": "ADQL",
-            "FORMAT": "csv",
-            "MAXREC": str(maxrec),
-            "QUERY": query,
-        }
-    ).encode("utf-8")
-    request = Request(
-        TAP_URL,
-        data=payload,
-        headers={
-            "Content-Type": "application/x-www-form-urlencoded",
-            "User-Agent": "ZTF-Classifier/Preview6-feature-compatibility-audit",
-        },
-        method="POST",
-    )
+    import pyvo
+
+    service = pyvo.dal.TAPService(TAP_URL)
     last_error: Exception | None = None
     for attempt in range(3):
         try:
-            with urlopen(request, timeout=180) as response:
-                body = response.read().decode("utf-8-sig")
-            reader = csv.DictReader(body.splitlines())
-            if not reader.fieldnames:
-                raise RuntimeError("ALeRCE TAP returned an empty CSV response")
+            results = service.search(query, maxrec=maxrec)
+            table = results.to_table()
+            if not table.colnames:
+                raise RuntimeError("ALeRCE TAP returned an empty table")
+            columns = [str(name).strip().lower() for name in table.colnames]
             return [
                 {
-                    str(key).strip().lower(): (value or "").strip()
-                    for key, value in row.items()
+                    column: str(row[original]).strip()
+                    for column, original in zip(columns, table.colnames, strict=True)
                 }
-                for row in reader
+                for row in table
             ]
         except Exception as exc:  # noqa: BLE001 - preserve bounded TAP retry diagnostics
             last_error = exc
