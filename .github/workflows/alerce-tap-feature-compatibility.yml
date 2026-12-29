@@ -76,7 +76,7 @@ jobs:
             --cohort-dir cohort \
             --output reports/alerce_tap_feature_compatibility.json \
             --cohort-run-id "${COHORT_RUN_ID}" \
-            --artifact-id "${COHORT_ARTIFACT_ID}" \\
+            --artifact-id "${COHORT_ARTIFACT_ID}" \
             --artifact-sha256 "${COHORT_ARTIFACT_SHA256}"
 
       - name: Upload diagnostic report
