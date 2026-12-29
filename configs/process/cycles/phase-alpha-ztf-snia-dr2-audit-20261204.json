@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "phase-alpha-ztf-snia-dr2-audit-20261204",
+  "objective": "Record the bounded ZTF SN Ia DR2 source-acquisition audit and its exact limitations. Keep the work research-only, preserve the v0.2.0 baseline, and do not infer training or independent-evaluation approval from successful downloads.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Phase Alpha scientific completion plan and Preview 6 scientific validation protocol",
+      "status": "VERIFIED",
+      "detail": "Reviewed source qualification, object identity, data-quality, leakage, calibration, abstention and independent evaluation requirements. Public access alone does not establish label suitability or licence scope."
+    },
+    {
+      "source": "ZTF SN Ia DR2 audit code and workflow run 47389395765",
+      "status": "VERIFIED",
+      "detail": "The prior exact audit acquired 3,628 metadata rows with 3,628 unique ztfname values and downloaded the fixed 100-object sample with zero retrieval failures. Artifact 15868303771 contains the compact manifest. The source audit does not prove a representative cohort or independent evaluation."
+    },
+    {
+      "source": "CI run 47389856682 and lifecycle job 145241633703",
+      "status": "VERIFIED",
+      "detail": "Format and lint passed. The cumulative lifecycle gate failed because this PR had meaningful changes but no machine-readable record under configs/process/cycles/. The downstream test and build jobs were skipped. The failure was a missing lifecycle record, not a reported astronomical model or parser test failure."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "ci/heavy/wks10/ztf-snia-dr2-audit-20261204",
+    "base_commit": "56f502f70e82eaa03c36dc8fa58c643a27da4917",
+    "head_commit_before_cycle_record": "c60dc084eafcb3ddfe898df91dd81db00bfe0696",
+    "scientific_baseline": "v0.2.0 preserved; no feature, taxonomy, class order, model artifact or cutoff was changed.",
+    "desktop_baseline": "Accepted Preview 5.5 UI unchanged."
+  },
+  "expected_improvement": [
+    "Make the lifecycle gate able to validate the existing source-audit change.",
+    "Retain exact source snapshot, sample seed, identifier-list hash, metadata hash, payload hashes and retrieval outcomes.",
+    "Keep raw light curves out of Git and upload only compact audit evidence.",
+    "Keep the audit limited to a Type Ia source lane; do not infer multi-class performance or independent BTS evaluation.",
+    "Do not grant rights, training approval, model promotion or final evaluation approval through this lifecycle record."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The lifecycle-record correction adds traceability only. Exact-head tests and source audit must rerun before correctness is measured for this revision."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "The prior audit used a fixed seed and hashes, but this exact post-correction head has not yet been rerun."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "A Type Ia source-acquisition audit is not model training or independent scientific evaluation. Rights, source-label interpretation, overlap and evaluation design remain unresolved."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "The fixed 100-object acquisition sample is not a representative population and contains only Type Ia events."
+      }
+    },
+    "trade_off": "The lifecycle gate is repaired without weakening acceptance criteria. The PR remains blocked for scientific acceptance until source terms, evaluation independence and model-bound evidence are established."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": true,
+    "blocker": "The prior audit established public metadata and light-curve retrieval, but it did not establish the data-file licence, an independent event cohort, or model performance. The source is not approved for training or final evaluation.",
+    "evidence": [
+      "Prior source-audit run 47389395765 completed successfully.",
+      "Prior audit recorded 3,628 metadata rows and 3,628 unique ztfname identifiers.",
+      "Prior fixed sample: 100 light curves downloaded; 0 failed.",
+      "Prior compact artifact ID 15868303771; archive SHA-256 2e46ed429de938c6e70a298cb7ef375bcae628e48f88bdc1baea92a8b7f3fa6e.",
+      "Prior manifest SHA-256 5a02a9f6384833344a80e78adca3196319e2584d7e5b1d877205655bc05df230.",
+      "The PR's latest reported CI run 47389856682 failed at the cumulative lifecycle gate because no cycle record existed; later jobs were skipped."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The PR added meaningful workflow, script, test and audit-document changes without a cumulative lifecycle record.",
+      "The repository correctly rejects meaningful changes that omit this machine-readable traceability artifact.",
+      "The PR's audit is source acquisition only; it has no model or final scientific evaluation evidence."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "A successful download is source-access evidence, not label-ground-truth validation.",
+      "A Type Ia-only release cannot measure the full multi-class false-positive rate without a separately constructed non-Ia population.",
+      "BTS and ZTF SN Ia DR2 overlap substantially, so their shared events must not appear across training and independent-test roles.",
+      "SALT2-derived fit products must remain excluded from photometric input features for an alert-time classification claim.",
+      "Public access, paper licensing and data-file licensing must be recorded separately.",
+      "Every source audit PR requires a machine-readable cycle record; its presence does not change scientific acceptance."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "Run the exact-head lifecycle gate, test suite, runtime smoke, package build and dependency audit after adding the cycle record.",
+      "Rerun the bounded source audit on the exact new head and verify metadata, sample and payload hashes.",
+      "Complete the source-specific rights and use-terms record for the light-curve files and associated labels.",
+      "Deduplicate events against BTS and other evaluation sources before any independent-evaluation claim.",
+      "Do not train or claim WKS-05 PASS until a separate training cohort and its identity, taxonomy, rights and split are approved."
+    ],
+    "evidence": []
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "This cycle record satisfies traceability only; it is not scientific approval.",
+    "Keep ZTF SN Ia DR2 as a candidate spectroscopic reference lane only until the required gates pass.",
+    "Do not count BTS-overlapping SN Ia events as an independent test.",
+    "Do not change the frozen v0.2.0 baseline.",
+    "Do not merge or publish the PR from this cycle."
+  ]
+}
