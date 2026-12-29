@@ -334,7 +334,9 @@ def audit(
         "\n".join(feature_names).encode("utf-8")
     ).hexdigest()
     if model_manifest.get("dataset_artifact_id") != int(artifact_id):
-        raise ValueError("Model training manifest references a different cohort artifact")
+        raise ValueError(
+            "Model training manifest references a different cohort artifact"
+        )
     if model_manifest.get("dataset_artifact_run_id") != int(cohort_run_id):
         raise ValueError("Model training manifest references a different cohort run")
     if model_manifest.get("dataset_manifest_sha256") != cohort_manifest_sha256:
@@ -342,14 +344,19 @@ def audit(
     if model_manifest.get("feature_count") != FEATURE_COUNT:
         raise ValueError("Model training manifest feature count is not 142")
     if model_manifest.get("feature_names_sha256") != expected_feature_hash:
-        raise ValueError("Model training feature-name hash does not match cohort schema")
+        raise ValueError(
+            "Model training feature-name hash does not match cohort schema"
+        )
 
     model_hashes = model_manifest.get("artifact_hashes", {})
     if not isinstance(model_hashes, dict) or len(model_hashes) != 13:
         raise ValueError("Model artifact hash manifest is incomplete")
     for filename, expected_hash in model_hashes.items():
         artifact_path = (model_dir / filename).resolve()
-        if model_dir.resolve() not in artifact_path.parents or not artifact_path.is_file():
+        if (
+            model_dir.resolve() not in artifact_path.parents
+            or not artifact_path.is_file()
+        ):
             raise ValueError(f"Invalid or missing model artifact file: {filename}")
         if sha256_file(artifact_path) != expected_hash:
             raise ValueError(f"Model artifact SHA-256 mismatch: {filename}")
