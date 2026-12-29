@@ -172,12 +172,15 @@ class WorkspaceStore:
             "name": manifest["name"],
             "directory": str(directory),
             "exports_directory": str(directory / "exports"),
+            "feature_reports_directory": str(directory / "feature_reports"),
             "logs_directory": str(directory / "logs"),
             "application_logs_directory": str(self.root.parent / "logs"),
             "created_at_utc": manifest["created_at_utc"],
             "last_opened_at_utc": manifest["last_opened_at_utc"],
             "last_operation": manifest.get("last_operation"),
             "last_export": manifest.get("last_export"),
+            "last_feature_report": manifest.get("last_feature_report"),
+            "feature_report_count": len(manifest.get("feature_reports", [])),
             "is_active": active,
             "status": status,
         }
@@ -220,6 +223,7 @@ class WorkspaceStore:
             directory = self.root / workspace_id
             directory.mkdir(parents=False, exist_ok=False)
             (directory / "exports").mkdir()
+            (directory / "feature_reports").mkdir()
             (directory / "logs").mkdir()
             now = self._now()
             manifest: dict[str, Any] = {
@@ -230,6 +234,8 @@ class WorkspaceStore:
                 "last_opened_at_utc": now,
                 "last_operation": None,
                 "last_export": None,
+                "last_feature_report": None,
+                "feature_reports": [],
             }
             try:
                 self._write_json_atomic(directory / "workspace.json", manifest)
@@ -556,3 +562,213 @@ class WorkspaceStore:
             if candidate.parent != exports or not candidate.is_file():
                 raise WorkspaceNotFoundError("Workspace export was not found.")
             return candidate
+
+    @staticmethod
+    def _validate_feature_report(payload: dict[str, Any]) -> dict[str, Any]:
+        if not isinstance(payload, dict):
+            raise WorkspaceError("Feature report payload must be a JSON object.")
+        if not str(payload.get("schema_version", "")).startswith(
+            "ztf-dr24-feature-analysis-"
+        ):
+            raise WorkspaceError("Feature analysis schema version is not supported.")
+        if payload.get("source") != "IRSA ZTF DR24 Lightcurves HATS":
+            raise WorkspaceError("Feature report source is not the DR24 HATS source.")
+        if payload.get("release") != "DR24":
+            raise WorkspaceError("Feature report release must be DR24.")
+        if payload.get("classification_status") != "NOT_EVALUATED":
+            raise WorkspaceError(
+                "Feature reports must preserve classification status NOT_EVALUATED."
+            )
+
+        objectid = payload.get("objectid")
+        if (
+            isinstance(objectid, bool)
+            or not isinstance(objectid, int)
+            or objectid <= 0
+        ):
+            raise WorkspaceError("Feature report object ID must be a positive integer.")
+
+        features = payload.get("features")
+        diagnostics = payload.get("diagnostics")
+        feature_provenance = payload.get("feature_provenance")
+        observation_provenance = payload.get("observation_provenance")
+        if not isinstance(features, dict) or not features:
+            raise WorkspaceError("Feature report must contain a non-empty feature map.")
+        if not isinstance(diagnostics, dict):
+            raise WorkspaceError("Feature report diagnostics are missing.")
+        if not isinstance(feature_provenance, dict):
+            raise WorkspaceError("Feature report feature provenance is missing.")
+        if not isinstance(observation_provenance, dict):
+            raise WorkspaceError("Feature report observation provenance is missing.")
+
+        for name, value in features.items():
+            if not isinstance(name, str) or not name:
+                raise WorkspaceError("Feature names must be non-empty strings.")
+            if value is not None and (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not __import__("math").isfinite(float(value))
+            ):
+                raise WorkspaceError("Feature values must be finite numbers or null.")
+
+        feature_schema_version = payload.get("feature_schema_version")
+        input_hash = feature_provenance.get("input_observation_sha256")
+        output_hash = feature_provenance.get("feature_output_sha256")
+        feature_order_hash = diagnostics.get("feature_order_sha256")
+        parameters = feature_provenance.get("parameters")
+        payload_hashes = observation_provenance.get("payload_sha256")
+        if not isinstance(feature_schema_version, str) or not feature_schema_version:
+            raise WorkspaceError("Feature schema version is missing.")
+        if not isinstance(input_hash, str) or not _SHA256_RE.fullmatch(input_hash):
+            raise WorkspaceError("Input observation SHA-256 is invalid.")
+        if not isinstance(output_hash, str) or not _SHA256_RE.fullmatch(output_hash):
+            raise WorkspaceError("Feature output SHA-256 is invalid.")
+        if not isinstance(feature_order_hash, str) or not _SHA256_RE.fullmatch(
+            feature_order_hash
+        ):
+            raise WorkspaceError("Feature order SHA-256 is invalid.")
+        if not isinstance(parameters, dict):
+            raise WorkspaceError("Feature extraction parameters are missing.")
+        if not isinstance(payload_hashes, dict):
+            raise WorkspaceError("Raw observation payload hashes are missing.")
+        if payload_hashes.get(str(objectid)) != input_hash:
+            raise WorkspaceError(
+                "Feature input hash does not match the DR24 observation provenance."
+            )
+
+        output_manifest = {
+            "feature_schema_version": feature_schema_version,
+            "input_observation_sha256": input_hash,
+            "feature_order_sha256": feature_order_hash,
+            "parameters": parameters,
+            "features": features,
+        }
+        try:
+            canonical = json.dumps(
+                output_manifest,
+                ensure_ascii=False,
+                sort_keys=True,
+                separators=(",", ":"),
+                allow_nan=False,
+            ).encode("utf-8")
+        except (TypeError, ValueError) as exc:
+            raise WorkspaceError("Feature output cannot be serialized safely.") from exc
+        expected_hash = hashlib.sha256(canonical).hexdigest()
+        if expected_hash != output_hash:
+            raise WorkspaceError("Feature output SHA-256 does not match its contents.")
+
+        return {
+            "objectid": objectid,
+            "feature_schema_version": feature_schema_version,
+            "feature_output_sha256": output_hash,
+            "input_observation_sha256": input_hash,
+            "quality_policy": diagnostics.get("quality_policy"),
+            "feature_count": len(features),
+        }
+
+    def save_feature_report(
+        self,
+        payload: dict[str, Any],
+        workspace_id: str,
+    ) -> dict[str, Any]:
+        with self._lock:
+            directory = self._resolve_workspace_id(workspace_id)
+            summary = self._validate_feature_report(payload)
+            now = self._now()
+            envelope = {
+                "report_schema_version": "ztf-dr24-feature-report-v1",
+                "workspace_id": workspace_id,
+                "saved_at_utc": now,
+                "feature_analysis": payload,
+            }
+            encoded = (
+                json.dumps(
+                    envelope,
+                    ensure_ascii=False,
+                    allow_nan=False,
+                    indent=2,
+                    sort_keys=True,
+                )
+                + "\\n"
+            ).encode("utf-8")
+            if len(encoded) > self.max_export_bytes:
+                raise WorkspaceError("Feature report exceeds the workspace size limit.")
+
+            manifest = self._read_manifest(directory)
+            reports = manifest.get("feature_reports", [])
+            if not isinstance(reports, list):
+                raise WorkspaceError("Workspace feature report index is invalid.")
+            for existing in reports:
+                if (
+                    isinstance(existing, dict)
+                    and existing.get("objectid") == summary["objectid"]
+                    and existing.get("feature_output_sha256")
+                    == summary["feature_output_sha256"]
+                ):
+                    try:
+                        existing_path = self.feature_report_path(
+                            str(existing.get("file_name", "")), workspace_id
+                        )
+                    except (WorkspaceError, WorkspaceNotFoundError, OSError):
+                        break
+                    if existing_path.is_file():
+                        return {**existing, "already_saved": True}
+
+            file_name = (
+                f"dr24-feature-report-{summary['objectid']}-"
+                + time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+                + "-"
+                + uuid4().hex[:8]
+                + ".json"
+            )
+            report_path = directory / "feature_reports" / file_name
+            self._write_bytes_atomic(report_path, encoded)
+            metadata = {
+                **summary,
+                "workspace_id": workspace_id,
+                "file_name": file_name,
+                "path": str(report_path),
+                "sha256": hashlib.sha256(encoded).hexdigest(),
+                "size_bytes": len(encoded),
+                "saved_at_utc": now,
+            }
+            reports.append(metadata)
+            manifest["feature_reports"] = reports[-500:]
+            manifest["last_feature_report"] = metadata
+            self._write_json_atomic(directory / "workspace.json", manifest)
+            return {**metadata, "already_saved": False}
+
+    def list_feature_reports(self, workspace_id: str) -> list[dict[str, Any]]:
+        with self._lock:
+            directory = self._resolve_workspace_id(workspace_id)
+            manifest = self._read_manifest(directory)
+            reports = manifest.get("feature_reports", [])
+            if not isinstance(reports, list):
+                raise WorkspaceError("Workspace feature report index is invalid.")
+            return [dict(item) for item in reversed(reports) if isinstance(item, dict)]
+
+    def feature_report_path(self, file_name: str, workspace_id: str) -> Path:
+        with self._lock:
+            if not _FEATURE_REPORT_NAME_RE.fullmatch(file_name):
+                raise WorkspaceError("Feature report filename is invalid.")
+            directory = self._resolve_workspace_id(workspace_id)
+            manifest = self._read_manifest(directory)
+            reports = manifest.get("feature_reports", [])
+            stored = next(
+                (
+                    item
+                    for item in reports
+                    if isinstance(item, dict) and item.get("file_name") == file_name
+                ),
+                None,
+            )
+            if not isinstance(stored, dict):
+                raise WorkspaceNotFoundError("Workspace feature report was not found.")
+            report_directory = (directory / "feature_reports").resolve(strict=True)
+            candidate = (report_directory / file_name).resolve(strict=True)
+            if candidate.parent != report_directory or not candidate.is_file():
+                raise WorkspaceNotFoundError("Workspace feature report was not found.")
+            if hashlib.sha256(candidate.read_bytes()).hexdigest() != stored.get("sha256"):
+                raise WorkspaceError("Workspace feature report integrity check failed.")
+            return candidate
+
