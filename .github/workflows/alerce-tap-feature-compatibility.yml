@@ -43,7 +43,7 @@ permissions:
 jobs:
   feature-compatibility:
     runs-on: ubuntu-latest
-    timeout-minutes: 37
+    timeout-minutes: 38
     env:
       COHORT_RUN_ID: ${{ inputs.cohort_run_id || '50696463551' }}
       COHORT_ARTIFACT_ID: ${{ inputs.artifact_id || '17394762538' }}
@@ -85,7 +85,7 @@ jobs:
           test -s cohort/output/manifest.json
           test -s cohort/output/train_142_ztf_candidate.parquet
           gh api "/repos/${GITHUB_REPOSITORY}/actions/artifacts/${MODEL_ARTIFACT_ID}/zip" > model.zip
-          printf '%s  %s\\n' "${MODEL_ARTIFACT_SHA256}" "model.zip" | sha256sum --check
+          printf '%s  %s\n' "${MODEL_ARTIFACT_SHA256}" "model.zip" | sha256sum --check
           mkdir -p model
           unzip -q model.zip -d model
           test -s model/training_manifest.json
@@ -97,10 +97,10 @@ jobs:
             --output reports/alerce_tap_feature_compatibility.json \
             --cohort-run-id "${COHORT_RUN_ID}" \
             --artifact-id "${COHORT_ARTIFACT_ID}" \
-            --artifact-sha256 "${COHORT_ARTIFACT_SHA256}" \\
-            --model-dir model \\
-            --model-run-id "${MODEL_RUN_ID}" \\
-            --model-artifact-id "${MODEL_ARTIFACT_ID}" \\
+            --artifact-sha256 "${COHORT_ARTIFACT_SHA256}" \
+            --model-dir model \
+            --model-run-id "${MODEL_RUN_ID}" \
+            --model-artifact-id "${MODEL_ARTIFACT_ID}" \
             --model-artifact-sha256 "${MODEL_ARTIFACT_SHA256}"
 
       - name: Upload diagnostic report
