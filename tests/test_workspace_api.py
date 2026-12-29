@@ -407,3 +407,171 @@ def test_export_is_saved_to_owning_workspace_after_active_workspace_switch(
     active = client.get("/v1/workspaces/active").json()["workspace"]
     assert active["workspace_id"] == second_id
     assert active["last_export"] is None
+
+
+def _feature_report_payload(
+    objectid: int = 123456,
+    input_hash: str = "a" * 64,
+) -> dict[str, object]:
+    features = {"amplitude": 0.1, "period": None}
+    parameters = {"quality_policy": "strict_clean", "minimum_observations": 30}
+    feature_order_hash = hashlib.sha256(
+        "\\n".join(features).encode("utf-8")
+    ).hexdigest()
+    output_manifest = {
+        "feature_schema_version": "dr24-native-56-v1",
+        "input_observation_sha256": input_hash,
+        "feature_order_sha256": feature_order_hash,
+        "parameters": parameters,
+        "features": features,
+    }
+    output_hash = hashlib.sha256(
+        json.dumps(
+            output_manifest,
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+            allow_nan=False,
+        ).encode("utf-8")
+    ).hexdigest()
+    return {
+        "schema_version": "ztf-dr24-feature-analysis-v1",
+        "source": "IRSA ZTF DR24 Lightcurves HATS",
+        "release": "DR24",
+        "objectid": objectid,
+        "filterid": 1,
+        "fieldid": 123,
+        "rcid": 7,
+        "raw_epoch_count": 40,
+        "selected_epoch_count": 39,
+        "feature_schema_version": "dr24-native-56-v1",
+        "features": features,
+        "feature_provenance": {
+            "input_observation_sha256": input_hash,
+            "feature_output_sha256": output_hash,
+            "parameters": parameters,
+        },
+        "diagnostics": {
+            "feature_order_sha256": feature_order_hash,
+            "quality_policy": "strict_clean",
+        },
+        "observation_provenance": {
+            "payload_sha256": {str(objectid): input_hash},
+        },
+        "runtime_provenance": {"python": "3.11"},
+        "classification_status": "NOT_EVALUATED",
+        "warnings": [],
+    }
+
+
+def test_workspace_feature_report_persists_with_hashes_and_survives_restart(
+    tmp_path: Path,
+) -> None:
+    client = _client(tmp_path)
+    created = client.post("/v1/workspaces", json={"name": "Feature report store"})
+    assert created.status_code == 200
+    workspace_id = created.json()["workspace_id"]
+    payload = _feature_report_payload()
+
+    saved = client.post(
+        f"/v1/workspaces/{workspace_id}/feature-reports",
+        json=payload,
+    )
+    assert saved.status_code == 200, saved.text
+    metadata = saved.json()
+    assert metadata["already_saved"] is False
+    assert metadata["objectid"] == 123456
+    assert metadata["feature_count"] == 2
+    assert len(metadata["feature_output_sha256"]) == 64
+    assert len(metadata["input_observation_sha256"]) == 64
+    assert len(metadata["sha256"]) == 64
+    assert Path(metadata["path"]).is_file()
+
+    duplicate = client.post(
+        f"/v1/workspaces/{workspace_id}/feature-reports",
+        json=payload,
+    )
+    assert duplicate.status_code == 200
+    assert duplicate.json()["already_saved"] is True
+    assert duplicate.json()["file_name"] == metadata["file_name"]
+
+    listing = client.get(f"/v1/workspaces/{workspace_id}/feature-reports")
+    assert listing.status_code == 200
+    assert listing.json()["items"][0]["file_name"] == metadata["file_name"]
+
+    restored = client.get(
+        f"/v1/workspaces/{workspace_id}/feature-reports/{metadata['file_name']}"
+    )
+    assert restored.status_code == 200
+    envelope = restored.json()
+    assert envelope["report_schema_version"] == "ztf-dr24-feature-report-v1"
+    assert envelope["workspace_id"] == workspace_id
+    assert envelope["feature_analysis"] == payload
+
+    active = client.get("/v1/workspaces/active").json()["workspace"]
+    assert active["feature_report_count"] == 1
+    assert active["last_feature_report"]["sha256"] == metadata["sha256"]
+
+    restarted = _client(tmp_path)
+    reopened = restarted.get("/v1/workspaces/active").json()["workspace"]
+    assert reopened["feature_report_count"] == 1
+    assert reopened["last_feature_report"]["file_name"] == metadata["file_name"]
+
+
+def test_workspace_feature_report_rejects_tampered_hashes(tmp_path: Path) -> None:
+    client = _client(tmp_path)
+    created = client.post("/v1/workspaces", json={"name": "Reject tampered report"})
+    workspace_id = created.json()["workspace_id"]
+
+    payload = _feature_report_payload()
+    payload["features"] = {"amplitude": 0.2, "period": None}
+    response = client.post(
+        f"/v1/workspaces/{workspace_id}/feature-reports",
+        json=payload,
+    )
+    assert response.status_code == 422
+    assert response.json()["code"] == "workspace_feature_report_invalid"
+
+
+def test_workspace_feature_report_is_bound_to_requested_workspace(
+    tmp_path: Path,
+) -> None:
+    client = _client(tmp_path)
+    first = client.post("/v1/workspaces", json={"name": "Feature report owner"})
+    first_id = first.json()["workspace_id"]
+    second = client.post("/v1/workspaces", json={"name": "Other active workspace"})
+    second_id = second.json()["workspace_id"]
+
+    saved = client.post(
+        f"/v1/workspaces/{first_id}/feature-reports",
+        json=_feature_report_payload(),
+    )
+    assert saved.status_code == 200
+
+    active = client.get("/v1/workspaces/active").json()["workspace"]
+    assert active["workspace_id"] == second_id
+    assert active["feature_report_count"] == 0
+
+    first_reports = client.get(f"/v1/workspaces/{first_id}/feature-reports")
+    assert first_reports.status_code == 200
+    assert len(first_reports.json()["items"]) == 1
+
+
+def test_workspace_feature_report_integrity_check_rejects_modified_file(
+    tmp_path: Path,
+) -> None:
+    client = _client(tmp_path)
+    created = client.post("/v1/workspaces", json={"name": "Feature report integrity"})
+    workspace_id = created.json()["workspace_id"]
+    saved = client.post(
+        f"/v1/workspaces/{workspace_id}/feature-reports",
+        json=_feature_report_payload(),
+    )
+    metadata = saved.json()
+    Path(metadata["path"]).write_text("{}\\n", encoding="utf-8")
+
+    restored = client.get(
+        f"/v1/workspaces/{workspace_id}/feature-reports/{metadata['file_name']}"
+    )
+    assert restored.status_code == 422
+    assert restored.json()["code"] == "workspace_feature_report_invalid"
