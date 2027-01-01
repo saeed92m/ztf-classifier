@@ -62,9 +62,27 @@ def _candidate_artifacts(root: Path, *, divergent_guard: bool = False) -> None:
                 guard_source,
             ),
         ]
+        sbom_path = dist / f"security-candidate-sbom-{label}.cdx.json"
+        sbom_payload = json.dumps(
+            {
+                "bomFormat": "CycloneDX",
+                "specVersion": "1.6",
+                "components": [
+                    {"name": "pillow", "version": "13.0.0.post1+ztf.1"},
+                    {"name": "lightgbm", "version": "4.7.0.post1+ztf.1"},
+                    {"name": "ztf-security-guard", "version": "0.1.0"},
+                ],
+            }
+        ).encode("utf-8")
+        sbom_path.write_bytes(sbom_payload)
         manifest = {
             "platform": platform,
             "python": python_version,
+            "sbom": {
+                "filename": sbom_path.name,
+                "sha256": hashlib.sha256(sbom_payload).hexdigest(),
+                "size_bytes": len(sbom_payload),
+            },
             "wheels": wheels,
         }
         (dist / "security-build-manifest.json").write_text(
@@ -82,6 +100,7 @@ def test_assembles_nested_wheels_and_deduplicates_equivalent_universal_wheel(
     result = assemble_release_assets(candidate_root, output_dir)
 
     assert len(result["wheels"]) == 5
+    assert len(result["sboms"]) == 2
     guard = next(
         item
         for item in result["wheels"]
@@ -91,7 +110,8 @@ def test_assembles_nested_wheels_and_deduplicates_equivalent_universal_wheel(
     assert guard["builds"][0]["sha256"] != guard["builds"][1]["sha256"]
     assert guard["normalized_payload_sha256"]
     assert len(list(output_dir.glob("*.whl"))) == 5
-    assert len((output_dir / "SHA256SUMS").read_text().splitlines()) == 5
+    assert len(list(output_dir.glob("*.cdx.json"))) == 2
+    assert len((output_dir / "SHA256SUMS").read_text().splitlines()) == 7
 
 
 def test_rejects_universal_wheels_with_different_payloads(tmp_path: Path) -> None:
@@ -111,6 +131,16 @@ def test_rejects_modified_wheel_after_manifest_creation(tmp_path: Path) -> None:
     with pytest.raises(SystemExit, match="evidence mismatch"):
         assemble_release_assets(candidate_root, tmp_path / "release-assets")
 
+
+
+def test_rejects_modified_sbom_after_manifest_creation(tmp_path: Path) -> None:
+    candidate_root = tmp_path / "candidates"
+    _candidate_artifacts(candidate_root)
+    sbom = next(candidate_root.rglob("security-candidate-sbom-ubuntu.cdx.json"))
+    sbom.write_bytes(b"tampered")
+
+    with pytest.raises(SystemExit, match="SBOM evidence mismatch"):
+        assemble_release_assets(candidate_root, tmp_path / "release-assets")
 
 def test_rejects_missing_platform_manifest(tmp_path: Path) -> None:
     candidate_root = tmp_path / "candidates"
