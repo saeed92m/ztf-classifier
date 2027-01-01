@@ -10,6 +10,7 @@ import importlib.metadata
 import io
 import os
 import stat
+import sys
 import warnings
 from pathlib import Path
 from typing import Final
@@ -28,9 +29,20 @@ class SecurityPolicyError(RuntimeError):
 
 
 def verify_runtime_dependencies() -> dict[str, str]:
-    """Require the exact downstream builds used by the Preview 6 lockfiles."""
+    """Require the platform-supported downstream security distributions."""
+    if sys.platform == "darwin":
+        # The current macOS application path uses the XGBoost baseline only.
+        # Native LightGBM and Pillow backports are not yet built for macOS.
+        required = {"ztf-security-guard": "0.1.0"}
+    elif sys.platform in {"linux", "win32"}:
+        required = EXPECTED_DISTRIBUTIONS
+    else:
+        raise SecurityPolicyError(
+            f"Security runtime is not validated on platform: {sys.platform}"
+        )
+
     installed: dict[str, str] = {}
-    for distribution, expected in EXPECTED_DISTRIBUTIONS.items():
+    for distribution, expected in required.items():
         try:
             actual = importlib.metadata.version(distribution)
         except importlib.metadata.PackageNotFoundError as exc:
@@ -79,6 +91,15 @@ def _open_bounded_regular_file(
         raise
 
 
+def _require_native_backport_platform() -> None:
+    """Reject native model/image paths where patched wheels are not available."""
+    if sys.platform not in {"linux", "win32"}:
+        raise SecurityPolicyError(
+            "Verified LightGBM model loading and Pillow image decoding are "
+            "currently supported only on Linux and Windows."
+        )
+
+
 def load_verified_lightgbm_model(
     model_path: str | os.PathLike[str],
     *,
@@ -90,6 +111,7 @@ def load_verified_lightgbm_model(
     The verified immutable bytes are passed to LightGBM. This avoids a
     hash-then-reopen time-of-check/time-of-use gap.
     """
+    _require_native_backport_platform()
     verify_runtime_dependencies()
     if len(expected_sha256) != 64 or any(
         char not in "0123456789abcdefABCDEF" for char in expected_sha256
@@ -128,6 +150,7 @@ def open_verified_image(
     allowed_formats: tuple[str, ...] = ("JPEG", "PNG", "TIFF", "WEBP"),
 ):
     """Open a bounded image and treat Pillow decompression warnings as errors."""
+    _require_native_backport_platform()
     verify_runtime_dependencies()
     if max_bytes <= 0 or max_pixels <= 0:
         raise ValueError("Image size limits must be positive")
