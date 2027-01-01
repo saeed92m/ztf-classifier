@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "phase-alpha-asassn-v-angular-separation-precision-20261205",
+  "objective": "Replace the numerically ill-conditioned acos spherical-law-of-cosines separation calculation in the ASASSN-V to DR24 candidate audit with a stable haversine calculation. Add regression tests for sub-arcsecond precision, right-ascension wraparound and identical coordinates. Do not grant source identity or training approval.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "ASASSN-V-only DR24 candidate audit PR #369, commit e234901869f74cf858b86ec5451bf8278f16633c",
+      "status": "VERIFIED",
+      "detail": "The hash-pinned NADC source was audited on a deterministic 270-object sample across nine observed classes. The audit returned 117 g/r positional candidates within 1 arcsec and 159 sources with any candidate within 10 arcsec. Identity and training approvals remained NOT_GRANTED."
+    },
+    {
+      "source": "GitHub Actions artifact 15876408040 from run 47397017991",
+      "status": "VERIFIED",
+      "detail": "Downloaded and inspected the 73,756-byte artifact ZIP. It contains the sample, all 1,714 DR24 candidate rows, the selected candidate table and the manifest. The source CSV hash matched the pinned expected SHA-256."
+    },
+    {
+      "source": "Numerical review of scripts/research/wks02_asassn_v_dr24_match.py",
+      "status": "VERIFIED",
+      "detail": "The prior angular separation implementation used acos(cosine). For very small angular separations, cosine rounds close to one and acos can lose precision. This is relevant to the sub-arcsecond candidate radius."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "ci/heavy/wks02-asassn-v/stratified-20261204",
+    "base_commit": "e234901869f74cf858b86ec5451bf8278f16633c",
+    "head_commit_before_cycle_record": "a0c07f808c5a236edc3a63305842f8a3dafa46ca",
+    "scientific_baseline": "v0.2.0 unchanged; no production model, feature schema, class order or historical cutoff changed.",
+    "scope": "ASASSN-V positional candidate audit numerical accuracy only."
+  },
+  "expected_improvement": [
+    "Calculate spherical separation with a clamped haversine expression and atan2 to preserve precision for very small angles.",
+    "Normalize right-ascension differences across the 0/360-degree boundary.",
+    "Add regression tests for a 0.01-arcsec separation, right-ascension wraparound and identical coordinates.",
+    "Rerun the bounded source audit because the corrected separation values can affect candidates near the 1-arcsec and 10-arcsec boundaries.",
+    "Keep physical-source identity and training approval NOT_GRANTED until independent evidence is reviewed."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The code and regression tests have been committed, but exact-head CI has not yet run. No before/after correctness metric was defined."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "A more stable angular separation calculation improves numerical reliability but does not establish physical identity or label validity."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "The corrected audit has not yet been rerun against the pinned source and DR24 Objects Table."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "No exact-head regression or source-audit rerun is complete."
+      }
+    },
+    "trade_off": "The change is limited to numerical geometry and regression coverage. It does not expand the source sample, retrieve light curves, change labels, or train a model."
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": true,
+    "blocker": "Exact-head CI and a rerun of the 270-object source audit are required. The earlier positional candidates remain unconfirmed; identity approval and training approval remain NOT_GRANTED.",
+    "evidence": [
+      "Prior source audit run 47397017991 completed with zero DR24 query errors and uploaded artifact 15876408040.",
+      "The prior artifact contains 1,714 candidate rows from 159 of 270 sampled sources; it records 117 sources with a g/r candidate within 1 arcsec and 153 without a g/r primary match.",
+      "The prior source manifest records the pinned NADC CSV SHA-256 ee926e1793eeb67e542f58652f35126c2aeb0291f6cc82e123069d5c1df46ea8.",
+      "The angular separation implementation now uses haversine and atan2 with a normalized RA difference.",
+      "Three regression tests were added for 0.01-arcsec precision, RA wraparound and identical coordinates. Exact-head CI has not yet completed.",
+      "No source identity was confirmed and no model training was run."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The previous acos(cosine) calculation is ill-conditioned when the cosine is close to one, which occurs for small angular separations.",
+      "The candidate search uses a 1-arcsec primary threshold, so small numerical errors can change boundary decisions.",
+      "The previous audit result therefore requires regeneration after the numerical correction; its prior values must remain labelled as results from the earlier implementation."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Use a haversine or equivalent stable atan2 formulation for small-angle spherical separation.",
+      "Normalize the right-ascension difference to the interval [-pi, pi] before calculating separation.",
+      "A numerical geometry correction can change candidates near a strict angular threshold; rerun the complete bounded audit and preserve both old and new artifacts.",
+      "Positional matching remains a candidate association only and must not be promoted to physical-source identity without independent evidence."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "Run the ASASSN-V unit tests and full repository CI on the latest exact head.",
+      "Rerun the deterministic 270-object ASASSN-V to DR24 candidate audit and compare its output with artifact 15876408040.",
+      "Inspect all sources whose separation is near 1 arcsec or 10 arcsec and record any membership changes.",
+      "Keep identity and training approvals NOT_GRANTED until a separate source-association review passes."
+    ],
+    "evidence": []
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "The earlier audit artifact remains valid only for the earlier acos-based implementation and must not be silently overwritten.",
+    "The corrected haversine implementation requires exact-head CI and a fresh audit artifact.",
+    "No physical identity or training permission is granted by this numerical correction.",
+    "No model training, baseline change, release or production data modification is authorized."
+  ]
+}
