@@ -90,3 +90,31 @@ def test_worker_factory_enforces_security_runtime_guard(monkeypatch: pytest.Monk
 
     assert worker == "worker"
     assert calls == [True]
+
+
+
+def test_macos_runtime_keeps_xgboost_baseline_and_blocks_unpatched_native_paths(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import ztf_security_guard as security_guard
+
+    monkeypatch.setattr(security_guard.sys, "platform", "darwin")
+
+    assert security_guard.verify_runtime_dependencies() == {
+        "ztf-security-guard": "0.1.0"
+    }
+
+    with pytest.raises(
+        security_guard.SecurityPolicyError,
+        match="only on Linux and Windows",
+    ):
+        security_guard.load_verified_lightgbm_model(
+            "untrusted-model.txt",
+            expected_sha256="0" * 64,
+        )
+
+    with pytest.raises(
+        security_guard.SecurityPolicyError,
+        match="only on Linux and Windows",
+    ):
+        security_guard.open_verified_image("untrusted-image.png")
