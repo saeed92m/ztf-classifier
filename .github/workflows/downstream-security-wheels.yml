@@ -227,6 +227,16 @@ jobs:
                   "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
                   "size_bytes": path.stat().st_size,
               })
+          sbom_path = pathlib.Path("dist") / (
+              f"security-candidate-sbom-{platform.system().lower()}.cdx.json"
+          )
+          if not sbom_path.is_file() or sbom_path.stat().st_size <= 0:
+              raise SystemExit("Exact-wheel CycloneDX SBOM is missing or empty")
+          sbom_record = {
+              "filename": sbom_path.name,
+              "sha256": hashlib.sha256(sbom_path.read_bytes()).hexdigest(),
+              "size_bytes": sbom_path.stat().st_size,
+          }
           manifest = {
               "purpose": "ZTF downstream security dependency candidate",
               "python": sys.version,
@@ -237,6 +247,7 @@ jobs:
               "lightgbm_upstream_fix_commit": "a4fdde19fd52b6f9582a771dcb152233a26b103c",
               "lightgbm_downstream_patch": "scripts/apply_lightgbm_security_addendum.py",
               "companion_source": "packages/ztf_security_guard",
+              "sbom": sbom_record,
               "wheels": files,
           }
           pathlib.Path("dist/security-build-manifest.json").write_text(
