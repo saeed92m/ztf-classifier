@@ -211,9 +211,12 @@ jobs:
         run: |
           python - <<'PY'
           import hashlib
+          import importlib.metadata
           import json
+          import os
           import pathlib
           import platform
+          import subprocess
           import sys
 
           roots = [pathlib.Path("dist/pillow"), pathlib.Path("dist/lightgbm"), pathlib.Path("dist/guard")]
@@ -237,10 +240,45 @@ jobs:
               "sha256": hashlib.sha256(sbom_path.read_bytes()).hexdigest(),
               "size_bytes": sbom_path.stat().st_size,
           }
+          compiler_command = "cl" if os.name == "nt" else "c++"
+          compiler_result = subprocess.run(
+              [compiler_command], capture_output=True, text=True, check=False
+          )
+          compiler_output = (compiler_result.stdout + compiler_result.stderr).strip()
+          compiler_version = compiler_output.splitlines()[0] if compiler_output else "UNAVAILABLE"
+          cmake_version = subprocess.check_output(
+              ["cmake", "--version"], text=True
+          ).splitlines()[0]
+          patch_files = [
+              "scripts/apply_pillow_cve_2026_137940_backport.py",
+              "scripts/apply_lightgbm_security_addendum.py",
+          ]
+          patch_hashes = {
+              name: hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest()
+              for name in patch_files
+          }
           manifest = {
+              "schema_version": "1.1",
               "purpose": "ZTF downstream security dependency candidate",
+              "workflow": {
+                  "commit": os.environ.get("GITHUB_SHA"),
+                  "run_id": os.environ.get("GITHUB_RUN_ID"),
+                  "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
+              },
               "python": sys.version,
               "platform": platform.platform(),
+              "toolchain": {
+                  "cmake": cmake_version,
+                  "cxx_compiler": compiler_command,
+                  "cxx_compiler_version": compiler_version,
+                  "cibuildwheel": importlib.metadata.version("cibuildwheel"),
+              },
+              "build_flags": {
+                  "cmake_args": os.environ.get("CMAKE_ARGS", ""),
+                  "cibw_build": os.environ.get("CIBW_BUILD", ""),
+                  "cibw_archs": os.environ.get("CIBW_ARCHS", ""),
+              },
+              "patch_sha256": patch_hashes,
               "pillow_source": "python-pillow/Pillow tag 13.0.0",
               "pillow_fix_commit": "f1d7ae17507a9131ee5f7599dd045a6ef4d40e08",
               "lightgbm_source_commit": "75c0190c70b5bb1508f48622e103482f91ca5758",
