@@ -359,15 +359,64 @@ jobs:
           sys.exit(1 if vulns>0 else 0)
           PY
 
-      - name: Audit dependencies
+      - name: Audit complete installed dependency environment
+        shell: bash
         run: |
-          for attempt in 1 2 3; do
-            python -m pip_audit && exit 0
-            if [ "$attempt" -lt 3 ]; then
-              sleep 10
-            fi
-          done
-          exit 1
+          set -euo pipefail
+          python -m pip_audit \
+            --vulnerability-service osv \
+            --strict \
+            --format=json \
+            --output /tmp/full-environment-audit.json
+          python << 'PY'
+          import json
+          import subprocess
+          import sys
+          from pathlib import Path
+          from packaging.utils import canonicalize_name
+
+          audit_path = Path("/tmp/full-environment-audit.json")
+          if not audit_path.is_file():
+              raise SystemExit("Full-environment audit JSON is missing")
+          result = json.loads(audit_path.read_text(encoding="utf-8"))
+          dependencies = result.get("dependencies")
+          if not isinstance(dependencies, list) or not dependencies:
+              raise SystemExit("Full-environment audit returned no dependency records")
+
+          skipped = [
+              {"name": item.get("name"), "version": item.get("version"), "reason": item.get("skip_reason")}
+              for item in dependencies
+              if item.get("skip_reason")
+          ]
+          if skipped:
+              raise SystemExit(f"Strict OSV audit skipped dependencies: {skipped}")
+
+          installed_data = subprocess.check_output(
+              [sys.executable, "-m", "pip", "list", "--format=json"],
+              text=True,
+          )
+          installed = {
+              (canonicalize_name(item["name"]), item["version"])
+              for item in json.loads(installed_data)
+          }
+          audited = {
+              (canonicalize_name(item["name"]), item["version"])
+              for item in dependencies
+          }
+          missing = installed - audited
+          unexpected = audited - installed
+          if missing or unexpected:
+              raise SystemExit(
+                  "Audit coverage does not match the installed environment: "
+                  f"missing={sorted(missing)}, unexpected={sorted(unexpected)}"
+              )
+
+          vulnerability_count = sum(len(item.get("vulns", [])) for item in dependencies)
+          print(f"PASS: OSV audit covered all {len(installed)} installed distributions")
+          print(f"Known advisories: {vulnerability_count}")
+          if vulnerability_count:
+              raise SystemExit("Known vulnerabilities remain in the installed environment")
+          PY
 
   gate:
     name: CI Gate
