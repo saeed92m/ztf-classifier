@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1",
   "stage_id": "security-pillow-lightgbm-backport-20261226",
-  "objective": "Build and validate project-controlled downstream security candidates for the pinned Pillow and LightGBM dependencies without changing production lockfiles, suppressing advisories, or removing the required LightGBM model comparison.",
+  "objective": "Build, test and audit project-controlled downstream security candidates for Pillow and LightGBM. Keep all changes on the security branch until the complete security, provenance, installation and exact-head CI gates pass.",
   "scope": "Preview 6 dependency-security remediation only; no scientific baseline, dataset, model, feature, threshold, taxonomy, or product acceptance changes.",
   "previous_knowledge_consumed": [
     {
@@ -33,14 +33,17 @@
     "pull_request": 456,
     "scientific_baseline": "v0.2.0 preserved; no model artifact, feature schema, taxonomy, class order, split, or scientific threshold changed.",
     "desktop_baseline": "Preview 5.5 UI/UX baseline unchanged.",
-    "production_dependency_locks": "Unchanged. requirements.lock and requirements-windows-desktop.lock still contain the existing vulnerable upstream package pins."
+    "production_dependency_locks": "requirements.lock and requirements-windows-desktop.lock now pin immutable downstream candidate wheel URLs and SHA-256 hashes on PR #456 branch only. main remains unchanged. Promotion is not approved.",
+    "head_commit_at_update": "9ba05a79c113aa57fab167e494fdcb0cb98a9f74"
   },
   "expected_improvement": [
-    "Build Pillow 13.0.0 downstream wheels with the exact upstream ImageMath fix on Linux and Windows.",
-    "Build LightGBM downstream wheels with structural, parser-size, and categorical-index validation on Linux and Windows.",
-    "Exercise valid numerical, categorical, and linear LightGBM models; prediction round-trip; supported SHAP contribution paths; malformed model rejection; and SHA-256-verified model loading.",
-    "Record exact source revisions, wheel hashes, build artifacts, and security-test outcomes.",
-    "Keep the dependency audit fail-closed and resolve the audit-service treatment of custom downstream versions before changing either production lockfile."
+    "Build Pillow 13.0.0 downstream wheels with the exact upstream ImageMath overflow fix on Linux and Windows.",
+    "Build LightGBM downstream wheels with pinned upstream structural validation plus downstream parser-size, categorical-boundary and categorical-threshold checks.",
+    "Exercise valid numerical, categorical and linear models; malformed serial and tree_sizes/OpenMP loading paths; prediction and SHAP contribution paths; and SHA-256-verified model loading.",
+    "Enforce exact candidate dependency versions at API, CLI and worker startup through ztf-security-guard.",
+    "Run bounded deterministic mutation fuzzing and Linux ASan/UBSan native C++ regression tests.",
+    "Generate and hash platform-specific CycloneDX SBOMs; attest release assets with GitHub build provenance.",
+    "Audit the complete installed lock environment using strict OSV-backed pip-audit and verify exact audit coverage."
   ],
   "measurement": {
     "metrics": {
@@ -70,7 +73,7 @@
   "validation": {
     "status": "NOT_VERIFIED",
     "scientific_gate_affected": false,
-    "blocker": "The first candidate run used pip-audit's default PyPI service and emitted skip_reason entries for all three custom distributions. Commit 5eeb3472d3d77fb081596248f77d7e10ec16ad4e changes the audit to the OSV service, enables --strict, and requires exact-version coverage for Pillow, LightGBM and ztf-security-guard. The resulting downstream security workflow run 52191335301 is still in progress; the revised audit result is not yet verified. Production lockfiles remain unchanged and no candidate wheel has been promoted.",
+    "blocker": "The candidate wheels are pinned only in PR #456, not main. The previous CI audit did not cover the full installed dependency environment. A strict OSV-backed full-environment audit, bounded parser/SHAP fuzz, Linux ASan/UBSan C++ tests, runtime guard tests, platform SBOM generation, SBOM release assembly and provenance attestation have now been added, but the latest exact-head workflows are still pending. The LightGBM candidate still requires source-to-advisory review and a vulnerable-parent negative-control test. Do not promote or merge until all gates pass.",
     "evidence": [
       "Linux candidate workflow run 51975438092 completed successfully on the downstream security wheel job. Artifact ID 17923325247; artifact ZIP SHA-256 abfecf1519faf07a5e98eca1c89acf2ff1166fed5f896725e6f2fdc270003384.",
       "Linux LightGBM wheel: lightgbm-4.7.0.post1+ztf.1-py3-none-linux_x86_64.whl; SHA-256 6739f566bd1da8b8dddf11410eb4a5f14aa75ed9cef435d339f5a1546e46e4e7.",
@@ -84,48 +87,64 @@
       "The pip-audit JSON output explicitly contained skip_reason entries for lightgbm, pillow, and ztf-security-guard because the custom distributions were not found on PyPI. Therefore the pip-audit part is incomplete, not a clean audit.",
       "The exact-head CI run 51975438067 failed in the cumulative lifecycle gate because this cycle record was absent. The production lockfiles were not changed.",
       "The latest main dependency audit still reports LightGBM 4.7.0 / CVE-2026-92786 and Pillow 13.0.0 / CVE-2026-137940.",
-      "On commit 5eeb3472d3d77fb081596248f77d7e10ec16ad4e, scripts/verify_security_candidates.py was changed to use pip-audit --vulnerability-service osv --strict and to fail if any candidate distribution is skipped or missing from the exact-version audit result. Workflow run 52191335301 is pending; no result is claimed."
+      "On commit 5eeb3472d3d77fb081596248f77d7e10ec16ad4e, scripts/verify_security_candidates.py was changed to use pip-audit --vulnerability-service osv --strict and to fail if any candidate distribution is skipped or missing from the exact-version audit result. Workflow run 52191335301 is pending; no result is claimed.",
+      "Commit c61468b6aa795fda55bf300a283332653a01c35b changes the main CI dependency audit to strict OSV mode and requires exact coverage equality between installed distributions and audited distributions. Workflow run 53212981592 was started for that commit; final outcome must be checked.",
+      "Commit dcb4a52b3928bc4401075e010fa5354748eb0f71 adds 32 deterministic, bounded LightGBM model mutation cases. Each model load and predict_contrib attempt runs in a child process with a five-second timeout so native aborts and hangs fail the job.",
+      "Commit 4f37c05a25cb1eb247425764e7ac4c9d16ca1f84 adds a Linux C++ test build with AddressSanitizer and UndefinedBehaviorSanitizer. Candidate release publication now depends on this job.",
+      "Commit 2d88b5706bb97c330e26998713729c3ded4c70fe adds CycloneDX JSON generation for the exact downstream wheel target. Commit a551fe600058977479bee9c5c275615614b2f1f4 binds the SBOM hash and size into each platform build manifest.",
+      "Commit eb25c0af649b3fb8f4cf021003a411ac92209bd2 makes release assembly verify and include both platform SBOMs and their hashes. Commit 3d6fe6593065fa8e090d62bac3aab79aee1b868f adds assembly tests for SBOM inclusion and tamper detection.",
+      "Commit c10328c4096e1a737a2314502f216565a802981d adds GitHub build provenance attestations for all release-assets files, using actions/attest-build-provenance pinned to commit 4d101475d8b20a2381f78447822ac1eab6504dd8.",
+      "Commits cb6894942fefd861917477f19e0543266214be58, b1abd068d0467056799ad6cdbbcf206baf6705b6 and 0b1a01f0d5199f9c65ffe58eeeb6bcdfc2f59c80 call verify_runtime_dependencies() at API application creation, CLI entry and worker creation. Commit 9ba05a79c113aa57fab167e494fdcb0cb98a9f74 adds tests for these call sites.",
+      "Upstream LightGBM issue #7357 remains open and PR #7366 remains open/unmerged at a4fdde19fd52b6f9582a771dcb152233a26b103c, parent 75c0190c70b5bb1508f48622e103482f91ca5758. The PR documents the RecomputeLeafDepths SHAP write and Decision split-feature read sinks. The downstream addendum adds parser-size and categorical-index checks.",
+      "Pillow fix commit f1d7ae17507a9131ee5f7599dd045a6ef4d40e08 is a verified upstream commit and is applied narrowly to Pillow 13.0.0 source."
     ]
   },
   "failure_analysis": {
     "status": "SUPPORTED",
     "root_causes": [
-      "The production lockfiles still pin the affected upstream LightGBM 4.7.0 and Pillow 13.0.0 versions.",
-      "The downstream build workflow's default pip-audit service does not resolve the local custom wheel versions through PyPI and emits skip_reason entries; a zero exit code alone must not be interpreted as a complete audit.",
-      "The candidate wheels exist only as temporary GitHub Actions artifacts and have not been promoted to durable, immutable distribution assets.",
-      "The PR initially lacked a cumulative lifecycle cycle record, so the lifecycle gate failed before the complete CI sequence could finish."
+      "The original production lockfiles referenced vulnerable upstream versions. PR #456 now pins downstream wheel URLs and hashes only on its branch; main remains unchanged.",
+      "The prior main CI dependency audit could return success while skipping custom distributions under the default PyPI service. The audit now uses strict OSV mode and checks full installed-distribution coverage; this correction is awaiting exact-head results.",
+      "The LightGBM parser patch has targeted deterministic tests, but native sanitizer/fuzz evidence and a vulnerable-parent negative control are still required before the source patch can be called complete.",
+      "The companion guard was installed but was not previously called by application entrypoints. Runtime version enforcement is now wired into API, CLI and worker startup; the tests and CI results are pending.",
+      "The candidate release did not previously include a CycloneDX SBOM or a GitHub provenance attestation. Both are now added to the release workflow, pending verification."
     ]
   },
   "knowledge_extraction": {
     "status": "SUPPORTED",
     "findings": [
-      "The Linux and Windows native candidate builds and security regression test steps completed successfully on the recorded PR head.",
-      "The candidate versions are downstream builds, not official upstream releases. Preserve their exact source and wheel provenance.",
-      "OSV zero-result queries are supporting evidence only; they do not replace exact source review, regression tests, or complete dependency audit.",
-      "The pip-audit workflow must fail closed when any required candidate package is skipped or not audited.",
-      "Do not change either production lockfile until the audit path, durable distribution, clean installation, full tests, and exact-head CI are verified."
+      "Candidate wheels have passed earlier Linux and Windows build/test runs, but this is not sufficient to close the vulnerabilities.",
+      "OSV zero-result queries for custom version strings are supporting metadata only. They do not prove that the C/C++ vulnerable sinks are fixed.",
+      "The LightGBM upstream PR #7366 maps child references and split_feature to structural validation at text-model load time. The downstream addendum separately covers parser sizes and categorical arrays.",
+      "Runtime dependency version enforcement is now called by API, CLI and worker entrypoints. Verified LightGBM loading and bounded image decoding remain helper APIs; the current production baseline is XGBoost and no untrusted LightGBM model path is claimed.",
+      "Full-environment dependency audit must use strict OSV service and must prove that every installed distribution is included in the audit result.",
+      "Candidate release publication must wait for ASan/UBSan, bounded mutation fuzz, exact Linux/Windows wheel tests, SBOM integrity and provenance attestation."
     ]
   },
   "regression": {
     "status": "BLOCKED",
     "open_blockers": [
-      "Verify the revised OSV-backed pip-audit run covers the exact installed Pillow, LightGBM and ztf-security-guard distributions without skip_reason; keep the security decision BLOCKED if any candidate is skipped or unrecognized.",
-      "Verify the selected vulnerability service and audit result for the exact custom wheel metadata; do not treat an unrecognized package as vulnerability-free.",
-      "Create durable immutable distribution assets and record their hashes and provenance. Do not rely on temporary Actions artifact retention.",
-      "Perform clean Linux and Windows installation from the durable assets and verify dependency resolution.",
-      "Update both lockfiles only after all security and compatibility gates pass.",
-      "Run complete exact-head CI, Windows desktop build and smoke tests, full dependency audit, and relevant LightGBM model-load, prediction, and SHAP regressions.",
-      "Re-run and verify the cumulative lifecycle gate after adding this record."
+      "Verify latest exact-head Linux and Windows security workflow runs, including the 32-case mutation fuzz suite and CycloneDX SBOM generation.",
+      "Verify the Linux native C++ test suite passes under AddressSanitizer and UndefinedBehaviorSanitizer.",
+      "Verify strict OSV-backed pip-audit covers every installed distribution in the complete Linux lock environment, with no skip_reason and no known advisories.",
+      "Verify API, CLI and worker startup guard tests pass on the exact pinned dependency versions.",
+      "Verify platform SBOM hashes in build manifests, release assembly and GitHub build provenance attestations.",
+      "Complete source-to-advisory mapping for both CVEs/GHSAs, including an isolated vulnerable-parent negative control that fails on the unpatched source and passes on the patched source.",
+      "Verify clean install and runtime behavior from the exact pinned Linux and Windows lockfiles.",
+      "Keep PR #456 Draft/open and do not merge or publish a product release until all acceptance gates pass."
     ],
-    "evidence": []
+    "evidence": [
+      "PR #456 remains open and Draft. The security branch is separate from main.",
+      "PR #459 remains a separate Draft fixture PR; its linear-leaf fixture correction is already present in the PR #456 security branch. It has not been merged."
+    ]
   },
   "decision": "BLOCKED",
   "knowledge_carried_forward": [
     "Keep Pillow and LightGBM in the Preview 6 dependency set; do not remove LightGBM or weaken the model-comparison requirement.",
-    "Do not suppress CVE-2026-137940 or CVE-2026-92786.",
-    "Do not call a skipped pip-audit package clean.",
-    "Do not change production lockfiles or distribute the custom wheels until all acceptance gates pass.",
+    "Do not suppress CVE-2026-137940 or CVE-2026-92786 / GHSA-wvg4-4w35-4jc9.",
+    "Do not treat OSV zero results for custom versions as proof of native code remediation.",
+    "Do not treat a green workflow as a complete audit if packages were skipped or excluded.",
+    "Keep all candidate pins and changes on PR #456 until full security, installation, provenance and exact-head CI gates pass.",
     "Keep v0.2.0, Preview 5.5 UI/UX, scientific thresholds, and Park acceptance criteria unchanged.",
-    "No release, tag, or merge is authorized by this cycle record."
+    "No merge to main or product release is authorized by this cycle record."
   ]
 }
