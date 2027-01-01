@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "preview6-wks14-crosswalk-20261206",
+  "objective": "Create a traceable documentary crosswalk from the original AP-02-140503 four-phase plan to actual evidence and outstanding deviations. Preserve the submitted worksheet and do not infer month allocations.",
+  "scope": "Preview 6, AP-02-140503, WKS-14",
+  "previous_knowledge_consumed": [
+    "The submitted AP-02-140503 worksheet is the controlling acceptance source.",
+    "The worksheet states four phases with durations of 2, 1, 2 and 1 months.",
+    "The worksheet gives budgets of 1500, 1200, 1600 and 1200 million Rials.",
+    "The submitted month-by-month grid is blank.",
+    "The current Preview 6 acceptance target requires a phase-to-artifact crosswalk and does not permit invented dates.",
+    "PR #381 was merged to main at 71ff2db08a21cab533a42497ad01ba257988609b; requirements.lock now pins filelock 4.3.3. The earlier dependency-audit failure on the old base is not a passing result."
+  ],
+  "baseline": {
+    "source_filename": "261007-091750-354.docx",
+    "source_sha256": "91fe556e2fcc97175f155180cc182d1917c3b4be13c37981167b2d4feb24294f",
+    "source_size_bytes": 135689,
+    "source_pages_reviewed": [
+      7,
+      8
+    ],
+    "original_source_preserved": true
+  },
+  "expected_improvement": [
+    "Record the original four phase names, durations, budgets and planned outputs.",
+    "Map actual evidence and open gaps to each phase.",
+    "Preserve the blank month grid without inventing dates or overlaps.",
+    "Keep phase completion status separate from documentary crosswalk completion.",
+    "Refresh the WKS-14 evidence crosswalk with current Phase Alpha PRs and exact workflow states; distinguish historical bounded runs from current in-progress runs."
+  ],
+  "measurement": {
+    "metrics": {
+      "coverage": {
+        "status": "NOT_MEASURED"
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED"
+      }
+    },
+    "documentary_crosswalk": "CREATED",
+    "original_phase_count": 4,
+    "total_duration_months": 6,
+    "total_budget_million_rials": 5500,
+    "phase_budgets_sum_to_total": true,
+    "month_grid": "BLANK_NO_PHASE_START_OR_END_ASSIGNMENTS",
+    "owner_review": "PENDING",
+    "dependency_audit": "PASS",
+    "ci": "PASS"
+  },
+  "validation": {
+    "status": "NOT_VERIFIED",
+    "scientific_gate_affected": false,
+    "evidence": [
+      "docs/acceptance/PREVIEW6_WKS14_PHASE_CROSSWALK_2026-12-06.md",
+      "docs/acceptance/PREVIEW6_WORKSHEET_ACCEPTANCE_EVIDENCE_MATRIX_2026-11-28.md",
+      "main commit 71ff2db08a21cab533a42497ad01ba257988609b: requirements.lock pins filelock==4.3.3",
+      "https://github.com/saeed92m/ztf-classifier/actions/runs/47632351859",
+      "https://github.com/saeed92m/ztf-classifier/pull/385",
+      "https://github.com/saeed92m/ztf-classifier/pull/388",
+      "https://github.com/saeed92m/ztf-classifier/pull/389",
+      "workflow run 47634131903: deterministic sampler/QC tests passed; live DR24 sample retrieval remains in progress",
+      "workflow run 47633368128: ALeRCE publisher archive and structural audit passed; numeric ID retrieval failed at stale Oh2015 URL before comparison",
+      "workflow run 47634668375: corrected ALeRCE source-ID audit is in progress"
+    ],
+    "decision": "DOCUMENTARY_CROSSWALK_CREATED_NOT_ACCEPTED"
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "findings": [
+      "The submitted month grid contains no phase start or end assignments.",
+      "The crosswalk cannot establish completion of the phase outputs.",
+      "No phase dates or overlaps can be inferred from the source worksheet."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "VERIFIED",
+    "findings": [
+      "The original durations sum to six months.",
+      "The original budgets sum to 5500 million Rials.",
+      "WKS-14 is documentary-only and does not establish software or scientific acceptance.",
+      "The previous bounded 200-OID DR24 result is historical evidence; PR #385 v3 has passing deterministic sampling/QC tests, while the current live retrieval job remains in progress.",
+      "The ALeRCE archive and structural audit passed for 123,496 labelled rows, 123,496 unique OIDs and 15 classes. The first source-native ID run stopped at an HTTP 404 from a stale Oh2015 URL, not at an identifier mismatch. The official VizieR objID endpoint and regression test were added; the corrected run remains in progress."
+    ]
+  },
+  "regression": {
+    "status": "PASS",
+    "open_blockers": [
+      "Owner review of the phase-to-evidence mapping.",
+      "Evidence for all outputs in phases 1 through 4.",
+      "Actual completion/deviation records supported by dated project evidence.",
+      "No dates or overlaps may be inferred from the blank month grid.",
+      "Do not promote WKS-01 until the current PR #385 v3 live DR24 sample, QC report and same-commit repeatability evidence complete.",
+      "Do not promote WKS-02 until PR #388 source-native numeric ID checks, DR24 identity crossmatch and source-group ambiguity review complete.",
+      "WKS-02 cohort approval and model training remain blocked until the source and split evidence passes the validator."
+    ]
+  },
+  "decision": "REVISE",
+  "knowledge_carried_forward": [
+    "Preserve the original worksheet without edits.",
+    "The stated phase durations are 2, 1, 2 and 1 months.",
+    "The stated phase budgets are 1500, 1200, 1600 and 1200 million Rials.",
+    "The total duration is 6 months and the total budget is 5500 million Rials.",
+    "The month-by-month grid is blank; do not invent allocations.",
+    "WKS-14 remains PARTIAL until owner review and phase-output evidence are complete.",
+    "Exact-head PR CI, dependency audit, package build, runtime smoke tests and lifecycle gate passed on the updated main base."
+  ]
+}
