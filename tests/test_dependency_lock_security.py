@@ -18,7 +18,9 @@ def test_locked_filelock_version_includes_security_fixes() -> None:
 
 
 
-def test_api_factory_enforces_security_runtime_guard(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_api_factory_enforces_security_runtime_guard(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     from ztf_classifier.api import app as api_module
     from ztf_classifier.api.config import ApiSettings
 
@@ -40,7 +42,9 @@ def test_api_factory_enforces_security_runtime_guard(monkeypatch: pytest.MonkeyP
     assert calls == [True]
 
 
-def test_cli_entrypoint_enforces_security_runtime_guard(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_cli_entrypoint_enforces_security_runtime_guard(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     from ztf_classifier.cli import main as cli_module
 
     calls: list[bool] = []
@@ -57,7 +61,9 @@ def test_cli_entrypoint_enforces_security_runtime_guard(monkeypatch: pytest.Monk
     assert calls == [True]
 
 
-def test_worker_factory_enforces_security_runtime_guard(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_worker_factory_enforces_security_runtime_guard(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     from ztf_classifier.api.config import ApiSettings
     from ztf_classifier.jobs import runner as runner_module
 
