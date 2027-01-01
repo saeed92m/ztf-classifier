@@ -56,6 +56,7 @@ def assemble_release_assets(candidate_root: Path, output_dir: Path) -> dict[str,
 
     records: dict[str, dict[str, Any]] = {}
     manifest_platforms: set[str] = set()
+    sbom_sources: list[tuple[Path, dict[str, Any]]] = []
 
     for manifest_path in manifests:
         dist_root = manifest_path.parent.resolve()
@@ -75,6 +76,39 @@ def assemble_release_assets(candidate_root: Path, output_dir: Path) -> dict[str,
         if platform in manifest_platforms:
             raise SystemExit(f"Duplicate platform manifest: {platform}")
         manifest_platforms.add(platform)
+
+        sbom = manifest.get("sbom")
+        if not isinstance(sbom, dict):
+            raise SystemExit(f"Missing CycloneDX SBOM record in {manifest_path}")
+        sbom_filename = sbom.get("filename")
+        sbom_hash = sbom.get("sha256")
+        sbom_size = sbom.get("size_bytes")
+        if (
+            not isinstance(sbom_filename, str)
+            or not sbom_filename.endswith(".cdx.json")
+            or Path(sbom_filename).name != sbom_filename
+        ):
+            raise SystemExit(f"Invalid SBOM filename in {manifest_path}")
+        if (
+            not isinstance(sbom_hash, str)
+            or len(sbom_hash) != 64
+            or any(char not in "0123456789abcdef" for char in sbom_hash)
+            or not isinstance(sbom_size, int)
+            or sbom_size <= 0
+        ):
+            raise SystemExit(f"Invalid SBOM hash or size in {manifest_path}")
+        sbom_path = (dist_root / sbom_filename).resolve()
+        if sbom_path.parent != dist_root or not sbom_path.is_file():
+            raise SystemExit(f"SBOM is missing or escaped the build directory: {sbom_filename}")
+        if _sha256(sbom_path) != sbom_hash or sbom_path.stat().st_size != sbom_size:
+            raise SystemExit(f"SBOM evidence mismatch: {sbom_filename}")
+        sbom_record = {
+            "filename": sbom_filename,
+            "sha256": sbom_hash,
+            "size_bytes": sbom_size,
+            "platform": platform,
+        }
+        sbom_sources.append((sbom_path, sbom_record))
 
         filenames: set[str] = set()
         for item in items:
@@ -189,18 +223,34 @@ def assemble_release_assets(candidate_root: Path, output_dir: Path) -> dict[str,
         if _sha256(copied) != record["sha256"]:
             raise SystemExit(f"Copied release asset hash mismatch: {filename}")
 
+    for source, record in sbom_sources:
+        destination = output_dir / record["filename"]
+        if destination.exists():
+            raise SystemExit(f"Duplicate SBOM release filename: {record['filename']}")
+        shutil.copy2(source, destination)
+        if _sha256(destination) != record["sha256"]:
+            raise SystemExit(f"Copied SBOM hash mismatch: {record['filename']}")
+
     release_manifest = {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "purpose": "ZTF security dependency candidate release",
         "platform_manifests": sorted(manifest_platforms),
         "wheels": sorted(records.values(), key=lambda record: record["filename"]),
+        "sboms": sorted(
+            [record for _, record in sbom_sources],
+            key=lambda record: record["filename"],
+        ),
     }
     (output_dir / "security-build-manifest.json").write_text(
         json.dumps(release_manifest, indent=2) + "\n", encoding="utf-8"
     )
+    sum_records = [
+        *records.values(),
+        *(record for _, record in sbom_sources),
+    ]
     sums = [
         f"{record['sha256']}  {record['filename']}"
-        for record in sorted(records.values(), key=lambda record: record["filename"])
+        for record in sorted(sum_records, key=lambda record: record["filename"])
     ]
     (output_dir / "SHA256SUMS").write_text("\n".join(sums) + "\n", encoding="utf-8")
     return release_manifest
