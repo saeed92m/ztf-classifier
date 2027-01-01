@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import pathlib
+import random
 import re
 import subprocess
 import sys
@@ -338,6 +339,123 @@ except SecurityPolicyError:
     pass
 else:
     raise AssertionError("Companion loader accepted a model with the wrong SHA-256")
+
+# Bounded deterministic mutation fuzzing. Each parse/predict attempt runs in a
+# child process so a native abort or hang is observable and cannot hide later cases.
+def run_bounded_model_fuzz(
+    model_cases: tuple[tuple[str, str, tuple[str, ...]], ...],
+    *,
+    seed: int = 20270102,
+    cases: int = 32,
+) -> None:
+    rng = random.Random(seed)
+    child_code = r"""
+import sys
+import numpy as np
+import lightgbm as lgb
+
+text = open(sys.argv[1], encoding="utf-8").read()
+try:
+    model = lgb.Booster(model_str=text)
+    if sys.argv[2] == "predict_contrib":
+        sample = np.zeros((1, model.num_feature()), dtype=np.float64)
+        model.predict(sample, pred_contrib=True)
+except Exception as exc:
+    print(type(exc).__name__, str(exc))
+"""
+    for index in range(cases):
+        label, base_text, prefixes = rng.choice(model_cases)
+        lines = base_text.splitlines(keepends=True)
+        candidates = [
+            line_index
+            for line_index, line in enumerate(lines)
+            if any(line.startswith(prefix) for prefix in prefixes)
+            and re.search(r"=\s*\S+", line)
+        ]
+        require(bool(candidates), f"Fuzz case {label} has no mutable model fields")
+        line_index = rng.choice(candidates)
+        line = lines[line_index]
+        equals = line.index("=") + 1
+        value_text = line[equals:]
+        tokens = list(re.finditer(r"\S+", value_text))
+        require(bool(tokens), f"Fuzz case {label} has no numeric token")
+        token = rng.choice(tokens)
+        original = token.group(0)
+        mutated_chars = [
+            str(rng.randrange(10)) if char.isdigit() else char
+            for char in original
+        ]
+        mutated = "".join(mutated_chars)
+        if mutated == original:
+            digit_index = next(
+                (position for position, char in enumerate(original) if char.isdigit()),
+                None,
+            )
+            if digit_index is None:
+                continue
+            mutated = (
+                original[:digit_index]
+                + str((int(original[digit_index]) + 1) % 10)
+                + original[digit_index + 1:]
+            )
+        lines[line_index] = (
+            line[:equals]
+            + value_text[:token.start()]
+            + mutated
+            + value_text[token.end():]
+        )
+        model_path = tmp / f"fuzz-{index:03d}.txt"
+        model_path.write_text("".join(lines), encoding="utf-8")
+        try:
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "-c",
+                    child_code,
+                    str(model_path),
+                    "predict_contrib",
+                ],
+                check=False,
+                capture_output=True,
+                text=True,
+                timeout=5,
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise AssertionError(
+                f"LightGBM parser/predict fuzz case {index} timed out "
+                f"(seed={seed}, model={label})"
+            ) from exc
+        finally:
+            model_path.unlink(missing_ok=True)
+        require(
+            result.returncode == 0,
+            f"LightGBM native process failed in fuzz case {index} "
+            f"(seed={seed}, model={label}, returncode={result.returncode}): "
+            f"{result.stderr[-2000:]}",
+        )
+    print(f"PASS bounded LightGBM model-load/predict_contrib fuzz: {cases} cases, seed={seed}")
+
+
+run_bounded_model_fuzz(
+    (
+        (
+            "numerical",
+            numeric_text,
+            (
+                "num_leaves=", "left_child=", "right_child=", "split_feature=",
+                "threshold=", "leaf_value=", "leaf_count=", "internal_value=",
+            ),
+        ),
+        (
+            "categorical",
+            categorical_text,
+            (
+                "num_cat=", "left_child=", "right_child=", "split_feature=",
+                "threshold=", "cat_boundaries=", "cat_threshold=",
+            ),
+        ),
+    )
+)
 
 # Audit each exact patched version against OSV. No suppressions are permitted.
 def osv_query(name: str, version: str) -> list[dict]:
