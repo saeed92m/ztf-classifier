@@ -326,6 +326,8 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+      attestations: write
+      id-token: write
     timeout-minutes: 15
     steps:
       - name: Checkout security branch
@@ -341,6 +343,11 @@ jobs:
       - name: Assemble release assets and verify build manifests
         run: python scripts/assemble_security_candidate_release.py candidate-artifacts release-assets
 
+      - name: Attest wheel and SBOM build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: release-assets/*
+
       - name: Publish immutable prerelease with wheel assets
         env:
           GH_TOKEN: ${{ github.token }}
@@ -351,4 +358,4 @@ jobs:
             --target "$GITHUB_SHA" \
             --prerelease \
             --title "ZTF security dependency candidates $GITHUB_SHA" \
-            --notes "Unpromoted Linux and Windows CPython 3.11 security candidate wheels. See security-build-manifest.json and SHA256SUMS. This is not a ZTF Classifier product release."
+            --notes "Unpromoted Linux and Windows CPython 3.11 security candidate wheels. See security-build-manifest.json, SHA256SUMS, CycloneDX SBOMs and GitHub build provenance attestations. This is not a ZTF Classifier product release."
