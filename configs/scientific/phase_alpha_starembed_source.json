@@ -1,0 +1,95 @@
+{
+  "schema_version": "phase-alpha-starembed-source-v1",
+  "source": {
+    "dataset": "StarEmbed/ZTF_40k",
+    "provider": "Hugging Face Datasets",
+    "revision": "33046797fb619f93a991aa4e38a9dc36f27e2d24",
+    "source_url": "https://huggingface.co/datasets/StarEmbed/ZTF_40k",
+    "declared_license": "MIT",
+    "use_scope": "Non-commercial research and model experiment",
+    "attribution": [
+      "Li et al. (2026), StarEmbed: Benchmarking Time Series Foundation Models on Astronomical Observations of Variable Stars, PMLR 306, DOI 10.48550/arXiv.2510.06200",
+      "Drake et al. (2014), The Catalina Surveys Periodic Variable Star Catalog, ApJS 213, 9, DOI 10.1088/0067-0049/213/1/9",
+      "VizieR catalogue DOI 10.26093/cds/vizier.22130009"
+    ],
+    "label_semantics": "Expert-vetted catalogue labels. They are not per-object spectroscopic confirmations and are not independent astrophysical ground truth.",
+    "lineage_risk": "The pinned dataset audit identifies ZTF DR23 as the data release. The upstream StarEmbed repository's earlier query_csdr1_from_ztf.py points to the ZTF DR14 HATS source, while its README links a different Hugging Face dataset namespace (123anonymous123/StarEmbed). The exact generation path for the pinned StarEmbed/ZTF_40k snapshot is therefore not fully reconstructed. This experiment uses only the immutable pinned snapshot and reports the lineage risk; it does not claim full source-generation reproducibility."
+  },
+  "files": [
+    {
+      "path": "data/train-00000-of-00002.parquet",
+      "size_bytes": 190160980,
+      "sha256": "6a84a4fe8706fa6cff2a908a2b3a0a89bab6e7d564fb53ebd56491757a8746bc"
+    },
+    {
+      "path": "data/train-00001-of-00002.parquet",
+      "size_bytes": 189528643,
+      "sha256": "73cdd608cc3c8e102817317e51fc079fff52de6f46bdcd0ed9a3a4e708cd672d"
+    },
+    {
+      "path": "data/validation-00000-of-00001.parquet",
+      "size_bytes": 55402738,
+      "sha256": "7652e00b09babff33f7a0ebcd3294e4854963b59f0c0d533115300c2aee64726"
+    },
+    {
+      "path": "data/test-00000-of-00001.parquet",
+      "size_bytes": 107760087,
+      "sha256": "4ef77d676d399f8ceb2d6ab9caa652206309e590ebf7196f4477443fb8fe7d2c"
+    },
+    {
+      "path": "data/anom-00000-of-00001.parquet",
+      "size_bytes": 15099023,
+      "sha256": "716f053acf17ff7697ec07fc886d75bc1440545f3c84459373541b566a0c83b1"
+    }
+  ],
+  "taxonomy": {
+    "in_distribution": [
+      "EA",
+      "EW",
+      "LPV",
+      "RRab",
+      "RRc",
+      "RRd",
+      "RS CVn"
+    ],
+    "out_of_distribution": [
+      "ACEP",
+      "Beta_Lyrae",
+      "Blazhko",
+      "Cep-II",
+      "EA_UP",
+      "ELL",
+      "HADS",
+      "Hump",
+      "LADS",
+      "PCEB"
+    ]
+  },
+  "cohort": {
+    "duplicate_policy": "Exclude every occurrence of a sourceid duplicated within any publisher split.",
+    "cross_split_policy": "Exclude every occurrence of a sourceid that appears in more than one publisher split.",
+    "point_validity": "Finite MJD, finite magnitude, finite positive magnitude uncertainty.",
+    "band_policy": "Require both g and r bands.",
+    "minimum_valid_observations_across_gr": "32",
+    "metadata_policy": "Require finite positive period and valid J2000 RA/Dec.",
+    "no_time_conversion": true,
+    "no_period_feature": true,
+    "preserve_publisher_splits": true
+  },
+  "expected_curated_counts": {
+    "train": 27996,
+    "validation": 3967,
+    "test": 7953,
+    "anom": 1039
+  },
+  "experimental_limits": [
+    "Use the published train/validation/test/anom split after duplicate and cross-split source-ID exclusion.",
+    "Do not use period, coordinates, source IDs, split names or class labels as model features.",
+    "Do not combine the seven in-distribution classes with the ten OOD classes.",
+    "Use validation only for probability temperature scaling and abstention thresholds.",
+    "Use test only for final holdout metrics.",
+    "Use the anomaly split only for OOD evaluation and never for model fitting.",
+    "Do not change the v0.2.0 baseline or its 42-feature schema.",
+    "Do not promote these results to independent astrophysical validation."
+  ]
+}
