@@ -1,0 +1,150 @@
+{
+  "schema_version": "1.1",
+  "stage_id": "phase-alpha-a2-astrometric-contract-20261208",
+  "objective": "Implement a fail-closed, epoch- and uncertainty-aware astrometric evidence contract for Phase Alpha A2. Preserve v0.2.0. Do not infer physical identity, train a model, merge, publish or start Phase Beta.",
+  "previous_knowledge_consumed": [
+    {
+      "source": "Phase Alpha owner execution addendum and A0-A12 claim/evidence matrix in PR #372",
+      "status": "VERIFIED",
+      "detail": "A2 requires explicit identity architecture, epoch/uncertainty-aware matching, deterministic edge tests and a manually adjudicated independent validation sample. Code alone cannot pass A2."
+    },
+    {
+      "source": "Existing domain source identity contract in main commit 71ff2db08a21cab533a42497ad01ba257988609b",
+      "status": "VERIFIED",
+      "detail": "CatalogEntryRef, AstrophysicalSourceRef, SourceAssociation and AssociationEvidence already exist; the new module adds astrometric state and positional evidence without replacing these identity contracts."
+    },
+    {
+      "source": "Gaia DR4 identity pilot PR #378, workflow run 47922821592, artifact 16106078602",
+      "status": "VERIFIED",
+      "detail": "41 ASASSN-V sources, 554 Gaia candidates, 527 complete covariance records, 27 incomplete records, 123/129 positional-consistency rows and six ambiguous rows. All physical identities remain unconfirmed."
+    },
+    {
+      "source": "Official Gaia DR4 data model and release documentation",
+      "status": "VERIFIED",
+      "detail": "The pilot records Gaia DR4 reference epoch as TCB, the conventional J2000.0 target as TT, and the Gaia DR4 CC BY-NC 3.0 IGO non-commercial-use boundary."
+    }
+  ],
+  "baseline": {
+    "repository": "saeed92m/ztf-classifier",
+    "branch": "research/alpha-a2-astrometry-contract-20261208",
+    "base_commit": "71ff2db08a21cab533a42497ad01ba257988609b",
+    "head_commit_before_cycle_record": "6bca795159b9e3ae87f209d67cc43fb1a026033a",
+    "pull_request": 398,
+    "scientific_baseline": "v0.2.0 unchanged; no model, feature, class-order, label, split or baseline artifact changed.",
+    "desktop_baseline": "Preview 5.5 unchanged; no UI change."
+  },
+  "expected_improvement": [
+    "Represent one catalogue astrometric solution with explicit ICRS frame, Julian reference epoch, Astropy time scale, catalogue entry and provenance reference.",
+    "Validate east/north position and proper-motion covariance and the complete 4x4 joint covariance including position/proper-motion cross terms.",
+    "Propagate mean position between explicitly scaled epochs using Astropy space motion.",
+    "Propagate covariance only when the full position, proper-motion and cross-covariance block is available.",
+    "Return angular separation and a raw Mahalanobis-squared positional score without a match threshold or identity decision.",
+    "Fail closed when proper motion or uncertainty evidence is insufficient."
+  ],
+  "measurement": {
+    "metrics": {
+      "correctness": {
+        "status": "NOT_MEASURED",
+        "reason": "The new tests use deterministic synthetic fixtures. No real catalogue association was adjudicated or confirmed."
+      },
+      "reproducibility": {
+        "status": "NOT_MEASURED",
+        "reason": "Exact source and code provenance are recorded, but no same-commit repeated run has been completed."
+      },
+      "scientific_validity": {
+        "status": "NOT_MEASURED",
+        "reason": "No manually adjudicated independent association sample or precision/recall/ambiguity metrics are available."
+      },
+      "coverage": {
+        "status": "NOT_MEASURED",
+        "reason": "No catalogue-wide or representative sky-sample coverage assessment was performed by this PR."
+      },
+      "reliability": {
+        "status": "NOT_MEASURED",
+        "reason": "The module is a domain contract and has not been integrated into the production identity ledger or an end-to-end inference path."
+      }
+    },
+    "metrics_detail": {
+      "new_module": "src/ztf_classifier/domain/astrometry.py",
+      "new_test_file": "tests/test_astrometric_comparison.py",
+      "synthetic_test_count": 15,
+      "explicit_epoch_scale_required": true,
+      "covariance_requires_full_position_motion_cross_block": true,
+      "raw_mahalanobis_score_is_probability": false,
+      "physical_identity_decision_made": false,
+      "no_catalogue_data_committed": true,
+      "latest_ci_run_id": 47923391277,
+      "latest_ci_head_before_cycle_record": "6bca795159b9e3ae87f209d67cc43fb1a026033a",
+      "format_check": "PASS",
+      "lint": "PASS",
+      "codeql": "PASS",
+      "product_scope_audit": "PASS",
+      "scientific_baseline_contracts": "PASS",
+      "cumulative_lifecycle_gate": "FAILED_BECAUSE_CYCLE_RECORD_WAS_MISSING",
+      "test_suite": "SKIPPED_AFTER_LIFECYCLE_GATE_FAILURE"
+    },
+    "trade_off": "This PR adds a bounded software contract and synthetic regression tests. It deliberately does not convert positional proximity into physical identity, and it does not change the frozen classifier baseline or admit a training cohort."
+  },
+  "validation": {
+    "status": "BLOCKED",
+    "scientific_gate_affected": true,
+    "blocker": "A2 cannot pass until the astrometric contract is integrated with provenance-linked identity groups and validated on a manually adjudicated independent sample. ASASSN-V source-position measurement uncertainty and DR24 OID position epoch remain unknown.",
+    "evidence": [
+      "The new domain module requires ICRS, explicit reference epoch and time scale, catalogue entry and provenance reference.",
+      "The module validates positive-semidefinite position, proper-motion and joint position/proper-motion covariance matrices.",
+      "Mean coordinates are propagated with Astropy between explicitly scaled epochs; covariance is propagated only when the full covariance block is present.",
+      "The comparison returns angular separation and a raw Mahalanobis-squared score; it never confirms, merges or rejects physical-source identity.",
+      "The test file contains 15 deterministic synthetic tests. No real catalogue data is embedded in the repository.",
+      "Exact-head CI run 47923391277: Format Check PASS, Lint PASS, CodeQL PASS, Product Scope Audit PASS, scientific baseline contract validation PASS.",
+      "The same CI run stopped at the cumulative lifecycle gate because this cycle record was not yet present; the Test Suite was skipped and has not passed on this head.",
+      "Companion Gaia DR4 pilot PR #378 run 47922821592 succeeded. Its artifact contains 554 candidates for 41 sources; 527 have complete covariance inputs and 27 are incomplete.",
+      "The Gaia pilot has 123/129 DR24 OID rows with positional consistency to a unique Gaia candidate and six ambiguous rows. All 129 retain physical_identity_confirmed=false.",
+      "The Gaia pilot source coordinates reproduce ASASSN-V designation tokens; source-position measurement uncertainty and DR24 OID position epoch remain unavailable."
+    ]
+  },
+  "failure_analysis": {
+    "status": "SUPPORTED",
+    "root_causes": [
+      "The existing source identity domain model did not itself represent astrometric epochs, time scales or full position/proper-motion covariance.",
+      "A raw positional or Mahalanobis score is not a calibrated probability and cannot establish physical identity.",
+      "The current Gaia pilot does not provide ASASSN-V source-position measurement uncertainty or DR24 OID position epoch semantics.",
+      "Twenty-seven of 554 Gaia candidates in the companion pilot lack the complete proper-motion/covariance inputs required for uncertainty propagation.",
+      "The current implementation does not rotate covariance bases for widely separated coordinates and does not model parallax, radial velocity or perspective acceleration.",
+      "No manually adjudicated independent sample exists to measure association precision, recall and ambiguity."
+    ]
+  },
+  "knowledge_extraction": {
+    "status": "SUPPORTED",
+    "findings": [
+      "Astrometric positions must carry a coordinate frame, reference epoch, time scale, catalogue identity and provenance.",
+      "Gaia DR4 reference epoch and J2000.0 target epoch use different time scales in this pilot: TCB and TT respectively.",
+      "Position/proper-motion cross-covariance terms affect covariance propagation and must not be silently set to zero.",
+      "If the full covariance block is unavailable, the module withholds the propagated covariance and Mahalanobis score.",
+      "A Mahalanobis-squared value is a raw positional score, not a match probability or physical identity decision.",
+      "A manually adjudicated independent sample is still required for A2 acceptance."
+    ]
+  },
+  "regression": {
+    "status": "BLOCKED",
+    "open_blockers": [
+      "Run the exact-head CI after this cycle record is added; the prior Test Suite was skipped because the lifecycle gate failed.",
+      "Integrate the astrometric contract with SourceAssociation and the provenance-linked identity ledger.",
+      "Add catalogue adapters that preserve source-native identifiers, coordinate frames, reference epochs and time scales.",
+      "Obtain canonical ASAS-SN astrometric positions and measurement uncertainties; designation rounding precision is not a measurement uncertainty.",
+      "Establish DR24 OID position epoch and reference-frame semantics.",
+      "Review all six ambiguous rows and the 27 Gaia candidates with incomplete covariance inputs in the companion pilot.",
+      "Add covariance-basis rotation for separated candidate coordinates and evaluate parallax, radial velocity and perspective-acceleration limits.",
+      "Create a fixed, manually adjudicated independent association sample and calculate precision, recall, false-match and ambiguity metrics.",
+      "Do not confirm source identity or approve a training cohort from this contract alone."
+    ],
+    "evidence": []
+  },
+  "decision": "BLOCKED",
+  "knowledge_carried_forward": [
+    "A2 remains PARTIAL; this PR is a software-contract increment, not scientific acceptance.",
+    "No positional score, nearest-neighbour result or identifier equality is sufficient to confirm physical-source identity.",
+    "Incomplete uncertainty inputs must remain explicit and must not be replaced with assumed zero errors.",
+    "Keep v0.2.0 and the Preview 5.5 UI unchanged.",
+    "Do not train, merge, release, tag or publish from this cycle."
+  ]
+}
