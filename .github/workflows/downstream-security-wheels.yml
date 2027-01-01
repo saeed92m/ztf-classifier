@@ -256,9 +256,62 @@ jobs:
           retention-days: 30
 
 
+  linux-sanitizer:
+    name: Linux ASan and UBSan native parser tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout ZTF security branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          persist-credentials: false
+
+      - name: Set up native build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build libomp-dev libboost-dev
+
+      - name: Checkout pinned LightGBM source
+        uses: actions/checkout@v7
+        with:
+          repository: lightgbm-org/LightGBM
+          ref: "75c0190c70b5bb1508f48622e103482f91ca5758"
+          path: lightgbm
+          submodules: true
+          persist-credentials: false
+
+      - name: Apply pinned upstream and downstream security patches
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -C lightgbm fetch https://github.com/bestdo77/LightGBM.git a4fdde19fd52b6f9582a771dcb152233a26b103c
+          test "$(git -C lightgbm rev-parse FETCH_HEAD^)" = "75c0190c70b5bb1508f48622e103482f91ca5758"
+          git -C lightgbm cherry-pick --no-commit FETCH_HEAD
+          python scripts/apply_lightgbm_security_addendum.py lightgbm
+          git -C lightgbm diff --check
+
+      - name: Configure LightGBM with ASan and UBSan
+        run: |
+          cmake -S lightgbm -B lightgbm/build -G Ninja \
+            -DBUILD_CPP_TEST=ON \
+            -DUSE_DEBUG=ON \
+            -DUSE_OPENMP=ON \
+            -DUSE_SANITIZER=ON \
+            "-DENABLED_SANITIZERS=address;undefined"
+
+      - name: Build native C++ regression suite
+        run: cmake --build lightgbm/build --target testlightgbm --parallel 2
+
+      - name: Run native C++ tests under sanitizers
+        env:
+          ASAN_OPTIONS: detect_leaks=0:abort_on_error=1:strict_string_checks=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: ./lightgbm/build/testlightgbm
+
   publish-candidate-release:
     name: Publish immutable security candidate release
-    needs: build-test-audit
+    needs: [build-test-audit, linux-sanitizer]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
