@@ -142,6 +142,7 @@ def test_rejects_modified_sbom_after_manifest_creation(tmp_path: Path) -> None:
     with pytest.raises(SystemExit, match="SBOM evidence mismatch"):
         assemble_release_assets(candidate_root, tmp_path / "release-assets")
 
+
 def test_rejects_missing_platform_manifest(tmp_path: Path) -> None:
     candidate_root = tmp_path / "candidates"
     _candidate_artifacts(candidate_root)
