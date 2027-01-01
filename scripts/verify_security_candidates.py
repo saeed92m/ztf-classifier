@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import pathlib
+import platform
 import random
 import re
 import subprocess
@@ -539,6 +540,50 @@ for package, expected_version in required_versions.items():
         audited_versions.get(package) == expected_version,
         f"pip-audit did not audit exact candidate {package} {expected_version}",
     )
+
+# Emit a CycloneDX SBOM for the exact downstream wheel metadata. This is
+# separate from the full project lockfile audit performed by the main CI job.
+sbom_path = pathlib.Path("dist") / (
+    f"security-candidate-sbom-{platform.system().lower()}.cdx.json"
+)
+sbom_path.parent.mkdir(parents=True, exist_ok=True)
+sbom_result = subprocess.run(
+    [
+        sys.executable,
+        "-m",
+        "pip_audit",
+        "--path",
+        str(target),
+        "--vulnerability-service",
+        "osv",
+        "--strict",
+        "--format",
+        "cyclonedx-json",
+        "--output",
+        str(sbom_path),
+    ],
+    check=False,
+    capture_output=True,
+    text=True,
+)
+require(
+    sbom_result.returncode == 0,
+    f"CycloneDX SBOM generation failed: {sbom_result.stderr[-4000:]}",
+)
+require(sbom_path.is_file() and sbom_path.stat().st_size > 0, "CycloneDX SBOM is missing or empty")
+sbom = json.loads(sbom_path.read_text(encoding="utf-8"))
+require(sbom.get("bomFormat") == "CycloneDX", "SBOM is not CycloneDX JSON")
+sbom_components = {
+    component.get("name", "").lower().replace("_", "-"): component.get("version")
+    for component in sbom.get("components", [])
+}
+for package, expected_version in required_versions.items():
+    require(
+        sbom_components.get(package) == expected_version,
+        f"SBOM does not record exact candidate {package} {expected_version}",
+    )
+sbom_sha256 = hashlib.sha256(sbom_path.read_bytes()).hexdigest()
+print(f"PASS CycloneDX SBOM: {sbom_path} sha256={sbom_sha256}")
 
 print("PASS: OSV-backed pip-audit covered every exact downstream candidate distribution")
 print("PASS: downstream native dependency and companion security checks")
