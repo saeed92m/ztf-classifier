@@ -414,10 +414,28 @@ jobs:
                   f"missing={sorted(missing)}, unexpected={sorted(unexpected)}"
               )
 
-          vulnerability_count = sum(len(item.get("vulns", [])) for item in dependencies)
+          findings = [
+              {
+                  "name": item.get("name"),
+                  "version": item.get("version"),
+                  "advisories": [
+                      {
+                          "id": vuln.get("id"),
+                          "fix_versions": vuln.get("fix_versions", []),
+                          "description": vuln.get("description", ""),
+                      }
+                      for vuln in item.get("vulns", [])
+                  ],
+              }
+              for item in dependencies
+              if item.get("vulns")
+          ]
+          vulnerability_count = sum(len(item["advisories"]) for item in findings)
           print(f"PASS: OSV audit covered all {len(installed)} installed distributions")
           print(f"Known advisories: {vulnerability_count}")
-          if vulnerability_count:
+          if findings:
+              print("Full-environment advisory details:")
+              print(json.dumps(findings, indent=2))
               raise SystemExit("Known vulnerabilities remain in the installed environment")
           PY
 
