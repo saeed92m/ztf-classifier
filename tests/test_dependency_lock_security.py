@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+import sys
 from pathlib import Path
 
 import pytest
@@ -102,7 +103,8 @@ def test_macos_runtime_keeps_xgboost_baseline_and_blocks_unpatched_native_paths(
 ) -> None:
     import ztf_security_guard as security_guard
 
-    monkeypatch.setattr(security_guard.sys, "platform", "darwin")
+    # Patch the interpreter platform, not an implementation detail of the guard.
+    monkeypatch.setattr(sys, "platform", "darwin")
 
     assert security_guard.verify_runtime_dependencies() == {
         "ztf-security-guard": "0.1.0"
