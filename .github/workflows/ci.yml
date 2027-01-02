@@ -167,6 +167,9 @@ jobs:
           python -m pip install --upgrade pip==26.2 setuptools==84.1.0 wheel==0.48.0
           python -m pip install -r requirements.lock
           python -m pip install -e . --no-deps
+          # Exercise the guard source in this branch. The lockfile's immutable
+          # candidate wheel predates the latest guard source changes.
+          python -m pip install --force-reinstall --no-deps ./packages/ztf_security_guard
 
       - name: Verify installed dependencies
         run: python -m pip check
