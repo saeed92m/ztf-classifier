@@ -274,7 +274,10 @@ jobs:
           else:
               compiler_command = "c++"
               compiler_result = subprocess.run(
-                  [compiler_command], capture_output=True, text=True, check=False
+                  [compiler_command, "--version"],
+                  capture_output=True,
+                  text=True,
+                  check=False,
               )
           compiler_output = (compiler_result.stdout + compiler_result.stderr).strip()
           if compiler_result.returncode not in (0, 2):
