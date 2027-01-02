@@ -394,7 +394,10 @@ jobs:
           UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
         run: |
           test -x lightgbm/testlightgbm
-          ./lightgbm/testlightgbm
+          # Run the complete security-relevant parser regression group.
+          # The upstream all-tests binary also needs optional example datasets
+          # that are not part of this source-only checkout.
+          ./lightgbm/testlightgbm --gtest_filter=ModelLoad.*
 
   publish-candidate-release:
     name: Publish immutable security candidate release
