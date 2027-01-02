@@ -89,7 +89,6 @@ def _candidate_artifacts(root: Path, *, divergent_guard: bool = False) -> None:
             json.dumps(manifest), encoding="utf-8"
         )
 
-
 def test_assembles_nested_wheels_and_deduplicates_equivalent_universal_wheel(
     tmp_path: Path,
 ) -> None:
@@ -113,14 +112,12 @@ def test_assembles_nested_wheels_and_deduplicates_equivalent_universal_wheel(
     assert len(list(output_dir.glob("*.cdx.json"))) == 2
     assert len((output_dir / "SHA256SUMS").read_text().splitlines()) == 7
 
-
 def test_rejects_universal_wheels_with_different_payloads(tmp_path: Path) -> None:
     candidate_root = tmp_path / "candidates"
     _candidate_artifacts(candidate_root, divergent_guard=True)
 
     with pytest.raises(SystemExit, match="payload differs"):
         assemble_release_assets(candidate_root, tmp_path / "release-assets")
-
 
 def test_rejects_modified_wheel_after_manifest_creation(tmp_path: Path) -> None:
     candidate_root = tmp_path / "candidates"
@@ -131,8 +128,6 @@ def test_rejects_modified_wheel_after_manifest_creation(tmp_path: Path) -> None:
     with pytest.raises(SystemExit, match="evidence mismatch"):
         assemble_release_assets(candidate_root, tmp_path / "release-assets")
 
-
-
 def test_rejects_modified_sbom_after_manifest_creation(tmp_path: Path) -> None:
     candidate_root = tmp_path / "candidates"
     _candidate_artifacts(candidate_root)
@@ -141,7 +136,6 @@ def test_rejects_modified_sbom_after_manifest_creation(tmp_path: Path) -> None:
 
     with pytest.raises(SystemExit, match="SBOM evidence mismatch"):
         assemble_release_assets(candidate_root, tmp_path / "release-assets")
-
 
 def test_rejects_missing_platform_manifest(tmp_path: Path) -> None:
     candidate_root = tmp_path / "candidates"
