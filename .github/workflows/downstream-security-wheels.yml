@@ -265,8 +265,9 @@ jobs:
               if not vcvars.is_file():
                   raise SystemExit(f"Visual Studio x64 environment script is missing: {vcvars}")
               compiler_command = "cl (via vcvars64.bat)"
+              # Avoid cmd.exe /s quote rewriting for paths containing spaces.
               compiler_result = subprocess.run(
-                  ["cmd.exe", "/d", "/s", "/c", f'call "{vcvars}" >nul && cl'],
+                  ["cmd.exe", "/d", "/c", f'call "{vcvars}" >nul && cl /Bv'],
                   capture_output=True,
                   text=True,
                   check=False,
@@ -280,9 +281,13 @@ jobs:
                   check=False,
               )
           compiler_output = (compiler_result.stdout + compiler_result.stderr).strip()
-          if compiler_result.returncode not in (0, 2):
+          if compiler_result.returncode != 0:
               raise SystemExit(
                   f"Could not identify C++ compiler ({compiler_command}): {compiler_output}"
+              )
+          if os.name == "nt" and "compiler version" not in compiler_output.lower():
+              raise SystemExit(
+                  f"MSVC did not report compiler version metadata: {compiler_output}"
               )
           compiler_version = compiler_output.splitlines()[0] if compiler_output else "version output unavailable"
           cmake_version = subprocess.check_output(
