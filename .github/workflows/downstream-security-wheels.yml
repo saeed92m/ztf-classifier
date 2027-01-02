@@ -1,0 +1,453 @@
+name: Downstream security wheels
+on:
+  push:
+    branches:
+      - security/downstream-fixed-dependencies-20261226
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/downstream-security-wheels.yml"
+      - "scripts/apply_pillow_cve_2026_137940_backport.py"
+      - "scripts/apply_lightgbm_security_addendum.py"
+      - "scripts/verify_security_candidates.py"
+      - "scripts/assemble_security_candidate_release.py"
+      - "tests/test_security_candidate_release_assembly.py"
+      - "packages/ztf_security_guard/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: downstream-security-wheels-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test-audit:
+    name: ${{ matrix.label }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Linux CPython 3.11 x86_64
+            os: ubuntu-24.04
+            cibw_build: cp311-manylinux_x86_64
+            cibw_arch: x86_64
+          - label: Windows CPython 3.11 AMD64
+            os: windows-2022
+            cibw_build: cp311-win_amd64
+            cibw_arch: AMD64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 180
+    steps:
+      - name: Checkout ZTF security branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Checkout Pillow 13.0.0 source
+        uses: actions/checkout@v7
+        with:
+          repository: python-pillow/Pillow
+          ref: "13.0.0"
+          path: pillow
+          submodules: true
+          persist-credentials: false
+
+      - name: Apply exact Pillow CVE backport
+        run: python scripts/apply_pillow_cve_2026_137940_backport.py pillow
+
+      - name: Install Pillow wheel build tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install cibuildwheel
+          python -m pip install -r pillow/.ci/requirements-cibw.txt
+
+      - name: Prepare Windows Pillow native build
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install nasm yasm --no-progress
+          $nasmCandidates = @("C:\Program Files\NASM", "C:\tools\nasm")
+          foreach ($candidate in $nasmCandidates) {
+            if (Test-Path (Join-Path $candidate "nasm.exe")) {
+              $env:PATH = "$candidate;$env:PATH"
+            }
+          }
+          where.exe nasm
+          nasm -v
+          where.exe yasm
+          yasm --version
+          python pillow/winbuild/build_prepare.py -v --no-imagequant --architecture=AMD64
+          Copy-Item "C:\Program Files\NASM\nasm.exe" "pillow\winbuild\build\bin\nasm.exe" -Force
+          if (-not (Test-Path "pillow\winbuild\build\bin\nasm.exe")) { throw "NASM copy failed" }
+
+      - name: Build patched Pillow wheel on Linux
+        if: runner.os == 'Linux'
+        env:
+          CIBW_BUILD: ${{ matrix.cibw_build }}
+          CIBW_ARCHS: ${{ matrix.cibw_arch }}
+          CIBW_TEST_SKIP: "*"
+          CIBW_BEFORE_ALL: "yum install -y zlib-devel libjpeg-turbo-devel freetype-devel lcms2-devel libtiff-devel libwebp-devel openjpeg2-devel"
+          CIBW_CONFIG_SETTINGS: "raqm=disable"
+        run: python -m cibuildwheel pillow --output-dir dist/pillow
+
+      - name: Build patched Pillow wheel on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          CIBW_BUILD: ${{ matrix.cibw_build }}
+          CIBW_ARCHS: ${{ matrix.cibw_arch }}
+          CIBW_TEST_SKIP: "*"
+          CIBW_BEFORE_ALL: "{package}\\winbuild\\build\\build_dep_all.cmd"
+        run: |
+          $batchPath = Join-Path $env:RUNNER_TEMP "build-pillow-windows.cmd"
+          $batch = @'
+          @echo off
+          setlocal
+          call pillow\winbuild\build\build_env.cmd
+          if errorlevel 1 exit /b %errorlevel%
+          where.exe nasm
+          if errorlevel 1 exit /b %errorlevel%
+          where.exe yasm
+          if errorlevel 1 exit /b %errorlevel%
+          if not exist "%pythonLocation%\python.exe" exit /b 2
+          "%pythonLocation%\python.exe" --version
+          "%pythonLocation%\python.exe" -m cibuildwheel pillow --output-dir dist\pillow
+          exit /b %errorlevel%
+          '@
+          Set-Content -Path $batchPath -Value $batch -Encoding ASCII
+          & $env:ComSpec /d /c $batchPath
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install Pillow candidate and run upstream security regression
+        shell: bash
+        run: |
+          python -m pip install pytest
+          python -m pip install --force-reinstall --no-deps dist/pillow/*.whl
+          python - <<'PY'
+          import PIL
+          assert PIL.__version__ == "13.0.0.post1+ztf.1", PIL.__version__
+          print("Pillow candidate:", PIL.__version__)
+          PY
+          python -m pytest -q pillow/Tests/test_imagemath_lambda_eval.py
+
+      - name: Install LightGBM build prerequisites
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build libomp-dev libboost-dev
+
+      - name: Checkout pinned LightGBM source
+        uses: actions/checkout@v7
+        with:
+          repository: lightgbm-org/LightGBM
+          ref: "75c0190c70b5bb1508f48622e103482f91ca5758"
+          path: lightgbm
+          submodules: true
+          persist-credentials: false
+
+      - name: Apply pinned upstream structural fix and downstream parser hardening
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -C lightgbm fetch https://github.com/bestdo77/LightGBM.git a4fdde19fd52b6f9582a771dcb152233a26b103c
+          test "$(git -C lightgbm rev-parse FETCH_HEAD^)" = "75c0190c70b5bb1508f48622e103482f91ca5758"
+          git -C lightgbm cherry-pick --no-commit FETCH_HEAD
+          python scripts/apply_lightgbm_security_addendum.py lightgbm
+          git -C lightgbm diff --check
+          git -C lightgbm diff --stat
+
+      - name: Build pinned LightGBM downstream wheel
+        shell: bash
+        env:
+          CMAKE_ARGS: "-DUSE_OPENMP=ON"
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import shutil
+          source_license = Path("lightgbm/LICENSE")
+          package_license = Path("lightgbm/python-package/LICENSE")
+          if not source_license.is_file():
+              raise SystemExit("Pinned LightGBM source LICENSE is missing")
+          shutil.copyfile(source_license, package_license)
+          print("Copied the pinned upstream license into the Python package source root")
+          PY
+          python -m pip install --upgrade scikit-build-core ninja wheel
+          python -m pip wheel --no-deps --wheel-dir dist/lightgbm ./lightgbm/python-package
+
+      - name: Build companion runtime guard wheel
+        run: |
+          python -m pip wheel --no-deps --wheel-dir dist/guard ./packages/ztf_security_guard
+
+      - name: Install candidate runtime dependencies
+        shell: bash
+        run: |
+          python -m pip install numpy scipy narwhals pandas
+          python -m pip install --force-reinstall --no-deps dist/lightgbm/*.whl
+          python -m pip install --force-reinstall --no-deps dist/guard/*.whl
+          python -m pip install --upgrade pip-audit
+          python -m pip check
+
+      - name: Create exact wheel audit target
+        shell: bash
+        run: |
+          python -m pip install --no-deps --target security-audit-target dist/pillow/*.whl dist/lightgbm/*.whl dist/guard/*.whl
+
+      - name: Run security, model, image and advisory tests
+        env:
+          ZTF_AUDIT_TARGET: security-audit-target
+        run: python scripts/verify_security_candidates.py
+
+      - name: Record immutable build evidence and hashes
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib
+          import importlib.metadata
+          import json
+          import os
+          import pathlib
+          import platform
+          import subprocess
+          import sys
+
+          roots = [pathlib.Path("dist/pillow"), pathlib.Path("dist/lightgbm"), pathlib.Path("dist/guard")]
+          wheels = sorted(path for root in roots for path in root.glob("*.whl"))
+          if len(wheels) != 3:
+              raise SystemExit(f"Expected exactly 3 wheels, found {len(wheels)}")
+          files = []
+          for path in wheels:
+              files.append({
+                  "filename": path.name,
+                  "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                  "size_bytes": path.stat().st_size,
+              })
+          sbom_path = pathlib.Path("dist") / (
+              f"security-candidate-sbom-{platform.system().lower()}.cdx.json"
+          )
+          if not sbom_path.is_file() or sbom_path.stat().st_size <= 0:
+              raise SystemExit("Exact-wheel CycloneDX SBOM is missing or empty")
+          sbom_record = {
+              "filename": sbom_path.name,
+              "sha256": hashlib.sha256(sbom_path.read_bytes()).hexdigest(),
+              "size_bytes": sbom_path.stat().st_size,
+          }
+          if os.name == "nt":
+              vswhere = pathlib.Path(
+                  os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")
+              ) / "Microsoft Visual Studio" / "Installer" / "vswhere.exe"
+              if not vswhere.is_file():
+                  raise SystemExit(f"Visual Studio locator is missing: {vswhere}")
+              vs_install = subprocess.check_output(
+                  [
+                      str(vswhere),
+                      "-latest",
+                      "-products",
+                      "*",
+                      "-requires",
+                      "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
+                      "-property",
+                      "installationPath",
+                  ],
+                  text=True,
+              ).strip()
+              if not vs_install:
+                  raise SystemExit("Visual Studio C++ x64 toolchain was not found")
+              vcvars = pathlib.Path(vs_install) / "VC" / "Auxiliary" / "Build" / "vcvars64.bat"
+              if not vcvars.is_file():
+                  raise SystemExit(f"Visual Studio x64 environment script is missing: {vcvars}")
+              compiler_command = "cl (via vcvars64.bat)"
+              # Avoid cmd.exe /s quote rewriting for paths containing spaces.
+              # Git for Windows' MSYS layer rewrites Windows paths in
+              # child-process arguments. Disable that conversion for cmd.exe.
+              compiler_env = os.environ.copy()
+              compiler_env["MSYS_NO_PATHCONV"] = "1"
+              compiler_result = subprocess.run(
+                  ["cmd.exe", "/d", "/c", f'call "{vcvars}" >nul && cl /Bv'],
+                  capture_output=True,
+                  text=True,
+                  check=False,
+                  env=compiler_env,
+              )
+          else:
+              compiler_command = "c++"
+              compiler_result = subprocess.run(
+                  [compiler_command, "--version"],
+                  capture_output=True,
+                  text=True,
+                  check=False,
+              )
+          compiler_output = (compiler_result.stdout + compiler_result.stderr).strip()
+          if compiler_result.returncode != 0:
+              raise SystemExit(
+                  f"Could not identify C++ compiler ({compiler_command}): {compiler_output}"
+              )
+          if os.name == "nt" and "compiler version" not in compiler_output.lower():
+              raise SystemExit(
+                  f"MSVC did not report compiler version metadata: {compiler_output}"
+              )
+          compiler_version = compiler_output.splitlines()[0] if compiler_output else "version output unavailable"
+          cmake_version = subprocess.check_output(
+              ["cmake", "--version"], text=True
+          ).splitlines()[0]
+          patch_files = [
+              "scripts/apply_pillow_cve_2026_137940_backport.py",
+              "scripts/apply_lightgbm_security_addendum.py",
+          ]
+          patch_hashes = {
+              name: hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest()
+              for name in patch_files
+          }
+          manifest = {
+              "schema_version": "1.1",
+              "purpose": "ZTF downstream security dependency candidate",
+              "workflow": {
+                  "commit": os.environ.get("GITHUB_SHA"),
+                  "run_id": os.environ.get("GITHUB_RUN_ID"),
+                  "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
+              },
+              "python": sys.version,
+              "platform": platform.platform(),
+              "toolchain": {
+                  "cmake": cmake_version,
+                  "cxx_compiler": compiler_command,
+                  "cxx_compiler_version": compiler_version,
+                  "cibuildwheel": importlib.metadata.version("cibuildwheel"),
+              },
+              "build_flags": {
+                  "cmake_args": os.environ.get("CMAKE_ARGS", ""),
+                  "cibw_build": os.environ.get("CIBW_BUILD", ""),
+                  "cibw_archs": os.environ.get("CIBW_ARCHS", ""),
+              },
+              "patch_sha256": patch_hashes,
+              "pillow_source": "python-pillow/Pillow tag 13.0.0",
+              "pillow_fix_commit": "f1d7ae17507a9131ee5f7599dd045a6ef4d40e08",
+              "lightgbm_source_commit": "75c0190c70b5bb1508f48622e103482f91ca5758",
+              "lightgbm_upstream_fix_commit": "a4fdde19fd52b6f9582a771dcb152233a26b103c",
+              "lightgbm_downstream_patch": "scripts/apply_lightgbm_security_addendum.py",
+              "companion_source": "packages/ztf_security_guard",
+              "sbom": sbom_record,
+              "wheels": files,
+          }
+          pathlib.Path("dist/security-build-manifest.json").write_text(
+              json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+          )
+          print(json.dumps(manifest, indent=2))
+          PY
+
+      - name: Upload unpromoted security candidate evidence
+        uses: actions/upload-artifact@v6
+        with:
+          name: ztf-security-candidates-${{ matrix.os }}-cp311
+          path: |
+            dist/
+            security-test-artifacts/
+          if-no-files-found: error
+          retention-days: 30
+
+
+  linux-sanitizer:
+    name: Linux ASan and UBSan native parser tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout ZTF security branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          persist-credentials: false
+
+      - name: Set up native build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build libomp-dev libboost-dev
+
+      - name: Checkout pinned LightGBM source
+        uses: actions/checkout@v7
+        with:
+          repository: lightgbm-org/LightGBM
+          ref: "75c0190c70b5bb1508f48622e103482f91ca5758"
+          path: lightgbm
+          submodules: true
+          persist-credentials: false
+
+      - name: Apply pinned upstream and downstream security patches
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -C lightgbm fetch https://github.com/bestdo77/LightGBM.git a4fdde19fd52b6f9582a771dcb152233a26b103c
+          test "$(git -C lightgbm rev-parse FETCH_HEAD^)" = "75c0190c70b5bb1508f48622e103482f91ca5758"
+          git -C lightgbm cherry-pick --no-commit FETCH_HEAD
+          python scripts/apply_lightgbm_security_addendum.py lightgbm
+          git -C lightgbm diff --check
+
+      - name: Configure LightGBM with ASan and UBSan
+        run: |
+          cmake -S lightgbm -B lightgbm/build -G Ninja \
+            -DBUILD_CPP_TEST=ON \
+            -DUSE_DEBUG=ON \
+            -DUSE_OPENMP=ON \
+            -DUSE_SANITIZER=ON \
+            "-DENABLED_SANITIZERS=address;undefined"
+
+      - name: Build native C++ regression suite
+        run: cmake --build lightgbm/build --target testlightgbm --parallel 2
+
+      - name: Run native C++ tests under sanitizers
+        env:
+          ASAN_OPTIONS: detect_leaks=0:abort_on_error=1:strict_string_checks=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: |
+          test -x lightgbm/testlightgbm
+          # Run the complete security-relevant parser regression group.
+          # The upstream all-tests binary also needs optional example datasets
+          # that are not part of this source-only checkout.
+          ./lightgbm/testlightgbm --gtest_filter=ModelLoad.*
+
+  publish-candidate-release:
+    name: Publish immutable security candidate release
+    needs: [build-test-audit, linux-sanitizer]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      attestations: write
+      id-token: write
+    timeout-minutes: 15
+    steps:
+      - name: Checkout security branch
+        uses: actions/checkout@v7
+
+      - name: Download Linux and Windows candidate wheels
+        uses: actions/download-artifact@v6
+        with:
+          pattern: ztf-security-candidates-*-cp311
+          path: candidate-artifacts
+          merge-multiple: false
+
+      - name: Assemble release assets and verify build manifests
+        run: python scripts/assemble_security_candidate_release.py candidate-artifacts release-assets
+
+      - name: Attest wheel and SBOM build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: release-assets/*
+
+      - name: Publish immutable prerelease with wheel assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="ztf-security-deps-${GITHUB_SHA}"
+          gh release create "$tag" release-assets/* \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --title "ZTF security dependency candidates $GITHUB_SHA" \
+            --notes "Unpromoted Linux and Windows CPython 3.11 security candidate wheels. See security-build-manifest.json, SHA256SUMS, CycloneDX SBOMs and GitHub build provenance attestations. This is not a ZTF Classifier product release."

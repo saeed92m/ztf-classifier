@@ -27,6 +27,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.background import BackgroundTask
+from ztf_security_guard import verify_runtime_dependencies
 
 from ztf_classifier.api.config import ApiSettings
 from ztf_classifier.api.errors import ApiContractError
@@ -339,6 +340,7 @@ def create_app(
     docs_enabled: bool = True,
 ) -> FastAPI:
     """Create the production API application."""
+    verify_runtime_dependencies()
     api_settings = settings or ApiSettings.from_environment()
     service = application_service or ApplicationService()
     observations = observation_service or ObservationService(

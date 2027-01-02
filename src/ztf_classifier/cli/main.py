@@ -12,6 +12,7 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 from alerce.core import Alerce
+from ztf_security_guard import verify_runtime_dependencies
 
 from ztf_classifier.application.batch import BatchInferenceService
 from ztf_classifier.application.errors import ApplicationError
@@ -399,6 +400,7 @@ def _run_dataset_build(args: argparse.Namespace) -> int:
 def main(argv: list[str] | None = None) -> int:
     """Run the ZTF Classifier command-line interface."""
 
+    verify_runtime_dependencies()
     parser = _build_parser()
     args = parser.parse_args(argv)
 

@@ -1,3 +1,5 @@
+# Pillow and LightGBM are pinned to immutable downstream security wheels.
+# Release tag: ztf-security-deps-7f8f8fdf1f0b89b71317160c55cbc866c2b2beae
 # Windows x64 CPython 3.11 dependency lock.
 # Captured from the successful Windows Preview Build #158 environment on
 # 2026-11-25, commit e2414e74eac5d5050dd6a4299f09491351b1bebf.
@@ -70,7 +72,8 @@ keyring==25.7.0
 kiwisolver==1.5.1
 lazy-importer==0.1.0
 license-expression==30.4.4
-lightgbm==4.7.0
+ztf-security-guard @ https://github.com/saeed92m/ztf-classifier/releases/download/ztf-security-deps-7f8f8fdf1f0b89b71317160c55cbc866c2b2beae/ztf_security_guard-0.1.0-py3-none-any.whl#sha256=cf5bb47268663aa5e7f0b1fd1753656652fcff482ceefa177a70d3139217e5a9
+lightgbm @ https://github.com/saeed92m/ztf-classifier/releases/download/ztf-security-deps-7f8f8fdf1f0b89b71317160c55cbc866c2b2beae/lightgbm-4.7.0.post1%2Bztf.1-py3-none-win_amd64.whl#sha256=a6246ecef8644e853acea758c0e911fb2c2d85cbccbb772f81e44689522e5c2f
 llvmlite==0.50.0
 locket==1.0.0
 lsdb==0.10.4
@@ -96,7 +99,7 @@ parso==0.8.7
 partd==1.4.2
 pathlib-abc==0.5.2
 pefile==2024.8.26
-pillow==13.0.0
+pillow @ https://github.com/saeed92m/ztf-classifier/releases/download/ztf-security-deps-7f8f8fdf1f0b89b71317160c55cbc866c2b2beae/pillow-13.0.0.post1%2Bztf.1-cp311-cp311-win_amd64.whl#sha256=a92830ebffec2d28df325199734a15fd3e076fe198d92c947a5b44dc268f7f25
 pip-api==0.0.35
 pip-audit==2.10.1
 pip-requirements-parser==32.0.1

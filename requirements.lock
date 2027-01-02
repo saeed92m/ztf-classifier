@@ -1,3 +1,5 @@
+# Pillow and LightGBM are pinned to immutable downstream security wheels.
+# Release tag: ztf-security-deps-7f8f8fdf1f0b89b71317160c55cbc866c2b2beae
 alerce==2.3.1
 annotated-doc==0.0.5
 annotated-types==0.7.0
@@ -44,7 +46,8 @@ joblib==1.6.0
 keyring==25.7.0
 kiwisolver==1.5.1
 license-expression==30.4.4
-lightgbm==4.7.0
+ztf-security-guard @ https://github.com/saeed92m/ztf-classifier/releases/download/ztf-security-deps-7f8f8fdf1f0b89b71317160c55cbc866c2b2beae/ztf_security_guard-0.1.0-py3-none-any.whl#sha256=cf5bb47268663aa5e7f0b1fd1753656652fcff482ceefa177a70d3139217e5a9
+lightgbm @ https://github.com/saeed92m/ztf-classifier/releases/download/ztf-security-deps-7f8f8fdf1f0b89b71317160c55cbc866c2b2beae/lightgbm-4.7.0.post1%2Bztf.1-py3-none-linux_x86_64.whl#sha256=fb7455f3d03299bc5c75fcbfcfca119c290152f1be6cde5f3d8d9b2d68d25c97
 llvmlite==0.49.0
 markdown-it-py==4.2.0
 matplotlib-inline==0.2.2
@@ -61,7 +64,7 @@ packaging==26.3
 pandas==3.0.6
 parso==0.8.7
 pexpect==4.9.0
-pillow==13.0.0
+pillow @ https://github.com/saeed92m/ztf-classifier/releases/download/ztf-security-deps-7f8f8fdf1f0b89b71317160c55cbc866c2b2beae/pillow-13.0.0.post1%2Bztf.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl#sha256=006fc6a36f180806efff114c0b80acc170f50888a66bb6f78d34276afb26d291
 pip_api==0.0.35
 pip_audit==2.10.1
 pip-requirements-parser==32.0.1

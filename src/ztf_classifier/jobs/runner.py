@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from alerce.core import Alerce
+from ztf_security_guard import verify_runtime_dependencies
 
 from ztf_classifier.api.config import ApiSettings
 from ztf_classifier.application.observations import ObservationService
@@ -14,6 +15,7 @@ from ztf_classifier.results import ScientificResultStore
 
 def create_worker(settings: ApiSettings | None = None) -> AnalysisJobWorker:
     """Build a production worker wired to ALeRCE and the scientific pipeline."""
+    verify_runtime_dependencies()
     api_settings = settings or ApiSettings.from_environment()
     observations = ObservationService(
         client=Alerce(),
