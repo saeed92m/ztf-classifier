@@ -240,12 +240,48 @@ jobs:
               "sha256": hashlib.sha256(sbom_path.read_bytes()).hexdigest(),
               "size_bytes": sbom_path.stat().st_size,
           }
-          compiler_command = "cl" if os.name == "nt" else "c++"
-          compiler_result = subprocess.run(
-              [compiler_command], capture_output=True, text=True, check=False
-          )
+          if os.name == "nt":
+              vswhere = pathlib.Path(
+                  os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")
+              ) / "Microsoft Visual Studio" / "Installer" / "vswhere.exe"
+              if not vswhere.is_file():
+                  raise SystemExit(f"Visual Studio locator is missing: {vswhere}")
+              vs_install = subprocess.check_output(
+                  [
+                      str(vswhere),
+                      "-latest",
+                      "-products",
+                      "*",
+                      "-requires",
+                      "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
+                      "-property",
+                      "installationPath",
+                  ],
+                  text=True,
+              ).strip()
+              if not vs_install:
+                  raise SystemExit("Visual Studio C++ x64 toolchain was not found")
+              vcvars = pathlib.Path(vs_install) / "VC" / "Auxiliary" / "Build" / "vcvars64.bat"
+              if not vcvars.is_file():
+                  raise SystemExit(f"Visual Studio x64 environment script is missing: {vcvars}")
+              compiler_command = "cl (via vcvars64.bat)"
+              compiler_result = subprocess.run(
+                  ["cmd.exe", "/d", "/s", "/c", f'call "{vcvars}" >nul && cl'],
+                  capture_output=True,
+                  text=True,
+                  check=False,
+              )
+          else:
+              compiler_command = "c++"
+              compiler_result = subprocess.run(
+                  [compiler_command], capture_output=True, text=True, check=False
+              )
           compiler_output = (compiler_result.stdout + compiler_result.stderr).strip()
-          compiler_version = compiler_output.splitlines()[0] if compiler_output else "UNAVAILABLE"
+          if compiler_result.returncode not in (0, 2):
+              raise SystemExit(
+                  f"Could not identify C++ compiler ({compiler_command}): {compiler_output}"
+              )
+          compiler_version = compiler_output.splitlines()[0] if compiler_output else "version output unavailable"
           cmake_version = subprocess.check_output(
               ["cmake", "--version"], text=True
           ).splitlines()[0]
@@ -356,7 +392,9 @@ jobs:
         env:
           ASAN_OPTIONS: detect_leaks=0:abort_on_error=1:strict_string_checks=1
           UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
-        run: ./lightgbm/build/testlightgbm
+        run: |
+          test -x lightgbm/testlightgbm
+          ./lightgbm/testlightgbm
 
   publish-candidate-release:
     name: Publish immutable security candidate release
